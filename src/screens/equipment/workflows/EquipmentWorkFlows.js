@@ -251,31 +251,33 @@ const EquipmentWorkFlows = ({
 
   function fetchEquipmentDetails(equipId) {
     return new Promise((resolve, reject) => {
-      db.transaction(
-        tx => {
-          tx.executeSql(
-            'SELECT * FROM work_order_equipment woEquip inner join work_order wo on woEquip.work_order_id =wo.work_order_id Where woEquip.equipment_id=?',
-            [MathTruncHandler(equipId)],
-            async (_, res) => {
-              const equipments = [];
-              for (let i = 0; i < res.rows.length; i++) {
-                equipments.push(res.rows.item(i));
-              }
+      db.transaction(tx => {
+        tx.executeSql(
+          `
+        SELECT
+          woEquip.*,
+          wo.*,
+          a.assignment_id
+        FROM work_order_equipment woEquip
+        INNER JOIN work_order wo
+          ON woEquip.work_order_id = wo.work_order_id
+        LEFT JOIN assignment a
+          ON a.work_order_id = wo.work_order_id
+        WHERE woEquip.equipment_id = ?
+        `,
+          [MathTruncHandler(equipId)],
+          (_, res) => {
+            const equipments = [];
 
-              resolve(equipments);
-            },
-            (_, error) => {
-              reject(error);
-            },
-          );
-        },
-        error => {
-          reject(error);
-        },
-        () => {
-          // Transaction completed successfully if needed
-        },
-      );
+            for (let i = 0; i < res.rows.length; i++) {
+              equipments.push(res.rows.item(i));
+            }
+
+            resolve(equipments);
+          },
+          (_, error) => reject(error)
+        );
+      }, reject);
     });
   }
 
@@ -464,6 +466,8 @@ const EquipmentWorkFlows = ({
                         pageName: route?.params?.pageName,
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
+                        woName: route?.params?.woName || '',
+                        assignmentId: it.assignment_id,
                       },
                       navigation: navigation,
                     });

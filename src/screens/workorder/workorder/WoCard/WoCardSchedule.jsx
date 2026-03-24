@@ -15,15 +15,13 @@ import { increaseIconSize } from '../../../../utils/Values';
 import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
-import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { useAssignmentContacts, useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
-const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuard}) => {
+const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignId]?.contactId]);
-  const custId = useWorkOrderListStore((state) => state.assignments[assignId]?.customerId);
 
+  const customerData = useAssignmentCustomer(assignId);
   const TechData = useAssignmentTechnicians(assignId);
 
     const scheduledTime = Array.isArray(TechData)
@@ -37,17 +35,17 @@ const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuar
     const contactPreference =
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
 
-            const {fontSize, iconSize} = useFontSize();
+  const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
 
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
   const fullAddress = [
-    address?.street_1 ? address?.street_1 : address?.address,
-    address?.city,
-    address?.state,
-    address?.zip ? address?.zip :  address?.zip_code,
-    address?.country,
+    customerData?.address?.street_1 ? customerData?.address?.street_1 : customerData?.address?.address,
+    customerData?.address?.city,
+    customerData?.address?.state,
+    customerData?.address?.zip ? customerData?.address?.zip :  customerData?.address?.zip_code,
+    customerData?.address?.country,
   ]
     .filter(Boolean)
     .join(", ");
@@ -95,7 +93,7 @@ const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuar
 
       const woidAndAssign = encodeURIComponent(`woid=${id}&assign_id=${assignId}`);
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${custId}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
+      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${customerData?.id}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
 
       openModal("SHARE", Url)
     } catch (error) {
@@ -132,11 +130,11 @@ const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuar
 
               <View style={Workorderstyles.threeIconsRow}>
                 {contactPreference?.view &&
-                ((Object.keys(contactData || {})?.length) ? (
+                ((Object.keys(customerData || {})?.length) ? (
                   <Pressable
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={runWithTimesheetGuard(async () => {
-                      openModal("CUSTOMER", contactData);
+                      openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId});
                     })}>
                     <View style={Workorderstyles.personIconFigma(iconSize)}>
                       <UserIcon
@@ -176,7 +174,7 @@ const WoCardSchedule = ({ address, id, assignId, openModal, runWithTimesheetGuar
 
                 <Pressable 
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                onPress={() => shareOptionModalFun(id, assignId, custId)}
+                onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >
                 <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>

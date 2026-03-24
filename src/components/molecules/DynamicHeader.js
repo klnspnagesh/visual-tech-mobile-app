@@ -646,7 +646,8 @@ const navigateToCustomerScreen = () => {
                 status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
-                woName: route?.woName ?? '' 
+                woName: route?.woName ?? '',
+                assignmentId: assignmentId,
               });
 }
 

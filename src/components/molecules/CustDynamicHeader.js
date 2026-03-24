@@ -511,7 +511,8 @@ const expandAllCustomersHandle = () => {
       custName,
       customerDesc,
       status,
-      params
+      params,
+      assignmentId
     } = route || {};
  
     const fromScreen = from_screen || params?.from_screen || '';
@@ -546,6 +547,7 @@ const expandAllCustomersHandle = () => {
             isDetailsNotes: true,
             interface_number: interfacenumber || wonum,
             on_Press: Strings.WONOTES,
+            assignmentId: assignmentId,
           },
           navigation: navigation,
         });
@@ -563,6 +565,7 @@ const expandAllCustomersHandle = () => {
             jobStatus: status,
             woObject: custItem,
             woName: params?.woName || woName || '',
+            assignmentId: assignmentId,
           },
           navigation,
         });

@@ -533,7 +533,7 @@ const isFieldVisible = fieldName =>
 
           <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} />
 
-          <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId}/>
+          <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
           {communicationEnable === true && (
             <Collapse
               isExpanded={!CommunicationsExpanded}

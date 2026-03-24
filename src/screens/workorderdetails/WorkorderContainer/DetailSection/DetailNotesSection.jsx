@@ -20,23 +20,15 @@ import NotesItem from '../../NotesItem';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentNotes } from '../AssignSectionData/useAssignSplitData';
 
-const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
+const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusData }) => {
 
   const { sono, interfacenumber, custNo, customerName } = route?.params || {};
-  const noteIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.noteIds
-  );
 
   const notesByIdMap = useAssignmentNotes(assignmentId);
-  // const serviceOrderNotes = useMemo(() => {
-  //   if (!noteIds || !notesByIdMap) return [];
-  //   return noteIds
-  //     .map(noteId => notesByIdMap.find(note => String(note.note_id) === String(noteId)))
-  //     .filter(note => note !== undefined);
-  // }, [noteIds, notesByIdMap]);
+
   const upsertNotesById = useWorkOrderListStore(
     state => state.upsertNotesById
   );
@@ -44,11 +36,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
     state => state.deleteNoteById
   );
 
-  const {
-        // serviceOrderNotes,
-        // setServiceOrderNotes,
-        statusData,
-      } = useTabData();
+
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
@@ -57,15 +45,17 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   // const serviceOrderNotes = useWorkOrderDetailsStore(state => state.workOrder?.WorkOrderDetails?.notes) || [];
-  // const statusData = useWorkOrderDetailsStore(state => state.workOrder?.status) || {};
-  // const serviceOrderNotes = woDetails?.notes || [];
+  const jobStatus = useWorkOrderListStore(
+      (state) => state.workOrdersById[assignmentId]?.status,
+      shallow
+    );
 
   const navigateToNotes = () => {
     SubNavigation({
       to: NOTES,
       params: {
         sono: sono,
-        jobStatus: statusData,
+        jobStatus: jobStatus,
         custNo: custNo,
         customerName: customerName,
         action: Strings.WORKORDERNOTE,
@@ -73,6 +63,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
         isDetailsNotes: true,
         interface_number: interfacenumber ? interfacenumber : sono,
         on_Press: Strings.WONOTES,
+        assignmentId: assignmentId,
       },
       navigation: navigation,
     });
@@ -123,7 +114,6 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId }) => {
 
   const handleinstantNotePush = useCallback(
     (instantnote, isEdited) => {
-      console.log(instantnote, 'instantnote in handleinstantNotePush');
       const noteData = instantnote?.data?.note;
 
       if (isEdited) {

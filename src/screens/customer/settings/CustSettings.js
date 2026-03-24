@@ -104,27 +104,33 @@ const CustSettings = ({route, navigation}) => {
 
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
+
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM work_order WHERE customer_id=?',
-        [route.params.custItem],
+        `
+      SELECT
+        wo.*,
+        a.assignment_id
+      FROM work_order wo
+      LEFT JOIN assignment a
+        ON a.work_order_id = wo.work_order_id
+      WHERE wo.customer_id = ?
+      `,
+        [route?.params?.custItem],
         (_, results) => {
-          if (results.rows.length > 0) {
-            let custWoData = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              custWoData.push(results.rows.item(i));
-            }
+          let custWoData = [];
 
-            setcustomerWorkOrders(custWoData);
-            setWoListforFilter(custWoData); // Set filter base data
-            setLoading(false);
-          } else {
-            setLoading(false);
+          for (let i = 0; i < results.rows.length; i++) {
+            custWoData.push(results.rows.item(i));
           }
-        },
-        (_, error) => {
+
+          setcustomerWorkOrders(custWoData);
+          setWoListforFilter(custWoData);
           setLoading(false);
         },
+        () => {
+          setLoading(false);
+        }
       );
     });
   }, [route?.params?.custItem]);
@@ -189,6 +195,7 @@ const CustSettings = ({route, navigation}) => {
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
                         woName: route?.params?.woName || '',
+                        assignmentId: item.assignment_id,
                       },
                       navigation: navigation,
                     });

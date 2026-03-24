@@ -32,6 +32,7 @@ import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -40,11 +41,13 @@ const CustomerModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
-  const custItem = customerItem?.Customer?.id;
-  const wonum = customerItem?.id;
+  const custItem = customerItem?.id;
+  const wonum = customerItem?.sono;
   const status = customerItem?.status;
-  const custName = customerItem?.Customer?.name;
-  const interface_number = customerItem?.interfacenumber;
+  const custName = customerItem?.name;
+  const interfaceNumber = customerItem?.interfacenumber;
+  const assignmentId = customerItem?.assignmentId;
+  const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]);
   let orientation = HandleModeChange();
 
   const {subscribedPackages} = UseAppContext()
@@ -58,10 +61,10 @@ const CustomerModal = ({
     customerItem?.primaryContact[0]?.note !== null &&
     !customerItem.primaryContact[0]?.note?.includes('null')
       ? customerItem?.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.note !== null &&
-        !customerItem?.contact?.note?.includes('null')
-      ? customerItem?.contact
+      : contactData &&
+        contactData?.note !== null &&
+        !contactData?.note?.includes('null')
+      ? contactData
       : {};
 
   const primaryContact_name =
@@ -69,20 +72,20 @@ const CustomerModal = ({
     customerItem.primaryContact[0]?.name !== null &&
     !customerItem.primaryContact[0]?.name?.includes('null')
       ? customerItem.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.name !== null &&
-        !customerItem?.contact?.name?.includes('null')
-      ? customerItem?.contact
+      : contactData &&
+        contactData?.name !== null &&
+        !contactData?.name?.includes('null')
+      ? contactData
       : {};
   const telephone =
     Array.isArray(customerItem?.primaryContact) &&
     customerItem.primaryContact[0]?.telephone !== null &&
     !customerItem.primaryContact[0]?.telephone?.includes('null')
       ? customerItem.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.telephone !== null &&
-        !customerItem?.contact?.telephone?.includes('null')
-      ? customerItem?.contact
+      : contactData &&
+        contactData?.telephone !== null &&
+        !contactData?.telephone?.includes('null')
+      ? contactData
       : {};
 
 
@@ -135,10 +138,10 @@ const CustomerModal = ({
                 <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
                   <View style={[CustomerModalStyles.fisrtView(orientation)]}>
                     <View>
-                      {customerItem?.contact?.picture ? (
+                      {contactData?.picture ? (
                         <Image
                           source={{
-                            uri: getImageUri(customerItem?.contact?.picture),
+                            uri: getImageUri(contactData?.picture),
                           }}
                           style={CustomerModalStyles.contactUserPic(iconSize)}
                         />
@@ -271,7 +274,8 @@ const CustomerModal = ({
                           wonum,
                           status,
                           custName,
-                          interface_number,
+                          interfaceNumber,
+                          assignmentId
                         });
                       }}>
                       <View

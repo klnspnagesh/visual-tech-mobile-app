@@ -1031,6 +1031,7 @@ const navigateToCommuncation = () => {
                             to: NOTES,
                             params: {
                               sono: route?.params?.wonum,
+                              assignmentId: route?.params?.assignmentId,
                               jobStatus: route?.params?.status
                                 ? route?.params?.status
                                 : route?.params?.status,
@@ -1044,7 +1045,7 @@ const navigateToCommuncation = () => {
                               navFalsey: true,
                               custnotes: true,
                               isCustomerNotes: true,
-                              on_Press: Strings.CUSTNOTES
+                              on_Press: Strings.CUSTNOTES,
                             },
                             navigation: navigation,
                           });
@@ -1174,6 +1175,7 @@ const navigateToCommuncation = () => {
               mBoardProps={{
                 sono: route?.params?.custItem,
                 workordno: route?.params?.wonum,
+                assignmentId: route?.params?.assignmentId,
               }}
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
@@ -1209,6 +1211,7 @@ const navigateToCommuncation = () => {
                   sono: route?.params?.sono,
                   custNo: route?.params?.custItem,
                   wonumb: route?.params?.wonum,
+                  assignmentId: route?.params?.assignmentId,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
               />

@@ -36,7 +36,8 @@ import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagMo
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import db from '../../../../sqlDatabase/SqliteMainDb';
-import { useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
+import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
+import { isTablet } from 'react-native-device-info';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -46,13 +47,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
     shallow
   );
 
-  const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.isRecentViewExist);
+  const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignmentId]?.isRecentViewExist, shallow);
   const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const TechData = useAssignmentTechnicians(assignmentId);
 
     
-    const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
+    const customerData = useAssignmentCustomer(assignmentId);
+
         const scheduledTime = Array.isArray(TechData)
       ? TechData[0]?.scheduled_time
       : TechData?.scheduled_time || '';
@@ -88,9 +90,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
     const [workflowId, setWorkflowId] = useState('');
     const [selectedItem, setSelectedItem] = useState(null);
 
-    const handleDetailsSelectedNoteId = noteId => {
-        setSelectedNoteId2(noteId);
-    };
+
     const [rightEndY, setRightEndY] = useState(0);
     const [tagsStartY, setTagsStartY] = useState(0);
     const [reasonStartY, setReasonStartY] = useState(0);
@@ -101,12 +101,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         tagsStartY <= rightEndY - 1
             ? orientation !== 'LANDSCAPE'
                 ? WINDOWWIDTH * 0.68
-                : isTablet
+                : isTablet()
                     ? WINDOWWIDTH * 1.4
                     : WINDOWWIDTH * 1.6
             : orientation !== 'LANDSCAPE'
                 ? WINDOWWIDTH
-                : isTablet
+                : isTablet()
                     ? WINDOWWIDTH * 1.6
                     : WINDOWWIDTH * 1.9;
 
@@ -229,13 +229,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         setAddMemoryBoardModalVisible(true);
     }
 
-  const removeMemoryItem = (woId, recentViewId) => {
-   updateWorkOrderField(assignmentId, 'isRecentViewExist', false);
-  };
-
-  const saveMemoryBoardCallBack = () => {
+  const saveMemoryBoardCallBack = useCallback(() => {
     updateWorkOrderField(assignmentId, 'isRecentViewExist', true);
-  }
+  }, [assignmentId]);
+
+  const removeMemoryItem = useCallback(() => {
+    updateWorkOrderField(assignmentId, 'isRecentViewExist', false);
+  }, [assignmentId]);
 
   const addTagHandler = () => {
     setServiceId(sono);
@@ -340,10 +340,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
     return wotechs.filter(tech => tech !== null);
   }, [TechData]);
 
-
-
-  useLayoutEffect(() => {
-    measure();
     const fetchTechnicians = async () => {
       try {
         const technicians = await wolinkedTechs();
@@ -352,6 +348,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         console.error('Error fetching technicians:', error);
       }
     };
+
+  useLayoutEffect(() => {
+    measure();
     fetchTechnicians();
   }, []);
 
@@ -532,10 +531,10 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
                                       reasonStartY <= rightEndY - 1
                                         ? orientation !== Varaitions.LANDSCAPE
                                           ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                                          : isTablet ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
+                                          : isTablet()? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
                                         : orientation !== Varaitions.LANDSCAPE
                                           ? WINDOWWIDTH - 2
-                                          : isTablet ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                                          : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
                                             paddingRight: 5, 
                                   },
                                 ]}>

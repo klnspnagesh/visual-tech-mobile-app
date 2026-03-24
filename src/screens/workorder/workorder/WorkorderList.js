@@ -41,15 +41,14 @@ const WorkorderList = ({
 
 
   const openModal = useCallback((type, workOrder) => {
-    console.log(workOrder, type, 'workOrder in open modal');
-  setSelectedWO(workOrder);
-  setModalType(type);
-}, []);
+    setSelectedWO(workOrder);
+    setModalType(type);
+  }, []);
 
-const closeModal = useCallback(() => {
-  setSelectedWO(null);
-  setModalType(null);
-}, []);
+  const closeModal = useCallback(() => {
+    setSelectedWO(null);
+    setModalType(null);
+  }, []);
 
 
 

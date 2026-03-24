@@ -245,6 +245,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
                     sono: woDetails?.id,
                     custNo: customerData?.id,
                     customerName: customerData?.name,
+                    assignmentId: assignmentId,
                     customerDesc: woDetails?.description,
                     interfacenumber: woDetails?.interfacenumber,
                     WoData: woDetails,

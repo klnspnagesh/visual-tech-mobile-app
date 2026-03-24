@@ -68,12 +68,19 @@ const fetchSingeResultSet = request => {
         // ---------------- WORKORDER ----------------
         else if (referenceType === 'WORKORDER') {
           query = `
-            SELECT wo.work_order_id, wo.interface_number, wo.status,
-                   wo.customer_id, wo.name,
-                   c.name AS customer_name
+            SELECT
+              wo.work_order_id,
+              wo.interface_number,
+              wo.status,
+              wo.customer_id,
+              wo.name,
+              c.name AS customer_name,
+              a.assignment_id
             FROM work_order wo
-            LEFT JOIN customer c 
+            LEFT JOIN customer c
               ON wo.customer_id = c.customer_id
+            LEFT JOIN assignment a
+              ON a.work_order_id = wo.work_order_id
             WHERE wo.work_order_id = ?
           `;
         }
@@ -118,7 +125,7 @@ const fetchSingeResultSet = request => {
             response.interface_number = row?.interface_number;
             response.status = row?.status;
             response.name = row?.name;
-           
+            response.assignment_id = row?.assignment_id;
           }
 
           else if (referenceType === 'WORKFLOW') {

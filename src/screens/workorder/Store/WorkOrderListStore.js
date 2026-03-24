@@ -107,17 +107,23 @@ export const useWorkOrderListStore = create(
 
     // ✅ COMMON: update a single field by key
     // ------------------------------------------
-    updateWorkOrderField: (assignmentId, key, value) =>
+    updateWorkOrderField: (id, key, value) => {
       set((state) => {
-        if (!assignmentId || !key) return;
+        const prev = state.workOrdersById[id];
 
-        const wo = state.workOrdersById[assignmentId];
-        if (!wo) return;
+        if (prev?.[key] === value) return state;
 
-        if (wo[key] === value) return; 
-        wo[key] = value;
-        state.workOrdersById[assignmentId] = wo;
-      }),
+        return {
+          workOrdersById: {
+            ...state.workOrdersById,
+            [id]: {
+              ...prev,
+              [key]: value,
+            },
+          },
+        };
+      });
+    },
 
     // ------------------------------------------
     // ✅ COMMON: delete a single field by key

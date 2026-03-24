@@ -19,6 +19,9 @@ export const useAssignmentTags = (assignmentId) => {
 };
 
 export const useAssignmentNotes = (assignmentId) => {
+  if (!assignmentId) {
+    return [];
+  }
   const noteIds = useWorkOrderListStore(
     state => state.assignments[assignmentId]?.noteIds || [],
     shallow
