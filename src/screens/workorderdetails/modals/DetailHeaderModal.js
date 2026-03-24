@@ -46,6 +46,7 @@ import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
 
 
 const DetailHeaderModal = ({
