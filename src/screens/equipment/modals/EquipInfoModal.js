@@ -22,6 +22,7 @@ import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
+import { scale, moderateScale, isTablet } from '../../../utils/Responsive';
 const InfoRow = React.memo(({ label, value }) => (
   <View style={styles.row}>
     <Text style={styles.label}>{label}</Text>
@@ -49,14 +50,22 @@ const [user, setUser] = useState("");
  
   loadUser();
 }, []);
-  // Modal sizing
-  const modalWidth = orientation === 'LANDSCAPE' ? '55%' : width * 0.95;
-  const modalHeight = orientation === 'LANDSCAPE' ? height * 0.85 : height * 0.75;
- 
-  // Header + footer estimated heights (tweak if your styles differ)
-  const HEADER_HEIGHT = 50;
-  const FOOTER_HEIGHT = 60; // accounts for buttons + padding
- 
+
+  // ✅ responsive modal size
+  const modalWidth =
+    orientation === "LANDSCAPE"
+      ? isTablet()
+        ? width * 0.8
+        : width * 0.6
+      : width * 0.95;
+
+const modalHeight =
+  orientation === "LANDSCAPE"
+    ? height * 0.98
+    : height * 0.85;
+
+const HEADER_HEIGHT = scale(45);
+const FOOTER_HEIGHT = scale(60);
   const contentMaxHeight = modalHeight - HEADER_HEIGHT - FOOTER_HEIGHT;
  
   // Memoize rows for performance
@@ -101,29 +110,51 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
           style={StyleSheet.absoluteFill}
           onPress={handlecloseModal} activeOpacity={1}
         />
- 
-        <View style={WorkFlowModalStyles.centeredView}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <TouchableWithoutFeedback>
             <View
-              behavior={Platform.select({ ios: 'padding', android: undefined })}
-              style={[styles.container, { width: modalWidth, maxHeight: modalHeight }]}
+              style={[
+                styles.container,
+                {
+                  width: modalWidth,
+                  maxHeight: modalHeight,
+                },
+              ]}
             >
-              {/* Header */}
-              <View style={[styles.header, { height: HEADER_HEIGHT }]}>
-                <Text numberOfLines={1} style={styles.headerText}>
-                  {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
+            
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', padding: 10 }}>
+                <Text
+                  numberOfLines={1}
+                  style={styles.headerText}
+                >
+                  {equipmentData?.equipment_type}
+                  {" / "}
+                  {
+                    equipmentData?.manufacturer_code
+                  }
                 </Text>
-                <Pressable onPress={handlecloseModal}   
-                 hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
-                  <CloseIcon width={28} height={28} />
+
+                <Pressable
+                  onPress={handlecloseModal}
+                  hitSlop={20}
+                >
+                  <CloseIcon
+                    width={28}
+                    height={28}
+                  />
                 </Pressable>
               </View>
  
               {/* Scrollable Body */}
               <ScrollView
-                style={{ maxHeight: contentMaxHeight }}
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator={true}
+                style={{
+                  maxHeight:
+                    contentMaxHeight,
+                }}
+                contentContainerStyle={
+                  styles.content
+                }
               >
                 {rows.map((item, index) => (
                   <InfoRow key={index} label={item.label} value={item.value} />
@@ -147,19 +178,19 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
                   style={{
                     container: styles.cancelButton,
                     text: styles.buttonText2,
-                    icon: { marginLeft: 8 },
                   }}
                 />
- 
                 <DynamicButton
-                  title={'Open Equipment'}
-                  btnSizeValue={btnSizeValue}
-                    Icon={EqptIcon}
+                  title={"Open Equipment"
+                  }
+                  Icon={EqptIcon}
+                  btnSizeValue={
+                    btnSizeValue
+                  }
                   onPress={handleEquipNav }
                   style={{
                     container: styles.eqiupButton,
                     text: styles.buttonText2,
-                    icon: { marginLeft: 8 },
                   }}
                 />
               </View>
@@ -175,19 +206,17 @@ export default React.memo(EquipInfoModal);
  
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    overflow: 'hidden',
+    backgroundColor: "#fff",
+    borderRadius: moderateScale(8),
+    overflow: "hidden",
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderRadius: 8,
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    borderBottomEndRadius: 0,
-    borderBottomLeftRadius: 0
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: scale(10),
   },
+
   headerText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 20,
@@ -195,13 +224,12 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   content: {
-    paddingHorizontal: 15,
+    paddingHorizontal: scale(15),
   },
   row: {
-    flexDirection: 'row',
-    marginBottom: 10,
-    flexWrap: 'wrap',
-    width: '100%',
+    flexDirection: "row",
+    paddingVertical:scale(4),
+    flexWrap: "wrap",
   },
   label: {
     fontSize: 14,
@@ -211,59 +239,47 @@ const styles = StyleSheet.create({
   },
   value: {
     fontSize: 13,
-    color: '#333',
-    // width: '55%',
-    // flexWrap: 'wrap',
     fontFamily:FontsFamily.SOFIAPROREGULAR,
-    letterSpacing:0.5
+    color: "#333",
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10,
-    columnGap: 12,
-    flexWrap: 'wrap',
-    marginBottom:15
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: scale(15),
+    paddingHorizontal: scale(10),
+    gap: 10,
+    marginTop: 10
   },
  
   cancelButton: {
-    minWidth: 90,
-    maxWidth: '30%',
-    paddingHorizontal: 12,
-    backgroundColor: Colors.white,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    borderColor: Colors.gray4,
+    flex: 1,
+    borderRadius: moderateScale(8),
     borderWidth: 1,
     borderBottomWidth: 3,
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
   },
   eqiupButton:{
-    minWidth: 190,
-    maxWidth: '60%',
-    paddingHorizontal: 12,
-    backgroundColor: Colors.white,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-    borderColor: Colors.gray4,
+    flex: 1,
+    borderRadius: moderateScale(8),
     borderWidth: 1,
     borderBottomWidth: 3,
-    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
   },
  
   buttonText2: {
+    fontSize:14,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: 14,
-    color: '#000',
   },
-  createdByStyle:{ 
-    width: '100%',
-    alignItems: 'flex-start',
-    paddingHorizontal: 15 
-}
+
+  createdByStyle: {
+    paddingHorizontal:
+      scale(15),
+    marginTop:
+      scale(5),
+  },
 });

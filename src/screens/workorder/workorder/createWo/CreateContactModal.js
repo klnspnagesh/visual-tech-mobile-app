@@ -1190,6 +1190,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray4,
     backgroundColor: Colors.white,
+    borderBottomWidth:3
   },
 
 
