@@ -111,7 +111,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-         versionCode getAutoIncrementVersionCode()
+        //  versionCode getAutoIncrementVersionCode()
+        versionCode 2025053245
         versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"

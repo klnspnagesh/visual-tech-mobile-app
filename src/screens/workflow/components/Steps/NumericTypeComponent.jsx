@@ -687,6 +687,39 @@ const onChangeInputText = (txt) => {
 const onKeyboardClose = () => {
   Keyboard.dismiss();
 }
+
+  const detectDateFormat = (dateString, item) => {
+    if (!dateString) return 'M/D/Y';
+    const isDay = item?.numeric_unit?.split('/')?.[0]?.toLowerCase() === 'day';
+    if (isDay) return 'D/M/Y';
+    return 'M/D/Y';
+  };
+
+  const openCustomCalendarModal = () => {
+    setCalendarModalVisible(true);
+    onKeyboardClose();
+  }
+
+  const openStartDateModal = () => {
+    setStartDateModalIsVisible(true);
+    onKeyboardClose();
+  }
+
+  const openEndDateModal = () => {
+    setEndDateModalIsVisible(true);
+    onKeyboardClose();
+  }
+
+  const openStartTimeModal = () => {
+    setStartTimeModalIsVisible(true);
+    onKeyboardClose();
+  }
+
+  const openEndTimeModal = () => {
+    setEndTimeModalIsVisible(true);
+    onKeyboardClose();
+  }
+
   const KeyboradCloseForTimeOrDate = () => {
     Keyboard.dismiss();
     setSeperateTimeModalIsVisible(true);
@@ -731,7 +764,7 @@ const onKeyboardClose = () => {
                             style={styles.genericFeildContainer}>
                             <Pressable
                               disabled= {statusData?.complete_status == 1}
-                              onPress={() => setStartDateModalIsVisible(true)}>
+                              onPress={openStartDateModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
                                 {localDateAndTime?.selectedStartDate ? (
@@ -766,7 +799,7 @@ const onKeyboardClose = () => {
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setCalendarModalVisible(true)}>
+                              onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
                                 <Text
@@ -790,7 +823,7 @@ const onKeyboardClose = () => {
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setCalendarModalVisible(true)}>
+                              onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
                                 <Text
@@ -814,7 +847,7 @@ const onKeyboardClose = () => {
                           style={styles.monthYearContainer}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={() => setCalendarModalVisible(true)}>
+                            onPress={openCustomCalendarModal}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
@@ -834,7 +867,7 @@ const onKeyboardClose = () => {
                           style={styles.monthYearContainer}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={() => setCalendarModalVisible(true)}>
+                            onPress={openCustomCalendarModal}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
@@ -863,7 +896,7 @@ const onKeyboardClose = () => {
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setCalendarModalVisible(true)}>
+                              onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
                                 <Text
@@ -884,7 +917,7 @@ const onKeyboardClose = () => {
                             style={styles.monthYearContainer}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setStartTimeModalIsVisible(true)}>
+                              onPress={openStartTimeModal}>
                               <View
                                 style={styles.dateLongShort}>
                                 {localDateAndTime?.selectedStartTime &&
@@ -929,7 +962,7 @@ const onKeyboardClose = () => {
                               style={styles.contentCenterWithRowML}>
                               <Pressable
                                 disabled={statusData?.complete_status == 1}
-                                onPress={() => setStartDateModalIsVisible(true)}>
+                                onPress={openStartDateModal}>
                                 <View
                                   style={styles.startDateContainer}>
                                   {localDateAndTime?.selectedStartDate ? (
@@ -960,7 +993,7 @@ const onKeyboardClose = () => {
                             style={styles.multipleDatesContainer}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setStartTimeModalIsVisible(true)}>
+                              onPress={openStartTimeModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
                                 {localDateAndTime?.selectedStartTime &&
@@ -1006,7 +1039,7 @@ const onKeyboardClose = () => {
                             style={styles.contentCenterWithRowMT}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setStartDateModalIsVisible(true)}>
+                              onPress={openStartDateModal}>
                               <View
                                 style={styles.selectStartDate}>
                                 {localDateAndTime?.selectedStartDate ? (
@@ -1031,7 +1064,7 @@ const onKeyboardClose = () => {
                             </View>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setEndDateModalIsVisible(true)}>
+                              onPress={openEndDateModal}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedEndDate ? (
@@ -1059,7 +1092,7 @@ const onKeyboardClose = () => {
                           style={styles.dateRangeContainer}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={() => setStartTimeModalIsVisible(true)}>
+                            onPress={openStartTimeModal}>
                             <View
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedStartTime &&
@@ -1100,7 +1133,7 @@ const onKeyboardClose = () => {
                           </View>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={() => setEndTimeModalIsVisible(true)}>
+                            onPress={openEndTimeModal}>
                             <View
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedEndTime &&
@@ -1146,7 +1179,7 @@ const onKeyboardClose = () => {
                           </View>
   
                           <Pressable
-                            onPress={() => setStartDateModalIsVisible(true)}>
+                            onPress={openStartDateModal}>
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedStartDate ? (
@@ -1175,7 +1208,7 @@ const onKeyboardClose = () => {
                         <View
                           style={WorkFlowStyles.dateTimeMainView}>
                           <Pressable
-                            onPress={() => setEndDateModalIsVisible(true)} style={styles.marginTop5}>
+                            onPress={openEndDateModal} style={styles.marginTop5}>
                             <View
                               style={[styles.selectStartDate, styles.ml10, styles.mb4]}>
                               {localDateAndTime?.selectedEndDate ? (
@@ -1200,7 +1233,7 @@ const onKeyboardClose = () => {
                       <View
                         style={styles.newDataRangeContainer}>
                         <Pressable
-                          onPress={() => setStartDateModalIsVisible(true)}>
+                          onPress={openStartDateModal}>
                           <View
                             style={styles.selectStartDate}>
                             {localDateAndTime?.selectedStartDate ? (
@@ -1226,7 +1259,7 @@ const onKeyboardClose = () => {
                         <View
                           style={styles.contentCenterWithRow}>
                           <Pressable
-                            onPress={() => setEndDateModalIsVisible(true)}>
+                            onPress={openEndDateModal}>
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
@@ -1252,7 +1285,7 @@ const onKeyboardClose = () => {
                         <View
                           style={styles.dateTimeContainer}>
                           <Pressable
-                            onPress={() => setStartTimeModalIsVisible(true)}>
+                            onPress={openStartTimeModal}>
                             <View
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedStartTime &&
@@ -1292,7 +1325,7 @@ const onKeyboardClose = () => {
                             </Text>
                           </View>
                           <Pressable
-                            onPress={() => setEndTimeModalIsVisible(true)}>
+                            onPress={openEndTimeModal}>
                             <View
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedEndTime &&
@@ -1338,7 +1371,7 @@ const onKeyboardClose = () => {
                           </View>
   
                             <Pressable
-                              onPress={() => setStartDateModalIsVisible(true)}>
+                              onPress={openStartDateModal}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedStartDate ? (
@@ -1370,7 +1403,7 @@ const onKeyboardClose = () => {
                             style={WorkFlowStyles.dateTimeMainView}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={() => setEndDateModalIsVisible(true)}>
+                              onPress={openEndDateModal}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedEndDate ? (
@@ -1430,7 +1463,7 @@ const onKeyboardClose = () => {
                                     />
    
                                     {/* Arrow buttons */}
-                                    <View
+                                    {/* <View
                                       style={WorkFlowStyles.timeInputArrowButtonView}
                                       pointerEvents="box-none"
                                       onBlur={() => {
@@ -1461,7 +1494,7 @@ const onKeyboardClose = () => {
                                       >
                                         <Text style={WorkFlowStyles.timeArrowButton}>▼</Text>
                                       </Pressable>
-                                    </View>
+                                    </View> */}
                                   </View>
                                 </View>
                           ) : item?.numeric_unit === 'Timeframe' ? (
@@ -1469,7 +1502,7 @@ const onKeyboardClose = () => {
                                 style={WorkFlowStyles.timeFrameView}>
                                 {/* Start Time */}
                                 <View style={styles.timeFrameInnerView}>
-                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setStartTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={openStartTimeModal}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1506,7 +1539,7 @@ const onKeyboardClose = () => {
    
                                 {/* End Time */}
                                 <View style={styles.flexRowAlignCenter}>
-                                  <Pressable disabled={statusData?.complete_status == 1} onPress={() => setEndTimeModalIsVisible(true)}>
+                                  <Pressable disabled={statusData?.complete_status == 1} onPress={openEndTimeModal}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1784,7 +1817,7 @@ const onKeyboardClose = () => {
                             if (item.content_note && item.content_note !== null) {
                               const parsedDate = moment(
                                 localDateAndTime.selectedStartDate,
-                                'M/D/Y',
+                                detectDateFormat(localDateAndTime.selectedStartDate, item)
                               );
                               return parsedDate.isValid() ? parsedDate.toDate() : new Date();
                             } else {

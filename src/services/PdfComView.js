@@ -35,6 +35,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
+import { COMPDF_LICENSE } from '@env';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -64,7 +65,7 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     getVersionCode();
-    initialize('Release'); // 'QA' or 'Release'
+    initialize()
   }, []);
 
   useEffect(() => {
@@ -86,23 +87,11 @@ const PdfComView = ({route, navigation}) => {
     } catch (error) {}
   };
 
-  const initialize = async (env) => {
+  const initialize = async () => {
     try {
-      let key;
+      
   
-      switch (env) {
-        case 'QA':
-          key = 'NbnpRJpTXB4EyIxmiVB66u+WaPL2ES+gwhOaV7fW0CzOp/PgkMlHvEM30LQEBNXhpqb62RFSAZ3bPXDGPH382tBuq0DqzLDshk/NtNdJa6wEifIbHxoA7Ob0hm/jtpY8iQtvm+jZP4MVsvYvhU1Gl0AziWDosnBFlvwTaPp8JQwOHL1LIKoJaR5fY+1ydFGd9KWxRw4OLnGbgjryb1MFW3usfV6IgJTJXNNh2LPb3z5FRCb4TrCCowEOyLEVhwf+eAmE5xy0Tuff4vhrumTctF5/UNzQsA3DZ0Jx3lxDsmILd0mhjbX8pKs6267rjjr0Ay+dmOrtKFhVDh+gUIw8KBHQnteYXSZ5+g87c+u0BFkqs07s8+8HJ7yA3tieXEOIWhfX4YtF2BAT3M50AQheweHoDLwGizw5/bg008azTFsRIwV50Ino149lqzndrDM3YkBK0MJJNks+uWBXVnzfNJowUW5l6gWSJComLUZW8nmNWCqdphKtVzDTHtF8QCZnDxts/JYo8vvGJDCewflN3SDtVYh0oDUPrbDtzlD1fpBuezvhFqLwL1ef50nxxTqL8iYDS3vGkjlVgCtv0YH1wWgHVPSX0vkdw8wPVXf3cwtP0aWg2+an90253sY6i03b0zAxP3mOu9MLJ7wY4v03ZvPRBw3T8XzFFs97k+O1Tg8csMPasP1h3F84N8LlnbVPVz0HJq+EeYDrmlNzb20m/U+RW9UDLVT5vhil67+wQMKsrDcglbNrzrNNcKAXj2JxTbt24AjlaffOOhqECi/8c5uz80vDz0vy9I9FtaDloN4filLQvPE4oGA8CNqkKtdIAieBeGIhZsnCPw/GrW0icMCVx7HyMlePvguwVWxYHjRhAZHJ2G9ZwD0EDzCUEeWOLshCmZylyNXUIipGHrO5/pVjxgsoYa7A8iRdgZDpjHS/8PkYQbVubT8R1AuFeb4EU/kKp2P37cw2cET1n6kJeWPgjKmIHLxEMXy5k2/kEbg9mShFicsMn4HEJd51D90RYif7ntZ9u+Gc6u3kJXGKd9D54GfTiYTD9CSSVzSEqOW3dgrqtMfcqmunuCpm9DwgGXYBsFbobBD/mJ/WRX9IMosejDCwOjrmomYjdsgLMQ2xI6EwPfiOd1rsDM+EtuWtyFt1MLWy+s68+ll27Lt9VgIjynxFugro+J1SU+95eXhiZMgtZWs/3+EyP91yNcv4qBgDCkGbQqK+0CYC73pLjdnEloEmGXfrejt4pUhjrBuP9v37n1WtxYBaLMM3b+x0jNYfz3+XmjX6bv2ZEAFvi0OQJCyCadUrtQiaUjbZ7aI/g8uZiOEhheDqNNAkzAX4mcFwA/pqitgdJ3im6Gs3Og==';
-          break;
-        case 'Release':
-          key = 'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=';
-          break;
-        default:
-          key = 'sKvXU6EV7F/ZF9mKD5Y/A0tQYEHqJ04mGrzsbeeP4598D8ZVNKvxHEvQ7WAADd2MpxSal2wm1xX/rxi389GqDC3GarRUn8kU4ZsQgQtnrIeJiLAIms8abIsvc5SnZILgJbTmK2oFD8q5j9JifS+jvoyYAkH0r1yfbjkbOea/8ekmk4u26J248pGm2mpykyXWblbwrlq1Kc6/oGUp21oOZ8rz7Yx9KTzRiR8PPlly3KwvL+60X0I5aPoSa3NN6VYXmAot97qe4h5YUhDf7tEl6xVdO43ci3guwFRHst/Vm9TsCxnaQfYZdtC2rxqvmQoELZhDLGNV+EaysAUYw+PVxGu0lH1oY17eVN2TRW5amzq6yHdbumV7yD3uDoNyv1yNFeu/qwJCXwfQSMrEkYBArvnVZ/Io1y8IpdxnOoKIfGM/CC/8Nmr2NOUoMiHJ26ZpuRmnTrNXdxGY3egqwI6BO2YXK7+h2F8qVRgQFykDUiWK6iUs5LvtizjQo7zSgMstrtSlnt4/iRzuZW0RZBxmKpua10MWG8FiARh13KT5FuMG0Z0AwqRzMd38wpXiQDeyG95pqnSVAGJBXa4B+I1KENbW9DWqn+4PK3vXv245koSR0vAwPLqpxtHu+C6tGcuQVZFBsI1J09OUazLGhVTOjPt2JW7dJZtnkk/Shi3pwoZyn14LVDaRyeTwaq9gMmhOAhxyCMBxMdC0GCfL5eVMPbQInAzP7miltqn2pQssUjUZIza+mxVMtFjDit1ypxm7JXHYTwgfOO8UC/fGMC3aQBMuax8dgdpd3zPcom/tKyljvuSQeDkPEhDXJhI07gXOYI8j1E9fUdjLpAsvfLYak8WXGtOcWp3U4o5zeycLXe8=';
-          break;
-      }
-  
-      const result = await ComPDFKit.init_(key);
+      await ComPDFKit.init_(COMPDF_LICENSE);
       setIsInitialized(true);
     } catch (error) {
       console.error('PDFKit initialization failed:', error);

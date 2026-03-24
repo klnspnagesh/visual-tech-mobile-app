@@ -252,37 +252,45 @@ export const updateAttachmentLink = async (
   serverAttachmentId,
   uuid_id
 ) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          `
-            UPDATE attachment_link
-            SET attachment_id = ?, sponsor_id = ?, created_by = ?
-            WHERE attachment_id = ?
-          `,
-          [
-            serverAttachmentId?.attachment_id, // new server id
-            serverAttachmentId?.sponsor_id,
-            serverAttachmentId?.created_by,
-            uuid_id,            // old uuid
-          ],
-          (_, resultSetUpdate) => {
-            if (resultSetUpdate.rowsAffected > 0) {
-              resolve('updated');
-            } else {
-              resolve('no record updated');
-            }
-          },
-          (_, errorUpdate) => {
-            console.error('attachment_link update error', errorUpdate);
-            reject(errorUpdate);
-          },
-        );
-      },
-      error => reject(error),
-    );
-  });
+  try{
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `
+              UPDATE attachment_link
+              SET attachment_id = ?, sponsor_id = ?, created_by = ?, created_date = ?, attachment_link_id = ?
+              WHERE attachment_id = ? AND reference_id = ? AND reference_type = ?
+            `,
+            [
+              serverAttachmentId?.attachment_id, // new server id
+              serverAttachmentId?.sponsor_id,
+              serverAttachmentId?.created_by,
+              serverAttachmentId?.created_date,
+              serverAttachmentId?.attachment_link_id,
+              uuid_id,            // old uuid
+              serverAttachmentId?.reference_id,
+              serverAttachmentId?.reference_type,
+            ],
+            (_, resultSetUpdate) => {
+              if (resultSetUpdate.rowsAffected > 0) {
+                resolve('updated');
+              } else {
+                resolve('no record updated');
+              }
+            },
+            (_, errorUpdate) => {
+              console.error('attachment_link update error', errorUpdate);
+              reject(errorUpdate);
+            },
+          );
+        },
+        error => reject(error),
+      );
+    });
+  }catch(err){
+
+  }
 };
 
 export const updateAttachment = async (
