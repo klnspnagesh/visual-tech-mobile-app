@@ -240,6 +240,7 @@ tx.executeSql(getAttachmentByWoId,
         removeAttachment(name, { updateIndex: false }),
       screenName: "WorkOrderList",
       specificStepItem: attachmentItem.reference_id,
+      FromLibrary : true
     });
   };
 
@@ -320,7 +321,8 @@ tx.executeSql(getAttachmentByWoId,
           TotalAttachmentsFilter: name =>
             removeAttachment(name, { updateIndex: false }),
           screenName: "WorkOrderList",
-          specificStepItem: attachmentItem?.reference_id
+          specificStepItem: attachmentItem?.reference_id,
+          FromLibrary : true
         });
       });
     }
@@ -500,6 +502,7 @@ const overrideItemLayout = useCallback(
         attachmentItem={attachmentItem}
         TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
         specificStepItem={attachmentItem?.reference_id}
+        FromLibrary = {true}
       />}
     </View>
   );

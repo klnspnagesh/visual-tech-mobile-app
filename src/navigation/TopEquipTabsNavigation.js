@@ -123,12 +123,22 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
 
   const params = route?.params?.params ?? route?.params;
 
+   // Read screen param and set initial tab index
+  const getInitialIndex = () => {
+    switch (params?.screen) {
+      case 'library': return 2;
+      case 'workOrders': return 1;
+      default: return 0;
+    }
+  };
+
+  const [index, setIndex] = useState(getInitialIndex); // <-- pass as initializer
+
   const title =
     typeof params?.equipmentName === 'number'
       ? params?.equipObj?.name
       : params?.equipmentName;
 
-  const [index, setIndex] = useState(0);
   const [scrName, setScrName] = useState(false);
   const [libraryProp, setLibraryProp] = useState('');
 

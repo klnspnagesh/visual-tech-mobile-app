@@ -65,9 +65,10 @@ export const WoListImageScreen = memo((props) => {
     // HandleAttachmentDeleteModal,
     // AttachmentCloseModal,
     deleteAttachment,
-    screenName
+    screenName,
+    FromLibrary,
   } = props.route.params;
-
+console.log(FromLibrary,'iFromLibrary123455',props)
   const ImageModal = () => navigation.goBack();
 
   const orientation = HandleModeChange();
@@ -80,6 +81,8 @@ export const WoListImageScreen = memo((props) => {
 
   const [userName, setUserName] = useState("");
   const [referenceTypeName, setReferenceTypeName] = useState("");
+  const [originalRefType, setOriginalRefType] = useState(0);
+   const [originalRefId, setOriginalRefId] = useState(0);
   const [referenceTypeObj, setReferenceTypeObj] = useState({});
   const [showLandscapeUI, setShowLandscapeUI] = useState(true);
   const [isRotating, setIsRotating] = useState(false);
@@ -184,48 +187,87 @@ const AttachmentCloseModal = useCallback(() => {
   }, []);
 
   /* DB fetch based on reference_type */
-  const fetchReferenceData = useCallback(() => {
-    if (!activeAttachment) return;
+const fetchReferenceData = useCallback(() => {
+  if (!activeAttachment) return;
 
-    const type = referenceTypeLabels[activeAttachment?.reference_type];
-    const id = Number(activeAttachment?.reference_id);
+  const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
+  console.log(attachmentId,'attachmentIdattachmentId',activeAttachment)
+  if (!attachmentId) return;
 
-    if (!type || !id) return;
+  // Step 1: Fetch reference_id and reference_type from attachment table
+  db.transaction((tx) =>
+    tx.executeSql(
+      "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
+      [attachmentId],
+      (_, rs) => {
+        if (!rs.rows.length) return;
 
-    const queries = {
-      "Work Order": {
-        sql: "SELECT * FROM work_order WHERE work_order_id=?",
-        parse: (r) => ({ name: r.name, obj: r })
+        const { reference_id, reference_type } = rs.rows.item(0);
+
+        const type = referenceTypeLabels[reference_type];
+        const id = Number(reference_id);
+
+        if (!type || !id) return;
+
+     const queries = {
+  "Work Order": {
+    sql: `SELECT w.*, c.name AS customer_name
+          FROM work_order w
+          LEFT JOIN customer c ON c.customer_id = w.customer_id
+          WHERE w.work_order_id = ?`,
+    parse: (r) => ({
+      name: r.name,
+      obj: { ...r, customer_name: r.customer_name }
+    }),
+  },
+  "Work Order Step": {
+    sql: `SELECT s.attribute, w.*, c.name AS customer_name
+          FROM work_order_workflow_step s
+          LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
+          LEFT JOIN customer c ON c.customer_id = w.customer_id
+          WHERE s.work_order_workflow_step_id = ?`,
+    parse: (r) => {
+      const attr = JSON.parse(r.attribute || "[]")[0] || {};
+      return {
+        name: attr.step_name || "Unknown Step",
+        obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
+      };
+    },
+  },
+  Equipment: {
+    sql: `SELECT e.*, c.name AS customer_name
+          FROM equipment e
+          LEFT JOIN customer c ON c.customer_id = e.customer_id
+          WHERE e.equipment_id = ?`,
+    parse: (r) => ({
+      name: r.equipment_type,
+      obj: { ...r, customer_name: r.customer_name }
+    }),
+  },
+};
+
+        const conf = queries[type];
+        if (!conf) return;
+
+        // Step 2: Fetch reference data and merge into state
+        tx.executeSql(
+          conf.sql,
+          [id],
+          (_, refRs) => {
+            if (!refRs.rows.length) return;
+            const parsed = conf.parse(refRs.rows.item(0));
+            setReferenceTypeName(parsed.name);
+            setOriginalRefType(reference_type);
+            setOriginalRefId(reference_id);
+            setReferenceTypeObj(parsed.obj);
+          },
+          () => true
+        );
       },
-      "Work Order Step": {
-        sql: "SELECT attribute FROM work_order_workflow_step WHERE work_order_workflow_step_id=?",
-        parse: (r) => {
-          const attr = JSON.parse(r.attribute || "[]")[0] || {};
-          return { name: attr.step_name || "Unknown Step", obj: attr };
-        }
-      },
-      Equipment: {
-        sql: "SELECT * FROM equipment WHERE equipment_id=?",
-        parse: (r) => ({ name: r.equipment_type, obj: r })
-      }
-    };
-
-    const conf = queries[type];
-
-    db.transaction((tx) =>
-      tx.executeSql(
-        conf.sql,
-        [id],
-        (_, rs) => {
-          if (!rs.rows.length) return;
-          const parsed = conf.parse(rs.rows.item(0));
-          setReferenceTypeName(parsed.name);
-          setReferenceTypeObj(parsed.obj);
-        },
-        () => true
-      )
-    );
-  }, [activeAttachment]);
+      () => true
+    )
+  );
+}, [activeAttachment]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
@@ -437,6 +479,9 @@ const Footer = useMemo(() => (
     navigation={navigation}
     onClose={() => navigation.goBack()}
     screenName={screenName}
+    originalRefType={originalRefType}
+    originalRefId={originalRefId}
+    props={props}
   />
 ), [activeAttachment, referenceTypeName, referenceTypeObj]);
 
@@ -570,6 +615,7 @@ const Footer = useMemo(() => (
             attachmentItem={attachmentItem}
              deleteAttachment={handleDeleteAttachment}
             TotalAttachmentsFilter={props.route.params.TotalAttachmentsFilter}
+            FromLibrary={FromLibrary}
           />
         )}
 

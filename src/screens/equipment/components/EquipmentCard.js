@@ -588,7 +588,37 @@ const EquipmentCard = ({
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
-          specificStepItem:attachmentItem.reference_id
+          specificStepItem:attachmentItem.reference_id,
+          equipmentName: item?.equipment_type,
+        equipmentId: item?.equipment_id,
+        id: uId,
+        route: newBuildRoute,
+        equipObj: item,
+        editable: false,
+        pageName:
+          route?.params?.pageName === 'equipment'
+            ? route?.params?.pageName
+            : pageName || route?.pageName,
+        from_screen: route?.params?.from_screen,
+        sono: woId || route?.params?.sono,
+        mBoardProps,
+        status: route?.params?.jobStatus
+          ? route?.params?.jobStatus
+          : route?.params?.status,
+        custName: route?.params?.custName
+          ? route?.params?.custName
+          : route.params.customerName,
+        custNo: route?.params?.custNo
+          ? route?.params?.custNo
+          : route?.params?.custItem,
+        interfacenumber: route?.params?.interfacenumber
+          ? route?.params?.interfacenumber
+          : route?.params?.route?.params?.interfacenumber
+            ? route?.params?.route?.params?.interfacenumber
+            : route?.params?.interface_number
+              ? route?.params?.interface_number
+              : null,
+        work_order_workflow_id: workorderworkflowid,
       });
     }
   };
