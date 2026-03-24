@@ -152,7 +152,7 @@ const { formattedDate, formattedTime } = formatDateTime(equipmentData.created_da
                 />
  
                 <DynamicButton
-                  title={'Open Equipment Page'}
+                  title={'Open Equipment'}
                   btnSizeValue={btnSizeValue}
                     Icon={EqptIcon}
                   onPress={handleEquipNav }

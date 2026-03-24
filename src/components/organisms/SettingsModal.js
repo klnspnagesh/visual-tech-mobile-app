@@ -47,6 +47,7 @@ import { CommonActions, useNavigation } from '@react-navigation/native';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
+import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -354,20 +355,23 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
     justifyContent: 'center',
     alignItems: 'center',
+    padding: scale(6),
   },
   modalContainer: {
     backgroundColor: Colors.white,
-    borderRadius: 10,
-    padding: '3%',
-    width: '88%',
-    maxHeight: '85%',
+    borderRadius: moderateScale(12),
+    padding: scale(6),
+    width: isTablet() ? '70%' : '90%',
+    maxHeight: isTablet() ? '80%' : '85%',
   },
   modalContainerPortrait: {},
   modalContainerLandscape: {
-    width: '70%',
+    width:'55%',
   },
+
   scrollContent: {
     flexGrow: 1,
+    paddingBottom: scale(10),
   },
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
@@ -380,33 +384,45 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+
+  profileView: {
+    marginBottom: scale(8),
+  },
+
+  profileInfo: fontSize => ({
+    fontSize:increaseFontSize(FontsValues.SMALL,fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: '#585A5B',
+    marginTop: scale(2),
+  }),
+
   firstView: {
-    marginTop: 5,
+    marginTop: scale(4),
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    paddingHorizontal: 10,
-    height: 39,
-    borderRadius: 5,
+    paddingHorizontal: scale(6),
+    padding:scale(4),
+    // height: scale(30),
+    borderRadius: moderateScale(6),
     borderWidth: 1,
     borderColor: '#CCCCCC',
   },
   innerTextView: fontSize => ({
     letterSpacing: LettersSpacing.EMSMALLWide,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+  fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
   }),
-  profileInfo: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontWeight: '500',
-    color: '#585A5B',
-  }),
   versionView: {
     alignItems: 'flex-end',
-    marginTop: 10,
-    marginRight: 10,
+    marginTop: scale(10),
+    marginRight: scale(6),
   },
-  hitSlopAvatar:{ top: 20, bottom: 20, left: 20, right: 20}
+  hitSlopAvatar: {
+    top: scale(20),
+    bottom: scale(20),
+    left: scale(20),
+    right: scale(20),
+  },
 });

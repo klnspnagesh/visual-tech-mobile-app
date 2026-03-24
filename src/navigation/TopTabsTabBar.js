@@ -16,6 +16,7 @@ import MediaIcon from '../assets/Images/bookOutline.svg';
 import ManualsIcon from '../assets/Images/Manuals.svg';
 import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
+import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -51,7 +52,6 @@ const CustomTabBar = ({ navigationState, jumpTo, iconProps, isLargeScreen }) => 
   return (
     <View onLayout={onLayout} style={styles.container}>
 
-      {/* Animated underline */}
       {tabWidth > 0 && (
         <Animated.View
           style={[
@@ -104,24 +104,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Colors.white,
     position: 'relative',
+    paddingVertical: scale(2),
   },
 
   item: {
     flex: 1,
-    paddingVertical: 6,
+    paddingVertical: scale(4),
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   landscapeItem: {
     flexDirection: 'row',
-    columnGap: 6,
+    columnGap: scale(2),
   },
 
   label: {
     fontSize: 14,
     fontWeight: '700',
     fontFamily: 'Roboto',
+    marginTop: scale(2),
   },
 
   indicator: {
