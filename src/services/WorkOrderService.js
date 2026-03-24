@@ -28,7 +28,7 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 import { getToken, setPrefrences, useLoginDetailsStore } from '../store/globalStore';
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import Strings from '../utils/Strings';
 
 export const getWorkorderDetailsasync = async (
   sono,
