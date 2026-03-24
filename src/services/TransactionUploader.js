@@ -24,7 +24,6 @@ import {
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import { getUserFromStorageAsync } from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 
