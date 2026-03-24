@@ -273,6 +273,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
       [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
+      [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     };
 
     for (const [key, value] of Object.entries(storageData)) {
@@ -379,7 +380,13 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     setisvalid(false);
     seterrTxt('');
   };
-
+ const handleForgotPassword = () => {
+  SubNavigation({
+                to: FORGET_PASSWORD,
+                params: '',
+                navigation: navigation,
+              });
+ }
   return (
     <View style={{flex: 1,}} edges={['left', 'right',]}>
       {!isLoading ? (
@@ -458,7 +465,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </View>
-            {true && (
+            {/* {true && (
               <View>
                 <Pressable
                   disabled={isLoading}
@@ -476,7 +483,14 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
                   />
                 </Pressable>
               </View>
-            )}
+            )} */}
+             <Pressable
+            disabled={isLoading}
+            onPress={handleForgotPassword}>
+            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
+              {Strings.FORGOTPASSWORD}
+            </Text>
+          </Pressable>
           </View>
             <View style={LoginStyles.signinbutton}>
               {!signInLoad ? (
@@ -498,19 +512,7 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
               )}
             </View>
 
-          <Pressable
-            disabled={isLoading}
-            onPress={() => {
-              SubNavigation({
-                to: FORGET_PASSWORD,
-                params: '',
-                navigation: navigation,
-              });
-            }}>
-            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
-              {Strings.FORGOTPASSWORD}
-            </Text>
-          </Pressable>
+         
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
