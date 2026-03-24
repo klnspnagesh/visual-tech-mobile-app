@@ -402,6 +402,7 @@ const roundUpToNextHalfHour = timeString => {
           workflow_id: route?.params?.workflowIds?.map(item => Number(item)) || [],
           equipment_id: route?.params?.equipIds?.map(item => Number(item)) || [],
         }
+
         const responseData = await CreateWoDuplicate(data);
 
         const duplicateRes = await workorderListAsync(newWoId);
@@ -3411,7 +3412,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
-                    maxLength={2000}
+                    maxLength={8000}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WODESCRIPTION,
@@ -3440,6 +3441,7 @@ const personIcon = () => {
                     testID={WorkOrderTestIds.WoWorkComment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
+                    maxLength={8000}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
@@ -3468,7 +3470,7 @@ const personIcon = () => {
                     testID={WorkOrderTestIds.WoBillComment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
-                    maxLength={100}
+                    maxLength={8000}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
