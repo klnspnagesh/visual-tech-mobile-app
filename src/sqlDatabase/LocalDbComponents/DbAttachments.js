@@ -259,7 +259,7 @@ export const updateAttachmentLink = async (
           tx.executeSql(
             `
               UPDATE attachment_link
-              SET attachment_id = ?, sponsor_id = ?, created_by = ?, created_date = ?, attachment_link_id = ?
+              SET attachment_id = ?, sponsor_id = ?, created_by = ?, created_date = ?, attachment_link_id = ?, is_primary = ?
               WHERE attachment_id = ? AND reference_id = ? AND reference_type = ?
             `,
             [
@@ -268,6 +268,7 @@ export const updateAttachmentLink = async (
               serverAttachmentId?.created_by,
               serverAttachmentId?.created_date,
               serverAttachmentId?.attachment_link_id,
+              Number(serverAttachmentId?.primary) || 0,
               uuid_id,            // old uuid
               serverAttachmentId?.reference_id,
               serverAttachmentId?.reference_type,
@@ -727,8 +728,9 @@ export const insertAttachmentLink = async attachmentLinkData => {
                   attachment_id,
                   is_primary,
                   created_by,
-                  created_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?);
+                  created_date,
+                  attachment_link_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
               `;
 
               const insertValues = [
@@ -739,6 +741,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 Number(attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
+                attachmentLinkData?.attachment_link_id
               ];
 
               tx.executeSql(
