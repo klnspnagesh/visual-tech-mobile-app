@@ -10,11 +10,14 @@ const CustomButton = ({
   preffix,
   IconUrl,
   iconStyle,
+  SvgIcon,
   ...props
 }) => {
+  const Icon = SvgIcon;
   return (
     <Pressable style={btnStyle} onPress={onClick}>
       {props.text && <Text style={textStyle}>{props.text}</Text>}
+      {Icon && <Icon width={20} height={20} style={iconStyle} />}
       {IconUrl && <Image source={IconUrl} style={iconStyle} />}
       {!preffix && imageUrl && <Image source={imageUrl} style={imageStyle} />}
     </Pressable>
