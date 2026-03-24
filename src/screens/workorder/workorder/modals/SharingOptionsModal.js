@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     // height:  scale(34),
     paddingVertical:scale(4),
     borderWidth: 1,
-    borderBottomWidth: scale(3),
+    borderBottomWidth: 3,
     borderColor: Colors.gray4,
     justifyContent: 'center',
     alignItems: 'center',
