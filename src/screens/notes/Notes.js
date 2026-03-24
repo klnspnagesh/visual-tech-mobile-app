@@ -96,7 +96,7 @@ const Notes = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const handleDeletedNotePush = deletedNoteId => {
-    notesByIdMap.length > 0 && deleteNoteById(deletedNoteId);
+    notesByIdMap.length > 0 && deleteNoteById(deletedNoteId, sono);
     setNoteList(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
@@ -118,11 +118,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList);
+      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      notesByIdMap.length > 0 && upsertNotesById([mapSourceToTarget(instantnote)]);
+      notesByIdMap.length > 0 && upsertNotesById([mapSourceToTarget(instantnote)], sono);
       setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
@@ -264,7 +264,7 @@ const Notes = ({route, navigation}) => {
             }
             setNoteListforFilter(detailnotes);
             setNoteList(detailnotes);
-            notesByIdMap.length > 0 && upsertNotesById(detailnotes);
+            notesByIdMap.length > 0 && upsertNotesById(detailnotes, sono);
           } else {
             setLoading(false);
           }
@@ -300,11 +300,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList);
+      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setNoteList(prevNotes => [targetObj, ...prevNotes]);
-      notesByIdMap.length > 0 && upsertNotesById([targetObj, ...prevNotes]);
+      notesByIdMap.length > 0 && upsertNotesById([targetObj, ...prevNotes], sono);
       setNoteListforFilter(prevNotes => [targetObj, ...prevNotes]);
     }
   };
@@ -321,7 +321,6 @@ const Notes = ({route, navigation}) => {
               detailnotes.push(results.rows.item(i));
             }
             setNoteList(detailnotes);
-            notesByIdMap.length > 0 && upsertNotesById(detailnotes);
             setNoteListforFilter(detailnotes);
           } else {
             setLoading(false);

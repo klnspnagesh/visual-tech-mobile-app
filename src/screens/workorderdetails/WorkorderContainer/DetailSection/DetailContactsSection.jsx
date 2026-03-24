@@ -76,7 +76,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                 note: primary?.note,
                 picture: primary?.picture,
                 name: primary?.name,
-            });
+            }, sono);
         }
     }, [contactsById]);
 
@@ -152,7 +152,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             contactDeleteItem?.item?.contact_id,
         );
         if (contactDeleteItem?.isPrimary) {
-            deleteContactById(contactDeleteItem?.item?.contact_id);
+            deleteContactById(contactDeleteItem?.item?.contact_id, sono);
         } else {
             setAdditionalContacts(prev =>
                 prev?.filter(item => item.contact_id != contactDeleteItem?.item?.contact_id)

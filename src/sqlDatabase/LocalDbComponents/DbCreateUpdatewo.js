@@ -506,3 +506,29 @@ export const insertWorkOrderOfflineDb = (
     return Promise.reject(error);
   }
 };
+
+
+export const getAssignIdsViaOnWoId = async workOrderId => {
+  try {    
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
+          [workOrderId],
+          (tx, results) => {
+            const assignmentIds = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              assignmentIds.push(results.rows.item(i).assignment_id);
+            }
+            resolve(assignmentIds);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    return Promise.reject(error);
+  }
+};

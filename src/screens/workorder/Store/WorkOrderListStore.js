@@ -142,171 +142,180 @@ export const useWorkOrderListStore = create(
 
       
 
-upsertNotesById: (notesArray) =>
-  set((state) => {
-    notesArray.forEach(note => {
-      if (!note || note.note_id == null) return;
-      const id = Number(note.note_id);
+    upsertNotesById: (notesArray, woId) =>
+      set((state) => {
+        notesArray.forEach(note => {
+          if (!note || note.note_id == null) return;
+          const id = Number(note.note_id);
+          state.notesById[id] = note;
+        });
+        // After upserting notes, ensure the assignment's noteIds are in sync
+        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+          return String(assignment.woId) === String(woId);
+        });
 
-      // If you want to avoid pointless rerenders:
-      const prev = state.notesById[id];
-      if (prev && JSON.stringify(prev) === JSON.stringify(note)) return;
-      state.notesById[id] = note;
-      state.assignments = Object.fromEntries(
-        Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-          if (assignment.noteIds.includes(id)) {
-            return [assignmentId, assignment]; // no change needed
-          } else {
-            return [assignmentId, {
-              ...assignment,
-              noteIds: [...assignment.noteIds, id],
-            }];
-          }
-        })
-      );
-    });
-  }),
-deleteNoteById: (noteId) =>
-  set((state) => {
-    const id = Number(noteId);
-    delete state.notesById[id];
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.noteIds.includes(id)) {
-          return [assignmentId, {
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          const existingNoteIds = new Set(assignment.noteIds);
+          notesArray.forEach(note => {
+            if (note && note.note_id != null) {
+              existingNoteIds.add(Number(note.note_id));
+            }
+          });
+          state.assignments[assignmentId] = {
+            ...assignment,
+            noteIds: Array.from(existingNoteIds),
+          };
+        } else {
+          console.warn(`No assignment found for woId ${woId} when upserting notes.`);
+        }
+      }),
+    deleteNoteById: (noteId, woId) =>
+      set((state) => {
+        const id = Number(noteId);
+        delete state.notesById[id];
+
+        // After deleting the note, ensure the assignment's noteIds are in sync
+        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+          return String(assignment.woId) === String(woId);
+        });
+
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          state.assignments[assignmentId] = {
             ...assignment,
             noteIds: assignment.noteIds.filter(nid => Number(nid) !== id),
-          }];
+          };
         } else {
-          return [assignmentId, assignment]; // no change needed
+          console.warn(`No assignment found for woId ${woId} when deleting note.`);
         }
-      })
-    );
-  }),
-  
+      }),
 
-  upsertTagById: (tag) =>
-  set((state) => {
-    if (!tag || tag.id == null) return;
-    const id = Number(tag.id);
 
-    // If you want to avoid pointless rerenders:
-    const prev = state.tagsById[id];
-    if (prev && JSON.stringify(prev) === JSON.stringify(tag)) return;
-    state.tagsById[id] = tag;
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.tagIds.includes(id)) {
-          return [assignmentId, assignment]; // no change needed
-        } else {
-          return [assignmentId, {
+    upsertTagById: (tag, woId) =>
+      set((state) => {
+        if (!tag || tag.id == null) return;
+
+        const tagId = Number(tag.id);
+        state.tagsById[tagId] = tag;
+
+        // After upserting tag, ensure the assignment's tagIds are in sync
+        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+          return String(assignment.woId) === String(woId);
+        });
+
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          const existingTagIds = new Set(assignment.tagIds);
+          existingTagIds.add(tagId);
+          state.assignments[assignmentId] = {
             ...assignment,
-            tagIds: [...assignment.tagIds, id],
-          }];
+            tagIds: Array.from(existingTagIds),
+          };
+        } else {
+          console.warn(`No assignment found for woId ${woId} when upserting tag.`);
         }
-      })
-    );
-  }),
+      }),
 
-  deleteTagById: (tagId) =>
-  set((state) => {
-    const id = Number(tagId);
-    delete state.tagsById[id];
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.tagIds.includes(id)) {
-          return [assignmentId, {
+
+    deleteTagById: (tagId, woId) =>
+      set((state) => {
+        const id = Number(tagId);
+        delete state.tagsById[id];
+
+        const woIdStr = String(woId);
+
+        Object.entries(state.assignments).forEach(
+          ([assignmentId, assignment]) => {
+            if (String(assignment.woId) === woIdStr) {
+              state.assignments[assignmentId] = {
+                ...assignment,
+                tagIds: assignment.tagIds.filter(tid => Number(tid) !== id),
+              };
+            }
+          }
+        );
+      }),
+
+    upsertEquipmentById: (equipment, woId) =>
+      set((state) => {
+        if (!equipment || equipment.equipment_id == null) return;
+        const id = Number(equipment.equipment_id);
+
+        state.equipmentsById[id] = equipment;
+
+        // After upserting equipment, ensure the assignment's equipmentIds are in sync
+        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+          return String(assignment.woId) === String(woId);
+        });
+
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          const existingEquipmentIds = new Set(assignment.equipmentIds);
+          existingEquipmentIds.add(id);
+          state.assignments[assignmentId] = {
             ...assignment,
-            tagIds: assignment.tagIds.filter(tid => Number(tid) !== id),
-          }];
+            equipmentIds: Array.from(existingEquipmentIds),
+          };
         } else {
-          return [assignmentId, assignment]; // no change needed
+          console.warn(`No assignment found for woId ${woId} when upserting equipment.`);
         }
-      })
-    );
-  }),
+      }),
 
-  upsertEquipmentById: (equipment) =>
-  set((state) => {
-    if (!equipment || equipment.equipment_id == null) return;
-    const id = Number(equipment.equipment_id);
+    upsertContactById: (contact, woId) =>
+      set((state) => {
+        if (!contact || contact.contact_id == null) return;
+        const id = Number(contact.contact_id);
 
-    // If you want to avoid pointless rerenders:
-    const prev = state.equipmentsById[id];
-    if (prev && JSON.stringify(prev) === JSON.stringify(equipment)) return;
-    state.equipmentsById[id] = equipment;
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.equipmentIds.includes(id)) {
-          return [assignmentId, assignment]; // no change needed
-        } else {
-          return [assignmentId, {
-            ...assignment,
-            equipmentIds: [...assignment.equipmentIds, id],
-          }];
-        }
-      })
-    );
-  }),
+        state.contactsById[id] = contact;
 
-  upsertContactById: (contact) =>
-  set((state) => {
-    if (!contact || contact.contact_id == null) return;
-    const id = Number(contact.contact_id);
+        // After upserting contact, ensure the assignment's contactId is in sync
+        const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
+          return String(assignment.woId) === String(woId);
+        });
 
-    // If you want to avoid pointless rerenders:
-    const prev = state.contactsById[id];
-    if (prev && JSON.stringify(prev) === JSON.stringify(contact)) return;
-    state.contactsById[id] = contact;
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.contactId === id) {
-          return [assignmentId, assignment]; // no change needed
-        } else {
-          return [assignmentId, {
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          state.assignments[assignmentId] = {
             ...assignment,
             contactId: id,
-          }];
-        }
-      })
-    );
-  }),
-  
-  deleteContactById: (contactId) =>
-  set((state) => {
-    const id = Number(contactId);
-    delete state.contactsById[id];
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.contactId === id) {
-          return [assignmentId, {
-            ...assignment,
-            contactId: null,
-          }];
+          };
         } else {
-          return [assignmentId, assignment]; // no change needed
+          console.warn(`No assignment found for woId ${woId} when upserting contact.`);
         }
-      })
-    );
-  }),
+      }),
 
-  deleteEquipmentById: (equipmentId) =>
-  set((state) => {
-    const id = Number(equipmentId);
-    delete state.equipmentsById[id];
-    state.assignments = Object.fromEntries(
-      Object.entries(state.assignments).map(([assignmentId, assignment]) => {
-        if (assignment.equipmentIds.includes(id)) {
-          return [assignmentId, {
-            ...assignment,
-            equipmentIds: assignment.equipmentIds.filter(eid => Number(eid) !== id),
-          }];
-        } else {
-          return [assignmentId, assignment]; // no change needed
-        }
-      })
-    );
-  }),
+    deleteContactById: (contactId, woId) =>
+      set((state) => {
+        const id = Number(contactId);
+        delete state.contactsById[id];
+
+        const woIdStr = String(woId);
+
+        Object.entries(state.assignments).forEach(
+          ([assignment]) => {
+            if (String(assignment.woId) === woIdStr) {
+              assignment.contactId = null; // Assuming one contact per assignment
+            }
+          }
+        );
+      }),
+
+    deleteEquipmentById: (equipmentId, woId) =>
+      set((state) => {
+        const id = Number(equipmentId);
+        delete state.equipmentsById[id];
+
+        const woIdStr = String(woId);
+
+        Object.entries(state.assignments).forEach(
+          ([assignment]) => {
+            if (String(assignment.woId) === woIdStr) {
+              assignment.equipmentIds = assignment.equipmentIds.filter(eid => Number(eid) !== id);
+            }
+          }
+        );
+      }),
 
     getWoStatsBasedOnId: (id, updates) => {
       set((state) => ({

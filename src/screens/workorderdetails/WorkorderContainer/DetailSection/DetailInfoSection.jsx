@@ -248,7 +248,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
   };
 
     const handleNewTagPush = async tag => {
-        upsertTagById(tag);
+        upsertTagById(tag, sono);
         setServiceId('');
     };
 
@@ -256,7 +256,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation }
         const tagId = value?.id
           ? MathTruncHandler(value?.id)
           : MathTruncHandler(value?.tag_id);
-          deleteTagById(tagId);
+          deleteTagById(tagId, sono);
       };
 
     const handleClearAction = () => {

@@ -103,13 +103,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   };
 
   const handleDeletedNotePush = deletedNoteId => {
-    // setServiceOrderNotes(prevNotes => {
-    //   const updatedNotes = prevNotes.filter(
-    //     note => parseInt(note.note_id) !== parseInt(deletedNoteId),
-    //   );
-    //   return updatedNotes;
-    // });
-    deleteNoteById(deletedNoteId);
+    deleteNoteById(deletedNoteId, sono);
   };
 
   const handleinstantNotePush = useCallback(
@@ -130,14 +124,14 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
         // });
 
         // setServiceOrderNotes(updatedNoteList);
-        upsertNotesById([mapSourceToTarget(instantnote)]);
+        upsertNotesById([mapSourceToTarget(instantnote)], sono);
       } else {
         setSelectedNoteId2(noteData?.id);
         // setServiceOrderNotes(prevNotes => [mappedNote, ...prevNotes]);
-        upsertNotesById([mapSourceToTarget(instantnote)]);
+        upsertNotesById([mapSourceToTarget(instantnote)], sono);
       }
     },
-    [notesByIdMap],
+    [notesByIdMap, sono],
   );
 
 

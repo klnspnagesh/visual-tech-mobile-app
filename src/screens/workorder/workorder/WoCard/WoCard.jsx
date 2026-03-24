@@ -71,11 +71,11 @@ const [showDots, setShowDots] = React.useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
   const tagsById = useAssignmentTags(assignmentId);
-  const deleteTagById = useWorkOrderListStore((state) => state.deleteTagById);
   
 
   const tagUpdated = value => {
-    deleteTagById(value?.id);
+    const deleteTagById = useWorkOrderListStore.getState().deleteTagById;
+    deleteTagById(value?.id, item?.id);
   };
 
 

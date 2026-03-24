@@ -491,7 +491,7 @@ const AddEquipment = ({route, navigation}) => {
       }
 
       if(updated_removedEquip?.length > 0){
-        deleteEquipmentById(updated_removedEquip?.[0]?.equipment_id);
+        deleteEquipmentById(updated_removedEquip?.[0]?.equipment_id, route?.params?.sono);
       }
 
       if (filtered_list?.length > 0) {
@@ -512,7 +512,7 @@ const AddEquipment = ({route, navigation}) => {
         //   }
         //   return updatedList;
         // });
-      upsertEquipmentById(filtered_list?.[0]);
+      upsertEquipmentById(filtered_list?.[0], route?.params?.sono);
       }
 
       navigation.goBack();
