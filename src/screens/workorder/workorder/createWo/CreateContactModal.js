@@ -56,7 +56,7 @@ import {
   referenceType,
   Varaitions,
 } from '../../../../utils/constants';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getSponsorCountry } from '../../../../services/LocalStorage';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
@@ -481,7 +481,6 @@ const CreateContactModal = ({
   };
 
   const PostAttachmentMedia = async (data, type) => {
-    const conpanyId = await getUserFromStorageAsync('companyId');
     if (!data?.uri) {
       return;
     }

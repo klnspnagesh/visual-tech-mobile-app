@@ -1,28 +1,25 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
+import { getToken } from '../store/globalStore';
 
 import {
   ACCEPT,
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  TOKEN,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from './LocalStorage';
 
 export const getSponsorAync = async () => {
   const network = await InternetConnectionCheck();
   try {
-    if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
-      const response = await fetch(
+    if (network) {      const response = await fetch(
         Environment.ninePackUrl + '/company/details/fetch',
         {
           method: APIMETHODS.GET,
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -43,7 +40,6 @@ export const getSponsorMaintenanceAync = async () => {
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(
         Environment.ninePackUrl + '/company/companymaintanancedetails/fetch',
         {
@@ -51,7 +47,7 @@ export const getSponsorMaintenanceAync = async () => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );

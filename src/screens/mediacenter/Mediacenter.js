@@ -39,7 +39,7 @@ import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
-
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);

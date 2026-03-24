@@ -1,4 +1,5 @@
 import Environment from '../config/Environment';
+import { getToken } from '../store/globalStore';
 import {
   ACCEPT,
   APIMETHODS,
@@ -7,11 +8,9 @@ import {
   TOKEN,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
-import {getUserFromStorageAsync} from './LocalStorage';
 
 export const getPreferenceAync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl + `/Maintenance/GetDivisionPreferences`,
       {
@@ -19,7 +18,7 @@ export const getPreferenceAync = async () => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );

@@ -5,7 +5,6 @@ import {
   TOKEN,
   notesTagsTypes,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   getTransactionIdFun,
@@ -33,11 +32,11 @@ import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 
 export const getWorkFlowsAsync = async sono => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
@@ -45,7 +44,7 @@ export const getWorkFlowsAsync = async sono => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -58,14 +57,13 @@ export const getWorkFlowsAsync = async sono => {
 
 export const PostWorkFlowsAsync = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + '/workorder_workflow',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )
@@ -79,12 +77,11 @@ export const PostWorkFlowsAsync = async inpObj => {
 
 export const getSpecificWorkFlowsAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/workorder_workflow/workflow';
 
@@ -167,7 +164,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   const netState = await NetInfo.fetch();
   try {
     let UpdatedDBStatus;
-    const token = await getUserFromStorageAsync(TOKEN);
     const newObj = {
       file_type: inpObj.file_type,
       filename: inpObj.filename,
@@ -222,7 +218,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           body: JSON.stringify(newObj),
         });
@@ -303,7 +299,6 @@ const selectUUID = async () => {
 export const UpdateWorkorderstep = async inpObj => {
   try {
      addTransactionInUUID('', inpObj?.uuid_id);
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
 
@@ -335,7 +330,7 @@ export const UpdateWorkorderstep = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(UpdatedObject),
       )
@@ -361,7 +356,6 @@ export const UpdateWorkorderstep = async inpObj => {
 export const UpdateWorkorderstepsInput = async inpObj => {
   try {
      addTransactionInUUID('', inpObj?.uuid_id);
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
 
@@ -392,7 +386,7 @@ export const UpdateWorkorderstepsInput = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(UpdatedObject),
       )
@@ -461,11 +455,10 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
     const transId = await getTransactionIdFun(uuidNo);
     if (isConnected) {
       // Online mode
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
@@ -502,7 +495,6 @@ export const deleteWorkFlowAsync = async (
   isConnected,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
       `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
@@ -522,7 +514,7 @@ export const deleteWorkFlowAsync = async (
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
@@ -661,14 +653,13 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
 
 export const updateWorkFlowAsync = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.PUT,
         Environment.ninePackUrl + '/workorder_workflow/update/steps',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )
@@ -683,12 +674,11 @@ export const updateWorkFlowAsync = async inpObj => {
 
 export const getStepsSummary = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + '/workorder_workflow/stepsSummary';
 
@@ -708,12 +698,11 @@ export const getStepsSummary = async () => {
 
 export const getStepChoiceSummary = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url =
       Environment.ninePackUrl + '/workorder_workflow/stepsChoiceSummary';
@@ -734,14 +723,13 @@ export const getStepChoiceSummary = async () => {
 
 export const getwoWorkflowSummary = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -754,14 +742,13 @@ export const getwoWorkflowSummary = async () => {
 
 export const getwoWorkflowStepSummary = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -778,7 +765,6 @@ export const InsertWorkorderWorkFlow = async inpObj => {
     const promises = inpObj?.data.map(async (data, index) => {
       const requestUrl =
         Environment.ninePackUrl + '/workorder_workflow/addWorkflowUuid';
-      const token = await getUserFromStorageAsync(TOKEN);
 
       let obj = {
         device_local_db_id: 2,
@@ -801,7 +787,7 @@ export const InsertWorkorderWorkFlow = async inpObj => {
             {
               'Content-Type': CONTENT_TYPE,
               Accept: ACCEPT,
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${getToken()}`,
             },
             JSON.stringify(obj),
           )
@@ -855,13 +841,12 @@ export const workflowApiCall = async (
   try {
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await fetch(requestUrl, {
       method: APIMETHODS.POST,
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
       body: JSON.stringify(request_body),
     })
@@ -909,7 +894,6 @@ export const automationWorkflowsApiCall = async (
   try {
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
@@ -917,7 +901,7 @@ export const automationWorkflowsApiCall = async (
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(request_body),
       )
@@ -957,7 +941,6 @@ export const automationWorkflowsApiCall = async (
 export const WorkFlowlineAdd = async (inpObj,uuid) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const token = await getUserFromStorageAsync(TOKEN);
 
     await addTransactionInUUID(inpObj, uuid);
 
@@ -988,7 +971,7 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(inpObj),
         )
@@ -1116,7 +1099,7 @@ export const insertworkorderstep = async (
   wono,
 ) => {
   // insertAndStepForWorkflow(workflowstepitem, workorder_workflow_id, user);
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -1210,7 +1193,7 @@ export const insertWorkflowDataOffline = (
         });
 
         if (woworkflowres.length > 0) {
-          const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+          const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
           for (let data of woworkflowres) {
             promises.push(
               new Promise((resolve, reject) => {
@@ -1467,7 +1450,6 @@ export const insertWorkOrderStepData = async (dataArray, wowfId) => {
 };
 export const InsertWorkorderstep = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/AddWoWorkflowStepsUuid';
 
@@ -1494,7 +1476,7 @@ export const InsertWorkorderstep = async inpObj => {
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(obj),
         )
@@ -1535,7 +1517,6 @@ export const getworkFlowsAttachments = async (
   work_order_step_id,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
@@ -1545,7 +1526,7 @@ export const getworkFlowsAttachments = async (
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -1558,7 +1539,6 @@ export const getworkFlowsAttachments = async (
 
 export const getEquipmentWorkFlows = async equipmentId => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
@@ -1566,7 +1546,7 @@ export const getEquipmentWorkFlows = async equipmentId => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -1581,7 +1561,6 @@ export const getEquipmentWorkFlows = async equipmentId => {
 
 export const getEquipmentLibrary = async equipmentId => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
@@ -1589,7 +1568,7 @@ export const getEquipmentLibrary = async equipmentId => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -1611,7 +1590,6 @@ export const workflowUpDateStep = async (
   try {
     const isConnected = await InternetConnectionCheck();
     await addTransactionInUUID('', uuid);
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/upDateStep`;
     const updateStepobj = {
@@ -1639,7 +1617,7 @@ export const workflowUpDateStep = async (
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(updateStepobj),
         )
@@ -1666,7 +1644,6 @@ export const workflowUpDateStep = async (
 
 export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const isConnected = await InternetConnectionCheck();
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`;
@@ -1693,7 +1670,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(updateStepobj),
         )

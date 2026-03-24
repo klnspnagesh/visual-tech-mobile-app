@@ -58,6 +58,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
 
 const Workorder = ({navigation, route}) => {
@@ -439,8 +440,8 @@ await Promise.all(
         setLoading(false);
         startBackgroundTask(workorder, res);
       } else {
-        const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+        const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
         const Wores = await fetchOpenWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly
@@ -510,7 +511,6 @@ await Promise.all(
         table === 'work_order_equipment' ||
         (table === 'recent_view' && obj?.reference_type === notesTagsTypes.work_order) ||
         table === 'attachment' || table === 'tag' && obj?.reference_type === notesTagsTypes.work_order;
-
       if (needsFetch) {
         try {
           await getWorkOrdersList();
@@ -565,8 +565,8 @@ await Promise.all(
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
 
       await Promise.all(
@@ -606,8 +606,8 @@ await Promise.all(
   const getAssaignmentViaOpen = useCallback(async (item) => {
     try {
       const network = await InternetConnectionCheck();
-       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+       const techId =  useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
         const Wores = item ? await fetchOpenWoList(techId) : await fetchWoList(techId, loggedInSponsor);
         const sortedArray = [...Wores.WorkOrderList].sort(
           network ? sortByDateAndId : sortByDateOnly

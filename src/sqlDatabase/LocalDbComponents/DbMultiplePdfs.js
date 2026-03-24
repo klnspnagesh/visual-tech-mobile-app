@@ -3,8 +3,8 @@ import {
 } from '../../services/AuthService';
 import db from '../SqliteMainDb';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const localdbMultiplePdfs = async (flagValue) => {
   //here flag=0 means all master form pdf will download, flag=1 means scheduled master form pdf will download, and flag=2 means all master form pdf will download apart from scheduled master form pdf's
@@ -58,7 +58,7 @@ export const upsertMasterForm = async (
   Original_path_url,
   wflowId,
   ) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // Check if record already exists

@@ -16,7 +16,6 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -70,6 +69,7 @@ import { LoginTestIds } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -95,6 +95,7 @@ const Login = ({ navigation, EsLintIssues }) => {
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
+  const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
   EsLintIssues &&
     setIsChecked(false) &&
     storedUser &&
@@ -156,9 +157,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   const getUserId = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
-    const pswd = await getUserFromStorageAsync(Strings.PSWD);
-    const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
+    const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
+    const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     setStoredUser(user);
     setStoredPswd(pswd);
@@ -275,7 +276,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     };
-
+   setLoginDetails(storageData);
     for (const [key, value] of Object.entries(storageData)) {
       await saveUserInLocalStorageAsync(value, key);
     }

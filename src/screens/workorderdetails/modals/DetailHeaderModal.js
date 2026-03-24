@@ -45,6 +45,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 
 const DetailHeaderModal = ({
@@ -270,7 +271,7 @@ const DetailHeaderModal = ({
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId');
+    const conpanyId = await getUserFromStorageAsync('companyId')
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -391,9 +392,9 @@ const DetailHeaderModal = ({
   }, [route]);
 
   const shareOptionModalFun = async item => {
-    const User = await getUserFromStorageAsync('EmpID');
-    const Password = await getUserFromStorageAsync('pswd');
-    const Company = await getUserFromStorageAsync('companyId');
+    const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
+    const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
+    const Company = await getUserFromStorageAsync('companyId')
     const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
     const secretKeyforPin = secretKeys.secretPin;

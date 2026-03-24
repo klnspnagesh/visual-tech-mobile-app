@@ -75,7 +75,7 @@ import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderError
 import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import CustomTextInputField from '../../../components/CustomTextInputField';
-import { useAuthStore } from '../../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../../store/globalStore';
 
 const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
@@ -472,7 +472,7 @@ const renderItemFun = ({ item, index }) => {
 
 
   const getCustomerDetailsById = React.useCallback(async () => {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const query = 'SELECT * FROM customer WHERE customer_id = ? AND sponsor_id=?';
     db.transaction(tx => {
       tx.executeSql(

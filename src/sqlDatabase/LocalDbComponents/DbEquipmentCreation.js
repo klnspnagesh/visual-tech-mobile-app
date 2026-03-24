@@ -1,12 +1,12 @@
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     db.transaction(tx => {
       tx.executeSql(
@@ -140,7 +140,7 @@ export const insertEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -303,8 +303,8 @@ export const updateEquipment = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -389,8 +389,8 @@ export const updateEquipment = async (
 };
 
 export const updateEquipmentAfterSync = async (item, clientId) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -475,8 +475,8 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
 };
 
 export const updateEquipmentAfterSyncEdit = async item => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -565,8 +565,8 @@ export const updateWorkorderEquipmentOffline = async (
   workorder,
   transID,
 ) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   try {
     const updatePromises = dataObjArray.map(dataObj => {
       return new Promise((resolve, reject) => {
@@ -787,7 +787,7 @@ export const deleteEquipmentByIdLocal = (
 };
 
 export const getManufacturerItem = async (manfCode) => {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {

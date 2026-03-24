@@ -1,9 +1,9 @@
 import db from '../SqliteMainDb';
 import Strings from '../../utils/Strings';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const DbContactSave = async (custContact, onlineContact_id, Type) => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
     try {
       db.transaction(

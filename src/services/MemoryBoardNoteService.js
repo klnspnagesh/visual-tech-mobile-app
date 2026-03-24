@@ -1,5 +1,4 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {getUserFromStorageAsync} from './LocalStorage';
 import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
@@ -13,6 +12,7 @@ import {uploadTransactions} from './TransactionUploader';
 import Environment from '../config/Environment';
 import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
 export const deleteNoteAsync = async (noteId, uuidNo) => {
   try {
@@ -34,11 +34,10 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
     const transId = await getTransactionIdFun(uuidNo);
 
     if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
 
       await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
@@ -82,8 +81,7 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
-  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     let response = {};
     InpObj = {
@@ -108,14 +106,13 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
     const transId = await getTransactionIdFun(uuidNo);
     if (network) {
       try {
-        const token = await getUserFromStorageAsync(TOKEN);
 
         const apiResponse = await fetch(requestUrl, {
           method: APIMETHODS.POST,
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           body: JSON.stringify(InpObj),
         });
@@ -139,7 +136,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       let maxRecentViewId = response?.data?.recentview?.recent_view_id
         ? response?.data?.recentview?.recent_view_id
         : 0;
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+      const user_id =useLoginDetailsStore.getState()?.[Strings.USER_ID];
       db.transaction(tx => {
         tx.executeSql(
           'SELECT MAX(recent_view_id) AS maxRecentViewId FROM recent_view',
@@ -243,14 +240,13 @@ export const deleteMemoryBoardNoteAsync = async (
   uuidNo,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl =
       Environment.ninePackUrl +
       `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     await addTransactionInUUID('', uuidNo);
 

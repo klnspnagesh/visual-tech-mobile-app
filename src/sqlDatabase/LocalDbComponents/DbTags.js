@@ -1,5 +1,5 @@
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import {notesTagsTypes} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
@@ -54,7 +54,7 @@ export const inserttaglistFn = async item => {
 
 export const gettagDetails = async (WoWfId) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -137,7 +137,7 @@ export const getCusttagDetails = async customer_id => {
 export default inserttaglistFn;
 
 export const createandUpdateTagFn = async (tagItem, uuid) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
     try {
       // Begin a transaction

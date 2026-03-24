@@ -1,5 +1,4 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
   ACCEPT,
@@ -7,7 +6,6 @@ import {
   CONTENT_TYPE,
   ContentTypes,
   notesTagsTypes,
-  TOKEN,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -20,6 +18,7 @@ import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from 
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { getToken } from '../../store/globalStore';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -783,11 +782,10 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       isConnected,
     );
     if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())

@@ -41,7 +41,7 @@ import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setToken } from '../../store/globalStore';
+import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
@@ -72,8 +72,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => true);
   const initialLoad = async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
+      const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       const resp = await getSpecificUserDetails(techId);
       setUserDetails(resp);
       setStoredUser(user);
@@ -90,9 +90,9 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
 
   const refreshTokenFunction = async () => {
     try {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
-      const pswd = await getUserFromStorageAsync(Strings.PSWD);
-      const company_Id = await getUserFromStorageAsync(Strings.SPONSOR);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
+      const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
+      const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       if (user && pswd && company_Id) {
         const deviceToken = Platform.OS === 'ios'
           ? await getPersistentDeviceId()

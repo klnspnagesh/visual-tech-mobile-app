@@ -103,6 +103,7 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../ser
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import DynamicTagRow from '../../components/DynamicTagRow';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -499,7 +500,7 @@ const handleContactData = (res) => {
 
   const userIdHandler = async() => {
     
-    const user = await getUserFromStorageAsync(Strings.EMPID)
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
     setId(user)
   }
   useEffect(() => {

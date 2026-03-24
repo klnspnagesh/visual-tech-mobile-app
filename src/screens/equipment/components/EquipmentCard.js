@@ -79,6 +79,7 @@ import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
 import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
+import { getToken } from '../../../store/globalStore';
 
 const EquipmentCard = ({ 
   item,
@@ -845,7 +846,7 @@ const renderAttachmentItem = useCallback(
 );
 
 const goToEquipLink = async () => {
- const token = await getUserFromStorageAsync(TOKEN);
+  const token = getToken();
   const encoded = btoa(JSON.stringify(token));
   const url = `${Environment.shareUrl}#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}/${encoded}/2`;
   try {

@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-
+import Strings from '../utils/Strings';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 export const useAuthStore = create((set) => ({
   token: null,
   setToken: (token) => set({ token }),
@@ -42,3 +44,50 @@ export const setPrefrences = (payload) => {
 export const setIsOfflineSyncing = (payload) => {
   useAuthStore.getState().setIsOfflineSyncing(payload)
 }
+
+//
+// 📦 LOGIN DETAILS STORE (persisted)
+//
+
+const initialLoginDetails = {
+  create_work_order: false,
+  create_equipment: false,
+  create_contact: false,
+  enabled_training: false,
+
+  [Strings.TECHEMAIL]: "",
+  [Strings.VIEWLIMIT]: 0,
+  [Strings.SPONSOR]: 0,
+  [Strings.TECH_ID]: "",
+  [Strings.PSWD]: "",
+  [Strings.COMPANYID2]: 0,
+  [Strings.EMPID]: "",
+  [Strings.DIVISION_ID]: 0,
+  [Strings.TECH_AVATAR]: "",
+  [Strings.TECH_NAME]: "",
+  [Strings.USER_ID]: "",
+  [Strings.WAREHOUSECODE]: "",
+  [Strings.USERINTERFACENUMBER]: null,
+  [Strings.DIVISION_COUNTRY]: "",
+};
+
+export const useLoginDetailsStore = create(
+  persist(
+    (set) => ({
+      ...initialLoginDetails,
+
+      setLoginDetails: (loginData) =>
+        set((state) => ({
+          ...state,
+          ...loginData,
+        })),
+
+      clearLoginDetails: () =>
+        set(() => ({ ...initialLoginDetails })),
+    }),
+    {
+      name: 'login-details-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);

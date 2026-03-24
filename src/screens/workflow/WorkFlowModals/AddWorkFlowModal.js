@@ -29,10 +29,10 @@ import {
 } from '../../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AddWorkFlowModal = ({
   handleAddWorkFlowModal,
@@ -84,7 +84,7 @@ const AddWorkFlowModal = ({
 
 
   const PostWorkFlows = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     let workFlowArr = [];
     await selectedOptions.forEach(async option => {
       const workflowObj = {
@@ -121,7 +121,7 @@ const AddWorkFlowModal = ({
     user,
     Today,
   ) => {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     try {
       db.transaction(tx => {
@@ -212,7 +212,7 @@ const AddWorkFlowModal = ({
             );
           });
         }
-        const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+        const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
         try {
           db.transaction(tx => {

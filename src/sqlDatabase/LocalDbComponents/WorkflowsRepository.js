@@ -2,18 +2,17 @@ import {
   ACCEPT,
   APIMETHODS,
   CONTENT_TYPE,
-  TOKEN,
   notesTagsTypes,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { getToken, useLoginDetailsStore } from '../../store/globalStore';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -212,7 +211,7 @@ export const getWorkflowEquipmentsOnWorkorderWorkflowId =
 
 export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -248,7 +247,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
 }
 export async function fetchBasicWorkflowIds(id) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -1009,7 +1008,6 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestBody = {
       workOrderId: MathTruncHandler(workOrderId),
       woWorkflowId: MathTruncHandler(woWorkflowId),
@@ -1021,7 +1019,7 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(requestBody),
       )

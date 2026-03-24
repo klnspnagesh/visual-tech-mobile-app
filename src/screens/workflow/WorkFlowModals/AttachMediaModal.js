@@ -21,7 +21,6 @@ import {
   IconNames
 } from '../../../utils/Values';
 import RNFS from 'react-native-fs';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import Colors from '../../../utils/Colors';
 import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
@@ -33,6 +32,7 @@ import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AttachMediaModal = ({
   handleAttachMediaModal,
@@ -68,7 +68,7 @@ const AttachMediaModal = ({
   const [notused] = React.useState(WorkFlowaddNoteFun || notused);
 
   const WorkFlowaddNoteFun = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Input = {
       content: discription,
       title: title,
@@ -101,7 +101,6 @@ const AttachMediaModal = ({
 
   const PostAttachmentMedia = async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
 
     let indexNo = 0;
     base64Data.map(async (item, index) => {

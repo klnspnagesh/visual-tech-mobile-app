@@ -4,12 +4,12 @@ import {
   selectAllEquipmentTypes,
   selectAllManufactureTypes,
 } from '../../screens/equipment/components/EquipDropDownAPI';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
 import {notesTagsTypes} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 import { getAttachmentByWoId } from './DbAttachments';
@@ -17,7 +17,6 @@ import { getAttachmentByWoId } from './DbAttachments';
 async function fetchWorkOrders(workorder) {
   
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -51,7 +50,7 @@ async function fetchWorkOrders(workorder) {
 
 async function fetchCustomerDetails(customerId) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(
@@ -114,7 +113,7 @@ function fetchDetailsPageNotes(workorder) {
 // 'SELECT * FROM tag WHERE reference_type = 100 AND reference_id=? AND sponsor_id=?',
 async function fetchTagDetails(workorderId) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -148,7 +147,7 @@ async function fetchTagDetails(workorderId) {
 
 async function fetchTechnicians(_techId, workorder) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -182,7 +181,7 @@ async function fetchTechnicians(_techId, workorder) {
 
 export async function fetchTaskTechnicians(taskId, workorder) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -247,7 +246,7 @@ export async function fetchTaskTechnicians(taskId, workorder) {
 
 export async function fetchEquipmentDetails(workorderId) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -318,7 +317,7 @@ export async function fetchEquipmentDetails(workorderId) {
 
 async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -497,11 +496,11 @@ export const getwoAttachmentDetails = async work_order_id => {
 
 export async function fetchWoListBasedOnTech() {
   try {
-    const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+    const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+    const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
     const sql = `
 WITH assi_filt AS (
@@ -606,9 +605,9 @@ ORDER BY scheduled, scheduled_time;
 
 export async function fetchOpenAndLunchWoListBasedOnTech() {
   try {
-    const viewLimit = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT]
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     const technicianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(technicianDate);
@@ -895,7 +894,7 @@ export const getStatusData = async (newStatus) => {
 
 const customerContactDetail = async contactId => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -1066,7 +1065,7 @@ export const getWoName = async id => {
 export const getClosestOpenAssignmentByTechnician = async (
   technicianCode,
 ) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
