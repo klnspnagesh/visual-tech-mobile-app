@@ -408,7 +408,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
     try {
       const network = await InternetConnectionCheck();
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-         res = await initialworkorderListAsync()
+        const res = await initialworkorderListAsync()
 
         // const sortedArray = [...Wores.WorkOrderList].sort(
         //   network ? sortByDateAndId : sortByDateOnly
@@ -422,16 +422,15 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 
         //         const workorder = [];
-        // sortedArray.map(async workOrder => {
-        //   workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
-        //   localdbTimeSheet(workOrder.id);
-        // });
+        res?.data.map(async workOrder => {
+          // workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
+          localdbTimeSheet(workOrder.id);
+        });
         // setWorkOrderList(sortedArray);
         // setWoListforFilter(sortedArray);
         // setLoading(false);
-        await fetchOpenWoList(techId);
+      await fetchOpenWoList(techId);
        await startBackgroundTask(res);
-
     } catch (error) {
     } finally {
       setLoading(false);
