@@ -8,7 +8,6 @@ import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
 import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
 import {
@@ -35,6 +34,7 @@ import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/Crea
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
+import { useLoginDetailsStore } from '../store/globalStore';
 import { COMPDF_LICENSE } from '@env';
 
 const PdfComView = ({route, navigation}) => {
@@ -963,8 +963,8 @@ const PdfComView = ({route, navigation}) => {
     jsonPdf,
     filedPath,
   ) {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-    const techCode = await getUserFromStorageAsync(Strings.TECH_ID);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     try {
       // Execute main database fetches in parallel
       const [

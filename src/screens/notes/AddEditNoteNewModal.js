@@ -50,6 +50,7 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -102,7 +103,7 @@ const AddEditNoteNewModal = React.memo(({
 
 
   const getWorkOrdersDetails = useCallback(async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
     await getWorkorderDetailsasync(sono, user, custNo);
   }, [sono, custNo]);
 
@@ -145,7 +146,7 @@ const AddEditNoteNewModal = React.memo(({
   const addEditNoteFun = async () => {
     try {
       setNoteLoading(true);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
 
       let error = '';
 
@@ -370,7 +371,7 @@ const AddEditNoteNewModal = React.memo(({
 };
 
   const forWorkflowEditNote = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const name = await getUserFromStorageAsync(EMP_NAME);
 
     let error = '';
@@ -462,7 +463,7 @@ const AddEditNoteNewModal = React.memo(({
   };
 
   const forWorkflowAddNote = async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const name = await getUserFromStorageAsync(EMP_NAME);
 
     let error = '';

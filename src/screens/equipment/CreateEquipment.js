@@ -37,6 +37,7 @@ import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandl
 import { getTagsByReferenceId } from '../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { postTagsAsync } from '../../services/TagService';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
 
 const CreateEquipment = ({ route, navigation }) => {
@@ -171,7 +172,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
   const handleSaveFun = async () => {
     setSpinnerSave(true);
     try {
-      const user = await getUserFromStorageAsync(Strings.TECH_ID);
+      const user = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       const { sono, work_order_workflow_id } = route?.params;
       let inpObj = { ...equipObj };
 

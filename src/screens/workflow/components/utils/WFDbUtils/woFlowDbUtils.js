@@ -1,7 +1,8 @@
 import SQLite from 'react-native-sqlite-storage';
-import { getUserFromStorageAsync } from '../../../../../services/LocalStorage';
+
 import Strings from '../../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../../../../store/globalStore';
 
 // SQLite.DEBUG(true);
 
@@ -16,7 +17,7 @@ const db = openDatabase();
 
 
 export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono) => {
-  const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {

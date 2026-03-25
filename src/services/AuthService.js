@@ -37,7 +37,7 @@ import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
-import { setToken } from '../store/globalStore';
+import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -158,7 +158,6 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
 
 export const loginUserDataAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
@@ -166,7 +165,7 @@ export const loginUserDataAsync = async () => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -181,15 +180,14 @@ export const loginUserDataAsync = async () => {
 
 export const resetPasswordApi = async (email, newName) => {
   try {
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const requestUrl = Environment.ninePackUrl + `/auth/invite`;
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
       body: JSON.stringify({
         email_id: email,
@@ -213,16 +211,16 @@ export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
-    const token = await getUserFromStorageAsync(TOKEN);
-    const device_id = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+    const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
     const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-    
+
+
     const response = await fetch(requestUrl, {
       method: 'POST',
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
       body: JSON.stringify({
         summary: payload.summary,
@@ -242,6 +240,7 @@ export const reportBugApi = async (payload) => {
       throw new Error(errorDetails.reason || 'Something went wrong!');
     }
     const jsonResponse = await response.json();
+    
     return jsonResponse;
   } catch (error) {
     throw error;
@@ -275,7 +274,6 @@ export const forgetPasswordAPI = async userEmail => {
 
 export const UsersDataAsync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
@@ -283,7 +281,7 @@ export const UsersDataAsync = async () => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -406,9 +404,8 @@ export const getDateRelativeToToday = viewLimitStatus => {
 
 export const workorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-  const CompanyID = await getUserFromStorageAsync(Strings.COMPANYID2);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+  const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
   const clientCode = 'AND100'; // Static client code
   const integrationCode = 'AND';
@@ -426,7 +423,6 @@ export const workorderListAsync = async workOrderNum => {
     WoNo: Number(workOrderNum) ? Number(workOrderNum) : 0,
   };
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetTechData`,
@@ -435,7 +431,7 @@ export const workorderListAsync = async workOrderNum => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
 
         body: JSON.stringify(inpObj), // Convert input object to JSON string
@@ -455,7 +451,6 @@ export const workorderListAsync = async workOrderNum => {
 
 export const getRefAllMedia = async refId => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
         `/maintenance/AttachmentsByReferenceId?reference_id=${refId}`,
@@ -464,7 +459,7 @@ export const getRefAllMedia = async refId => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -505,8 +500,7 @@ function getFormattedDate() {
 // };
 export const initialworkorderListAsync = async workOrderNum => {
   const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-  const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 
   // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
   // const TechncianDate = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -517,7 +511,6 @@ export const initialworkorderListAsync = async workOrderNum => {
     WoNo: workOrderNum ? workOrderNum : 0,
   };
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetTechDetails`,
@@ -526,7 +519,7 @@ export const initialworkorderListAsync = async workOrderNum => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
 
         body: JSON.stringify(inpObj),
@@ -544,7 +537,7 @@ export const initialworkorderListAsync = async workOrderNum => {
 };
 
 export const getUpdatedWorkOrdersData = async workOrderNum => {
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
 
   const inpObj = {
@@ -554,7 +547,6 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
   };
 
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetUpdatedWorkOrdersData`,
       {
@@ -562,7 +554,7 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
 
         body: JSON.stringify(inpObj),
@@ -581,12 +573,11 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 
 export const getModifiedWoByDate = async workOrderNum => {
   try {
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const TechncianDate = await getLoginTimeStampStorageAsync(
       Strings.FORMATTEDLOGINDATE,
     );
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const inpObj = {
       TechCode: Tech_Id,
@@ -602,7 +593,7 @@ export const getModifiedWoByDate = async workOrderNum => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(inpObj),
       },
@@ -623,7 +614,6 @@ export const getModifiedWoByDate = async workOrderNum => {
 export const getmaintenanceData = async () => {
   const loginTime = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.ninePackUrl +
@@ -633,7 +623,7 @@ export const getmaintenanceData = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -650,7 +640,6 @@ export const getmaintenanceData = async () => {
 
 export const getloginworkOrders = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.ninePackUrl +
         `/maintenance/getMaintainenceListByModifiedDate/${formattedLoginDateTime}`,
@@ -659,7 +648,7 @@ export const getloginworkOrders = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -676,7 +665,6 @@ export const getloginworkOrders = async () => {
 };
 
 export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
-  const token = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
@@ -684,7 +672,7 @@ export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
       JSON.stringify({
         TechCode: techId,
@@ -725,7 +713,6 @@ export const generateTokenAsync = async user => {
 
 export const changePasswordApi = async (email, newName, type) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.ninePackUrl + `/auth/reset_password`,
       {
@@ -733,7 +720,7 @@ export const changePasswordApi = async (email, newName, type) => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({
           user_email: email,
@@ -755,11 +742,10 @@ export const changePasswordApi = async (email, newName, type) => {
 };
 
 export const getContactsAsync = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
   const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + GET_TECH_ENDPOINT, {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -776,14 +762,13 @@ export const getContactsAsync = async () => {
 
 export const readMailsFromCust = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + GET_EMAILS_ENDPOINT,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+          Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
         },
 
         JSON.stringify(inpObj),
@@ -863,12 +848,11 @@ export const generateVideoToken = async (user, room) => {
 };
 
 const getOAuthtoken = async () => {
-  const token = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, Environment.ninePackUrl + '/firebasetoken/token', {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
       })
 
       .then(resp => {
@@ -924,14 +908,13 @@ export const wopushnotifcationasync = async inpObj => {
 };
 
 export const getMediaCenterGalleryAsync = async user => {
-  const token = await getUserFromStorageAsync(TOKEN);
   const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.GET,
       Environment.ninePackUrl + `/attachment/library/${user}/date/0`,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
       },
     )
     .then(resp => resp.json())
@@ -944,14 +927,13 @@ export const getMediaCenterGalleryAsync = async user => {
 
 export const getDeviceDetailsList = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.GET,
       Environment.ninePackUrl + DEVICE_DETAILS_LIST,
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
       })
       .then(resp => resp.json())
       .then(resJson => {
@@ -963,7 +945,6 @@ export const getDeviceDetailsList = async () => {
 };
 
 export const addDeviceDetailsfun = async inpObj => {
-  const token = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
@@ -971,7 +952,7 @@ export const addDeviceDetailsfun = async inpObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )
@@ -1035,11 +1016,10 @@ export const downloadAttachmentsAsync = async requestData => {
     const fromDate = requestData.fromDate;
     const toDate = requestData.toDate;
 
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     let url = Environment.ninePackUrl + `/attachment/technician/${userId}`; // TODO : WO should consider
@@ -1062,7 +1042,6 @@ export const downloadAttachmentsAsync = async requestData => {
 
 export const getWoThumbnails = async woNo => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
          const TechncianDate = await getLoginTimeStampStorageAsync(
       Strings.FORMATTEDLOGINDATE,
     );
@@ -1075,7 +1054,7 @@ export const getWoThumbnails = async woNo => {
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     let url =
@@ -1097,7 +1076,6 @@ export const getWoThumbnails = async woNo => {
 
 export const getWoOriginalImages = async woNo => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
          const TechncianDate = await getLoginTimeStampStorageAsync(
       Strings.FORMATTEDLOGINDATE,
     );
@@ -1110,7 +1088,7 @@ export const getWoOriginalImages = async woNo => {
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     let url =
@@ -1134,12 +1112,12 @@ export const getWoOriginalImages = async woNo => {
 
 export const getWoAttachmentLinks = async woNo => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+
 
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     const url =
@@ -1163,11 +1141,10 @@ export const getWoAttachmentLinks = async woNo => {
 };
 export const getMediaOriginalImg = async id => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     let url =
@@ -1189,7 +1166,6 @@ export const getMediaOriginalImg = async id => {
 
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
@@ -1197,7 +1173,7 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${token}`,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
       },
       JSON.stringify({
         work_order_id: Number(woNo),
@@ -1213,7 +1189,6 @@ export const WolistdownloadAttachmentsAsync = async woNo => {
 };
 
 export const getMultiplePdfs = async (flagValue) => {
-  const token = await getUserFromStorageAsync(TOKEN);
 
   // Fetch the list of PDFs
   const pdfres = await ReactNativeBlobUtil.fetch(
@@ -1222,7 +1197,7 @@ export const getMultiplePdfs = async (flagValue) => {
     {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `${BEARER_VALUE} ${token}`, // Add the authorization token here
+      Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
     })
     .then(resp => resp.json())
     .then(resJson => {
@@ -1241,7 +1216,7 @@ export const getMultiplePdfs = async (flagValue) => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
         },
       );
 
@@ -1268,7 +1243,6 @@ export const getMultiplePdfs = async (flagValue) => {
 
 export const postPasscode = async pin => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.ninePackUrl + `/maintenance/updatepinlogin`,
       {
@@ -1276,7 +1250,7 @@ export const postPasscode = async pin => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({
           pin_login: pin,
@@ -1406,11 +1380,10 @@ export const getCustOriginalEquip = async customerData => {
       return null;
     }
 
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     const url = `${Environment.middleWareUrl}/VTSEquipment/EquipmentsByCustomerId/?customer_id=${customerId}&reference_type=0`;

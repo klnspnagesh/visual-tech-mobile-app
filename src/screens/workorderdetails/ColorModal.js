@@ -42,10 +42,10 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { ModalTestIds } from '../../utils/AutomationTestId';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const ColorModal = ({
   handlecolorModal,
@@ -125,7 +125,7 @@ const ColorModal = ({
 };
 
   const handleSaveColor = async () => {
-    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const maintenanceColor = await getTagColorFromMaintenance(
   title,
   sponsor
@@ -266,7 +266,7 @@ const finalColor = maintenanceColor || oldColor;
   }, [handleCloseModal]);
 
 const getAllTagsBasedOnSponsorId = useCallback(async () => {
-  const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {

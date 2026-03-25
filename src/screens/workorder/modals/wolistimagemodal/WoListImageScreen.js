@@ -51,6 +51,7 @@ import db from "../../../../sqlDatabase/SqliteMainDb";
 import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
 import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
+import { useLoginDetailsStore } from "../../../../store/globalStore";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -176,12 +177,21 @@ const AttachmentCloseModal = useCallback(() => {
 
   /* Fetch username */
   useEffect(() => {
-    let cancel = false;
-    getUserFromStorageAsync(Strings.TECH_NAME).then((u) => {
-      if (!cancel) setUserName(u ?? "");
-    });
-    return () => (cancel = true);
-  }, []);
+  let cancel = false;
+
+  const fetchUser = async () => {
+    const state = useLoginDetailsStore.getState();
+    const u = state?.[Strings.TECH_NAME];
+
+    if (!cancel) setUserName(u ?? "");
+  };
+
+  fetchUser();
+
+  return () => {
+    cancel = true;
+  };
+}, []);
 
   /* DB fetch based on reference_type */
   const fetchReferenceData = useCallback(() => {

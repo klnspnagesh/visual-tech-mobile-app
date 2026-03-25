@@ -113,6 +113,7 @@ import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../components/KeyboardDoneOverlay';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
@@ -296,7 +297,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const localdbaddWorkFlows = async () => {
     try {
       setIndicatorLoad(true);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       db.transaction(function (tx) {
         tx.executeSql(
           'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name COLLATE NOCASE ASC',
@@ -401,7 +402,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     try {
     let  hasErrors = [];
       await handleScrollStorage(0);
-      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
 
       // 1️⃣ Collect workflow IDs to remove
       const removeIds = willBeRemovedWorkflows?.map(
@@ -460,7 +461,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     wono,
     _user,
   ) => {
-    const techcode = await getUserFromStorageAsync(Strings.EMPID);
+    const techcode = useLoginDetailsStore.getState()?.[Strings.EMPID];
 
     const filteredLines = combinedWorkflowsRef.current
       .filter(item => item.work_order_workflow_id && item.line_number)
@@ -554,7 +555,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               reject('Workflow API failed');
             }
           } else {
-            const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+            const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
               const result = await addWorkflowSummaryFromUuid(
                 request_body,
                 { id: techcode, sponsor: loggedInSponsor },
@@ -593,8 +594,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     _user,
   ) => {
     try{
-    const techcode = await getUserFromStorageAsync(Strings.EMPID);
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const techcode = useLoginDetailsStore.getState()?.[Strings.EMPID];
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const filteredLines = combinedWorkflowsRef.current
       .filter(item => (item.work_order_workflow_id || item?.uuid_id) && item.line_number)
       .map(item => ({

@@ -7,6 +7,7 @@ const allTables = [
     'note',
     'tag',
     'attachment',
+    'attachment_link',
     'work_order_workflow',
     'work_order_workflow_step',
     'work_Flows',

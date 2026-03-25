@@ -107,8 +107,8 @@ import DetailContactsSection from './WorkorderContainer/DetailSection/DetailCont
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -383,7 +383,7 @@ const [showDots, setShowDots] = useState(false);
 
   const userIdHandler = async() => {
     
-    const user = await getUserFromStorageAsync(Strings.EMPID)
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
     setId(user)
   }
   useEffect(() => {

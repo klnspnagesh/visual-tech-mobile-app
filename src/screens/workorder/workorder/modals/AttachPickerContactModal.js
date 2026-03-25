@@ -19,7 +19,6 @@ import Strings from '../../../../utils/Strings';
 import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
 import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
 import Loader from '../../../../utils/Loader';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {
   FlexProps,
   alignProps,
@@ -30,6 +29,8 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -42,7 +43,7 @@ const AttachPickerContactModal = ({
   const [loading, setLoading] = React.useState(false);
 
 const openDocumentPicker = async type => {
-  const companyId = await getUserFromStorageAsync('companyId');
+  const companyId = await getUserFromStorageAsync('companyId')
 
   try {
     // ✅ Ask for permission first

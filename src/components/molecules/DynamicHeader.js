@@ -81,6 +81,7 @@ import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { moderateScale, scale } from '../../utils/Responsive';
 const DynamicHeader = ({
   route,
   navigation,
@@ -926,10 +927,9 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
-  bottomLine: (orientation,lineColor) => ({
+  bottomLine: (orientation, lineColor) => ({
     borderBottomWidth: 2,
-    width:
-    '100%',
+    width: '100%',
     borderBottomColor: lineColor?.length > 0 ? lineColor :Colors.STATUS_DEFAULT_COLOR,
   }),
 
@@ -937,10 +937,11 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
+    flexShrink: 1,
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: scale(6),
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width:'100%'
   },
@@ -949,34 +950,37 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW,width:'78%'},
+  direction: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    flex: 1,
+    minWidth: 0,
+  },
 
-threeViews: orientation => ({
-  flexDirection: 'row',
-  alignItems: 'center',
-  width: '100%',
-  paddingHorizontal: 5,
-}),
+  threeViews: orientation => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    // paddingHorizontal: scale(5),
+    paddingVertical: moderateScale(2),
+  }),
   filterMain: (iconSize, flag) => ({
-    marginRight: 3,
+    marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {
-  width: 60,            // 🔒 fixed
-  minWidth: 60,
-  maxWidth: 60,
-  flexDirection: 'row',
+    minWidth: scale(50),
+    paddingRight: scale(5),
+    flexDirection: 'row',
   justifyContent: 'flex-end',
   alignItems: 'center',
 },
 
 backButtonView: {
-  width: 60,            // 🔒 fixed
-  minWidth: 60,
-  maxWidth: 60,
+    minWidth: scale(50),
+    paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
 },
@@ -987,20 +991,21 @@ titileView: {
   overflow: 'hidden',
   justifyContent: 'center',
   alignItems:'center',
-  // paddingHorizontal:4
+   paddingHorizontal: scale(4),
 },
 
-  buttonContainerStyle: {   
-      flexDirection: 'row',
-       marginRight: 10,
-    },
-  prefixView : {
-     flexDirection: 'row',
-        alignItems: 'center',
-        maxWidth: '100%',
+  buttonContainerStyle: {
+    flexDirection: 'row',
+    marginRight: scale(8),
   },
-  mainNameView : {
-    maxWidth:'100%'
-  }
+  prefixView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '100%',
+  },
+  mainNameView: {
+    maxWidth:'100%',
+    flexShrink: 1,
+  },
 });
 

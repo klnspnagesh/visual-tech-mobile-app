@@ -25,9 +25,10 @@ import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
-import { setPrefrences } from '../store/globalStore';
+import { getToken, setPrefrences, useLoginDetailsStore } from '../store/globalStore';
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
+import Strings from '../utils/Strings';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -61,11 +62,11 @@ export const getWorkorderAttachments = async (
   user,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+  
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url =
       Environment.ninePackUrl +
@@ -82,7 +83,14 @@ export const getWorkorderAttachments = async (
   } catch (error) {}
 };
 
-export const shareFun = async messageUrl => {
+export const shareFun = async item => {
+  const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
+  const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
+  const Company = await getUserFromStorageAsync('companyId')
+  const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+  const secretKeyforPin = secretKeys.secretPin;
+  const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
+  const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
   Share.share({ message: messageUrl }).catch();
 };
@@ -90,14 +98,13 @@ export const shareFun = async messageUrl => {
 
 export const addNewTag = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl + '/tag',
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
 
         JSON.stringify(inpObj),
@@ -114,7 +121,6 @@ export const addNewTag = async inpObj => {
 
 export const wostatusasync = async (sono, status) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const uuid = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const requestUrl = Environment.ninePackUrl + `/workorder/update/${MathTruncStringHandler(sono)}/${status}`;
@@ -139,7 +145,7 @@ export const wostatusasync = async (sono, status) => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         )
 
@@ -188,11 +194,10 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
     const transId = await getTransactionIdFun(uuidNo);
     if (isConnected) {
       // Online mode
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
@@ -315,11 +320,10 @@ export const getCustomerInfoAsync = async (
       return res?.WorkOrderDetails?.Customer;
     } else {
       // If there's an internet connection, fetch customer info from the API
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const url =
         Environment.ninePackUrl +
@@ -343,11 +347,10 @@ export const getCustomerInfoAsync = async (
 
 export const getPreviousWoList = async user => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     const url =
@@ -366,11 +369,10 @@ export const getPreviousWoList = async user => {
 
 export const getDownloadData = async (user, sono) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url =
       Environment.ninePackUrl +
@@ -393,11 +395,10 @@ export const getWorkorderPDF = async (
   workFlowId,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     const url =
       Environment.ninePackUrl +
@@ -418,7 +419,6 @@ export const getWorkorderPDF = async (
 
 export const initialBrowseData = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       `${Environment.middleWareUrl}/CommonData/GetBrowseDetails`,
@@ -427,7 +427,7 @@ export const initialBrowseData = async () => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       },
     );
@@ -504,7 +504,6 @@ export const downloadPreferences = async () => {
 
 const getPreferenceAync = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl + `/Maintenance/GetDivisionPreferences`,
       {
@@ -512,7 +511,7 @@ const getPreferenceAync = async () => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -544,7 +543,6 @@ export const downloadMasterFields = async () => {
 
 export const getMasterFields = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl + `/Maintenance/Download/Master_fields`,
       {
@@ -552,7 +550,7 @@ export const getMasterFields = async () => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -583,11 +581,10 @@ export const downloadTagsBasedOnSponsor = async () => {
 
 export const getTagsBasedOnSponsorId = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     let url =
@@ -609,11 +606,10 @@ export const getTagsBasedOnSponsorId = async () => {
 
 export const getWoCaliculations = async (interfacenumber,column_values) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
 
     const url =
