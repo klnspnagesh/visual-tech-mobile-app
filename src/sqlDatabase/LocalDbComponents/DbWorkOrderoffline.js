@@ -15,6 +15,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 import { getAttachmentByWoId } from './DbAttachments';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 async function fetchWorkOrders(workorder) {
   
@@ -771,8 +772,10 @@ export async function fetchWoList(techcode) {
   const {
     assignments,
     addAssignmentWithDetails,
+    transformWorkOrders
   } = useWorkOrderListStore.getState();
   try {
+    const network = await InternetConnectionCheck();
     const woList = await fetchWoListBasedOnTech();
     // Run all work order fetches in parallel
         const workOrdersToFetch = woList.filter(
@@ -801,7 +804,6 @@ export async function fetchWoList(techcode) {
         }
       }),
     );
-console.log(fetchedWorkOrders, 'fetchedWorkOrders in fetchWoList>>>>>>>::::::::::');
     // Run selectAll functions concurrently
     await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
@@ -810,6 +812,7 @@ console.log(fetchedWorkOrders, 'fetchedWorkOrders in fetchWoList>>>>>>>:::::::::
       .forEach((wo) => {
         addAssignmentWithDetails(wo);
       });
+    transformWorkOrders({ network });
     // Filter out null work orders in case of any fetch failures
     return fetchedWorkOrders.filter(Boolean);
   } catch (error) {
@@ -821,11 +824,12 @@ export async function fetchOpenWoList(techCode) {
   const {
     assignments,
     addAssignmentWithDetails,
+    transformWorkOrders
   } = useWorkOrderListStore.getState();
 
   try {
     const woList = await fetchOpenWoListBasedOnTech();
-
+    const network = await InternetConnectionCheck();
     // Only fetch work orders not already stored
     const workOrdersToFetch = woList.filter(
       (wo) => !assignments[wo.assignment_id]
@@ -857,7 +861,7 @@ export async function fetchOpenWoList(techCode) {
       .forEach((wo) => {
         addAssignmentWithDetails(wo);
       });
-
+    transformWorkOrders({ network });
   } catch (error) {
     throw error;
   } finally {

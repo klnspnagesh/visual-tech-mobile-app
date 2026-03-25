@@ -273,7 +273,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && (
+        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
           <View style={styles.addWoImg}>
             <Pressable
               disabled={isFilterLoading}

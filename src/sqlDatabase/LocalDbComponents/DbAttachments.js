@@ -717,7 +717,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 updateQuery,
                 updateValues,
                 (_,results) => {
-                  console.log('attachment_link updated');
+                  // console.log('attachment_link updated');
                 },
                 (_, error) => {
                   console.error('attachment_link update failed', error);

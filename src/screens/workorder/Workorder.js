@@ -61,6 +61,7 @@ import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTim
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
+import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 
 const Workorder = ({navigation, route}) => {
   // const { resetState, setShowHideFields} = useTabData();
@@ -105,55 +106,58 @@ const Workorder = ({navigation, route}) => {
 
 
    
-const searchFilterFunction = (text = '') => {
+const searchFilterFunction = useCallback((text = '') => {
   const searchText = text.trim().toLowerCase();
- 
-  
-  // ✅ Always use original list as source
-  const sourceList =
-    woListforFilter?.WorkOrderList ?? woListforFilter ?? [];
- 
+  const network = InternetConnectionCheck();
+  const { workOrdersById, transformWorkOrders } =
+    useWorkOrderListStore.getState();
+
+  // ✅ Convert normalized object → array
+  const sourceList = Object.values(workOrdersById);
+
   // 🔄 Reset when search is cleared
   if (!searchText) {
-    setWorkOrderList(sourceList);
     setSearch(text);
     return;
   }
+
   const searchResults = sourceList.filter(item => {
-    
     if (!item) return false;
- 
+
     const address = item?.woAdress || {};
- 
-    // Collect all searchable values
+
     const valuesToSearch = [
-      item?.interfacenumber,
+      item?.interfacenumber || item?.interface_number,
       item?.id,
       item?.description,
       item?.name,
       item?.Customer?.name,
-      address.street_1,
+      address?.street_1,
       address?.city || item?.city,
       address?.state || item?.state,
       address?.country || item?.country,
       address?.zip || item?.zip_code,
-      
     ];
- 
-    // Check normal fields
+
     const fieldMatch = valuesToSearch.some(value =>
       value?.toString().toLowerCase().includes(searchText)
     );
-    // Check tags
+
     const tagMatch = item?.tags?.some(tag =>
       tag?.name?.toLowerCase().includes(searchText)
     );
- 
+
     return fieldMatch || tagMatch;
   });
-  setWorkOrderList(searchResults);
   setSearch(text);
-};
+  transformWorkOrders({
+  network,
+  filterFn: ({ assignmentId }) => {
+    return searchResults.some(result => Number(result.assignmentId) === Number(assignmentId));
+  },
+});
+}, []);
+
  
   const getWorkOrdersList = useCallback(async () => {
     // Call immediately
@@ -225,14 +229,14 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
 
       } catch (err) {
-        console.log('equipment error:', equipment_id, err);
+        console.error('equipment error:', equipment_id, err);
       }
     }),
   );
 
 };
 
-  const startBackgroundTask = async (resList) => {
+const startBackgroundTask = async (resList) => {
     EventRegister.emit('LASTWORKORDER', true);
     try {
       if(!isInitialLogin){
@@ -244,10 +248,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
       }
       handleSetInitialLogin(false)
 
-      // const assignmentData = res?.data?.find(
-      //   item => item?.tableName === 'assignment',
-      // );
-
       const woIds = [
         ...new Set(
           resList?.data
@@ -255,7 +255,13 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
             .filter(Boolean),
         ),
       ];
-
+      await Promise.all(
+        woIds.map(async workorderId => {
+          localdbTimeSheet(workorderId);
+          const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
+          await processEquipmentAttachments(equipmentList, workorderId);
+        }),
+      );
       const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
       const formattedName = deviceName.replace(/\s+/g, '');
       const deviceId = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
@@ -277,16 +283,12 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         }
       }
 
-      // const lastWorkorder = workorders?.[workorders.length - 1];
-      // if (lastWorkorder) {
-      //   await saveUserInLocalStorageAsync(lastWorkorder, 'LastWorkorder');
-      // }
+      formattedDateHandler()
 
-      // await saveUserInLocalStorageAsync(1, 'DownloadCount');
-      // formattedDateHandler()
       if (Array.isArray(resList?.data) && resList.data.length > 0) {
         const uniqueCustomers = deduplicateByCustomerId(resList.data);
         for (const customer of uniqueCustomers) {
+          if(!customer?.Customer?.id) continue;
           try {
             const custData = await getCustOriginalEquip([customer]);
             await insertOrReplaceBulkObjects(custData);
@@ -317,47 +319,54 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           }
         }
       }
-      const workOrderIds = (resList?.data || []).map(i => i.id);
 
-      await Promise.all(
-        workOrderIds.map(async workorderId => {
-          const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
 
-          await processEquipmentAttachments(equipmentList, workorderId);
-        }),
-      );
     } catch (error) {
     } finally {
       EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
     }
   };
 
-  // Helpers
-  const safeGetDeviceName = async () => {
+
+  const fetchMediaapi = async res => {
+    const Id = res[0].Customer.id;
     try {
-      return await DeviceInfo.getDeviceName();
-    } catch (e) {
-      return null;
+      const Woattachments = await getRefAllMedia(Id);
+       const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
+      if (!Woattachments?.attachments) {
+        return;
+      }
+
+      const updatedAttachments = await Promise.all(
+        Woattachments.attachments.map(async attachment => {
+          const originalImagesOfWo = await getMediaOriginalImg(
+            attachment?.attachment_id,
+          );
+
+          if (!originalImagesOfWo?.data) {
+            return attachment;
+          }
+
+          return {
+            ...attachment,
+            content: originalImagesOfWo.data.content || attachment.content,
+            filename: originalImagesOfWo.data.filename || attachment.file_name,
+          };
+        }),
+      );
+  if (Array.isArray(CustomerAttachmentLinks?.data)) {
+    for (const attachLink of CustomerAttachmentLinks.data) {
+      await insertAttachmentLink(attachLink);
+    }
+  }
+      await originalWoDownLoadAttachments(updatedAttachments);
+    } catch (bgError) {
     }
   };
 
-  const safeGetDeviceId = async () => {
-    try {
-      return await DeviceInfo.getDeviceId();
-    } catch (e) {
-      return 'unknown';
-    }
-  };
 
-  const getFormattedDate = () => {
-    const now = new Date();
-    const pad = n => n.toString().padStart(2, '0');
-    const year = now.getFullYear();
-    const month = pad(now.getMonth() + 1); // Months are 0-based
-    const day = pad(now.getDate());
 
-    return `${year}-${month}-${day}`;
-  };
+
 
   const deduplicateByCustomerId = data => {
     return data.filter(
@@ -365,72 +374,16 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
     );
   };
-  const normalizeTime = time => {
-    if (!time) return '00:00:00Z';
-    // already has timezone
-    if (time.includes('Z') || time.includes('+')) {
-      return time.replace('+00', 'Z');
-    }
-    // HH:mm → HH:mm:00Z
-    if (/^\d{2}:\d{2}$/.test(time)) {
-      return `${time}:00Z`;
-    }
-    // HH:mm:ss → HH:mm:ssZ
-    if (/^\d{2}:\d{2}:\d{2}$/.test(time)) {
-      return `${time}Z`;
-    }
-    return time;
-  };
 
-  const sortByDateOnly = (a, b) => {
-    const techA = a?.Technician?.[0];
-    const techB = b?.Technician?.[0];
-
-    if (!techA || !techB) return 0;
-
-    const timeA = normalizeTime(techA.scheduled_time);
-    const timeB = normalizeTime(techB.scheduled_time);
-
-    return (
-      new Date(`${techA.scheduled}T${timeA}`) -
-      new Date(`${techB.scheduled}T${timeB}`)
-    );
-  };
-
-  const sortByDateAndId = (a, b) => {
-    const dateDiff = sortByDateOnly(a, b);
-    if (dateDiff !== 0) return dateDiff;
-
-    return Number(a?.id) - Number(b?.id);
-  };
-
-  const filterWorkOrdersByDateRange = useCallback(async () => {
+ const filterWorkOrdersByDateRange = useCallback(async () => {
     try {
-      const network = await InternetConnectionCheck();
+      setLoading(true);
         const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-        const res = await initialworkorderListAsync()
-
-        // const sortedArray = [...Wores.WorkOrderList].sort(
-        //   network ? sortByDateAndId : sortByDateOnly
-        // );
-        // setWorkOrderList(sortedArray);
-        // setWoListforFilter(sortedArray);
-        // if (Wores?.WorkOrderList?.length > 0) {
-        //   await saveUserInLocalStorageAsync(1, 'DownloadCount');
-        // }
-        // setWoListforFilter(Wores);
 
 
-        //         const workorder = [];
-        res?.data.map(async workOrder => {
-          // workOrder.attachments_count > 0 && workorder.push(workOrder?.id);
-          localdbTimeSheet(workOrder.id);
-        });
-        // setWorkOrderList(sortedArray);
-        // setWoListforFilter(sortedArray);
-        // setLoading(false);
       await fetchOpenWoList(techId);
-       await startBackgroundTask(res);
+       const res = await initialworkorderListAsync()
+        startBackgroundTask(res);
     } catch (error) {
     } finally {
       setLoading(false);
@@ -519,11 +472,10 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           navigation={navigation}
           loading={loading}
           workOder={true}
-          // isFocused={isFocused}
-          woListLenth={workOrderList?.length}
+          woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        {woListforFilter?.length > 0 && (
+        {allWoAssignAndWoIds?.length > 0 && (
           <View style={{marginTop: 6,marginHorizontal:12}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}

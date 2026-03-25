@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 
 
 export const useWorkOrderListStore = create(
@@ -10,6 +11,7 @@ export const useWorkOrderListStore = create(
     // normalized state
     assignments: {},
     allWoAssignAndWoIds: [],
+    allWoAssignAndWoIdsMaster: [], // master list to always refer back for transformations
     workOrdersById: {},
     customersById: {},
     contactsById: {},
@@ -48,13 +50,19 @@ export const useWorkOrderListStore = create(
         const exists = state.allWoAssignAndWoIds.find(
           (item) => Number(item.assignmentId) === Number(wo.assignmentId)
         );
+          if (!exists) {
+            const newItem = {
+              assignmentId: wo.assignmentId,
+              woId: wo.id,
+              scheduled: wo?.Technician?.[0]?.scheduled || '', 
+              scheduled_time: normalizeTime(
+                wo?.Technician?.[0]?.scheduled_time
+              ) || '00:00:00Z',
+            };
 
-        if (!exists) {
-          state.allWoAssignAndWoIds.push({
-            assignmentId: wo.assignmentId,
-            woId: wo.id, // actual work order id
-          });
-        }
+            state.allWoAssignAndWoIds.push(newItem);
+            state.allWoAssignAndWoIdsMaster.push(newItem);
+          }
         // 2️⃣ Store pure work order
         state.workOrdersById[assignmentId] = metaFields;
 
@@ -102,6 +110,40 @@ export const useWorkOrderListStore = create(
           state.additionalFieldsById[f.id] = f;
         });
         state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
+      }),
+
+
+    transformWorkOrders: ({ network, filterFn, sortFn } = {}) =>
+      set((state) => {
+        // ✅ ALWAYS start from master
+        let list = [...state.allWoAssignAndWoIdsMaster];
+
+        // ✅ FILTER (optional)
+        if (typeof filterFn === 'function') {
+          list = list.filter(filterFn);
+        }
+
+        // ✅ SORT (optional / default)
+        list.sort((a, b) => {
+          if (typeof sortFn === 'function') {
+            return sortFn(a, b);
+          }
+
+          const timeA = normalizeTime(a.scheduled_time);
+          const timeB = normalizeTime(b.scheduled_time);
+
+          const dateA = new Date(`${a.scheduled}T${timeA}`);
+          const dateB = new Date(`${b.scheduled}T${timeB}`);
+
+          const diff = dateA - dateB;
+
+          if (diff !== 0 || !network) return diff;
+
+          return Number(a.woId) - Number(b.woId);
+        });
+
+        // ✅ ONLY visible list is replaced
+        state.allWoAssignAndWoIds = list;
       }),
 
 
@@ -345,6 +387,7 @@ export const useWorkOrderListStore = create(
         state.additionalFieldsById = {};
         state.tagsById = {};
         state.allWoAssignAndWoIds = [];
+        state.allWoAssignAndWoIdsMaster = [];
         state.woStatRenderFlagsById = {};
       });
     },
