@@ -82,95 +82,157 @@ const AttachPickerModal = ({
           handleNextPageNavigation();
           break;
 
-        case PickerTypes.DOCUMENT:
-          const galleryAttach = await launchImageLibrary({
-            mediaType: 'mixed', // allows both images and videos
-            selectionLimit: 1,
-            includeBase64: true,  // 0 = unlimited selection
-          });
-          const asset = galleryAttach.assets[0];
-          if (asset.type?.startsWith('image')) {
-            const resizedImage = await ImageResizer.createResizedImage(
-              asset.uri,
-              asset.width,
-              asset.height,
-              'JPEG',
-              80,
-              0
-            );
-            await PostAttachmentMedia(
-              {
-                ...asset,
-                uri: resizedImage.uri, // for RNFS.readFile fallback
-                fileCopyUri: resizedImage.uri, // ✅ for compression functions
-                name: resizedImage.name,
-              },
-              companyId,
-            );
-          }
-          else {
-            await PostAttachmentMedia(
-              {
-                ...asset,
-                uri: asset.uri, // for RNFS.readFile fallback
-                fileCopyUri: asset.uri, // ✅ for compression functions
-                name: asset.fileName,
-              },
-              companyId,
-            );
-          }
+      case PickerTypes.DOCUMENT:
+  const galleryAttach = await launchImageLibrary({
+    mediaType: 'mixed',
+    selectionLimit: 0,
+    includeBase64: true,
+  });
 
-          break;
+  const assets = galleryAttach.assets;
+  if (!assets || assets.length === 0) break;
 
-        case PickerTypes.PICKERAUDIO:
-          res = await pick({
-            type:
-              mode === 'gallery'
-                ? [types.images] // Only images
-                : [types.images, types.audio, types.video, types.pdf, types.plainText], // All files
-          });
+  setLoading(true);
 
-          const file = res[0];
+  // ✅ wrap entire upload loop in a Promise
+  await new Promise(async (resolve) => {
+    const results = { success: [], failed: [] };
 
-          const [localCopy] = await keepLocalCopy({
-            files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
-            destination: 'cachesDirectory',
-          });
+    for (const asset of assets) {
+      try {
+        if (asset.type?.startsWith('image')) {
+          const resizedImage = await ImageResizer.createResizedImage(
+            asset.uri,
+            asset.width,
+            asset.height,
+            'JPEG',
+            80,
+            0
+          );
+          await PostAttachmentMedia(
+            {
+              ...asset,
+              uri: resizedImage.uri,
+              fileCopyUri: resizedImage.uri,
+              name: resizedImage.name,
+            },
+            companyId,
+          );
+        } else {
+          await PostAttachmentMedia(
+            {
+              ...asset,
+              uri: asset.uri,
+              fileCopyUri: asset.uri,
+              name: asset.fileName,
+            },
+            companyId,
+          );
+        }
+        results.success.push(asset.fileName);
+      } catch (error) {
+        console.error(`Failed: ${asset.fileName}`, error?.message);
+        results.failed.push(asset.fileName);
+      }
+    }
 
-          // ✅ Extract MIME and extension
-          const mimeType = file.type || file.nativeType || '';
-          const extension = file.name?.split('.').pop()?.toLowerCase();
+    resolve(results); // ✅ resolves only after ALL assets processed
+  }).then((results) => {
+    setLoading(false); // ✅ hide loader only after all done
 
-          // ✅ Allowed types
-          const allowedTypes =
-            mode === 'gallery'
-              ? ['image/']
-              : ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+    if (results.failed.length > 0) {
+      Alert.alert(
+        'Upload Summary',
+        `${results.success.length} uploaded successfully.\n${results.failed.length} failed: ${results.failed.join(', ')}`,
+      );
+    }
 
-          const allowedExtensions =
-            mode === 'gallery'
-              ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
-              : ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+    // ✅ close modal only after everything is done
+    handleAttachPickerModal();
+    closeModal();
+  });
 
-          // ✅ Validation
-          const isValid =
-            allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
-            (extension && allowedExtensions.includes(extension));
+  break;
 
-          if (isValid) {
-            await PostAttachmentMedia(
-              {
-                ...file,
-                uri: localCopy.localUri, // for RNFS.readFile fallback
-                fileCopyUri: localCopy.localUri, // ✅ for compression functions
-              },
-              companyId,
-            );
-          } else {
-            Alert.alert('Unsupported file', 'The selected file type is not allowed.');
-          }
-          break;
+case PickerTypes.PICKERAUDIO:
+  res = await pick({
+    type:
+      mode === 'gallery'
+        ? [types.images]
+        : [types.images, types.audio, types.video, types.pdf, types.plainText],
+    allowMultiSelection: true,
+  });
 
+  if (!res || res.length === 0) break;
+
+  const allowedTypes =
+    mode === 'gallery'
+      ? ['image/']
+      : ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+
+  const allowedExtensions =
+    mode === 'gallery'
+      ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
+      : ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+
+  setLoading(true);
+
+  // ✅ wrap entire upload loop in a Promise
+  await new Promise(async (resolve) => {
+    const audioResults = { success: [], failed: [] };
+
+    for (const file of res) {
+      try {
+        const mimeType = file.type || file.nativeType || '';
+        const extension = file.name?.split('.').pop()?.toLowerCase();
+
+        const isValid =
+          allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
+          (extension && allowedExtensions.includes(extension));
+
+        if (!isValid) {
+          audioResults.failed.push(`${file.name} (unsupported type)`);
+          continue;
+        }
+
+        const [localCopy] = await keepLocalCopy({
+          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+          destination: 'cachesDirectory',
+        });
+
+        await PostAttachmentMedia(
+          {
+            ...file,
+            uri: localCopy.localUri,
+            fileCopyUri: localCopy.localUri,
+          },
+          companyId,
+        );
+
+        audioResults.success.push(file.name);
+      } catch (error) {
+        console.error(`Failed: ${file.name}`, error?.message);
+        audioResults.failed.push(file.name);
+      }
+    }
+
+    resolve(audioResults); // ✅ resolves only after ALL files processed
+  }).then((audioResults) => {
+    setLoading(false); // ✅ hide loader only after all done
+
+    if (audioResults.failed.length > 0) {
+      Alert.alert(
+        'Upload Summary',
+        `${audioResults.success.length} uploaded successfully.\n${audioResults.failed.length} failed: ${audioResults.failed.join(', ')}`,
+      );
+    }
+
+    // ✅ close modal only after everything is done
+    handleAttachPickerModal();
+    closeModal();
+  });
+
+  break;
         case PickerTypes.PICKERVIDEO:
           handleVideoPageNavigation();
           break;
@@ -190,118 +252,99 @@ const AttachPickerModal = ({
     }
   };
  
-  const PostAttachmentMedia = async (item, companyId) => {
-    const uuidNo = await generateUuidGlobal();
+ const PostAttachmentMedia = async (item, companyId) => {
+  const uuidNo = await generateUuidGlobal();
+  const user = await getUserFromStorageAsync(Strings.EMPID);
+  let base64Content = '';
+  let base64Content_original = '';
+  const safeUri = decodeURIComponent(item?.uri);
+  const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
+
+  if (item?.type?.includes('image/')) {
+    base64Content = await compressImagefun(safeCopyUri);
+    base64Content_original = await originalImageCompressFun(safeCopyUri);
+  } else if (item?.type?.includes('video/')) {
+    await handleimg('Video_Gallery', {...item, path: safeUri});
+    return;
+  } else {
     try {
-      setLoading(true);
-      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-      let base64Content = '';
-      let base64Content_original = '';
-      let compressedUri = '';
-      let Original_compressedUri = '';
-      const safeUri = decodeURIComponent(item?.uri);
-      const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
-      if (item?.type?.includes('image/')) {
-        base64Content = await compressImagefun(safeCopyUri);
-        base64Content_original = await originalImageCompressFun(
-          safeCopyUri,
-        );
-      } else if (item?.type?.includes('video/')) {
-      await handleimg('Video_Gallery', {...item, path: safeUri});
-      setLoading(false);
-      return;
-      } else {
-        try {
-          base64Content = await RNFS.readFile(safeUri, 'base64');
-        } catch (error) {}
-      }
- 
-      const localinpObj = {
-        file_type: item?.type,
-        filename: `${MathTruncHandler(
-          selectedStep?.workorder_step_id,
-        )}_${item?.name.replace(/\s+/g, '_')}`,
-        content:
-          safeCopyUri?.includes('.doc') ||
-          safeCopyUri?.includes('.xls') ||
-          safeCopyUri?.includes('.txt')
-            ? safeCopyUri
-            : safeUri,
-        technician: typeof user === 'string' ? user : JSON.parse(user),
-        customer: custNo,
-        workorder: sono,
-        equipment: 0,
-        workorder_workflow: selectedStep?.work_order_workflow_id,
-        workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
-        file_path: safeCopyUri,
-        compressed_uri:
-          !item?.type?.includes('application/') && base64Content?.compressedUri,
-      };
- 
-      let localfileattachmentscompressed = '';
-      if (!item?.type?.includes('application/')) {
-        localfileattachmentscompressed = await storeLocalDeviceAttachments(
-          localinpObj.filename,
-          base64Content?.compressedUri,
-        );
-      }
- 
-      const inpObj = {
-        file_type: item?.type,
-        filename: `${reference_id ?? uuid_id}_${item?.name.replace(
-          /[^\w.-]/g,
-          '_',
-        )}`,
-        content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-        work_order_id: sono ? sono : wonum,
-        reference_id: reference_id,
-        reference_type: reference_type,
-        content_original: base64Content_original?.base64_original
-          ? base64Content_original?.base64_original
-          : '',
-        uuid_uuid: uuidNo,
-        id: uuidNo,
-        isConnected: isConnected,
-          created_date:`${new Date()}`
-      };
-      const ifFileExists = await checkWorkOrderAttachmentExists(
-        inpObj.reference_id,
-        inpObj.filename,
-      );
-      if (ifFileExists) {
-        Alert.alert('File Already Exsits!');
-        setLoading(false);
-        handleAttachPickerModal();
-        closeModal();
-      } else {
-        let img = {
-          thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-          // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
-          'thumbnail-name': inpObj.filename,
-          filename: inpObj?.filename,
-          file_path: safeCopyUri,
-          original_file_path: safeCopyUri,
-          file_type: inpObj?.file_type,
-          attachment_type: inpObj?.file_type,
-          ...inpObj,
-        };
-        mediapicker === 'true' && handleMediaImg(inpObj);
-        handleimg(
-          img,
-          {...inpObj, ...img},
-          selectedStep,
-          localinpObj,
-          companyId,
-        );
-        setLoading(false);
-        handleAttachPickerModal();
-        closeModal();
-      }
-    } catch (error) {
-      Alert.alert('Error', error?.message);
-      setLoading(false);
-    }
+      base64Content = await RNFS.readFile(safeUri, 'base64');
+    } catch (error) {}
+  }
+
+  const localinpObj = {
+    file_type: item?.type,
+    filename: `${MathTruncHandler(selectedStep?.workorder_step_id)}_${item?.name.replace(/\s+/g, '_')}`,
+    content:
+      safeCopyUri?.includes('.doc') ||
+      safeCopyUri?.includes('.xls') ||
+      safeCopyUri?.includes('.txt')
+        ? safeCopyUri
+        : safeUri,
+    technician: typeof user === 'string' ? user : JSON.parse(user),
+    customer: custNo,
+    workorder: sono,
+    equipment: 0,
+    workorder_workflow: selectedStep?.work_order_workflow_id,
+    workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
+    file_path: safeCopyUri,
+    compressed_uri: !item?.type?.includes('application/') && base64Content?.compressedUri,
   };
+
+  if (!item?.type?.includes('application/')) {
+    await storeLocalDeviceAttachments(
+      localinpObj.filename,
+      base64Content?.compressedUri,
+    );
+  }
+
+  const inpObj = {
+    file_type: item?.type,
+    filename: `${reference_id ?? uuid_id}_${item?.name.replace(/[^\w.-]/g, '_')}`,
+    content: base64Content?.base64 ? base64Content?.base64 : base64Content,
+    work_order_id: sono ? sono : wonum,
+    reference_id: reference_id,
+    reference_type: reference_type,
+    content_original: base64Content_original?.base64_original
+      ? base64Content_original?.base64_original
+      : '',
+    uuid_uuid: uuidNo,
+    id: uuidNo,
+    isConnected: isConnected,
+    created_date: `${new Date()}`,
+  };
+
+  const ifFileExists = await checkWorkOrderAttachmentExists(
+    inpObj.reference_id,
+    inpObj.filename,
+  );
+
+  if (ifFileExists) {
+    // ✅ throw so loop tracks it as failed
+    throw new Error(`File already exists: ${item?.name}`);
+  }
+
+  // ✅ wrap handleimg in a Promise so we await its full completion
+  await new Promise((resolve, reject) => {
+    try {
+      let img = {
+        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+        'thumbnail-name': inpObj.filename,
+        filename: inpObj?.filename,
+        file_path: safeCopyUri,
+        original_file_path: safeCopyUri,
+        file_type: inpObj?.file_type,
+        attachment_type: inpObj?.file_type,
+        ...inpObj,
+      };
+      mediapicker === 'true' && handleMediaImg(inpObj);
+      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
+      resolve(); // ✅ resolves after handleimg is called
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
  
  
   return (
