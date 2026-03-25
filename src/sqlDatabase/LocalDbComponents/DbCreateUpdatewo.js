@@ -1,7 +1,7 @@
 import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable} from './DbAssignmentTable';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const createandUpdateWoFn = async (
   woitem,
@@ -10,7 +10,6 @@ export const createandUpdateWoFn = async (
   technicinan_code,
   assignment_id
 ) => {
-  const techId = await getUserFromStorageAsync(Strings.TECH_ID);
   try {
     db.transaction(async tx => {
       tx.executeSql(
@@ -296,7 +295,7 @@ export const insertWorkOrderOfflineDb = (
 ) => {
   try {
     return new Promise(async (resolve, reject) => {
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       db.transaction(async tx => {
         tx.executeSql(
           'SELECT COUNT(*) AS count FROM work_order WHERE work_order_id = ?',

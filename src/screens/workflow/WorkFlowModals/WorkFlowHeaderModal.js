@@ -38,6 +38,7 @@ import RequiredIcon from '../../../assets/Images/Required.svg';
 import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -115,8 +116,8 @@ const WorkFlowHeaderModal = ({
   }, [title]);
 
   const shareOptionModalFun = async item => {
-    const User = await getUserFromStorageAsync('EmpID');
-    const Password = await getUserFromStorageAsync('pswd');
+    const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
+    const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
     const company =await getUserFromStorageAsync('companyId')
     const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 

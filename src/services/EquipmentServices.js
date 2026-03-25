@@ -40,6 +40,7 @@ import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
 export const addEquipmentFun = async (
   technician,
@@ -56,7 +57,6 @@ export const addEquipmentFun = async (
       isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
     );
 
-    const token = await getUserFromStorageAsync(TOKEN);
     let onlineInpObj = {...inpObj};
     const {equipmentAdditionalField, ...rest} = onlineInpObj;
     const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(
@@ -106,7 +106,7 @@ export const addEquipmentFun = async (
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
           body: JSON.stringify(obj),
         });
@@ -245,7 +245,7 @@ export const addEquipmentFun = async (
 };
 
 export const equipAdditionalFieldFun = async () => {
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id =  useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -306,11 +306,10 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
     isConnected,
   );
   if (isConnected) {
-    const token = await getUserFromStorageAsync(TOKEN);
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${getToken()}`,
     };
     await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
@@ -354,7 +353,6 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
 
 export const updateWoWfEquipment = async inputObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     addTransactionInUUID(inputObj, uuidNo);
@@ -384,7 +382,7 @@ export const updateWoWfEquipment = async inputObj => {
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${getToken()}`,
           },
           JSON.stringify(inputObj),
         )
@@ -418,10 +416,9 @@ export const handleBulkEquipmentSaveDelete = async (
   try {
     let res = {};
     const deviceToken = await DeviceInfo.getUniqueId();
-    const token = await getUserFromStorageAsync(TOKEN);
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const obj = {
       device_local_db_id: 2,
       device_id: 1,
@@ -463,7 +460,7 @@ export const handleBulkEquipmentSaveDelete = async (
           {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
 
           JSON.stringify(obj),
@@ -533,7 +530,7 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
 
     // Run all operations in parallel using map + Promise.all
@@ -578,7 +575,6 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 
 export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg, manualPageNo) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
         `/Manuals/ManualsSearch?modelCode=${modalnumber}&manufacturerName=${manufacturecode}&alt_mfg=${alt_mfg}&page=${manualPageNo}&count=${100}`,
@@ -587,7 +583,7 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -604,7 +600,6 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg,
 
 export const getEqptManualsBase64 = async (manufacturecode, modalnumber, path, manualPageNo) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
         `/Manuals/GetModelsBytes?path=${path}`,
@@ -613,7 +608,7 @@ export const getEqptManualsBase64 = async (manufacturecode, modalnumber, path, m
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -634,7 +629,6 @@ export const getViewEqptManualsAsync = async (
   manufCode,
 ) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
         `/Manuals/ManualsDocument?manualCode=${manualCode}&manualName=${manualName}&manufacturerCode=${manufCode}`,
@@ -643,7 +637,7 @@ export const getViewEqptManualsAsync = async (
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -660,7 +654,6 @@ export const getViewEqptManualsAsync = async (
 
 export const getManualCountAsync = async (manufacturecode, modalnumber) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const response = await fetch(
       Environment.middleWareUrl +
         `/Manuals/ManualsCount?modelCode=${modalnumber}&manufacturerCode=${manufacturecode}`,
@@ -669,7 +662,7 @@ export const getManualCountAsync = async (manufacturecode, modalnumber) => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -708,7 +701,6 @@ export const getCustomerEquipmentCount = custId => {
 
 export const getEquipmentModelNumers = async url => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + url,
@@ -717,7 +709,7 @@ export const getEquipmentModelNumers = async url => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -750,7 +742,6 @@ export const getEquipmentModelNumers = async url => {
 
 export const getEquipmentTypesAndManufacturers = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const url = `/Manuals/GetActiveBrandsAndEquipTypes`
     const response = await fetch(
       Environment.middleWareUrl + url,
@@ -759,7 +750,7 @@ export const getEquipmentTypesAndManufacturers = async () => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -792,7 +783,7 @@ export const getEquipmentTypesAndManufacturers = async () => {
 
 export const getManfAndEquipTypesFromDb = async () => {
   try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     if (!sponsorId) {
       return { equipTypes: [], manufacturers: [] };
@@ -857,7 +848,7 @@ export const getManfAndEquipTypesFromDb = async () => {
 
 export const getEquipmentAddPreferencesBasedOnEquipType = async equipCode => {
   try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     if (!sponsorId) return [];
 
     return new Promise((resolve, reject) => {

@@ -40,6 +40,7 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageResizer from 'react-native-image-resizer';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
  
 const AttachPickerModal = ({

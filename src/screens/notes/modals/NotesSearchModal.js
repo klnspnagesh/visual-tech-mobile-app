@@ -10,11 +10,11 @@ import {SearchDimensions, FontsFamily} from '../../../utils/Values';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import NoteDelete2Styles from './NoteDeleteModalStyles';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../../services/WorkOrderService';
 import {searchNotesFilter} from '../../../utils/SearchUtils';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -32,7 +32,7 @@ const NotesSearchModal = ({
   };
 
   const getWorkOrdersDetails = React.useCallback(async () => {
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(sono, user, custNo);
     setNoteListforFilter(res?.notes);
   }, [sono, custNo]);

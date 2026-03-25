@@ -8,7 +8,6 @@ import {
   action,
   referenceType,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
 import {
   insertOrUpdateNotesToDb,
@@ -26,10 +25,10 @@ import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         Environment.ninePackUrl +
@@ -37,7 +36,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )
@@ -100,13 +99,12 @@ export const addWorkFlowNotesAsync = async (
       data: inpObj,
     };
     if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const response = await fetch(requestUrl, {
         method: 'POST',
         headers:{
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
         body: JSON.stringify(obj),
       });
@@ -244,7 +242,6 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
   try {
     // Online call
     const network = await InternetConnectionCheck();
-    const token = await getUserFromStorageAsync(TOKEN);
 
     if (network) {
       const response = await ReactNativeBlobUtil.fetch(
@@ -254,7 +251,7 @@ export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         JSON.stringify(inpObj),
       );
@@ -337,11 +334,10 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
     });
 
     if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
 
       try {
@@ -495,9 +491,8 @@ export const getNotesBasedOnIds = async (
   workordWorkflowId, // Fixed typo in the parameter name
   workordStepId,
 ) => {
-  const user = await getUserFromStorageAsync(Strings.EMPID);
+  const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         Environment.ninePackUrl +
@@ -505,7 +500,7 @@ export const getNotesBasedOnIds = async (
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())

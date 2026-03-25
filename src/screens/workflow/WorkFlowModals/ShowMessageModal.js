@@ -20,6 +20,7 @@ const ShowMessageModal = ({
     multipleActions,
     primaryResponseButton,
     secondaryResponseButton,
+    primaryButtonIcon,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -61,6 +62,8 @@ const ShowMessageModal = ({
                       text={primaryResponseButton}
                       onClick={handleMessageModal}
                       textStyle={styles.buttonText2(fontSize)}
+                      SvgIcon={primaryButtonIcon ? primaryButtonIcon : null}
+                      iconStyle={{marginLeft:4}}
                     />
                   </View>
                   </View>
