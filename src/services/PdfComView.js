@@ -36,6 +36,9 @@ import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/Work
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { COMPDF_LICENSE } from '@env';
+import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
+import CheckRing from '../assets/Images/CheckRing.svg';
+import { useFontSize } from '../components/FontSizeContext';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -48,6 +51,7 @@ const PdfComView = ({route, navigation}) => {
   } = route.params;
   const uuid_id = useUuid();
   const isConnected = useIsConnected();
+  const {fontSize} = useFontSize();
   const share_icon = require('../assets/Images/Shareimg.png')
   // const {saveFlagForTabRender} = useTabData();
   const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
@@ -161,17 +165,19 @@ const PdfComView = ({route, navigation}) => {
       if (errorSteps.length > 0) {
         const stepsList = errorSteps
           .map((field, index) => `${index + 1}. ${field?.fieldName} : ${field?.fieldValue}`)
-          .join('\n');
+          .join('\n\n');
           
         setMessageModalVisible(true);
         setShowMessage(
+          <View>
           <Text>
-            <Text style={{ color: Colors.red }}>
+            <Text style={styles.messageModalText(fontSize)}>
               There should be only numeric values for the following step(s):
             </Text>
             {'\n'}
             {stepsList}
-          </Text>,
+          </Text>
+          </View>
         );
 
 
@@ -238,16 +244,18 @@ const PdfComView = ({route, navigation}) => {
 
         const stepsList = uniqueFields
           .map((field, index) => `${index + 1}. ${field}`)
-          .join('\n');
+          .join('\n\n');
 
         setShowMessage(
+          <View>
           <Text>
-            <Text style={{ color: Colors.red }}>
+            <Text style={styles.messageModalText(fontSize)}>
               You should only select one checkbox for the following step(s):
             </Text>
             {'\n'}
             {stepsList}
-          </Text>,
+          </Text>
+          </View>
         );
 
         setMessageModalVisible(true);
@@ -315,16 +323,18 @@ const PdfComView = ({route, navigation}) => {
 
         const stepsList = uniqueFields
           .map((field, index) => `${index + 1}. ${field}`)
-          .join('\n');
+          .join('\n\n');
 
         setShowMessage(
+          <View>
           <Text>
-            <Text style={{ color: Colors.red }}>
+            <Text style={styles.messageModalText(fontSize)}>
               Selected choices are not available for mentioned fields. Please pick a different option.
             </Text>
             {'\n'}
             {stepsList}
-          </Text>,
+          </Text>
+          </View>
         );
 
         setMessageModalVisible(true);
@@ -1704,6 +1714,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
         showMessage={showMessage}
         multipleActions={false}
         primaryResponseButton={Strings.BTNPOSITIVE}
+        primaryButtonIcon={CheckRing}
       />)}
       {discardModalVisible && (
         <CreateWoSaveDiscardModal
@@ -1757,6 +1768,12 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  messageModalText: (fontSize) => ({
+    color: Colors.red,
+    marginBottom: 10,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  })
 });
 
 export default PdfComView;

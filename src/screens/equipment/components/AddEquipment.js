@@ -38,6 +38,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
@@ -353,13 +354,15 @@ const AddEquipment = ({route, navigation}) => {
           ));
           setMessageModalVisible(true);
           setShowMessage(
+            <View>
             <Text>
-              <Text style={{ color: Colors.red, marginBottom: 10 }}>
+              <Text style={styles.messageModalText(fontSize)}>
                 The following equipment(s) are tied to the workflow(s) listed below.
                 Are you sure you want to remove them?{"\n\n"}
               </Text>
               {formattedList}
             </Text>
+            </View>
           );
         }else{
           handleAddEquipmentSave();
@@ -781,6 +784,8 @@ const AddEquipment = ({route, navigation}) => {
         multipleActions={true}
         primaryResponseButton={Strings.REMOVE}
         secondaryResponseButton={Strings.BTNNEGITIVE}
+        primaryButtonImageUrl={require('../../../assets/Images/trash.png')}
+        secondaryButtonIcon={CloseRoundIcon}
       />)}
     </View>
   );
@@ -862,4 +867,10 @@ color:Colors.black
     letterSpacing: 0.5,
     textAlign:'center'
   }),
+  messageModalText: (fontSize) => ({
+    color: Colors.red,
+    marginBottom: 10,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  })
 });

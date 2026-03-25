@@ -21,6 +21,9 @@ const ShowMessageModal = ({
     primaryResponseButton,
     secondaryResponseButton,
     primaryButtonIcon,
+    secondaryButtonIcon,
+    primaryButtonImageUrl,
+    secondaryButtonImageUrl,
 }) => {
   const {fontSize} = useFontSize();
 
@@ -53,6 +56,10 @@ const ShowMessageModal = ({
                       text={secondaryResponseButton}
                       onClick={closeModal}
                       textStyle={styles.buttonText2(fontSize)}
+                      SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : null}
+                      imageUrl={secondaryButtonImageUrl ? secondaryButtonImageUrl : null}
+                      imageStyle={styles.buttonImageStyle}
+                      iconStyle={styles.buttonIconStyle}
                     />
                   </View>
                   }
@@ -63,7 +70,9 @@ const ShowMessageModal = ({
                       onClick={handleMessageModal}
                       textStyle={styles.buttonText2(fontSize)}
                       SvgIcon={primaryButtonIcon ? primaryButtonIcon : null}
-                      iconStyle={{marginLeft:4}}
+                      imageUrl={primaryButtonImageUrl ? primaryButtonImageUrl : null}
+                      imageStyle={styles.buttonImageStyle}
+                      iconStyle={styles.buttonIconStyle}
                     />
                   </View>
                   </View>
@@ -93,9 +102,9 @@ const styles = StyleSheet.create({
     // elevation: 5,
   },
   cancelButton: {
-    width: '55%',
+    width: '65%',
     // backgroundColor: Colors.blue7,
-    height: 38,
+    height: 35,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
@@ -115,10 +124,10 @@ const styles = StyleSheet.create({
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: 'black',
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    fontFamily:FontsFamily.SOFIAPROSEMIBOLD
+    fontFamily:FontsFamily.SOFIAPROBOLD
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText3: fontSize => ({
@@ -145,12 +154,21 @@ const styles = StyleSheet.create({
     customButtonView: {
         flexDirection: FlexProps.DIRECTIONROW,
         justifyContent: JustifyContentProps.SPACEEVENLY,
-        marginTop: 12,
+        marginTop: 20,
         marginBottom: 0,
     },
   contentView: {
     paddingHorizontal: 15,
     marginTop: 2,
     borderRadius: 8,
+  },
+  buttonImageStyle: {
+    height: 20,
+    width: 20,
+    resizeMode: 'contain',
+    marginLeft: 4
+  },
+  buttonIconStyle: {
+    marginLeft: 4
   },
 });
