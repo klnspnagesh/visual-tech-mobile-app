@@ -292,7 +292,7 @@ const Workorderstyles = StyleSheet.create({
   iconStyle: {marginRight: 2},
   woEqipLibInsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 3,
+    // marginTop: 3,
     alignItems: 'center',
   },
   woEquipLibMainView: {
@@ -379,13 +379,13 @@ const Workorderstyles = StyleSheet.create({
     marginRight: 8,
   }),
   personIconFigmablur: iconSize => ({
-    marginRight: 12,
+    // marginRight: 12,
     tintColor: Colors.gray7,
   }),
   locationIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 8,
+    // marginRight: 8,
   }),
   shareIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
