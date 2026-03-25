@@ -262,7 +262,7 @@ export const useWorkOrderListStore = create(
         }
       }),
 
-    upsertContactById: (contact, woId) =>
+    upsertContactById: (contact, custId) =>
       set((state) => {
         if (!contact || contact.contact_id == null) return;
         const id = Number(contact.contact_id);
@@ -271,7 +271,7 @@ export const useWorkOrderListStore = create(
 
         // After upserting contact, ensure the assignment's contactId is in sync
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
-          return String(assignment.woId) === String(woId);
+          return String(assignment.customerId) === String(custId);
         });
 
         if (assignmentEntry) {
@@ -281,20 +281,20 @@ export const useWorkOrderListStore = create(
             contactId: id,
           };
         } else {
-          console.warn(`No assignment found for woId ${woId} when upserting contact.`);
+          console.warn(`No assignment found for woId ${custId} when upserting contact.`);
         }
       }),
 
-    deleteContactById: (contactId, woId) =>
+    deleteContactById: (contactId, custId) =>
       set((state) => {
         const id = Number(contactId);
         delete state.contactsById[id];
 
-        const woIdStr = String(woId);
+        const woIdStr = String(custId);
 
         Object.entries(state.assignments).forEach(
           ([assignment]) => {
-            if (String(assignment.woId) === woIdStr) {
+            if (String(assignment.customerId) === woIdStr) {
               assignment.contactId = null; // Assuming one contact per assignment
             }
           }

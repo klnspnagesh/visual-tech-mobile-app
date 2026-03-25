@@ -429,8 +429,8 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         // setWorkOrderList(sortedArray);
         // setWoListforFilter(sortedArray);
         // setLoading(false);
-       await startBackgroundTask(res);
         await fetchOpenWoList(techId);
+       await startBackgroundTask(res);
 
     } catch (error) {
     } finally {

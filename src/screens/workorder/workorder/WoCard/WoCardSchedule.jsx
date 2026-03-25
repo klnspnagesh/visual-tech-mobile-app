@@ -16,7 +16,7 @@ import Environment, { mapsNavigation, secretKeys } from '../../../../config/Envi
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useAssignmentContacts, useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
