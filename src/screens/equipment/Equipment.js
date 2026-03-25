@@ -14,7 +14,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
@@ -55,6 +54,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import ArrowIcon from '../../assets/Images/arrow.svg';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -164,7 +164,7 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   };
   const getWorkOrdersDetails = React.useCallback(async () => {
     setLoading(true);
-    const user = await getUserFromStorageAsync(Strings.EMPID);
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
     dynamicHeader

@@ -1,8 +1,8 @@
 import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable} from './DbAssignmentTable';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const DbWorkOrderDuplicate = (data, cID) => {
   return new Promise((resolve, reject) => {
@@ -71,10 +71,7 @@ export const DbWorkOrderDuplicate = (data, cID) => {
                   const insertedData = rows.raw(); // Get the fetched data
 
                   if (insertedData.length > 0) {
-                    const techId = await getUserFromStorageAsync(
-                      Strings.TECH_ID,
-                    );
-
+                    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
                     const reswo = insertWOinAssignmentTable(
                       data,
                       insertedData[0]?.scheduled,
@@ -109,7 +106,7 @@ export const insertEquipmentDuplicateWoCreate = async (
   workorder,
   workOrderWorkflowid,
 ) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   try {
     const promises = items.map(
@@ -262,8 +259,7 @@ export const insertEquipmentDuplicateWoCreate = async (
 };
 
 export const insertWorkorderEquipment = async (dataObj, workorder, transID) => {
-  const sponcer_id = await getUserFromStorageAsync(Strings.SPONSOR);
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   return new Promise((resolve, reject) => {
     try {

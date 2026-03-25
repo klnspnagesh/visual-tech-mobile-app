@@ -1,5 +1,5 @@
 import { MathTruncHandler } from '../../components/MathTruncHandler';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
@@ -173,7 +173,7 @@ export const findByRecordeRcentViewExists = async (
   workorderId,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -211,7 +211,7 @@ export const findByCustomerRcentViewExists = async (
   referenceType,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -242,7 +242,7 @@ export const findByEquipmentRcentViewExists = async (
   referenceType,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {

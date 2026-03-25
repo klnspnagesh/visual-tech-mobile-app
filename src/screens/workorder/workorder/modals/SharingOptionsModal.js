@@ -27,6 +27,7 @@ import Toast from '../../../../utils/Toast';
 import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
+import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 
 const SharingOptionsModal = ({ visible, close, url, item }) => {
 
@@ -169,13 +170,14 @@ const styles = StyleSheet.create({
   },
   modalView: {
     backgroundColor: Colors.white,
-    borderRadius: 8,
-    padding: 10,
+    borderRadius: moderateScale(8),
+    padding:  scale(12),
     justifyContent: 'space-around',
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: scale(6),
   },
 
   closeBtn: {
@@ -183,25 +185,25 @@ const styles = StyleSheet.create({
   },
 
   hitSlop: {
-    top: 30,
-    bottom: 30,
-    left: 30,
-    right: 30,
+    top: scale(30),
+    bottom: scale(30),
+    left: scale(30),
+    right: scale(30),
   },
 
   hitSlopSmall: {
-    top: 10,
-    bottom: 10,
-    left: 10,
-    right: 10,
+    top: scale(10),
+    bottom: scale(10),
+    left: scale(10),
+    right: scale(10),
   },
   SharelinkTextinput: fontSize => ({
     width: '98%',
     borderColor: '#ccc',
     borderWidth: 1,
-    borderRadius: 5,
-    padding: 3,
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    borderRadius: moderateScale(5),
+    padding: scale(5),
+    fontSize:increaseFontSize(FontsValues.SMALLMEDIUM,fontSize),
   }),
   textclipStyle: {
     width: '92%',
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
   copyContainer: {
     flexDirection: 'row',
     width: '100%',
-    marginVertical: 5,
+    // marginVertical: scale(5),
     justifyContent: 'space-between',
   },
   copyIconWrapper: {
@@ -220,18 +222,19 @@ const styles = StyleSheet.create({
     width: '97%',
     alignSelf: 'center',
     justifyContent: 'space-between',
-    marginTop: 5,
+    marginTop: scale(6),
   },
   btnView: {
     flexDirection: 'row',
     width: '49%',
-    height: 35,
+    // height:  scale(34),
+    paddingVertical:scale(4),
     borderWidth: 1,
     borderBottomWidth: 3,
     borderColor: Colors.gray4,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 8,
+    borderRadius: moderateScale(8),
   },
   textStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

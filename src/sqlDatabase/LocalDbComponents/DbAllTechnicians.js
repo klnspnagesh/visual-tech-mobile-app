@@ -1,12 +1,12 @@
 import db from '../SqliteMainDb';
 import {getTechnicianAync} from '../../services/TechnicianService';
 import Strings from '../../utils/Strings';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const localdbAllTechnicians = async () => {
   try {
     const allTechnicians = await getTechnicianAync();
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     if (!allTechnicians?.data?.length) {
       return;
     }

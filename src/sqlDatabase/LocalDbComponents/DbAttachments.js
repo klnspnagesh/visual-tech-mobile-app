@@ -1,5 +1,4 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
   ACCEPT,
@@ -7,7 +6,6 @@ import {
   CONTENT_TYPE,
   ContentTypes,
   notesTagsTypes,
-  TOKEN,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -20,6 +18,7 @@ import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from 
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { getToken } from '../../store/globalStore';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -260,7 +259,7 @@ export const updateAttachmentLink = async (
           tx.executeSql(
             `
               UPDATE attachment_link
-              SET attachment_id = ?, sponsor_id = ?, created_by = ?, created_date = ?, attachment_link_id = ?
+              SET attachment_id = ?, sponsor_id = ?, created_by = ?, created_date = ?, attachment_link_id = ?, is_primary = ?
               WHERE attachment_id = ? AND reference_id = ? AND reference_type = ?
             `,
             [
@@ -269,6 +268,7 @@ export const updateAttachmentLink = async (
               serverAttachmentId?.created_by,
               serverAttachmentId?.created_date,
               serverAttachmentId?.attachment_link_id,
+              Number(serverAttachmentId?.primary) || 0,
               uuid_id,            // old uuid
               serverAttachmentId?.reference_id,
               serverAttachmentId?.reference_type,
@@ -728,8 +728,9 @@ export const insertAttachmentLink = async attachmentLinkData => {
                   attachment_id,
                   is_primary,
                   created_by,
-                  created_date
-                ) VALUES (?, ?, ?, ?, ?, ?, ?);
+                  created_date,
+                  attachment_link_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
               `;
 
               const insertValues = [
@@ -740,6 +741,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 Number(attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
+                attachmentLinkData?.attachment_link_id
               ];
 
               tx.executeSql(
@@ -783,11 +785,10 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       isConnected,
     );
     if (isConnected) {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
