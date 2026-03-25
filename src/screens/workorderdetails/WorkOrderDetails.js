@@ -1107,10 +1107,7 @@ const CONTACT_SIZE = { avatar: 30 };
                         {subscribedPackages?.hasVisualTechLabor && (
                           <Pressable
                             onPress={navigateToTimeSheet}
-                            style={({ pressed }) => [
-                              styles.touchWrapper,
-                              pressed && styles.pressed,
-                            ]}
+                            style={styles.touchWrapper}
                           >
                             <View style={Workorderstyles.locationIconFigma(iconSize)}>
                               <TimeLogIcon
@@ -1124,11 +1121,8 @@ const CONTACT_SIZE = { avatar: 30 };
                       <Pressable
                         onPress={mapUrlHandler}
                         disabled={!mapUrl}
-                          style={({ pressed }) => [
-                              styles.touchWrapper,
-                              pressed && styles.pressed,
-                            ]}
-                        // hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
+                        style={styles.touchWrapper}
+                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                       >
                         <View style={Workorderstyles.locationIconFigma(iconSize)}>
                           <LocationIcon
@@ -1992,17 +1986,9 @@ const styles = StyleSheet.create({
     color: Colors.black2,
   }),
     touchWrapper: {
-      // paddingHorizontal: scale(8),
-    padding:scale(4),
-    paddingBottom:0,
-    paddingTop:0,
+    paddingHorizontal: scale(4),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-  pressed: {
-    backgroundColor: 'rgba(0,0,0,0.08)',
-  },
-
 });

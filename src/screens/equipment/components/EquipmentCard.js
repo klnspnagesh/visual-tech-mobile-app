@@ -1108,9 +1108,7 @@ const styles = StyleSheet.create({
   gap: 3,
 },
   touchWrapper: {
-    padding: scale(2),
-    paddingBottom: 0,
-    paddingTop: 0,
+    paddingHorizontal: scale(2),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',

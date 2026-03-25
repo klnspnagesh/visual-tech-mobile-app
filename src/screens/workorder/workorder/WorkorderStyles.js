@@ -15,6 +15,7 @@ import {
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
+import { scale } from '../../../utils/Responsive';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
@@ -133,10 +134,10 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   woCustNameandstatusView: {
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: 2,
+    marginTop: scale(2),
     flexWrap: 'wrap',
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -297,6 +298,7 @@ const Workorderstyles = StyleSheet.create({
   },
   woEquipLibMainView: {
     paddingHorizontal: 5,
+    paddingTop:scale(2),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: 'center',

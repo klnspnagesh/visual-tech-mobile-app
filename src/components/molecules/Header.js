@@ -513,9 +513,7 @@ const styles = StyleSheet.create({
   syncImg: {height: 28, width: 28, marginLeft: 5},
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
-    padding: scale(4),
-    paddingBottom: 0,
-    paddingTop: 0,
+    paddingHorizontal:scale(4),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',

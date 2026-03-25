@@ -919,15 +919,11 @@ const styles = StyleSheet.create({
     right: 20,
   },
   touchWrapper: {
-    padding: scale(4),
-    paddingBottom: 0,
-    paddingTop: 0,
+    paddingHorizontal: scale(4),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-
   hitSlop: {
     top: 10,
     bottom: 15,
