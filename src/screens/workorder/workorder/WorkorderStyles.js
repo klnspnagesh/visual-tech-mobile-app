@@ -15,6 +15,7 @@ import {
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import Strings from '../../../utils/Strings';
+import { scale } from '../../../utils/Responsive';
 
 const Workorderstyles = StyleSheet.create({
   mainView: {
@@ -133,10 +134,10 @@ const Workorderstyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   woCustNameandstatusView: {
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: 2,
+    marginTop: scale(2),
     flexWrap: 'wrap',
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -292,11 +293,12 @@ const Workorderstyles = StyleSheet.create({
   iconStyle: {marginRight: 2},
   woEqipLibInsideView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginTop: 3,
+    // marginTop: 3,
     alignItems: 'center',
   },
   woEquipLibMainView: {
     paddingHorizontal: 5,
+    paddingTop:scale(2),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: 'center',
@@ -379,13 +381,13 @@ const Workorderstyles = StyleSheet.create({
     marginRight: 8,
   }),
   personIconFigmablur: iconSize => ({
-    marginRight: 12,
+    // marginRight: 12,
     tintColor: Colors.gray7,
   }),
   locationIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),
     height: increaseIconSize(IconSizes.MEDIUM, iconSize),
-    marginRight: 8,
+    // marginRight: 8,
   }),
   shareIconFigma: iconSize => ({
     width: increaseIconSize(IconSizes.MEDIUM, iconSize),

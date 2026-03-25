@@ -16,6 +16,7 @@ import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import PropTypes from 'prop-types';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -101,6 +102,8 @@ const EquipmentDeleteModal = ({
           closeModal={closeModal}
           multipleActions={true}
           primaryResponseButton={Strings.REMOVE}
+          primaryButtonImageUrl={require('../../../assets/Images/trash.png')}
+          secondaryButtonIcon={CloseRoundIcon}
           secondaryResponseButton={Strings.BTNNEGITIVE}
         />
       </Modal>

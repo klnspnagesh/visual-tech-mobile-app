@@ -19,6 +19,9 @@ export const insertWOinAssignmentTable = async (
     let assignmentsData = [];
 
     technician.forEach((techCode, index) => {
+      const localAssignmentId = isConnected
+    ? `${assignment_id}_${techCode}`
+    : generateUuidV32();
       db.transaction(
         tx => {
           tx.executeSql(
@@ -84,7 +87,8 @@ export const insertWOinAssignmentTable = async (
                     techCode,
                     presentWorkOrder.interface_number,
                     presentWorkOrder.work_order_id,
-                    isConnected ? assignment_id : offlineAssignmentId
+                    localAssignmentId
+                    // isConnected ? assignment_id : offlineAssignmentId
                   ],
                   (innertx, insertResults) => {
                     handlePostUpdate(innertx, insertResults, techCode);

@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
 
   item: {
     flex: 1,
-    paddingVertical: scale(4),
+    paddingVertical: scale(2),
     alignItems: 'center',
     justifyContent: 'center',
   },
