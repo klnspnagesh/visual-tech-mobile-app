@@ -1111,3 +1111,44 @@ export const getClosestOpenAssignmentByTechnician = async (
   });
 };
 
+export const getOpenAssignDataViaWoid = async (workOrderId) => {
+  const loggedInSponsor =
+    useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `
+        SELECT
+          wo.*,
+          a.assignment_id,
+          a.status AS assignmentStatus,
+          a.scheduled,
+          a.scheduled_time,
+          a.technician_code,
+          a.reference_type,
+          a.interface_number
+        FROM assignment a
+        LEFT JOIN work_order wo
+          ON wo.work_order_id = a.work_order_id
+        WHERE a.work_order_id = ?
+          AND a.sponsor_id = ?
+          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+        ORDER BY
+          a.scheduled DESC,
+          a.scheduled_time DESC
+        LIMIT 1
+        `,
+        [workOrderId, loggedInSponsor],
+        (_, { rows }) => {
+          resolve(rows.length ? rows.item(0) : null);
+        },
+        (_, error) => {
+          console.error('getOpenAssignDataViaWoid error:', error);
+          reject(error);
+        }
+      );
+    });
+  });
+};
+``

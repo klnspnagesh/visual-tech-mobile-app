@@ -1287,7 +1287,7 @@ export const STATUS_FLOW = {
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
     Done: ["Done", "Suspend", "Departure"],
-    Suspend: ["Suspend"],
+    Suspend: ["Suspend", 'Resume'],
     Departure: ["Departure"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
