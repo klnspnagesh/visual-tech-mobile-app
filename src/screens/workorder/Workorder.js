@@ -410,6 +410,8 @@ await Promise.all(
   const filterWorkOrdersByDateRange = useCallback(async () => {
     try {
       const downloadcount = await getUserFromStorageAsync('DownloadCount');
+      const currentVersion = DeviceInfo.getVersion();
+      console.log(currentVersion,'hucfudfugef')
       const network = await InternetConnectionCheck();
       if (network && (downloadcount < 1 || downloadcount === undefined)) {
         setLoading(true);

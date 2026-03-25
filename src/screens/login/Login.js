@@ -280,10 +280,12 @@ const Login = ({ navigation, EsLintIssues }) => {
     for (const [key, value] of Object.entries(storageData)) {
       await saveUserInLocalStorageAsync(value, key);
     }
+    const appVersion = DeviceInfo.getVersion();
+    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
-const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
-await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     }
     setisvalid(false);
 
