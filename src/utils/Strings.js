@@ -107,7 +107,7 @@ export default {
   LIBRARY: 'Library',
   MEDIA: 'Media',
   WOWORKFLOWS: 'workflows',
-  MEDIACENTER2: 'Media Center',
+  MEDIACENTER2: 'Media',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',

@@ -24,6 +24,7 @@ import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter
 import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
 import useLabourStore from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
+import { isTablet } from '../utils/Responsive';
 
 
 // --------------------------------------------------
@@ -298,6 +299,7 @@ const styles = StyleSheet.create({
   },
   iconStyle: {
     padding: 0,
+    marginTop:isTablet() ? 5 :0
   },
   statusBox: {
     width: '100%',

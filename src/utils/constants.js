@@ -347,7 +347,7 @@ export const LABORTIMESHEET = 'LABORTIMESHEET';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
-export const MEDIA = 'Media Center';
+export const MEDIA = 'Media';
 export const DYNAMIC_HEADER = 'DynamicHeader';
 export const NOTES = 'Notes';
 export const SUPPORT_CHATS = 'SUPPORT_CHATS';
@@ -1287,7 +1287,7 @@ export const STATUS_FLOW = {
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
     Done: ["Done", "Suspend", "Departure"],
-    Suspend: ["Suspend"],
+    Suspend: ["Suspend", 'Resume'],
     Departure: ["Departure"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
