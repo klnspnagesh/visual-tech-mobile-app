@@ -51,7 +51,7 @@ const EquipInfoModal = ({
   }, []);
 const modalWidth = useMemo(() => {
   if (orientation === 'LANDSCAPE') {
-    return isTablet() ? width * 0.45 : width * 0.65;
+    return isTablet() ? width * 0.60 : width * 0.65;
   }
 
   return width * 0.95;
