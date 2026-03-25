@@ -590,7 +590,7 @@ const EquipmentCard = ({
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
           specificStepItem:attachmentItem.reference_id,
-          equipmentName: item?.equipment_type,
+         equipmentProps : { equipmentName: item?.equipment_type,
         equipmentId: item?.equipment_id,
         id: uId,
         route: newBuildRoute,
@@ -618,7 +618,7 @@ const EquipmentCard = ({
             ? route?.params?.route?.params?.interfacenumber
             : route?.params?.interface_number
               ? route?.params?.interface_number
-              : null,
+              : null},
         work_order_workflow_id: workorderworkflowid,
       });
     }

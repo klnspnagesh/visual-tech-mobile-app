@@ -65,37 +65,27 @@ const handleNavigation = (object) => {
   const respectedType = referenceTypeLabels[originalRefType];
   onClose()
   if (respectedType === 'Equipment') {
-    const {route} = props;
+    const {equipmentProps} = props?.route?.params;
+        console.log(equipmentProps,'Equipmentprops',referenceTypeObj)
+
      SubNavigation({
           to: Strings.TOP_EQUIP_TABS_NAVIGATION,
           params: {
             equipmentName: object?.equipment_type,
             equipmentId: object?.equipment_id,
-            id: route?.params?.id,
-            route: route?.params?.route,
-            equipObj: route?.params?.equipObj,
+            id: equipmentProps?.id,
+            route: equipmentProps?.route || {sono:referenceTypeObj?.work_order_id, customerName:referenceTypeObj?.customer_name},
+            equipObj: equipmentProps?.equipObj || referenceTypeObj,
             editable: false,
-            pageName:route?.params?.pageName,
-            from_screen: route?.params?.from_screen,
-            sono: route?.params?.sono,
-            mBoardProps:route?.params?.mBoardProps,
-            status: route?.params?.jobStatus
-              ? route?.params?.jobStatus
-              : route?.params?.status,
-            custName: route?.params?.custName
-              ? route?.params?.custName
-              : route.params.customerName,
-            custNo: route?.params?.custNo
-              ? route?.params?.custNo
-              : route?.params?.custItem,
-            interfacenumber: route?.params?.interfacenumber
-              ? route?.params?.interfacenumber
-              : route?.params?.route?.params?.interfacenumber
-                ? route?.params?.route?.params?.interfacenumber
-                : route?.params?.interface_number
-                  ? route?.params?.interface_number
-                  : null,
-            work_order_workflow_id: route?.params?.workorderworkflowid,
+            pageName:equipmentProps?.pageName || '',
+            from_screen: equipmentProps?.from_screen || '',
+            sono: referenceTypeObj?.workOrder?.work_order_id,
+            mBoardProps:{},
+            status: referenceTypeObj?.workOrder?.status,
+            custName: referenceTypeObj?.workOrder?.customer_name,
+            custNo: referenceTypeObj?.workOrder?.customer_id,
+            interfacenumber: referenceTypeObj?.workOrder?.interface_number,
+            work_order_workflow_id: referenceTypeObj?.work_order_workflow_id,
             screen: 'library',
           },
           navigation: navigation,
@@ -148,6 +138,19 @@ const handleNavigation = (object) => {
       },
       navigation: navigation,
     });
+  }
+  else if (respectedType === 'Customer') {
+    console.log(referenceTypeObj,'asdklgjlksadjglksadjg')
+     navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                screen: 'library',
+                custItem: referenceTypeObj?.customer_id,
+                wonum: referenceTypeObj?.workOrder?.work_order_id,
+                status: referenceTypeObj?.workOrder?.status,
+                interfacenumber: referenceTypeObj?.workOrder?.interface_number,
+                custName: referenceTypeObj?.name,
+                woName: referenceTypeObj?.workOrder?.name,
+                from_screen:Strings.FILEROOM
+              });
   }
   else {
     Alert.alert('Unknown reference type');

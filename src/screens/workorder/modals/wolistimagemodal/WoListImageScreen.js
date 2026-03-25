@@ -215,6 +215,7 @@ const fetchReferenceData = useCallback(() => {
         const { reference_id, reference_type } = rs.rows.item(0);
 
         const type = referenceTypeLabels[reference_type];
+        console.log(type,'typetype1234',reference_id, reference_type)
         const id = Number(reference_id);
 
         if (!type || !id) return;
@@ -244,16 +245,59 @@ const fetchReferenceData = useCallback(() => {
       };
     },
   },
-  Equipment: {
-    sql: `SELECT e.*, c.name AS customer_name
-          FROM equipment e
-          LEFT JOIN customer c ON c.customer_id = e.customer_id
-          WHERE e.equipment_id = ?`,
-    parse: (r) => ({
+Equipment: {
+  sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
+        FROM equipment e
+        LEFT JOIN customer c ON c.customer_id = e.customer_id
+        LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
+        LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
+        LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
+        WHERE e.equipment_id = ?
+        ORDER BY we.created_date DESC
+        LIMIT 1`,
+  parse: (r) => {
+    const workOrder = r.work_order_id ? {
+      work_order_id: r.work_order_id,
+      name: r.name,
+      status: r.status,
+      interface_number: r.interface_number,
+      customer_id: r.customer_id,
+      customer_name: r.customer_name,
+      work_order_date: r.work_order_date,
+      work_order_workflow_id: r.work_order_workflow_id,
+    } : null;
+
+    return {
       name: r.equipment_type,
-      obj: { ...r, customer_name: r.customer_name }
-    }),
+      obj: { ...r, customer_name: r.customer_name, workOrder }
+    };
   },
+},
+Customer: {
+  sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
+              w.interface_number AS wo_interface_number, w.work_order_date,
+              w.master_data
+        FROM customer c
+        LEFT JOIN work_order w ON w.customer_id = c.customer_id
+        WHERE c.customer_id = ?
+        ORDER BY w.created_date DESC
+        LIMIT 1`,
+  parse: (r) => {
+    const workOrder = r.work_order_id ? {
+      work_order_id: r.work_order_id,
+      name: r.wo_name,
+      status: r.wo_status,
+      interface_number: r.wo_interface_number,
+      work_order_date: r.work_order_date,
+      master_data: r.master_data,
+    } : null;
+
+    return {
+      name: r.name,
+      obj: { ...r, workOrder }
+    };
+  },
+},
 };
 
         const conf = queries[type];

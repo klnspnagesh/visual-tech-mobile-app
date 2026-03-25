@@ -71,7 +71,7 @@ const AttachPickerModal = ({
     const companyId = await getUserFromStorageAsync('companyId');
 
     try {
-      // ✅ Ask for permission first
+      //  Ask for permission first
       const granted = await requestPickerPermission(type);
       if (!granted) return;
 
@@ -94,7 +94,7 @@ const AttachPickerModal = ({
 
   setLoading(true);
 
-  // ✅ wrap entire upload loop in a Promise
+  //  wrap entire upload loop in a Promise
   await new Promise(async (resolve) => {
     const results = { success: [], failed: [] };
 
@@ -136,9 +136,9 @@ const AttachPickerModal = ({
       }
     }
 
-    resolve(results); // ✅ resolves only after ALL assets processed
+    resolve(results); //  resolves only after ALL assets processed
   }).then((results) => {
-    setLoading(false); // ✅ hide loader only after all done
+    setLoading(false); //  hide loader only after all done
 
     if (results.failed.length > 0) {
       Alert.alert(
@@ -147,7 +147,7 @@ const AttachPickerModal = ({
       );
     }
 
-    // ✅ close modal only after everything is done
+    //  close modal only after everything is done
     handleAttachPickerModal();
     closeModal();
   });
@@ -177,7 +177,7 @@ case PickerTypes.PICKERAUDIO:
 
   setLoading(true);
 
-  // ✅ wrap entire upload loop in a Promise
+  //  wrap entire upload loop in a Promise
   await new Promise(async (resolve) => {
     const audioResults = { success: [], failed: [] };
 
@@ -216,9 +216,9 @@ case PickerTypes.PICKERAUDIO:
       }
     }
 
-    resolve(audioResults); // ✅ resolves only after ALL files processed
+    resolve(audioResults); //  resolves only after ALL files processed
   }).then((audioResults) => {
-    setLoading(false); // ✅ hide loader only after all done
+    setLoading(false); //  hide loader only after all done
 
     if (audioResults.failed.length > 0) {
       Alert.alert(
@@ -227,7 +227,7 @@ case PickerTypes.PICKERAUDIO:
       );
     }
 
-    // ✅ close modal only after everything is done
+    //  close modal only after everything is done
     handleAttachPickerModal();
     closeModal();
   });
@@ -320,11 +320,11 @@ case PickerTypes.PICKERAUDIO:
   );
 
   if (ifFileExists) {
-    // ✅ throw so loop tracks it as failed
+    //  throw so loop tracks it as failed
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  // ✅ wrap handleimg in a Promise so we await its full completion
+  //  wrap handleimg in a Promise so we await its full completion
   await new Promise((resolve, reject) => {
     try {
       let img = {
@@ -339,7 +339,7 @@ case PickerTypes.PICKERAUDIO:
       };
       mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      resolve(); // ✅ resolves after handleimg is called
+      resolve(); //  resolves after handleimg is called
     } catch (error) {
       reject(error);
     }
