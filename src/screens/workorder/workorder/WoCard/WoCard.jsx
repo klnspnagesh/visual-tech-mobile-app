@@ -3,7 +3,7 @@ import {
   TouchableHighlight,
 
 } from 'react-native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Workorderstyles from './../WorkorderStyles';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
@@ -88,11 +88,11 @@ const [showDots, setShowDots] = React.useState(false);
     setwoViewExpanded(prevState => !prevState);
   }, []);
 
-  const showWorkOrdersHandle = React.useCallback(async val => {
+  const showWorkOrdersHandle = useCallback(async val => {
     setwoViewExpanded(val);
   }, []);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'SHOW_OPEN_WORKORDERS',
       newStatus => {
@@ -113,13 +113,12 @@ const [showDots, setShowDots] = React.useState(false);
   const handleLunchStatusPush = useCallback(async (prevAssignment) => {
     try {
       const navWoData = await fetchDetails(
-        item?.Technician?.technician_code,
         prevAssignment?.work_order_id,
         prevAssignment?.customerId,
-        [],
-        '',
+        item?.interfacenumber,
+        prevAssignment?.status || '',
         prevAssignment?.assignment_id,
-        ''
+        prevAssignment?.reference_type 
       );
       SubNavigation({
         to: TOP_TABS_NAVIGATION,

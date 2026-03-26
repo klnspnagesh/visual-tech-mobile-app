@@ -60,13 +60,12 @@ const setSocketUpdate = useCallback(
           const assignmentId = record2?.objects?.[0]?.assignment_id;
 
           const workorder = await fetchDetails(
-            '',
             MathTruncHandler(obj?.work_order_id),
             obj?.customer_id,
-            [],
-            obj?.assignmentStatus,
+            obj?.interface_number,
+            obj?.assignmentStatus || '',
             assignmentId,
-            obj
+            obj?.reference_type
           );
 
           if (workorder) {

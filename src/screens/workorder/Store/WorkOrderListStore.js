@@ -1,8 +1,6 @@
-import { tags } from 'react-native-svg/lib/typescript/xmlTags';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
-import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
@@ -18,9 +16,7 @@ export const useWorkOrderListStore = create(
     contactsById: {},
     equipmentsById: {},
     notesById: {},
-    // attachmentsById: {},
     techniciansById: {},
-    additionalFieldsById: {},
     tagsById: {},
     woStatRenderFlagsById: {},
 
@@ -29,12 +25,15 @@ export const useWorkOrderListStore = create(
      */
     addAssignmentWithDetails: (wo) =>
       set((state) => {
-        const assignmentId = wo.assignmentId;
-        const woId = wo.id;
+        // ✅ normalize ids (handles assignment_id vs assignmentId)
+        const assignmentIdRaw = wo?.assignmentId ?? wo?.assignment_id;
+        const woIdRaw = wo?.id ?? wo?.work_order_id;
+
+        const assignmentId = Number(assignmentIdRaw);
+        const woId = Number(woIdRaw);
 
         if (!assignmentId) return;
 
-        // 1️⃣ Extract heavy nested fields
         const {
           Customer,
           contact,
@@ -42,77 +41,71 @@ export const useWorkOrderListStore = create(
           notes = [],
           attachments = [],
           Technician = [],
-          additional_fields = [],
           tags = [],
           ...metaFields
         } = wo;
 
-        // Check if already exists
-        const exists = state.allWoAssignAndWoIds.find(
-          (item) => Number(item.assignmentId) === Number(wo.assignmentId)
-        );
-          if (!exists) {
-            const newItem = {
-              assignmentId: wo.assignmentId,
-              woId: wo.id,
-              scheduled: wo?.Technician?.[0]?.scheduled || '', 
-              scheduled_time: normalizeTime(
-                wo?.Technician?.[0]?.scheduled_time
-              ) || '00:00:00Z',
-            };
+        // ✅ build list item
+        const listItem = {
+          assignmentId, // keep it consistent everywhere
+          woId,
+          scheduled: wo?.Technician?.[0]?.scheduled || '',
+          scheduled_time:
+            normalizeTime(wo?.Technician?.[0]?.scheduled_time) || '00:00:00Z',
+        };
 
-            state.allWoAssignAndWoIds.push(newItem);
-            state.allWoAssignAndWoIdsMaster.push(newItem);
-          }
-        // 2️⃣ Store pure work order
+        // ✅ UPSERT in main list
+        const idx = state.allWoAssignAndWoIds.findIndex(
+          (item) => Number(item.assignmentId) === assignmentId
+        );
+
+        if (idx === -1) {
+          state.allWoAssignAndWoIds.push(listItem);
+        } else {
+          // update existing instead of pushing a new row
+          state.allWoAssignAndWoIds[idx] = {
+            ...state.allWoAssignAndWoIds[idx],
+            ...listItem,
+          };
+        }
+
+        // // ✅ UPSERT in master list too
+        const midx = state.allWoAssignAndWoIdsMaster.findIndex(
+          (item) => Number(item.assignmentId) === assignmentId
+        );
+
+        if (midx === -1) {
+          state.allWoAssignAndWoIdsMaster.push({ ...listItem }); // clone so not same ref
+        } else {
+          state.allWoAssignAndWoIdsMaster[midx] = {
+            ...state.allWoAssignAndWoIdsMaster[midx],
+            ...listItem,
+          };
+        }
+        // ✅ Upsert normalized entities (this part was already fine)
         state.workOrdersById[assignmentId] = metaFields;
 
-        // 3️⃣ Store assignment reference
         state.assignments[assignmentId] = {
           woId,
           customerId: Customer?.id,
           contactId: contact?.contact_id,
-          equipmentIds: equipments.map(e => e.equipment_id),
-          noteIds: notes.map(n => n.note_id),
-          attachmentIds: attachments.map(a => a.id),
-          technicianIds: Technician.map(t => t.assignment_id),
-          additionalFieldIds: additional_fields.map(f => f.id),
-          tagIds: tags.map(t => t.id),
+          equipmentIds: equipments.map((e) => e.equipment_id),
+          noteIds: notes.map((n) => n.note_id),
+          attachmentIds: attachments.map((a) => a.id),
+          technicianIds: Technician.map((t) => t.assignment_id),
+          tagIds: tags.map((t) => t.id),
         };
 
-        // 4️⃣ Store entities separately
-        if (Customer?.id)
-          state.customersById[Customer.id] = Customer;
+        if (Customer?.id) state.customersById[Customer.id] = Customer;
+        if (contact?.contact_id) state.contactsById[contact.contact_id] = contact;
 
-        if (contact?.contact_id)
-          state.contactsById[contact.contact_id] = contact;
+        tags.forEach((t) => (state.tagsById[t.id] = t));
+        equipments.forEach((e) => (state.equipmentsById[e.equipment_id] = e));
+        notes.forEach((n) => (state.notesById[n.note_id] = n));
+        Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
-        tags.forEach(t => {
-          state.tagsById[t.id] = t;
-        });
-
-        equipments.forEach(e => {
-          state.equipmentsById[e.equipment_id] = e;
-        });
-
-        notes.forEach(n => {
-          state.notesById[n.note_id] = n;
-        });
-
-        // attachments.forEach(a => {
-        //   state.attachmentsById[a.id] = a;
-        // });
-
-        Technician.forEach(t => {
-          state.techniciansById[t.assignment_id] = t;
-        });
-
-        additional_fields.forEach(f => {
-          state.additionalFieldsById[f.id] = f;
-        });
         state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
       }),
-
 
     transformWorkOrders: ({ network, filterFn, sortFn } = {}) =>
       set((state) => {
@@ -384,9 +377,7 @@ export const useWorkOrderListStore = create(
         state.contactsById = {};
         state.equipmentsById = {};
         state.notesById = {};
-        // state.attachmentsById = {};
         state.techniciansById = {};
-        state.additionalFieldsById = {};
         state.tagsById = {};
         state.allWoAssignAndWoIds = [];
         state.allWoAssignAndWoIdsMaster = [];

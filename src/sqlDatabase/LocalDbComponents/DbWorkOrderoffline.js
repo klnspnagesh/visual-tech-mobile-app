@@ -789,13 +789,12 @@ export async function fetchWoList(techcode) {
       workOrdersToFetch.map(async wo => {
         try {
           const workorder = await fetchDetails(
-            techcode,
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
-            [],
-            wo.assignmentStatus,
+            wo.interface_number,
+            wo.assignmentStatus || '',
             wo.assignment_id,
-            wo
+            wo.reference_type
           );
 
           return workorder;
@@ -841,16 +840,16 @@ export async function fetchOpenWoList(techCode) {
       workOrdersToFetch.map(async (wo) => {
         try {
           return await fetchDetails(
-            '',
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
-            [],
-            wo.assignmentStatus,
+            wo.interface_number,
+            wo.assignmentStatus || '',
             wo.assignment_id,
-            wo
+            wo.reference_type
           );
-        } catch {
-          return null;
+        } catch (error) {
+          console.error(error, 'Error fetching work order details');
+          throw error;
         }
       })
     );
@@ -891,13 +890,12 @@ if (!assignment) {
 
   try {
     const fetchedWorkOrder = await fetchDetails(
-      woObject?.technician_code,
       MathTruncHandler(woObject?.work_order_id),
       woObject?.customer_id,
-      [],
-      woObject?.status,
+      woObject?.interface_number,
+      woObject?.status || '',
       woObject?.assignment_id,
-      woObject
+      woObject?.reference_type
     );
 
     if (fetchedWorkOrder) {
@@ -998,13 +996,12 @@ const customerContactDetail = async contactId => {
 };
 
 export async function fetchDetails(
-  _techcode,
   workorder,
   customer,
-  additional_fields,
+  interfaceNumber,
   assignmentStatus,
   assignmentId,
-  assaignmentObj
+  refType
 ) {
   try {
     const [
@@ -1014,8 +1011,6 @@ export async function fetchDetails(
       equipments,
       notesres,
       woWorkflowResponse,
-      // attachmentsResponse,
-      // resAddFields,
     ] = await Promise.all([
       fetchWorkOrders(workorder), //done
       fetchCustomerDetails(customer), //done
@@ -1023,21 +1018,19 @@ export async function fetchDetails(
       fetchEquipmentDetails(workorder),
       fetchDetailsPageNotes(workorder),
       fetchWorkOrderWorkflowDetails(workorder), //done
-      // getwoAttachmentDetails(workorder),
-      // getWoAdditionalFieldsAync(workorder),
     ]);
     const woDetailsObj = woDetails[0];
 
     const isTaskLunch = Boolean(
       !MathTruncHandler(woDetailsObj?.work_order_id) &&
-      assaignmentObj?.reference_type === notesTagsTypes.unapplied_time
+      refType === notesTagsTypes.unapplied_time
     );
 
 
     const wotechnician =
       woDetails.length > 0
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
-        : isTaskLunch ? await fetchTaskTechnicians(assaignmentObj?.interface_number, 0) : [];
+        : isTaskLunch ? await fetchTaskTechnicians(interfaceNumber, 0) : [];
     const contactDetailItem =
       woDetailsObj?.contact_id > 0
         ?
@@ -1045,11 +1038,6 @@ export async function fetchDetails(
           .then(Contactitem => [Contactitem[0]])
           .catch(() => [])
         : [];
-
-    const resAdditional = await getadditionalFields(
-      workorder,
-      additional_fields,
-    );
 
     const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
     const isRecentView = await findByRecordeRcentViewExists(
@@ -1061,7 +1049,7 @@ export async function fetchDetails(
 
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
-      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
+      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       contact_id: woDetailsObj?.contact_id || '',
       description: woDetailsObj?.description || '',
       reason: woDetailsObj?.reason || '',
@@ -1076,7 +1064,7 @@ export async function fetchDetails(
       // library_count: attachmentsResponse,
       workflow_count: woWorkflowResponse,
       assignmentId: MathTruncStringHandler(assignmentId) || '',
-      interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
+      interface_number: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       Customer: {
         id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
@@ -1105,7 +1093,6 @@ export async function fetchDetails(
       equipments,
       notes: notesres,
       Technician: wotechnician,
-      additional_fields: resAdditional,
       contact: contactDetailItem[0] || {},
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,

@@ -291,17 +291,17 @@ export default function WorkflowModalHost({
       assignmentid: assignmentId || '',
     }
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
+
     if(lunchChangeFun?.assignment){
     await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
 
       const workorder = await fetchDetails(
-        lunchChangeFun?.assignment?.technician_code,
         lunchChangeFun?.assignment?.work_order_id,
         '',
-        [],
+        '',
         lunchChangeFun?.assignment?.status || '',
         lunchChangeFun?.assignment?.assignment_id,
-        lunchChangeFun?.assignment
+        lunchChangeFun?.assignment?.reference_type
       );
       replaceNavigation({
         to: TOP_TABS_NAVIGATION,
@@ -344,7 +344,7 @@ export default function WorkflowModalHost({
         lunchChangeFun?.assignment?.work_order_id || 0,
         changeStartFun?.workorderstatus,
         changeStartFun?.assignment_status,
-        lunchChangeFun?.assignment?.assignment_id || ''
+        lunchChangeFun?.assignment?.assignment_id || 0
       );
 
       setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');

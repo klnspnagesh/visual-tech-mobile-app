@@ -71,13 +71,9 @@ const Workorder = ({navigation, route}) => {
     const allWoAssignAndWoIds = useWorkOrderListStore(
       (state) => state.allWoAssignAndWoIds
     );
-  const resetAllWorkOrdersFromStore = useWorkOrderListStore(
-    (state) => state.resetAllWorkOrdersFromStore )
   // const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
   const [selectedStatus, setSelectedStatus] = useState([]);
 
-  const [workOrderList, setWorkOrderList] = useState([]);
-  const [woListforFilter, setWoListforFilter] = useState([]);
 
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
@@ -94,7 +90,7 @@ const Workorder = ({navigation, route}) => {
     // resetState();
     filterWorkOrdersByDateRange();
     return () => {      // resetState();
-      resetAllWorkOrdersFromStore();
+      // resetAllWorkOrdersFromStore();
     }
   }, []);
 
@@ -441,18 +437,17 @@ const startBackgroundTask = async (resList) => {
   const getAssaignmentViaOpen = useCallback(async (flag) => {
     try {
       const resetAllWorkOrdersFromStore = useWorkOrderListStore.getState().resetAllWorkOrdersFromStore;
-
+      setLoading(true);
+      getWorkoOrderPreferences();
       resetAllWorkOrdersFromStore();
       // const network = await InternetConnectionCheck();
        const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
-        // const sortedArray = [...Wores?.WorkOrderList]?.sort(
-        //   network ? sortByDateAndId : sortByDateOnly
-        // );
-        // setWorkOrderList(sortedArray);
-        // setWoListforFilter(sortedArray);
+       setLoading(false);
     } catch(error){
       console.error('Error in getAssaignmentViaOpen:', error);
+    } finally {
+      setLoading(false);
     }
   }, []);
 

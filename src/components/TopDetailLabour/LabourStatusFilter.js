@@ -233,13 +233,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
           if (closestOpenAssignment) {
             const navWoData = await fetchDetails(
-              closestOpenAssignment?.technician_code,
               closestOpenAssignment?.work_order_id,
               closestOpenAssignment?.customer_id,
-              [],
+              interface_number,
               closestOpenAssignment?.status || '',
               closestOpenAssignment?.assignment_id,
-              closestOpenAssignment
+              closestOpenAssignment?.reference_type
             );
             clearZustData();
             replaceNavigation({
@@ -305,13 +304,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const closestOpenAssignment = await getOpenAssignDataViaWoid(sono)
         if (closestOpenAssignment) {
           const navWoData = await fetchDetails(
-            closestOpenAssignment?.technician_code,
             closestOpenAssignment?.work_order_id,
             closestOpenAssignment?.customer_id,
-            [],
+            interface_number,
             closestOpenAssignment?.status || '',
             closestOpenAssignment?.assignment_id,
-            closestOpenAssignment
+            closestOpenAssignment?.reference_type
           );
           clearZustData();
           replaceNavigation({

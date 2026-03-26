@@ -34,16 +34,13 @@ export const getWorkorderDetailsasync = async (
   sono,
   user,
   custNo,
-  additional_fields,
 ) => {
   try {
     // Check if there is an internet connection
     const res = {
       WorkOrderDetails: await fetchDetails(
-        user,
         sono,
         custNo,
-        additional_fields,
       ),
     };
     return res;

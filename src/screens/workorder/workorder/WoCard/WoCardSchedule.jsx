@@ -132,7 +132,6 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
               </View>
 
               <View style={Workorderstyles.iconsView}>
-                {console.log(customerData,'customerData')}
                 {contactPreference?.view &&
                 ((Object.keys(customerData || {})?.length) ? (
                   <Pressable

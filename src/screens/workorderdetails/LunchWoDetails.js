@@ -17,7 +17,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
 import NotesItem from './NotesItem';
 import moment from 'moment';
-import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
@@ -146,24 +145,9 @@ const LunchWoDetails = ({ route, navigation }) => {
     showHideFields,
     setShowHideFields
   } = useTabData();
-  const statusData = useLabourStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 
-  const [additionalFields, setAdditionalFields] = useState(false);
-  const [equipList, setEquipList] = useState(0);
-
-  const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
-    useState(false);
-  const [TechnicianModalVisible, setTechnicianModalVisible] =
-    useState(false);
-  const [techName, setTechName] = useState('');
-  const [techId, setTechId] = useState('');
-  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
-
-  const [isNoteModalVisible, setNoteModalVisible] = useState(false);
-
-  const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
 
   const avatariconSizeValue = increaseIconSize(30, iconSize);
 
@@ -218,25 +202,7 @@ const isFieldVisible = fieldName =>
     return dateStr;
   };
 
-  const detailsInfo = woDetails?.woAdress
-  const fullAddress = [
-    detailsInfo?.street_1,
-    detailsInfo?.street_2,
-    detailsInfo?.city,
-    detailsInfo?.state,
-    detailsInfo?.zip,
-    detailsInfo?.country,
-  ]
-    .filter(Boolean)
-    .join(", ");
 
-  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
-  const iconColor = mapUrl ? Colors.black : '#f0eeed';
-
-
-
-
-const CONTACT_SIZE = { avatar: 30 };
 
 
 
@@ -266,9 +232,7 @@ const CONTACT_SIZE = { avatar: 30 };
 
 
 
-  const InfoExpandHandler = () => {
-    funExpand(Strings.WODETAILSDETAILS)
-  }
+
 
   const toggleInfoHandler = (isExpanded) => {
     setDetailsExpanded(isExpanded)
