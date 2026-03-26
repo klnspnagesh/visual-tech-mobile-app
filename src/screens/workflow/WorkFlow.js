@@ -475,7 +475,7 @@ const pressTimeoutRef = useRef(null);
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
-            keyboardShouldPersistTaps='none'
+            keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
              contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
             onScrollToIndexFailed={() => { }}

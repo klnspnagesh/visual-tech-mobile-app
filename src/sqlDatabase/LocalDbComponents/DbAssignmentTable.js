@@ -19,6 +19,9 @@ export const insertWOinAssignmentTable = async (
     let assignmentsData = [];
 
     technician.forEach((techCode, index) => {
+    //   const localAssignmentId = isConnected
+    // ? `${assignment_id}_${techCode}`
+    // : generateUuidV32();
       db.transaction(
         tx => {
           tx.executeSql(
