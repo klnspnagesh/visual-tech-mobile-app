@@ -580,4 +580,6 @@ export default {
   ACKNOWLEDGE: 'ACKNOWLEDGE',
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
+  NO_CUSTOMERS_FOUND : "No Customers Found",
+  ENTER_TO_BROWSE : "Enter Text to Browse Customers"
 };
