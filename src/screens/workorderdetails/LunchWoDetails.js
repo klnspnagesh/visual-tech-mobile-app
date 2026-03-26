@@ -17,7 +17,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
 import NotesItem from './NotesItem';
 import moment from 'moment';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';

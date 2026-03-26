@@ -1015,7 +1015,7 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const getUserFromStorage = async (item) => {
-const DivisionCountryPlace = await getUserFromStorageAsync(Strings.DIVISION_COUNTRY);
+const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_COUNTRY];
   setCustomerId(item.customer_id);
   setcustomerName(item.name);
   setiscontactEmpty(false);

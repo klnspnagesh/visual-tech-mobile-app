@@ -57,7 +57,6 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
