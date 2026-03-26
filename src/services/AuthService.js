@@ -573,9 +573,8 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const token = await getUserFromStorageAsync(TOKEN);
+    const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const Sponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
  
     const TechncianDate = beforeLockTime
       ? beforeLockTime
@@ -595,7 +594,7 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json; charset=utf-8", 
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: bodyData, 
       }
