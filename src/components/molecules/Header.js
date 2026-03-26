@@ -275,7 +275,7 @@ const Header = ({
     return (
       <View style={styles.mainView}>
         {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
-          <View style={styles.addWoImg}>
+          <View>
             <Pressable
               disabled={isFilterLoading}
               onPress={filterAssaignmentHandler}
@@ -294,10 +294,9 @@ const Header = ({
 
         {createWOEnable === true && (
           <Pressable      style={styles.touchWrapper}
-          hitSlop={styles.hitSlopAvatar}
           testID = 'woCreation' 
           onPress={handlePress}>
-            <View style={styles.addWoImg}>
+            <View>
               <AddIcon
                 width={avatariconSizeValue}
                 height={avatariconSizeValue}
@@ -461,6 +460,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     height: 40,
+    gap:scale(6),
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
   globalSearch: {

@@ -23,6 +23,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { getContactList } from '../../../../services/CreateWoService';
+import { scale } from '../../../../utils/Responsive';
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -87,7 +88,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
     const handleDelete = () => itemToBeDeleted(item, false);
 
     return (
-      <View style={{ paddingHorizontal: 4 }}>
+      <View style={{ paddingHorizontal: scale(4) }}>
         <ContactCard
           item={item}
           size={CONTACT_SIZE} // memoized constant
@@ -195,7 +196,8 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
 
                 <Pressable
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
-                  onPress={addContactHandler}>
+                  onPress={addContactHandler}
+                  style={WoDetailsStyles.touchableWrapper}>
                   <View style={WoDetailsStyles.eqptViewlatest}>
                     <Icon
                       name={Strings.ADDPLUS}
@@ -215,7 +217,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             </Text>
             {contactsById && Object.keys(contactsById).length > 0 &&
               (ContactDisplayFields.some(key => contactsById?.[key]?.trim())) ? (
-              <View style={{ paddingHorizontal: 4 }}>
+              <View style={{ paddingHorizontal: scale(4) }}>
                 <ContactCard
                   item={contactsById}
                   size={{ avatar: 30, icon: 22 }}

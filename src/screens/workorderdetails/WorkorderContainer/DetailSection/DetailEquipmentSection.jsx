@@ -184,7 +184,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
               <View style={WoDetailsStyles.iconTxtView}>
                 <Pressable
                   testID="EqptList"
-                  onPress={navigateToEquipmentScreen}>
+                  onPress={navigateToEquipmentScreen}
+                  style={WoDetailsStyles.touchableWrapper}>
                   <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                     <EquipIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
@@ -204,6 +205,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
                 <View style={WoDetailsStyles.eqptViewlatest}>
                   {createEqpenable === true && (
                     <Pressable
+                      style={WoDetailsStyles.touchableWrapper}
                       testID={EquipmentTestIds.woEquipmentPlus}
                       onPress={handleEquipmentNavigation}>
                       <Icon
@@ -223,7 +225,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           <View style={WoDetailsStyles.searchTop}></View>
 
           {woDetails && equipmentList?.length > 0 ? (
-            <View style={{paddingHorizontal: 6}}>
+            <View>
               {(equipmentList?.slice(-3) || []).reverse().map((item, index) => (
                 <EquipmentCard
                   key={index}

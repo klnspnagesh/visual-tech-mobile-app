@@ -89,6 +89,7 @@ useEffect(() => {
     <View style={styles.statsRow}>
       <View style={Workorderstyles.woEquipLibMainView}>
         <Pressable
+         style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 0 }}
           onPress={async () => {
             await navigateTo(WORK_FLOW)();
@@ -111,6 +112,7 @@ useEffect(() => {
           </View>
         </Pressable>
         <Pressable
+           style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
             await navigateTo(EQUIPMENT)();
@@ -131,6 +133,7 @@ useEffect(() => {
         </Pressable>
 
         <Pressable
+           style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
             await navigateTo(MEDIA)();

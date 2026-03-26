@@ -3,9 +3,9 @@ import {
   TouchableHighlight,
 
 } from 'react-native';
-import React, { use, useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Workorderstyles from './../WorkorderStyles';
-import {replaceNavigation, SubNavigation} from '../../../../navigation/SubNavigation';
+import {SubNavigation} from '../../../../navigation/SubNavigation';
 import {
   EQUIPMENT,
   TOP_TABS_NAVIGATION,
@@ -13,7 +13,7 @@ import {
   WINDOWWIDTH,
 } from '../../../../utils/constants';
 
-import Colors, {getContrastTextColor} from '../../../../utils/Colors';
+import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';

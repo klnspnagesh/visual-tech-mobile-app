@@ -17,6 +17,7 @@ import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { scale } from '../../../../utils/Responsive';
 
 const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -103,6 +104,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
   return (
       
             <View style={Workorderstyles.statusMainView}>
+              <View style={Workorderstyles.subView}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
@@ -127,16 +129,19 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                   </View>
                 </View>
               )}
+              </View>
 
-              <View style={Workorderstyles.threeIconsRow}>
+              <View style={Workorderstyles.iconsView}>
+                {console.log(customerData,'customerData')}
                 {contactPreference?.view &&
                 ((Object.keys(customerData || {})?.length) ? (
                   <Pressable
+                  style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={runWithTimesheetGuard(async () => {
                       openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId});
                     })}>
-                    <View style={Workorderstyles.personIconFigma(iconSize)}>
+                    <View style={styles.touchWrapper}>
                       <UserIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -156,6 +161,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                 }
 
                 <Pressable
+                  style={styles.touchWrapper}
                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                   onPress={runWithTimesheetGuard(async () => {
                     await Linking.openURL(mapUrl);
@@ -173,6 +179,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
 
                 <Pressable 
+                style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >

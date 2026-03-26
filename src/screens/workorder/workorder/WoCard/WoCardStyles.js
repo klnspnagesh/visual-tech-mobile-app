@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { moderateScale, scale } from "../../../../utils/Responsive";
 
 const styles = StyleSheet.create({
   cardContainer: {
@@ -30,7 +31,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "flex-end",
     marginTop: 15
-  }
+  },
+    touchWrapper: {
+      paddingHorizontal: scale(4),
+      borderRadius: moderateScale(8),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
 });
 
 export default styles;  
