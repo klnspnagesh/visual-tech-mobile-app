@@ -46,6 +46,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import LibraryStyles from '../../library/LibraryStyles';
+import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -586,7 +587,8 @@ const renderAttachmentItem = useCallback(
                   style={[styles.retryButton,{opacity: manualsLoading ? 0.5 : 1}]}
                   disabled={manualsLoading || manualPressed}
                   >
-                  <Text style={styles.retryButtonText(fontSize)}>AI Manuals</Text>
+                  {/* <Text style={styles.retryButtonText(fontSize)}>AI Manuals</Text> */}
+                  <MoleculeIcon width={24} height={24} />
                   </Pressable>
                 </View>
                 </View>
@@ -723,7 +725,7 @@ const styles = StyleSheet.create({
     marginLeft: 14,
   }),
   retryButton: {
-    backgroundColor: Colors.blue7,
+    // backgroundColor: Colors.lightGrey,
     paddingHorizontal: 20,
     paddingVertical: 8,
     borderRadius: 5,

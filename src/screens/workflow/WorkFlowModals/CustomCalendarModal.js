@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingVertical: 10,
     paddingHorizontal: 15,
-    maxHeight: 350,
+    maxHeight: '80%',
   },
   daymodalContainer: orientation => ({
     backgroundColor: 'white',
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     width: '90%',
     paddingVertical: 10,
     paddingHorizontal: 15,
-    height: orientation === Varaitions.LANDSCAPE ? 250 : 330,
+    maxHeight: '80%',
   }),
   modalTitle: {
     fontSize: 18,
@@ -300,12 +300,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   pickerRow: {
+    flexShrink: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 6,
   },
   scrollPicker: {
     flex: 1,
-    height: 150,
+    minHeight: 150,
     marginHorizontal: 2,
   },
   dayscrollPicker: {
@@ -330,7 +332,7 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 15,
+    marginTop: 'auto',
   },
   cancelButton: {
     flex: 1,

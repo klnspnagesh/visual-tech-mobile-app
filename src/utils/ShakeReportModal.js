@@ -21,6 +21,10 @@ export default function ShakeReportModal({
   setShakeEnabled,
   navigation
 }) {
+const handleReportBugPress = () => {
+  onClose();
+  navigation.navigate(Strings.REPORTABUG);
+};
   return (
     <Modal visible={visible} transparent animationType="slide">
       <TouchableWithoutFeedback onPress={onClose}>
@@ -45,7 +49,8 @@ export default function ShakeReportModal({
                 provide feedback to help us improve.
               </Text>
 
-              <Pressable style={styles.button} onPress={()=>navigation.navigate(Strings.REPORTABUG)}>
+              <Pressable style={styles.button} 
+              onPress={handleReportBugPress}>
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>
                   <QuestionIcon

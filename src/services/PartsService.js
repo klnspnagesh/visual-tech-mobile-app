@@ -1,5 +1,6 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
+import { getToken } from '../store/globalStore';
 import {
     ACCEPT,
     APIMETHODS,
@@ -24,7 +25,6 @@ const {
   const query = itemNo ? `&itemNo=${itemNo}` : '' 
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
 
       const response = await fetch(
         Environment.middleWareUrl + `/PartsAndLabour/Item/Browse?whsCode=${wareHouseCodeValue}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}${query}`,
@@ -33,7 +33,7 @@ const {
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -52,7 +52,6 @@ const {
 
 export const addPartToCartApi = async inpObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
 
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
@@ -61,7 +60,7 @@ export const addPartToCartApi = async inpObj => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(inpObj),
       },
@@ -121,7 +120,6 @@ const {          // default to empty string if undefined
   const network = await InternetConnectionCheck();
   try {
     if (network) {
-      const token = await getUserFromStorageAsync(TOKEN);
 
       const response = await fetch(
         Environment.middleWareUrl + `/PartsAndLabour/Item/WoBrowse?wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}&whsCode=${whsCode}`,
@@ -132,7 +130,7 @@ const {          // default to empty string if undefined
           headers: {
             'Content-Type': CONTENT_TYPE,
             Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${token}`,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
           },
         },
       );
@@ -154,7 +152,6 @@ const {          // default to empty string if undefined
 export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type, line_item_id }) => {
   try {
 
-    const token = await getUserFromStorageAsync(TOKEN);
     const whsCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
 
     const url =
@@ -167,7 +164,7 @@ export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type
       {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       }
     );
 

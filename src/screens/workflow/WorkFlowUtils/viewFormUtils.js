@@ -4,11 +4,11 @@ import {PDFDocument, rgb} from 'pdf-lib';
 import { Buffer } from 'buffer';
 import { Platform } from "react-native";
 import { MathTruncHandler, MathTruncStringHandler } from "../../../components/MathTruncHandler";
-import { getUserFromStorageAsync } from "../../../services/LocalStorage";
 import Strings from "../../../utils/Strings";
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SubNavigation } from "../../../navigation/SubNavigation";
 import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
+import { useLoginDetailsStore } from "../../../store/globalStore";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -240,9 +240,9 @@ export const getPdfmapping_fields = async (
 ) => {
   try {
     const [sponsor_id, techCode, division_id] = await Promise.all([
-      getUserFromStorageAsync(Strings.SPONSOR),
-      getUserFromStorageAsync(Strings.TECH_ID),
-      getUserFromStorageAsync(Strings.DIVISION_ID),
+      useLoginDetailsStore.getState()?.[Strings.SPONSOR],
+      useLoginDetailsStore.getState()?.[Strings.TECH_ID],
+      useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
     ]);
 
     const [

@@ -26,7 +26,7 @@ import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
-import { fetchDetails, getClosestOpenAssignmentByTechnician } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 
@@ -147,7 +147,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     // Handle status change
   const handleStatusChange = useCallback(
     async (uiStatus) => {
-
       const sono = Number(initialParams?.sono);
       const interface_number =
         initialParams?.interfacenumber ??
@@ -300,6 +299,44 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           uuid: await generateUUID(),
           assignmentid,
         }, { setAssign: true });
+      }
+
+      if (uiStatus === 'Resume') {
+        const closestOpenAssignment = await getOpenAssignDataViaWoid(sono)
+        if (closestOpenAssignment) {
+          const navWoData = await fetchDetails(
+            closestOpenAssignment?.technician_code,
+            closestOpenAssignment?.work_order_id,
+            closestOpenAssignment?.customer_id,
+            [],
+            closestOpenAssignment?.status || '',
+            closestOpenAssignment?.assignment_id,
+            closestOpenAssignment
+          );
+          clearZustData();
+          replaceNavigation({
+            to: TOP_TABS_NAVIGATION,
+            params: {
+              sono: navWoData?.id,
+              interfacenumber: navWoData?.interfacenumber,
+              custNo: navWoData?.Customer?.id,
+              customerName: navWoData?.Customer?.name,
+              customerDesc: navWoData?.Customer?.description
+                ? navWoData?.Customer?.description
+                : '',
+              jobStatus: navWoData?.status,
+              cookies: '',
+              attachment: navWoData?.attachments,
+              woObject: navWoData,
+              woName: navWoData?.name || '',
+              screen: Strings.DETAILS,
+              assignmentId: navWoData?.assignmentId,
+            }
+            ,
+            navigation: navigation,
+          });
+        }
+        return
       }
 
       // Undo Travel → special laborstatus

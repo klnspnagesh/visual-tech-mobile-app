@@ -437,6 +437,7 @@ const openPreview = async (file, index) => {
           handleMessageModal={() => {
             setMessageModalVisible(false);
             setShowMessage('');
+            navigation.goBack();
           }}
           messageModalVisible={messageModalVisible}
           showMessage={showMessage}

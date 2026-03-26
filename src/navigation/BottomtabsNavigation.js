@@ -149,14 +149,10 @@ useEffect(() => {
 useEffect(() => {
   const handleAppStateChange = async nextAppState => {
     const prev = appStateRef.current;
-    console.log('[BottomTab AppState]', prev, '→', nextAppState);
     appStateRef.current = nextAppState;
 
    if (prev === 'active' && nextAppState === 'background') {
   beforeLockTimeRef.current = getCurrentTimeWithOffset();
-
-  console.log('Captured Background Time:', beforeLockTimeRef.current);
-
   disconnectSocketRef.current();
   return;
 }
@@ -178,12 +174,10 @@ useEffect(() => {
         const beforeLockTime = beforeLockTimeRef.current;
 
 if (!beforeLockTime) {
-  console.log('No background time, skipping sync');
   return;
 }
 
 const res = await getModifiedWoByDate(0, beforeLockTime);
-console.log(res,'ajfsafhsakjghusahg')
         if (res?.data) {
           await insertOrReplaceBulkObjects(res?.data);
           await saveFlagRef.current({       

@@ -9,7 +9,8 @@ import {
   Animated,
   FlatList,
   useWindowDimensions,
-  Pressable
+  Pressable,
+  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -44,9 +45,9 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
-import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { scale } from '../../../utils/Responsive';
 
 const WoStatusUpdateModal = ({
   modalVisible,
@@ -72,6 +73,21 @@ const WoStatusUpdateModal = ({
   const [search, setSearch] = useState('');
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardWillShow', e => setKeyboardHeight(e.endCoordinates.height));
+    const hideSub = Keyboard.addListener('keyboardWillHide', () => setKeyboardHeight(0));
+    // Android fallback
+    const showSubDid = Keyboard.addListener('keyboardDidShow', e => setKeyboardHeight(e.endCoordinates.height));
+    const hideSubDid = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+      showSubDid.remove();
+      hideSubDid.remove();
+    };
+  }, []);
 
   const {width: screenWidth} = useWindowDimensions();
   const ITEM_WIDTH = 120;
@@ -90,6 +106,10 @@ const WoStatusUpdateModal = ({
 
 
   let orientation = HandleModeChange();
+  useEffect(() => {
+    Keyboard.dismiss();
+    setKeyboardHeight(0);
+  }, [orientation]);
   useEffect(() => {
     setSelectedStatus(status);
     setStatusUpdagte(status);
@@ -393,6 +413,9 @@ useEffect(() => {
 
   const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
 
+
+  const isPortrait = orientation !== Varaitions.LANDSCAPE;
+  const modalBottomOffset = isPortrait ? keyboardHeight : 0;
   return (
     <>
       <Modal
@@ -401,9 +424,8 @@ useEffect(() => {
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <KeyboardAvoidingView style={{flex:1}} behavior='height'>
         <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
-          <View style={styles.centeredView}>
+          <View style={[styles.centeredView, {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <WoStatusModalHeader
@@ -436,18 +458,20 @@ useEffect(() => {
                     />
                   }
                   <View style={{ flexShrink: 1 }}>
-                      <FlatList
-                        key={flatListKey}
-                        data={filteredStatus}
-                        numColumns={numColumns}
-                        keyExtractor={(item, index) => index.toString()}
-                        contentContainerStyle={{
-                          paddingBottom: 16,
-                          alignSelf: 'flex-start',
-                        }}
-                        ListEmptyComponent={renderEmptyList}
-                        renderItem={renderStatusItem}
-                      />
+                    <FlatList
+                      key={flatListKey}
+                      data={filteredStatus}
+                      numColumns={numColumns}
+                      keyExtractor={(item, index) => index.toString()}
+                      renderItem={renderStatusItem}
+                      contentContainerStyle={{
+                        paddingBottom: 16,
+                        flexGrow: 1, 
+                        justifyContent: 'center', 
+                        alignItems: 'center', 
+                      }}
+                      ListEmptyComponent={renderEmptyList}
+                    />
                   <WoStatusBottomButtons
                   fontSize={fontSize}
                   loading={loading}
@@ -463,7 +487,6 @@ useEffect(() => {
             </TouchableWithoutFeedback>
           </View>
         </Pressable>
-        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -495,7 +518,7 @@ const styles = StyleSheet.create({
     height: 'auto',
     maxHeight: '90%',
     paddingVertical: 5,
-    width:'95%',
+    width:  orientation === Varaitions.LANDSCAPE ? '80%' : '95%',
     borderRadius: 5,
   }),
   changeStatusText: fontSize => ({
@@ -532,7 +555,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
     marginHorizontal: 8,
-    backgroundColor: Colors.white
+    backgroundColor: Colors.white,
   },
   actionButtonContent: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -559,15 +582,15 @@ const styles = StyleSheet.create({
     height: 42,
     marginTop: 2,
   },
-  noDataFoundView: {
-    flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-   alignItems:alignProps.ITEMSCENTER,
-    marginTop: 20
-  },
+noDataFoundView: {
+  flex: 1,
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+},
   noDataText: {
-    color: '#666',
-    fontSize: 14
+    textAlign:'center',
+    fontFamily:FontsFamily.SOFIAPROREGULAR
   },
   statusView: {
     flex: 1,

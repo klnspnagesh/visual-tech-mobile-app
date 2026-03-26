@@ -50,7 +50,8 @@ import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { useAuthStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
+import { scale } from '../../utils/Responsive';
 
 const Header = ({
   IconWidth,
@@ -186,7 +187,7 @@ const Header = ({
 
     const fetchTechAvatar = async () => {
       try {
-        const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
+        const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
         setTechAvatar(avatar);
       } catch (error) {
         console.error('Error fetching techId:', error);
@@ -292,12 +293,9 @@ const Header = ({
         )}
 
         {createWOEnable === true && (
-          <Pressable 
-          // hitSlop={styles.hitSlopAvatar}
+          <Pressable      style={styles.touchWrapper}
+          hitSlop={styles.hitSlopAvatar}
           testID = 'woCreation' 
-           style={({ pressed }) => ({
-                opacity: pressed ? 0.5 : 1,
-              })}
           onPress={handlePress}>
             <View style={styles.addWoImg}>
               <AddIcon
@@ -315,7 +313,7 @@ const Header = ({
               params: {action: true, isSearch: isSearch},
               navigation: navigation,
             });
-          }}>
+          }}      style={styles.touchWrapper}>
           <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
         </Pressable>
       </View>
@@ -358,6 +356,7 @@ const closeSyncErrorModal = () => {
           {hideSettings || tracker || iconStatus ? (
             <Pressable
              hitSlop={styles.hitSlopAvatar}
+               style={styles.touchWrapper}
               onPress={() => {
                 Keyboard.dismiss();
                 SubNavigation({
@@ -385,6 +384,7 @@ const closeSyncErrorModal = () => {
               <Pressable
                hitSlop={styles.hitSlopAvatar}
                testID={ReusalbeComponentTestIds.homeTechnIcon} 
+                 style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
@@ -430,7 +430,7 @@ const closeSyncErrorModal = () => {
             workOder ? {marginLeft: '0%'} : {marginLeft: 0},
           ]}>
           <Pressable
-           onPress={() => expandAllWorkOrdersHandle()}>
+           onPress={() => expandAllWorkOrdersHandle()}     style={styles.touchWrapper}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}
               text={headerText}
@@ -509,9 +509,18 @@ const styles = StyleSheet.create({
       justifyContent: 'center', alignItems: 'center'
     },
    
-  addWoImg: {marginRight: 10},
+  addWoImg: {marginRight: 8},
   syncImg: {height: 28, width: 28, marginLeft: 5},
-  hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30}
+  hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
+  touchWrapper: {
+    paddingHorizontal:scale(4),
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+    pressed: {
+      backgroundColor: 'rgba(0,0,0,0.08)',
+    },
 });
 
 export default Header;

@@ -10,8 +10,8 @@ import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes, increaseIconSize} from '../../../utils/Values';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const NoteEditDeleteModal = ({
   visible,
@@ -39,7 +39,7 @@ const NoteEditDeleteModal = ({
 
   React.useEffect(() => {
     (async () => {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
       setuserID(parseInt(user, 10));
     })();
   }, []);

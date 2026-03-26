@@ -1,12 +1,10 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {getUserFromStorageAsync} from './LocalStorage';
 import {
   ACCEPT,
   action,
   APIMETHODS,
   CONTENT_TYPE,
   referenceType,
-  TOKEN,
 } from '../utils/constants';
 import {
   addTransactionInUUID,
@@ -22,10 +20,10 @@ import {
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 import Environment from '../config/Environment';
 import {MathTruncHandler} from '../components/MathTruncHandler';
+import { getToken } from '../store/globalStore';
 
 export const getTagsAsync = async inputObj => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
         `https://vtapi-dev.azurewebsites.net/workorder/GlobalSearch/{query}?query=${inputObj}`,
@@ -33,7 +31,7 @@ export const getTagsAsync = async inputObj => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
       )
       .then(resp => resp.json())
@@ -90,11 +88,10 @@ export const postTagsAsync = async (inputObj, uuid) => {
       const res = await createandUpdateTagFn(inputObj, uuid);
       return res;
     } else {
-      const token = await getUserFromStorageAsync(TOKEN);
       const headers = {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       };
       const response = await fetch(requestUrl, {
         method: 'POST',

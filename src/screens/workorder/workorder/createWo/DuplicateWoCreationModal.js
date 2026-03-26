@@ -36,7 +36,6 @@ import {
   CreateDuplicateAsyn,
   createOfflineDuplicateWorder,
 } from '../../../../services/CustomerService';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {workorderListAsync} from '../../../../services/AuthService';
@@ -52,6 +51,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { getTagsByReferenceId } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { postTagsAsync } from '../../../../services/TagService';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 
 const DuplicateWoCreationModal = ({
@@ -140,7 +140,7 @@ const DuplicateWoCreationModal = ({
     }
     setLoading(true);
     try {
-      const user = await getUserFromStorageAsync(Strings.EMPID);
+      const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
       const uuidNo = await generateUuidGlobal();
       const data = {
         workorder_id: MathTruncHandler(`${cID}`),

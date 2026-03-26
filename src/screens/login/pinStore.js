@@ -103,8 +103,6 @@ export async function removeAuthToken() {
   }
 }
 
-export async function hasAuthToken() {
-  return !!(await getToken());
-}
+
 
 
