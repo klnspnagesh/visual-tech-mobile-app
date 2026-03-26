@@ -821,7 +821,7 @@ const goToEquipLink = async () => {
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <Pressable testID='EqprCard'
-        style={{ width: '96%', alignSelf: 'center' }}
+        style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
@@ -865,7 +865,7 @@ const goToEquipLink = async () => {
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      // style={{marginRight:5}}
+                       style={{marginRight:5}}
                     />
                 </Pressable>
               {isInMemoryBoard ? (
@@ -902,7 +902,7 @@ const goToEquipLink = async () => {
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      style={{marginRight:5}}
+                      // style={{marginRight:5}}
                     />
                   </Pressable>
              </View>

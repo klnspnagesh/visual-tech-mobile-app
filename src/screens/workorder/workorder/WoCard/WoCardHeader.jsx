@@ -1,11 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
-import db from '../../../../sqlDatabase/SqliteMainDb';
-import { fetchSingeResultSet } from '../../../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { increaseIconSize } from '../../../../utils/Values';
@@ -86,7 +84,8 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woBlueMBoard'
-              style={Workorderstyles.statusTouchableOpacity}
+              style={styles.touchWrapper}
+              // style={Workorderstyles.statusTouchableOpacity}
               onPress={runWithTimesheetGuard(async () => {
                 setAddMemoryBoardModalVisible(true);
               })}

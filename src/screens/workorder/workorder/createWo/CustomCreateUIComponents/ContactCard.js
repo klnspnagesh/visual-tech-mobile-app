@@ -21,6 +21,8 @@ import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
+import { scale } from '../../../../../utils/Responsive';
+import Workorderstyles from '../../WorkorderStyles';
 
 const ContactCard = ({
   item,
@@ -102,13 +104,13 @@ const handlePhoneIcon = async () => {
 
 
     const handleChatIcon = () => {
-          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-            screen: Strings.COMMUNICATION,
-            params: {
-              ConArr: [],
-              // sono: sono,
-            },
-          })
+          // navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+          //   screen: Strings.COMMUNICATION,
+          //   params: {
+          //     ConArr: [],
+          //     // sono: sono,
+          //   },
+          // })
     }
 
   const dialNumberWithCountryCode = async (rawPhone) => {
@@ -154,6 +156,7 @@ const handlePhoneIcon = async () => {
             <View>
               <Pressable
                 onPress={handleContactEdit}
+                  style={WoDetailsStyles.touchableWrapper}
               >
                 {item?.picture && item?.picture !== 'null' ? (
                   <Image
@@ -208,7 +211,8 @@ const handlePhoneIcon = async () => {
           {subscribedPackages?.hasCommunications && (
             <View style={styles.contactIconsView}>
               {Boolean(item?.telephone?.length) && (
-                <Pressable onPress={handlePhoneIcon}>
+                <Pressable onPress={handlePhoneIcon} 
+                style={Workorderstyles.touchableWrapper}>
                   <PhoneIcon
                     width={iconSizeValue}
                     height={iconSizeValue}
@@ -216,7 +220,7 @@ const handlePhoneIcon = async () => {
                   />
                 </Pressable>
               )}
-              <Pressable onPress={handleChatIcon}>
+              <Pressable onPress={handleChatIcon} style={Workorderstyles.touchableWrapper}>
                 <ChatIcon width={iconSizeValue} height={iconSizeValue} />
               </Pressable>
             </View>
@@ -244,8 +248,7 @@ const styles = StyleSheet.create({
         width: '99%',
     },
     avatar: {
-        backgroundColor: Colors.tochableColor,// customize color
-        height: 30, width: 30,
+        backgroundColor: Colors.tochableColor,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -263,17 +266,16 @@ const styles = StyleSheet.create({
   contactIconsView: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: 5,
-    marginRight: 3,
+    padding:scale(6)
   },
   eachDetail: (fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    marginTop: 3,
+    paddingHorizontal: scale(4),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   }),
   contactDetailsView: {
     flexDirection: FlexProps.COLUMN,
-    marginLeft: 5,
+    paddingHorizontal: scale(4),
     flex: 1,
   },
 })

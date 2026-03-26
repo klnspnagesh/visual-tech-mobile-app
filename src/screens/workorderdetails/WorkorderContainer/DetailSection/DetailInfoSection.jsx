@@ -42,6 +42,7 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
 import { isTablet } from 'react-native-device-info';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { scale } from '../../../../utils/Responsive';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -69,7 +70,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       ? TechData[0]?.scheduled
       : TechData?.scheduled || '';
 
-    const avatariconSizeValue = increaseIconSize(30, iconSize);
+    const avatariconSizeValue = increaseIconSize(28, iconSize);
     const iconSizeValue = increaseIconSize(20, iconSize);
     const orientation = HandleModeChange();
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
@@ -406,16 +407,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     <View>
                       <Pressable
                         onPress={navigateToTimeSheet}
-                        style={styles.touchWrapper}
+                        style={WoDetailsStyles.touchWrapper}
                         hitSlop={10}
                       >
-                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
                           <TimeLogIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
                             style={{ color: iconColor }}
                           />
-                        </View>
                       </Pressable>
                     </View>
                   )}
@@ -424,13 +423,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       disabled={!mapUrl}
                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                     >
-                      <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                   
                         <LocationIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
                           style={{ color: iconColor }}
                         />
-                      </View>
+                   
                     </Pressable>
 
                     {subscribedPackages?.hasCommunications &&
@@ -438,7 +437,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         <View>
                           <Pressable
                             onPress={phoneLink}
-                            style={styles.touchWrapper}
+                            style={WoDetailsStyles.touchWrapper}
                             hitSlop={10}
                           >
                             <PhoneIcon
@@ -453,7 +452,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <View>
                         <Pressable
                           onPress={navigateToCommuncation}
-                          style={styles.touchWrapper}
+                          style={WoDetailsStyles.touchWrapper}
                           hitSlop={10}
                         >
                           <ChatIcon
@@ -580,7 +579,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                             : orientation !== Varaitions.LANDSCAPE
                               ? WINDOWWIDTH - 2
                               : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                        paddingRight: 5,
+                        // paddingRight: 5,
                       },
                     ]}>
                     <Text style={WoDetailsStyles.descView(fontSize)}>
@@ -684,7 +683,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
             )}
 
             {isWoCommentVisible && (
-              <View style={styles.woBillHeadingView}>
+              <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
                   Work Comment :
                 </Text>
@@ -701,7 +700,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 
             {isBillCommentVisible && (
-              <View style={styles.woBillHeadingView}>
+              <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
                   Bill Comment :
                 </Text>
@@ -784,7 +783,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     flexWrap: 'wrap',
                     width: '98%',
                     alignSelf: 'center',
-                    paddingHorizontal: 5,
+                    paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
                     <View key={item?.id} style={WoDetailsStyles.techsView}>
