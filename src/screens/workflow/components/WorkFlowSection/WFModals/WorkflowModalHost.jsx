@@ -32,6 +32,7 @@ import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/
 import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
 import Strings from "../../../../../utils/Strings";
+import CameraVideoModalHost from "./CameraVideoModalHost";
 
 
 
@@ -411,7 +412,11 @@ export default function WorkflowModalHost({
             isPrevAssignment={null}
           />
         )}
+         <CameraVideoModalHost
+  navigation={navigation}
+/>
       </>
+    
     );
   }, [
     yesOrNoModalData.isOpen,

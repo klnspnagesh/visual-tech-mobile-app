@@ -186,7 +186,7 @@ const formattedDateHandler = async() => {
                         );
                       }
 
-                      const processEquipmentAttachments = async (equipmentList, workorderId) => {
+const processEquipmentAttachments = async (equipmentList, workorderId) => {
   if (!equipmentList?.length) return;
 
   await Promise.all(

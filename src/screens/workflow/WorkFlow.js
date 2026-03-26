@@ -46,6 +46,7 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { isTablet } from 'react-native-device-info';
+import KeyboardDismissOverlay from './WorkFlowUtils/KeyboardDismissOverlay';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -182,6 +183,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
+         <KeyboardDismissOverlay />
     <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
     

@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Pressable, } from 'react-native';
+import { View, Text, Platform } from 'react-native';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { ContentTypes } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import YesNofill from '../../../../assets/Images/YesNofill';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import StepInstruction from './StepInstruction';
@@ -15,110 +15,93 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
-const YesNoSelectionComponent = ({ item, 
-    navigation,
-    route,
-    sono,
-    assignmentId,
-    // completeStepLevel,
-})=>{
+const YesNoSelectionComponent = ({
+  item,
+  navigation,
+  route,
+  sono,
+  assignmentId,
+}) => {
   const [collapsed, setCollapsed] = useState(false);
-  const {fontSize} = useFontSize();
+  const { fontSize }              = useFontSize();
   const [errorModal, setErrorModal] = useState({
     visible: false,
-    message: []
+    message: [],
   });
 
+  const updateStep           = useWorkflowDataStore(state => state.updateStep);
+  const expanded             = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+  const toggleStep           = useWorkflowUIStore(state => state.toggleStep);
+  const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
+  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
 
-const updateStep = useWorkflowDataStore(state => state.updateStep);
- const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
-const toggleStep = useWorkflowUIStore(state => state.toggleStep);
-
-  const getReadableRandomColor = () => {
-    const hue = Math.floor(Math.random() * 360);     // full color wheel
-    const saturation = Math.floor(40 + Math.random() * 60); // 40–100%
-    const lightness = Math.floor(30 + Math.random() * 50);  // 30–80%
-    return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-  };
-
-  const onHeaderPress = () => {
-   toggleStep(item.workorder_step_id)
-    // else you could trigger other behavior for header press here
-  };
-
+  const onHeaderPress = () => toggleStep(item.workorder_step_id);
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
-
-    // 1. Validation
-    let valid_email = true;
+    let valid_email       = true;
     let valid_phoneNumber = true;
 
-    const validationErrors = itemValidation(
-      item,
-      valid_email,
-      valid_phoneNumber,
-    );
-
+    const validationErrors = itemValidation(item, valid_email, valid_phoneNumber);
     AttachContentRules.push(...validationErrors);
 
     if (validationErrors.length > 0) {
-      setErrorModal({
-        visible: true,
-        message: AttachContentRules,
-      });
+      setErrorModal({ visible: true, message: AttachContentRules });
       return;
     }
 
-    // 2. Update clicked step
-    const newStatus = item.step_complete == 1 ? 0 : 1;
-
+    const newStatus    = item.step_complete == 1 ? 0 : 1;
     updateStep(item.workorder_step_id, { step_complete: newStatus });
     await updateStepComplete(item.workorder_step_id, !newStatus);
 
-    const specificStep = {
-      ...item,
-      step_complete: newStatus
-    };
-
-    // 3. Use the shared helper
-    await processWorkflowCompletion({
-      specificStep,
-      sono,
-      assignmentId,
-    });
-
+    const specificStep = { ...item, step_complete: newStatus };
+    await processWorkflowCompletion({ specificStep, sono, assignmentId });
   }, []);
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
       updateStep(specificStep.workorder_step_id, specificStep);
-
-      await processWorkflowCompletion({
-        specificStep,
-        sono,
-        assignmentId,
-      });
-
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
   }, []);
 
-        
+  // ── Reads registered callbacks from store — no duplicate processing ──────
+  const handleOpenAttachPicker = useCallback(() => {
+    const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+    if (!callbacks) return;
+
+    openAttachNoteModal('attachment', item.workorder_step_id, {
+      item,
+      route,
+      sono,
+      reference_id:    MathTruncHandler(item?.workorder_step_id),
+      reference_type:  notesTagsTypes.work_order_step,
+      handleimgChange: callbacks.handleimgChange,
+      handleTakeaPhoto: callbacks.handleTakeaPhoto,
+      handleTakeaVideo: callbacks.handleTakeaVideo,
+    });
+  }, [item, route, sono, openAttachNoteModal]);
+  // ─────────────────────────────────────────────────────────────────────────
+
   return (
     <View style={[
-      item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView,
-      // {borderColor: borderColor}
+      item?.type === ContentTypes.CREATESERIES
+        ? WorkflowLatestStyles.SubmainBorderView
+        : WorkflowLatestStyles.mainBorderView,
     ]}>
-
-        <StepNameIconsHeader
-          item={item}
-          IconComponent={YesNofill} 
-          iconSize={30}
-          handleCheckbox={handleCheckbox}
-        />
+      <StepNameIconsHeader
+        item={item}
+        IconComponent={YesNofill}
+        iconSize={30}
+        handleCheckbox={handleCheckbox}
+        onOpenAttachPicker={handleOpenAttachPicker}
+      />
 
       <StepInstruction item={item} />
 
@@ -143,7 +126,6 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
         sono={sono}
       />
 
-
       <RenderWorkFlowAttachments
         navigation={navigation}
         route={route}
@@ -160,9 +142,8 @@ const toggleStep = useWorkflowUIStore(state => state.toggleStep);
           woId={sono}
         />
       )}
-
     </View>
-  )
-}
+  );
+};
 
 export default React.memo(YesNoSelectionComponent);

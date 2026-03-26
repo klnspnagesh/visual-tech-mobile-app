@@ -1,6 +1,6 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
-import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT } from '../../../../utils/constants'
+import { ADDEQUIPMENT, ContentTypes, CREATEEQUIPMENT, notesTagsTypes } from '../../../../utils/constants'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { SubNavigation } from '../../../../navigation/SubNavigation'
@@ -25,9 +25,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
-const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
-    sono, assignmentId
-}) => {
+const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {
 
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
   const EquipmentSection = workflowsById[MathTruncHandler(item.work_order_workflow_id)] || [];
@@ -35,11 +33,19 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   const statusData = useLabourStore(state => state.statusData);
   const [errorModal, setErrorModal] = useState({
     visible: false,
-    message: []
+    message: [],
   });
   const { setWorkOrderList } = useTabData();
   const { fontSize, iconSize } = useFontSize();
-       const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+  const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+
+  // ── New store selectors for attach picker ─────────────────────────────────
+  const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
+  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
+  // ─────────────────────────────────────────────────────────────────────────
+
   const equipmentIconPressHandler = () => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -54,8 +60,8 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         type: 'Add',
         refreshnewEquipment: () => { },
       },
-    })
-  }
+    });
+  };
 
   const addEquipmentHandler = () => {
     SubNavigation({
@@ -66,8 +72,7 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
-        work_order_workflow_id:
-          MathTruncHandler(item.work_order_workflow_id),
+        work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
         workorder_step_id: item.workorder_step_id,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
@@ -75,62 +80,34 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
         type: 'Add',
         refreshnewEquipment: () => { },
       },
-    })
-  }
-
-
+    });
+  };
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
-
-    // 1. Validation
-    let valid_email = true;
+    let valid_email       = true;
     let valid_phoneNumber = true;
 
-    const validationErrors = itemValidation(
-      item,
-      valid_email,
-      valid_phoneNumber,
-    );
-
+    const validationErrors = itemValidation(item, valid_email, valid_phoneNumber);
     AttachContentRules.push(...validationErrors);
 
     if (validationErrors.length > 0) {
-      setErrorModal({
-        visible: true,
-        message: AttachContentRules,
-      });
+      setErrorModal({ visible: true, message: AttachContentRules });
       return;
     }
 
-    // 2. Update clicked step
     const newStatus = item.step_complete == 1 ? 0 : 1;
-
     updateStep(item.workorder_step_id, { step_complete: newStatus });
     await updateStepComplete(item.workorder_step_id, !newStatus);
 
-    const specificStep = {
-      ...item,
-      step_complete: newStatus
-    };
-
-    // 3. Use the shared helper
-    await processWorkflowCompletion({
-      specificStep,
-      sono,
-      assignmentId,
-    });
-
+    const specificStep = { ...item, step_complete: newStatus };
+    await processWorkflowCompletion({ specificStep, sono, assignmentId });
   }, []);
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
       updateStep(specificStep.workorder_step_id, specificStep);
-      await processWorkflowCompletion({
-        specificStep,
-        sono,
-        assignmentId,
-      });
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
@@ -139,87 +116,98 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
   const equipmentUpdate = useCallback(async (equipId, woWfId) => {
     const workflowSteps = { ...item, step_complete: 0 };
     await updateStepComplete(workflowSteps?.workorder_step_id, true);
-    deleteWfEquipFun(
-      equipId,
-      woWfId,
-    );
+    deleteWfEquipFun(equipId, woWfId);
     await completeStepLevel(workflowSteps);
   }, []);
 
-    return (
-              <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
-                  <StepNameIconsHeader
-                    item={item}
-                    IconComponent={EquipmentIcon}
-                    iconSize={25}
-                    handleCheckbox={handleCheckbox}
-                  // section={EquipmentSection}
-                  />
+  // ── Reads registered callbacks from store — no duplicate processing ──────
+  const handleOpenAttachPicker = useCallback(() => {
+    const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+    if (!callbacks) return;
 
-                  <StepInstruction item={item}/>
+    openAttachNoteModal('attachment', item.workorder_step_id, {
+      item,
+      route,
+      sono,
+      reference_id:     MathTruncHandler(item?.workorder_step_id),
+      reference_type:   notesTagsTypes.work_order_step,
+      handleimgChange:  callbacks.handleimgChange,
+      handleTakeaPhoto: callbacks.handleTakeaPhoto,
+      handleTakeaVideo: callbacks.handleTakeaVideo,
+    });
+  }, [item, route, sono, openAttachNoteModal]);
+  // ─────────────────────────────────────────────────────────────────────────
 
-                <View style={WorkFlowStyles.textInptStyle}>
-                  <View style={WorkFlowStyles.searchandtextView} />
-                </View>
-        <RenderNoteComponent
-          completeStepLevel={completeStepLevel}
-          item={item}
-          route={route}
-          sono={sono}
-        />
-  
-                <View style={WorkFlowStyles.scanView}>
-                  <Text
-                    style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
-                    Content :
-                  </Text>
-                  {(EquipmentSection?.Equipments?.length > 0 && EquipmentSection?.Equipments[0]?.equipment_id) ? (
-                    <View style={WorkFlowStyles.addedEquipCard}>
-                      {EquipmentSection?.Equipments?.map((item, eindex) => (
-                        <EquipmentCard
-                          key={eindex}
-                          item={item}
-                          navigation={navigation}
-                          route={route}
-                          equipmentUpdate={equipmentUpdate}
-                          referencetype={'workflows'}
-                          work_order_workflow_id={EquipmentSection?.work_order_workflow_id}
-                          deleteProp={equipmentDeleteProp.workflow}
-                        />
-                      ))}
-                    </View>
-                  ) : (
-                      <View style={WorkFlowStyles.reconizeFromCamView}>
-                        <Pressable
-                          onPress={addEquipmentHandler}
-                          disabled={statusData?.complete_status == 1}
-                          style={styles.mb1}>
-                          <View style={WorkFlowStyles.galleryView}>
-                            <Icon
-                              name={'add'}
-                              size={increaseIconSize(
-                                IconSizes.VERYSMALL,
-                                iconSize,
-                              )}
-                              style={WorkFlowStyles.manual}
-                            />
-                            <Text style={WorkFlowStyles.galleryText(fontSize)}>
-                              Add Equipment
-                            </Text>
-                          </View>
-                        </Pressable>
+  return (
+    <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
+      <StepNameIconsHeader
+        item={item}
+        IconComponent={EquipmentIcon}
+        iconSize={25}
+        handleCheckbox={handleCheckbox}
+        onOpenAttachPicker={handleOpenAttachPicker}
+      />
 
-                      </View>
-                  )}
-                </View>
+      <StepInstruction item={item} />
 
-        <RenderWorkFlowAttachments
-          navigation={navigation}
-          route={route}
-          sono={sono}
-          completeStepLevel={completeStepLevel}
-          item={item}
-        />
+      <View style={WorkFlowStyles.textInptStyle}>
+        <View style={WorkFlowStyles.searchandtextView} />
+      </View>
+
+      <RenderNoteComponent
+        completeStepLevel={completeStepLevel}
+        item={item}
+        route={route}
+        sono={sono}
+      />
+
+      <View style={WorkFlowStyles.scanView}>
+        <Text style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
+          Content :
+        </Text>
+        {(EquipmentSection?.Equipments?.length > 0 && EquipmentSection?.Equipments[0]?.equipment_id) ? (
+          <View style={WorkFlowStyles.addedEquipCard}>
+            {EquipmentSection?.Equipments?.map((item, eindex) => (
+              <EquipmentCard
+                key={eindex}
+                item={item}
+                navigation={navigation}
+                route={route}
+                equipmentUpdate={equipmentUpdate}
+                referencetype={'workflows'}
+                work_order_workflow_id={EquipmentSection?.work_order_workflow_id}
+                deleteProp={equipmentDeleteProp.workflow}
+              />
+            ))}
+          </View>
+        ) : (
+          <View style={WorkFlowStyles.reconizeFromCamView}>
+            <Pressable
+              onPress={addEquipmentHandler}
+              disabled={statusData?.complete_status == 1}
+              style={styles.mb1}>
+              <View style={WorkFlowStyles.galleryView}>
+                <Icon
+                  name={'add'}
+                  size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                  style={WorkFlowStyles.manual}
+                />
+                <Text style={WorkFlowStyles.galleryText(fontSize)}>
+                  Add Equipment
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        )}
+      </View>
+
+      <RenderWorkFlowAttachments
+        navigation={navigation}
+        route={route}
+        sono={sono}
+        completeStepLevel={completeStepLevel}
+        item={item}
+      />
 
       {errorModal.visible && (
         <ErrorMsgModal
@@ -228,15 +216,14 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
           message={errorModal.message}
           woId={sono}
         />
-      )}  
-            
-              </View>
-            )
-}
+      )}
+    </View>
+  );
+};
 
-export default React.memo(WorkFlowCreateEquipmentComponent)
+export default React.memo(WorkFlowCreateEquipmentComponent);
 
 const styles = StyleSheet.create({
-    ml3: { marginLeft: 3 }, 
-   mb1: { marginBottom: 1 }
-}); 
+  ml3: { marginLeft: 3 },
+  mb1: { marginBottom: 1 },
+});
