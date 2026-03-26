@@ -35,6 +35,7 @@ export default {
   DATECREATED: 'date_created',
   MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
+  EQUIPMENTINFO :"Equipment Info",
   //............Login.............//
   WELCOME: 'Welcome,',
   FILEROOM: 'File Room',

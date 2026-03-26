@@ -97,6 +97,7 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
+  console.log(fontSize,"ksdjkdj")
   const { setWorkOrderList } = useTabData();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
