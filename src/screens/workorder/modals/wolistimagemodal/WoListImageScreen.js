@@ -30,7 +30,6 @@ import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
 import { PDF, PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
-import { getUserFromStorageAsync } from "../../../../services/LocalStorage";
 
 import {
   getFileCategory,

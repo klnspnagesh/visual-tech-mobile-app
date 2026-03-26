@@ -1,6 +1,5 @@
 import React, {createContext, useContext, useEffect, useReducer} from 'react';
 import reducer from './Reducer';
-import {getUserFromStorageAsync} from '../../../../../services/LocalStorage';
 import {uploadTransactions} from '../../../../../services/TransactionUploader';
 import useIsConnected from '../../../../../components/atoms/useIsConnected';
 import { getToken, setIsOfflineSyncing } from '../../../../../store/globalStore';

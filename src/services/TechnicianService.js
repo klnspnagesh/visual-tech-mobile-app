@@ -1,7 +1,7 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
 import db from '../sqlDatabase/SqliteMainDb';
-import { getToken } from '../store/globalStore';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import {
   ACCEPT,
   APIMETHODS,
@@ -9,7 +9,6 @@ import {
   CONTENT_TYPE,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
-import {getUserFromStorageAsync} from './LocalStorage';
 
 export const getTechnicianAync = async () => {
   const network = await InternetConnectionCheck();
@@ -35,9 +34,7 @@ export const getTechnicianAync = async () => {
     } else {
       return new Promise(async (resolve, reject) => {
         try {
-          const loggedInSponsor = await getUserFromStorageAsync(
-            Strings.SPONSOR,
-          );
+          const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
           db.transaction(tx => {
             tx.executeSql(
               'SELECT DISTINCT technician_code, name, email, phone FROM technician WHERE sponsor_id = ?',
