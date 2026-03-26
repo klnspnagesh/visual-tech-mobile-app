@@ -38,7 +38,6 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 
 const AddMemoryBoardNote = ({
   ModalVisible,

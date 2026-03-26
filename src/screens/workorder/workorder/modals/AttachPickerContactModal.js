@@ -29,7 +29,6 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
-import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 
 const AttachPickerContactModal = ({

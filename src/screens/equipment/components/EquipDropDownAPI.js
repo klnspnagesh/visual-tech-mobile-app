@@ -18,7 +18,6 @@ import {
   equipmentAssignArr,
   manufactureAssignArr,
 } from '../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
@@ -198,7 +197,7 @@ export const selectAllManufactureTypes = async () => {
 
 export const loadAllDropdownData = async () => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     const queries = {
       status: `
