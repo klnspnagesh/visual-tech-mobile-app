@@ -1449,7 +1449,7 @@ const onKeyboardClose = () => {
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
                                       keyboardType='decimal-pad'
                                       onChangeText={text => {
-                                       const sanitized = text.replaceAll(/[^0-9]/g, '');
+                                       const sanitized = text.replaceAll(/[^0-9.]/g, '');
                                         handleTextChange(sanitized.toString(), item, "");
                                       }}
                                       placeholder="Enter Value"
@@ -1605,7 +1605,7 @@ const onKeyboardClose = () => {
                               keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
-                                  /[^0-9]/g,
+                                  /[^0-9.]/g,
                                   '',
                                 );
                                 handleTextChange(sanitizedText, item, 'min');
@@ -1652,7 +1652,7 @@ const onKeyboardClose = () => {
                               keyboardType='decimal-pad'
                               onChangeText={text => {
                                 const sanitizedText = text?.replace(
-                                  /[^0-9]/g,
+                                  /[^0-9.]/g,
                                   '',
                                 );
                                 handleTextChange(sanitizedText, item, 'max');

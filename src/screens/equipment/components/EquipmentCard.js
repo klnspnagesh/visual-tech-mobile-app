@@ -55,7 +55,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -436,13 +436,15 @@ const EquipmentCard = ({
 
       setMessageModalVisible(true);
       setShowMessage(
+        <View>
         <Text>
-          <Text style={{ color: Colors.red }}>
+          <Text style={styles.messageModalText(fontSize)}>
             This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
           </Text>
           {'\n\n'}
           {wfNamesList}
         </Text>
+        </View>
       );
     }else{
       HandleEquipdelete();
@@ -1113,4 +1115,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  messageModalText: (fontSize) => ({
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  })
 });
