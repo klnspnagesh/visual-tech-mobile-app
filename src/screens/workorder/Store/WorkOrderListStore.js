@@ -4,6 +4,7 @@ import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
+import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 
 export const useWorkOrderListStore = create(
@@ -375,6 +376,7 @@ export const useWorkOrderListStore = create(
      * Reset everything
      */
     resetAllWorkOrdersFromStore: () => {
+      useWorkOrderDetailsStore.getState().clearDetailsData(); 
       set((state) => {
         state.assignments = {};
         state.workOrdersById = {};

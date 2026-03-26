@@ -23,28 +23,17 @@ import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWor
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const AdditionalFields = ({
-  // additionalFields,
+  additionalFields,
   // setAdditionalFields,
   // funExpand,
-  // additionalFieldsRes,
-  // custDetails,
-  assignmentId
+  additionalFieldsRes,
+  custDetails
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const additionalFieldsById = useWorkOrderListStore(state => state.assignments[assignmentId]?.additionalFieldIds);
-  const additionalByIdMap = useWorkOrderListStore(state => state.additionalFieldsById);
-
-
-  const additionalFieldsRes = useMemo(() => {
-    if (!additionalFieldsById) return [];
-    return additionalFieldsById.map(id => additionalByIdMap[id]);
-  }, [assignmentId, additionalByIdMap]);
-
-
-  const filteredAdditionaFields = additionalFieldsRes?.filter((field)=>(
+  const filteredAdditionalFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
 ));
@@ -53,7 +42,7 @@ const AdditionalFields = ({
       isExpanded={collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
       onToggle={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}>
       <CollapseHeader>
-        {filteredAdditionaFields?.length > 0 && (<Pressable
+        {filteredAdditionalFields?.length > 0 && (<Pressable
           onPress={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>

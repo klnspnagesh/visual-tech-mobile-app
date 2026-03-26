@@ -3,7 +3,6 @@ import shallow from 'zustand/shallow';
 import Strings from "../../../../utils/Strings";
 
 const useWorkOrderDetailsStore = create((set, get) => ({
-  workOrder: null,
   isLoading: false,
   refreshing: false,
   collapseStates: { // Group expand/collapse
@@ -30,6 +29,23 @@ const useWorkOrderDetailsStore = create((set, get) => ({
     })),
   setShowHideFields: (fields) => set({ showHideFields: fields }),
 
+  clearDetailsData: () =>
+    set({
+      isLoading: false,
+      refreshing: false,
+      collapseStates: {
+        [Strings.WODETAILSDETAILS]: false,
+        [Strings.WODETAILSCONTACTS]: false,
+        [Strings.WODETAILSNOTES]: false,
+        [Strings.WODETAILSEQUIPMENTS]: false,
+        [Strings.WODETAILSCOMMUNICATIONS]: false,
+        [Strings.WODETAILSTECHNICIANS]: false,
+        [Strings.WODETAILSADDITIONALFIELDS]: false,
+      },
+      showHideFields: [],
+    }),
+
 }));
+
 
 export default useWorkOrderDetailsStore;
