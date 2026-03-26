@@ -50,11 +50,11 @@ const AdditionalFields = ({
 ));
   return (
     <Collapse
-      isExpanded={collapseStates[Strings.ADDITIONAL_FIELDS]}
-      onToggle={() => toggleCollapse(Strings.ADDITIONAL_FIELDS)}>
+      isExpanded={collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
+      onToggle={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}>
       <CollapseHeader>
         {filteredAdditionaFields?.length > 0 && (<Pressable
-          onPress={() => toggleCollapse(Strings.ADDITIONAL_FIELDS)}
+          onPress={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={styles.mainView}>

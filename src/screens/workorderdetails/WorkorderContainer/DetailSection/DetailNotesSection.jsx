@@ -138,12 +138,12 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   return (
     <>
       <Collapse
-        isExpanded={!collapseStates.contacts}
-        onToggle={() => toggleCollapse('contacts')}>
+        isExpanded={!collapseStates[Strings.WODETAILSNOTES]}
+        onToggle={() => toggleCollapse(Strings.WODETAILSNOTES)}>
             <CollapseHeader>
               <View style={WoDetailsStyles.notes}>
                 <Pressable
-              onPress={() => toggleCollapse('contacts')}
+              onPress={() => toggleCollapse(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>

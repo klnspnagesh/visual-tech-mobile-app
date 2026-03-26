@@ -60,12 +60,12 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       const first = payloadArray[0];
 
       // ensure this event is only for this WorkOrder
-      if (Number(first?.work_order_id) === Number(sono)) {
-        const isMemoryBoardDelete =
-          payloadArray[0]?.tableName === 'recent_view' &&
-          payloadArray[0]?.operation === 'DELETE';
-          EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
-      }
+      // if (Number(first?.work_order_id) === Number(sono)) {
+      //   const isMemoryBoardDelete =
+      //     payloadArray[0]?.tableName === 'recent_view' &&
+      //     payloadArray[0]?.operation === 'DELETE';
+      //     EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
+      // }
     }
 
     if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {

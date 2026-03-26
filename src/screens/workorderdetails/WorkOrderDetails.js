@@ -109,6 +109,7 @@ import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSe
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -226,7 +227,6 @@ const [showDots, setShowDots] = useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
 
-  const scrollWidth = containerWidth * 0.8;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -302,48 +302,6 @@ const [showDots, setShowDots] = useState(false);
       const parsed = JSON.parse(response[0].work_order_preferences);
       const filteredParse = parsed?.filter(item => !item?.additional);
       setShowHideFields(filteredParse);
-      // const additional_fields = parsed?.filter(item => item?.additional);
-
-  //     const res = await getWorkorderDetailsasync(
-  //       sono,
-  //       id,
-  //       custNo,
-  //       additional_fields,
-  //     );
-  //     if (res) {
-  //       // setWoData(res)
-  //       // setWoDetails(res?.WorkOrderDetails)
-  //       // handleTechinicainData(res)
-  //       handleContactData(res)
-  //       handleAdditionalContactsData(res)
-  //       getCustomerEquipmentList();
-  //       // selectassignment()
-  //         setAdditionalFieldsRes(res?.WorkOrderDetails?.additional_fields)
-  //         setWorkOrderList(res?.WorkOrderDetails?.equipments)
-  //         setworkodrDetailsTags(res?.WorkOrderDetails?.tags)
-  //         setServiceOrderNotes(res?.WorkOrderDetails?.notes)
-  //         setPrevStatus(res?.WorkOrderDetails?.status)
-        
-
-  //       setTimeout(() => {
-  //    rightViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //      setRightEndY(pageY + height);
-  //    });
-  
-  //    tagsViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //      setTagsStartY(pageY);
-  //    });
-  
-  //    reasonViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //      setReasonStartY(pageY);
-  //    });
-  
-  //    descViewRef.current?.measure((x, y, width, height, pageX, pageY) => {
-  //      setDescStartY(pageY);
-  //    });
-  //  }, 100);
-  //     }
-
     } catch (error) {
       console.error(error, 'getWorkOrdersDetailsgetWorkOrdersDetails>>>');
     } finally {
@@ -370,34 +328,21 @@ const [showDots, setShowDots] = useState(false);
     }
   };
 
-
   const showWorkOrderDetailsHandle =  (_newStatus=true) => {
-     setDetailsExpanded(_newStatus);
-    setNotesExpanded(_newStatus);
-    setContactsExpanded(_newStatus);
-    setAdditionalFields(_newStatus);
-    setEquipmentsExpanded(_newStatus);
-    setCommunicationsExpanded(_newStatus);
-    setTechniciansExpanded(_newStatus);
+    const toggleCollapse = useWorkOrderDetailsStore.getState().toggleCollapse;
+    toggleCollapse(Strings.WODETAILSDETAILS);
+    toggleCollapse(Strings.WODETAILSCONTACTS);
+    toggleCollapse(Strings.WODETAILSNOTES);
+    toggleCollapse(Strings.WODETAILSEQUIPMENTS);
+    toggleCollapse(Strings.WODETAILSCOMMUNICATIONS);
+    toggleCollapse(Strings.WODETAILSTECHNICIANS);
+    toggleCollapse(Strings.WODETAILSADDITIONALFIELDS);
   };
 
   const userIdHandler = async() => {
-    
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
     setId(user)
   }
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'DETAIL_SYNC_CALL',
-      syncResp => {
-        checkMemoryBoard(syncResp);
-        getWorkOrdersDetails();
-      }
-    );
-    return () => {
-      EventRegister.removeEventListener(showInst);
-    };
-  }, [getWorkOrdersDetails]);
   
   useEffect(() => {
     userIdHandler()
@@ -414,14 +359,10 @@ const [showDots, setShowDots] = useState(false);
     };
   }, []);
 
-  // const {subscribedPackages} = UseAppContext()
+  const {subscribedPackages} = UseAppContext()
 
 
   const getEnablevalues = async () => {
-    const communication_enable = await getUserFromStorageAsync(
-      'communication_enable',
-    );
-    setCommunicationenable(communication_enable);
     const equipment_enable = await getUserFromStorageAsync('create_equipment');
     setCreateEqpenable(equipment_enable);
   };
@@ -524,7 +465,7 @@ const isFieldVisible = fieldName =>
           pointerEvents={
             statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
           }>
-          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation}/>
+          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
           <AdditionalFields
@@ -534,53 +475,53 @@ const isFieldVisible = fieldName =>
           <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} />
 
           <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
-          {communicationEnable === true && (
-            <Collapse
-              isExpanded={!CommunicationsExpanded}
-              onToggle={toggleCommunicationExpand}>
-              <CollapseHeader>
-                <Pressable
-                  onPress={communicationExpandHandler}
-                  style={WoDetailsStyles.collapseHeaderView}>
-                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                    <View style={WoDetailsStyles.iconTxtView}>
-                      <Pressable
-                        >
-                        <View
-                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
-                          <ChatIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            color={'black'}
-                          />
-                        </View>
-                      </Pressable>
-                      <View>
-                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                          {Strings.COMMUNICATION}
-                        </Text>
-                      </View>
-                    </View>
-                    {statusData?.complete_status != 1 && (
-                      <View style={WoDetailsStyles.communicationadd}>
+            {subscribedPackages?.hasCommunications !== false && (
+              <Collapse
+                isExpanded={!CommunicationsExpanded}
+                onToggle={toggleCommunicationExpand}>
+                <CollapseHeader>
+                  <Pressable
+                    onPress={communicationExpandHandler}
+                    style={WoDetailsStyles.collapseHeaderView}>
+                    <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+                      <View style={WoDetailsStyles.iconTxtView}>
                         <Pressable
-                          onPress={handleCommuncationTypeModal}>
-                          <Icon
-                            name={Strings.ADDPLUS}
-                            size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                            color={Colors.shadow}
-                            style={WoDetailsStyles.iconStyle}
-                          />
+                        >
+                          <View
+                            style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                            <ChatIcon
+                              width={iconSizeValue}
+                              height={iconSizeValue}
+                              color={'black'}
+                            />
+                          </View>
                         </Pressable>
+                        <View>
+                          <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                            {Strings.COMMUNICATION}
+                          </Text>
+                        </View>
                       </View>
-                    )}
-                  </View>
-                </Pressable>
-              </CollapseHeader>
-              <CollapseBody>
-              </CollapseBody>
-            </Collapse>
-          )}
+                      {statusData?.complete_status != 1 && (
+                        <View style={WoDetailsStyles.communicationadd}>
+                          <Pressable
+                            onPress={handleCommuncationTypeModal}>
+                            <Icon
+                              name={Strings.ADDPLUS}
+                              size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                              color={Colors.shadow}
+                              style={WoDetailsStyles.iconStyle}
+                            />
+                          </Pressable>
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+                </CollapseHeader>
+                <CollapseBody>
+                </CollapseBody>
+              </Collapse>
+            )}
           <View style={WoDetailsStyles.spacingView} />
 
           {selComTypeModal && (<SelectComTypeModal

@@ -213,8 +213,9 @@ export default {
   // Work order details......
   WODETAILSDETAILS: 'Details',
   WODETAILSNOTES: 'Notes',
+  WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
-  WODETAILSADDITIONALFIELDS: 'Additional Fields',
+  WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
   WOEDITNOTE: 'Edit Note',

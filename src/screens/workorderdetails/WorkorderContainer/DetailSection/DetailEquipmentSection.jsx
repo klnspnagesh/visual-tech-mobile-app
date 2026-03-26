@@ -174,11 +174,11 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   return (
     <>
       <Collapse
-        isExpanded={!collapseStates.equipments}
-        onToggle={() => toggleCollapse('equipments')}>
+        isExpanded={!collapseStates[Strings.WODETAILSEQUIPMENTS]}
+        onToggle={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}>
         <CollapseHeader>
           <Pressable
-            onPress={() => toggleCollapse('equipments')}
+            onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
             style={WoDetailsStyles.collapseHeaderView}>
             <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
               <View style={WoDetailsStyles.iconTxtView}>
