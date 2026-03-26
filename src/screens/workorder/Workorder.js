@@ -62,6 +62,7 @@ import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponen
 import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
+import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 const Workorder = ({navigation, route}) => {
   // const { resetState, setShowHideFields} = useTabData();
@@ -98,6 +99,7 @@ const Workorder = ({navigation, route}) => {
 
 
     const getWorkoOrderPreferences = async () => {
+      const setShowHideFields = useWorkOrderDetailsStore.getState().setShowHideFields;
     const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
     const parsed = JSON.parse(response[0].work_order_preferences);
     const filteredParse = parsed?.filter(item => !item?.additional);
@@ -375,15 +377,15 @@ const startBackgroundTask = async (resList) => {
     );
   };
 
- const filterWorkOrdersByDateRange = useCallback(async () => {
+  const filterWorkOrdersByDateRange = useCallback(async () => {
     try {
       setLoading(true);
-        const techId = await getUserFromStorageAsync(Strings.TECH_ID);
-
+      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      getWorkoOrderPreferences();
 
       await fetchOpenWoList(techId);
-       const res = await initialworkorderListAsync()
-        startBackgroundTask(res);
+      const res = await initialworkorderListAsync()
+      startBackgroundTask(res);
     } catch (error) {
     } finally {
       setLoading(false);

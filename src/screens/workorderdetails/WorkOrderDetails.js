@@ -110,6 +110,7 @@ import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -126,70 +127,18 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [refreshing, setRefreshing] = useState(false);
-  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
-
-  const [DetailsExpanded, setDetailsExpanded] = useState(false);
-  const [ContactsExpanded, setContactsExpanded] = useState(false);
-  const [NotesExpanded, setNotesExpanded] = useState(false);
-  const [EquipmentsExpanded, setEquipmentsExpanded] = useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     useState(false);
-  const [TechniciansExpanded, setTechniciansExpanded] = useState(false);
-  const [ColorModalVisible, setColorModalVisible] = useState(false);
-  const [equipmentId, setEquipmentId] = useState('');
-  const [serviceId, setServiceId] = useState('');
-  const [workflowId, setWorkflowId] = useState('');
-  const [prevStatus, setPrevStatus] = useState(route?.params?.jobStatus);
   const [id, setId] = useState(null);
-  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    useState(false);
-  const [DeleteTag, SetDeleteTag] = useState({});
 
-  // const {
-    // serviceOrderNotes,
-    // setServiceOrderNotes,
-    // woDetails,
-    // setWoDetails,
-    // WoData,
-    // setWoData,
-    // WoTechinicians,
-    // setWoTechinicians,
-    // workOrderList,
-    // setWorkOrderList,
-    // getFlagForTabRender,
-    // resetFlagForTabRender,
-    // additionalFieldsRes,
-    // setAdditionalFieldsRes,
-    // contactDisplayObj,
-    // setcontactDisplayObj,
-    // additionalContacts,
-    // setAdditionalContacts,
-    // woScheduledDate,
-    // setwoScheduledDate,
-    // workodrDetailsTags,
-    // setworkodrDetailsTags,
-    // selectedItem,
-    // setSelectedItem,
-    // showHideFields,
-    // setShowHideFields
-  // } = useTabData();
-  // const [showHideFields,
-  //   setShowHideFields] = useState([]);
-  const setShowHideFields = useWorkOrderDetailsStore(state => state.setShowHideFields);
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const statusData = useWorkflowUIStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 
-  const [additionalFields, setAdditionalFields] = useState(false);
-  const [equipList, setEquipList] = useState(0);
+  const [additionalFields, setAdditionalFields] = useState([]);
 
 
-
-
-  const handleDetailsSelectedNoteId = noteId => {
-    setSelectedNoteId2(noteId);
-  };
 
     const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [selComTypeModal, setSelComTypeModal] = useState(false);
@@ -233,7 +182,6 @@ const [showDots, setShowDots] = useState(false);
     try {
       const woRes = await workorderListAsync(sono);
       await insertOrReplaceBulkObjects(woRes);
-
       await getWorkOrdersDetails();
     } catch (error) {
     } finally {
@@ -241,54 +189,6 @@ const [showDots, setShowDots] = useState(false);
     }
   };
 
-  const funExpand = item => {
-    switch (item) {
-      case Strings.WODETAILSDETAILS:
-        setDetailsExpanded(!DetailsExpanded);
-        break;
-      case Strings.WODETAILSNOTES:
-        setNotesExpanded(!NotesExpanded);
-        break;
-      case Strings.CONTACTS:
-        setContactsExpanded(!ContactsExpanded);
-        break;
-      case Strings.ADDITIONAL_FIELDS:
-        setAdditionalFields(!additionalFields);
-        break;
-      case Strings.WODETAILSEQUIPMENTS:
-        setEquipmentsExpanded(!EquipmentsExpanded);
-        break;
-      case Strings.WODETAILSCOMMUNICATIONS:
-        setCommunicationsExpanded(!CommunicationsExpanded);
-        break;
-      case Strings.WODETAILSTECHNICIANS:
-        setTechniciansExpanded(!TechniciansExpanded);
-        break;
-      default:
-        break;
-    }
-  };
-
-
-
-  const selectassignment = () => {
-    return new Promise((_resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM assignment where work_order_id=?',
-          [MathTruncHandler(sono)],
-          (_, { rows }) => {
-            const data = rows.raw();
-            setwoScheduledDate(data[0]);
-            _resolve(true);
-          },
-          (_, error) => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
 
 
 
@@ -297,11 +197,14 @@ const [showDots, setShowDots] = useState(false);
 
   const getWorkOrdersDetails = useCallback(async () => {
     try {
-      
       const response = await getDynamicPreferences(PREFERENCES.WorkOrder);
       const parsed = JSON.parse(response[0].work_order_preferences);
-      const filteredParse = parsed?.filter(item => !item?.additional);
-      setShowHideFields(filteredParse);
+      const additional_fields = parsed?.filter(item => item?.additional);
+      const resAdditional = await getadditionalFields(
+        MathTruncHandler(sono),
+        additional_fields,
+      );
+      setAdditionalFields(resAdditional);
     } catch (error) {
       console.error(error, 'getWorkOrdersDetailsgetWorkOrdersDetails>>>');
     } finally {
@@ -377,21 +280,13 @@ const [showDots, setShowDots] = useState(false);
 
 
   const triggerApiIfNeeded = () => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
 
     getWorkOrdersDetails();
     
-    setSelectedNoteId2(selectedNoteId);
   };
 
 
 
-  const getCustomerEquipmentList = async () => {
-    const count = await getCustomerEquipmentCount(custNo);
-    setEquipList(count);
-  };
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
@@ -408,13 +303,6 @@ const isFieldVisible = fieldName =>
 
 
 
-  const openContactDeleteModal = () => {
-    setContactDeleteModal(true);
-  }
-
-
-
-
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
@@ -423,19 +311,9 @@ const isFieldVisible = fieldName =>
 
 
 
-  const navigateToCommuncation = () => {
-        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-          screen: Strings.COMMUNICATION,
-          params: {
-            ConArr: [],
-            sono: sono,
-          },
-        })
-  }
-
 
     const communicationExpandHandler = () => {
-    funExpand(Strings.WODETAILSCOMMUNICATIONS)
+    // funExpand(Strings.WODETAILSCOMMUNICATIONS)
   }
 
   const toggleCommunicationExpand = (isExpanded) => {
@@ -469,6 +347,7 @@ const isFieldVisible = fieldName =>
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
           <AdditionalFields
+            additionalFieldsRes={additionalFields}
             assignmentId={assignmentId}
           />
 
