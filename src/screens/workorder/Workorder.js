@@ -63,6 +63,7 @@ import { useWorkOrderListStore } from './Store/WorkOrderListStore';
 import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Workorder = ({navigation, route}) => {
   // const { resetState, setShowHideFields} = useTabData();
@@ -380,7 +381,7 @@ const startBackgroundTask = async (resList) => {
   const filterWorkOrdersByDateRange = useCallback(async () => {
     try {
       setLoading(true);
-      const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+      const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       getWorkoOrderPreferences();
 
       await fetchOpenWoList(techId);
@@ -397,8 +398,8 @@ const startBackgroundTask = async (resList) => {
  const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const TechId = await getUserFromStorageAsync(Strings.TECH_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
 
       await Promise.all(
@@ -443,7 +444,7 @@ const startBackgroundTask = async (resList) => {
 
       resetAllWorkOrdersFromStore();
       // const network = await InternetConnectionCheck();
-       const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+       const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
         // const sortedArray = [...Wores?.WorkOrderList]?.sort(
         //   network ? sortByDateAndId : sortByDateOnly

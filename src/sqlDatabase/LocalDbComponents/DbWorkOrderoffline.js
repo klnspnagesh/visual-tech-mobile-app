@@ -872,7 +872,7 @@ export async function fetchOpenWoList(techCode) {
 
 export async function insertSingleAssignmentWithDetails(wo) {
 
-  const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
+  const Tech_Id = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
     tech => tech.technician_code == Tech_Id
   );
@@ -904,6 +904,7 @@ if (!assignment) {
       addAssignmentWithDetails(fetchedWorkOrder);
     }
   } catch (error) {
+    console.error(error, 'rightiejqtert>>>>>');
     throw error;
   }
 }

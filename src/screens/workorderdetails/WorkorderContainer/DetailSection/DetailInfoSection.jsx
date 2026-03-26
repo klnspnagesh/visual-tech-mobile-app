@@ -45,6 +45,9 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { scale } from '../../../../utils/Responsive';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
+  
+  if(!assignmentId)return null;
+  
   const { fontSize, iconSize } = useFontSize();
   const [WoTechinicians, setWoTechinicians,] = useState([]);
   const woDetails = useWorkOrderListStore(
