@@ -1,6 +1,6 @@
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
-import { getToken } from '../store/globalStore';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import {
     ACCEPT,
     APIMETHODS,
@@ -9,7 +9,6 @@ import {
     TOKEN,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
-import { getUserFromStorageAsync } from './LocalStorage';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const getPartsDataAync = async (PartsObj) => {
@@ -20,7 +19,7 @@ const {
   reference_type
 } = PartsObj;
 
-  const wareHouseCodeValue = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+  const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
   const network = await InternetConnectionCheck();
   const query = itemNo ? `&itemNo=${itemNo}` : '' 
   try {
@@ -152,7 +151,7 @@ const {          // default to empty string if undefined
 export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type, line_item_id }) => {
   try {
 
-    const whsCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
+    const whsCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
 
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +

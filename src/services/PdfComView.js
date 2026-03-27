@@ -921,7 +921,7 @@ const PdfComView = ({route, navigation}) => {
         return;
       } else {
         const pdfData = pdfMapping?.data?.[0];
-        const fileName = `${MathTruncHandler(selectedStep?.workorder_step_id)}_${pdfData?.name}`;
+        const fileName = `${pdfData?.name}`;
         const pdfContent = pdfData?.pdf || '';
 
         const attachmentPayload = {
@@ -944,7 +944,7 @@ const PdfComView = ({route, navigation}) => {
           thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
           // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
           'thumbnail-name': attachmentPayload.filename,
-          filename: 'original_' + `${attachmentPayload.filename}`,
+          filename: `${attachmentPayload.filename}`,
           file_path: `file://${filedPath}`,
           original_file_path: `file://${filedPath}`,
           file_type: attachmentPayload.file_type,

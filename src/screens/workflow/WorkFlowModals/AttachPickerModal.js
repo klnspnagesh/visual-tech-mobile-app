@@ -254,7 +254,7 @@ case PickerTypes.PICKERAUDIO:
  
  const PostAttachmentMedia = async (item, companyId) => {
   const uuidNo = await generateUuidGlobal();
-  const user = await getUserFromStorageAsync(Strings.EMPID);
+  const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
   let base64Content = '';
   let base64Content_original = '';
   const safeUri = decodeURIComponent(item?.uri);

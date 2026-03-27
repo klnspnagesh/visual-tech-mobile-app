@@ -70,6 +70,7 @@ const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
 const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
+const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
 
   const searchDebounceRef = React.useRef(null);
@@ -126,7 +127,7 @@ useEffect(() => {
 
 const handleSearchChange = text => {
   setSearchTerm(text);
-
+   setHasSearched(true);
   // clear previous debounce timer
   if (searchDebounceRef.current) {
     clearTimeout(searchDebounceRef.current);
@@ -505,7 +506,11 @@ const loadMoreCustomers = async () => {
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
         <View style={styles.noResultsContainer}>
-          <Text style={styles.noResultsText(fontSize)}>No results found</Text>
+           <Text style={styles.noResultsText(fontSize)}>
+      {hasSearched
+        ? Strings.NO_CUSTOMERS_FOUND
+        : Strings.ENTER_TO_BROWSE}
+    </Text>
         </View>
       ) : (
         <FlatList

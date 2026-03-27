@@ -31,6 +31,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import PasswordSyncModal from './PasswordSyncModal';
 import RNFS from 'react-native-fs';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -102,7 +103,7 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
 
   const handleSendPress = async () => {
     const {newName} = userVerifyRef.current;
-    const TechEmail = await getUserFromStorageAsync(Strings.TECHEMAIL);
+    const TechEmail = useLoginDetailsStore.getState()?.[Strings.TECHEMAIL];
     setTechEmailId(TechEmail);
     if (!TechEmail?.trim()) {
       setShowMessage('Please setup user email in order to continue');

@@ -6,7 +6,6 @@ import TransactionList from './TransactionList';
 import THeader from './THeader';
 import DynamicAccordion from './DynamicAccordion';
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
@@ -119,7 +118,6 @@ const DbTransaction = ({navigation}) => {
 
   useEffect(() => {
     getOfflineData();
-    getUserFromStorageAsync(Strings.SPONSOR).catch(console.error);
   }, [getOfflineData]);
  
 const handleSort = (key) => {

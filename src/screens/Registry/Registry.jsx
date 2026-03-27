@@ -19,7 +19,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import PartsIcon from '../../assets/Images/parts_Outline.svg';
+import PartsIcon from '../../assets//Images/parts_add.svg';
 // import PartsList from '../Parts/PartsList';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
