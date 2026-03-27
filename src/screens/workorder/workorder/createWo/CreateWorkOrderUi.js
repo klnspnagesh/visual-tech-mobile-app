@@ -2040,9 +2040,10 @@ const resolveScheduledTime = (timeValue) => {
 };
 
 const getCountryFromDivision = async(key) =>{
+  try{
   const DivisionCountryPlace = await getUserFromStorageAsync(key)
-  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
-  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
@@ -2052,6 +2053,7 @@ const getCountryFromDivision = async(key) =>{
       country_Err: false,
     }));
   return DivisionCountryPlace;
+  }catch(err){}
 }
 
   const fetchPreferences = React.useCallback(async () => {
