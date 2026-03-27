@@ -108,7 +108,6 @@ const Stack = createNativeStackNavigator();
 const AuthStack = ({route, routeCallBack}) => {
   const state = UseAppContext();
   const {hasPin, usePasswordLogin} = state;
-  const [isCheckingPassCode, setIsCheckingPassCode] = React.useState(true); 
 
   const [storedPassCode, setstoredPassCode] = React.useState('');
  
@@ -122,10 +121,7 @@ const AuthStack = ({route, routeCallBack}) => {
       const storeddPassCode = await getPassCodePin();
       setstoredPassCode(storeddPassCode);
     }
-    setIsCheckingPassCode(false); 
   };
-
-  if (isCheckingPassCode) return null; 
 
   return (
     <Stack.Navigator>
