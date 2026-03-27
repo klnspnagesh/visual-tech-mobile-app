@@ -35,6 +35,7 @@ export default {
   DATECREATED: 'date_created',
   MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
+  EQUIPMENTINFO :"Equipment Info",
   //............Login.............//
   WELCOME: 'Welcome,',
   FILEROOM: 'File Room',
@@ -582,4 +583,6 @@ export default {
   ACKNOWLEDGE: 'ACKNOWLEDGE',
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
+  NO_CUSTOMERS_FOUND : "No Customers Found",
+  ENTER_TO_BROWSE : "Enter Text to Browse Customers"
 };
