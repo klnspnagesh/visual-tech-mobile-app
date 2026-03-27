@@ -211,9 +211,9 @@ export const resetPasswordApi = async (email, newName) => {
 export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
-    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
 
 
     const response = await fetch(requestUrl, {
@@ -404,7 +404,7 @@ export const getDateRelativeToToday = viewLimitStatus => {
 // }
 
 export const workorderListAsync = async workOrderNum => {
-  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+  const ViewLimitStatus = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT]
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
   const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
@@ -500,7 +500,6 @@ function getFormattedDate() {
 //   return `${year}-${month}-${day}`;
 // };
 export const initialworkorderListAsync = async workOrderNum => {
-  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 
   // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
@@ -574,9 +573,8 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const token = await getUserFromStorageAsync(TOKEN);
+    const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const Sponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
  
     const TechncianDate = beforeLockTime
       ? beforeLockTime
@@ -893,14 +891,13 @@ export const pushnotifcationasync = async inpObj => {
 };
 
 export const wopushnotifcationasync = async inpObj => {
-  const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )

@@ -60,6 +60,7 @@ import {MathTruncHandler} from '../MathTruncHandler';
 import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import Strings from '../../utils/Strings';
 
 const EquipDynamicHeader = ({
   route,
@@ -538,7 +539,7 @@ const EquipDynamicHeader = ({
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
-                   {route?.params?.equipObj?.note}
+                   {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
 
                 </Text>
               </View>

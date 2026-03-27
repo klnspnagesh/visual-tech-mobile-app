@@ -19,7 +19,6 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {workorderListAsync} from '../../../../services/AuthService';
 import Strings from '../../../../utils/Strings';
 import CustomText from '../../../../components/atoms/CustomText';

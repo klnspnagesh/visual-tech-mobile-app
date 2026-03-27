@@ -1,10 +1,10 @@
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const localdbAllMemoryBoardData = async result => {
   let item = result.data.message;
-  const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+  const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
   try {
     db.transaction(tx => {
       tx.executeSql(
