@@ -41,6 +41,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
+import { scale } from '../../utils/Responsive';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -415,7 +416,7 @@ return (
 
   return (
     <View style={LibraryStyles.mainView}>
-      <View style={LibraryStyles.subView} />
+
       {!loading ? (
        <FlashList
   data={listData}
@@ -470,9 +471,9 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   }),
    headerContainer: {
-    height: 30,
+    height: scale(20),
     justifyContent: "center",
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(2),
     // borderBottomWidth: 1,
     borderBottomColor: "#ccc",
   },

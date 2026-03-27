@@ -21,7 +21,7 @@ import { getImageUri } from '../../workOrderUtils/WorkOrderUtils';
 import { useFontSize } from '../../../../../components/FontSizeContext';
 import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
-import { scale } from '../../../../../utils/Responsive';
+import { moderateScale, scale } from '../../../../../utils/Responsive';
 import Workorderstyles from '../../WorkorderStyles';
 
 const ContactCard = ({
@@ -240,12 +240,12 @@ const styles = StyleSheet.create({
     },
     mainView: {
         flex: 1,
-        padding: 4,
+        padding: scale(4),
         borderWidth: 1,
         borderColor: Colors.gray4,
-        borderRadius: 4,
-        marginTop: 3,
-        width: '99%',
+        borderRadius: moderateScale(4),
+        marginTop: scale(4),
+        width: '98%',
     },
     avatar: {
         backgroundColor: Colors.tochableColor,

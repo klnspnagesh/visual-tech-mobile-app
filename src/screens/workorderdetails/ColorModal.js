@@ -440,6 +440,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
+                      disabled={isTagSaving}
                       onPress={!isTagSaving ? handleCancelColor : undefined}
                     activeOpacity={0.7}
                       style={{
@@ -448,29 +449,25 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                       }}
                     />
 
-                  {isTagSaving ? (
-                    <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.blue7} />
-                    </View>
-                  ) : (
                     <DynamicButton
                       title={Strings.SAVE}
                       Icon={SaveIcon}
                       btnSizeValue={iconSizeValue}
-                     onPress={handleSaveColor}
+                      onPress={handleSaveColor}
+                      disabled={isTagSaving}
+                      loading={isTagSaving}
                       style={{
                         container: styles.btn,
                         text: styles.btnText,
                       }}
                     />
-                  )}
+                  </View>
                 </View>
               </View>
             </View>
-        </View>
+          </View>
+        </KeyboardAvoidingView>
       </View>
-      </KeyboardAvoidingView>
-</View>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
