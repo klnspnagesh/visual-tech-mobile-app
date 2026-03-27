@@ -471,7 +471,6 @@ const EquipmentCard = ({
       await deleteWorkflowEquipFun(
         equipmentId,
         wowfId,
-        // setWorkOrderList,
         workOrderId
       );
     }

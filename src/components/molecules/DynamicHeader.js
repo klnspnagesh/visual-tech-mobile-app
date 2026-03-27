@@ -80,8 +80,9 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
-import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 const DynamicHeader = ({
   route,
   navigation,
@@ -92,7 +93,11 @@ const DynamicHeader = ({
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,setWoDetails,showHideFields} = useTabData();
+  const woStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status,
+    shallow
+  );
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
@@ -110,9 +115,6 @@ const DynamicHeader = ({
   const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-
-
-  
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -131,7 +133,6 @@ const DynamicHeader = ({
   }, [route?.woObject]);
 
  
-  const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
@@ -141,6 +142,7 @@ const DynamicHeader = ({
 
   const getStatusData = newStatus => {
     db.transaction(tx => {
+      const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
       tx.executeSql(
         'SELECT * FROM status where status = ?',
         [newStatus],
@@ -151,7 +153,7 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
-            setWoDetails({...woDetails, status: statusData[0]?.status})
+            updateWorkOrderFields(assignmentId, 'status', statusData[0]?.status);
           } else {
             setStatusData({});
           }
@@ -165,7 +167,7 @@ const DynamicHeader = ({
   };
 
   useEffect(() => {
-    getStatusData(woDetails?.status || route?.jobStatus);
+    getStatusData(woStatus || route?.jobStatus);
     fetchWoName(route?.interfacenumber || route?.sono);
     const listener = EventRegister.addEventListener(
       'Wo status change',
@@ -176,7 +178,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route,woDetails?.status]);
+  }, [route, woStatus]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -817,7 +819,7 @@ const closeSyncErrorModal = () => {
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
-            {woDetails?.status || statusData?.status}
+            {woStatus || statusData?.status}
           </Text>
         </View>
       </View>
@@ -858,7 +860,6 @@ const closeSyncErrorModal = () => {
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        isFocused={isFocused}
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}

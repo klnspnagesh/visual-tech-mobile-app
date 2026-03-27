@@ -32,6 +32,8 @@ import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/
 import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
 import Strings from "../../../../../utils/Strings";
+import { shallow } from "zustand/shallow";
+import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
 
 
 
@@ -44,7 +46,10 @@ export default function WorkflowModalHost({
   assignmentId
 }) {
   // ------------- State -------------
-    const {woDetails,setWoDetails} = useTabData();
+  const woStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status,
+    shallow
+  );
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
@@ -203,6 +208,7 @@ export default function WorkflowModalHost({
   
   const handleNewStatusPush = async (newstatus, assignmentId) => {
     const setLoadingStatus = useWorkflowUIStore.getState().setLoadingStatus;
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     try {
       const apiObj = {
@@ -241,7 +247,7 @@ export default function WorkflowModalHost({
         'Wo status change',
         newstatus,
       );
-      setWoDetails({ ...woDetails, status: newstatus });
+      updateWorkOrderFields(assignmentId, 'status', newstatus);
       setStatusUpdateVisible(false)
     } catch (error) {
       console.error("Error in handleClick:", error);

@@ -20,7 +20,6 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
-import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const AdditionalFields = ({
   additionalFields,
@@ -39,7 +38,7 @@ const AdditionalFields = ({
 ));
   return (
     <Collapse
-      isExpanded={collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
+      isExpanded={!collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
       onToggle={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}>
       <CollapseHeader>
         {filteredAdditionalFields?.length > 0 && (<Pressable

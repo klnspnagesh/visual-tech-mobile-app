@@ -435,7 +435,6 @@ const AddEquipment = ({route, navigation}) => {
               await deleteWorkflowEquipFun(
                 id,
                 wfid,
-                // setWorkOrderList,
                 route?.params?.sono,
               );
             }

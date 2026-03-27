@@ -26,6 +26,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -36,23 +37,12 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
     (state) => state.workOrdersById[assignmentId]
   );
 
-
   const equipmentList = useAssignmentEquipment(assignmentId);
 
   const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
-    const {
-      // woDetails,
-      // workOrderList,
-      setWorkOrderList,
-      statusData,
-      workodrDetailsTags,
-      setworkodrDetailsTags,
-    } = useTabData();
-  // const workOrder = useWorkOrderDetailsStore(state => state.workOrder);
+  const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-  // const woDetails = workOrder?.WorkOrderDetails || {};
-  // const statusData = woDetails?.StatusData || {};
 
   
   useEffect(() => {
@@ -105,17 +95,12 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
       deleteWorkflowEquipFun(
         equipId,
         woWfId,
-        // setWorkOrderList,
         route?.params?.sono,
       );
     };
 
      const tagUpdated = value => {
         const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
-        const updateTagArr = workodrDetailsTags?.filter(
-          it => MathTruncHandler(it.id) !== tagId,
-        );
-        setworkodrDetailsTags(updateTagArr);
       };
 
   

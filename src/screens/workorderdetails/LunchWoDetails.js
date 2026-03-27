@@ -3,153 +3,58 @@ import {
   View,
   Text,
   ScrollView,
-  Linking,
   StyleSheet,
-  RefreshControl,
-  Pressable,
 } from 'react-native';
 import {
   Collapse,
   CollapseHeader,
   CollapseBody,
 } from 'accordion-collapse-react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
-import NotesItem from './NotesItem';
 import moment from 'moment';
-
-import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import { alignProps, FlexProps, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
 import {
-  EQUIPMENT,
-  NOTES,
-  BOTTOM_TAB_NAVIGATION,
-  Status,
-  WINDOWWIDTH,
-  notesTagsTypes,
-  CREATEEQUIPMENT,
   Varaitions,
-  PREFERENCES,
   ORIGINALWOMASTERFIELDS,
-  getCountryCodeFromName,
-  ADDEQUIPMENT,
-  ContactDisplayFields,
-  LABORTIMESHEET,
 } from '../../utils/constants';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
-import {
-  workorderListAsync,
-} from '../../services/AuthService';
-import SelectComTypeModal from './modals/SelectComTypeModal';
-import AdditionalFields from './AdditionalFields/AdditionalFields';
-import EquipmentCard from '../equipment/components/EquipmentCard';
-import TechnicianModal from '../technicians/TechnicianModal';
-import { EventRegister } from 'react-native-event-listeners';
 import { useFontSize } from '../../components/FontSizeContext';
-
-import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
-import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
-import {
-  findByRecordeRcentViewExists,
-} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-
-import ColorModal from './ColorModal';
 import db from '../../sqlDatabase/SqliteMainDb';
-
-import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-
-
-import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-
-import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-
-import { HandleModeChange } from '../../utils/OrientationChange';
-import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
-import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
-
-import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
-import ChatIcon from '../../assets/Images/chat.svg';
-import LocationIcon from '../../assets/Images/location.svg';
-import TimeLogIcon from '../../assets/Images/TimeLog.svg';
-import PhoneIcon from '../../assets/Images/phone.svg';
-import PersonsIcon from '../../assets/Images/Persons.svg';
-import BlackIcon from '../../assets/Images/EditPencil.svg';
-import EquipIcon from '../../assets/Images/equipment.svg';
 import ClipBoardIcon from '../../assets/Images/list.svg';
-import EditPlusIcon from '../../assets/Images/EditPlus.svg';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
-import DeviceInfo from 'react-native-device-info';
-import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { Avatar } from 'react-native-paper';
-import { mapsNavigation } from '../../config/Environment';
-import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
-import { getContactList } from '../../services/CreateWoService';
-import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
-import ContactDeleteModal from './modals/ContactDeleteModal';
-import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
-import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import DynamicTagRow from '../../components/DynamicTagRow';
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { fetchTaskTechnicians } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { useAssignmentTechnicians } from './WorkorderContainer/AssignSectionData/useAssignSplitData';
+
 
 const LunchWoDetails = ({ route, navigation }) => {
   const {
     sono,
-    custNo,
-    customerName,
     selectedNoteId,
     interfacenumber,
-    woObject
+    woObject,
+    assignmentId,
   } = route?.params;
-
-  const orientation = HandleModeChange();
-  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const [refreshing, setRefreshing] = useState(false);
-  const [selectedNoteId2, setSelectedNoteId2] = useState(null);
 
   const [DetailsExpanded, setDetailsExpanded] = useState(false);
-  const [ContactsExpanded, setContactsExpanded] = useState(false);
-  const [NotesExpanded, setNotesExpanded] = useState(false);
-  const [EquipmentsExpanded, setEquipmentsExpanded] = useState(false);
-  const [CommunicationsExpanded, setCommunicationsExpanded] =
-    useState(false);
-  const [TechniciansExpanded, setTechniciansExpanded] = useState(false);
-  const [ColorModalVisible, setColorModalVisible] = useState(false);
-  const [equipmentId, setEquipmentId] = useState('');
-  const [serviceId, setServiceId] = useState('');
-  const [workflowId, setWorkflowId] = useState('');
-  const [prevStatus, setPrevStatus] = useState(route?.params?.jobStatus);
-  const [id, setId] = useState(null);
-  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    useState(false);
-  const [DeleteTag, SetDeleteTag] = useState({});
-  const {
-    woDetails,
-    setWoDetails,
-    WoTechinicians,
-    setWoTechinicians,
-    showHideFields,
-    setShowHideFields
-  } = useTabData();
-
+  const [WoTechinicians, setWoTechinicians] = useState([]);
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const [initialLoading, setInitialLoading] = useState(false);
-
+  const TechData = useAssignmentTechnicians(assignmentId);
 
   const avatariconSizeValue = increaseIconSize(30, iconSize);
+
+  const scheduledTime = Array.isArray(TechData)
+    ? TechData[0]?.scheduled_time
+    : TechData?.scheduled_time || '';
+
+  const scheduledDate = Array.isArray(TechData)
+    ? TechData[0]?.scheduled
+    : TechData?.scheduled || '';
 
   const getNameInitials = (name) => {
     if (!name) return '';
@@ -168,9 +73,7 @@ useEffect(() => {
   const fetchData = async () => {
     setInitialLoading(true);
     try {
-
-      setWoDetails(woObject?.Technician?.length > 0 ? woObject?.Technician[0] : woObject?.Technician);
-      handleTechnicianData(woObject?.Technician?.length > 0 ? woObject?.Technician[0] : woObject?.Technician)
+      handleTechnicianData(TechData[0]);
     } catch (error) {
       console.error('Error fetching work order details:', error);
     } finally {
@@ -179,7 +82,7 @@ useEffect(() => {
   };
 
   fetchData();
-}, [interfacenumber, woObject]);
+}, [interfacenumber, TechData]);
 
 const isFieldVisible = fieldName =>
     showHideFields?.some(i => i?.master_field === fieldName && i?.view);
@@ -241,10 +144,10 @@ const isFieldVisible = fieldName =>
 
   const isScheduledVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
-    !!woObject?.Technician?.scheduled;
+    !!scheduledDate;
   const isScheduledTimeVisible =
     isFieldVisible(ORIGINALWOMASTERFIELDS.WOTIME) &&
-    !!woObject?.Technician?.scheduled_time;
+    !!scheduledTime;
 
 
   const handleTechnicianData = async (res) => {
@@ -307,7 +210,7 @@ const isFieldVisible = fieldName =>
                   {isScheduledVisible && (
                     <View style={WoDetailsStyles.servicedateView}>
                       <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                        {formatViewDate(woObject?.Technician?.scheduled)}
+                        {formatViewDate(scheduledDate)}
                       </Text>
                     </View>
                   )}
@@ -332,7 +235,7 @@ const isFieldVisible = fieldName =>
                 {isScheduledTimeVisible && (
                   <View>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
-                      {moment(woObject?.Technician?.scheduled_time, 'HH:mm:ss')
+                      {moment(scheduledTime, 'HH:mm:ss')
                         .local()
                         .format('h:mm A')
                         .replace(':00', '')}

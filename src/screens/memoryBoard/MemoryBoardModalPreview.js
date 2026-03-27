@@ -516,7 +516,7 @@ useEffect(() => {
                                     : preview?.description,
                                   jobStatus: preview?.status,
                                   woName: preview?.name,
-                                  assignmentId: preview?.assignment_id,
+                                  assignmentId: preview?.assignment_id ?? preview?.assignmentId,
                                 },
                                 navigation: navigation,
                               });

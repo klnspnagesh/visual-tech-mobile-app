@@ -61,7 +61,6 @@ const WoStatusUpdateModal = ({
   route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,setWoDetails} = useTabData();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -191,7 +190,6 @@ const WoStatusUpdateModal = ({
             'Wo status change',
             newstatus,
           );
-          setWoDetails({...woDetails, status: newstatus});
           handleNewStatusPush(res);
           handleModal(!modalVisible);
           handleWorkFlowHeaderModal();

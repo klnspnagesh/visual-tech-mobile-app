@@ -6,12 +6,12 @@ import {
 import React from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
-import {SubNavigation} from '../../../navigation/SubNavigation';
+import { SubNavigation } from '../../../navigation/SubNavigation';
 import {
   TOP_TABS_NAVIGATION,
 } from '../../../utils/constants';
 import CustomText from '../../../components/atoms/CustomText';
-import Colors, {getContrastTextColor} from '../../../utils/Colors';
+import Colors, { getContrastTextColor } from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import {
   alignProps,
@@ -22,27 +22,28 @@ import {
   JustifyContentProps,
   LettersSpacing,
 } from '../../../utils/Values';
-import {useFontSize} from '../../../components/FontSizeContext';
+import { useFontSize } from '../../../components/FontSizeContext';
 import 'react-native-get-random-values';
 import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
+import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 
 const LunchWoCard = ({ navigation, assignmentId }) => {
-  const {fontSize} = useFontSize();
+  const { fontSize } = useFontSize();
 
-   const item = useWorkOrderListStore(
+  const item = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
+  const TechData = useAssignmentTechnicians(assignmentId);
 
+  const scheduledTime = Array.isArray(TechData)
+    ? TechData[0]?.scheduled_time
+    : TechData?.scheduled_time || '';
 
-  const scheduledTime = Array.isArray(item?.Technician)
-    ? item?.Technician[0]?.scheduled_time
-    : item?.Technician?.scheduled_time || '';
-
-  const scheduledDate = Array.isArray(item?.Technician)
-    ? item?.Technician[0]?.scheduled
-    : item?.Technician?.scheduled || '';
+  const scheduledDate = Array.isArray(TechData)
+    ? TechData[0]?.scheduled
+    : TechData?.scheduled || '';
 
   const bgColor =
     item?.status_data?.color ?? Colors.STATUS_DEFAULT_COLOR;
@@ -59,8 +60,6 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
     }
     return dateStr;
   };
-
-
 
 
   return (
@@ -81,65 +80,64 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
                 : '',
               jobStatus: item?.status,
               // cookies: params?.cookies,
-              attachment: item?.attachments,
               woObject: item,
               woName: item?.name || '',
               screen: Strings.DETAILS,
-              assignmentId: item?.assignment_id,
+              assignmentId: item.assignment_id || item.assignmentId,
             },
             navigation: navigation,
           });
         }}>
-                    <View key={item.assignment_id || item.assignmentId}>
-            
-            <View style={Workorderstyles.woCustNameandstatusView}>
-                              <View style={Workorderstyles.namenumView}>
-                <Text
-                  numberOfLines={1}
-                  style={Workorderstyles.woNameText2(fontSize)}>
-                  LUNCH
-                </Text>
-                <Text
-                  style={Workorderstyles.woNameTextname(fontSize)}
-                  numberOfLines={1}>
-                  #{item?.interfacenumber  ? item?.interfacenumber : item?.id}
-                </Text>
-              </View>
+        <View key={item.assignment_id || item.assignmentId}>
 
-                <View
-                  style={{
-                    backgroundColor: bgColor?.length > 0  ? bgColor : Colors.STATUS_DEFAULT_COLOR,
-                    marginLeft: 3,
-                    height: 20,
-                    paddingHorizontal: 10,
-                    justifyContent: JustifyContentProps.CONTENTCENTER,
-                    alignItems: alignProps.ITEMSCENTER,
-                    borderRadius: 5,
-                    flexWrap: 'wrap',
-                  }}>
-                  <CustomText
-                    txtStyle={{
-                      color: textColor,
-                      fontSize: increaseFontSize(
-                        FontsValues.VERYSMALL,
-                        fontSize,
-                      ),
-                      numberOfLines: 1,
-                      fontFamily: FontsFamily.SOFIAPROREGULAR,
-                      letterSpacing: LettersSpacing.EMTIGHT,
-                      fontWeight: FontWeight.BOLD,
-                    }}
-                    text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
-                  />
-                </View>       
-
-
+          <View style={Workorderstyles.woCustNameandstatusView}>
+            <View style={Workorderstyles.namenumView}>
+              <Text
+                numberOfLines={1}
+                style={Workorderstyles.woNameText2(fontSize)}>
+                LUNCH
+              </Text>
+              <Text
+                style={Workorderstyles.woNameTextname(fontSize)}
+                numberOfLines={1}>
+                #{item?.interfacenumber ? item?.interfacenumber : item?.id}
+              </Text>
             </View>
-            <View style={Workorderstyles.statusMainView}>
-              {(scheduledTime?.trim().length > 0 ||
-                scheduledDate?.trim().length > 0) && (
+
+            <View
+              style={{
+                backgroundColor: bgColor?.length > 0 ? bgColor : Colors.STATUS_DEFAULT_COLOR,
+                marginLeft: 3,
+                height: 20,
+                paddingHorizontal: 10,
+                justifyContent: JustifyContentProps.CONTENTCENTER,
+                alignItems: alignProps.ITEMSCENTER,
+                borderRadius: 5,
+                flexWrap: 'wrap',
+              }}>
+              <CustomText
+                txtStyle={{
+                  color: textColor,
+                  fontSize: increaseFontSize(
+                    FontsValues.VERYSMALL,
+                    fontSize,
+                  ),
+                  numberOfLines: 1,
+                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                  letterSpacing: LettersSpacing.EMTIGHT,
+                  fontWeight: FontWeight.BOLD,
+                }}
+                text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
+              />
+            </View>
+
+
+          </View>
+          <View style={Workorderstyles.statusMainView}>
+            {(scheduledTime?.trim().length > 0 ||
+              scheduledDate?.trim().length > 0) && (
                 <View style={Workorderstyles.reqDate}>
-                  <View style={{flexDirection: 'row'}}>
+                  <View style={{ flexDirection: 'row' }}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
                       text={moment(scheduledTime, 'HH:mm:ss')
@@ -160,9 +158,9 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
                   </View>
                 </View>
               )}
- </View>
-  </View>
-</TouchableHighlight>
+          </View>
+        </View>
+      </TouchableHighlight>
     </View>
   );
 };

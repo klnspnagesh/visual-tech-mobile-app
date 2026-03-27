@@ -70,7 +70,6 @@ export const createWorkflowEquipFun = async (
 export const deleteWorkflowEquipFun = async (
   equipId,
   woWfId,
-  // setWorkOrderList,
   sono,
   assignmentId
 ) => {

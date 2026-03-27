@@ -439,7 +439,6 @@ const fetchFormattedPhone = async (contactList) => {
     getCustomerInfo();
   };
 
-  const getContactFromStorage = React.useCallback(_item => { }, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);

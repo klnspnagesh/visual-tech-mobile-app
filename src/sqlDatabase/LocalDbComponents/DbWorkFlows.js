@@ -277,7 +277,6 @@ export const deleteWorkorderWorkflowBasedOnId = async (
                     deleteWorkflowEquipFun(
                       equipId,
                       work_order_workflow_id,
-                      // setWorkOrderList,
                       sono
                     );
                     resolve({success: true});

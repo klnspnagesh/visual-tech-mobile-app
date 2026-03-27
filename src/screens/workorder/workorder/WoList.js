@@ -83,7 +83,7 @@ import { scale } from '../../../utils/Responsive';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {showHideFields} = useTabData();
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const { subscribedPackages } = UseAppContext();
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();

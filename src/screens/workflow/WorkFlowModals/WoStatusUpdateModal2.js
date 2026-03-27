@@ -78,7 +78,6 @@ const WoStatusUpdateModal2 = ({
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const {woDetails,setWoDetails} = useTabData();
   const {width: screenWidth} = useWindowDimensions();
   const ITEM_WIDTH = 120;
   const ITEM_MARGIN = 10;
@@ -148,7 +147,6 @@ const WoStatusUpdateModal2 = ({
               'Wo status change',
               newstatus,
             );
-            setWoDetails({...woDetails,status: newstatus});
             setPrvS(res?.data?.status);
             handleWoStatusFun(res);
             saveUserInLocalStorageAsync(true, 'GOBACKHOME');

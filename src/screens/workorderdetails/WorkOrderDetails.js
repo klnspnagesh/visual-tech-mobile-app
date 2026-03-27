@@ -75,7 +75,6 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
-import { deleteWorkflowEquipFun } from '../equipment/workflows/workflowEquipUtils';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
 
