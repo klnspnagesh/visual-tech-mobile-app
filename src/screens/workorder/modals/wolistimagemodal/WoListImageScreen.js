@@ -311,7 +311,7 @@ Customer: {
             const parsed = conf.parse(refRs.rows.item(0));
             setReferenceTypeName(parsed.name);
             setOriginalRefType(reference_type);
-            setOriginalRefId(reference_id);
+            setOriginalRefId(parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
             setReferenceTypeObj(parsed.obj);
           },
           () => true

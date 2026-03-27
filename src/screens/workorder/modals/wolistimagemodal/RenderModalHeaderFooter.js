@@ -11,6 +11,7 @@ import { FontsFamily } from '../../../../utils/Values';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
 import moment from 'moment';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 
 export const RenderModalHeaderFooter = React.memo(
@@ -164,7 +165,7 @@ return (
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.footerText} numberOfLines={1}>
-            {referenceTypeLabels[originalRefType]} : {originalRefId}
+            {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5,flexDirection:'row' }}>  
             <WoIcon width={18} height={18} style={{marginLeft:4}}/></View>
@@ -179,7 +180,7 @@ return (
       }}>
         <Text style={styles.uploadedText}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-        <Text>{moment(activeObject?.created_date).format('MM/DD/YYYY hh:mm A')}</Text>
+        <Text>at {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
       </View>
     </View>
     )

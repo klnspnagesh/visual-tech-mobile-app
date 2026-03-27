@@ -86,17 +86,28 @@ const CustomSearchDropdown = forwardRef(
     const debounceRef = useRef(null);
 
     useEffect(() => {
-      if(value){
-        setTextInput(value);
-      }else if(value === undefined){
-        setTextInput("");
-      }
-      else if(textInput.length > 0){
-        setTextInput(textInput);
-      }
-      setFilteredData(data);
-    }, [value, data]);
+  const isCityOrZip = dropdownIdLabel === 'city_name' || dropdownIdLabel === 'zip_code';
 
+  if (isCityOrZip) {
+    // ✅ For city and zip: reset textInput when value is empty
+    if (value) {
+      setTextInput(value);
+    } else {
+      setTextInput('');
+    }
+  } else {
+    // ✅ Original logic untouched for all other dropdowns
+    if (value) {
+      setTextInput(value);
+    } else if (value === undefined) {
+      setTextInput('');
+    } else if (textInput.length > 0) {
+      setTextInput(textInput);
+    }    
+  }
+  setFilteredData(data);
+}, [value, data, dropdownIdLabel]);
+console.log(value,'lksjfklsdjfsd',textInput);
     const onLayout = event => {
       const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
