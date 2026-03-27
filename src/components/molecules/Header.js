@@ -296,12 +296,10 @@ const Header = ({
           <Pressable      style={styles.touchWrapper}
           testID = 'woCreation' 
           onPress={handlePress}>
-            <View>
               <AddIcon
                 width={avatariconSizeValue}
                 height={avatariconSizeValue}
               />
-            </View>
           </Pressable>
         )}
 

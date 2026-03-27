@@ -1929,10 +1929,10 @@ const handleDropdownOpen = (label, ref) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 10; // threshold
 
-    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
 
       // Now scroll to input
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
+      false ? setDropdownScrollDisable(true) : scrollToTarget(ref);
   });
 };
 
@@ -2041,10 +2041,11 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromDivision = async(key) =>{
+const getCountryFromSponsor = async(key) =>{
+  try{
   const DivisionCountryPlace = await getUserFromStorageAsync(key)
-  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
-  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
@@ -2054,6 +2055,7 @@ const getCountryFromDivision = async(key) =>{
       country_Err: false,
     }));
   return DivisionCountryPlace;
+  }catch(err){}
 }
 
   const fetchPreferences = React.useCallback(async () => {
@@ -2113,7 +2115,7 @@ const getCountryFromDivision = async(key) =>{
       Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
+      const countryValue = await getCountryFromSponsor(Strings.SPONSOR_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),

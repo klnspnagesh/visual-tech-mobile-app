@@ -571,6 +571,7 @@ export default {
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
   DIVISION_COUNTRY:'division_country',
+  SPONSOR_COUNTRY:'sponsor_country',
   DEVICE_ID:'device_id',
   APPMODE:'APP_MODE',
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
