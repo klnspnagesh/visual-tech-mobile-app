@@ -9,9 +9,6 @@ export const checkAppUpdate = async () => {
     const parsed_stored_version = JSON.parse(storedVersion)
     const currentVersion = DeviceInfo.getVersion();
 
-    console.log('isUpdated::', parsed_stored_version, 'current:', currentVersion);
-    console.log('isUpdated::', typeof parsed_stored_version, 'current:', typeof currentVersion);
-
     // ✅ Explicit check
     if (!storedVersion) {
       return false; // first install → no update
@@ -19,11 +16,8 @@ export const checkAppUpdate = async () => {
 
     const isUpdated = parsed_stored_version.trim() !== currentVersion.trim();
 
-    console.log('isUpdated:', isUpdated);
-
     return isUpdated;
   } catch (e) {
-    console.log('Version check error', e);
     return false;
   }
 };
