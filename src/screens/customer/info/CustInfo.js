@@ -51,7 +51,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useUuid } from '../../../services/Uuid';
 import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getSponsorCountry } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
@@ -76,6 +76,7 @@ import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
@@ -355,7 +356,7 @@ const fetchFormattedPhone = async (contactList) => {
   };
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
-      const create_contact = await getUserFromStorageAsync('create_contact');
+      const create_contact = useLoginDetailsStore.getState()?.create_contact;;
       setCreateCnctenable(create_contact);
 
       const flag = await findByCustomerRcentViewExists(

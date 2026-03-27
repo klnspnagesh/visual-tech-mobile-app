@@ -14,7 +14,6 @@ import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -45,14 +44,15 @@ import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globa
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
-const EnterPassCode = ({ navigation, routeCallBack }) => {
+const EnterPassCode = ({ navigation }) => {
   const {
     handleUsePasswordLoginHide,
     isFromPinManager,
     handleIsFromPinManager,
     handleEnabledTraining,
     setUserDetails,
-    handleSubscribedPackages
+    handleSubscribedPackages,
+    handlePinVerification
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -115,7 +115,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
     handleUsePasswordLoginHide();
-    await routeCallBack(false, undefined);
+     handlePinVerification(false);
     await handleIsFromPinManager(false);
   };
 
@@ -167,12 +167,11 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
         if (correct) {
           try {
             await saveUserInLocalStorageAsync(0, 'DownloadCount');
-            const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
             getbackgroundDBdata();
-            routeCallBack(true, state);
+            handlePinVerification(true);
             handleIsFromPinManager(false);
             setValue('');
             setAttempts(0);
@@ -243,8 +242,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   };
 
   const handleCancelButton = async () => {
-    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-    routeCallBack(true, state);
+    handlePinVerification(true);
     handleIsFromPinManager(false);
   };
 

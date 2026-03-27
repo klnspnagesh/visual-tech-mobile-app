@@ -44,7 +44,6 @@ import {
   originalImageCompressFun,
 } from '../organisms/CompressFunction';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
@@ -61,6 +60,7 @@ import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const EquipDynamicHeader = ({
   route,
@@ -455,7 +455,7 @@ const EquipDynamicHeader = ({
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId');
+    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const uuid_id = await generateUuidGlobal();

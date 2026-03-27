@@ -54,7 +54,6 @@ import {
 import MemoryBoardModalPreview from '../../memoryBoard/MemoryBoardModalPreview';
 import SharingOptionsModal from './modals/SharingOptionsModal';
 import {
-  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import 'react-native-get-random-values';
@@ -273,8 +272,8 @@ const HeaderName = () => {
     try {
       const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
       const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
-      const company = await getUserFromStorageAsync('companyId')
-      const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+      const company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+      const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
       const secretKeyforPin = secretKeys.secretPin;
 

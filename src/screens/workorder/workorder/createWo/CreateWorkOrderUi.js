@@ -1620,7 +1620,7 @@ const country = response.country
 
   React.useEffect(() => {
     const fetchData = async () => {
-      const create_contact = await getUserFromStorageAsync('create_contact');
+      const create_contact = useLoginDetailsStore.getState()?.create_contact
       setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');

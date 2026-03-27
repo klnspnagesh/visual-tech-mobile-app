@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import {  LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
 import { FontSizeProvider } from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -9,30 +9,22 @@ import { WorkflowProvider } from './src/screens/workflow/WorkflowContext';
 import { WebSocketProvider } from './src/screens/WebSocket/WebSocketContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Colors from './src/utils/Colors';
-import { getUserFromStorageAsync } from './src/services/LocalStorage';
-import Strings from './src/utils/Strings';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import { FontsFamily } from './src/utils/Values';
 import { UseAppContext } from './src/screens/AppContextLogin/LoginAppContext';
+import { useLoginDetailsStore } from './src/store/globalStore';
 
 LogBox.ignoreAllLogs();
 
 function AppContent() {
-  const [navData, setNavData] = useState(undefined);
-  const insets = useSafeAreaInsets();
   const {isenabledTraining,handleEnabledTraining} = UseAppContext();
 
 
    const initialize = async () => {
     await initEnvironment();
-    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-    if (state) {
-      setNavData(state);
-    }
-    
-    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
     if (enableTrainingValue !== null && enableTrainingValue !== undefined) {
       handleEnabledTraining(enableTrainingValue);
     }
@@ -58,7 +50,6 @@ function AppContent() {
  {isenabledTraining && ( 
   <View
     style={{
-      // top: insets.top,
       backgroundColor: 'transparent',
       paddingHorizontal: 8,
       zIndex: 1,
@@ -79,7 +70,7 @@ function AppContent() {
                 <TabDataProvider>
                   <WebSocketProvider>
                     <PaperProvider>
-                      <Navigation navData={navData} />
+                      <Navigation />
                     </PaperProvider>
                   </WebSocketProvider>
                 </TabDataProvider>

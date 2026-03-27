@@ -29,7 +29,6 @@ import {
   inputErrors,
   loadingMessages,
   manufactureAssignArr,
-  TOKEN,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -71,36 +70,28 @@ import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
-const Login = ({ navigation, EsLintIssues }) => {
+const Login = ({ navigation }) => {
 
-  const appVersion = DeviceInfo.getVersion();
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
-  const [companyId, setCompanyId] = useState('');
   const [password, setPassword] = useState('');
   const [storedUser, setStoredUser] =useState('');
   const [storedPswd, setStoredPswd] =useState('');
     const [traningCheck, setTraningCheck] = useState(0);
-  const [storedCompanyId, setStoredCompanyId] =useState('');
   const [pwdEye, setPwdEye] =useState(true);
   const [isvalid, setisvalid] =useState(false);
   const [errTxt, seterrTxt] =useState('');
   const [isLoading, setIsLoading] =useState(false);
   const [signInLoad, setSignInLoad] = useState(false);
-  const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,
+  const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
     handleEnabledTraining,setUserDetails, handleSubscribedPackages } =
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
-  EsLintIssues &&
-    setIsChecked(false) &&
-    storedUser &&
-    storedPswd &&
-    storedCompanyId;
+
 
   useEffect(() => {
     getUserId();
@@ -159,11 +150,9 @@ const Login = ({ navigation, EsLintIssues }) => {
   const getUserId = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
-    const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     setStoredUser(user);
     setStoredPswd(pswd);
-    setStoredCompanyId(company_Id);
   };
 
   // -----------------------------
@@ -264,8 +253,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.SPONSOR]: responseData?.sponsor,
       [Strings.TECH_ID]: responseData?.techid,
       [Strings.PSWD]: password,
-      [Strings.COMPANYID2]: responseData?.company_id,
-      [Strings.ISCHECKED]: isChecked,
+      [Strings.COMPANYID]: responseData?.company_id,
       [Strings.EMPID]: responseData?.techcode,
       [Strings.DIVISION_ID]: responseData?.company_id,
       [Strings.TECH_AVATAR]: responseData?.technician_avatar,
@@ -275,11 +263,12 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
+      [Strings.PHONENBR]: responseData?.contact_number
     };
    setLoginDetails(storageData);
-    for (const [key, value] of Object.entries(storageData)) {
-      await saveUserInLocalStorageAsync(value, key);
-    }
+    // for (const [key, value] of Object.entries(storageData)) {
+    //   await saveUserInLocalStorageAsync(value, key);
+    // }
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
 const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
@@ -314,7 +303,6 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     try {
       removePassCodePin()
       setSignInLoad(true);
-      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();
       const { isConnected }  = await NetInfo.fetch();
       const res = await LoginValidation(
@@ -356,7 +344,6 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
   };
 
   const clearTextInputs = () => {
-    setCompanyId('');
     setUsername('');
     setPassword('');
     setisvalid(false);

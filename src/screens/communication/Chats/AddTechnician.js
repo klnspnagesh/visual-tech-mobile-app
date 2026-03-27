@@ -19,7 +19,6 @@ import {
 import {
   CALL_TYPE,
   CHATSCREEN,
-  EMP_NAME,
   VIDEOROOM,
   CHAT_TYPE,
   PN_BODY,
@@ -38,6 +37,7 @@ import Colors from '../../../utils/Colors';
 import SelectedTechList from './TechnicianList/SelectedTechList';
 import {Client} from '@twilio/conversations';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AddTechnician = ({navigation, route}) => {
   const {fontSize} = useFontSize();
@@ -58,7 +58,7 @@ const AddTechnician = ({navigation, route}) => {
     try {
       const res = await getContactsAsync();
 
-      const user = await getUserFromStorageAsync(EMP_NAME);
+      const user = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
 
       const deviceDetailsList = await getDeviceDetailsList();
 
@@ -134,7 +134,7 @@ const AddTechnician = ({navigation, route}) => {
       setLoading(false);
     } else {
       if (chatId.length === 0) {
-        const user = await getUserFromStorageAsync(EMP_NAME);
+        const user = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
         const Ttoken = await getUserFromStorageAsync(TWILIO_TOKEN);
         const client = TwilioClient(Ttoken);
         const wono = route?.params?.sono ? Number(route?.params?.sono) : '';
@@ -183,7 +183,7 @@ const AddTechnician = ({navigation, route}) => {
     if (selectedCallList.length > 0) {
       if (route.params.type === CALL_TYPE) {
         const roomName = ROOM_NAME;
-        const userId = await getUserFromStorageAsync(EMP_NAME);
+        const userId = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
         const body = {
           message: {
             token: selectedCallList[0],

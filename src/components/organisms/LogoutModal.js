@@ -63,7 +63,6 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
-      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
 
       handlePinVerification(false);
       naviga.dispatch(

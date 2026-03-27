@@ -13,7 +13,6 @@ import CameraModal from '../../CameraModal';
 import VideoModal from '../../VideoModal';
 import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -24,6 +23,8 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../../../services/AttachServices';
+import Strings from '../../../../utils/Strings';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -211,7 +212,7 @@ const RenderWorkFlowAttachments = ({route,
 
     try {
       const uuidNo = await generateUuidGlobal();
-      const conpanyId = await getUserFromStorageAsync('companyId');
+      const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
 
       // Ensure `data.uri` is valid before using it
       if (!data.uri) {

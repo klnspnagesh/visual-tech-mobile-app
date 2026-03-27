@@ -17,7 +17,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
 import NotesItem from './NotesItem';
 import moment from 'moment';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getSponsorCountry } from '../../services/LocalStorage';
 import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
@@ -542,8 +542,8 @@ const handleContactData = (res) => {
     if (tabFlag) resetFlagForTabRender();
   }, [ triggerApiIfNeeded]);
 
-  const getEnablevalues = async () => {
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+  const getEnablevalues =  () => {
+    const equipment_enable = useLoginDetailsStore.getState()?.create_equipment;
     setCreateEqpenable(equipment_enable);
   };
   useFocusEffect(

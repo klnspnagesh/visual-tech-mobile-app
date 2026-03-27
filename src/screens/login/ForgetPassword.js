@@ -21,7 +21,7 @@ import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 
 
-const ForgetPassword = ({ navigation, route, routeCallBack }) => {
+const ForgetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
 
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
@@ -215,7 +215,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
-        routeCallBack={routeCallBack}
+        
       />
 
 

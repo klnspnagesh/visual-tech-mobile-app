@@ -33,7 +33,6 @@ import {EventRegister} from 'react-native-event-listeners';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
@@ -175,9 +174,7 @@ const Header = ({
 
   useEffect(() => {
     const checkCreateEnable = async () => {
-      const workorderCreateEnable = await getUserFromStorageAsync(
-        'create_work_order',
-      );
+      const workorderCreateEnable = useLoginDetailsStore.getState()?.create_work_order
       setCreateWOEnable(workorderCreateEnable);
     };
     checkCreateEnable();

@@ -6,7 +6,6 @@ import {
     APIMETHODS,
     BEARER_VALUE,
     CONTENT_TYPE,
-    TOKEN,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import ReactNativeBlobUtil from 'react-native-blob-util';

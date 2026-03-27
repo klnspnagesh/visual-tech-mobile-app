@@ -60,7 +60,7 @@ const initialLoginDetails = {
   [Strings.SPONSOR]: 0,
   [Strings.TECH_ID]: "",
   [Strings.PSWD]: "",
-  [Strings.COMPANYID2]: 0,
+  [Strings.COMPANYID]: 0,
   [Strings.EMPID]: "",
   [Strings.DIVISION_ID]: 0,
   [Strings.TECH_AVATAR]: "",
@@ -69,6 +69,8 @@ const initialLoginDetails = {
   [Strings.WAREHOUSECODE]: "",
   [Strings.USERINTERFACENUMBER]: null,
   [Strings.DIVISION_COUNTRY]: "",
+  [Strings.DEVICE_ID]:"",
+  [Strings.PHONENBR]:"",
 };
 
 export const useLoginDetailsStore = create(

@@ -9,7 +9,6 @@ import MemoryBoardIcon from '../../../../../../assets/Images/MemoryBoard.svg';
 import ViewFormIconButton from '../../../../WorkFlowUtils/ViewFormModals/ViewFormModal';
 import { WorkFlowStyles } from '../../../../WorkFlowStyles';
 import { ADDEQUIPMENT, CREATEEQUIPMENT, Status } from '../../../../../../utils/constants';
-import { getUserFromStorageAsync } from '../../../../../../services/LocalStorage';
 import { SubNavigation } from '../../../../../../navigation/SubNavigation';
 import { getCustomerEquipmentCount } from '../../../../../../services/EquipmentServices';
 import { increaseIconSize } from '../../../../../../utils/Values';
@@ -18,6 +17,7 @@ import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlow
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { useLoginDetailsStore } from '../../../../../../store/globalStore';
 
 
 const EquipMemoryHeaderAction = ({
@@ -62,9 +62,11 @@ const EquipMemoryHeaderAction = ({
 
     useEffect(() => {
         let mounted = true;
-        getUserFromStorageAsync('create_equipment').then(val => {
-            if (mounted) setCreateEqpenable(!!val);
-        });
+        const val = useLoginDetailsStore.getState()?.create_equipment;
+        if (mounted) {
+            setCreateEqpenable(!!val)
+        }
+        
         getAssignmentStatus()
         return () => { mounted = false; };
     }, []);

@@ -32,7 +32,6 @@ import {
   TOP_CUST_TABS_NAVIGATION,
   DocumentPickerTabs,
   WORK_ORDER_DETAILS,
-  TOKEN,
   APIMETHODS,
   CONTENT_TYPE,
   ACCEPT,
@@ -50,7 +49,6 @@ import CustomerModal from '../../screens/workorder/modals/customermodal/Customer
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {
-  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -77,7 +75,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
-import { useAuthStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -481,7 +479,7 @@ const handleMediaCaptured = async (video, type) => {
     if (!data?.uri) {
       return;
     }
-    const conpanyId = await getUserFromStorageAsync('companyId');
+    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const uuid_id = await generateUuidGlobal();

@@ -11,7 +11,7 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
 import {
-  getUserFromStorageAsync,
+
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import NotesStyles from './notesStyles';
@@ -20,7 +20,6 @@ import {
   Mediacenter_values,
   Varaitions,
   WINDOWWIDTH,
-  EMP_NAME,
   notesTagsTypes,
   WINDOWHEIGHT,
 } from '../../utils/constants';
@@ -387,7 +386,7 @@ const AddEditNote = ({navigation, route}) => {
 
   const forWorkflowEditNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
     let error = '';
 
     if (flag && !title) {
@@ -485,7 +484,7 @@ const AddEditNote = ({navigation, route}) => {
 
   const forWorkflowAddNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
     let error = '';
 
     if (flag && !title) {
