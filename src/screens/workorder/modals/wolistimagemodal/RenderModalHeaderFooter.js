@@ -67,7 +67,6 @@ const handleNavigation = (object) => {
   onClose()
   if (respectedType === 'Equipment') {
     const {equipmentProps} = props?.route?.params;
-        console.log(equipmentProps,'Equipmentprops',referenceTypeObj)
 
      SubNavigation({
           to: Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -141,7 +140,6 @@ const handleNavigation = (object) => {
     });
   }
   else if (respectedType === 'Customer') {
-    console.log(referenceTypeObj,'asdklgjlksadjglksadjg')
      navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                 screen: 'library',
                 custItem: referenceTypeObj?.customer_id,
@@ -157,7 +155,6 @@ const handleNavigation = (object) => {
     Alert.alert('Unknown reference type');
   }
 };
-console.log(activeObject,'alfksdlkglskdglksdhg')
 return (
   screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>

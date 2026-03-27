@@ -601,7 +601,6 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
  
     // 🔍 Debug response
     const text = await response.text();
-    console.log("RESPONSE TEXT =>", text);
  
     if (!response.ok) {
       throw new Error(`API Error: ${response.status}`);

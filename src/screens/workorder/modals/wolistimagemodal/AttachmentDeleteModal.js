@@ -43,7 +43,6 @@ const AttachmentDeleteModal = ({
   contactProfileDelete,
   FromLibrary,
 }) => {
-  console.log(FromLibrary,'ajhgoashgouahgouh')
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const orientation = HandleModeChange();

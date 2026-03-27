@@ -68,7 +68,6 @@ export const WoListImageScreen = memo((props) => {
     screenName,
     FromLibrary,
   } = props.route.params;
-console.log(FromLibrary,'iFromLibrary123455',props)
   const ImageModal = () => navigation.goBack();
 
   const orientation = HandleModeChange();
@@ -200,7 +199,6 @@ const fetchReferenceData = useCallback(() => {
   if (!activeAttachment) return;
 
   const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
-  console.log(attachmentId,'attachmentIdattachmentId',activeAttachment)
   if (!attachmentId) return;
 
   // Step 1: Fetch reference_id and reference_type from attachment table
@@ -214,7 +212,6 @@ const fetchReferenceData = useCallback(() => {
         const { reference_id, reference_type } = rs.rows.item(0);
 
         const type = referenceTypeLabels[reference_type];
-        console.log(type,'typetype1234',reference_id, reference_type)
         const id = Number(reference_id);
 
         if (!type || !id) return;

@@ -429,7 +429,6 @@ export const equipmentDataDuplicateDetails = async equipId => {
 };
 
 export const getwoAttachmentDetails = async work_order_id => {
-              console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id)
 
   return new Promise((resolve, reject) => {
     try {
@@ -439,7 +438,6 @@ export const getwoAttachmentDetails = async work_order_id => {
            getAttachmentByWoId,
           [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
-            console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
