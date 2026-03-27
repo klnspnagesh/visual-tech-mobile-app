@@ -280,7 +280,6 @@ const DynamicHeader = ({
           },
           onRecordingFinished: video => {
             clearTimeout(recordingTimeoutRef.current); // ✅ important
-            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
             stopRecordingHandler();
           },
@@ -762,9 +761,10 @@ const closeSyncErrorModal = () => {
 
       <Text
         numberOfLines={1}
+        ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 0 }, // suffix stays visible
+          { flexShrink: 1 }
         ]}
       >
         {config.labelSuffix}
@@ -952,12 +952,11 @@ const styles = StyleSheet.create({
   },
 
   threeViews: orientation => ({
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    // paddingHorizontal: scale(5),
-    paddingVertical: moderateScale(2),
-  }),
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  justifyContent: 'space-between', // important
+}),
   filterMain: (iconSize, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
@@ -967,31 +966,30 @@ const styles = StyleSheet.create({
   }),
 filterMainTop: {
     minWidth: scale(50),
-    paddingRight: scale(5),
+    paddingRight: scale(4),
     flexDirection: 'row',
   justifyContent: 'flex-end',
   alignItems: 'center',
 },
 
-backButtonView: {
-    minWidth: scale(50),
-    paddingLeft: scale(5),
+  backButtonView: {
+  width: 50,
+  paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
 },
 
 titileView: {
-  flex: 1,
-  minWidth: 0,
-  overflow: 'hidden',
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  alignItems: 'center',
   justifyContent: 'center',
-  alignItems:'center',
-   paddingHorizontal: scale(4),
 },
-
   buttonContainerStyle: {
     flexDirection: 'row',
-    marginRight: scale(8),
+    marginRight: 10,
+    // backgroundColor:'orange'
   },
   prefixView: {
     flexDirection: 'row',
@@ -999,8 +997,8 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-    maxWidth:'100%',
-    flexShrink: 1,
-  },
+  maxWidth: '70%',
+  alignItems: 'center',
+},
 });
 
