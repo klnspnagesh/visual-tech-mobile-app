@@ -262,6 +262,7 @@ const Login = ({ navigation }) => {
       [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
       [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
+      [Strings.SPONSOR_COUNTRY]: responseData?.country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
       [Strings.PHONENBR]: responseData?.contact_number
     };

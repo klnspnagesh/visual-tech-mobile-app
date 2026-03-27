@@ -71,6 +71,7 @@ const initialLoginDetails = {
   [Strings.DIVISION_COUNTRY]: "",
   [Strings.DEVICE_ID]:"",
   [Strings.PHONENBR]:"",
+  [Strings.SPONSOR_COUNTRY]: "",
 };
 
 export const useLoginDetailsStore = create(
