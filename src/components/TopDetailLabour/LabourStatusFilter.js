@@ -29,6 +29,7 @@ import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignm
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
+import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 
 
 
@@ -169,6 +170,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       const doStatusChange = async (body, { setAssign = false } = {}) => {
         setLoadingStatus(uiStatus);
+        const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
+
         try {
           const res = await statusChangeApi(body);
           if (!res) {
@@ -178,7 +181,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
           }
           if (res?.assignment) {
-            await insertAssignments(res?.assignment ? [res.assignment] : []);
+            await insertAssignments(
+              res?.assignment
+                ? [{ ...res.assignment, customer_id}]
+                : []
+            );
           }
           await updateStatusForWorkOrderAndAssignment(
             initialParams?.sono || 0,

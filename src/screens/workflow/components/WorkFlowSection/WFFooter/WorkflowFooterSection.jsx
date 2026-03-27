@@ -12,10 +12,9 @@ import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderCont
 
 function WorkflowFooterSection({
   workflows,
-  jobStatus,
   navigation,
   sono,
-  handleWoStatusFun,
+  assignmentId,
 }) {
     const { fontSize, iconSize } = useFontSize();
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -64,8 +63,7 @@ function WorkflowFooterSection({
             }
             navigation={navigation}
             sono={sono}
-            jobStatus={jobStatus}
-            handleWoStatusFun={handleWoStatusFun}
+            assignmentId={assignmentId}
           />
         )}</>
   );

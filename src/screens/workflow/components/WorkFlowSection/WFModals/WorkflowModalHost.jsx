@@ -42,7 +42,7 @@ export default function WorkflowModalHost({
   sono,
   workflows,
   navigation,
-  handleWoStatusFun,
+  //handleWoStatusFun,
   assignmentId
 }) {
   // ------------- State -------------
@@ -182,7 +182,7 @@ export default function WorkflowModalHost({
       if (res?.success) {
         saveUserInLocalStorageAsync(true, 'GOBACKHOME');
         saveUserInLocalStorageAsync(status, 'PrevS');
-        handleWoStatusFun(res);
+        // handleWoStatusFun(res);
       }
     } catch (error) {
       console.error('Error finalizing status update:', error);
@@ -302,9 +302,9 @@ export default function WorkflowModalHost({
     await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
 
       const workorder = await fetchDetails(
-        lunchChangeFun?.assignment?.work_order_id,
-        '',
-        '',
+        null,
+        null,
+        lunchChangeFun?.assignment?.interface_number,
         lunchChangeFun?.assignment?.status || '',
         lunchChangeFun?.assignment?.assignment_id,
         lunchChangeFun?.assignment?.reference_type
@@ -319,7 +319,7 @@ export default function WorkflowModalHost({
           customerDesc: workorder?.Customer?.description
             ? workorder?.Customer?.description
             : '',
-          jobStatus: workorder?.status,
+          // jobStatus: workorder?.status,
           cookies: '',
           attachment: workorder?.attachments,
           woObject: workorder,

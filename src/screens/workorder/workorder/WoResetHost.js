@@ -7,6 +7,8 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { notesTagsTypes } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
 
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
@@ -56,9 +58,11 @@ const setSocketUpdate = useCallback(
         // ✅ WORK ORDER
         case 'work_order': {
           if (!isArray) break;
+          const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
           const assignmentId = record2?.objects?.[0]?.assignment_id;
-
+          const technicianId = record2?.objects?.[0]?.technician_code;
+          if(Tech_Id !== technicianId) break;
           const workorder = await fetchDetails(
             MathTruncHandler(obj?.work_order_id),
             obj?.customer_id,

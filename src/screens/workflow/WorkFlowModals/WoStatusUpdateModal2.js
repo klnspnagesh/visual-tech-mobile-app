@@ -52,6 +52,7 @@ import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 
 const WoStatusUpdateModal2 = ({
@@ -59,12 +60,15 @@ const WoStatusUpdateModal2 = ({
   handleModal,
   navigation,
   sono,
-  handleWoStatusFun,
-  jobStatus
+  assignmentId,
 }) => {
 
   let orientation = HandleModeChange();
-
+  
+  const jobStatus = useWorkOrderListStore(
+      (state) => state.workOrdersById[assignmentId]?.status,
+      shallow
+    );
   const { fontSize, iconSize } = useFontSize();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -148,7 +152,7 @@ const WoStatusUpdateModal2 = ({
               newstatus,
             );
             setPrvS(res?.data?.status);
-            handleWoStatusFun(res);
+            // handleWoStatusFun(res);
             saveUserInLocalStorageAsync(true, 'GOBACKHOME');
             saveUserInLocalStorageAsync(newstatus, 'PrevS');
             handleModal();

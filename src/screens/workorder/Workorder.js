@@ -380,9 +380,11 @@ const startBackgroundTask = async (resList) => {
       const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       getWorkoOrderPreferences();
 
-      await fetchOpenWoList(techId);
       const res = await initialworkorderListAsync()
-      startBackgroundTask(res);
+
+      await startBackgroundTask(res);
+       await fetchOpenWoList(techId);
+
     } catch (error) {
     } finally {
       setLoading(false);

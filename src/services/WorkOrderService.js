@@ -89,7 +89,26 @@ export const shareFun = async item => {
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
-  Share.share({ message: messageUrl }).catch();
+  const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
+  const encodedUserName = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
+
+  const enabledTraining =
+    enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
+  const assignIdValue =
+    item?.assignment_id ??
+    item?.assignId ??
+    item?.assignmentId;
+
+  const woidAndAssign = encodeURIComponent(
+    `woid=${item?.id}&assign_id=${assignIdValue}`
+  );
+
+  const message =
+    Environment.shareUrl +
+    `#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+
+  Share.share({ message }).catch();
 };
 
 

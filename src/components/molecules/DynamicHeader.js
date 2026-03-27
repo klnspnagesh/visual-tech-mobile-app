@@ -178,7 +178,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route, woStatus]);
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {

@@ -121,7 +121,6 @@ const EquipmentCard = ({
     useState(false);
 
   const [cardViewExpanded, setcardViewExpanded] = useState(true);
-  const [eqptmanualCount, seteqptmanualCount] = useState(0);
 
   const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
@@ -220,10 +219,11 @@ const EquipmentCard = ({
     }
   }, [getFlagForSocketRender]);
 
-  useFocusEffect(useCallback(()=>{
-     getEquipmentTags();
+  useFocusEffect(useCallback(() => {
+    getEquipmentTags();
+    checkMemoryBoard();
     getWoEquipmentAttachments()
-  },[]))
+  }, []))
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -241,27 +241,11 @@ const EquipmentCard = ({
   };
 
 
-  const manualsCount = async () => {
-    const netState = await NetInfo.fetch();
-    if (netState.isConnected) {
-      const EqptManualCount = await getManualCountAsync(
-        item?.manufacturer_code,
-        item?.model_number,
-      );
-      seteqptmanualCount(EqptManualCount?.count);
-    } else {
-      seteqptmanualCount(0);
-    }
-  };
 
   const removeItem = (woId, recentViewId) => {
     setIsInMemoryBoard(false);
   };
 
-  useEffect(() => {
-    checkMemoryBoard();
-    manualsCount();
-  }, [item, route?.params?.sono, checkMemoryBoard]);
 
       const checkMemoryBoard = async () => {
       const flag = await findByEquipmentRcentViewExists(
@@ -845,13 +829,13 @@ const goToEquipLink = async () => {
               </Text>}
              </Text>
                 
-              {eqptmanualCount > 0 && (
+              {/* {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
                     <AnchorIcon width={25} height={25} />
                   </View>
                 </Pressable>
-              )}
+              )} */}
             </View>
             
             <View

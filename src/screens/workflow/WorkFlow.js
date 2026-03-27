@@ -53,8 +53,8 @@ const HEADER_HEIGHT = 40;
 const WorkFlow = ({
   route,
   navigation,
-  handleWoStatusFun,
-  jobStatus,
+  // handleWoStatusFun,
+  // jobStatus,
 }) => {
  
   const sono = route?.params?.sono;
@@ -169,17 +169,17 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           workflows={workflows}
           refreshing={refreshing}
           onRefresh={onRefresh}
-          jobStatus={jobStatus}
+          // jobStatus={jobStatus}
           navigation={memoizedNavigation}
           route={memoizedRoute}
-          handleWoStatusFun={handleWoStatusFun}
+          // handleWoStatusFun={handleWoStatusFun}
         />
       )}
         <WorkflowModalHost
           sono={sono}
           workflows={workflows}
           navigation={navigation}
-          handleWoStatusFun={handleWoStatusFun}
+          // handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
     <KeyboardDoneOverlay/>
@@ -230,12 +230,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   const SectionsListComponent =({refreshing,
     onRefresh,
     workflows,
-    jobStatus,
+    // jobStatus,
     route,
     navigation,
 
     //methods
-    handleWoStatusFun,
+    // handleWoStatusFun,
 
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
@@ -384,7 +384,7 @@ const pressTimeoutRef = useRef(null);
 
     const workflowHeaderRouteParams = useMemo(() => ({
       sono: route.params?.sono,
-      jobStatus: route.params?.jobStatus,
+      // jobStatus: route.params?.jobStatus,
       custNo: route.params?.custNo,
       interfacenumber: route.params?.interfacenumber,
       customerName: route.params?.customerName,
@@ -431,14 +431,15 @@ const pressTimeoutRef = useRef(null);
       return (
         <WorkflowFooterSection
           workflows={workflows}
-          jobStatus={jobStatus}
+          // jobStatus={jobStatus}
           navigation={navigation}
           sono={sono}
-          handleWoStatusFun={handleWoStatusFun}
+          assignmentId={assignmentId}
+          // handleWoStatusFun={handleWoStatusFun}
         />
 
       );
-    }, [workflows, jobStatus]);
+    }, [workflows]);
 
 
 

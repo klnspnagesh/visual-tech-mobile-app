@@ -46,17 +46,14 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
 
   
   useEffect(() => {
-
     getCustomerEquipmentList()
-    fetchSettings();
   }, []);
 
-  const fetchSettings = async () => {
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
-    setCreateEqpenable(equipment_enable);
-  };
+
   const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(route?.params?.custNo);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
     setEquipList(count);
   };
 

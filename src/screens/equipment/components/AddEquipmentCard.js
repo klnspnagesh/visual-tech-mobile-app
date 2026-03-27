@@ -54,7 +54,6 @@ const AddEquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
-  const { setWorkOrderList} = useTabData();
 
    
   const handlewfEqpt = async (item, type) => {
@@ -173,7 +172,6 @@ const AddEquipmentCard = ({
       });
 
       await createWorkflowEquipFun(
-        // setWorkOrderList,
         MathTruncStringHandler(woWfId),
         item,
         sono,

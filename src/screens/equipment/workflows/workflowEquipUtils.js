@@ -14,7 +14,6 @@ import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore'
 
 
 export const createWorkflowEquipFun = async (
-  // setWorkOrderList,
   woWfId,
   item,
   sono,
@@ -101,7 +100,6 @@ export const deleteWorkflowEquipFun = async (
 export const deleteWfEquipFun = async (
   equipId,
   woWfId,
-  setWorkOrderList,
 ) => {
   const equip_Id = Number(equipId);
   updateWorkflowArray(
