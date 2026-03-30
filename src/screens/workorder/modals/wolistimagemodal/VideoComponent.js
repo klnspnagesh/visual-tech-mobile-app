@@ -34,6 +34,7 @@ import Animated, {
 import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Loader from "../../../../utils/Loader";
+import VideoLoader from "./VideoLoader";
  
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -540,15 +541,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
               </View>
             ) : (
               <View style={styles.loadingContent}>
-                {/* <Icon
-                  name="play"
-                  size={48}
-                  color="#fff"
-                />
-                <Text style={styles.loadingText}>
-                  Loading video...
-                </Text> */}
-                <Loader/>
+                <VideoLoader />
               </View>
             )}
           </View>

@@ -79,8 +79,9 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import { moderateScale, scale } from '../../utils/Responsive';
+import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 const DynamicHeader = ({
   route,
   navigation,
@@ -106,6 +107,7 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
@@ -299,41 +301,59 @@ const DynamicHeader = ({
 
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
+
   setcameraLoading(true);
+  setUploadProgress(0); // ← make sure this state exists: const [uploadProgress, setUploadProgress] = useState(0);
+
+  const resetLoadingStates = () => {
+    setcameraLoading(false);
+    setUploadProgress(0);
+  };
+
   try {
     const originalUri = decodeURIComponent(video.path);
     const stat = await RNFS.stat(originalUri);
     const fileSizeMB = stat.size / (1024 * 1024);
-    if (fileSizeMB > 1000) { // e.g. 1.5 GB – adjust as you like
+
+    // ── 1. Size check ────────────────────────────────────────────────────
+    if (fileSizeMB > 1000) {
       Alert.alert('Video too large', 'Please record shorter video (max ~1.00GB).');
-      setcameraLoading(false);
+      resetLoadingStates();
       return;
     }
 
-    // Optional: compress only if very large (test without!)
+    // ── 2. Optional compression ──────────────────────────────────────────
     let uploadUri = originalUri;
-    let shouldCompress = fileSizeMB > 80; // example threshold
-    if (shouldCompress) {
+    if (fileSizeMB > 80) {
       uploadUri = await Video.compress(originalUri, {
-        compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
+        compressionMethod: 'auto',
       });
     }
-    // Generate unique filename (match your backend convention)
+
+    // ── 3. Generate filename ─────────────────────────────────────────────
     const uuid = await generateUuidGlobal();
-    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    const woOrRefId = route.sono || route?.wonum || route?.custItem; // ✅ kept your original logic
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
-    // Step 1: Get SAS from your backend
+
+    // ── 4. Get SAS upload URL ────────────────────────────────────────────
     const responseData = await postVideoAttachByUrl(fileName);
     const { upload_url, blob_url, filename } = responseData;
 
-    const finalBlobUrl = await uploadVideoToAzureBlob({
+    if (!upload_url) throw new Error('No upload URL returned from server');
+
+    // ── 5. Chunked upload with progress ─────────────────────────────────
+    // ✅ Replaced uploadVideoToAzureBlob with uploadLargeVideoToAzure
+    await uploadLargeVideoToAzure({
       videoUri: uploadUri,
-      sasBlobUrl: upload_url,       // ← this is the full blob SAS URL
-      blobName: filename,           // or extract from upload_url if needed
+      sasBlobUrl: upload_url,
+      chunkSize: 4 * 1024 * 1024,
+      onProgress: (percent) => {
+        setUploadProgress(percent);
+      },
     });
 
-
-    // Step 3: Notify backend / save locally (replaces old base64 POST)
+    // ── 6. Register in backend ───────────────────────────────────────────
+    // ✅ Kept your original reference_type / work_order_id / woOrRefId logic
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
@@ -344,67 +364,74 @@ const handleMediaCaptured = async (video, type) => {
       created_date: `${new Date()}`,
       attachment_id: 0,
       path_url: blob_url,
-      device_local_db_id: "2",
+      device_local_db_id: '2',
       action: APIMETHODS.POST,
     };
+
     const res = await postVideoAttachForBlob(attachmentData);
-    // Call your old endpoint but without content/base64
-    // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
+
     if (res?.success) {
-      const attachmentRecord = res?.data?.attachment;
+      const attachmentRecord      = res?.data?.attachment;
       const attachmentlinkRecords = res?.data?.attachment_link;
+
+      // ── 7. Duplicate check ─────────────────────────────────────────────
+      // ✅ Kept your original post-upload duplicate check
       const ifFileExists = await checkWorkOrderAttachmentExists(
         attachmentRecord.reference_id,
         attachmentRecord.file_name,
       );
+
       if (ifFileExists) {
-        Alert.alert('File Already Exsits!');
+        Alert.alert('File Already Exists!');
+        resetLoadingStates();
         return;
-      } else {
-
-        let sasUrl = null;
-        try {
-          sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url, attachmentRecord?.attachment_id);
-        } catch (e) {
-          console.warn(e, 'Failed to get SAS URL....');
-        }
-
-        setvideoModalVisible(false);
-        setcameraLoading(false);
-        setVideoSwitch(false);
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
-       await insertAttachment(
-        attachmentRecord,
-        attachmentRecord?.path_url,
-        sasUrl
-      );
-        if (Array.isArray(attachmentlinkRecords)) {
-          for (const attachLink of attachmentlinkRecords) {
-            await insertAttachmentLink(attachLink);
-          }
-        }
       }
 
-        
+      // ── 8. Get SAS read URL ────────────────────────────────────────────
+      let sasUrl = null;
+      try {
+        sasUrl = await getAttachmentSasUrlByPathUrl(
+          attachmentRecord?.path_url,
+          attachmentRecord?.attachment_id,
+        );
+      } catch (e) {
+        console.warn(e, 'Failed to get SAS URL....');
+      }
+
+      // ── 9. Save locally + emit event ──────────────────────────────────
+      // ✅ Kept your original event name 'EventListener for Library add'
+      setvideoModalVisible(false);
+      setVideoSwitch(false);
+
+      EventRegister.emit('EventListener for Library add', {
+        ...attachmentRecord,
+        file_path: attachmentRecord?.path_url,
+        original_file_path: sasUrl,
+        id: attachmentRecord?.attachment_id,
+      });
+
+      await insertAttachment(
+        attachmentRecord,
+        attachmentRecord?.path_url,
+        sasUrl,
+      );
+
+      if (Array.isArray(attachmentlinkRecords)) {
+        for (const attachLink of attachmentlinkRecords) {
+          await insertAttachmentLink(attachLink);
+        }
+      }
     }
 
-
-    // Success
-    // Alert.alert('Success', 'Video uploaded!');
-    // clean up local files if wanted
-    await RNFS.unlink(originalUri).catch(() => { });
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
+    // ── 10. Cleanup local files ──────────────────────────────────────────
+    await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
 
   } catch (error) {
     console.error('Video upload failed:', error);
-    Alert.alert('Upload failed', 'Please try again.');
+    Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    setcameraLoading(false);
+    resetLoadingStates(); // ✅ always runs regardless of exit path
   }
 };
 
@@ -912,6 +939,10 @@ const closeSyncErrorModal = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+      <VideoUploadProgressModal
+  visible={cameraLoading}
+  progress={uploadProgress}
+/>
     </>
   );
 }

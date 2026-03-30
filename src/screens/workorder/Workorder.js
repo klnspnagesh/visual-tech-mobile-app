@@ -60,6 +60,7 @@ import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDyn
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { getEquipmentIdsFromWorkOrders } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderEquipment';
+import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
 
 const Workorder = ({navigation, route}) => {
   const { resetState, setShowHideFields} = useTabData();
@@ -210,7 +211,7 @@ const formattedDateHandler = async() => {
 
           return {
             ...att,
-            content: originalImage.content,
+            content: originalImage?.content,
             work_order_id: Number(workorderId),
           };
         });
@@ -464,6 +465,7 @@ await Promise.all(
     const Id = res[0].Customer.id;
     try {
       const Woattachments = await getRefAllMedia(Id);
+    
        const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
       if (!Woattachments?.attachments) {
         return;
@@ -471,19 +473,26 @@ await Promise.all(
 
       const updatedAttachments = await Promise.all(
         Woattachments.attachments.map(async attachment => {
+          if( isVideo(attachment?.file_type)){
+             return {
+            ...attachment,
+            file_type: attachment?.file_type || 'video/mp4',  // ← ensure file_type exists
+          };
+          }
+              else{
           const originalImagesOfWo = await getMediaOriginalImg(
             attachment?.attachment_id,
           );
-
           if (!originalImagesOfWo?.data) {
             return attachment;
           }
 
           return {
             ...attachment,
-            content: originalImagesOfWo.data.content || attachment.content,
-            filename: originalImagesOfWo.data.filename || attachment.file_name,
+            content: originalImagesOfWo?.data?.content || attachment?.content,
+            filename: originalImagesOfWo?.data?.filename || attachment.file_name,
           };
+        };
         }),
       );
   if (Array.isArray(CustomerAttachmentLinks?.data)) {
@@ -493,6 +502,7 @@ await Promise.all(
   }
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
+      console.error(bgError,'bgError in fetchMediaapi');
     }
   };
 
