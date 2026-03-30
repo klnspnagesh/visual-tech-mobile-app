@@ -72,7 +72,7 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
-   const {setWorkorderAttachments} = useTabData();
+
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
@@ -80,9 +80,7 @@ const EquipDynamicHeader = ({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(
-    route?.jobStatus ? route?.jobStatus : route?.params?.status,
-  );
+  
   const [action, setAction] = React.useState(false ? action : true);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
@@ -98,11 +96,6 @@ const EquipDynamicHeader = ({
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
 
-  const isFocused = useIsFocused();
-
-  const handleNewStatusPush = newStatus => {
-    setPrevStatus(newStatus);
-  };
 
   const isConnected = useIsConnected();
 
@@ -126,11 +119,6 @@ const EquipDynamicHeader = ({
     getcustName();
   }, []);
 
-  React.useEffect(() => {
-    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
-  }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
-
   const refreshnewEquipment = () => {
     navigation.goBack();
   };
@@ -143,7 +131,6 @@ const EquipDynamicHeader = ({
       navigation: navigation,
       params: {
         sono: params?.sono,
-        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
         custNo: params?.custNo ? params?.custNo : params?.custnum,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
@@ -571,7 +558,6 @@ const EquipDynamicHeader = ({
                           navigation: navigation,
                           params: {
                             sono: route?.sono,
-                            jobStatus: route?.jobStatus,
                             custNo: route?.custNo,
                             customerName: route?.customerName,
                             interfacenumber:
@@ -596,7 +582,6 @@ const EquipDynamicHeader = ({
                           params: {
                             equipment_id: 0,
                             sono: route?.sono,
-                            jobStatus: route?.jobStatus,
                             custNo: route?.custNo,
                             customerName: route?.customerName,
                             interfacenumber:
@@ -649,7 +634,6 @@ const EquipDynamicHeader = ({
                 screen: 'INFO_CUSTOMER',
                 custItem: params?.custNo || params?.custId || params?.custItem,
                 wonum: params?.sono,
-                status: params?.jobStatus,
                 interfacenumber: params?.interfacenumber,
                 custName: params?.customerName || params?.custName,
                 from_screen: 'equipment',
@@ -684,7 +668,6 @@ const EquipDynamicHeader = ({
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}

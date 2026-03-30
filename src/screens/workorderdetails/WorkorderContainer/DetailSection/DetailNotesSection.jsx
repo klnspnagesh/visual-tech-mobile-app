@@ -41,21 +41,15 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
-  const [prevStatus, setPrevStatus] = useState(route?.params?.jobStatus);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   // const serviceOrderNotes = useWorkOrderDetailsStore(state => state.workOrder?.WorkOrderDetails?.notes) || [];
-  const jobStatus = useWorkOrderListStore(
-      (state) => state.workOrdersById[assignmentId]?.status,
-      shallow
-    );
 
   const navigateToNotes = () => {
     SubNavigation({
       to: NOTES,
       params: {
         sono: sono,
-        jobStatus: jobStatus,
         custNo: custNo,
         customerName: customerName,
         action: Strings.WORKORDERNOTE,
@@ -225,7 +219,6 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}
         sono={sono}
-        jobStatus={statusData}
         interfacenumber={interfacenumber}
         custNo={custNo}
         customerName={customerName}

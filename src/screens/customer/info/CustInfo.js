@@ -1118,7 +1118,6 @@ const navigateToCommuncation = () => {
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
-              jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}
               customerName={route?.params?.custName}

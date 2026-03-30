@@ -152,7 +152,6 @@ const DuplicateWoCreationModal = ({
           custNo: customerId,
           customerName: '',
           customerDesc: '',
-          jobStatus: 'OPEN',
           attachment: [],
           woObject: res.WorkOrderDetails,
         };

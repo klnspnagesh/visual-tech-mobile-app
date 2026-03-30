@@ -78,7 +78,6 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
               customerDesc: item?.Customer?.description
                 ? item?.Customer?.description
                 : '',
-              jobStatus: item?.status,
               // cookies: params?.cookies,
               woObject: item,
               woName: item?.name || '',

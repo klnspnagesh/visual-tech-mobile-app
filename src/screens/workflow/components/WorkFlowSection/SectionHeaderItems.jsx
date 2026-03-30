@@ -44,7 +44,6 @@ const SectionHeaderItems = ({
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );
-    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus);
     
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 

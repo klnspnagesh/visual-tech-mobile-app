@@ -296,12 +296,10 @@ const Header = ({
           <Pressable      style={styles.touchWrapper}
           testID = 'woCreation' 
           onPress={handlePress}>
-            <View>
               <AddIcon
                 width={avatariconSizeValue}
                 height={avatariconSizeValue}
               />
-            </View>
           </Pressable>
         )}
 
@@ -367,7 +365,6 @@ const closeSyncErrorModal = () => {
                     custNo: details?.WorkOrderDetails?.Customer?.id,
                     customerName: details?.WorkOrderDetails?.name,
                     customerDesc: details?.WorkOrderDetails?.notes,
-                    jobStatus: details?.WorkOrderDetails?.status,
                   },
                   navigation: navigation,
                 });

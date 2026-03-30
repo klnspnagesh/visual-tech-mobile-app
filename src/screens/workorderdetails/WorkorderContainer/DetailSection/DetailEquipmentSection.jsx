@@ -46,17 +46,14 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
 
   
   useEffect(() => {
-
     getCustomerEquipmentList()
-    fetchSettings();
   }, []);
 
-  const fetchSettings = async () => {
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
-    setCreateEqpenable(equipment_enable);
-  };
+
   const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(route?.params?.custNo);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
     setEquipList(count);
   };
 
@@ -71,7 +68,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
         woId: route?.params?.sono,
         custId: route?.params?.custNo,
         sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -111,7 +107,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           navigation: navigation,
           params: {
             sono: route?.params?.sono,
-            jobStatus: route?.params?.jobStatus,
             custNo: route?.params?.custNo,
             customerName: route?.params?.customerName,
             interfacenumber: route?.params?.interfacenumber,
@@ -129,7 +124,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           params: {
             equipment_id: 0,
             sono: route?.params?.sono,
-            jobStatus: route?.params?.jobStatus,
             custNo: route?.params?.custNo,
             customerName: route?.params?.customerName,
             interfacenumber:

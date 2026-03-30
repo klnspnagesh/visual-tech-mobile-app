@@ -91,9 +91,6 @@ const AddEditNote = ({navigation, route}) => {
   const [noteId, setNoteId] = useState(0);
   const [noteIdForUrl, setNoteIdForUrl] = useState(0);
   const panelRef = useRef(null);
-  const [prevStatus, setPrevStatus] = React.useState(
-    route?.params?.jobStatus ? route?.params?.jobStatus : route.params.status,
-  );
   const [noteCannotBeSavedModal, setNoteCannotBeSavedModal] =
     React.useState(false);
   const [noteLoading, setNoteLoading] = React.useState(false);
@@ -108,7 +105,7 @@ const AddEditNote = ({navigation, route}) => {
   const getWorkOrdersDetails = React.useCallback(async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(sono, user, custNo);
-    setPrevStatus(res?.WorkOrderDetails?.status);
+    // setPrevStatus(res?.WorkOrderDetails?.status);
   }, [sono, custNo]);
 
   let orientation = HandleModeChange();
@@ -363,7 +360,6 @@ const AddEditNote = ({navigation, route}) => {
                   to: NOTES,
                   params: {
                     sono: sono,
-                    jobStatus: prevStatus,
                     custNo: custNo,
                     customerName: customerName,
                     action: Strings.WORKORDERNOTE,
@@ -918,9 +914,9 @@ const AddEditNote = ({navigation, route}) => {
           )}
         </View>
 
-        <View>
+        {/* <View>
           <Text style={[styles.jobStatusStyle(fontSize)]}>{prevStatus}</Text>
-        </View>
+        </View> */}
       </View>
       <View style={[styles.bottomLine(orientation)]} />
 

@@ -49,16 +49,15 @@ import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 
+
 const WoStatusUpdateModal = ({
   modalVisible,
   handleModal,
-  navigation,
   status,
   sono,
   assignmentId,
   handleNewStatusPush,
   handleWorkFlowHeaderModal,
-  route,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [allStatus, setallStatus] = useState([]);
@@ -105,14 +104,15 @@ const WoStatusUpdateModal = ({
 
 
   let orientation = HandleModeChange();
+
   useEffect(() => {
     Keyboard.dismiss();
     setKeyboardHeight(0);
-  }, [orientation]);
-  useEffect(() => {
     setSelectedStatus(status);
     setStatusUpdagte(status);
-  }, [status]);
+  }, [orientation, status]);
+
+
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
@@ -125,10 +125,6 @@ const WoStatusUpdateModal = ({
       setStatusUpdagte(updatedStatus.status);
     } else {
     }
-  };
-
-  const getWorkflowComplete = workflows => {
-    return workflows.every(wkflw => wkflw.workflow_complete === 1);
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {

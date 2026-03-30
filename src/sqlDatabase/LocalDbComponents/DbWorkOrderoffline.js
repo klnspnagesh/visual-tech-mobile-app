@@ -1039,14 +1039,13 @@ export async function fetchDetails(
           .catch(() => [])
         : [];
 
-    const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
+    const getStatusDataObj = await getStatusData(woDetailsObj?.status || '');
     const isRecentView = await findByRecordeRcentViewExists(
       ViewType.MEMORY_BOARD, //viewType
       woDetailsObj?.work_order_id,
       notesTagsTypes.work_order,
       woDetailsObj?.work_order_id,
     );
-
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
       interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
@@ -1056,7 +1055,8 @@ export async function fetchDetails(
       name: woDetailsObj?.name || '',
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
-      status: assignmentStatus || woDetailsObj?.status || '',
+      assignStatus: assignmentStatus ||'',
+      status: getStatusDataObj?.status || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',

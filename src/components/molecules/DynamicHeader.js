@@ -88,7 +88,6 @@ const DynamicHeader = ({
   route,
   navigation,
   title,
-  handleWoStatusFun,
   assignmentId,
   customerNameField
 }) => {
@@ -113,7 +112,6 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
-  const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
   const HeaderName = () => {
@@ -137,13 +135,14 @@ const DynamicHeader = ({
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
-    handleWoStatusFun(newStatus);
-       saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
+
+    updateWorkOrderFields(assignmentId, 'status', newStatus?.data?.status);
+    saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
   };
 
   const getStatusData = newStatus => {
     db.transaction(tx => {
-      const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
       tx.executeSql(
         'SELECT * FROM status where status = ?',
         [newStatus],
@@ -154,7 +153,6 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
-            updateWorkOrderFields(assignmentId, 'status', statusData[0]?.status);
           } else {
             setStatusData({});
           }
@@ -166,10 +164,11 @@ const DynamicHeader = ({
       );
     });
   };
+  useEffect(() => {
+   getStatusData(woStatus);
+  }, [woStatus]);
 
   useEffect(() => {
-    getStatusData(woStatus || route?.jobStatus);
-    fetchWoName(route?.interfacenumber || route?.sono);
     const listener = EventRegister.addEventListener(
       'Wo status change',
       (updatedStatus) => {
@@ -179,7 +178,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route, woStatus]);
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -614,14 +613,6 @@ const getTitleConfig = () => {
     labelSuffix: `#${interfaceNumber}`,
   };
 };
-  const fetchWoName = async (interfaceNumber) => {
-    try {
-      const result = await getWoName(interfaceNumber);
-      if (result) {
-        setWorkOrderName(result);
-      }
-    } catch (error) {}
-  };
 
 
 const config = getTitleConfig();
@@ -647,7 +638,6 @@ const navigateToCustomerScreen = () => {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo || route?.custId,
                 wonum: route?.sono,
-                status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
                 woName: route?.woName ?? '',
@@ -830,7 +820,6 @@ const closeSyncErrorModal = () => {
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
@@ -974,7 +963,6 @@ const styles = StyleSheet.create({
   }),
 filterMainTop: {
     minWidth: scale(50),
-    // minHeight:40,
     paddingRight: scale(4),
     flexDirection: 'row',
   justifyContent: 'flex-end',
@@ -982,7 +970,7 @@ filterMainTop: {
 },
 
   backButtonView: {
-  width: 50, // fixed width instead of minWidth
+  width: 50,
   paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
@@ -998,6 +986,7 @@ titileView: {
   buttonContainerStyle: {
     flexDirection: 'row',
     marginRight: 10,
+    // backgroundColor:'orange'
   },
   prefixView: {
     flexDirection: 'row',
@@ -1005,7 +994,7 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-  maxWidth: '70%', 
+  maxWidth: '70%',
   alignItems: 'center',
 },
 });

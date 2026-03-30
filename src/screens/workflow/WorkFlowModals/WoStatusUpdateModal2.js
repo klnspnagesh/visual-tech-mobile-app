@@ -53,6 +53,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale } from '../../../utils/Responsive';
+import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 
 const WoStatusUpdateModal2 = ({
@@ -60,12 +61,16 @@ const WoStatusUpdateModal2 = ({
   handleModal,
   navigation,
   sono,
-  handleWoStatusFun,
-  jobStatus
+  assignmentId,
+  status
 }) => {
 
   let orientation = HandleModeChange();
-
+  
+  const jobStatus = useWorkOrderListStore(
+      (state) => state.workOrdersById[assignmentId]?.status,
+      shallow
+    );
   const { fontSize, iconSize } = useFontSize();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
@@ -112,15 +117,16 @@ const WoStatusUpdateModal2 = ({
   };
 
   useEffect(() => {
-    setSelectedStatus(prvS);
+    setSelectedStatus(status);
     setPrvStatus(prvS);
-  }, [prvS]);
+  }, [prvS, status]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
 
   const handleStatusChange = async (newstatus, action) => {
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
       if (updatedStatus) {
@@ -148,8 +154,9 @@ const WoStatusUpdateModal2 = ({
               'Wo status change',
               newstatus,
             );
+            updateWorkOrderFields(assignmentId, 'status', newstatus);
             setPrvS(res?.data?.status);
-            handleWoStatusFun(res);
+            // handleWoStatusFun(res);
             saveUserInLocalStorageAsync(true, 'GOBACKHOME');
             saveUserInLocalStorageAsync(newstatus, 'PrevS');
             handleModal();

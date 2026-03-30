@@ -3,6 +3,8 @@ import Strings from '../../utils/Strings';
 import { generateUuidV32 } from '../../services/Uuid';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { fetchDetails } from './DbWorkOrderoffline';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -180,6 +182,9 @@ export const deleteWoAssignment = async (technician, woId) => {
 };
 
 export const insertAssignments = async asigData => {
+  console.log(asigData, 'Inserting assignment details::::::::::');
+  const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
@@ -201,8 +206,16 @@ export const insertAssignments = async asigData => {
               assignment.reference_id,
               assignment.reference_type
             ],
-            () => {
-              // Success callback (optional, handle as needed)
+            async () => {
+              const workorder = await fetchDetails(
+                assignment?.work_order_id,
+                assignment?.customer_id,
+                assignment?.interface_number,
+                assignment?.status || '',
+                assignment?.assignment_id,
+                assignment?.reference_type
+              );
+              addAssignmentWithDetails(workorder);
             },
             error => {
               reject(error);

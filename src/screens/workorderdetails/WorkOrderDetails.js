@@ -59,6 +59,8 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -80,7 +82,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [id, setId] = useState(null);
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 

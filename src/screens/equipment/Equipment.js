@@ -329,7 +329,6 @@ const closeSyncErrorModal = () => {
 
   const commonParams = {
     sono: currentRoute?.sono,
-    jobStatus: currentRoute?.jobStatus,
     custNo: currentRoute?.custNo,
     customerName: currentRoute?.customerName,
     interfacenumber:
@@ -416,7 +415,6 @@ const closeSyncErrorModal = () => {
                   screen: 'INFO_CUSTOMER',
                   custItem: params?.custNo || params?.custId,
                   wonum: params?.sono,
-                  status: params?.jobStatus,
                   interfacenumber: params?.interfacenumber,
                   custName: params?.customerName,
                   from_screen: 'equipment',

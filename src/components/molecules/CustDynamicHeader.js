@@ -540,7 +540,6 @@ const expandAllCustomersHandle = () => {
           to: NOTES,
           params: {
             sono: wonum,
-            jobStatus: status,
             custNo: custItem,
             customerName: custName,
             action: Strings.WORKORDERNOTE,
@@ -563,7 +562,6 @@ const expandAllCustomersHandle = () => {
             custNo: custItem,
             customerName: custName,
             customerDesc,
-            jobStatus: status,
             woObject: custItem,
             woName: params?.woName || woName || '',
             assignmentId: assignmentId,
@@ -628,7 +626,6 @@ const renderNameView = useCallback(
         navigation: navigation,
         params: {
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,
@@ -648,7 +645,6 @@ const renderNameView = useCallback(
         params: {
           equipment_id: 0,
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,

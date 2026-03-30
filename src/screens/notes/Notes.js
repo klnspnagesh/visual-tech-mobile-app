@@ -47,7 +47,6 @@ const Notes = ({route, navigation}) => {
     navigateTwoStop,
     custNo,
     customerName,
-    jobStatus,
     selectedNoteId,
     action,
     EsLintIssue,
@@ -59,20 +58,21 @@ const Notes = ({route, navigation}) => {
   } = route.params;
 
   // const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
-    const notesByIdMap = useAssignmentNotes(assignmentId);
-    const {upsertNotesById, deleteNoteById} = useWorkOrderListStore.getState();
+  const notesByIdMap = useAssignmentNotes(assignmentId);
+  const upsertNotesById = useWorkOrderListStore(state => state.upsertNotesById);
+  const deleteNoteById = useWorkOrderListStore(state => state.deleteNoteById);
+  const prevStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status);
 
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState(0);
-  const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
-  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
+
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
   const [noteListforFilter, setNoteListforFilter] = React.useState([]);
@@ -368,7 +368,6 @@ const Notes = ({route, navigation}) => {
       custItem: route?.params?.custNo,
       wonum: route?.params?.sono,
       assignmentId: route?.params?.assignmentId,
-      status: route?.params?.jobStatus,
       interfacenumber: route?.params?.interface_number,
       custName: route?.params?.customerName,
       woName: route?.woName ?? '',
@@ -387,7 +386,6 @@ const Notes = ({route, navigation}) => {
           interfacenumber: params?.interface_number,
           custNo: params?.custNo,
           customerName: params?.customerName,
-          jobStatus: params?.jobStatus,
           assignmentId: params?.assignmentId,
         },
         navigation,
@@ -534,7 +532,6 @@ const Notes = ({route, navigation}) => {
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}
         sono={sono}
-        jobStatus={jobStatus}
         interfacenumber={sono}
         custNo={custNo}
         customerName={

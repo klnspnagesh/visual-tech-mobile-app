@@ -81,7 +81,6 @@ const EquipMemoryHeaderAction = ({
                 params: {
                     equipment_id: 0,
                     sono: workflowHeaderRouteParams?.sono,
-                    jobStatus: workflowHeaderRouteParams?.jobStatus,
                     custNo: workflowHeaderRouteParams?.custNo,
                     customerName: workflowHeaderRouteParams?.customerName,
                     interfacenumber: workflowHeaderRouteParams?.interfacenumber,
@@ -108,7 +107,6 @@ const EquipMemoryHeaderAction = ({
             navigation: navigation,
             params: {
                 sono: workflowHeaderRouteParams?.sono,
-                jobStatus: workflowHeaderRouteParams?.jobStatus,
                 custNo: workflowHeaderRouteParams?.custNo,
                 customerName: workflowHeaderRouteParams?.customerName,
                 work_order_workflow_id:

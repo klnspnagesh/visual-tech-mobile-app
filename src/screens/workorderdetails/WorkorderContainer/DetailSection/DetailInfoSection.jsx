@@ -200,7 +200,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       params: {
         sono: sono,
         assignmentId: assignmentId,
-        // jobStatus: prevStatus,
         // custNo: custNo,
         // customerName: customerName,
         // action: Strings.WORKORDERNOTE,

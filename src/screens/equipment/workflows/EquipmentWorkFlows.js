@@ -62,7 +62,6 @@ const EquipmentWorkFlows = ({
   route,
   navigation,
   handleWoStatusFun,
-  jobStatus,
 }) => {
   const {saveFlagForTabRender} = useTabData();
   const statusData = useWorkflowUIStore(state => state.statusData);
@@ -460,7 +459,6 @@ const EquipmentWorkFlows = ({
                         interfacenumber: MathTruncHandler(it.interface_number),
                         custNo: it.customer_id,
                         customerName: route?.params?.custName,
-                        jobStatus: it.status,
                         screen: Strings.EQUIPMENT_WORKORDERS,
                         equipObj: route?.params?.equipObj,
                         pageName: route?.params?.pageName,

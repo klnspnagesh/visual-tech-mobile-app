@@ -254,11 +254,11 @@ const startBackgroundTask = async (resList) => {
             .filter(Boolean),
         ),
       ];
-      await Promise.all(
+       Promise.all(
         woIds.map(async workorderId => {
           localdbTimeSheet(workorderId);
-          const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
-          await processEquipmentAttachments(equipmentList, workorderId);
+          const equipmentList = getEquipmentIdsFromWorkOrders([workorderId]);
+           processEquipmentAttachments(equipmentList, workorderId);
         }),
       );
       const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
@@ -380,9 +380,11 @@ const startBackgroundTask = async (resList) => {
       const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       getWorkoOrderPreferences();
 
-      await fetchOpenWoList(techId);
       const res = await initialworkorderListAsync()
-      startBackgroundTask(res);
+
+      await startBackgroundTask(res);
+       await fetchOpenWoList(techId);
+
     } catch (error) {
     } finally {
       setLoading(false);
