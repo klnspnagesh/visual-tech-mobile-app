@@ -845,7 +845,7 @@ const closeSyncErrorModal = () => {
         showHideFields={showHideFields}
         assignmentId={assignmentId}
       />
-      {detailsHeaderModalVisable && (<DetailHeaderModal
+      <DetailHeaderModal
         handleWorkFlowHeaderModal={handleCloseDetailHeaderModal}
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
@@ -858,7 +858,7 @@ const closeSyncErrorModal = () => {
         status={statusData}
         showHideFields={showHideFields}
         assignmentId={assignmentId}
-      />)}
+      />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal
         handleAttachPickerModal={() => {
