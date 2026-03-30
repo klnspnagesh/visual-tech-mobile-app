@@ -78,6 +78,7 @@ import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCust
 import AttachmentDeleteModal from '../../modals/wolistimagemodal/AttachmentDeleteModal';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
+import DynamicButton from '../../../../components/DynamicButton';
 
 const CreateContactModal = ({
   handleModalContact,
@@ -736,35 +737,21 @@ const CreateContactModal = ({
 
     return (
       <View style={styles.footerView}>
-        <Pressable
-          style={[styles.button, loading && { opacity: 0.5 }]}
-          disabled={loading}
+        <DynamicButton
+          title={Strings.CANCEL}
+          Icon={CloseSVGIcon}
+          btnSizeValue={iconSizeValue}
           onPress={handleCancel}
-        >
-          <View style={styles.footerButtonContent}>
-            <Text style={styles.buttonText(fontSize)}>
-              {Strings.CANCEL}
-            </Text>
-            <CloseSVGIcon width={iconSizeValue} height={iconSizeValue} />
-          </View>
-        </Pressable>
-
-        <Pressable
-          style={styles.button}
+           disabled={loading}
+        />
+        <DynamicButton
+          title={Strings.SAVE}
+          Icon={SaveSVGIcon}
+          btnSizeValue={iconSizeValue}
           onPress={handleSaveData}
+          loading={loading}
           disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator size="small" color={Colors.blue7} />
-          ) : (
-            <View style={styles.footerButtonContent}>
-              <Text style={styles.buttonText(fontSize)}>
-                {Strings.SAVE}
-              </Text>
-              <SaveSVGIcon width={iconSizeValue} height={iconSizeValue} />
-            </View>
-          )}
-        </Pressable>
+        />
       </View>
     );
   };
@@ -1224,11 +1211,6 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
 
-  container: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
   item: {
     width: 100,
     height: 100,
@@ -1280,5 +1262,4 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 3,
   },
-  footerButtonContent: { flexDirection: 'row', alignItems: 'center' }
 });

@@ -738,60 +738,34 @@ const navigateToCommuncation = () => {
     }, [customerData]);
 
     return (
-      <View style={styles.rightContainer}>
-        <View style={styles.iconRow}>
-          <Pressable
-            style={styles.touchWrapper}
-            hitSlop={styles.hitSlopLeft}
-            onPress={handleMapPress}
-            disabled={!mapUrl}
-          >
-            <LocationIcon
-              width={iconSizeValue}
-              height={iconSizeValue}
-              style={{ color: iconColor }}
-            />
-          </Pressable>
+   <View style={styles.rightContainer}>
+  <View style={styles.iconRow}>
+    <Pressable style={styles.iconBtn} onPress={handleMapPress} disabled={!mapUrl}  >
+      <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+    </Pressable>
 
-          {subscribedPackages?.hasCommunications && (
-            <Pressable
-              style={styles.touchWrapper}
-              onPress={handlePhonePress}
-              hitSlop={styles.hitSlop}
-            >
-              <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          )}
+    {subscribedPackages?.hasCommunications && (
+      <Pressable style={styles.iconBtn} onPress={handlePhonePress}>
+        <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
+      </Pressable>
+    )}
 
-          {subscribedPackages?.hasCommunications && (
-            <Pressable
-              style={styles.touchWrapper}
-              onPress={handleChatPress}
-              hitSlop={styles.hitSlop}
-            >
-              <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          )}
+    {subscribedPackages?.hasCommunications && (
+      <Pressable style={styles.iconBtn} onPress={handleChatPress}>
+        <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+      </Pressable>
+    )}
 
-          {isInMemoryBoard ? (
-            <Pressable
-              style={styles.touchWrapper}
-              onPress={handleMemoryToggle}
-              hitSlop={styles.hitSlopRight}
-            >
-              <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          ) : (
-            <Pressable
-              style={styles.touchWrapper}
-              onPress={handleAddMemory}
-              hitSlop={styles.hitSlopRight}
-            >
-              <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
-            </Pressable>
-          )}
-        </View>
-      </View>
+    <Pressable
+      onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
+      {isInMemoryBoard ? (
+        <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
+      ) : (
+        <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
+      )}
+    </Pressable>
+  </View>
+</View>
     );
   });
 
@@ -959,7 +933,7 @@ const navigateToCommuncation = () => {
                   </View>
 
                   {createCnctenable && (
-                    <Pressable onPress={navigateToCustomerContacts}>
+                    <Pressable onPress={navigateToCustomerContacts} hitSlop={styles.hitSlopRight}>
                       <AddIcon width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
                   )}
@@ -1049,11 +1023,12 @@ const navigateToCommuncation = () => {
                   <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
                 </View>
 
-                <Pressable onPress={() => setNoteModalVisible(true)}>
+                <Pressable onPress={() => setNoteModalVisible(true)} hitSlop={styles.hitSlopRight}>
                   <AddIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               </View>
             </Pressable>
+
             {NotesExpanded && (
               <FlatList
                 data={customerNotesData
@@ -1210,19 +1185,6 @@ const styles = StyleSheet.create({
     width: '90%'
     // marginTop: 1,
   }),
-  subHeaderTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    color: Colors.shadow,
-    paddingLeft: paddingValues.PADDING_10,
-    // margin: 1,
-  }),
-  contactView: {
-    // padding: 4,
-    flex: 1,
-    flexDirection: FlexProps.DIRECTIONROW,
-    // backgroundColor:'red'
-  },
   headerInfoCustomerStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -1230,34 +1192,28 @@ const styles = StyleSheet.create({
     // paddingHorizontal: scale(4)
   }),
   touchWrapper: {
-    paddingVertical:scale(2)
+    paddingVertical:scale(2),
   },
-  rightContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
-  iconRow: {
-    flexDirection: 'row',
-     gap: 10,
-  },
-  hitSlop: {
-    top: 20,
-    bottom: 20,
-    left: 0,
-    right: 0,
-  },
-  hitSlopLeft: {
-    top: 20,
-    bottom: 20,
-    left: 20,
-    right: 0,
-  },
+rightContainer: {
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+  // paddingHorizontal: scale(10),
+},
+
+iconRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+iconBtn: {
+  marginRight: scale(14),
+},
+
   hitSlopRight: {
-    top: 20,
-    bottom: 20,
-    left: 0,
-    right: 20,
+    top: 10,
+    bottom: 10,
+    left: 10,
+    right: 10,
   },
   card: {
     backgroundColor: '#fff',
@@ -1276,11 +1232,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
 
-  headerText: fontSize => ({
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#222',
-  }),
+
 
   subHeader: fontSize => ({
     color: '#222',

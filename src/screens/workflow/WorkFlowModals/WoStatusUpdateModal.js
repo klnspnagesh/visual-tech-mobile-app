@@ -47,7 +47,7 @@ import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows'
 import Search from '../../workorder/search/Search';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { scale } from '../../../utils/Responsive';
+import { moderateScale, scale } from '../../../utils/Responsive';
 
 const WoStatusUpdateModal = ({
   modalVisible,

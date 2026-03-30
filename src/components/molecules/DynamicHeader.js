@@ -83,6 +83,7 @@ import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForB
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 const DynamicHeader = ({
   route,
   navigation,
@@ -980,14 +981,6 @@ filterMainTop: {
   alignItems: 'center',
 },
 
-  // backButtonView: {
-  //   minWidth: scale(50),
-  //   paddingLeft: scale(5),
-  //   backgroundColor: 'green',
-  //   flexDirection: 'row',
-  //   alignItems: 'center',
-  // },
-
   backButtonView: {
   width: 50, // fixed width instead of minWidth
   paddingLeft: scale(5),
@@ -1005,7 +998,6 @@ titileView: {
   buttonContainerStyle: {
     flexDirection: 'row',
     marginRight: 10,
-    // backgroundColor:'orange'
   },
   prefixView: {
     flexDirection: 'row',

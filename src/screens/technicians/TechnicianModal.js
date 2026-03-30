@@ -26,6 +26,7 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
+import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -85,7 +86,7 @@ const modalWidth =
                   text={props.technicianName}
                 />
               </View>
-              <Pressable onPress={props.props}>
+              <Pressable onPress={props.props} style={WoDetailsStyles.touchWrapper}>
                 <CloseIcon
                   width={iconSizeValue}
                   height={iconSizeValue}

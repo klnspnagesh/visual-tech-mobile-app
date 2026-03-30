@@ -33,6 +33,7 @@ import LogOutIcon from '../../../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { moderateScale, scale } from '../../../../utils/Responsive';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -103,7 +104,7 @@ const CustomerModal = ({
   };
  
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const phoneLink = async (telephone) => {
   try {
     if (!telephone) return;
@@ -175,6 +176,7 @@ const CustomerModal = ({
                   <View style={{marginTop: 3}}>
                     <Pressable
                       hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
+                      style={styles.touchWrapper}
                       onPress={() => handleCustomerCloseModal()}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
@@ -332,5 +334,11 @@ const styles = StyleSheet.create({
     },
   lableStyles: {
     color: Colors.black,
-  }
+  },
+      touchWrapper: {
+        padding: scale(4),
+        borderRadius: moderateScale(8),
+        justifyContent: 'center',
+        alignItems: 'center',
+      },
 });

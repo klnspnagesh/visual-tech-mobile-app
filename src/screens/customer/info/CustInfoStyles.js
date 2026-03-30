@@ -93,13 +93,14 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 20,
   }),
   DetailsRighttagView: {
-    height: 20,
-    width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 10,
+    borderRadius: scale(12),
+    marginTop: scale(2),
+    paddingHorizontal: scale(6),
+    paddingVertical: scale(2),
   },
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,

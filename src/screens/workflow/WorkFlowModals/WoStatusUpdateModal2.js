@@ -52,6 +52,7 @@ import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { moderateScale } from '../../../utils/Responsive';
 
 
 const WoStatusUpdateModal2 = ({

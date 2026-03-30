@@ -89,8 +89,8 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
 
                 <Pressable testID={ModalTestIds.shareModalClose}
                   onPress={close}
-                  style={styles.closeBtn}
-                  hitSlop={styles.hitSlop}>
+                  hitSlop={styles.hitSlop}
+                  style={styles.touchWrapper}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               </View>
@@ -248,4 +248,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'black',
   }),
+      touchWrapper: {
+      padding: scale(4),
+      borderRadius: moderateScale(8),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
 });

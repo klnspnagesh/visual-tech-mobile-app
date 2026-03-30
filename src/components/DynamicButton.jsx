@@ -46,7 +46,7 @@ const DynamicButton = ({
       {loading && (
         <ActivityIndicator
           size="small"
-          color={Colors.black3}
+          color={Colors.blue7}
           style={styles.loader}
         />
       )}

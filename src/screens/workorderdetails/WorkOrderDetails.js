@@ -3,12 +3,9 @@ import {
   View,
   Text,
   ScrollView,
-  Linking,
   StyleSheet,
   RefreshControl,
-  Dimensions,
   Pressable,
-  Alert,
 } from 'react-native';
 import {
   Collapse,
@@ -17,92 +14,42 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
-import NotesItem from './NotesItem';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
-import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import { alignProps, equipmentDeleteProp, FlexProps, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps,FontsFamily } from '../../utils/Values';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import { alignProps, FlexProps, IconSizes,  increaseIconSize, JustifyContentProps } from '../../utils/Values';
 import {
-  EQUIPMENT,
-  NOTES,
-  BOTTOM_TAB_NAVIGATION,
   Status,
   WINDOWWIDTH,
-  notesTagsTypes,
-  CREATEEQUIPMENT,
   Varaitions,
   PREFERENCES,
   ORIGINALWOMASTERFIELDS,
   getCountryCodeFromName,
-  ADDEQUIPMENT,
-  ContactDisplayFields,
-  LABORTIMESHEET,
 } from '../../utils/constants';
-import { useFocusEffect, useIsFocused } from '@react-navigation/native';
-import DeleteTagModal from '../workorder/modals/tagdeletemodal/DeleteTagModal';
+import { useIsFocused } from '@react-navigation/native';
 import {
   workorderListAsync,
 } from '../../services/AuthService';
 import SelectComTypeModal from './modals/SelectComTypeModal';
 import AdditionalFields from './AdditionalFields/AdditionalFields';
-import EquipmentCard from '../equipment/components/EquipmentCard';
-import TechnicianModal from '../technicians/TechnicianModal';
 import { EventRegister } from 'react-native-event-listeners';
 import { useFontSize } from '../../components/FontSizeContext';
 
-import CreateContactModal from '../workorder/workorder/createWo/CreateContactModal';
-import AddMemoryBoardNote from '../memoryBoard/AddMemoryBoardNote';
-import {
-  findByRecordeRcentViewExists,
-} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-
-import ColorModal from './ColorModal';
-import db from '../../sqlDatabase/SqliteMainDb';
-
-import MemoryBoardModalPreview from '../memoryBoard/MemoryBoardModalPreview';
-
-
-import TagItems from '../workorder/workorder/tags/TagItems';
-import { deleteWoAssignment } from '../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import Loader from '../../utils/Loader';
 import { WorkFlowStyles } from '../workflow/WorkFlowStyles';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 
-import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import { getCustomerEquipmentCount } from '../../services/EquipmentServices';
-
-import MemoryBoardIcon from '../../assets/Images/MemoryBoard.svg';
-import BlueMemoryBoardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import ChatIcon from '../../assets/Images/chat.svg';
-import LocationIcon from '../../assets/Images/location.svg';
-import TimeLogIcon from '../../assets/Images/TimeLog.svg';
-import PhoneIcon from '../../assets/Images/phone.svg';
-import PersonsIcon from '../../assets/Images/Persons.svg';
-import BlackIcon from '../../assets/Images/EditPencil.svg';
-import EquipIcon from '../../assets/Images/equipment.svg';
-import ClipBoardIcon from '../../assets/Images/list.svg';
-import EditPlusIcon from '../../assets/Images/EditPlus.svg';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import DeviceInfo from 'react-native-device-info';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { Avatar } from 'react-native-paper';
-import { mapsNavigation } from '../../config/Environment';
-import { EquipmentTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
-import { getContactList } from '../../services/CreateWoService';
-import ContactCard from '../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
-import ContactDeleteModal from './modals/ContactDeleteModal';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { customerContactDelete, customerContactDeleteInLocalDb } from '../../services/CustomerService';
 import DetailInfoSection from './WorkorderContainer/DetailSection/DetailInfoSection';
-import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
+
 import DetailEquipmentSection from './WorkorderContainer/DetailSection/DetailEquipmentSection';
 import DetailNotesSection from './WorkorderContainer/DetailSection/DetailNotesSection';
 import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore';
@@ -110,6 +57,8 @@ import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWork
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -137,43 +86,15 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const [additionalFields, setAdditionalFields] = useState([]);
 
-
-
-    const avatariconSizeValue = increaseIconSize(30, iconSize);
   const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [createEqpenable, setCreateEqpenable] = useState(false);
-  const [communicationEnable, setCommunicationenable] = useState(false);
-  const [contactDeleteItem, setContactDeleteItem] = useState({});
-  const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
-  const [editContactModal, setEditContactModal] = useState(false);
-  const [editContactData, setEditContactData] = useState({});
   const scrollRef = useRef(null);
-  const rightViewRef = useRef(null);
-  const tagsViewRef = useRef(null);
-  const reasonViewRef = useRef(null);
-  const descViewRef = useRef(null);
   const [rightEndY, setRightEndY] = useState(0);
   const [tagsStartY, setTagsStartY] = useState(0);
-  const [reasonStartY, setReasonStartY] = useState(0);
-  const [descStartY, setDescStartY] = useState(0);
-  const isFocused = useIsFocused();
-const [expanded, setExpanded] = useState(false);
-const [showDots, setShowDots] = useState(false);
- const containerWidth =
-    tagsStartY <= rightEndY - 1
-      ? orientation !== 'LANDSCAPE'
-        ? WINDOWWIDTH * 0.68
-        : isTablet
-        ? WINDOWWIDTH * 1.4
-        : WINDOWWIDTH * 1.6
-      : orientation !== 'LANDSCAPE'
-      ? WINDOWWIDTH
-      : isTablet
-      ? WINDOWWIDTH * 1.6
-      : WINDOWWIDTH * 1.9;
+
 
 
   const onRefresh = async () => {
@@ -187,11 +108,6 @@ const [showDots, setShowDots] = useState(false);
       setRefreshing(false);
     }
   };
-
-
-
-
-
 
 
   const getWorkOrdersDetails = useCallback(async () => {
@@ -211,24 +127,6 @@ const [showDots, setShowDots] = useState(false);
     }
   }, [ ]);
 
-  const fetchFormattedPhone = async (contactList) => {
-    try {
-      const sponsorCountry = await getSponsorCountry();
-
-      if (!contactList?.telephone) return contactList?.telephone;
-
-      const parsedNumber = parsePhoneNumberFromString(
-        contactList.telephone,
-        getCountryCodeFromName(sponsorCountry?.country) || 'US'
-      );
-
-      return parsedNumber && isValidPhoneNumber(parsedNumber.number)
-        ? parsedNumber.formatNational()
-        : contactList.telephone;
-    } catch {
-      return contactList?.telephone;
-    }
-  };
 
   const showWorkOrderDetailsHandle =  (_newStatus=true) => {
     const toggleCollapse = useWorkOrderDetailsStore.getState().toggleCollapse;
@@ -295,20 +193,11 @@ const isFieldVisible = fieldName =>
   );
 
 
-
-
-
-
-
-
-
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
     setContactDelete(false);
   }
-
-
 
 
     const communicationExpandHandler = () => {
@@ -322,8 +211,6 @@ const isFieldVisible = fieldName =>
   const handleCommuncationTypeModal = () => {
       setSelComTypeModal(!selComTypeModal)
   }
-
-
 
   return (
     <ScrollView
@@ -364,7 +251,7 @@ const isFieldVisible = fieldName =>
                     <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                       <View style={WoDetailsStyles.iconTxtView}>
                         <Pressable
-                        >
+                        style={styles.touchWrapper}>
                           <View
                             style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
                             <ChatIcon
@@ -381,9 +268,11 @@ const isFieldVisible = fieldName =>
                         </View>
                       </View>
                       {statusData?.complete_status != 1 && (
-                        <View style={WoDetailsStyles.communicationadd}>
-                          <Pressable
-                            onPress={handleCommuncationTypeModal}>
+            
+                        <View>
+                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
+                            onPress={handleCommuncationTypeModal}
+                            style={WoDetailsStyles.touchWrapper}>
                             <Icon
                               name={Strings.ADDPLUS}
                               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -473,5 +362,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     marginTop: 4,
+  },
+  touchWrapper: {
+    // padding: scale(4),
+    borderRadius: moderateScale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

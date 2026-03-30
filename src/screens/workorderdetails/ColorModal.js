@@ -47,7 +47,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { ModalTestIds } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
-import { moderateScale } from '../../utils/Responsive';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const ColorModal = ({
   handlecolorModal,
@@ -338,7 +338,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 <Pressable 
                 hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
                 testID={ModalTestIds.tagModalCloseIcon} 
-                onPress={handleCancelColor}>
+                onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
@@ -624,4 +624,10 @@ const styles = StyleSheet.create({
     fontFamily:
       FontsFamily.SOFIAPROMEDIUM,
   },
+      touchWrapper: {
+      paddingHorizontal:scale(4),
+      borderRadius: moderateScale(8),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
 });

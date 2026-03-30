@@ -70,11 +70,14 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woMBoard'
+              
               onPress={runWithTimesheetGuard(async () => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
               })}
-              style={Workorderstyles.unCollapseIconFigma(iconSize)}>
+                // style={styles.touchWrapper}
+              // style={Workorderstyles.unCollapseIconFigma(iconSize)}
+              >
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -84,7 +87,7 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woBlueMBoard'
-              style={styles.touchWrapper}
+              // style={styles.touchWrapper}
               // style={Workorderstyles.statusTouchableOpacity}
               onPress={runWithTimesheetGuard(async () => {
                 setAddMemoryBoardModalVisible(true);

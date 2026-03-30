@@ -863,7 +863,7 @@ const goToEquipLink = async () => {
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                       style={{marginRight:5}}
+                      //  style={{marginRight:5}}
                     />
                 </Pressable>
               {isInMemoryBoard ? (
@@ -1108,7 +1108,8 @@ const styles = StyleSheet.create({
   gap: 3,
 },
   touchWrapper: {
-    paddingHorizontal: scale(2),
+    paddingHorizontal:scale(2),
+    margin:scale(2),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',

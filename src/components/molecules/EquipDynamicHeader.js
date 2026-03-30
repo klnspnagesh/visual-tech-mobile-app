@@ -61,6 +61,7 @@ import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import Strings from '../../utils/Strings';
+import { scale } from '../../utils/Responsive';
 
 const EquipDynamicHeader = ({
   route,
@@ -785,7 +786,8 @@ const styles = StyleSheet.create({
     alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-     paddingHorizontal: 5,
+     paddingHorizontal: scale(4),
+    //  backgroundColor:'red',
     marginTop: 1,
   }),
   filterMain: {
@@ -807,8 +809,6 @@ const styles = StyleSheet.create({
   backButtonView: {
     width: 30,
      justifyContent: 'center',
-    // alignItems: 'center',
-    // backgroundColor: 'orange',
   },
   rightIcon: {
     marginBottom: 5,

@@ -25,7 +25,9 @@ export const WoDetailsStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
+    margin:scale(4)
   },
+  aiHandle:{ flexDirection: 'row', alignItems: 'center', gap: scale(10) },
   mboardblue: iconSize => ({
     height: increaseIconSize(IconSizes.SMALL, iconSize),
     width: increaseIconSize(IconSizes.SMALL, iconSize),
@@ -69,7 +71,7 @@ export const WoDetailsStyles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
   },
-  collapseHeaderView: { alignItems: 'center',paddingVertical:scale(2)},
+  collapseHeaderView: { alignItems: 'center'},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -934,12 +936,16 @@ descriptionTxt: fontSize => ({
   }),
   eqptViewlatest: {
     alignSelf: alignProps.ITEMSCENTER,
-    marginRight: 7,
+    // marginRight: 7,
     flexDirection: FlexProps.DIRECTIONROW,
   },
     touchWrapper: {
+    // paddingHorizontal:scale(4),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+      touchWrapperIcons: {
     paddingHorizontal:scale(4),
-    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },

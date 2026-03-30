@@ -410,7 +410,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     <View>
                       <Pressable
                         onPress={navigateToTimeSheet}
-                        style={WoDetailsStyles.touchWrapper}
+                        style={WoDetailsStyles.touchWrapperIcons}
                         hitSlop={10}
                       >
                           <TimeLogIcon
@@ -424,6 +424,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     <Pressable
                       onPress={mapUrlHandler}
                       disabled={!mapUrl}
+                         style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
                     >
                    
@@ -440,7 +441,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                         <View>
                           <Pressable
                             onPress={phoneLink}
-                            style={WoDetailsStyles.touchWrapper}
+                            style={WoDetailsStyles.touchWrapperIcons}
                             hitSlop={10}
                           >
                             <PhoneIcon
@@ -455,7 +456,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <View>
                         <Pressable
                           onPress={navigateToCommuncation}
-                          style={WoDetailsStyles.touchWrapper}
+                          style={WoDetailsStyles.touchWrapperIcons}
                           hitSlop={10}
                         >
                           <ChatIcon
@@ -469,7 +470,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Pressable
                         testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
                         onPress={memoryBoardToggleHandler}
-                        style={{ marginRight: 5 }}>
+                          style={WoDetailsStyles.touchWrapperIcons}>
                         <BlueMemoryBoardIcon
                           width={iconSizeValue}
                           height={iconSizeValue}
@@ -478,9 +479,10 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     ) : (
                       <Pressable
                         testID={WorkOrderTestIds.WoDetailsMemBoard}
-                        onPress={addMemoryBoardHandler}>
+                        onPress={addMemoryBoardHandler}
+                           style={WoDetailsStyles.touchWrapperIcons}>
                         <MemoryBoardIcon
-                          style={{ marginRight: 5 }}
+                          // style={{ marginRight: 5 }}
                           width={iconSizeValue}
                           height={iconSizeValue}
                         />
