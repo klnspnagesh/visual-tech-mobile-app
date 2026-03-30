@@ -1,6 +1,7 @@
 import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
+import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { getToken } from "../store/globalStore";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
@@ -162,21 +163,38 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
 
 
 
-export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus, assignmentId) => {
+export const updateStatusForWorkOrderAndAssignment = (
+  workOrderId, woStatus, assignStatus, assignmentId
+) => {
+  const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
+  
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `UPDATE work_order 
          SET status = ? 
          WHERE work_order_id = ?`,
-        [woStatus, Number(workOrderId)]
+        [woStatus, Number(workOrderId)],
+        () => {
+          updateWorkOrderField(assignmentId, 'status', woStatus);
+        },
+        (_, error) => {
+          console.error('Work order update failed:', error);
+          return true; 
+        }
       );
-
       tx.executeSql(
         `UPDATE assignment 
          SET status = ? 
-         WHERE work_order_id = ? and assignment_id = ?`,
-        [assignStatus, Number(workOrderId), Number(assignmentId)]
+         WHERE work_order_id = ? AND assignment_id = ?`,
+        [assignStatus, Number(workOrderId), Number(assignmentId)],
+        () => {
+          updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
+        },
+        (_, error) => {
+          console.error('Assignment update failed:', error);
+          return true; 
+        }
       );
     },
     (error) => {

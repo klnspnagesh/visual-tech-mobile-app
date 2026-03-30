@@ -139,7 +139,20 @@ export const useWorkOrderListStore = create(
         // ✅ ONLY visible list is replaced
         state.allWoAssignAndWoIds = list;
       }),
+    removeAssignmentById: (assignmentId) =>
+      set((state) => {
+        delete state.assignments[assignmentId];
+        delete state.workOrdersById[assignmentId];
 
+        // Also remove from main list
+        state.allWoAssignAndWoIds = state.allWoAssignAndWoIds.filter(
+          (item) => Number(item.assignmentId) !== Number(assignmentId)
+        );
+        state.allWoAssignAndWoIdsMaster = state.allWoAssignAndWoIdsMaster.filter(
+          (item) => Number(item.assignmentId) !== Number(assignmentId)
+        );
+        // Note: we do NOT remove from master list to preserve original data for transformations
+      }),
 
     // ✅ COMMON: update a single field by key
     // ------------------------------------------

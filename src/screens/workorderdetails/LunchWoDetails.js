@@ -159,6 +159,7 @@ const isFieldVisible = fieldName =>
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
+      key ={assignmentId}
       keyboardShouldPersistTaps="handled">
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>

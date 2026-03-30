@@ -182,50 +182,66 @@ export const deleteWoAssignment = async (technician, woId) => {
 };
 
 export const insertAssignments = async asigData => {
-  console.log(asigData, 'Inserting assignment details::::::::::');
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
   return new Promise((resolve, reject) => {
+    const fetchPromises = [];
+
     db.transaction(
       tx => {
-        // Iterate over the asigData array to insert each record
         asigData.forEach(assignment => {
           tx.executeSql(
-            'INSERT INTO assignment (assignment_id , sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?, ?)',
+            'INSERT INTO assignment (assignment_id, sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
               assignment.assignment_id,
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
-              assignment.scheduled, // Assuming each assignment object has 'scheduled'
-              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.scheduled,
+              assignment.scheduled_time,
               assignment.transaction_id,
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
               assignment.reference_id,
-              assignment.reference_type
+              assignment.reference_type,
             ],
-            async () => {
-              const workorder = await fetchDetails(
-                assignment?.work_order_id,
+            () => {
+              const fetchPromise = fetchDetails(
+                assignment?.work_order_id === 0 ? null : assignment?.work_order_id,
                 assignment?.customer_id,
                 assignment?.interface_number,
                 assignment?.status || '',
                 assignment?.assignment_id,
                 assignment?.reference_type
-              );
-              addAssignmentWithDetails(workorder);
+              )
+                .then(workorder => {
+                  if (workorder) {
+                    addAssignmentWithDetails(workorder);
+                    return workorder;
+                  }
+                  return null;
+                })
+                .catch(err => {
+                  console.error('fetchDetails failed:', err);
+                  return null; // don't block Promise.all on failure
+                });
+
+              fetchPromises.push(fetchPromise);
             },
-            error => {
+            (_, error) => {
               reject(error);
+              return true; // rollback transaction
             },
           );
         });
-        resolve(); // Resolve promise after all inserts
       },
       error => {
         reject(error);
+      },
+      async () => {
+        const results = await Promise.all(fetchPromises);
+        resolve(results[0] ?? null);
       },
     );
   });
