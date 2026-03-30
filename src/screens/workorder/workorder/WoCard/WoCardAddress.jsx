@@ -9,7 +9,7 @@ import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, Jus
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
-const WoCardAddress = ({assignId, address, statusData, status }) => {
+const WoCardAddress = ({assignId, address, statusData, assignStatus }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
   const { fontSize, iconSize } = useFontSize();
   const orientation = HandleModeChange();
@@ -55,7 +55,7 @@ const WoCardAddress = ({assignId, address, statusData, status }) => {
                 letterSpacing: LettersSpacing.EMTIGHT,
                 fontWeight: FontWeight.BOLD,
               }}
-              text={status}
+              text={assignStatus || statusData?.status || ''}
             />
           </View>
         </View>

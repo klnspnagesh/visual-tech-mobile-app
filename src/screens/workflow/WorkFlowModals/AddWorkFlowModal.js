@@ -107,7 +107,6 @@ const AddWorkFlowModal = ({
       navigation,
       route.custNo,
       route.customerName,
-      route.jobStatus,
       route.sono,
       selectedOptions,
       sono,
@@ -327,7 +326,6 @@ const AddWorkFlowModal = ({
                           sono: route.sono,
                           custNo: route.custNo,
                           customerName: route.customerName,
-                          jobStatus: route.jobStatus,
                           screenName: Strings.WORKFLOW,
                         });
                       })

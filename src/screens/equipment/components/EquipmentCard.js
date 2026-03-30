@@ -668,9 +668,6 @@ const handleEquipNav = () => {
               from_screen: route?.params?.from_screen,
               sono: woId || route?.params?.sono,
               mBoardProps,
-              status: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
@@ -707,9 +704,6 @@ const handleEquipNav = () => {
         from_screen: route?.params?.from_screen,
         sono: woId || route?.params?.sono,
         mBoardProps,
-        status: route?.params?.jobStatus
-          ? route?.params?.jobStatus
-          : route?.params?.status,
         custName: route?.params?.custName
           ? route?.params?.custName
           : route.params.customerName,

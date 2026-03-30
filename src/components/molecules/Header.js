@@ -365,7 +365,6 @@ const closeSyncErrorModal = () => {
                     custNo: details?.WorkOrderDetails?.Customer?.id,
                     customerName: details?.WorkOrderDetails?.name,
                     customerDesc: details?.WorkOrderDetails?.notes,
-                    jobStatus: details?.WorkOrderDetails?.status,
                   },
                   navigation: navigation,
                 });

@@ -1031,9 +1031,6 @@ const navigateToCommuncation = () => {
                             params: {
                               sono: route?.params?.wonum,
                               assignmentId: route?.params?.assignmentId,
-                              jobStatus: route?.params?.status
-                                ? route?.params?.status
-                                : route?.params?.status,
                               custNo: route?.params?.custItem,
                               interface_number: customerData[0]?.interface_number || '',
                               customerName: route?.params?.custItem?.Customer
@@ -1183,7 +1180,6 @@ const navigateToCommuncation = () => {
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
-              jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}
               customerName={route?.params?.custName}

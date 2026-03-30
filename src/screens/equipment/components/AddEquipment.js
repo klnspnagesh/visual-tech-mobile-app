@@ -529,7 +529,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         equipment_id: 0,
         sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -556,7 +555,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         sono: route?.params?.sono,
         assignmentId: assignmentId,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,

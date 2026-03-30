@@ -12,18 +12,18 @@ const RecursiveStep = React.memo(
     route,
     sono,
     assignmentId,
+    jobStatus
   }) => {
     const hasChildren = node.children?.length > 0;
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
     const toggleStep = useWorkflowUIStore(state => state.toggleStep);
-
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
         <Pressable onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
           <View
             pointerEvents={
-              route?.params?.jobStatus === "Completed" ? "none" : "auto"
+              jobStatus === "Completed" ? "none" : "auto"
             }
           >
             <WorkFlowSteps
@@ -47,6 +47,7 @@ const RecursiveStep = React.memo(
                   route={route}
                   sono={sono}
                   assignmentId={assignmentId}
+                  jobStatus={jobStatus}
                 />
                 <View style={WorkFlowStyles.labelGap} />
               </View>

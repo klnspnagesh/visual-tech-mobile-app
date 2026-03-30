@@ -337,7 +337,6 @@ const AddEditNoteNewModal = React.memo(({
                     to: NOTES,
                     params: {
                       sono: sono,
-                      jobStatus: prevStatus,
                       custNo: custNo,
                       customerName: customerName,
                       action: Strings.WORKORDERNOTE,

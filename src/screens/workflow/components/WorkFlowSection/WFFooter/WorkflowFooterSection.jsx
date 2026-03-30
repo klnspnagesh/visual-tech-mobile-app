@@ -64,6 +64,7 @@ function WorkflowFooterSection({
             navigation={navigation}
             sono={sono}
             assignmentId={assignmentId}
+            status={statusData.status}
           />
         )}</>
   );

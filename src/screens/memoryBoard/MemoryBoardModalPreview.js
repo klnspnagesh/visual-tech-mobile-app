@@ -514,7 +514,6 @@ useEffect(() => {
                                   customerDesc: preview?.note
                                     ? preview?.note
                                     : preview?.description,
-                                  jobStatus: preview?.status,
                                   woName: preview?.name,
                                   assignmentId: preview?.assignment_id ?? preview?.assignmentId,
                                 },
@@ -698,7 +697,6 @@ useEffect(() => {
                                   custNo: preview?.customer_id,
                                   customerName: preview?.customer_name,
                                   customerDesc: preview?.desc,
-                                  jobStatus: preview?.status,
                                   cookies: '',
                                   attachment: '',
                                   woObject: '',

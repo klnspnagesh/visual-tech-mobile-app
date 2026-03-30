@@ -46,10 +46,7 @@ export default function WorkflowModalHost({
   assignmentId
 }) {
   // ------------- State -------------
-  const woStatus = useWorkOrderListStore(
-    (state) => state.workOrdersById[assignmentId]?.status,
-    shallow
-  );
+
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
@@ -319,7 +316,6 @@ export default function WorkflowModalHost({
           customerDesc: workorder?.Customer?.description
             ? workorder?.Customer?.description
             : '',
-          // jobStatus: workorder?.status,
           cookies: '',
           attachment: workorder?.attachments,
           woObject: workorder,

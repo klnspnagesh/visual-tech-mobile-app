@@ -215,9 +215,7 @@ export const insertAssignments = async asigData => {
                 assignment?.assignment_id,
                 assignment?.reference_type
               );
-              addAssignmentWithDetails({
-                workorder
-              });
+              addAssignmentWithDetails(workorder);
             },
             error => {
               reject(error);

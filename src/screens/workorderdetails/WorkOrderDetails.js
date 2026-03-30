@@ -110,6 +110,7 @@ import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWork
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -131,7 +132,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [id, setId] = useState(null);
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
-  const statusData = useWorkflowUIStore(state => state.statusData);
+  const statusData = useLabourStore(state => state.statusData);
 
   const [initialLoading, setInitialLoading] = useState(false);
 

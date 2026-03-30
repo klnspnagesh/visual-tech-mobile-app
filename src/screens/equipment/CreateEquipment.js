@@ -363,9 +363,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
               customerDesc: route?.params?.customerDesc
                 ? route?.params?.customerDesc
                 : '',
-              status: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : 'TO DO',
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,

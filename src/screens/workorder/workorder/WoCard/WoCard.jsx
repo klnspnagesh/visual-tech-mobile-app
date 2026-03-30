@@ -130,7 +130,6 @@ const [showDots, setShowDots] = React.useState(false);
           customerDesc: navWoData?.Customer?.description
             ? navWoData?.Customer?.description
             : '',
-          jobStatus: navWoData?.status,
           cookies: '',
           attachment: navWoData?.attachments,
           woObject: navWoData,
@@ -202,7 +201,6 @@ const navigateTo = (screen) =>
       custNo: Customer?.id,
       customerName: Customer?.name,
       customerDesc: Customer?.description || '',
-      jobStatus: status,
       woId: id,
       custId: Customer?.id,
     };
@@ -261,8 +259,8 @@ const navigateTo = (screen) =>
             <WoCardAddress
               assignId={assignmentId}
               address={item?.woAdress}
-              statusData={item?.statusData}
-              status={item?.status}
+              statusData={item?.status_data}
+              assignStatus={item?.assignStatus}
             />
 
             <WoCardSchedule id={item?.id} assignId={assignmentId} openModal={openModal} runWithTimesheetGuard={runWithTimesheetGuard} status={item?.status} interfaceNumber={item?.interfacenumber}/>

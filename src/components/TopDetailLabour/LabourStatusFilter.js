@@ -258,7 +258,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 customerDesc: navWoData?.Customer?.description
                   ? navWoData?.Customer?.description
                   : '',
-                jobStatus: navWoData?.status,
                 cookies: '',
                 attachment: navWoData?.attachments,
                 woObject: navWoData,
@@ -329,7 +328,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               customerDesc: navWoData?.Customer?.description
                 ? navWoData?.Customer?.description
                 : '',
-              jobStatus: navWoData?.status,
               cookies: '',
               attachment: navWoData?.attachments,
               woObject: navWoData,

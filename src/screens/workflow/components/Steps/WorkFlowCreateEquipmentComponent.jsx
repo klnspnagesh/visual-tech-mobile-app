@@ -46,7 +46,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
       navigation: navigation,
       params: {
         sono: route.params.sono,
-        jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
@@ -63,7 +62,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
       navigation: navigation,
       params: {
         sono: route.params.sono,
-        jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         work_order_workflow_id:

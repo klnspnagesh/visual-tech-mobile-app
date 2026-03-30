@@ -68,7 +68,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
         woId: route?.params?.sono,
         custId: route?.params?.custNo,
         sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -108,7 +107,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           navigation: navigation,
           params: {
             sono: route?.params?.sono,
-            jobStatus: route?.params?.jobStatus,
             custNo: route?.params?.custNo,
             customerName: route?.params?.customerName,
             interfacenumber: route?.params?.interfacenumber,
@@ -126,7 +124,6 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           params: {
             equipment_id: 0,
             sono: route?.params?.sono,
-            jobStatus: route?.params?.jobStatus,
             custNo: route?.params?.custNo,
             customerName: route?.params?.customerName,
             interfacenumber:

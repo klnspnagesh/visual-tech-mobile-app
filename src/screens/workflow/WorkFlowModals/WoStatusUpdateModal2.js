@@ -61,6 +61,7 @@ const WoStatusUpdateModal2 = ({
   navigation,
   sono,
   assignmentId,
+  status
 }) => {
 
   let orientation = HandleModeChange();
@@ -115,15 +116,16 @@ const WoStatusUpdateModal2 = ({
   };
 
   useEffect(() => {
-    setSelectedStatus(prvS);
+    setSelectedStatus(status);
     setPrvStatus(prvS);
-  }, [prvS]);
+  }, [prvS, status]);
 
   NetInfo.fetch().then(state => {
     setinternetConnection(!state.isConnected);
   });
 
   const handleStatusChange = async (newstatus, action) => {
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     try {
       const updatedStatus = allStatus.find(it => it.status === newstatus);
       if (updatedStatus) {
@@ -151,6 +153,7 @@ const WoStatusUpdateModal2 = ({
               'Wo status change',
               newstatus,
             );
+            updateWorkOrderFields(assignmentId, 'status', newstatus);
             setPrvS(res?.data?.status);
             // handleWoStatusFun(res);
             saveUserInLocalStorageAsync(true, 'GOBACKHOME');
