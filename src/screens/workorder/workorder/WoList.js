@@ -7,6 +7,7 @@ import {
   ScrollView,
   Pressable,
   Dimensions,
+  StyleSheet,
 } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
@@ -75,9 +76,10 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import LunchUpdateModal from '../../workflow/WorkFlowModals/LunchUpdateModal';
-import { useAuthStore } from '../../../store/globalStore';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/StatusChangeService';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
+import { useAuthStore,useLoginDetailsStore } from '../../../store/globalStore';
+import { scale } from '../../../utils/Responsive';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -269,8 +271,8 @@ const HeaderName = () => {
 
   const shareOptionModalFun = async item => {
     try {
-      const User = await getUserFromStorageAsync('EmpID');
-      const Password = await getUserFromStorageAsync('pswd');
+      const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
+      const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
       const company = await getUserFromStorageAsync('companyId')
       const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
@@ -495,7 +497,8 @@ const HeaderName = () => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
                     })}
-                    style={Workorderstyles.unCollapseIconFigma(iconSize)}>
+                    // style={Workorderstyles.unCollapseIconFigma(iconSize)}
+                       style={styles.touchWrapper}>
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -503,9 +506,10 @@ const HeaderName = () => {
                   </Pressable>
                 ) : (
                   <Pressable
-                  hitSlop={Workorderstyles.hitSlopAvatar}
+           
                   testID='woBlueMBoard'
-                    style={Workorderstyles.statusTouchableOpacity}
+                   style={styles.touchWrapper}
+                    // style={Workorderstyles.statusTouchableOpacity}
                     onPress={runWithTimesheetGuard(async () => {
                       setAddMemoryBoardModalVisible(true);
                     })}
@@ -620,7 +624,8 @@ const HeaderName = () => {
                 {contactPreference?.view &&
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
                   <Pressable
-                    hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                    hitSlop={styles.hitSlop}
+                    style={styles.touchWrapper}
                     onPress={
                       runWithTimesheetGuard(async () => {
                         setCustomerModalVisible(true, item);
@@ -646,7 +651,7 @@ const HeaderName = () => {
                 }
 
                 <Pressable
-                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                 style={styles.touchWrapper}
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
                 >
@@ -661,7 +666,7 @@ const HeaderName = () => {
 
 
                 <Pressable 
-                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+                 style={styles.touchWrapper}
                 onPress={() => shareOptionModalFun(item)}
                 >
                 <ShareIcon width={iconSizeValue} height={iconSizeValue} />
@@ -684,7 +689,8 @@ const HeaderName = () => {
 
                 <View style={Workorderstyles.woEquipLibMainView}>
                   <Pressable
-                   hitSlop={{top: 0, bottom: 10, left: 10, right: 0}}
+                    hitSlop={styles.hitSlop}
+                    style={styles.touchWrapper}
                     onPress={async () => {
                       await goTo(WORK_FLOW)();
                       let navigationObject = JSON.stringify({
@@ -731,7 +737,8 @@ const HeaderName = () => {
                     </View>
                   </Pressable>
                   <Pressable
-                    hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
+                    hitSlop={styles.hitSlop}
+                    style={styles.touchWrapper}
                     onPress={
                       runWithTimesheetGuard(async () => {
                       SubNavigation({
@@ -766,17 +773,16 @@ const HeaderName = () => {
                         style={Workorderstyles.eqptIconStyle(iconSize)}
                       />
 
-                      <View>
-                        <CustomText
-                          txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
-                          text={`Equipment (${item?.equipment_count})`}
-                        />
-                      </View>
+                      <CustomText
+                        txtStyle={Workorderstyles.WoEquipLibText(fontSize)}
+                        text={`Equipment (${item?.equipment_count})`}
+                      />
                     </View>
                   </Pressable>
 
                   <Pressable
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
+                    style={styles.touchWrapper}
                     onPress={async () => {
                       await goTo(MEDIA)();
                     }}>
@@ -893,3 +899,52 @@ const HeaderName = () => {
 };
 
 export default WoList;
+const styles = StyleSheet.create({
+  pressable: {
+    padding: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+
+  icon: {
+    color: Colors.black,
+  },
+
+  hitSlop: {
+    top: 20,
+    bottom: 20,
+    left: 20,
+    right: 20,
+  },
+  touchWrapper: {
+    paddingHorizontal: scale(4),
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  hitSlop: {
+    top: 10,
+    bottom: 15,
+    left: 15,
+    right: 15,
+  },
+   equipmentPressable: {
+    paddingHorizontal: 8,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  pressed: {
+    backgroundColor: 'rgba(0,0,0,0.08)',
+  },
+
+  hitSlop: {
+    top: 12,
+    bottom: 15,
+    left: 15,
+    right: 15,
+  },
+});

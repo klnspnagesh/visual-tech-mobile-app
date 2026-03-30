@@ -2,8 +2,8 @@ import db from '../SqliteMainDb';
 import {getSponsorAync} from '../../services/SponsorService';
 import {getCountryCodeFromName} from '../../utils/constants';
 import {getCountryCallingCode} from 'libphonenumber-js';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const localdbSponsor = async () => {
   const allSponsors = await getSponsorAync();
@@ -92,7 +92,7 @@ export const localdbSponsor = async () => {
 
 export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
   try {
-    const sponsorId = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     db.transaction(tx => {
       tx.executeSql(

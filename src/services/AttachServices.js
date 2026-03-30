@@ -1,12 +1,12 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN } from "../utils/constants";
-import { getUserFromStorageAsync } from "./LocalStorage";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE} from "../utils/constants";
 import { MathTruncHandler } from '../components/MathTruncHandler';
+import { getToken } from '../store/globalStore';
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
+  
     const truncatedId = MathTruncHandler(attachment_id);
     const url =
       `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
@@ -16,7 +16,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
       method: APIMETHODS.GET,
       headers: {
         Accept: "text/plain",
-        Authorization: `Bearer ${token}`, // safer than BEARER_VALUE + token
+        Authorization: `Bearer ${getToken()}`, // safer than BEARER_VALUE + token
       },
     });
 
@@ -86,7 +86,6 @@ export async function uploadVideoToAzureBlob({ videoUri, sasBlobUrl }) {
 }
 
 export const postVideoAttachByUrl = async (fileName) => {
-  const token = await getUserFromStorageAsync(TOKEN);
 
   try {  
     const sasResponse = await fetch(
@@ -97,7 +96,7 @@ export const postVideoAttachByUrl = async (fileName) => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify({ file_name: fileName }),
       }
@@ -114,7 +113,6 @@ export const postVideoAttachByUrl = async (fileName) => {
 
 
 export const postVideoAttachForBlob = async (attachmentData) => {
-  const token = await getUserFromStorageAsync(TOKEN);
   const requestUrl =
     Environment.middleWareUrl + '/attachment/AddAttachmentUUID';
   try {
@@ -123,7 +121,7 @@ export const postVideoAttachForBlob = async (attachmentData) => {
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
       body: JSON.stringify(attachmentData),
     });
@@ -140,7 +138,6 @@ export const postVideoAttachForBlob = async (attachmentData) => {
 
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
-  const token = await getUserFromStorageAsync(TOKEN);
 
     const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${attachmentId}`;
 
@@ -150,7 +147,7 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
       headers: {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${getToken()}`,
       },
     });
 

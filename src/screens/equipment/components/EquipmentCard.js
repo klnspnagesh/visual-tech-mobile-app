@@ -55,7 +55,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize } from '../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -72,13 +72,14 @@ import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
 import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
+import { getToken } from '../../../store/globalStore';
+import { scale } from '../../../utils/Responsive';
 
 const EquipmentCard = ({ 
   item,
@@ -434,13 +435,15 @@ const EquipmentCard = ({
 
       setMessageModalVisible(true);
       setShowMessage(
+        <View>
         <Text>
-          <Text style={{ color: Colors.red }}>
+          <Text style={styles.messageModalText(fontSize)}>
             This equipment is tied to the workflow(s) listed below. Are you sure you want to remove it?
           </Text>
           {'\n\n'}
           {wfNamesList}
         </Text>
+        </View>
       );
     }else{
       HandleEquipdelete();
@@ -761,51 +764,6 @@ const handleEquipNav = () => {
 };
 
 
-// const renderAttachmentItem = ({ item, index }) => {
-//   const isImg = isImage(item.file_type);
-//   const isVid = isVideo(item.file_type);
-//   const isAud = isAudio(item.file_type);
-//   const isPdfFile = isPdf(item.file_type);
-//   const isTxt = isText(item.file_type);
-
-//   let source = null;
-
-//   if (isImg) {
-//     source = {
-//       uri: item?.thumbnail_content
-//         ? `data:${item?.file_type};base64,${item?.thumbnail_content}`
-//         : `file://${item?.file_path}`,
-//     };
-//   } else if (isVid) {
-//     source = require('../../../assets/Images/videoimage.png');
-//   } else if (isAud) {
-//     source = require('../../../assets/Images/audio.png');
-//   } else if (isPdfFile) {
-//     source = require('../../../assets/Images/pdfimg.jpg');
-//   }else if (isTxt) {
-//     source = require('../../../assets/Images/Notes.png');
-//   }
-
-
-//   return (
-//     <Pressable
-//       onPress={() => NavigateToImage(item, index)}
-//       onLongPress={() => HandleAttachmentDeleteModal(item,true)}
-//       style={{ margin: 2 }}
-//     >
-//       <Image
-//         source={source}
-//         style={{
-//           width: 45,
-//           height: 45,
-//           borderRadius: 3,
-//         }}
-//         resizeMode="cover"
-//       />
-//     </Pressable>
-//   );
-// };
-
 
 
 const renderAttachmentItem = useCallback(
@@ -845,7 +803,7 @@ const renderAttachmentItem = useCallback(
 );
 
 const goToEquipLink = async () => {
- const token = await getUserFromStorageAsync(TOKEN);
+  const token = getToken();
   const encoded = btoa(JSON.stringify(token));
   const url = `${Environment.shareUrl}#/EquipmentChart/${item?.equipment_id}/${item?.work_order_id}/${encoded}/2`;
   try {
@@ -902,11 +860,11 @@ const goToEquipLink = async () => {
               pointerEvents={
                 statusData?.complete_status == 1 ? 'none' : 'auto'
               }>
-                <Pressable onPress={goToEquipLink}>
+                <Pressable onPress={goToEquipLink} style ={styles.touchWrapper}>
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      style={{marginRight:5}}
+                      // style={{marginRight:5}}
                     />
                 </Pressable>
               {isInMemoryBoard ? (
@@ -915,7 +873,8 @@ const goToEquipLink = async () => {
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({ ...item, type: 'EQUIPMENT' });
-                    }}>
+                    }}
+                    style ={styles.touchWrapper}>
 
                     <BlueMemoryBoardIcon
                       width={iconSizeValue}
@@ -927,7 +886,8 @@ const goToEquipLink = async () => {
                 <Pressable
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
-                  }}>
+                  }}
+                  style ={styles.touchWrapper}>
                   <View style={EquipmentStyles.memoView}>
                     <MemoryBoardIcon
                       width={iconSizeValue}
@@ -937,7 +897,7 @@ const goToEquipLink = async () => {
                 </Pressable>
               )}
                 <View style={EquipmentStyles.memoView}>
-                 <Pressable onPress={handleEquipInfoPress}>
+                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -950,7 +910,7 @@ const goToEquipLink = async () => {
                   setColorModalVisible(true);
                   setServiceId(woId || route?.params?.sono);
                   setEquipmentId(item?.equipment_id);
-                }}>
+                }} >
                 <View style={EquipmentStyles.tagImgView}>
                   <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
                   <EditPlusIcon
@@ -1009,28 +969,8 @@ const goToEquipLink = async () => {
                 />
             </View>
           )}
-          <View style={styles.equipmentImageContainer}>
-            {/* {galleryAttachments?.length > 0 && (
-              <View style={Workorderstyles.imagesView}>
-                <FlatList
-                   contentContainerStyle={styles.containerStyle}
-                  data={galleryAttachments}
-                  keyExtractor={(item) => item?.attachment_id?.toString() || item?.attachment_name}
-                  renderItem={renderAttachmentItem}
-                />
-                </View>
-            )} */}
-              {/* <View style={styles.equipmentImageContainer}>
-                {galleryAttachments?.length > 0 && (
-                  <View style={styles.attachmentsWrapper}>
-                    {galleryAttachments.map((attachItem, index) =>
-                      renderAttachmentItem({ item: attachItem, index })
-                    )}
-                  </View>
-                )}
-              </View> */}
-              
-                      <FlashList
+            <View style={styles.equipmentImageContainer}>
+              <FlashList
                 data={galleryAttachments}
                 renderItem={renderAttachmentItem}
                 // keyExtractor={(item) => item.key.toString()}
@@ -1044,7 +984,7 @@ const goToEquipLink = async () => {
                 updateCellsBatchingPeriod={40}
                 contentContainerStyle={{ paddingLeft: 5 }}
               />
-          </View>
+            </View>
           <View style={EquipmentStyles.tagsBottomMargin} />
 
           
@@ -1168,4 +1108,15 @@ const styles = StyleSheet.create({
   flexWrap: 'wrap',
   gap: 3,
 },
+  touchWrapper: {
+    paddingHorizontal: scale(2),
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  messageModalText: (fontSize) => ({
+    color: Colors.red,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  })
 });

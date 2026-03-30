@@ -1,8 +1,8 @@
 import { InteractionManager } from 'react-native';
 import db from './SqliteMainDb';
-import { EventRegister } from 'react-native-event-listeners';
 
 const insertOrReplaceBulkObjects = async tableData => {
+  if (!tableData) return
   const indTable = Array.isArray(tableData) ? tableData : [tableData];
   try {
     // Move to background using InteractionManager

@@ -180,7 +180,22 @@ const getCachedSplitFields = async () => {
               ...resp,
               ...mediaPayload,
             };
-            setWorkorderAttachments(prev => ([...prev, mergedAttachment]))
+            setWorkorderAttachments(prev => {
+              const index = prev?.findIndex(
+                attachment =>
+                  (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
+              );
+
+              if (index !== -1) {
+                // Replace item immutably
+                const updated = [...prev];
+                updated[index] = mergedAttachment;
+                return updated;
+              } else {
+                // Add new item
+                return [...prev, mergedAttachment];
+              }
+            })
             if (item.step_complete === 0) {
               await completeStepLevel({ ...item, step_complete: 1, attachment_list: [...item.attachment_list, mergedAttachment] }, false);
             }

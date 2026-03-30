@@ -11,7 +11,6 @@ import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uui
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
@@ -23,6 +22,7 @@ import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlD
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 
 
@@ -188,8 +188,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               try {
                 // Generate UUID for the PDF attachment
                 const pdfUuid = await generateUuidGlobal();
-                const companyId = await getUserFromStorageAsync('companyId');
-
                 // Create PDF attachment object
                 const pdfAttachment = {
                   file_type: 'application/pdf',

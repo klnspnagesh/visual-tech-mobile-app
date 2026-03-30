@@ -113,7 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { useAuthStore } from '../../../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 
 
 let previousDate = new Date();
@@ -402,6 +402,7 @@ const roundUpToNextHalfHour = timeString => {
           workflow_id: route?.params?.workflowIds?.map(item => Number(item)) || [],
           equipment_id: route?.params?.equipIds?.map(item => Number(item)) || [],
         }
+
         const responseData = await CreateWoDuplicate(data);
 
         const duplicateRes = await workorderListAsync(newWoId);
@@ -751,7 +752,7 @@ const resolveScheduledDate = (scheduledValue) => {
   const getAdditionalFields = React.useCallback(async () => {
   try {
   const res = await getWoAdditionalFieldsAync();
-    const techId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const data = await loadAllDropdownData();
     const workOrderTyperes = data?.allWorkOrderTypes || [];
     const statusTypeRes = data?.allStatus || [];
@@ -1013,7 +1014,7 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const getUserFromStorage = async (item) => {
-const DivisionCountryPlace = await getUserFromStorageAsync(Strings.DIVISION_COUNTRY);
+const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_COUNTRY];
   setCustomerId(item.customer_id);
   setcustomerName(item.name);
   setiscontactEmpty(false);
@@ -1926,10 +1927,10 @@ const handleDropdownOpen = (label, ref) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 10; // threshold
 
-    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
 
       // Now scroll to input
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
+      false ? setDropdownScrollDisable(true) : scrollToTarget(ref);
   });
 };
 
@@ -2038,10 +2039,11 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromDivision = async(key) =>{
+const getCountryFromSponsor = async(key) =>{
+  try{
   const DivisionCountryPlace = await getUserFromStorageAsync(key)
-  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
-  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
@@ -2051,6 +2053,7 @@ const getCountryFromDivision = async(key) =>{
       country_Err: false,
     }));
   return DivisionCountryPlace;
+  }catch(err){}
 }
 
   const fetchPreferences = React.useCallback(async () => {
@@ -2110,7 +2113,7 @@ const getCountryFromDivision = async(key) =>{
       Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
+      const countryValue = await getCountryFromSponsor(Strings.SPONSOR_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
@@ -3411,7 +3414,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
-                    maxLength={2000}
+                    maxLength={8000}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WODESCRIPTION,
@@ -3440,6 +3443,7 @@ const personIcon = () => {
                     testID={WorkOrderTestIds.WoWorkComment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
+                    maxLength={8000}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
@@ -3468,7 +3472,7 @@ const personIcon = () => {
                     testID={WorkOrderTestIds.WoBillComment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
-                    maxLength={100}
+                    maxLength={8000}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(

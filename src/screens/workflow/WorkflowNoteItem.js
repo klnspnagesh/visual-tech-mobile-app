@@ -33,6 +33,7 @@ import UserAvatar from 'react-native-user-avatar';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const WorkflowNoteItem = ({
   item,
@@ -68,7 +69,7 @@ const WorkflowNoteItem = ({
 
   const getTechName = async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = await getUserFromStorageAsync(Strings.TECH_NAME);
+    const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
     settechName(name);
     setTechAvatar(avatar);
   };

@@ -103,6 +103,8 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../ser
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import DynamicTagRow from '../../components/DynamicTagRow';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { useLoginDetailsStore } from '../../store/globalStore';
+import { scale } from '../../utils/Responsive';
 
 const WorkOrderDetails = ({ route, navigation }) => {
   const {
@@ -330,7 +332,6 @@ const [showDots, setShowDots] = useState(false);
               (_tx, results) => {
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
-
                   resolve(technician);
                 } else {
                   resolve(null);
@@ -499,7 +500,7 @@ const handleContactData = (res) => {
 
   const userIdHandler = async() => {
     
-    const user = await getUserFromStorageAsync(Strings.EMPID)
+    const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
     setId(user)
   }
   useEffect(() => {
@@ -1104,80 +1105,98 @@ const CONTACT_SIZE = { avatar: 30 };
                     <View style={WoDetailsStyles.servicedatenewView}>
 
                         {subscribedPackages?.hasVisualTechLabor && (
+                          <View>
+                            <Pressable
+                              onPress={navigateToTimeSheet}
+                              style={styles.touchWrapper}
+                              hitSlop={10}
+                            >
+                              <View style={Workorderstyles.locationIconFigma(iconSize)}>
+                                <TimeLogIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                  style={{ color: iconColor }}
+                                />
+                              </View>
+                            </Pressable>
+                          </View>
+                        )}
+                        <View>
                           <Pressable
-                            onPress={navigateToTimeSheet}
+                            onPress={mapUrlHandler}
+                            disabled={!mapUrl}
+                            style={styles.touchWrapper}
+                            hitSlop={10}
                           >
                             <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                              <TimeLogIcon
+                              <LocationIcon
                                 width={iconSizeValue}
                                 height={iconSizeValue}
                                 style={{ color: iconColor }}
                               />
                             </View>
                           </Pressable>
-                        )}
-                      <Pressable
-                        onPress={mapUrlHandler}
-                        disabled={!mapUrl}
-                        // hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
-                      >
-                        <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                          <LocationIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{ color: iconColor }}
-                          />
                         </View>
-                      </Pressable>
 
-                      {subscribedPackages?.hasCommunications && WoData?.WorkOrderDetails?.Customer?.phone && (
-                        <Pressable
-                          onPress={phoneLink}
-                           hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
-                          <View style={{ marginRight: 8 }}>
-                            <PhoneIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                              style={{ color: Colors.black }}
-                            />
-                          </View>
-                        </Pressable>
-                      )}
-                      {subscribedPackages?.hasCommunications && (
-                        <Pressable
-                          onPress={navigateToCommuncation}
-                          style={{ marginRight: 8 }}>
+                        {subscribedPackages?.hasCommunications &&
+                          WoData?.WorkOrderDetails?.Customer?.phone && (
+                            <View>
+                              <Pressable
+                                onPress={phoneLink}
+                                style={styles.touchWrapper}
+                                hitSlop={10}
+                              >
+                                <PhoneIcon
+                                  width={iconSizeValue}
+                                  height={iconSizeValue}
+                                  style={{ color: Colors.black }}
+                                />
+                              </Pressable>
+                            </View>
+                          )}
+                        {subscribedPackages?.hasCommunications && (
                           <View>
-                            <ChatIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                            />
+                            <Pressable
+                              onPress={navigateToCommuncation}
+                              style={styles.touchWrapper}
+                              hitSlop={10}
+                            >
+                              <ChatIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
+                            </Pressable>
                           </View>
-                        </Pressable>
-                      )}
+                        )}
 
-                      {isInMemoryBoard ? (
-                        <Pressable
-                          testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
-                          onPress={memoryBoardToggleHandler}
-                          style={{ marginRight: 5 }}>
-                          <BlueMemoryBoardIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      ) : (
-                        <Pressable
-                          testID={WorkOrderTestIds.WoDetailsMemBoard}
-                          onPress={addMeomoryboardHandler}> 
-                          <MemoryBoardIcon
-                            style={{ marginRight: 5 }}
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </Pressable>
-                      )}
-                    </View>
+                        {isInMemoryBoard ? (
+                          <View>
+                            <Pressable
+                              onPress={memoryBoardToggleHandler}
+                              style={styles.touchWrapper}
+                              hitSlop={10}
+                            >
+                              <BlueMemoryBoardIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
+                            </Pressable>
+                          </View>
+                        ) : (
+                          <View>
+                            <Pressable
+                              onPress={addMeomoryboardHandler}
+                              style={styles.touchWrapper}
+                              hitSlop={10}
+                            >
+                              <MemoryBoardIcon
+                                width={iconSizeValue}
+                                height={iconSizeValue}
+                              />
+                            </Pressable>
+                          </View>
+                       )}
+                   </View>
                   </View>
                 </View>
               </Pressable>
@@ -1492,7 +1511,8 @@ const CONTACT_SIZE = { avatar: 30 };
 
                     <Pressable
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
-                      onPress={addContactHandler}>
+                      onPress={addContactHandler}
+                    style={styles.touchWrapper}>
                       <View style={WoDetailsStyles.eqptViewlatest}>
                         <Icon
                           name={Strings.ADDPLUS}
@@ -1596,6 +1616,7 @@ const CONTACT_SIZE = { avatar: 30 };
                             <Pressable testID={EquipmentTestIds.woEquipmentPlus}
                               accessible={true}
                               accessibilityLabel={EquipmentTestIds.woEquipmentPlus}
+                             style={styles.touchWrapper}
                           onPress={handleEquipmentNavigation}>
                           <Icon
                             name={Strings.ADDPLUS}
@@ -1700,7 +1721,8 @@ const CONTACT_SIZE = { avatar: 30 };
                             testID={WorkOrderTestIds.woNotesAddIcon}
                               accessible={true}
                               accessibilityLabel={WorkOrderTestIds.woNotesAddIcon}                           
-                               onPress={handleNotesModal}>
+                               onPress={handleNotesModal}
+                                style={styles.touchWrapper}>
                             <Icon
                               name={Strings.ADDPLUS}
                               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -1976,5 +1998,12 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
-  })
+  }),
+    touchWrapper: {
+    paddingHorizontal: scale(4),
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical:4
+  },
 });

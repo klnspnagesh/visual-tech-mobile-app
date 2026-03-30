@@ -32,7 +32,7 @@ import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
+import {saveUserInLocalStorageAsync } from '../../../services/LocalStorage';
 import {CustomerSearchOptions, Varaitions, WINDOWWIDTH} from '../../../utils/constants';
 import WorkOrderSkeleton from '../../../components/organisms/WorkOrderSkeleton';
 import {
@@ -52,6 +52,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
 import { isTablet } from 'react-native-device-info';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -69,6 +70,7 @@ const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
 const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
+const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
 
   const searchDebounceRef = React.useRef(null);
@@ -125,7 +127,7 @@ useEffect(() => {
 
 const handleSearchChange = text => {
   setSearchTerm(text);
-
+   setHasSearched(true);
   // clear previous debounce timer
   if (searchDebounceRef.current) {
     clearTimeout(searchDebounceRef.current);
@@ -226,7 +228,7 @@ const loadMoreCustomers = async () => {
       let updated_customer;
       if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       updated_customer = {
         ...item,
         customer_id: custResponse?.customer_id,
@@ -504,7 +506,11 @@ const loadMoreCustomers = async () => {
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
         <View style={styles.noResultsContainer}>
-          <Text style={styles.noResultsText(fontSize)}>No results found</Text>
+           <Text style={styles.noResultsText(fontSize)}>
+      {hasSearched
+        ? Strings.NO_CUSTOMERS_FOUND
+        : Strings.ENTER_TO_BROWSE}
+    </Text>
         </View>
       ) : (
         <FlatList

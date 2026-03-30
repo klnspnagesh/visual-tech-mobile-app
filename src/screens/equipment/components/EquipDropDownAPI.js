@@ -18,19 +18,18 @@ import {
   equipmentAssignArr,
   manufactureAssignArr,
 } from '../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import Environment from '../../../config/Environment';
 import Strings from '../../../utils/Strings';
+import { getToken, useLoginDetailsStore } from '../../../store/globalStore';
 
 
 export const localEquipAndManufactureTypes = async manufactureTypes => {
   if (manufactureTypes === undefined) {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    const token = await getUserFromStorageAsync(TOKEN);
     try {
       if (isConnected) {
         const res = await ReactNativeBlobUtil.fetch(
@@ -39,7 +38,7 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
             {
               'Content-Type': CONTENT_TYPE,
               Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
+              Authorization: `${BEARER_VALUE} ${getToken()}`,
             },
           )
           .then(resp => resp.json());
@@ -61,8 +60,7 @@ export const localEquipAndManufactureTypes = async manufactureTypes => {
 export const getMaintenanceData = async () => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   if (!isConnected) return;
-  const token = await getUserFromStorageAsync(TOKEN);
-  const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
 
     const res = await ReactNativeBlobUtil.fetch(
@@ -71,7 +69,7 @@ export const getMaintenanceData = async () => {
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       )
       .then(resp => resp.json());
@@ -87,7 +85,6 @@ export const getMaintenanceData = async () => {
 
 export const getEquipmentTypesAndPreferences = async () => {
   try {
-    const token = await getUserFromStorageAsync(TOKEN);
     const url = `/Maintenance/equipment/typepreference`
     const response = await fetch(
       Environment.middleWareUrl + url,
@@ -96,7 +93,7 @@ export const getEquipmentTypesAndPreferences = async () => {
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${token}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
       },
     );
@@ -120,7 +117,7 @@ export const getEquipmentTypesAndPreferences = async () => {
 
 export const selectAllEquipmentTypes = async () => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const selectQuery = 'SELECT * FROM equipment_type WHERE sponsor_id=?;';
 
     const equipmentTypes = await new Promise((resolve, reject) => {
@@ -160,7 +157,7 @@ export const selectAllEquipmentTypes = async () => {
 
 export const selectAllManufactureTypes = async () => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const selectQuery = 'SELECT * FROM manufacturer WHERE sponsor_id=?;';
 
     const manufactureTypes = await new Promise((resolve, reject) => {
@@ -200,7 +197,7 @@ export const selectAllManufactureTypes = async () => {
 
 export const loadAllDropdownData = async () => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     const queries = {
       status: `
@@ -382,7 +379,6 @@ export const getStateById = (stateId) => {
 
 export const getAllTagMaintanceData = async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-const token = await getUserFromStorageAsync(TOKEN);
  try {
       if (isConnected) {
         const res = await ReactNativeBlobUtil.fetch(
@@ -391,7 +387,7 @@ const token = await getUserFromStorageAsync(TOKEN);
             {
               'Content-Type': CONTENT_TYPE,
               Accept: ACCEPT,
-              Authorization: `${BEARER_VALUE} ${token}`,
+              Authorization: `${BEARER_VALUE} ${getToken()}`,
             },
           )
           .then(resp => resp.json());

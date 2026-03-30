@@ -1,11 +1,10 @@
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import { setPrefrences } from '../../store/globalStore';
+import { setPrefrences, useLoginDetailsStore } from '../../store/globalStore';
 import {PREFERENCES} from '../../utils/constants';
 import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const getDynamicPreferences = async preference_name => {
-  const division_id = await getUserFromStorageAsync(Strings.DIVISION_ID);
+  const division_id = useLoginDetailsStore.getState()?.[Strings.DIVISION_ID];
   const allowedColumns = [
     'equipment_preferences',
     'work_order_preferences',

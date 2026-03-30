@@ -45,6 +45,8 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
 
 
 const DetailHeaderModal = ({
@@ -270,7 +272,7 @@ const DetailHeaderModal = ({
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId');
+    const conpanyId = await getUserFromStorageAsync('companyId')
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -363,6 +365,8 @@ const DetailHeaderModal = ({
     localinpObj,
     companyId,
   ) => {
+  const local_id = Date.now().toString();
+  const tempObj = { ...inpObj, local_id };
     const newObj = {
       ...inpObj,
       created_by: localinpObj?.technician,
@@ -370,14 +374,15 @@ const DetailHeaderModal = ({
       created_date: '',
       modified_date: '',
     };
-    EventRegister.emit('EventListener for Library add', inpObj);
+    EventRegister.emit('EventListener for Library add', tempObj);
     const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
         if(res.success){
         const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = { 
-                ...inpObj, 
-                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-              };
+               const serverObj = {
+      ...inpObj,
+      local_id,                          
+      id: serverImgObj?.attachment_id,      
+    };
         EventRegister.emit('EventListener for Library add', serverObj);
         }  
     setSelectedDocPickerModalVisible(false);
@@ -391,9 +396,9 @@ const DetailHeaderModal = ({
   }, [route]);
 
   const shareOptionModalFun = async item => {
-    const User = await getUserFromStorageAsync('EmpID');
-    const Password = await getUserFromStorageAsync('pswd');
-    const Company = await getUserFromStorageAsync('companyId');
+    const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
+    const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
+    const Company = await getUserFromStorageAsync('companyId')
     const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
     const secretKeyforPin = secretKeys.secretPin;

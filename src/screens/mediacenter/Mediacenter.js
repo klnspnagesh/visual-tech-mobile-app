@@ -26,7 +26,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
@@ -39,7 +38,7 @@ import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
-
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -140,8 +139,8 @@ const ITEM_SIZE =
 
   const getMemoryInfo = useCallback(async () => {
     try {
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const today = new Date().toISOString().substring(0, 10);
       db.transaction(tx => {
         tx.executeSql(

@@ -1,7 +1,7 @@
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
-import { setIsOfflineSyncing } from '../store/globalStore';
+import { getToken, setIsOfflineSyncing } from '../store/globalStore';
 import {
   ACCEPT,
   action,
@@ -10,7 +10,6 @@ import {
   CONTENT_TYPE,
   referenceType,
   tableName,
-  TOKEN,
   transactionType,
 } from '../utils/constants';
 import {
@@ -25,7 +24,6 @@ import {
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
-import { getUserFromStorageAsync } from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 
@@ -482,7 +480,7 @@ const inProgressTransactionIds = new Set();
 export const uploadTransactions = async (
 ) => {
   // console.log('hiiiiiiiiii')
-  const token = await getUserFromStorageAsync(TOKEN);
+
   
   try {
     const isConnected = await NetInfo.fetch().then(
@@ -512,7 +510,7 @@ export const uploadTransactions = async (
           transType,
           clientUuid,
           fetchOptions,
-        } = await buildPayload(transaction, token);
+        } = await buildPayload(transaction, getToken());
         // console.log('Processing:2', transaction.transaction_id);
         
         const response = await fetch(

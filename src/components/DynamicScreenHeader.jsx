@@ -11,12 +11,12 @@ import { useFontSize } from './FontSizeContext';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
-import { getUserFromStorageAsync } from '../services/LocalStorage';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
+import { useLoginDetailsStore } from '../store/globalStore';
 
 const { width } = Dimensions.get('window');
 
@@ -91,8 +91,8 @@ const handleSerialPartdata = (partNumber, item) => {
         return;
       }
       
-      const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-      const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
+      const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+      const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
       const referenceType = String(notesTagsTypes.work_order);
       
       const apiCommonData = {

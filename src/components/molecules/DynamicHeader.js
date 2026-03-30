@@ -80,6 +80,7 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { moderateScale, scale } from '../../utils/Responsive';
 const DynamicHeader = ({
   route,
   navigation,
@@ -279,7 +280,6 @@ const DynamicHeader = ({
           },
           onRecordingFinished: video => {
             clearTimeout(recordingTimeoutRef.current); // ✅ important
-            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
             stopRecordingHandler();
           },
@@ -761,9 +761,10 @@ const closeSyncErrorModal = () => {
 
       <Text
         numberOfLines={1}
+        ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 0 }, // suffix stays visible
+          { flexShrink: 1 }
         ]}
       >
         {config.labelSuffix}
@@ -921,10 +922,9 @@ const styles = StyleSheet.create({
     width: increaseIconSize(IconSizes.SMALL, iconSize),
     height: increaseIconSize(IconSizes.SMALL, iconSize),
   }),
-  bottomLine: (orientation,lineColor) => ({
+  bottomLine: (orientation, lineColor) => ({
     borderBottomWidth: 2,
-    width:
-    '100%',
+    width: '100%',
     borderBottomColor: lineColor?.length > 0 ? lineColor :Colors.STATUS_DEFAULT_COLOR,
   }),
 
@@ -932,10 +932,11 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
+    flexShrink: 1,
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: paddingValues.PADDING_10,
+    paddingHorizontal: scale(6),
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     width:'100%'
   },
@@ -944,58 +945,60 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  direction: {flexDirection: FlexProps.DIRECTIONROW,width:'78%'},
+  direction: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    flex: 1,
+    minWidth: 0,
+  },
 
-threeViews: orientation => ({
+  threeViews: orientation => ({
   flexDirection: 'row',
   alignItems: 'center',
   width: '100%',
-  paddingHorizontal: 5,
+  justifyContent: 'space-between', // important
 }),
   filterMain: (iconSize, flag) => ({
-    marginRight: 3,
+    marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
     width: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     height: increaseIconSize(IconSizes.LITTLESMALL, iconSize),
     tintColor: flag && Colors.G979797,
   }),
 filterMainTop: {
-  width: 60,            // 🔒 fixed
-  minWidth: 60,
-  maxWidth: 60,
-  flexDirection: 'row',
+    minWidth: scale(50),
+    paddingRight: scale(4),
+    flexDirection: 'row',
   justifyContent: 'flex-end',
   alignItems: 'center',
 },
 
-backButtonView: {
-  width: 60,            // 🔒 fixed
-  minWidth: 60,
-  maxWidth: 60,
+  backButtonView: {
+  width: 50,
+  paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
 },
 
 titileView: {
-  flex: 1,
-  minWidth: 0,
-  overflow: 'hidden',
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  alignItems: 'center',
   justifyContent: 'center',
-  alignItems:'center',
-  // paddingHorizontal:4
 },
-
-  buttonContainerStyle: {   
-      flexDirection: 'row',
-       marginRight: 10,
-    },
-  prefixView : {
-     flexDirection: 'row',
-        alignItems: 'center',
-        maxWidth: '100%',
+  buttonContainerStyle: {
+    flexDirection: 'row',
+    marginRight: 10,
+    // backgroundColor:'orange'
   },
-  mainNameView : {
-    maxWidth:'100%'
-  }
+  prefixView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    maxWidth: '100%',
+  },
+  mainNameView: {
+  maxWidth: '70%',
+  alignItems: 'center',
+},
 });
 

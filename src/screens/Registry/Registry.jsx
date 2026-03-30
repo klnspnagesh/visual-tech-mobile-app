@@ -13,17 +13,17 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
 import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import PartsIcon from '../../assets/Images/parts_Outline.svg';
+import PartsIcon from '../../assets//Images/parts_add.svg';
 // import PartsList from '../Parts/PartsList';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData } = useTabData()
@@ -113,7 +113,7 @@ const prepopulateCart = (apiData) => {
 
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);
-    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);     
+    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];;     
     const PartsObj = {
       whsCode: wareHouseCode,
       wono: route?.params?.sono,
@@ -177,8 +177,8 @@ const prepopulateCart = (apiData) => {
       return;
     }
 
-    const wareHouseCode = await getUserFromStorageAsync(Strings.WAREHOUSECODE);
-    const userId = await getUserFromStorageAsync(Strings.USERINTERFACENUMBER);
+    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+    const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
     const referenceType = String(notesTagsTypes.work_order);
 
     const apiCommonData = {

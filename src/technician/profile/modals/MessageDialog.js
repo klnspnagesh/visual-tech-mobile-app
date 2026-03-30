@@ -19,6 +19,7 @@ import Strings from '../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION, EMP_NAME} from '../../../utils/constants';
 import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const {width, height} = Dimensions.get('window');
 
@@ -31,7 +32,7 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
   const getUserFromStorage = React.useCallback(async () => {
     const name = await getUserFromStorageAsync(EMP_NAME);
     settechName(name);
-    const id = await getUserFromStorageAsync('EmpID');
+    const id = useLoginDetailsStore.getState()?.[Strings.EMPID]
 
     settechid(id);
     const phonenbr = await getUserFromStorageAsync('PHONENBR');

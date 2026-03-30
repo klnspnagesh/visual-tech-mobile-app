@@ -35,6 +35,7 @@ export default {
   DATECREATED: 'date_created',
   MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
+  EQUIPMENTINFO :"Equipment Info",
   //............Login.............//
   WELCOME: 'Welcome,',
   FILEROOM: 'File Room',
@@ -107,7 +108,7 @@ export default {
   LIBRARY: 'Library',
   MEDIA: 'Media',
   WOWORKFLOWS: 'workflows',
-  MEDIACENTER2: 'Media Center',
+  MEDIACENTER2: 'Media',
   OPENLIBRARY: 'Open Library',
   CLOSE: 'Close',
   CALL: 'Call',
@@ -568,6 +569,8 @@ export default {
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
   DIVISION_COUNTRY:'division_country',
+  SPONSOR_COUNTRY:'sponsor_country',
+  DEVICE_ID:'device_id',
   APPMODE:'APP_MODE',
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
   SAVEDSUCCESSFULLY:'Parts saved to cart successfully!',
@@ -579,4 +582,6 @@ export default {
   ACKNOWLEDGE: 'ACKNOWLEDGE',
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
+  NO_CUSTOMERS_FOUND : "No Customers Found",
+  ENTER_TO_BROWSE : "Enter Text to Browse Customers"
 };

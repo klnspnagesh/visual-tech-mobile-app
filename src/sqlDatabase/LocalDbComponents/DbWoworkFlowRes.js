@@ -4,14 +4,14 @@ import {getAttachmentDetails} from './DbAttachments';
 import {gettagDetails} from './DbTags';
 import {findByRecordeRcentViewExists} from './MemoryBoardRepository';
 import {notesTagsTypes} from '../../utils/constants';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 export const getWoWorkFlow = async sono => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -41,7 +41,7 @@ export const getWoWorkFlow = async sono => {
 
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       const workordworkflowarray = [];
 
@@ -73,7 +73,7 @@ export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
 
 export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -105,7 +105,7 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
 
 export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, stepId) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -142,7 +142,7 @@ export const getwoworkflowstepNon = async (
   stepChoice,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -226,7 +226,7 @@ export const getRequiredNonCompletedWorkflowSteps = async (
   stepRequired,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -310,7 +310,7 @@ export const getRequiredNonCompletedSeriesSteps = async (
   stepRequired,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const stepCompleteBool = !!stepComplete;
     const includeAllSteps = !stepRequired; // if false → include all
 
@@ -444,7 +444,7 @@ export const getNonCompletedWorkflowStepLevel = async (
   series_number,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -527,7 +527,7 @@ export const getNonCompletedWorkflowStepLevel = async (
 
 export const getworkflows = async workflow_id => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -554,7 +554,7 @@ export const getworkflows = async workflow_id => {
 
 export const getworkflowsteps = async step_id => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -584,7 +584,7 @@ export const getworkflowstepchoice = async (
   workflow_id,
 ) => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
@@ -671,7 +671,7 @@ export const getworkflowstepchoice = async (
 
 export const fetchWOEquipmentDetails = async workorderworkflow => {
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
@@ -1744,7 +1744,7 @@ export const HandleSeriesSubArrChildrenOnly = data => {
 
 
 export const getWoFlowStepAndType = async (sono, WoWfId) => {
-  const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
   // Minimal SQL: no CTEs, no JSON1 functions.
   const sql = `SELECT
@@ -2175,7 +2175,7 @@ export const HandleSeriesSubChildrenOnly = data => {
 export const getSeriesCompletedstepsFormatted = async step => {
   const {series_number, work_order_workflow_id} = step;
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -2243,7 +2243,7 @@ export const getNonCompletedWorkflowStepLevelForCheck = async (
   const { work_order_workflow_id, series_number } = step;
 
   try {
-    const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
