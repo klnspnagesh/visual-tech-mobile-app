@@ -69,6 +69,7 @@ const initialLoginDetails = {
   [Strings.WAREHOUSECODE]: "",
   [Strings.USERINTERFACENUMBER]: null,
   [Strings.DIVISION_COUNTRY]: "",
+  [Strings.SPONSOR_COUNTRY]: "",
 };
 
 export const useLoginDetailsStore = create(
