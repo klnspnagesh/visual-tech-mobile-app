@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
-import { shallow } from 'zustand/shallow';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
@@ -401,7 +400,7 @@ export const useWorkOrderListStore = create(
 );
 
 
-export { shallow };
+
 
 
 

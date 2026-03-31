@@ -491,7 +491,6 @@ const Notes = ({route, navigation}) => {
       <View style={NotesStyles.flaListView}>
         <FlatList
           data={noteList?.sort((a, b) => b.note_id - a.note_id)}
-          extraData={{}}
           keyExtractor={item => item.note_id}
           initialNumToRender={noteList?.length}
           renderItem={({item}) => (
