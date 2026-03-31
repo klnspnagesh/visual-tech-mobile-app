@@ -107,7 +107,7 @@ const CustomSearchDropdown = forwardRef(
   }
   setFilteredData(data);
 }, [value, data, dropdownIdLabel]);
-console.log(value,'lksjfklsdjfsd',textInput);
+
     const onLayout = event => {
       const { height } = event.nativeEvent.layout;
       setComponentHeight(height);
