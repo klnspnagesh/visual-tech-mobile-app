@@ -31,15 +31,8 @@ import {
   getWorkOrderTech,
   getWorkOrderWorkFlow,
 } from '../../../../services/CreateWoService';
-import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import {
-  CreateDuplicateAsyn,
-  createOfflineDuplicateWorder,
-} from '../../../../services/CustomerService';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
-import {workorderListAsync} from '../../../../services/AuthService';
-import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
 import {fetchDetails} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import CustomCheckbox from '../../../../utils/CustomCheckbox';
@@ -48,10 +41,9 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { getTagsByReferenceId } from '../../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import { notesTagsTypes } from '../../../../utils/constants';
-import { postTagsAsync } from '../../../../services/TagService';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import DynamicButton from '../../../../components/DynamicButton';
+import { moderateScale, scale } from '../../../../utils/Responsive';
 
 
 const DuplicateWoCreationModal = ({
@@ -208,14 +200,14 @@ const DuplicateWoCreationModal = ({
                 <View style={{
                   flexDirection: 'row',
                   justifyContent: 'space-between',
-                  paddingHorizontal:5}}>
+                  paddingHorizontal:scale(4)}}>
                   <CustomText
                     txtStyle={CustomerModalStyles.ImageGallerytxt(fontSize)}
                     text={`Duplicate Work Order for #${interfaceNo ? interfaceNo : cID}`}
                   />
              
 
-                <View style={{}}>
+                <View>
                   <Pressable disabled={loading}
                     onPress={() => {
                       handleDuplicateModal();
@@ -376,7 +368,7 @@ const DuplicateWoCreationModal = ({
                   })}
                 </ScrollView>
                 <View style={styles.footerViewMedia}>
-                  <View style={{width: '50%'}}>
+                  {/* <View style={{width: '50%'}}>
                     <Pressable
                       style={[styles.customBtn, loading && {opacity: 0.6}]}
                       onPress={handleDuplicateModal}
@@ -420,7 +412,25 @@ const DuplicateWoCreationModal = ({
                         </View>
                       )}
                     </Pressable>
-                  </View>
+                  </View> */}
+
+
+                  <DynamicButton
+                    title={Strings.CANCEL}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
+                    disabled={loading}
+                    onPress={handleDuplicateModal}
+                  />
+
+                    <DynamicButton
+                      title={Strings.CONFIRM}
+                      Icon={SaveIcon}
+                      btnSizeValue={iconSizeValue}
+                      loading={loading}
+                      onPress={handleConform}
+                    />
+
                 </View>
               </View>
             </View>
@@ -434,27 +444,25 @@ const DuplicateWoCreationModal = ({
 export default DuplicateWoCreationModal;
 
 const styles = StyleSheet.create({
-  customBtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: '90%',
-    alignSelf: alignProps.ITEMSCENTER,
-    // backgroundColor: Colors.inptContainerColor,
-    height: 36,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
+  btn: {
+    borderRadius: moderateScale(8),
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-    marginTop: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'row',
+    width: '45%',
+    height: 37,
   },
 
-  iconStyle: {
-    tintColor: Colors.black,
-    transform: [{rotate: '45deg'}],
-    height: 18,
-    width: 18,
+  btnText: {
+    fontSize: 14,
+    fontFamily:
+      FontsFamily.SOFIAPROMEDIUM,
   },
+
+
+
 
   buttonText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -463,11 +471,7 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
   }),
 
-  iconSaveStyle: {
-    tintColor: Colors.black,
-    width: 18,
-    height: 18,
-  },
+
 
   footerViewMedia: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -481,7 +485,7 @@ const styles = StyleSheet.create({
   },
 
   copyNote: {
-    paddingHorizontal:18
+    paddingHorizontal: 18
   },
 
   checkBoxMain: {

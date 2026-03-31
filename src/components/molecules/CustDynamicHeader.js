@@ -61,6 +61,7 @@ import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { scale } from '../../utils/Responsive';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -668,7 +669,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24}/>
+            <EditPencilIcon width={24} height={24} />
           </Pressable>
         );
  
@@ -842,12 +843,14 @@ title2: fontSize => ({
   },
   backButtonView: {
     alignSelf:'center',
-    justifyContent:'center'
+    justifyContent:'center',
+    paddingHorizontal:scale(4),
   },
   iconsView: {
     width: '30%',
     alignItems: 'flex-end',
     justifyContent: 'center',
+    paddingHorizontal:scale(2)
   },
   centerContainer: {
   height: 30,

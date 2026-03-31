@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
@@ -70,11 +69,12 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woMBoard'
+              
               onPress={runWithTimesheetGuard(async () => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
               })}
-              style={Workorderstyles.unCollapseIconFigma(iconSize)}>
+              >
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -84,8 +84,6 @@ const WoCardHeader = ({
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
               testID='woBlueMBoard'
-              style={styles.touchWrapper}
-              // style={Workorderstyles.statusTouchableOpacity}
               onPress={runWithTimesheetGuard(async () => {
                 setAddMemoryBoardModalVisible(true);
               })}

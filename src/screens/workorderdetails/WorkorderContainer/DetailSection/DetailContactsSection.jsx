@@ -180,7 +180,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.iconTxtView}>
-                  <View style={styles.customerDetails(iconSize)}>
+                    <View style={WoDetailsStyles.mainSub}>
                     <PersonsIcon
                       height={iconSizeValue}
                       width={iconSizeValue}
@@ -197,7 +197,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                 <Pressable
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                   onPress={addContactHandler}
-                  style={WoDetailsStyles.touchableWrapper}>
+                  style={WoDetailsStyles.touchWrapper}>
                   <View style={WoDetailsStyles.eqptViewlatest}>
                     <Icon
                       name={Strings.ADDPLUS}
@@ -279,7 +279,8 @@ const styles = StyleSheet.create({
     customerDetails: iconSize => ({
         justifyContent: JustifyContentProps.CONTENTCENTER,
         alignItems: alignProps.ITEMSCENTER,
-        marginLeft: 8,
+        // marginLeft: 8,
+        paddingHorizontal: scale(2),
         resizeMode: 'contain',
     }),
     noContactsView: {}

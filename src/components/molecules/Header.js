@@ -51,7 +51,7 @@ import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
-import { scale } from '../../utils/Responsive';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const Header = ({
   IconWidth,
@@ -380,7 +380,7 @@ const closeSyncErrorModal = () => {
               <Pressable
                hitSlop={styles.hitSlopAvatar}
                testID={ReusalbeComponentTestIds.homeTechnIcon} 
-                 style={styles.touchWrapper}
+                //  style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
@@ -510,8 +510,8 @@ const styles = StyleSheet.create({
   syncImg: {height: 28, width: 28, marginLeft: 5},
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
-    paddingHorizontal:scale(4),
-    borderRadius: 8,
+    paddingHorizontal:scale(2),
+    borderRadius: moderateScale(8),
     justifyContent: 'center',
     alignItems: 'center',
   },

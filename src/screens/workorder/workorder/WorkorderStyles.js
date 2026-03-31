@@ -299,7 +299,7 @@ const Workorderstyles = StyleSheet.create({
     alignItems: 'center',
   },
   woEquipLibMainView: {
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
     paddingTop:scale(2),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

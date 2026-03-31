@@ -46,6 +46,9 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
+import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { moderateScale, scale } from '../../../utils/Responsive';
+import DynamicButton from '../../../components/DynamicButton';
 
 
 const WoStatusUpdateModal = ({
@@ -359,45 +362,25 @@ useEffect(() => {
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
       <Animated.View style={styles.fixedBottomButtons}>
-        {/* Cancel Button */}
-        <Pressable
+       
+        <DynamicButton
           testID={ModalTestIds.updateWoStatusModalCancel}
+          title={'Cancel'}
+          Icon={CloseRoundIcon}
+          btnSizeValue={iconSizeValue}
           onPress={onCancel}
           disabled={loading}
-          style={styles.actionButton}
-        >
-          <View style={styles.actionButtonContent}>
-            <Text style={styles.changeStatusText(fontSize)}>Cancel</Text>
-            <View style={styles.iconWrapper}>
-              <CloseRoundIcon width={18} height={18} />
-            </View>
-          </View>
-        </Pressable>
+        />
 
-        {/* Change Status Button */}
-        <Pressable
+         <DynamicButton
           testID={ModalTestIds.updateWoStatusModalSave}
+          title={'Change Status'}
+          Icon={StatusIcon}
+          btnSizeValue={iconSizeValue}
+          loading={loading}
           onPress={onChangeStatus}
           disabled={disabled}
-          style={styles.actionButton}
-        >
-          <View style={styles.actionButtonContent}>
-            {loading ? (
-              <ActivityIndicator
-                size="small"
-                color={Colors.blue7}
-                style={styles.iconWrapper}
-              />
-            ) : (
-              <>
-                <Text style={styles.changeStatusText(fontSize)}>Change Status</Text>
-                <View style={styles.iconWrapper}>
-                  <StatusIcon width={22} height={22} />
-                </View>
-              </>
-            )}
-          </View>
-        </Pressable>
+        />
 
       </Animated.View>
     );
@@ -532,11 +515,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems:alignProps.ITEMSCENTER,
-    borderColor: Colors.gray4,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    gap:scale(10)
   },
   actionButton: {
     width: 145,
@@ -584,9 +563,4 @@ noDataFoundView: {
     textAlign:'center',
     fontFamily:FontsFamily.SOFIAPROREGULAR
   },
-  statusView: {
-    flex: 1,
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
-  }
 });

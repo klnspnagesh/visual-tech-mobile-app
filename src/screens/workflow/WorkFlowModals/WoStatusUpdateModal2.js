@@ -52,7 +52,9 @@ import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { ModalTestIds } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import DynamicButton from '../../../components/DynamicButton';
 
 
 const WoStatusUpdateModal2 = ({
@@ -301,45 +303,25 @@ const WoStatusUpdateModal2 = ({
   const WoStatusBottomButtons = ({ fontSize, loading, onCancel, onChangeStatus, disabled }) => {
     return (
       <Animated.View style={styles.fixedBottomButtons}>
-        {/* Cancel Button */}
-        <Pressable
-          testId={ModalTestIds.updateWo2StatusModalCancel}
+     <DynamicButton
+          testID={ModalTestIds.updateWo2StatusModalCancel}
+          title={'Cancel'}
+          Icon={CloseRoundIcon}
+          btnSizeValue={iconSizeValue}
           onPress={onCancel}
           disabled={loading}
-          style={styles.actionButton}
-        >
-          <View style={styles.actionButtonContent}>
-            <Text style={styles.changeStatusText(fontSize)}>Cancel</Text>
-            <View style={styles.iconWrapper}>
-              <CloseRoundIcon width={18} height={18} />
-            </View>
-          </View>
-        </Pressable>
+        />
 
-        {/* Change Status Button */}
-        <Pressable
+
+         <DynamicButton
           testID={ModalTestIds.updateWo2StatusModalSave}
+          title={'Change Status'}
+          Icon={StatusIcon}
+          btnSizeValue={iconSizeValue}
+          loading={loading}
           onPress={onChangeStatus}
           disabled={disabled}
-          style={styles.actionButton}
-        >
-          <View style={styles.actionButtonContent}>
-            {loading ? (
-              <ActivityIndicator
-                size="small"
-                color={Colors.blue7}
-                style={styles.iconWrapper}
-              />
-            ) : (
-              <>
-                <Text style={styles.changeStatusText(fontSize)}>Change Status</Text>
-                <View style={styles.iconWrapper}>
-                  <StatusIcon width={22} height={22} />
-                </View>
-              </>
-            )}
-          </View>
-        </Pressable>
+        />
 
       </Animated.View>
     );
@@ -482,12 +464,8 @@ const styles = StyleSheet.create({
   fixedBottomButtons: {
     flexDirection:FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-  alignItems: alignProps.ITEMSCENTER,
-    borderColor: Colors.gray4,
-    shadowColor: Colors.shadow,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
+    alignItems: alignProps.ITEMSCENTER,
+    gap:scale(10)
   },
   actionButton: {
     width: 145,

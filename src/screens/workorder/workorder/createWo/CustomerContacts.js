@@ -32,6 +32,7 @@ import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../s
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import { ActivityIndicator } from 'react-native-paper';
+import { scale } from '../../../../utils/Responsive';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -246,7 +247,7 @@ try {
       </View>
 
       <View style={styles.blueLine} />
-      <View style={{ marginTop: 4 }}>
+      <View style={{ marginTop: scale(4) }}>
         <Search
           onChangeText={setSearchQuery}
           placeholder={Strings.SEARCHCONTACT}

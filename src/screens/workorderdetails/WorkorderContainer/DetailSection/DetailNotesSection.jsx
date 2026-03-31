@@ -143,9 +143,9 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                     <View style={WoDetailsStyles.Notes}>
                       <Pressable 
                         testID='woDetailsNotes'
-                        onPress={navigateToNotes}>
-                        <View
-                          style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                        onPress={navigateToNotes}
+                        >
+                            <View style={WoDetailsStyles.mainSub}>
                           <BlackIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -164,10 +164,11 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                     {statusData?.complete_status == 1 ? (
                       ''
                     ) : (
-                      <View>
-                        <View style={WoDetailsStyles.communicationadd}>
+                      <>
+                        <View>
                           <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
-                            onPress={handleNotesModal}>
+                            onPress={handleNotesModal}   
+                            style={WoDetailsStyles.touchWrapper}>
                             <Icon
                               name={Strings.ADDPLUS}
                               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -176,7 +177,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                             />
                           </Pressable>
                         </View>
-                      </View>
+                      </>
                     )}
                   </View>
                 </Pressable>
