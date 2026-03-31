@@ -670,8 +670,9 @@ descriptionTxt: fontSize => ({
     flexDirection: FlexProps.DIRECTIONROW,
   },
   NotesDisplayMainView: {
-    marginTop: 5,
-    paddingHorizontal: 10,
+    // marginTop: 5,
+    // paddingHorizontal: 10,
+    padding:scale(6)
   },
   NotesWorkflowDisplayMainView: {
     marginTop: 5,
