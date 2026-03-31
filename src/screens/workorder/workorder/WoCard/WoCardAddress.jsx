@@ -9,9 +9,10 @@ import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, Jus
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
-const WoCardAddress = ({assignId, address, statusData, assignStatus }) => {
+const WoCardAddress = ({assignId, address, statusData }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
-  const { fontSize, iconSize } = useFontSize();
+  const assignStatus = useWorkOrderListStore((state) => state.workOrdersById[assignId]?.assignStatus);
+  const { fontSize } = useFontSize();
   const orientation = HandleModeChange();
   const bgColor =
     statusData?.color ?? Colors.STATUS_DEFAULT_COLOR;

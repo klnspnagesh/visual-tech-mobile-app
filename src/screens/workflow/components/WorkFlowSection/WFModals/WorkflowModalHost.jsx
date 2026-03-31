@@ -253,11 +253,13 @@ export default function WorkflowModalHost({
     }
   };
 
-  const handleLunchStatusPush = async (status) => {
-    const isSuspend = status == 'Suspend';
-    const rounded = getRoundedHHMM();
-    const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
+const handleLunchStatusPush = async (status) => {
+  const isSuspend = status == 'Suspend';
+  const rounded = getRoundedHHMM();
+  const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 
+  try {
+    // First API call
     const reqBody = {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
@@ -269,18 +271,24 @@ export default function WorkflowModalHost({
       assignmentid: assignmentId || '',
       LunchStatus: "",
       DepartStatus: "",
-    }
+    };
+
     const changeFun = await statusChangeApi(reqBody);
+
     await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
-    if(changeFun?.assignment){
-    await insertAssignments(changeFun?.assignment ? [changeFun.assignment] : []);
+
+    if (changeFun?.assignment) {
+      await insertAssignments([changeFun.assignment]);
     }
+
     await updateStatusForWorkOrderAndAssignment(
       sono,
       changeFun?.workorderstatus,
       changeFun?.assignment_status,
       assignmentId
     );
+
+    // Lunch API call
     const lunchReqBody = {
       workorder_id: Number(sono),
       laborstatus: 'Lunch',
@@ -292,20 +300,13 @@ export default function WorkflowModalHost({
       uuid: await generateUUID(),
       DepartStatus: '',
       assignmentid: assignmentId || '',
-    }
+    };
+
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
 
-    if(lunchChangeFun?.assignment){
-    await insertAssignments(lunchChangeFun?.assignment ? [lunchChangeFun.assignment] : []);
+    if (lunchChangeFun?.assignment) {
+      const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: null }]);
 
-      const workorder = await fetchDetails(
-        null,
-        null,
-        lunchChangeFun?.assignment?.interface_number,
-        lunchChangeFun?.assignment?.status || '',
-        lunchChangeFun?.assignment?.assignment_id,
-        lunchChangeFun?.assignment?.reference_type
-      );
       replaceNavigation({
         to: TOP_TABS_NAVIGATION,
         params: {
@@ -313,20 +314,18 @@ export default function WorkflowModalHost({
           interfacenumber: workorder?.interfacenumber,
           custNo: workorder?.Customer?.id,
           customerName: workorder?.Customer?.name,
-          customerDesc: workorder?.Customer?.description
-            ? workorder?.Customer?.description
-            : '',
+          customerDesc: workorder?.Customer?.description ?? '',
           cookies: '',
           attachment: workorder?.attachments,
           woObject: workorder,
           woName: workorder?.name || '',
           screen: Strings.DETAILS,
           assignmentId: workorder?.assignmentId,
-        }
-        ,
+        },
         navigation: navigation,
       });
 
+      // Start API call
       const startReqBody = {
         workorder_id: lunchChangeFun?.assignment?.interface_number,
         laborstatus: "STARTED",
@@ -337,11 +336,14 @@ export default function WorkflowModalHost({
         reference_type: notesTagsTypes.unapplied_time,
         uuid: await generateUUID(),
         assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
-      }
+      };
+
       const changeStartFun = await statusChangeApi(startReqBody);
-      if(changeStartFun?.timesheet){
-      await insertOrUpdateTimeSheetFromStatusChange(changeStartFun?.timesheet);
+
+      if (changeStartFun?.timesheet) {
+        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.timesheet);
       }
+
       await updateStatusForWorkOrderAndAssignment(
         lunchChangeFun?.assignment?.work_order_id || 0,
         changeStartFun?.workorderstatus,
@@ -351,8 +353,12 @@ export default function WorkflowModalHost({
 
       setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
     }
+  } catch (err) {
+    console.error('handleLunchStatusPush failed:', err);
+  } finally {
     setLunchUpdate(false);
   }
+};
 
   const handleCloseStatusUpdateModal = () => {
     setRequiredStepExistAllModalVisible(false);

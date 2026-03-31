@@ -260,7 +260,6 @@ const navigateTo = (screen) =>
               assignId={assignmentId}
               address={item?.woAdress}
               statusData={item?.status_data}
-              assignStatus={item?.assignStatus}
             />
 
             <WoCardSchedule id={item?.id} assignId={assignmentId} openModal={openModal} runWithTimesheetGuard={runWithTimesheetGuard} status={item?.status} interfaceNumber={item?.interfacenumber}/>
