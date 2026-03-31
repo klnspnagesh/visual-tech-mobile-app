@@ -20,7 +20,6 @@ import { emailValidation, mobileNumberValidation } from '../../../../utils/Mobil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 

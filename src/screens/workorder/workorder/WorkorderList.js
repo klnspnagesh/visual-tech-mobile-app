@@ -59,7 +59,7 @@ const WorkorderList = ({
     keyExtractor={(item) => item?.assignmentId.toString()}
     initialNumToRender={5}
     onEndReached={loadMoreData}
-    onEndReachedThreshold={0.1}
+    onEndReachedThreshold={0.7}
     refreshing={isRefreshing}
     onRefresh={onRefresh}
     keyboardShouldPersistTaps="always"
