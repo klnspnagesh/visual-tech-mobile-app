@@ -41,6 +41,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import LogoIcon from '../../assets/Images/9PackLogo.svg';
+import DynamicButton from '../DynamicButton';
 
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
@@ -253,25 +254,18 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   <Text style={styles.resetText}>Reset</Text>
                 </Pressable>
                 <View style={styles.footerView}>
-                  <View>
-                    <Pressable
-                      style={styles.customBtn}
-                      onPress={handleCancel}>
-                      <Text style={styles.buttonText}>{Strings.CANCEL}</Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </Pressable>
-                  </View>
-                  <View>
-                    <Pressable
-                      style={styles.customBtn}
-                      onPress={handleSaveButton}>
-                      <Text style={styles.buttonText}>{Strings.SAVE}</Text>
-                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  </View>
+                  <DynamicButton
+                    title={Strings.CANCEL}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleCancel}
+                  />
+                  <DynamicButton
+                    title={Strings.SAVE}
+                    Icon={SaveIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleSaveButton}
+                  />
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -371,18 +365,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.black,
     paddingRight: 5,
-  },
-  customBtn: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    width: (WINDOWWIDTH * 40) / 100,
-    alignSelf: alignProps.ITEMSCENTER,
-    borderBottomWidth: 3,
-    height: 40,
-    justifyContent: alignProps.ITEMSCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
   },
   buttonText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

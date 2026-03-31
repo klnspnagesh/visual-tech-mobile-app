@@ -28,6 +28,7 @@ import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
+import Orientation from 'react-native-orientation-locker';
 
 const SharingOptionsModal = ({ visible, close, url, item }) => {
 
@@ -68,6 +69,26 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
   };
 
   const iconSizeValue = increaseIconSize(22, iconSize);
+
+
+
+const handleQuickShare = async () => {
+  Orientation.getOrientation(async (orientation) => {
+    if (orientation.includes('LANDSCAPE')) {
+      Orientation.lockToLandscape();
+    } else {
+      Orientation.lockToPortrait();
+    }
+
+    try {
+      await shareFun(item);
+    } finally {
+      setTimeout(() => {
+        Orientation.unlockAllOrientations();
+      }, 1500);
+    }
+  });
+};
 
   return (
     <Modal
@@ -117,7 +138,8 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
               <View style={styles.buttonsView}>
                 <Pressable
                   style={styles.btnView}
-                  onPress={() => shareFun(item)}>
+                  // onPress={() => shareFun(item)}
+                  onPress={handleQuickShare}>
                   <Image
                     source={require('../../../../assets/Images/Shareimg.png')}
                     style={Workorderstyles.unCollapseIconshareFigma(iconSize)}

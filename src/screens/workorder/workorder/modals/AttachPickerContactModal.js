@@ -30,6 +30,7 @@ import {
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { scale } from '../../../../utils/Responsive';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -184,7 +185,7 @@ case PickerTypes.DOCUMENT: {
   };
 
   return (
-    <View>
+    <>
       <Modal
         visible={handleAttachPickerCloseModal}
         supportedOrientations={['portrait', 'landscape']}
@@ -241,7 +242,7 @@ case PickerTypes.DOCUMENT: {
           </View>
         </Pressable>
       </Modal>
-    </View>
+    </>
   );
 };
 const styles = StyleSheet.create({
@@ -257,22 +258,12 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150,
-    width: WINDOWWIDTH,
-    paddingHorizontal: 20,
+    paddingBottom:scale(5),
+    paddingHorizontal: scale(20),
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
   },
   viewStyles: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 30,
-    height: 50,
-    width: 50,
-    backgroundColor: Colors.black3,
-    borderRadius: 25,
-  },
-  view2Styles: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 20,
@@ -286,29 +277,10 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: 'center',
   },
-  SecondmainView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 20,
-  },
-  SecondviewStyles: {
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    marginTop: 20,
-    height: 50,
-    width: 50,
-    backgroundColor: Colors.black3,
-    borderRadius: 25,
-    marginLeft: 20,
-  },
   txtStyles: fontSize => ({
     color: Colors.white,
     textAlign: alignProps.ITEMSCENTER,
   }),
-  lstTxtStyle: {
-    color: Colors.white,
-    textAlign: alignProps.ITEMSCENTER,
-    marginLeft: 20,
-  },
   IconView: {
     alignItems: 'center',
     width: 100,

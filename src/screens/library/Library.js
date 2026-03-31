@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { FlexProps, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
+import { FlexProps, FontsFamily, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
 import Loader from '../../utils/Loader';
 import {
   PDF,
@@ -476,11 +476,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(2),
     // borderBottomWidth: 1,
     borderBottomColor: "#ccc",
+    alignItems:'center'
   },
 
   headerText: {
-    fontSize: 16,
-    fontWeight: "600",
+    // fontSize: 16,
+    // fontWeight: "600",
+    fontFamily:FontsFamily.SOFIAPROSEMIBOLD,
     color: "#000",
+    letterSpacing:0.2,
+    paddingHorizontal: scale(2),
   },
 });

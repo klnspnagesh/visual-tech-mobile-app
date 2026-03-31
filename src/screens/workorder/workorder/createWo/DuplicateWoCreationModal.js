@@ -423,23 +423,14 @@ const DuplicateWoCreationModal = ({
                     onPress={handleDuplicateModal}
                   />
 
-                  {/* {loading ? (
-                    <ActivityIndicator
-                      size="small"
-                      color={Colors.blue7} 
-                      style={styles.btn}
-                    />
-                  ) : ( */}
                     <DynamicButton
                       title={Strings.CONFIRM}
                       Icon={SaveIcon}
                       btnSizeValue={iconSizeValue}
                       loading={loading}
-                      disabled={loading}
                       onPress={handleConform}
-                      style={styles.btn}
                     />
-                  {/* )} */}
+
                 </View>
               </View>
             </View>

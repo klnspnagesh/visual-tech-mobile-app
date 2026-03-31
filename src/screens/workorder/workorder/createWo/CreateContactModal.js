@@ -891,7 +891,7 @@ const CreateContactModal = ({
 
                     <ScrollComponent
                       style={{ flexShrink: 1 }}
-                      contentContainerStyle={{ paddingBottom: 5 }}
+                      contentContainerStyle={{ paddingBottom: 40 }}
                       {...(Platform.OS === 'ios'
                         ? { keyboardShouldPersistTaps: 'handled' }
                         : {

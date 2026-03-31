@@ -28,6 +28,7 @@ import Colors from '../../../../utils/Colors';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
+import DynamicButton from '../../../../components/DynamicButton';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -71,28 +72,20 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                 </View>
                 <View>
                   <View style={styles.buttons}>
-                    <Pressable
-                      style={styles.cancelButton}
+                    <DynamicButton
+                      title={'Cancel'}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
                       onPress={onClose}
-                      activeOpacity={0.7}>
-                      <Text style={styles.buttonText2(fontSize)}>Cancel</Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </Pressable>
-
-                    <Pressable
-                      style={styles.saveButton}
+                    />
+                    <DynamicButton
+                      title={Strings.DISCARD}
+                      Icon={SaveIcon}
+                      btnSizeValue={iconSizeValue}
                       onPress={() => {
                         handleDiscardButton();
                       }}
-                      activeOpacity={0.7}>
-                      <Text style={styles.buttonText(fontSize)}>
-                        {Strings.DISCARD}
-                      </Text>
-                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
+                    />
                   </View>
                 </View>
               </View>
@@ -106,43 +99,6 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
 
 export default CreateWoSaveDiscardModal;
 const styles = StyleSheet.create({
-  saveButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-  },
-  cancelButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

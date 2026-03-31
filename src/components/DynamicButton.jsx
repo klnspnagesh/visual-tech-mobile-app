@@ -18,7 +18,6 @@ const DynamicButton = ({
   loading = false,
   disabled = false,
 }) => {
-  console.log(disabled,loading,'ashgdjhgsajhsa')
   const isDisabled = disabled || loading;
   return (
     <Pressable

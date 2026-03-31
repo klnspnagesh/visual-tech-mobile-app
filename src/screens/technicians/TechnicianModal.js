@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   View,
-  Text,
   Modal,
   Pressable,
   TouchableWithoutFeedback,
@@ -10,7 +9,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import {
-  FontsFamily,
   FontsValues,
   increaseFontSize,
   increaseIconSize,
@@ -27,6 +25,8 @@ import PhoneIcon from '../../assets/Images/phone.svg';
 import LogOutIcon from '../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
 import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
+import DynamicButton from '../../components/DynamicButton';
+import { scale } from '../../utils/Responsive';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -98,50 +98,22 @@ const modalWidth =
             
             {/* Buttons */}
             <View style={styles.buttonsRow}>
-              <Pressable
-                onPress={() => {
+              <DynamicButton
+                  title={'Call'}
+                  Icon={PhoneIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={() => {
                   Linking.openURL(`tel:${props.Phone}`);
-                }}>
-                <View
-                  style={styles.callBtn(
-                    modalWidth,
-                    props,
-                  )}
-                >
-                  <Text
-                    style={styles.btnText(
-                      fontSize,
-                    )}
-                  >
-                    Call
-                  </Text>
-                  <PhoneIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                    style={styles.iconMargin}
-                  />
-                </View>
-              </Pressable>
+                }}
+                />
               {props.techItem.length === 1 ? null : (
-                <Pressable
+                <DynamicButton
+                  title={'Remove From Wo'}
+                  Icon={LogOutIcon}
+                  btnSizeValue={iconSizeValue}
                   onPress={
                     props.deleteTechFormDetails}
-                >
-                  <View style={styles.removeWo}>
-                    <Text
-                      style={styles.btnText(
-                        fontSize,
-                      )}
-                    >
-                      Remove From Wo
-                    </Text>
-                    <LogOutIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      style={styles.iconMarginBig}
-                    />
-                  </View>
-                </Pressable>
+                />
               )}
             </View>
           </View>
@@ -152,7 +124,6 @@ const modalWidth =
 };
 export default TechnicianModal;
 const styles = StyleSheet.create({
-
   mainView: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.3)',
@@ -197,51 +168,7 @@ const styles = StyleSheet.create({
   buttonsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-  },
-
-  callBtn: (modalWidth, props) => ({
-    height: 34,
-    paddingHorizontal:
-      props?.techItem?.length === 1
-        ? modalWidth * 0.1
-        : 12,
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }),
-
-  removeWo: {
-    height: 34,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderRadius: 6,
-    borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 10,
-  },
-
-  btnText: fontSize => ({
-    fontSize: increaseFontSize(
-      FontsValues.SMALL,
-      fontSize,
-    ),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
-  }),
-
-  iconMargin: {
-    marginLeft: 5,
-  },
-
-  iconMarginBig: {
-    marginLeft: 8,
+    gap:scale(10)
   },
 });
 

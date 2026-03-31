@@ -178,7 +178,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
 
                 <Pressable 
-                style={styles.touchWrapper}
+                style={{marginLeft: scale(10)}}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >

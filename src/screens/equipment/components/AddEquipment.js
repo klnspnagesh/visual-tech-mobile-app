@@ -767,7 +767,7 @@ const AddEquipment = ({route, navigation}) => {
               Number(item.equipment_id) ?? Math.random().toString();
             }}
             renderItem={renderEquipItem}
-            contentContainerStyle={{paddingBottom: 180}}
+            contentContainerStyle={{paddingBottom: 50}}
             ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
               No Customer Equipment found
