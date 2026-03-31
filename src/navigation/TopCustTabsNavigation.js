@@ -206,6 +206,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
     fontSize: 13,
     marginTop: 2,
+    paddingHorizontal:4
   },
   indicator: {
   position: 'absolute',

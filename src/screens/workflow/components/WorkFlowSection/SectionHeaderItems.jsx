@@ -39,12 +39,10 @@ const SectionHeaderItems = ({
         state => state.workflowsById[sectionWfId]
     ) : null;
     const { fontSize } = useFontSize();
-    const { setWorkOrderList } = useTabData();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
     );
-    const loadingStatus = useWorkflowUIStore(state => state.loadingStatus);
     
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
 
@@ -156,7 +154,7 @@ const [showDots, setShowDots] = React.useState(false);
             )
         );
     },
-    [setWorkOrderList, completeStepLevel]
+    [ completeStepLevel]
 );
 
 

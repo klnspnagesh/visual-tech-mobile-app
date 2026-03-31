@@ -32,17 +32,18 @@ import { generateUUID } from '../../../services/uuidOperations';
 import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../services/StatusChangeService';
 import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, nonRequiredCount, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, navigation, assignmentId }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
-  const {woDetails,setWoDetails} = useTabData();
   const setLabourStatus = useLabourStore(state => state.setLabourStatus);
 
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {
@@ -73,7 +74,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
       'Wo status change',
       status,
     );
-    setWoDetails({...woDetails, status: status});
+    updateWorkOrderFields(assignmentId, 'status', status);
     }
   } catch (error) {
         console.error("Error in forciblyCompletesLocalAll:", error);

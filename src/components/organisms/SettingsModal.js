@@ -181,11 +181,8 @@ handleIsFromPinManager(true)
             />
             <Pressable
              hitSlop={styles.hitSlopAvatar}
-              style={({ pressed }) => ({
-    opacity: pressed ? 0.5 : 1,
-  })}
+             
               onPress={handleModal}
-              // style={{marginTop: 2}}
             >
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
             </Pressable>
@@ -202,12 +199,12 @@ handleIsFromPinManager(true)
               </Text>
             </View>
           )}
-       <ScrollView
-  contentContainerStyle={styles.scrollContent}
-  showsVerticalScrollIndicator={false}
-  bounces={false}                    // 🔥 stops overscroll bounce in iOS
-  alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
->
+              <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                bounces={false}                    // 🔥 stops overscroll bounce in iOS
+                alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
+              >
           {/* OPTIONS */}
           <Pressable
             onPress={() => {

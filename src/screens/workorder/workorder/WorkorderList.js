@@ -5,79 +5,107 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import Workorderstyles from './WorkorderStyles';
-import WoList from './WoList';
+import WoCard from './WoCard/WoCard';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
-import LunchWoList from './LunchWoList';
-import { notesTagsTypes } from '../../../utils/constants';
+import { LIBRARY, notesTagsTypes } from '../../../utils/constants';
+import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
+import CustomerModal from '../modals/customermodal/CustomerModal';
+import SharingOptionsModal from './modals/SharingOptionsModal';
+import LunchWoCard from './LunchWoCard';
+
 
 const WorkorderList = ({
-  workorderList,
-  params,
+  workOrderByIds,
   navigation,
   loadMoreData,
-  selectedStatus,
   isRefreshing,
   onRefresh,
 }) => {
+  // const workOrderByIds = useWorkOrderListStore(
+  //   (state) => state.workOrderByIds
+  // );
   const {fontSize} = useFontSize();
 
 
-  const filteredWorkOrders =
-    selectedStatus?.length
-      ? workorderList.filter(order => selectedStatus?.includes(order.status))
-      : workorderList;
+
+
+  const [selectedWO, setSelectedWO] = useState(null);
+  const [modalType, setModalType] = useState(null);
+  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
+  const [imageindex, setImageindex] = React.useState(0);
+  
+
+
+  const openModal = useCallback((type, workOrder) => {
+    setSelectedWO(workOrder);
+    setModalType(type);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedWO(null);
+    setModalType(null);
+  }, []);
+
 
 
   return (
-    <View style={styles.container}>
-      {filteredWorkOrders?.length > 0 ? (
-        <FlatList
-          data={filteredWorkOrders}
-          keyExtractor={item =>  item?.assignment_id?.toString() || item?.assignmentId?.toString()}
-          initialNumToRender={5}
-          onEndReached={loadMoreData}
-          onEndReachedThreshold={0.1}
-          refreshing={isRefreshing}
-          onRefresh={onRefresh}
-          renderItem={({item}) => {
-            if (!item) {
-              return null;
-            }
-            if (
-              !item?.id &&
-              Boolean(
-                item?.isTaskLunch ??
-                item?.Technician?.reference_type === notesTagsTypes.unapplied_time
-              )
-            ) {
-              return (
-                <LunchWoList item={item} params={params} navigation={navigation} />
-              );
-            }
-            return (
-              <WoList item={item} params={params} navigation={navigation} />
-            );
-          }}
-          keyboardShouldPersistTaps="always"
-          contentContainerStyle={{paddingBottom: '10%'}}
+<View style={styles.container}>
+  <FlatList
+    data={workOrderByIds}
+    keyExtractor={(item) => item?.assignmentId.toString()}
+    initialNumToRender={5}
+    onEndReached={loadMoreData}
+    onEndReachedThreshold={0.7}
+    refreshing={isRefreshing}
+    onRefresh={onRefresh}
+    keyboardShouldPersistTaps="always"
+    contentContainerStyle={
+      workOrderByIds?.length === 0
+        ? Workorderstyles.noWoView
+        : { paddingBottom: '10%' }
+    }
+    renderItem={({ item: { assignmentId } }) => {
+      const isTaskLunch = useWorkOrderListStore.getState().workOrdersById[assignmentId]?.isTaskLunch;
+      if (isTaskLunch) {
+        return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
+      }
+      return (
+        <WoCard
+          assignmentId={assignmentId}
+          navigation={navigation}
+          openModal={openModal}
+          isTaskLunch={isTaskLunch}
         />
-      ) : (
-        <ScrollView
-          contentContainerStyle={Workorderstyles.noWoView}
-          refreshControl={
-            <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
-          }>
-          <CustomText
-            txtStyle={Workorderstyles.noWoTxt(fontSize)}
-            text={Strings.THEREARENOWOTODISPLAY}
-          />
-        </ScrollView>
+      );
+    }}
+    ListEmptyComponent={
+      <CustomText
+        txtStyle={Workorderstyles.noWoTxt(fontSize)}
+        text={Strings.THEREARENOWOTODISPLAY}
+      />
+    }
+  />
+
+      {modalType === "CUSTOMER" && selectedWO && (
+        <CustomerModal
+          custModalVisible={true}
+          customerItem={selectedWO}
+          closeCustomerModal={closeModal}
+        />
       )}
-    </View>
+
+      {modalType === "SHARE" && selectedWO && (
+        <SharingOptionsModal
+          visible={true}
+          close={closeModal}
+          url={selectedWO}
+        />
+      )}
+</View>
   );
 };
 

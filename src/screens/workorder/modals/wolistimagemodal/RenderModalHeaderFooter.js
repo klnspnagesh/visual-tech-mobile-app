@@ -105,7 +105,6 @@ const handleNavigation = (object) => {
         customerDesc: object?.Customer?.description
           ? object?.Customer?.description
           : '',
-        jobStatus: object?.status,
         // cookies: params?.cookies,
         attachment: object?.attachments,
         woObject: object,

@@ -3,6 +3,7 @@ import { View, Pressable } from "react-native";
 import Svg, { Circle, Line } from "react-native-svg";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors from "../../../../utils/Colors";
+import { scale } from "../../../../utils/Responsive";
 
 const SIZE = 22; // 🔥 reduced size
 const CENTER = SIZE / 2;
@@ -92,7 +93,7 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
   );
 
   return (
-    <View style={{ justifyContent: "center", alignItems: "center" ,paddingRight:8}}>
+    <View style={{ justifyContent: "center", alignItems: "center",paddingHorizontal:scale(2) }}>
       <Pressable onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
