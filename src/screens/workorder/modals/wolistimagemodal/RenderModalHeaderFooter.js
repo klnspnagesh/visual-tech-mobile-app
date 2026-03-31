@@ -9,7 +9,9 @@ import Colors from '../../../../utils/Colors';
 import Strings from '../../../../utils/Strings';
 import { FontsFamily } from '../../../../utils/Values';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION } from '../../../../utils/constants';
+import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
+import moment from 'moment';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 
 export const RenderModalHeaderFooter = React.memo(
@@ -54,16 +56,41 @@ export const RenderModalHeaderFooter = React.memo(
 
 
 
-export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName }) => {
+export const FooterSection = React.memo(({ activeObject, userName, formatedDate, referenceTypeName, referenceTypeObj, navigation, onClose,screenName, originalRefType, originalRefId,props }) => {
 
 const handleNavigation = (object) => {
+    
   if(screenName === "Media Center"){
     return;
   }
-  const respectedType = referenceTypeLabels[activeObject?.reference_type];
+  const respectedType = referenceTypeLabels[originalRefType];
   onClose()
   if (respectedType === 'Equipment') {
-    Alert.alert('Equipment');
+    const {equipmentProps} = props?.route?.params;
+
+     SubNavigation({
+          to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+          params: {
+            equipmentName: object?.equipment_type,
+            equipmentId: object?.equipment_id,
+            id: equipmentProps?.id,
+            route: equipmentProps?.route || {sono:referenceTypeObj?.work_order_id, customerName:referenceTypeObj?.customer_name},
+            equipObj: equipmentProps?.equipObj || referenceTypeObj,
+            editable: false,
+            pageName:equipmentProps?.pageName || '',
+            from_screen: equipmentProps?.from_screen || '',
+            sono: referenceTypeObj?.workOrder?.work_order_id,
+            mBoardProps:{},
+            status: referenceTypeObj?.workOrder?.status,
+            custName: referenceTypeObj?.workOrder?.customer_name,
+            custNo: referenceTypeObj?.workOrder?.customer_id,
+            interfacenumber: referenceTypeObj?.workOrder?.interface_number,
+            work_order_workflow_id: referenceTypeObj?.work_order_workflow_id,
+            screen: 'library',
+          },
+          navigation: navigation,
+        });
+    return;
   }
   else if (respectedType === 'Work Order') {
     SubNavigation({
@@ -74,7 +101,7 @@ const handleNavigation = (object) => {
           ? object?.interface_number
           : object?.interface_id,
         custNo: object?.customer_id,
-        customerName: 'sudheer',
+        customerName: object?.customer_name,
         customerDesc: object?.Customer?.description
           ? object?.Customer?.description
           : '',
@@ -88,21 +115,53 @@ const handleNavigation = (object) => {
     });
   }
   else if (respectedType === 'Work Order Step') {
-    Alert.alert('Step');
+  
+    SubNavigation({
+      to: TOP_TABS_NAVIGATION,
+      params: {
+        sono: object?.workOrder?.work_order_id,
+        interfacenumber: object?.workOrder?.interface_number
+          ? object?.workOrder?.interface_number
+          : object?.workOrder?.interface_id,
+        custNo: object?.workOrder?.customer_id,
+        customerName: object?.workOrder?.customer_name,
+        customerDesc: object?.workOrder?.Customer?.description
+          ? object?.workOrder?.Customer?.description
+          : '',
+        jobStatus: object?.workOrder?.status,
+        // cookies: params?.cookies,
+        attachment: object?.workOrder?.attachments,
+        woObject: object,
+        woName: object?.workOrder?.name || '',
+        screen: WORK_FLOW,
+      },
+      navigation: navigation,
+    });
+  }
+  else if (respectedType === 'Customer') {
+     navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                screen: 'library',
+                custItem: referenceTypeObj?.customer_id,
+                wonum: referenceTypeObj?.workOrder?.work_order_id,
+                status: referenceTypeObj?.workOrder?.status,
+                interfacenumber: referenceTypeObj?.workOrder?.interface_number,
+                custName: referenceTypeObj?.name,
+                woName: referenceTypeObj?.workOrder?.name,
+                from_screen:Strings.FILEROOM
+              });
   }
   else {
     Alert.alert('Unknown reference type');
   }
 };
-
 return (
   screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
-      <Pressable style={styles.footerItem}>
-        {/* // onPress={() => handleNavigation(referenceTypeObj)}> */}
+      <Pressable style={styles.footerItem}
+         onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.footerText}>
-            {referenceTypeLabels[activeObject?.reference_type]}
+          <Text style={styles.footerText} numberOfLines={1}>
+            {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5,flexDirection:'row' }}>  
             <WoIcon width={18} height={18} style={{marginLeft:4}}/></View>
@@ -117,7 +176,7 @@ return (
       }}>
         <Text style={styles.uploadedText}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-        <Text>{formatedDate(activeObject?.created_date)}</Text>
+        <Text>at {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
       </View>
     </View>
     )
@@ -155,7 +214,7 @@ const styles = StyleSheet.create({
   },
   footer: { flexDirection: 'row', padding: 10,marginBottom:10},
   footerItem: {
-    width: '45%',
+    width: 'auto',
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 6,

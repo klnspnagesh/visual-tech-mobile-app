@@ -586,7 +586,6 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
       "SponsorId": ${Number(Sponsor)},
       "WoNo": ${workOrderNum ? Number(workOrderNum) : 0}
     }`;
-
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
