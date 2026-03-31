@@ -259,7 +259,6 @@ export const deleteWorkorderWorkflowsData2 = async work_order_workflow_id => {
 export const deleteWorkorderWorkflowBasedOnId = async (
   work_order_workflow_id,
   equipId,
-  setWorkOrderList,
   sono
 ) => {
   try {

@@ -163,7 +163,6 @@ useEffect(() => {
       ) : (
         ''
       )}
-
       <View style={{ marginTop: 4 }}>
         <WoListAttachments
           assignId={assignId}

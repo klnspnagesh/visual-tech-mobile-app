@@ -96,7 +96,6 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
-  const { setWorkOrderList } = useTabData();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -441,7 +440,6 @@ const EquipmentCard = ({
     woWfIds,
     eqpDeleteItem,
     route,
-    setWorkOrderList,
   }) => {
     const equipmentId = eqpDeleteItem?.equipment_id;
     const workOrderId =
@@ -518,14 +516,12 @@ const EquipmentCard = ({
           woWfIds,
           eqpDeleteItem,
           route,
-          setWorkOrderList,
         });
       } else {
         await handleWorkflowEquipmentDelete({
           woWfIds,
           eqpDeleteItem,
           route,
-          setWorkOrderList,
         });
       }
       // DB DELETE

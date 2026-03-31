@@ -18,7 +18,6 @@ import {
   getWoAttachmentLinks,
 } from '../../services/AuthService';
 
-import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import {
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
@@ -39,14 +38,11 @@ import {
 
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
-import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import db from '../../sqlDatabase/SqliteMainDb';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
-import { useWebSocket } from '../WebSocket/WebSocketContext';
 import DeviceInfo from 'react-native-device-info';
 import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
@@ -54,7 +50,6 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
-import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -66,18 +61,15 @@ import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoD
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Workorder = ({navigation, route}) => {
-  // const { resetState, setShowHideFields} = useTabData();
   const {fontSize, iconSize} = useFontSize();
     const allWoAssignAndWoIds = useWorkOrderListStore(
       (state) => state.allWoAssignAndWoIds
     );
-  // const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
   const [selectedStatus, setSelectedStatus] = useState([]);
 
 
   const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = useState('');
-  // const isFocused = useIsFocused();
   const [isRefreshing, setisRefreshing] = React.useState(false);
   const isFirstLoad = useRef(true);
   const state = UseAppContext();
@@ -87,9 +79,8 @@ const Workorder = ({navigation, route}) => {
 
 
   useEffect(() => {
-    // resetState();
     filterWorkOrdersByDateRange();
-    return () => {      // resetState();
+    return () => {    
       // resetAllWorkOrdersFromStore();
     }
   }, []);
@@ -235,95 +226,119 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 };
 
-const startBackgroundTask = async (resList) => {
-    EventRegister.emit('LASTWORKORDER', true);
-    try {
-      if(!isInitialLogin){
-        const res = await workorderListAsync();
-        if (!res?.data)
-          throw new Error('workorderListAsync returned no data?>>>>');
+  const runCriticalBackgroundTasks = async (resList) => {
+    /* -------- workorder critical part -------- */
+    const woIds = Array.from(
+      new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
+    );
 
-        await insertOrReplaceBulkObjects(res?.data);
+    await Promise.all(
+      woIds.map(async (workorderId) => {
+        await localdbTimeSheet(workorderId);
+      })
+    );
+
+    /* -------- customer critical part -------- */
+    const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+
+    for (const customer of uniqueCustomers) {
+      const customerId = customer?.Customer?.id;
+      if (!customerId) continue;
+
+      // media + customer data MUST be ready
+
+      const custData = await getCustOriginalEquip([customer]);
+      if (custData) {
+        await insertOrReplaceCrticalData(custData[0].tableName, custData[0].objects);
       }
-      handleSetInitialLogin(false)
-
-      const woIds = [
-        ...new Set(
-          resList?.data
-            ?.map(obj => obj?.id)
-            .filter(Boolean),
-        ),
-      ];
-       Promise.all(
-        woIds.map(async workorderId => {
-          localdbTimeSheet(workorderId);
-          const equipmentList = getEquipmentIdsFromWorkOrders([workorderId]);
-           processEquipmentAttachments(equipmentList, workorderId);
-        }),
-      );
-      const deviceName = Platform.OS === 'ios' ? DeviceInfo.getModel() : await DeviceInfo.getDeviceName();
-      const formattedName = deviceName.replace(/\s+/g, '');
-      const deviceId = Platform.OS === 'ios' ? await getPersistentDeviceId() : await DeviceInfo.getUniqueId();
-
-      const deviceInput = {
-        name: Platform.OS === 'ios' ? formattedName : deviceName || 'UnknownDevice',
-        device_id: deviceId,
-        device_detail_id: 0,
-        longitude: 0,
-        latitude: 0,
-        created_date: getFormattedDate(),
-        work_order_ids: woIds,
-      };
-
-      if (woIds?.length > 0) {
-        try {
-          addDeviceDetailsfun(deviceInput);
-        } catch (e) {
-        }
-      }
-
-      formattedDateHandler()
-
-      if (Array.isArray(resList?.data) && resList.data.length > 0) {
-        const uniqueCustomers = deduplicateByCustomerId(resList.data);
-        for (const customer of uniqueCustomers) {
-          if(!customer?.Customer?.id) continue;
-          try {
-            const custData = await getCustOriginalEquip([customer]);
-            await insertOrReplaceBulkObjects(custData);
-            const tagNoteMemoryData =
-              await getTagsNotesRecentViewsByReferenceId(
-                MathTruncHandler(customer?.Customer?.id),
-              );
-            const tagData = {
-              objects: tagNoteMemoryData?.tags,
-              tableName: 'tag',
-            };
-            const notesData = {
-              objects: tagNoteMemoryData?.notes,
-              tableName: 'note',
-            };
-            const memoryBoardData = {
-              objects: tagNoteMemoryData?.recent_views,
-              tableName: 'recent_view',
-            };
-            tagNoteMemoryData?.tags?.length > 0 &&
-              (await insertOrReplaceBulkObjects(tagData));
-            tagNoteMemoryData?.notes?.length > 0 &&
-              (await insertOrReplaceBulkObjects(notesData));
-            tagNoteMemoryData?.recent_views?.length > 0 &&
-              (await insertOrReplaceBulkObjects(memoryBoardData));
-            await fetchMediaapi([customer]);
-          } catch (e) {
-          }
-        }
-      }
-
-
-    } catch (error) {
-    } finally {
-      EventRegister.emit('LASTWORKORDER', false); // ✅ Emit here ONLY after everything is done
+      await fetchMediaapi([customer]);
     }
+  };
+
+  const startBackgroundTask = async (resList) => {
+    EventRegister.emit('LASTWORKORDER', true);
+
+    try {
+      // fire and forget
+      (async () => {
+        try {
+          /* -------- initial sync -------- */
+          if (!isInitialLogin) {
+            const res = await workorderListAsync();
+            if (res?.data) {
+              await insertOrReplaceBulkObjects(res.data);
+            }
+          }
+          handleSetInitialLogin(false);
+
+          /* -------- non‑critical workorder stuff -------- */
+          const woIds = Array.from(
+            new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
+          );
+
+          for (const workorderId of woIds) {
+            try {
+              const equipmentList =
+              getEquipmentIdsFromWorkOrders([workorderId]);
+              processEquipmentAttachments(equipmentList, workorderId);
+            } catch { }
+          }
+
+          /* -------- device info -------- */
+          const deviceName =
+            Platform.OS === 'ios'
+              ? DeviceInfo.getModel()
+              : await DeviceInfo.getDeviceName();
+
+          const deviceId =
+            Platform.OS === 'ios'
+              ? await getPersistentDeviceId()
+              : await DeviceInfo.getUniqueId();
+
+          if (woIds.length) {
+            addDeviceDetailsfun({
+              name:
+                Platform.OS === 'ios'
+                  ? deviceName.replace(/\s+/g, '')
+                  : deviceName || 'UnknownDevice',
+              device_id: deviceId,
+              device_detail_id: 0,
+              longitude: 0,
+              latitude: 0,
+              created_date: getFormattedDate(),
+              work_order_ids: woIds,
+            });
+          }
+
+          formattedDateHandler();
+
+          /* -------- non‑critical customer data -------- */
+          const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+
+          for (const customer of uniqueCustomers) {
+            try {
+              const refId = MathTruncHandler(customer?.Customer?.id);
+              const tagNoteMemoryData =
+                await getTagsNotesRecentViewsByReferenceId(refId);
+
+              const bulkInserts = [
+                { tableName: 'tag', objects: tagNoteMemoryData?.tags },
+                { tableName: 'note', objects: tagNoteMemoryData?.notes },
+                { tableName: 'recent_view', objects: tagNoteMemoryData?.recent_views },
+              ];
+
+              for (const item of bulkInserts) {
+                if (item.objects?.length) {
+                  insertOrReplaceBulkObjects(item);
+                }
+              }
+            } catch { }
+          }
+        } finally {
+          EventRegister.emit('LASTWORKORDER', false);
+        }
+      })();
+    } catch { }
   };
 
 
@@ -331,7 +346,7 @@ const startBackgroundTask = async (resList) => {
     const Id = res[0].Customer.id;
     try {
       const Woattachments = await getRefAllMedia(Id);
-       const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
+      const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
       if (!Woattachments?.attachments) {
         return;
       }
@@ -353,11 +368,11 @@ const startBackgroundTask = async (resList) => {
           };
         }),
       );
-  if (Array.isArray(CustomerAttachmentLinks?.data)) {
-    for (const attachLink of CustomerAttachmentLinks.data) {
-      await insertAttachmentLink(attachLink);
-    }
-  }
+      if (Array.isArray(CustomerAttachmentLinks?.data)) {
+        for (const attachLink of CustomerAttachmentLinks.data) {
+          await insertAttachmentLink(attachLink);
+        }
+      }
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
     }
@@ -374,23 +389,22 @@ const startBackgroundTask = async (resList) => {
     );
   };
 
-  const filterWorkOrdersByDateRange = useCallback(async () => {
-    try {
-      setLoading(true);
-      const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      getWorkoOrderPreferences();
+const filterWorkOrdersByDateRange = useCallback(async () => {
+  try {
+    setLoading(true);
+    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    getWorkoOrderPreferences();
 
-      const res = await initialworkorderListAsync()
+    const res = await initialworkorderListAsync();
+    await runCriticalBackgroundTasks(res);
+    await fetchOpenWoList(techId);
+    startBackgroundTask(res);
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+}, []);
 
-      await startBackgroundTask(res);
-       await fetchOpenWoList(techId);
-
-    } catch (error) {
-    } finally {
-      setLoading(false);
-      isFirstLoad.current = false;
-    }
-  }, []);
 
 
  const onRefresh = async () => {
@@ -439,6 +453,7 @@ const startBackgroundTask = async (resList) => {
   const getAssaignmentViaOpen = useCallback(async (flag) => {
     try {
       const resetAllWorkOrdersFromStore = useWorkOrderListStore.getState().resetAllWorkOrdersFromStore;
+      isFirstLoad.current = true;
       setLoading(true);
       getWorkoOrderPreferences();
       resetAllWorkOrdersFromStore();
@@ -450,6 +465,7 @@ const startBackgroundTask = async (resList) => {
       console.error('Error in getAssaignmentViaOpen:', error);
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   }, []);
 

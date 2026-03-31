@@ -37,7 +37,6 @@ const WorkFlowCreateEquipmentComponent = ({item,navigation, route,
     visible: false,
     message: []
   });
-  const { setWorkOrderList } = useTabData();
   const { fontSize, iconSize } = useFontSize();
        const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   const equipmentIconPressHandler = () => {

@@ -93,6 +93,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
             const originalImage = originalImagesOfWo.data.find(
               img => img.attachment_id === attachment.attachment_id,
             );
+            HandleAttachCount(Woattachments?.data?.length);
             return originalImage
               ? {
                 ...attachment,
@@ -112,7 +113,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
             }
           }
         } catch (error) {
-          console.log(error, 'insertAttachmentLink error');
+          console.error(error, 'insertAttachmentLink error');
         }
         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
       } catch (bgError) { }
