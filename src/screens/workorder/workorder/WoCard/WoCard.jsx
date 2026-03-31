@@ -149,6 +149,9 @@ const [showDots, setShowDots] = React.useState(false);
 
 
   const checkStartedTimesheetOrShowModal = async () => {
+
+    return { blocked: false, latestStartedTimesheet };
+    
     const latestStartedTimesheet = await getCurrentStartedTimesheetWoAndAssignment(
       assignmentId,
       item?.id
@@ -167,7 +170,6 @@ const [showDots, setShowDots] = React.useState(false);
       }
     }
 
-    return { blocked: false, latestStartedTimesheet };
   };
 
   const runWithTimesheetGuard = (action) => async () => {
