@@ -10,6 +10,7 @@ import {
 } from '../utils/Values';
 
 const DynamicButton = ({
+  testID,
   title,
   Icon,
   onPress,
@@ -17,6 +18,7 @@ const DynamicButton = ({
   style = {},
   loading = false,
   disabled = false,
+
 }) => {
   const isDisabled = disabled || loading;
   return (
@@ -28,6 +30,7 @@ const DynamicButton = ({
       ]}
       onPress={onPress}
       disabled={isDisabled}
+      testID={testID}
     >
       <View style={styles.innerView}>
         <Text
@@ -80,7 +83,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
  loader: {
-  position: 'absolute',   // ✅ key fix
+  position: 'absolute',
   top: 0,
   bottom: 0,
   left: 0,

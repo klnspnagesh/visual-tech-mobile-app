@@ -364,7 +364,7 @@ useEffect(() => {
       <Animated.View style={styles.fixedBottomButtons}>
        
         <DynamicButton
-          // testID={ModalTestIds.updateWoStatusModalCancel}
+          testID={ModalTestIds.updateWoStatusModalCancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -373,6 +373,7 @@ useEffect(() => {
         />
 
          <DynamicButton
+          testID={ModalTestIds.updateWoStatusModalSave}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}

@@ -304,7 +304,7 @@ const WoStatusUpdateModal2 = ({
     return (
       <Animated.View style={styles.fixedBottomButtons}>
      <DynamicButton
-          // testID={ModalTestIds.updateWo2StatusModalCancel}
+          testID={ModalTestIds.updateWo2StatusModalCancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -314,7 +314,7 @@ const WoStatusUpdateModal2 = ({
 
 
          <DynamicButton
-          // testID={ModalTestIds.updateWo2StatusModalSave}
+          testID={ModalTestIds.updateWo2StatusModalSave}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}
