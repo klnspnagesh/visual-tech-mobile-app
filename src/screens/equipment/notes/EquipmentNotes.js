@@ -20,7 +20,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 const EquipmentNotes = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {custNo, customerName, jobStatus} = route?.params?.route?.params
+  const {custNo, customerName } = route?.params?.route?.params
     ? route?.params?.route?.params
     : route?.params?.route;
   const {sono} = route?.params;
@@ -128,7 +128,6 @@ const EquipmentNotes = ({route, navigation}) => {
                           params: {
                             sono: sono,
                             equipmentId: route?.params?.equipmentId,
-                            jobStatus: jobStatus,
                             custNo: custNo,
                             customerName: customerName,
                             work_order_workflow_id: 0,

@@ -6,13 +6,16 @@ import {
 } from '../../screens/equipment/components/EquipDropDownAPI';
 import Strings from '../../utils/Strings';
 import {getDateRelativeToToday} from '../../services/AuthService';
-import {notesTagsTypes} from '../../utils/constants';
+import {notesTagsTypes, ViewType} from '../../utils/constants';
 import {generateUuiduuidv4} from '../../services/Uuid';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 import { getAttachmentByWoId } from './DbAttachments';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 async function fetchWorkOrders(workorder) {
   
@@ -193,7 +196,7 @@ export async function fetchTaskTechnicians(taskId, workorder) {
               for (let i = 0; i < res.rows.length; i++) {
                 techs.push(res.rows.item(i));
               }
-              resolve(techs[0]);
+              resolve(techs);
             },
             (_, error) => {
               reject(error);
@@ -315,7 +318,7 @@ export async function fetchEquipmentDetails(workorderId) {
 //   }
 // }
 
-async function fetchWorkOrderWorkflowDetails(workorderId) {
+export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -332,7 +335,7 @@ async function fetchWorkOrderWorkflowDetails(workorderId) {
               for (let i = 0; i < res.rows.length; i++) {
                 woWorkflowResponse.push(res.rows.item(i));
               }
-              resolve(woWorkflowResponse);
+              resolve(woWorkflowResponse.length || 0);
             },
             (_, error) => {
               reject(error);
@@ -429,7 +432,6 @@ export const equipmentDataDuplicateDetails = async equipId => {
 };
 
 export const getwoAttachmentDetails = async work_order_id => {
-              console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id)
 
   return new Promise((resolve, reject) => {
     try {
@@ -439,7 +441,6 @@ export const getwoAttachmentDetails = async work_order_id => {
            getAttachmentByWoId,
           [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
           async (innertx, results) => {
-            console.log(MathTruncHandler(work_order_id),'aljflksdjglksdjglkdjs',work_order_id,'dfgsgsdfg',results)
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 if (results.rows.item(i).path_url !== null) {
@@ -603,7 +604,7 @@ ORDER BY scheduled, scheduled_time;
 }
 
 
-export async function fetchOpenAndLunchWoListBasedOnTech() {
+export async function fetchOpenWoListBasedOnTech() {
   try {
     const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT]
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
@@ -767,21 +768,33 @@ const getDateRange = view_limit_name => {
   return {startDate, endDate};
 };
 
-export async function fetchWoList(techcode, date, sponsor) {
+export async function fetchWoList(techcode) {
+  const {
+    assignments,
+    addAssignmentWithDetails,
+    transformWorkOrders
+  } = useWorkOrderListStore.getState();
   try {
-    const wolist = await fetchWoListBasedOnTech();
+    const network = await InternetConnectionCheck();
+    const woList = await fetchWoListBasedOnTech();
     // Run all work order fetches in parallel
-    const workorders = await Promise.all(
-      wolist.map(async wo => {
+        const workOrdersToFetch = woList.filter(
+      (wo) => !assignments[wo.assignment_id]
+    );
+
+    if (!workOrdersToFetch.length) return;
+
+    
+    const fetchedWorkOrders = await Promise.all(
+      workOrdersToFetch.map(async wo => {
         try {
           const workorder = await fetchDetails(
-            techcode,
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
-            [],
-            wo.assignmentStatus,
+            wo.interface_number,
+            wo.assignmentStatus || '',
             wo.assignment_id,
-            wo
+            wo.reference_type
           );
 
           return workorder;
@@ -790,42 +803,106 @@ export async function fetchWoList(techcode, date, sponsor) {
         }
       }),
     );
-
     // Run selectAll functions concurrently
     await Promise.all([selectAllEquipmentTypes(), selectAllManufactureTypes()]);
 
+      fetchedWorkOrders
+      .filter(Boolean)
+      .forEach((wo) => {
+        addAssignmentWithDetails(wo);
+      });
+    transformWorkOrders({ network });
     // Filter out null work orders in case of any fetch failures
-    return {WorkOrderList: workorders.filter(Boolean)};
+    return fetchedWorkOrders.filter(Boolean);
   } catch (error) {
     throw error;
   }
 }
 
-export async function fetchOpenWoList(techcode) {
+export async function fetchOpenWoList(techCode) {
+  const {
+    assignments,
+    addAssignmentWithDetails,
+    transformWorkOrders
+  } = useWorkOrderListStore.getState();
+
   try {
-    const wolist = await fetchOpenAndLunchWoListBasedOnTech();
-    // Run all work order fetches in parallel
-    const workorders = await Promise.all(
-      wolist.map(async wo => {
+    const woList = await fetchOpenWoListBasedOnTech();
+    const network = await InternetConnectionCheck();
+    // Only fetch work orders not already stored
+    const workOrdersToFetch = woList.filter(
+      (wo) => !assignments[wo.assignment_id]
+    );
+
+    if (!workOrdersToFetch.length) return;
+
+    const fetchedWorkOrders = await Promise.all(
+      workOrdersToFetch.map(async (wo) => {
         try {
-          const workorder = await fetchDetails(
-            techcode,
+          return await fetchDetails(
             MathTruncHandler(wo.work_order_id),
             wo.customer_id,
-            [],
-            wo.assignmentStatus,
+            wo.interface_number,
+            wo.assignmentStatus || '',
             wo.assignment_id,
-            wo
+            wo.reference_type
           );
-
-          return workorder;
         } catch (error) {
-          return null;
+          console.error(error, 'Error fetching work order details');
+          throw error;
         }
-      }),
+      })
     );
-     return {WorkOrderList: workorders.filter(Boolean)};
-      } catch (error) {
+
+    // Insert one by one (normalized)
+    fetchedWorkOrders
+      .filter(Boolean)
+      .forEach((wo) => {
+        addAssignmentWithDetails(wo);
+      });
+    transformWorkOrders({ network });
+  } catch (error) {
+    throw error;
+  } finally {
+    // cleanup if needed
+  }
+}
+
+
+export async function insertSingleAssignmentWithDetails(wo) {
+
+  const Tech_Id = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+  const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
+    tech => tech.technician_code == Tech_Id
+  );
+if (!assignment) {
+    console.warn('No matching assignment found for technician_code:', Tech_Id);
+    return;
+  }
+  const woObject = {
+    ...assignment,
+    customer_id: wo?.workOrderResponse?.data?.customer_id || 0
+  };
+
+  const {
+    addAssignmentWithDetails,
+  } = useWorkOrderListStore.getState();
+
+  try {
+    const fetchedWorkOrder = await fetchDetails(
+      MathTruncHandler(woObject?.work_order_id),
+      woObject?.customer_id,
+      woObject?.interface_number,
+      woObject?.status || '',
+      woObject?.assignment_id,
+      woObject?.reference_type
+    );
+
+    if (fetchedWorkOrder) {
+      addAssignmentWithDetails(fetchedWorkOrder);
+    }
+  } catch (error) {
+    console.error(error, 'rightiejqtert>>>>>');
     throw error;
   }
 }
@@ -919,13 +996,12 @@ const customerContactDetail = async contactId => {
 };
 
 export async function fetchDetails(
-  _techcode,
   workorder,
   customer,
-  additional_fields,
+  interfaceNumber,
   assignmentStatus,
   assignmentId,
-  assaignmentObj
+  refType
 ) {
   try {
     const [
@@ -935,8 +1011,6 @@ export async function fetchDetails(
       equipments,
       notesres,
       woWorkflowResponse,
-      attachmentsResponse,
-      resAddFields,
     ] = await Promise.all([
       fetchWorkOrders(workorder), //done
       fetchCustomerDetails(customer), //done
@@ -944,21 +1018,19 @@ export async function fetchDetails(
       fetchEquipmentDetails(workorder),
       fetchDetailsPageNotes(workorder),
       fetchWorkOrderWorkflowDetails(workorder), //done
-      getwoAttachmentDetails(workorder),
-      getWoAdditionalFieldsAync(workorder),
     ]);
     const woDetailsObj = woDetails[0];
 
     const isTaskLunch = Boolean(
       !MathTruncHandler(woDetailsObj?.work_order_id) &&
-      assaignmentObj?.reference_type === notesTagsTypes.unapplied_time
+      refType === notesTagsTypes.unapplied_time
     );
 
 
     const wotechnician =
       woDetails.length > 0
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
-        : isTaskLunch ? await fetchTaskTechnicians(assaignmentObj?.interface_number, 0) : [];
+        : isTaskLunch ? await fetchTaskTechnicians(interfaceNumber, 0) : [];
     const contactDetailItem =
       woDetailsObj?.contact_id > 0
         ?
@@ -967,31 +1039,32 @@ export async function fetchDetails(
           .catch(() => [])
         : [];
 
-    const resAdditional = await getadditionalFields(
-      workorder,
-      additional_fields,
+    const getStatusDataObj = await getStatusData(woDetailsObj?.status || '');
+    const isRecentView = await findByRecordeRcentViewExists(
+      ViewType.MEMORY_BOARD, //viewType
+      woDetailsObj?.work_order_id,
+      notesTagsTypes.work_order,
+      woDetailsObj?.work_order_id,
     );
-    const getStatusDataObj = await getStatusData(assignmentStatus || woDetailsObj?.status);
-
-
     const serviceOrder = {
       id: MathTruncHandler(woDetailsObj?.work_order_id) || '',
-      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
+      interfacenumber: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       contact_id: woDetailsObj?.contact_id || '',
       description: woDetailsObj?.description || '',
       reason: woDetailsObj?.reason || '',
       name: woDetailsObj?.name || '',
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
-      status: assignmentStatus || woDetailsObj?.status || '',
+      assignStatus: assignmentStatus ||'',
+      status: getStatusDataObj?.status || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
       equipment_count: equipments.length,
-      library_count: attachmentsResponse.length,
-      workflow_count: woWorkflowResponse.length,
+      // library_count: attachmentsResponse,
+      workflow_count: woWorkflowResponse,
       assignmentId: MathTruncStringHandler(assignmentId) || '',
-      interface_number: MathTruncHandler(woDetailsObj?.interface_number) || assaignmentObj?.interface_number || '',
+      interface_number: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       Customer: {
         id: woDetailsObj?.customer_id || '',
         name: customers?.name || '',
@@ -1008,7 +1081,8 @@ export async function fetchDetails(
           country: customers?.country || '',
         },
       },
-      attachments: attachmentsResponse,
+      // attachments: attachmentsResponse,
+      isRecentViewExist: isRecentView,
       tags: tags?.map(tagdetail => (
         tagdetail.tag_id &&
         {
@@ -1019,7 +1093,6 @@ export async function fetchDetails(
       equipments,
       notes: notesres,
       Technician: wotechnician,
-      additional_fields: resAdditional,
       contact: contactDetailItem[0] || {},
       work_order_type: woDetailsObj?.work_order_type || '',
       work_comment:woDetailsObj?.work_comment,

@@ -439,7 +439,6 @@ const fetchFormattedPhone = async (contactList) => {
     getCustomerInfo();
   };
 
-  const getContactFromStorage = React.useCallback(_item => { }, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -1031,9 +1030,7 @@ const navigateToCommuncation = () => {
                             to: NOTES,
                             params: {
                               sono: route?.params?.wonum,
-                              jobStatus: route?.params?.status
-                                ? route?.params?.status
-                                : route?.params?.status,
+                              assignmentId: route?.params?.assignmentId,
                               custNo: route?.params?.custItem,
                               interface_number: customerData[0]?.interface_number || '',
                               customerName: route?.params?.custItem?.Customer
@@ -1044,7 +1041,7 @@ const navigateToCommuncation = () => {
                               navFalsey: true,
                               custnotes: true,
                               isCustomerNotes: true,
-                              on_Press: Strings.CUSTNOTES
+                              on_Press: Strings.CUSTNOTES,
                             },
                             navigation: navigation,
                           });
@@ -1174,6 +1171,7 @@ const navigateToCommuncation = () => {
               mBoardProps={{
                 sono: route?.params?.custItem,
                 workordno: route?.params?.wonum,
+                assignmentId: route?.params?.assignmentId,
               }}
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
@@ -1182,7 +1180,6 @@ const navigateToCommuncation = () => {
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
-              jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}
               customerName={route?.params?.custName}
@@ -1209,6 +1206,7 @@ const navigateToCommuncation = () => {
                   sono: route?.params?.sono,
                   custNo: route?.params?.custItem,
                   wonumb: route?.params?.wonum,
+                  assignmentId: route?.params?.assignmentId,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
               />

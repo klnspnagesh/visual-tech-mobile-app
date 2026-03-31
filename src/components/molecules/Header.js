@@ -49,7 +49,7 @@ import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 
@@ -67,11 +67,11 @@ const Header = ({
   tracker,
   workOder,
   data,
-  isFocused,
   woListLenth,
   getAssaignmentViaOpen
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
@@ -274,7 +274,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && (
+        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
           <View>
             <Pressable
               disabled={isFilterLoading}
@@ -365,7 +365,6 @@ const closeSyncErrorModal = () => {
                     custNo: details?.WorkOrderDetails?.Customer?.id,
                     customerName: details?.WorkOrderDetails?.name,
                     customerDesc: details?.WorkOrderDetails?.notes,
-                    jobStatus: details?.WorkOrderDetails?.status,
                   },
                   navigation: navigation,
                 });

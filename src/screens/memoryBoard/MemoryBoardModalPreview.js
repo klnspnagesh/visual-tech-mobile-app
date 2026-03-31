@@ -514,8 +514,8 @@ useEffect(() => {
                                   customerDesc: preview?.note
                                     ? preview?.note
                                     : preview?.description,
-                                  jobStatus: preview?.status,
                                   woName: preview?.name,
+                                  assignmentId: preview?.assignment_id ?? preview?.assignmentId,
                                 },
                                 navigation: navigation,
                               });
@@ -692,11 +692,11 @@ useEffect(() => {
                                 to: TOP_TABS_NAVIGATION,
                                 params: {
                                   sono: preview?.work_order_id,
+                                  assignmentId: preview?.assignment_id,
                                   interfacenumber: preview?.interface_number,
                                   custNo: preview?.customer_id,
                                   customerName: preview?.customer_name,
                                   customerDesc: preview?.desc,
-                                  jobStatus: preview?.status,
                                   cookies: '',
                                   attachment: '',
                                   woObject: '',
@@ -892,6 +892,7 @@ useEffect(() => {
                                   customerDesc: mBoardProps?.customerDesc,
                                   custName: mBoardProps?.customerName,
                                   WoData: mBoardProps?.WoData,
+                                  assignmentId: mBoardProps?.assignmentId,
                                 },
                               },
                             );
@@ -1073,6 +1074,7 @@ useEffect(() => {
                               interfacenumber: preview?.work_order_id,
                               custName: preview?.customer_name,
                               from_screen: Strings.FILEROOM,
+                              assignmentId: preview?.assignment_id,
                             });
                             handleCancelButton();
                           }}

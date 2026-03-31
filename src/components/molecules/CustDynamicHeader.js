@@ -511,17 +511,15 @@ const expandAllCustomersHandle = () => {
       custName,
       customerDesc,
       status,
-      params
+      params,
+      assignmentId
     } = route || {};
  
     const fromScreen = from_screen || params?.from_screen || '';
  
     switch (fromScreen) {
       case Strings.WORKORDERLIST:
-        navigation.navigate('BottomtabsNavigation', {
-          screen: 'work order',
-          params: { woName },
-        });
+        navigation.goBack();
         return;
  
       case Strings.FILEROOM:
@@ -538,7 +536,6 @@ const expandAllCustomersHandle = () => {
           to: NOTES,
           params: {
             sono: wonum,
-            jobStatus: status,
             custNo: custItem,
             customerName: custName,
             action: Strings.WORKORDERNOTE,
@@ -546,6 +543,7 @@ const expandAllCustomersHandle = () => {
             isDetailsNotes: true,
             interface_number: interfacenumber || wonum,
             on_Press: Strings.WONOTES,
+            assignmentId: assignmentId,
           },
           navigation: navigation,
         });
@@ -560,9 +558,9 @@ const expandAllCustomersHandle = () => {
             custNo: custItem,
             customerName: custName,
             customerDesc,
-            jobStatus: status,
             woObject: custItem,
             woName: params?.woName || woName || '',
+            assignmentId: assignmentId,
           },
           navigation,
         });
@@ -624,7 +622,6 @@ const renderNameView = useCallback(
         navigation: navigation,
         params: {
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,
@@ -644,7 +641,6 @@ const renderNameView = useCallback(
         params: {
           equipment_id: 0,
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,

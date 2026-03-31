@@ -80,18 +80,23 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 const DynamicHeader = ({
   route,
   navigation,
   title,
-  handleWoStatusFun,
   assignmentId,
   customerNameField
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,setWoDetails,showHideFields} = useTabData();
+  const woStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status,
+    shallow
+  );
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
@@ -106,12 +111,8 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
-  const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-
-
-  
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -130,12 +131,13 @@ const DynamicHeader = ({
   }, [route?.woObject]);
 
  
-  const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
-    handleWoStatusFun(newStatus);
-       saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
+
+    updateWorkOrderFields(assignmentId, 'status', newStatus?.data?.status);
+    saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
   };
 
   const getStatusData = newStatus => {
@@ -150,7 +152,6 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
-            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }
@@ -162,10 +163,11 @@ const DynamicHeader = ({
       );
     });
   };
+  useEffect(() => {
+   getStatusData(woStatus);
+  }, [woStatus]);
 
   useEffect(() => {
-    getStatusData(woDetails?.status || route?.jobStatus);
-    fetchWoName(route?.interfacenumber || route?.sono);
     const listener = EventRegister.addEventListener(
       'Wo status change',
       (updatedStatus) => {
@@ -175,7 +177,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route,woDetails?.status]);
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -387,6 +389,10 @@ const handleMediaCaptured = async (video, type) => {
           for (const attachLink of attachmentlinkRecords) {
             await insertAttachmentLink(attachLink);
           }
+        }
+        if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+          getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
         }
       }
 
@@ -606,14 +612,6 @@ const getTitleConfig = () => {
     labelSuffix: `#${interfaceNumber}`,
   };
 };
-  const fetchWoName = async (interfaceNumber) => {
-    try {
-      const result = await getWoName(interfaceNumber);
-      if (result) {
-        setWorkOrderName(result);
-      }
-    } catch (error) {}
-  };
 
 
 const config = getTitleConfig();
@@ -639,10 +637,10 @@ const navigateToCustomerScreen = () => {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo || route?.custId,
                 wonum: route?.sono,
-                status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
-                woName: route?.woName ?? '' 
+                woName: route?.woName ?? '',
+                assignmentId: assignmentId,
               });
 }
 
@@ -812,7 +810,7 @@ const closeSyncErrorModal = () => {
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
-            {woDetails?.status || statusData?.status}
+            {woStatus || statusData?.status}
           </Text>
         </View>
       </View>
@@ -821,7 +819,6 @@ const closeSyncErrorModal = () => {
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
@@ -853,7 +850,6 @@ const closeSyncErrorModal = () => {
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        isFocused={isFocused}
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}

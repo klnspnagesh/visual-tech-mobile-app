@@ -337,7 +337,6 @@ const AddEditNoteNewModal = React.memo(({
                     to: NOTES,
                     params: {
                       sono: sono,
-                      jobStatus: prevStatus,
                       custNo: custNo,
                       customerName: customerName,
                       action: Strings.WORKORDERNOTE,
@@ -601,7 +600,8 @@ const AddEditNoteNewModal = React.memo(({
     <Modal
       animationType={Strings.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
+      // transparent={true}
+      backdropColor={"rgba(0, 0, 0, 0.1)"}
       propagateSwipe={true}
       visible={openModal}
       style={{ flex: 1 }}>

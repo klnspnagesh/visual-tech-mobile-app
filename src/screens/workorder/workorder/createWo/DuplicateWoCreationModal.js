@@ -149,11 +149,10 @@ const DuplicateWoCreationModal = ({
         equipments: eqId,
         uuid: uuidNo,
       };
-      const network = await InternetConnectionCheck();
 
-        const res = {
-            WorkOrderDetails: await fetchDetails(user, data?.workorder_id, customerId),
-          };
+      const res = {
+        WorkOrderDetails: await fetchDetails(data?.workorder_id, customerId, interfaceNo),
+      };
 
         const workOrderDetails = {
           sono: data?.workorder_id,
@@ -161,7 +160,6 @@ const DuplicateWoCreationModal = ({
           custNo: customerId,
           customerName: '',
           customerDesc: '',
-          jobStatus: 'OPEN',
           attachment: [],
           woObject: res.WorkOrderDetails,
         };

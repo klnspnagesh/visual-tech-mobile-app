@@ -1,0 +1,255 @@
+import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState, useEffect } from 'react';
+import { View, Text, Pressable } from 'react-native';
+import {
+  Collapse,
+  CollapseHeader,
+  CollapseBody,
+} from 'accordion-collapse-react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import EquipIcon from '../../../../assets/Images/equipment.svg';
+import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
+import { WoDetailsStyles } from '../../WoDetailsStyles';
+import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import Colors from '../../../../utils/Colors';
+import { useFontSize } from '../../../../components/FontSizeContext';
+import { ADDEQUIPMENT,  CREATEEQUIPMENT, EQUIPMENT } from '../../../../utils/constants';
+import Strings from '../../../../utils/Strings';
+import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
+import { SubNavigation } from '../../../../navigation/SubNavigation';
+import ContactDeleteModal from '../../modals/ContactDeleteModal';
+import { EquipmentTestIds } from '../../../../utils/AutomationTestId';
+import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
+import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
+import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
+import EquipmentCard from '../../../equipment/components/EquipmentCard';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData';
+import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+
+const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const iconSizeValue = increaseIconSize(20, iconSize);
+  const [createEqpenable, setCreateEqpenable] = useState(false);
+  const [equipList, setEquipList] = useState(0);
+  const woDetails = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]
+  );
+
+  const equipmentList = useAssignmentEquipment(assignmentId);
+
+  const customerData = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]);
+  const statusData = useLabourStore(state => state.statusData);
+  const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
+  const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
+
+  
+  useEffect(() => {
+    getCustomerEquipmentList()
+  }, []);
+
+
+  const getCustomerEquipmentList = async () => {
+    const count = await getCustomerEquipmentCount(route?.params?.custNo);
+    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    setCreateEqpenable(equipment_enable);
+    setEquipList(count);
+  };
+
+
+  const navigateToEquipmentScreen = () => {
+    const newRoute = { ...route };
+    delete newRoute?.params?.attachment;
+    delete newRoute?.params?.cookies;
+    SubNavigation({
+      to: EQUIPMENT,
+      params: {
+        woId: route?.params?.sono,
+        custId: route?.params?.custNo,
+        sono: route?.params?.sono,
+        custNo: route?.params?.custNo,
+        customerName: route?.params?.customerName,
+        interfacenumber: route?.params?.interfacenumber,
+        equipmentId: '',
+        id: id,
+        isCameraIconNotRequiard: true,
+        route: newRoute,
+        pageName: 'equipment',
+        from_screen: 'workorder details',
+      },
+      navigation: navigation,
+    });
+  }
+  const refreshnewEquipment = _equipement => {
+    navigation.goBack();
+  };
+
+
+
+    const equipmentUpdate = (equipId, woWfId) => {
+      deleteWorkflowEquipFun(
+        equipId,
+        woWfId,
+        route?.params?.sono,
+      );
+    };
+
+     const tagUpdated = value => {
+        const tagId = value?.id ? MathTruncHandler(value?.id) : MathTruncHandler(value?.tag_id);
+      };
+
+  
+    const handleEquipmentNavigation = () => {
+      if (equipmentList?.length > 0 || equipList > 0) {
+        SubNavigation({
+          to: ADDEQUIPMENT,
+          navigation: navigation,
+          params: {
+            sono: route?.params?.sono,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.customerName,
+            interfacenumber: route?.params?.interfacenumber,
+            customerDesc: route?.params?.customerDesc,
+            work_order_workflow_id: 0,
+            workorder_step_id: 0,
+            pageName: 'workorder',
+            onPressing: Strings.CURRENT_EQUIPMENT,
+          },
+        })
+      } else {
+        SubNavigation({
+          to: CREATEEQUIPMENT,
+          navigation: navigation,
+          params: {
+            equipment_id: 0,
+            sono: route?.params?.sono,
+            custNo: route?.params?.custNo,
+            customerName: route?.params?.customerName,
+            interfacenumber:
+              route?.params?.interfacenumber,
+            customerDesc: route?.params?.customerDesc,
+            work_order_workflow_id:
+              route?.params?.work_order_workflow_id || 0,
+            workorder_step_id: 0,
+            type: 'Add',
+            refreshnewEquipment: refreshnewEquipment,
+            pageName: route?.params?.pageName
+              ? route?.params?.pageName
+              : 'workorder',
+          },
+        });
+      }
+    };
+
+    const handlerLongClick = useCallback(tag => {
+      setDeleteTagModalVisible(true);
+      SetDeleteTag(tag);
+    }, []);
+
+
+
+
+  return (
+    <>
+      <Collapse
+        isExpanded={!collapseStates[Strings.WODETAILSEQUIPMENTS]}
+        onToggle={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}>
+        <CollapseHeader>
+          <Pressable
+            onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
+            style={WoDetailsStyles.collapseHeaderView}>
+            <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
+              <View style={WoDetailsStyles.iconTxtView}>
+                <Pressable
+                  testID="EqptList"
+                  onPress={navigateToEquipmentScreen}
+                  style={WoDetailsStyles.touchableWrapper}>
+                  <View style={WoDetailsStyles.newVectorEqptIcon(iconSize)}>
+                    <EquipIcon width={iconSizeValue} height={iconSizeValue} />
+                  </View>
+                </Pressable>
+                <View>
+                  <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                    {Strings.EQUIPMENTS}{' '}
+                    {equipmentList &&
+                      equipmentList.length > 0 &&
+                      ` (${equipmentList.length})`}
+                  </Text>
+                </View>
+              </View>
+              {statusData?.complete_status == 1 ? (
+                ''
+              ) : (
+                <View style={WoDetailsStyles.eqptViewlatest}>
+                  {createEqpenable === true && (
+                    <Pressable
+                      style={WoDetailsStyles.touchableWrapper}
+                      testID={EquipmentTestIds.woEquipmentPlus}
+                      onPress={handleEquipmentNavigation}>
+                      <Icon
+                        name={Strings.ADDPLUS}
+                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                        color={Colors.shadow}
+                        style={WoDetailsStyles.iconStyle}
+                      />
+                    </Pressable>
+                  )}
+                </View>
+              )}
+            </View>
+          </Pressable>
+        </CollapseHeader>
+        <CollapseBody>
+          <View style={WoDetailsStyles.searchTop}></View>
+
+          {woDetails && equipmentList?.length > 0 ? (
+            <View>
+              {(equipmentList?.slice(-3) || []).reverse().map((item, index) => (
+                <EquipmentCard
+                  key={index}
+                  item={item}
+                  index={index}
+                  woViewExpanded
+                  handlerLongClick={handlerLongClick}
+                  navigation={navigation}
+                  woId={route?.params?.sono}
+                  uId={id}
+                  route={{
+                    ...route,
+                    params: {
+                      ...route?.params,
+                      pageName: 'workorder',
+                    },
+                  }}
+                  mBoardProps={{
+                    sono: woDetails?.id,
+                    custNo: customerData?.id,
+                    customerName: customerData?.name,
+                    assignmentId: assignmentId,
+                    customerDesc: woDetails?.description,
+                    interfacenumber: woDetails?.interfacenumber,
+                    WoData: woDetails,
+                    work_order_workflow_id:
+                      route?.params?.work_order_workflow_id || 0,
+                  }}
+                  pageName={'workorder'}
+                  equipmentUpdate={equipmentUpdate}
+                  taglistupdate={value => tagUpdated(value)}
+                  deleteProp={equipmentDeleteProp?.workorder}
+                />
+              ))}
+            </View>
+          ) : (
+            <Text style={WoDetailsStyles.noeqptTxt(fontSize)}>
+              {Strings.NOEQUIPMENTS}
+            </Text>
+          )}
+        </CollapseBody>
+      </Collapse>
+    </>
+  );
+});
+
+export default DetailEquipmentSection;
+
