@@ -33,6 +33,7 @@ import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -101,10 +102,8 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 const insertAttachmentLinksfirsttime = async inpObj => {
   try {
-    if (inpObj?.pdfExists || inpObj?.signatureExists) {
-      return;
-    }
-
+    const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
+ 
     const baseObj = {
       sponsor_id: inpObj?.sponsor_id,
       attachment_id: inpObj?.uuid_uuid, // temporary UUID
@@ -112,39 +111,42 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       created_by: inpObj?.created_by,
       created_date: inpObj?.created_date,
     };
-
+ 
     let refs = [];
-
+ 
     switch (inpObj?.reference_type) {
       case notesTagsTypes?.work_order_workflow_step:
         refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step },
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step ,primary: 1},
           { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
-
+ 
       case notesTagsTypes?.work_order:
         refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order },
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order,primary: 1 },
+          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
-
+ 
       case notesTagsTypes?.equipment:
         refs = [
-          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment },
+          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment, primary: 1 },
+          { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
-
+ 
       case notesTagsTypes?.customer:
         refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.customer },
+          { id: inpObj?.reference_id, type: notesTagsTypes?.customer, primary: 1 },
         ];
         break;
-
+ 
       default:
         return;
     }
-
+ 
     // 🔥 build objects once
     const localattachmentLinks = refs.map(r => ({
       ...baseObj,
@@ -153,11 +155,12 @@ const insertAttachmentLinksfirsttime = async inpObj => {
     }));
     // 🔥 insert parallel (faster than for-await)
     await Promise.all(localattachmentLinks.map(insertAttachmentLink));
-
+ 
   } catch (err) {
     console.error('insertAttachmentLinksfirsttime error', err);
   }
 };
+ 
 
 export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   const netState = await NetInfo.fetch();
@@ -232,8 +235,9 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       }
     }
     if (res?.success) {
+      const attachmentData = res?.data?.attachment?.attachResponses;
       await updateAttachment(
-        res?.data?.attachment?.attachResponses,
+        attachmentData,
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
@@ -242,10 +246,14 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
            await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
          }
        }
+      if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
+        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+        getWoStatsBasedOnId(attachmentData?.work_order_id, { attachment: true });
+      }
       await UpdateTransactionFun(
         inpObj?.isConnected,
-        res?.data?.attachment?.attachResponses?.attachment_id != null
-          ? Number(res?.data?.attachment?.attachResponses?.attachment_id)
+        attachmentData?.attachment_id != null
+          ? Number(attachmentData?.attachment_id)
           : 0,
         inpObj?.uuid_uuid,
         res?.data ? JSON.stringify(res?.data) : null,

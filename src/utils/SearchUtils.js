@@ -3,7 +3,6 @@ import Strings from './Strings';
 export const searchEquipmentFilter = (
   text,
   woListforFilter,
-  setWorkOrderList,
   setSearch,
 ) => {
   const searchResults = text
@@ -17,7 +16,6 @@ export const searchEquipmentFilter = (
       })
     : woListforFilter;
 
-  setWorkOrderList(searchResults);
   setSearch(text);
 };
 

@@ -42,7 +42,7 @@ export const CustomerModalStyles = StyleSheet.create({
     justifyContent: 'space-between',
     width:
       orientation === Varaitions.LANDSCAPE
-        ? '50%'
+        ? '60%'
         : (WINDOWWIDTH * 95) / 100,
     alignSelf: 'center',
     // backgroundColor: 'red',

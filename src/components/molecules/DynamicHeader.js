@@ -78,18 +78,24 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 const DynamicHeader = ({
   route,
   navigation,
   title,
-  handleWoStatusFun,
   assignmentId,
   customerNameField
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,setWoDetails,showHideFields} = useTabData();
+  const woStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status,
+    shallow
+  );
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
@@ -104,12 +110,8 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
-  const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-
-
-  
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -128,12 +130,13 @@ const DynamicHeader = ({
   }, [route?.woObject]);
 
  
-  const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
-    handleWoStatusFun(newStatus);
-       saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
+
+    updateWorkOrderFields(assignmentId, 'status', newStatus?.data?.status);
+    saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
   };
 
   const getStatusData = newStatus => {
@@ -148,7 +151,6 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
-            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }
@@ -160,10 +162,11 @@ const DynamicHeader = ({
       );
     });
   };
+  useEffect(() => {
+   getStatusData(woStatus);
+  }, [woStatus]);
 
   useEffect(() => {
-    getStatusData(woDetails?.status || route?.jobStatus);
-    fetchWoName(route?.interfacenumber || route?.sono);
     const listener = EventRegister.addEventListener(
       'Wo status change',
       (updatedStatus) => {
@@ -173,7 +176,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route,woDetails?.status]);
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -278,7 +281,6 @@ const DynamicHeader = ({
           },
           onRecordingFinished: video => {
             clearTimeout(recordingTimeoutRef.current); // ✅ important
-            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
             stopRecordingHandler();
           },
@@ -387,6 +389,10 @@ const handleMediaCaptured = async (video, type) => {
             await insertAttachmentLink(attachLink);
           }
         }
+        if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+          getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
+        }
       }
 
         
@@ -394,7 +400,7 @@ const handleMediaCaptured = async (video, type) => {
 
 
     // Success
-    Alert.alert('Success', 'Video uploaded!');
+    // Alert.alert('Success', 'Video uploaded!');
     // clean up local files if wanted
     await RNFS.unlink(originalUri).catch(() => { });
     if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
@@ -547,7 +553,7 @@ const handleMediaCaptured = async (video, type) => {
   ) => {
     if (inpObj?.type?.includes('video/')) {
      await handleMediaCaptured(inpObj, 'video');
-      return;
+      return true;
     }
     const newObj = {
       ...inpObj,
@@ -571,6 +577,7 @@ const handleMediaCaptured = async (video, type) => {
     }
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
+    return true;
     // handleWorkFlowHeaderModal();
   };
 
@@ -605,14 +612,6 @@ const getTitleConfig = () => {
     labelSuffix: `#${interfaceNumber}`,
   };
 };
-  const fetchWoName = async (interfaceNumber) => {
-    try {
-      const result = await getWoName(interfaceNumber);
-      if (result) {
-        setWorkOrderName(result);
-      }
-    } catch (error) {}
-  };
 
 
 const config = getTitleConfig();
@@ -638,10 +637,10 @@ const navigateToCustomerScreen = () => {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo || route?.custId,
                 wonum: route?.sono,
-                status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
-                woName: route?.woName ?? '' 
+                woName: route?.woName ?? '',
+                assignmentId: assignmentId,
               });
 }
 
@@ -760,9 +759,10 @@ const closeSyncErrorModal = () => {
 
       <Text
         numberOfLines={1}
+        ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 0 }, // suffix stays visible
+          { flexShrink: 1 }
         ]}
       >
         {config.labelSuffix}
@@ -810,7 +810,7 @@ const closeSyncErrorModal = () => {
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
-            {woDetails?.status || statusData?.status}
+            {woStatus || statusData?.status}
           </Text>
         </View>
       </View>
@@ -819,7 +819,6 @@ const closeSyncErrorModal = () => {
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
@@ -851,7 +850,6 @@ const closeSyncErrorModal = () => {
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        isFocused={isFocused}
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}
@@ -950,12 +948,11 @@ const styles = StyleSheet.create({
   },
 
   threeViews: orientation => ({
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    // paddingHorizontal: scale(5),
-    paddingVertical: moderateScale(2),
-  }),
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  justifyContent: 'space-between', // important
+}),
   filterMain: (iconSize, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
@@ -965,31 +962,30 @@ const styles = StyleSheet.create({
   }),
 filterMainTop: {
     minWidth: scale(50),
-    paddingRight: scale(5),
+    paddingRight: scale(4),
     flexDirection: 'row',
   justifyContent: 'flex-end',
   alignItems: 'center',
 },
 
-backButtonView: {
-    minWidth: scale(50),
-    paddingLeft: scale(5),
+  backButtonView: {
+  width: 50,
+  paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
 },
 
 titileView: {
-  flex: 1,
-  minWidth: 0,
-  overflow: 'hidden',
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  alignItems: 'center',
   justifyContent: 'center',
-  alignItems:'center',
-   paddingHorizontal: scale(4),
 },
-
   buttonContainerStyle: {
     flexDirection: 'row',
-    marginRight: scale(8),
+    marginRight: 10,
+    // backgroundColor:'orange'
   },
   prefixView: {
     flexDirection: 'row',
@@ -997,8 +993,8 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-    maxWidth:'100%',
-    flexShrink: 1,
-  },
+  maxWidth: '70%',
+  alignItems: 'center',
+},
 });
 

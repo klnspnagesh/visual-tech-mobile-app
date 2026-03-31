@@ -37,8 +37,17 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
   const IS_LARGE_SCREEN = layout.width > 500;
 
   const params = route?.params?.params ?? route?.params;
+ // Read screen param and set initial tab index
+  const getInitialIndex = () => {
+    switch (params?.screen) {
+      case 'settings': return 1;
+      case 'equipments': return 2;
+      case 'library': return 3;
+      default: return 0;
+    }
+  };
 
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(getInitialIndex); // lazy initializer
   const [title, setTitle] = useState(
     route?.params?.custItem?.Customer?.name
   );
@@ -197,6 +206,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
     fontSize: 13,
     marginTop: 2,
+    paddingHorizontal:4
   },
   indicator: {
   position: 'absolute',

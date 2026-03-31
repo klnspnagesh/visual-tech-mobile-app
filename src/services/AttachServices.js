@@ -157,7 +157,6 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
     }
 
     const responseData = await response.json();
-    console.log(responseData, "deleteVideoAttachmentById responseData");
     return responseData.success;
   } catch (error) {
     console.error("Error deleting attachment:", error);

@@ -82,7 +82,7 @@ import { scale } from '../../../utils/Responsive';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {showHideFields} = useTabData();
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const { subscribedPackages } = UseAppContext();
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
@@ -363,7 +363,6 @@ const HeaderName = () => {
           customerDesc: navWoData?.Customer?.description
             ? navWoData?.Customer?.description
             : '',
-          jobStatus: navWoData?.status,
           cookies: '',
           attachment: navWoData?.attachments,
           woObject: navWoData,
@@ -426,7 +425,6 @@ const HeaderName = () => {
           custNo: item?.Customer?.id,
           customerName: item?.Customer?.name,
           customerDesc: item?.Customer?.description || '',
-          jobStatus: item?.status,
           cookies: params?.cookies,
           attachment: item?.attachments,
           woObject: item,
@@ -702,7 +700,6 @@ const HeaderName = () => {
                           customerDesc: item?.Customer?.description
                             ? item?.Customer?.description
                             : '',
-                          jobStatus: item?.status,
                           cookies: params?.cookies,
                           attachment: item?.attachments,
                           woObject: item,
@@ -752,7 +749,6 @@ const HeaderName = () => {
                           customerName: item?.Customer?.name,
                           equipmentId: '',
                           customerDesc: item?.Customer?.description,
-                          jobStatus: item?.status,
                           pageName: 'equipment',
                           params: {
                             route: {

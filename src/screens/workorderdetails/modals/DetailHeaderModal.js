@@ -53,7 +53,6 @@ const DetailHeaderModal = ({
   handleWorkflowHeaderCloseModal,
   navigation,
   route,
-  isFocused,
   isSearch,
   handleNewStatusPush,
   title,

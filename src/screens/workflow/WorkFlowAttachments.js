@@ -179,7 +179,8 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         specificStepItem: attachmentItem.reference_id,
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
-        ImageModal: { closeModal }
+        ImageModal: { closeModal },
+        FromLibrary : true
       });
         }
    
@@ -369,6 +370,7 @@ const handleCloseImageModal = () => {
             removeAttachment(name, { updateIndex: true })
           }
           deleteAttachment={deleteAttachment}
+          FromLibrary = {true}
         />
       )}
 

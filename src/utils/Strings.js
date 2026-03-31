@@ -213,8 +213,9 @@ export default {
   // Work order details......
   WODETAILSDETAILS: 'Details',
   WODETAILSNOTES: 'Notes',
+  WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
-  WODETAILSADDITIONALFIELDS: 'Additional Fields',
+  WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
   WOEDITNOTE: 'Edit Note',
@@ -407,6 +408,7 @@ export default {
   WOHISTORY: 'Work Order History',
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
+  CONTACT_DELETE_QUESTION: 'Are you sure you want to delete the contact?',
 
   NOTECANNOTBESAVED: 'Note cannot be saved.',
   ECANNOTBESAVED: 'Equipment Cannot be saved.',

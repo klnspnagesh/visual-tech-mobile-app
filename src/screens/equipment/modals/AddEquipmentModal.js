@@ -79,7 +79,6 @@ const AddEquipmentModal = ({
                       navigation: navigation,
                       params: {
                         sono: route?.params?.sono,
-                        jobStatus: route?.params?.jobStatus,
                         custNo: route?.params?.custNo,
                         customerName: route?.params?.customerName,
                         interfacenumber: route?.params?.interfacenumber,
@@ -112,7 +111,6 @@ const AddEquipmentModal = ({
                       navigation: navigation,
                       params: {
                         sono: route?.params?.sono,
-                        jobStatus: route?.params?.jobStatus,
                         custNo: route?.params?.custNo,
                         customerName: route?.params?.customerName,
                         interfacenumber: route?.params?.interfacenumber,

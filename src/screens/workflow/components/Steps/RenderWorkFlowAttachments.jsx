@@ -25,6 +25,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../../../services/AttachServices';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -531,6 +532,10 @@ const RenderWorkFlowAttachments = ({route,
             for (const attachLink of attachmentlinkRecords) {
               await insertAttachmentLink(attachLink);
             }
+          }
+          if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+            const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+            getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
           }
           handlenoteImageFun(
             Object.assign(attachmentRecord, {

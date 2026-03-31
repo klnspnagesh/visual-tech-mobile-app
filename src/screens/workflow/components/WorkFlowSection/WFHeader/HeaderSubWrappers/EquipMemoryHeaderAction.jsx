@@ -18,6 +18,7 @@ import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { useLoginDetailsStore } from '../../../../../../store/globalStore';
+import { moderateScale, scale } from '../../../../../../utils/Responsive';
 
 
 const EquipMemoryHeaderAction = ({
@@ -82,7 +83,6 @@ const EquipMemoryHeaderAction = ({
                 params: {
                     equipment_id: 0,
                     sono: workflowHeaderRouteParams?.sono,
-                    jobStatus: workflowHeaderRouteParams?.jobStatus,
                     custNo: workflowHeaderRouteParams?.custNo,
                     customerName: workflowHeaderRouteParams?.customerName,
                     interfacenumber: workflowHeaderRouteParams?.interfacenumber,
@@ -109,7 +109,6 @@ const EquipMemoryHeaderAction = ({
             navigation: navigation,
             params: {
                 sono: workflowHeaderRouteParams?.sono,
-                jobStatus: workflowHeaderRouteParams?.jobStatus,
                 custNo: workflowHeaderRouteParams?.custNo,
                 customerName: workflowHeaderRouteParams?.customerName,
                 work_order_workflow_id:
@@ -159,7 +158,7 @@ const EquipMemoryHeaderAction = ({
 
             {/* EQUIPMENT ICONS */}
             {createEqpenable === true && (
-                <View style={{ paddingRight: 10 }}>
+                <View style={{borderRadius:moderateScale(4),paddingHorizontal: scale(4)}}>
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
                             testID="WorkFlowEqptEdit"
@@ -171,8 +170,8 @@ const EquipMemoryHeaderAction = ({
                             <Image
                                 source={require('../../../../../../assets/Images/EditEqptimg.png')}
                                 style={{
-                                    height: increaseIconSize(20, iconSize),
-                                    width: increaseIconSize(20, iconSize),
+                                    height: increaseIconSize(22, iconSize),
+                                    width: increaseIconSize(22, iconSize),
                                     resizeMode: 'contain',
                                 }}
                             />
@@ -211,7 +210,8 @@ const EquipMemoryHeaderAction = ({
                     accessibilityLabel={"memoryBoardBlue"}
                     onPressIn={() => blueMemoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
-                >
+                   >
+                
                     <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
@@ -242,7 +242,8 @@ const styles = {
     headerSideActionsView: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent:'center'
+        justifyContent:'center',
+        // paddingHorizontal: scale(4),
     },
      hitSlopEqptbtnStyle: {top: 10, bottom: 10, left: 5, right: 5}
 };

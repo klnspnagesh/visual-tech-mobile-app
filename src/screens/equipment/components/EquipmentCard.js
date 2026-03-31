@@ -94,7 +94,6 @@ const EquipmentCard = ({
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
-  const { setWorkOrderList } = useTabData();
   const newBuildRoute = route?.params?.params?.route
     ? route?.params?.params?.route
     : route?.params;
@@ -119,7 +118,6 @@ const EquipmentCard = ({
     useState(false);
 
   const [cardViewExpanded, setcardViewExpanded] = useState(true);
-  const [eqptmanualCount, seteqptmanualCount] = useState(0);
 
   const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
@@ -218,10 +216,11 @@ const EquipmentCard = ({
     }
   }, [getFlagForSocketRender]);
 
-  useFocusEffect(useCallback(()=>{
-     getEquipmentTags();
+  useFocusEffect(useCallback(() => {
+    getEquipmentTags();
+    checkMemoryBoard();
     getWoEquipmentAttachments()
-  },[]))
+  }, []))
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -239,27 +238,11 @@ const EquipmentCard = ({
   };
 
 
-  const manualsCount = async () => {
-    const netState = await NetInfo.fetch();
-    if (netState.isConnected) {
-      const EqptManualCount = await getManualCountAsync(
-        item?.manufacturer_code,
-        item?.model_number,
-      );
-      seteqptmanualCount(EqptManualCount?.count);
-    } else {
-      seteqptmanualCount(0);
-    }
-  };
 
   const removeItem = (woId, recentViewId) => {
     setIsInMemoryBoard(false);
   };
 
-  useEffect(() => {
-    checkMemoryBoard();
-    manualsCount();
-  }, [item, route?.params?.sono, checkMemoryBoard]);
 
       const checkMemoryBoard = async () => {
       const flag = await findByEquipmentRcentViewExists(
@@ -455,7 +438,6 @@ const EquipmentCard = ({
     woWfIds,
     eqpDeleteItem,
     route,
-    setWorkOrderList,
   }) => {
     const equipmentId = eqpDeleteItem?.equipment_id;
     const workOrderId =
@@ -469,7 +451,6 @@ const EquipmentCard = ({
       await deleteWorkflowEquipFun(
         equipmentId,
         wowfId,
-        setWorkOrderList,
         workOrderId
       );
     }
@@ -533,14 +514,12 @@ const EquipmentCard = ({
           woWfIds,
           eqpDeleteItem,
           route,
-          setWorkOrderList,
         });
       } else {
         await handleWorkflowEquipmentDelete({
           woWfIds,
           eqpDeleteItem,
           route,
-          setWorkOrderList,
         });
       }
       // DB DELETE
@@ -589,7 +568,37 @@ const EquipmentCard = ({
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
-          specificStepItem:attachmentItem.reference_id
+          specificStepItem:attachmentItem.reference_id,
+         equipmentProps : { equipmentName: item?.equipment_type,
+        equipmentId: item?.equipment_id,
+        id: uId,
+        route: newBuildRoute,
+        equipObj: item,
+        editable: false,
+        pageName:
+          route?.params?.pageName === 'equipment'
+            ? route?.params?.pageName
+            : pageName || route?.pageName,
+        from_screen: route?.params?.from_screen,
+        sono: woId || route?.params?.sono,
+        mBoardProps,
+        status: route?.params?.jobStatus
+          ? route?.params?.jobStatus
+          : route?.params?.status,
+        custName: route?.params?.custName
+          ? route?.params?.custName
+          : route.params.customerName,
+        custNo: route?.params?.custNo
+          ? route?.params?.custNo
+          : route?.params?.custItem,
+        interfacenumber: route?.params?.interfacenumber
+          ? route?.params?.interfacenumber
+          : route?.params?.route?.params?.interfacenumber
+            ? route?.params?.route?.params?.interfacenumber
+            : route?.params?.interface_number
+              ? route?.params?.interface_number
+              : null},
+        work_order_workflow_id: workorderworkflowid,
       });
     }
   };
@@ -683,9 +692,6 @@ const handleEquipNav = () => {
               from_screen: route?.params?.from_screen,
               sono: woId || route?.params?.sono,
               mBoardProps,
-              status: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : route?.params?.status,
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
@@ -722,9 +728,6 @@ const handleEquipNav = () => {
         from_screen: route?.params?.from_screen,
         sono: woId || route?.params?.sono,
         mBoardProps,
-        status: route?.params?.jobStatus
-          ? route?.params?.jobStatus
-          : route?.params?.status,
         custName: route?.params?.custName
           ? route?.params?.custName
           : route.params.customerName,
@@ -818,7 +821,7 @@ const goToEquipLink = async () => {
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <Pressable testID='EqprCard'
-        style={{ width: '96%', alignSelf: 'center' }}
+        style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
           if (pageName !== 'Customer') {
@@ -844,13 +847,13 @@ const goToEquipLink = async () => {
               </Text>}
              </Text>
                 
-              {eqptmanualCount > 0 && (
+              {/* {eqptmanualCount > 0 && (
                 <Pressable onPress={handleManualPress}>
                   <View style={{ paddingHorizontal: 5 }}>
                     <AnchorIcon width={25} height={25} />
                   </View>
                 </Pressable>
-              )}
+              )} */}
             </View>
             
             <View
@@ -862,7 +865,7 @@ const goToEquipLink = async () => {
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      // style={{marginRight:5}}
+                      //  style={{marginRight:5}}
                     />
                 </Pressable>
               {isInMemoryBoard ? (
@@ -899,7 +902,7 @@ const goToEquipLink = async () => {
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
-                      style={{marginRight:5}}
+                      // style={{marginRight:5}}
                     />
                   </Pressable>
              </View>
@@ -1107,7 +1110,8 @@ const styles = StyleSheet.create({
   gap: 3,
 },
   touchWrapper: {
-    paddingHorizontal: scale(2),
+    paddingHorizontal:scale(2),
+    margin:scale(2),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',

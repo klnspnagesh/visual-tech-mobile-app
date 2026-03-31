@@ -28,6 +28,7 @@ import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { ModalTestIds } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
+import Orientation from 'react-native-orientation-locker';
 
 const SharingOptionsModal = ({ visible, close, url, item }) => {
 
@@ -69,6 +70,26 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
 
   const iconSizeValue = increaseIconSize(22, iconSize);
 
+
+
+const handleQuickShare = async () => {
+  Orientation.getOrientation(async (orientation) => {
+    if (orientation.includes('LANDSCAPE')) {
+      Orientation.lockToLandscape();
+    } else {
+      Orientation.lockToPortrait();
+    }
+
+    try {
+      await shareFun(item);
+    } finally {
+      setTimeout(() => {
+        Orientation.unlockAllOrientations();
+      }, 1500);
+    }
+  });
+};
+
   return (
     <Modal
       supportedOrientations={['portrait', 'landscape']}
@@ -89,8 +110,8 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
 
                 <Pressable testID={ModalTestIds.shareModalClose}
                   onPress={close}
-                  style={styles.closeBtn}
-                  hitSlop={styles.hitSlop}>
+                  hitSlop={styles.hitSlop}
+                  style={styles.touchWrapper}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               </View>
@@ -117,7 +138,8 @@ const SharingOptionsModal = ({ visible, close, url, item }) => {
               <View style={styles.buttonsView}>
                 <Pressable
                   style={styles.btnView}
-                  onPress={() => shareFun(item)}>
+                  // onPress={() => shareFun(item)}
+                  onPress={handleQuickShare}>
                   <Image
                     source={require('../../../../assets/Images/Shareimg.png')}
                     style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
@@ -248,4 +270,10 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'black',
   }),
+      touchWrapper: {
+      padding: scale(4),
+      borderRadius: moderateScale(8),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
 });
