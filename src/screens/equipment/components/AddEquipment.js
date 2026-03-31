@@ -38,6 +38,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 
 const AddEquipment = ({route, navigation}) => {
@@ -57,7 +58,9 @@ const AddEquipment = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList,setworkflows,saveFlagForTabRender} = useTabData();
+  const { saveFlagForTabRender} = useTabData();
+  const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
+  const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
 
   const uiBackHandler = () => {
     if (
@@ -432,7 +435,6 @@ const AddEquipment = ({route, navigation}) => {
               await deleteWorkflowEquipFun(
                 id,
                 wfid,
-                setWorkOrderList,
                 route?.params?.sono,
               );
             }
@@ -490,24 +492,33 @@ const AddEquipment = ({route, navigation}) => {
         }
       }
 
-      if (updated_removedEquip?.length > 0 || filtered_list?.length > 0) {
-        setWorkOrderList(prevArr => {
-          let updatedList = prevArr;
+      if(updated_removedEquip?.length > 0){
+        updated_removedEquip?.map(item =>
+          deleteEquipmentById(item?.equipment_id, route?.params?.sono)
+        );
+      }
 
-          if (updated_removedEquip?.length > 0) {
-            updatedList = updatedList.filter(
-              item =>
-                !updated_removedEquip.some(
-                  it => it?.equipment_id === item?.equipment_id,
-                ),
-            );
-          }
+      if (filtered_list?.length > 0) {
+        // setWorkOrderList(prevArr => {
+        //   let updatedList = prevArr;
 
-          if (filtered_list?.length > 0) {
-            updatedList = [...updatedList, ...filtered_list];
-          }
-          return updatedList;
-        });
+        //   if (updated_removedEquip?.length > 0) {
+        //     updatedList = updatedList.filter(
+        //       item =>
+        //         !updated_removedEquip.some(
+        //           it => it?.equipment_id === item?.equipment_id,
+        //         ),
+        //     );
+        //   }
+
+        //   if (filtered_list?.length > 0) {
+        //     updatedList = [...updatedList, ...filtered_list];
+        //   }
+        //   return updatedList;
+        // });
+        filtered_list?.map(item =>
+          upsertEquipmentById(item, route?.params?.sono)
+        );
       }
 
       navigation.goBack();
@@ -522,7 +533,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         equipment_id: 0,
         sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -549,7 +559,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         sono: route?.params?.sono,
         assignmentId: assignmentId,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -758,7 +767,7 @@ const AddEquipment = ({route, navigation}) => {
               Number(item.equipment_id) ?? Math.random().toString();
             }}
             renderItem={renderEquipItem}
-            contentContainerStyle={{paddingBottom: 180}}
+            contentContainerStyle={{paddingBottom: 50}}
             ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
               No Customer Equipment found

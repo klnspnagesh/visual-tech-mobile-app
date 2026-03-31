@@ -32,6 +32,7 @@ import { isTablet } from 'react-native-device-info';
 import {Dimensions} from 'react-native';
 import {FontsFamily} from '../../../../utils/Values';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { moderateScale } from '../../../../utils/Responsive';
  
  
 export default function ViewFormIconButton({
@@ -365,12 +366,15 @@ const getCachedSplitFields = async () => {
 // -------------------------------------------------------------------
 const styles = StyleSheet.create({
   addquipment: {
-    marginRight: Platform.OS === 'android' ? 10 : 7,
+    marginRight: Platform.OS === 'android' ? 10 : 0,
+     justifyContent: "center",
+    alignItems: "center",
+    // padding: 4, // reduced padding
   },
   iconButton: {
-    backgroundColor: 'rgba(255,255,255,0.9)',
     justifyContent: 'center',
     alignItems: 'center',
+    borderRadius:moderateScale(8),
   },
   // modalOverlay: {
   //   flex: 1,

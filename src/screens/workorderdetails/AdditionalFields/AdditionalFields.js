@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use, useMemo } from 'react';
 import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
@@ -19,28 +19,30 @@ import {WoDetailsStyles} from '../WoDetailsStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
+import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 const AdditionalFields = ({
   additionalFields,
-  setAdditionalFields,
-  funExpand,
+  // setAdditionalFields,
+  // funExpand,
   additionalFieldsRes,
-  custDetails,
+  custDetails
 }) => {
   const {fontSize, iconSize} = useFontSize();
-
+  const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
+  const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const filteredAdditionaFields = additionalFieldsRes?.filter((field)=>(
+  const filteredAdditionalFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
 ));
   return (
     <Collapse
-      isExpanded={!additionalFields}
-      onToggle={isExpanded => setAdditionalFields(isExpanded)}>
+      isExpanded={!collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
+      onToggle={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}>
       <CollapseHeader>
-        {filteredAdditionaFields?.length > 0 && (<Pressable
-          onPress={() => funExpand(Strings.ADDITIONAL_FIELDS)}
+        {filteredAdditionalFields?.length > 0 && (<Pressable
+          onPress={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={styles.mainView}>

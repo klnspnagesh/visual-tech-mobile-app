@@ -42,6 +42,24 @@ const insertOrReplaceBulkObjects = async tableData => {
   }
 };
 
+export const insertOrReplaceCrticalData = async (tableName, objects) => {
+  if (!objects || objects.length === 0) return;
+  const columns = Object.keys(objects[0]).join(', ');
+  const placeholders = Object.keys(objects[0])
+    .map(() => '?')
+    .join(', ');
+  const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
+  // Prepare batch execution
+  const queries = objects.map(object => ({
+    sql: insertOrReplaceQuery,
+    args: Object.values(object),
+  }));
+  // Execute queries in batch
+  await executeTransaction(async tx => {
+    await executeBatch(tx, queries, tableName);
+  });
+};
+
 // Function to execute multiple SQL statements in a single transaction
 const executeTransaction = callback => {
   return new Promise((resolve, reject) => {

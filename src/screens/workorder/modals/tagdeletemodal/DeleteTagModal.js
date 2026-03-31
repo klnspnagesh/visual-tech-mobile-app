@@ -4,8 +4,6 @@ import {
   Text,
   Modal,
   ScrollView,
-  StyleSheet,
-  Pressable
 } from 'react-native';
 import Strings from '../../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../../workflow/WorkFlowModals/WorkFlowModalStyles';
@@ -16,17 +14,10 @@ import {
 } from '../../../../services/WorkOrderService';
 import Colors from '../../../../utils/Colors';
 import {
-  alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
   increaseIconSize,
-  JustifyContentProps,
-  LettersSpacing,
   ModalPositions,
 } from '../../../../utils/Values';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import db from '../../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
@@ -34,6 +25,7 @@ import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
+import DynamicButton from '../../../../components/DynamicButton';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -97,43 +89,18 @@ const DeleteTagModal = ({
                     </ScrollView>
 
                     <View style={WorkFlowModalStyles.buttons}>
-                      <Pressable
-                        style={styles.cancelButton}
+                      <DynamicButton
+                        title={Strings.CANCEL}
+                        Icon={CloseMainIcon}
+                        btnSizeValue={iconSizeValue}
                         onPress={handleDeleteTagModal}
-                        activeOpacity={0.7}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}>
-                          <Text style={styles.buttonText2(fontSize)}>
-                            {Strings.CANCEL}
-                          </Text>
-                          <CloseMainIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-
-                      <Pressable
-                        style={styles.saveButton}
+                      />
+                      <DynamicButton
+                        title={Strings.DELETE}
+                        Icon={DeleteIcon}
+                        btnSizeValue={iconSizeValue}
                         onPress={DeleteTag}
-                        activeOpacity={0.7}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                          }}>
-                          <Text style={styles.buttonText(fontSize)}>
-                            {Strings.DELETE}
-                          </Text>
-                          <DeleteIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
+                       />
                     </View>
                   </View>
                 </View>
@@ -148,52 +115,3 @@ const DeleteTagModal = ({
 };
 
 export default DeleteTagModal;
-const styles = StyleSheet.create({
-  saveButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  cancelButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
-  buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
-});
