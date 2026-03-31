@@ -58,7 +58,7 @@ const AddEquipment = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList, saveFlagForTabRender} = useTabData();
+  const { saveFlagForTabRender} = useTabData();
   const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
   const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
 
@@ -493,7 +493,9 @@ const AddEquipment = ({route, navigation}) => {
       }
 
       if(updated_removedEquip?.length > 0){
-        deleteEquipmentById(updated_removedEquip?.[0]?.equipment_id, route?.params?.sono);
+        updated_removedEquip?.map(item =>
+          deleteEquipmentById(item?.equipment_id, route?.params?.sono)
+        );
       }
 
       if (filtered_list?.length > 0) {
@@ -514,7 +516,9 @@ const AddEquipment = ({route, navigation}) => {
         //   }
         //   return updatedList;
         // });
-      upsertEquipmentById(filtered_list?.[0], route?.params?.sono);
+        filtered_list?.map(item =>
+          upsertEquipmentById(item, route?.params?.sono)
+        );
       }
 
       navigation.goBack();

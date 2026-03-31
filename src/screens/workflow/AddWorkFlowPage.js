@@ -118,7 +118,7 @@ import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbA
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
-    setWorkOrderList,setWorkorderAttachments
+    setWorkorderAttachments
   } = useTabData();
 
   const batchUpdateWorkflows = useWorkflowAsyncStore(state => state.batchUpdateWorkflows);
@@ -778,7 +778,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           deleteWorkorderWorkflowBasedOnId(
             work_order_workflow_id,
             equipmentResultValue,
-            setWorkOrderList,
             sono,
           ),
           deleteWorkorderWorkflowBasedOnIdTag(work_order_workflow_id),

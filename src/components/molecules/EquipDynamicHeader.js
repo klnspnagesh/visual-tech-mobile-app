@@ -670,7 +670,7 @@ const EquipDynamicHeader = ({
         props3={isInSelection}
         navigation={navigation}
         sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
+        // handleNewStatusPush={handleNewStatusPush}
       />
 
       {selectedDocPickerModalVisible && (<AttachPickerModal

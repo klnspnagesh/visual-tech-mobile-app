@@ -520,10 +520,7 @@ const expandAllCustomersHandle = () => {
  
     switch (fromScreen) {
       case Strings.WORKORDERLIST:
-        navigation.navigate('BottomtabsNavigation', {
-          screen: 'work order',
-          params: { woName },
-        });
+        navigation.goBack();
         return;
  
       case Strings.FILEROOM:

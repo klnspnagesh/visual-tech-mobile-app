@@ -16,8 +16,7 @@ export default function TopSocketSyncHandler({
 }) {
 
     const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
-    const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
+    const { 
       workorderAttachments, setWorkorderAttachments} = useTabData();
       const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     // ------------- State -------------
@@ -94,18 +93,12 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
-    // 🚀 ALWAYS process socket payload (light processing)
+    // 🚀 ALWAYS process socket payload (light processing)  fetchFlag,
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
       workOrderData: socketPayload,
       sono,
       resetFlagForSocketRender,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags,
-      customerId,
-      additionalContacts,
-      setAdditionalContacts,
       workorderAttachments,
       setWorkorderAttachments,
       assignmentId
