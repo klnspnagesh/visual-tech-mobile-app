@@ -61,6 +61,7 @@ import { EquipmentTestIds } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import Strings from '../../utils/Strings';
+import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 
 const EquipDynamicHeader = ({
@@ -72,7 +73,7 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
-   const {setWorkorderAttachments} = useTabData();
+
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const [cameraLoading, setcameraLoading] = React.useState(false);
@@ -80,9 +81,7 @@ const EquipDynamicHeader = ({
     params: {sono: route?.params?.sono, eqptId: route?.params?.equipmentId},
   });
   const [isInSelection, setIsInSelection] = React.useState(false);
-  const [prevStatus, setPrevStatus] = React.useState(
-    route?.jobStatus ? route?.jobStatus : route?.params?.status,
-  );
+  
   const [action, setAction] = React.useState(false ? action : true);
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
@@ -98,11 +97,6 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
 
-  const isFocused = useIsFocused();
-
-  const handleNewStatusPush = newStatus => {
-    setPrevStatus(newStatus);
-  };
 
   const isConnected = useIsConnected();
 
@@ -126,11 +120,6 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
     getcustName();
   }, []);
 
-  React.useEffect(() => {
-    prevStatus === Status.TO_DO ? setAction(true) : setAction(false);
-    setPrevStatus(route?.jobStatus ? route?.jobStatus : route?.params?.status);
-  }, [prevStatus, isFocused, title, route?.jobStatus, route?.params?.status]);
-
   const refreshnewEquipment = () => {
     navigation.goBack();
   };
@@ -143,7 +132,6 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
       navigation: navigation,
       params: {
         sono: params?.sono,
-        jobStatus: params?.jobStatus ? params?.jobStatus : params?.status,
         custNo: params?.custNo ? params?.custNo : params?.custnum,
         interfacenumber: params?.interfacenumber,
         customerName: params?.customerName
@@ -598,7 +586,6 @@ const handleMediaCaptured = async (video, type) => {
                           navigation: navigation,
                           params: {
                             sono: route?.sono,
-                            jobStatus: route?.jobStatus,
                             custNo: route?.custNo,
                             customerName: route?.customerName,
                             interfacenumber:
@@ -623,7 +610,6 @@ const handleMediaCaptured = async (video, type) => {
                           params: {
                             equipment_id: 0,
                             sono: route?.sono,
-                            jobStatus: route?.jobStatus,
                             custNo: route?.custNo,
                             customerName: route?.customerName,
                             interfacenumber:
@@ -676,7 +662,6 @@ const handleMediaCaptured = async (video, type) => {
                 screen: 'INFO_CUSTOMER',
                 custItem: params?.custNo || params?.custId || params?.custItem,
                 wonum: params?.sono,
-                status: params?.jobStatus,
                 interfacenumber: params?.interfacenumber,
                 custName: params?.customerName || params?.custName,
                 from_screen: 'equipment',
@@ -711,10 +696,9 @@ const handleMediaCaptured = async (video, type) => {
       <SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
-        handleNewStatusPush={handleNewStatusPush}
+        // handleNewStatusPush={handleNewStatusPush}
       />
 
       {selectedDocPickerModalVisible && (<AttachPickerModal
@@ -817,7 +801,8 @@ const styles = StyleSheet.create({
     alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-     paddingHorizontal: 5,
+     paddingHorizontal: scale(4),
+    //  backgroundColor:'red',
     marginTop: 1,
   }),
   filterMain: {
@@ -839,8 +824,6 @@ const styles = StyleSheet.create({
   backButtonView: {
     width: 30,
      justifyContent: 'center',
-    // alignItems: 'center',
-    // backgroundColor: 'orange',
   },
   rightIcon: {
     marginBottom: 5,

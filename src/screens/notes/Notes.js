@@ -37,6 +37,8 @@ import {useWebSocket} from '../WebSocket/WebSocketContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import { SubNavigation } from '../../navigation/SubNavigation';
+import { useAssignmentNotes } from '../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Notes = ({route, navigation}) => {
@@ -45,7 +47,6 @@ const Notes = ({route, navigation}) => {
     navigateTwoStop,
     custNo,
     customerName,
-    jobStatus,
     selectedNoteId,
     action,
     EsLintIssue,
@@ -53,20 +54,25 @@ const Notes = ({route, navigation}) => {
     isCustomerNotes,
     isDetailsNotes,
     handleCustomerSelectedNoteId,
+    assignmentId
   } = route.params;
 
-  const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
+  // const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
+  const notesByIdMap = useAssignmentNotes(assignmentId);
+  const upsertNotesById = useWorkOrderListStore(state => state.upsertNotesById);
+  const deleteNoteById = useWorkOrderListStore(state => state.deleteNoteById);
+  const prevStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status);
+
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
   const [WoData, setWoData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const isFocused = useIsFocused();
 
   const [notesSearchModalVisible, setNotesSearchModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState(0);
-  const [HighlightedNoteId, setHighlightedNoteId] = useState(null);
-  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
+
   const [search, setSearch] = React.useState('');
   const [noteList, setNoteList] = React.useState([]);
   const [noteListforFilter, setNoteListforFilter] = React.useState([]);
@@ -90,9 +96,7 @@ const Notes = ({route, navigation}) => {
     setNoteModalVisible(!isNoteModalVisible);
   };
   const handleDeletedNotePush = deletedNoteId => {
-    setServiceOrderNotes(prevNotes =>
-      prevNotes.filter(note => note.note_id !== deletedNoteId),
-    );
+    notesByIdMap.length > 0 && deleteNoteById(deletedNoteId, sono);
     setNoteList(prevNotes =>
       prevNotes.filter(note => note.note_id !== deletedNoteId),
     );
@@ -114,15 +118,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      setServiceOrderNotes(updatedNoteList);
+      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
-      setServiceOrderNotes(prevNotes => [
-        ...prevNotes,
-        mapSourceToTarget(instantnote),
-      ]);
+      notesByIdMap.length > 0 && upsertNotesById([mapSourceToTarget(instantnote)], sono);
       setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
@@ -264,7 +264,7 @@ const Notes = ({route, navigation}) => {
             }
             setNoteListforFilter(detailnotes);
             setNoteList(detailnotes);
-            setServiceOrderNotes(detailnotes);
+            notesByIdMap.length > 0 && upsertNotesById(detailnotes, sono);
           } else {
             setLoading(false);
           }
@@ -292,7 +292,7 @@ const Notes = ({route, navigation}) => {
     };
     setSelectedNoteId2(noteObj?.id);
     if (isEdited) {
-      const updatedNoteList = serviceOrderNotes.map(note => {
+      const updatedNoteList = noteList.map(note => {
         if (note.note_id.toString() === noteObj?.id.toString()) {
           return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
@@ -300,11 +300,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      setServiceOrderNotes(updatedNoteList);
+      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setNoteList(prevNotes => [targetObj, ...prevNotes]);
-      setServiceOrderNotes(prevNotes => [targetObj, ...prevNotes]);
+      notesByIdMap.length > 0 && upsertNotesById([targetObj, ...prevNotes], sono);
       setNoteListforFilter(prevNotes => [targetObj, ...prevNotes]);
     }
   };
@@ -321,7 +321,6 @@ const Notes = ({route, navigation}) => {
               detailnotes.push(results.rows.item(i));
             }
             setNoteList(detailnotes);
-            setServiceOrderNotes(detailnotes);
             setNoteListforFilter(detailnotes);
           } else {
             setLoading(false);
@@ -335,7 +334,7 @@ const Notes = ({route, navigation}) => {
   useFocusEffect(
     React.useCallback(() => {
       const {fetchFlag, workOrderData} = getFlagForSocketRender();
-      if (!serviceOrderNotes?.length) {
+      if (!notesByIdMap?.length) {
         if (custnotes) {
           getcustomerpageNotes();
         } else {
@@ -351,7 +350,6 @@ const Notes = ({route, navigation}) => {
       custnotes,
       getcustomerpageNotes,
       getdetailspageNotes,
-      serviceOrderNotes,
       getFlagForSocketRender,
     ]),
   );
@@ -359,17 +357,17 @@ const Notes = ({route, navigation}) => {
     if (custnotes) {
       getcustomerpageNotes();
     } else {
-      setNoteList(serviceOrderNotes);
-      setNoteListforFilter(serviceOrderNotes);
+      setNoteList(notesByIdMap);
+      setNoteListforFilter(notesByIdMap);
     }
-  }, [serviceOrderNotes]);
+  }, []);
 
   const navigateToCustomerScreen = () => {
     navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
       screen: 'INFO_CUSTOMER',
       custItem: route?.params?.custNo,
       wonum: route?.params?.sono,
-      status: route?.params?.jobStatus,
+      assignmentId: route?.params?.assignmentId,
       interfacenumber: route?.params?.interface_number,
       custName: route?.params?.customerName,
       woName: route?.woName ?? '',
@@ -388,7 +386,7 @@ const Notes = ({route, navigation}) => {
           interfacenumber: params?.interface_number,
           custNo: params?.custNo,
           customerName: params?.customerName,
-          jobStatus: params?.jobStatus,
+          assignmentId: params?.assignmentId,
         },
         navigation,
       });
@@ -493,9 +491,8 @@ const Notes = ({route, navigation}) => {
       <View style={NotesStyles.flaListView}>
         <FlatList
           data={noteList?.sort((a, b) => b.note_id - a.note_id)}
-          extraData={serviceOrderNotes}
           keyExtractor={item => item.note_id}
-          initialNumToRender={serviceOrderNotes?.length}
+          initialNumToRender={noteList?.length}
           renderItem={({item}) => (
             <NotesItem
               item={item}
@@ -534,7 +531,6 @@ const Notes = ({route, navigation}) => {
         NoteModalVisible={isNoteModalVisible}
         handleNoteModal={toggleModal}
         sono={sono}
-        jobStatus={jobStatus}
         interfacenumber={sono}
         custNo={custNo}
         customerName={

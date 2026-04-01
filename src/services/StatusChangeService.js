@@ -1,8 +1,9 @@
 import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
+import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
-import { getToken } from "../store/globalStore";
+import { getToken, useLoginDetailsStore } from "../store/globalStore";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
 import Strings from "../utils/Strings";
 
@@ -162,21 +163,38 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
 
 
 
-export const updateStatusForWorkOrderAndAssignment = (workOrderId, woStatus,assignStatus, assignmentId) => {
+export const updateStatusForWorkOrderAndAssignment = (
+  workOrderId, woStatus, assignStatus, assignmentId
+) => {
+  const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
+  
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `UPDATE work_order 
          SET status = ? 
          WHERE work_order_id = ?`,
-        [woStatus, Number(workOrderId)]
+        [woStatus, Number(workOrderId)],
+        () => {
+          updateWorkOrderField(assignmentId, 'status', woStatus);
+        },
+        (_, error) => {
+          console.error('Work order update failed:', error);
+          return true; 
+        }
       );
-
       tx.executeSql(
         `UPDATE assignment 
          SET status = ? 
-         WHERE work_order_id = ? and assignment_id = ?`,
-        [assignStatus, Number(workOrderId), Number(assignmentId)]
+         WHERE work_order_id = ? AND assignment_id = ?`,
+        [assignStatus, Number(workOrderId), Number(assignmentId)],
+        () => {
+          updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
+        },
+        (_, error) => {
+          console.error('Assignment update failed:', error);
+          return true; 
+        }
       );
     },
     (error) => {
@@ -367,6 +385,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
 
           // 2) Find the assignment/workorder whose LATEST row is still STARTED
           // Join assignment for interface_number, join work_order for customer_id
+          const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           tx.executeSql(
             `
             SELECT 
@@ -389,10 +408,11 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
                   AND t2.work_order_id = t.work_order_id
               )
               AND UPPER(t.status) = 'STARTED'
+              AND a.technician_code = ?
             ORDER BY t.work_order_timesheet_id DESC
             LIMIT 1
             `,
-            [],
+            [currentTechCode],
             (_, res2) => {
               if (res2.rows.length > 0) {
                 const row = res2.rows.item(0);

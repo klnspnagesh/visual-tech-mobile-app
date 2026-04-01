@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { FlexProps, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
+import { FlexProps, FontsFamily, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
 import Loader from '../../utils/Loader';
 import {
   PDF,
@@ -41,6 +41,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
+import { scale } from '../../utils/Responsive';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -417,7 +418,7 @@ return (
 
   return (
     <View style={LibraryStyles.mainView}>
-      <View style={LibraryStyles.subView} />
+
       {!loading ? (
        <FlashList
   data={listData}
@@ -473,16 +474,20 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   }),
    headerContainer: {
-    height: 30,
+    height: scale(20),
     justifyContent: "center",
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(2),
     // borderBottomWidth: 1,
     borderBottomColor: "#ccc",
+    alignItems:'center'
   },
 
   headerText: {
-    fontSize: 16,
-    fontWeight: "600",
+    // fontSize: 16,
+    // fontWeight: "600",
+    fontFamily:FontsFamily.SOFIAPROSEMIBOLD,
     color: "#000",
+    letterSpacing:0.2,
+    paddingHorizontal: scale(2),
   },
 });

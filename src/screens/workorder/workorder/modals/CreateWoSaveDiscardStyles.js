@@ -14,6 +14,7 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import {WINDOWWIDTH} from '../../../../utils/constants';
+import { scale } from '../../../../utils/Responsive';
 
 export const CreateWoSaveDiscardStyles = StyleSheet.create({
   mainView: {
@@ -33,7 +34,7 @@ export const CreateWoSaveDiscardStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   modalView: {
-    padding: 7,
+    padding: scale(6),
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',

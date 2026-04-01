@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable,ActivityIndicator } from 'react-native';
 import Colors from '../utils/Colors';
 import {
   FlexProps,
@@ -10,28 +10,48 @@ import {
 } from '../utils/Values';
 
 const DynamicButton = ({
+  testID,
   title,
   Icon,
   onPress,
   btnSizeValue = 20,
-  style = {}, // 👈 Single style object
+  style = {},
+  loading = false,
+  disabled = false,
+
 }) => {
+  const isDisabled = disabled || loading;
   return (
     <Pressable
-      style={[styles.buttonContainer, style.container]}
+      style={[
+        styles.buttonContainer,
+        isDisabled && styles.disabledBtn,
+        style,
+      ]}
       onPress={onPress}
-      activeOpacity={0.7}
+      disabled={isDisabled}
+      testID={testID}
     >
       <View style={styles.innerView}>
-        <Text style={[styles.buttonText, style.text]}>{title}</Text>
-        {Icon && (
-          <Icon
-            width={btnSizeValue}
-            height={btnSizeValue}
-            style={[{ marginLeft: 8 }, style.icon]}
-          />
+        <Text
+          style={[
+            styles.buttonText,
+            loading && { opacity: 0 },
+          ]}
+        >
+          {title}
+        </Text>
+        {Icon && !loading && (
+          <Icon width={btnSizeValue} height={btnSizeValue} />
         )}
       </View>
+      {loading && (
+        <ActivityIndicator
+          size="small"
+          color={Colors.blue7}
+          style={styles.loader}
+        />
+      )}
     </Pressable>
   );
 };
@@ -60,5 +80,19 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
+    marginRight: 6,
+  },
+ loader: {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+
+  disabledBtn: {
+    opacity: 0.6,
   },
 });

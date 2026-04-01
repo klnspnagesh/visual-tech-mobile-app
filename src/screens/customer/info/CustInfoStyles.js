@@ -13,6 +13,7 @@ import {
   IconSizes,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import { scale } from '../../../utils/Responsive';
 
 export const WoDetailsStyles = StyleSheet.create({
   mainView: {
@@ -62,7 +63,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: paddingValues.PADDING_5,
+    // paddingLeft: paddingValues.PADDING_5,
     // marginTop: 4,
     // marginLeft: 4,
   }),
@@ -92,13 +93,14 @@ export const WoDetailsStyles = StyleSheet.create({
     borderRadius: 20,
   }),
   DetailsRighttagView: {
-    height: 20,
-    width: 55,
     backgroundColor: Colors.gray_7,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 10,
+    borderRadius: scale(12),
+    marginTop: scale(2),
+    paddingHorizontal: scale(6),
+    paddingVertical: scale(2),
   },
   DetailsRightTagTxt: fontSize => ({
     color: Colors.white,
@@ -448,7 +450,7 @@ export const WoDetailsStyles = StyleSheet.create({
   pencilIconView: {marginTop: 7},
   callIconView: {marginLeft: 8},
   contactView: {
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(4),
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

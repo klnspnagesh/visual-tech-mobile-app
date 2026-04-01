@@ -60,8 +60,9 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
+import { scale } from '../../utils/Responsive';
  
  
 const CustDynamicHeader = ({route, navigation, title}) => {
@@ -538,17 +539,15 @@ const expandAllCustomersHandle = () => {
       custName,
       customerDesc,
       status,
-      params
+      params,
+      assignmentId
     } = route || {};
  
     const fromScreen = from_screen || params?.from_screen || '';
  
     switch (fromScreen) {
       case Strings.WORKORDERLIST:
-        navigation.navigate('BottomtabsNavigation', {
-          screen: 'work order',
-          params: { woName },
-        });
+        navigation.goBack();
         return;
  
       case Strings.FILEROOM:
@@ -565,7 +564,6 @@ const expandAllCustomersHandle = () => {
           to: NOTES,
           params: {
             sono: wonum,
-            jobStatus: status,
             custNo: custItem,
             customerName: custName,
             action: Strings.WORKORDERNOTE,
@@ -573,6 +571,7 @@ const expandAllCustomersHandle = () => {
             isDetailsNotes: true,
             interface_number: interfacenumber || wonum,
             on_Press: Strings.WONOTES,
+            assignmentId: assignmentId,
           },
           navigation: navigation,
         });
@@ -587,9 +586,9 @@ const expandAllCustomersHandle = () => {
             custNo: custItem,
             customerName: custName,
             customerDesc,
-            jobStatus: status,
             woObject: custItem,
             woName: params?.woName || woName || '',
+            assignmentId: assignmentId,
           },
           navigation,
         });
@@ -651,7 +650,6 @@ const renderNameView = useCallback(
         navigation: navigation,
         params: {
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,
@@ -671,7 +669,6 @@ const renderNameView = useCallback(
         params: {
           equipment_id: 0,
           sono: 0,
-          jobStatus: route?.status,
           custNo: route?.custItem,
           customerName: route?.custName,
           interfacenumber: route?.interfacenumber,
@@ -699,7 +696,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24}/>
+            <EditPencilIcon width={24} height={24} />
           </Pressable>
         );
  
@@ -878,12 +875,14 @@ title2: fontSize => ({
   },
   backButtonView: {
     alignSelf:'center',
-    justifyContent:'center'
+    justifyContent:'center',
+    paddingHorizontal:scale(4),
   },
   iconsView: {
     width: '30%',
     alignItems: 'flex-end',
     justifyContent: 'center',
+    paddingHorizontal:scale(2)
   },
   centerContainer: {
   height: 30,

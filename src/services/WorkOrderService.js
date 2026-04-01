@@ -34,16 +34,13 @@ export const getWorkorderDetailsasync = async (
   sono,
   user,
   custNo,
-  additional_fields,
 ) => {
   try {
     // Check if there is an internet connection
     const res = {
       WorkOrderDetails: await fetchDetails(
-        user,
         sono,
         custNo,
-        additional_fields,
       ),
     };
     return res;
@@ -99,13 +96,13 @@ export const shareFun = async item => {
     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
 
   const assignIdValue =
-  item?.assignment_id ??
-  item?.assignId ??
-  item?.assignmentId;
+    item?.assignment_id ??
+    item?.assignId ??
+    item?.assignmentId;
 
-const woidAndAssign = encodeURIComponent(
-  `woid=${item?.id}&assign_id=${assignIdValue}`
-);
+  const woidAndAssign = encodeURIComponent(
+    `woid=${item?.id}&assign_id=${assignIdValue}`
+  );
 
   const message =
     Environment.shareUrl +
@@ -113,6 +110,7 @@ const woidAndAssign = encodeURIComponent(
 
   Share.share({ message }).catch();
 };
+
 
 export const addNewTag = async inpObj => {
   try {

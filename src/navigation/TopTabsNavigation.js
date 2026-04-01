@@ -34,19 +34,14 @@ const WorkdetailsComponent = ({ params, navigation, syncFlag }) => (
 );
 
 const WorkFlowComponent = ({ params, navigation }) => {
-  const handleWoStatusFun = useCallback((res) => {
-    if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-    }
-  }, []);
+
   return (
     <View style={{marginTop:10,flex:1}}>
-  <WorkFlow
-      route={{params}}
-      navigation={navigation}
-      handleWoStatusFun={handleWoStatusFun}
-      jobStatus={params?.jobStatus}
-    />
+      <WorkFlow
+        route={{ params }}
+        navigation={navigation}
+
+      />
     </View>
   
   );
@@ -120,16 +115,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
 
   
   // ---------- status handler ----------
-  const WoStatusFun = useCallback((res) => {
-    if (!res?.data?.status) return;
 
-    setParams(prev => ({
-      ...prev,
-      jobStatus: res.data.status,
-    }));
-
-    saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-  }, []);
 
   // ---------- routes ----------
   const routes = useMemo(() => {
@@ -151,7 +137,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     }
 
     return base;
-  }, [subscribedPackages, params?.jobStatus]);
+  }, [subscribedPackages]);
 
 
   const goToWorkflowTab = useCallback(() => {
@@ -253,7 +239,7 @@ const renderScene = useCallback(
         sono={params?.sono}
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
-        handleWoStatusFun={WoStatusFun}
+        // handleWoStatusFun={WoStatusFun}
         customerNameField={customerNameField}
       />
 

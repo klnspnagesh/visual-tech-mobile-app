@@ -23,7 +23,8 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure, uploadVideoToAzureBlob } from '../../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachServices';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { VideoUploadProgressModal } from '../../../../components/molecules/VideoUploadProgressModal';
 
 const RenderWorkFlowAttachments = ({route,
@@ -557,7 +558,11 @@ const handleMediaCaptured = async (video, type) => {
           await insertAttachmentLink(attachLink);
         }
       }
-
+      
+ if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+            const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+            getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
+          }
       // ── 10. handlenoteImageFun ─────────────────────────────────────────
       // ✅ Kept your original handlenoteImageFun call with all original args
       handlenoteImageFun(
