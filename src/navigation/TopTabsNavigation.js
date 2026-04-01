@@ -104,6 +104,21 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     
   }
 
+  // When navigating to this screen with a specific tab (e.g. from Library footer),
+  // the component may already be mounted so useState won't re-initialize.
+  // This effect keeps the active tab in sync with route.params.screen changes.
+  useEffect(() => {
+    const screen = route?.params?.screen;
+    if (!screen || !routes?.length) return;
+    const foundIndex = routes.findIndex(
+      r => r.title?.toLowerCase() === screen?.toLowerCase()
+    );
+    if (foundIndex !== -1) {
+      setIndex(foundIndex);
+    }
+  }, [route?.params?.screen, routes]);
+
+  
   // ---------- status handler ----------
   const WoStatusFun = useCallback((res) => {
     if (!res?.data?.status) return;

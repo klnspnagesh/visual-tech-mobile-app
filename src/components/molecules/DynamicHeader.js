@@ -108,6 +108,7 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
@@ -302,11 +303,11 @@ const DynamicHeader = ({
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
-  setcameraLoading(true);
-  setUploadProgress(0); // ← make sure this state exists: const [uploadProgress, setUploadProgress] = useState(0);
+  setIsVideoUploading(true);
+  setUploadProgress(0);
 
   const resetLoadingStates = () => {
-    setcameraLoading(false);
+    setIsVideoUploading(false);
     setUploadProgress(0);
   };
 
@@ -940,7 +941,7 @@ const closeSyncErrorModal = () => {
         handleModal={DataSyncModalVisible}
       />}
       <VideoUploadProgressModal
-  visible={cameraLoading}
+  visible={isVideoUploading}
   progress={uploadProgress}
 />
     </>

@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Modal, StyleSheet, Pressable, Alert, ActivityIndicator} from 'react-native';
+import {View, Modal, StyleSheet, Pressable, Alert, ActivityIndicator, Text} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -30,13 +30,24 @@ const VideoModal = ({
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
-  const allDevices = Object.values(devices);
 
-  const backCamera = allDevices.find(
-    d =>
-      d.position === 'back' && d.physicalDevices?.includes('wide-angle-camera'),
-  );
-  const frontCamera = allDevices.find(d => d.position === 'front');
+  const getCameraByPosition = (position) => {
+    if (!devices) return null;
+    const allDevices = Object.values(devices).flatMap(d => d?.devices ? d.devices : [d]);
+    let camera = allDevices.find(
+      d =>
+        d.position === position &&
+        d.physicalDevices?.length === 1 &&
+        d.physicalDevices[0] === 'wide-angle-camera' &&
+        d.minZoom <= 1,
+    );
+    if (!camera) camera = allDevices.find(d => d.position === position && d.minZoom <= 1);
+    if (!camera) camera = allDevices.find(d => d.position === position);
+    return camera || null;
+  };
+
+  const backCamera = getCameraByPosition('back');
+  const frontCamera = getCameraByPosition('front');
   const device = cameraFlip ? frontCamera : backCamera;
 
   if (device == null || !hasPermission) return <View />; // Return empty view if device is not yet loaded
@@ -80,17 +91,16 @@ const VideoModal = ({
           {/* Record Button */}
           <Pressable
             testID='Record'
-            style={styles.recordButton}
+            style={[styles.recordButton, RecVideo && styles.recordingButton]}
             disabled={isSaving}
             onPress={() =>
               RecVideo ? stopRecording(cameraRef) : takeVideo(cameraRef)
             }>
-            <View
-              style={[
-                styles.innerCircle,
-                RecVideo && { backgroundColor: 'red' }, // red while recording
-              ]}
-            />
+            {RecVideo ? (
+              <Text style={styles.recText}>REC</Text>
+            ) : (
+              <View style={styles.innerCircle} />
+            )}
           </Pressable>
           {/* Switch Camera Button */}
           <Pressable style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
@@ -155,6 +165,16 @@ const styles = StyleSheet.create({
     borderRadius: 27.5,
     backgroundColor: '#fff',
   },
+  recordingButton: {
+    backgroundColor: 'red',
+    borderColor: '#fff',
+  },
+  recText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 18,
+    letterSpacing: 1,
+  },
   switchButton: {
     position: 'absolute',
     bottom: 40,
@@ -174,4 +194,5 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
 });
+ 
  

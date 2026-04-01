@@ -63,6 +63,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const [isDragging, setIsDragging] = useState(false);
   const [dragTime, setDragTime] = useState(0);
   const [seekBarWidth, setSeekBarWidth] = useState(1);
+  const [hasEnded, setHasEnded] = useState(false);
  
   const TOTAL_BARS = 24;
  
@@ -128,13 +129,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const resetControlsTimeout = useCallback(() => {
     if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
     setShowControls(true);
- 
-    if (fullscreen && !paused && !hasError) {
-      controlsTimeoutRef.current = setTimeout(() => {
-        setShowControls(false);
-      }, 3000);
-    }
-  }, [fullscreen, paused, hasError]);
+  }, []);
  
   useEffect(() => {
     resetControlsTimeout();
@@ -391,6 +386,7 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
  
       onEnd={() => {
         setPaused(true);
+        setHasEnded(true);
         currentRef.current = duration;
       }}
  
@@ -573,30 +569,37 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
           videoComponent
         )}
  
-        {!isLoading && showControls && !hasError && (
+        {!isLoading && !hasError && (
           <View style={[
             styles.controlsContainer,
             fullscreen && isLandscape && { paddingBottom: 40 },
           ]}>
-            {paused && (
-              <Pressable
-                onPress={() => {
-                  if (currentRef.current >= duration - 0.3) {
-                    videoRef.current?.seek(0);
-                    currentRef.current = 0;
-                  }
+            <Pressable
+              onPress={() => {
+                if (hasEnded) {
+                  videoRef.current?.seek(0);
+                  currentRef.current = 0;
+                  setHasEnded(false);
                   setPaused(false);
-                  resetControlsTimeout();
-                }}
-                style={styles.centerPlay}
-              >
-                <Icon
-                  name="play"
-                  size={50}
-                  color="#fff"
-                />
-              </Pressable>
-            )}
+                } else {
+                  setPaused((p) => !p);
+                }
+                resetControlsTimeout();
+              }}
+              style={[
+                styles.centerPlay,
+                !paused && !hasEnded && { backgroundColor: 'transparent' },
+              ]}
+            >
+              {hasEnded ? (
+                <View style={styles.replayContainer}>
+                  <Icon name="refresh-circle" size={60} color="#fff" />
+                  <Text style={styles.replayText}>Replay</Text>
+                </View>
+              ) : paused ? (
+                <Icon name="play" size={50} color="#fff" />
+              ) : null}
+            </Pressable>
  
             <View style={styles.bottomControls}>
               <Pressable
@@ -783,6 +786,16 @@ const styles = StyleSheet.create({
     right: 0,
     top: 0,
     bottom: 0,
+  },
+  replayContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  replayText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+    marginTop: 6,
   },
   bottomControls: {
     flexDirection: "row",
