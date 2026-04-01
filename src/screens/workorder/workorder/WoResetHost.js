@@ -1,0 +1,188 @@
+import React, { useCallback, useEffect, useMemo } from 'react'
+import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
+import { useWebSocket } from '../../WebSocket/WebSocketContext';
+import { useFocusEffect } from '@react-navigation/native';
+import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
+import { notesTagsTypes } from '../../../utils/constants';
+import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
+
+export default function WoResetHost() {
+    const clearZustData = useWorkflowDataStore.getState().clearZustData;
+      const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
+
+    useFocusEffect(
+       useCallback(() => {
+          clearZustData();
+
+        }, [clearZustData])
+      );
+
+  useEffect(() => {
+      const {fetchFlag, workOrderData} = getFlagForSocketRender();
+    if (fetchFlag) {
+      setSocketUpdate(fetchFlag, workOrderData);
+    }
+  }, [ setSocketUpdate, getFlagForSocketRender]);
+
+
+  
+const setSocketUpdate = useCallback(
+  async (fetchFlag, workOrderData) => {
+    if (!fetchFlag || !workOrderData) return;
+
+    const store = useWorkOrderListStore.getState();
+
+    // 👉 Normalize input (array OR object → single structure)
+    const isArray = Array.isArray(workOrderData);
+
+    const record1 = isArray ? workOrderData?.[0] : workOrderData;
+    const record2 = isArray ? workOrderData?.[1] : null;
+
+    const first = Array.isArray(record1) ? record1?.[0] : record1;
+
+    const table = first?.tableName;
+    const operation = first?.operation;
+    const obj = first?.objects?.[0];
+
+    const sono =
+      obj?.work_order_id ||
+      obj?.reference_id ||
+      record1?.objects?.[0]?.work_order_id;
+
+    try {
+      switch (table) {
+        // ✅ WORK ORDER
+        case 'work_order': {
+          if (!isArray) break;
+          const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+          const assignmentId = record2?.objects?.[0]?.assignment_id;
+          const technicianId = record2?.objects?.[0]?.technician_code;
+          if(Tech_Id !== technicianId) break;
+          const workorder = await fetchDetails(
+            MathTruncHandler(obj?.work_order_id),
+            obj?.customer_id,
+            obj?.interface_number,
+            obj?.assignmentStatus || '',
+            assignmentId,
+            obj?.reference_type
+          );
+
+          if (workorder) {
+            store.addAssignmentWithDetails(workorder);
+          }
+          break;
+        }
+        case 'contact': {
+          const custId = obj?.customer_id
+          store.upsertContactById(obj, custId)
+          break;
+        }
+
+        // ✅ WORKFLOW
+        case 'work_order_workflow': {
+          if (operation === 'INSERT' || operation === 'DELETE') {
+            store.getWoStatsBasedOnId(sono, { workflow: true });
+          }
+          break;
+        }
+
+        // ✅ RECENT VIEW
+        case 'recent_view': {
+          if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          const assignmentIds = await getAssignIdsViaOnWoId(
+            obj?.work_order_id
+          );
+
+          assignmentIds.forEach(id => {
+            store.updateWorkOrderField(
+              id,
+              'isRecentViewExist',
+              operation !== 'DELETE'
+            );
+          });
+
+          break;
+        }
+
+        // ✅ ATTACHMENT
+        case 'attachment': {
+          if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (operation === 'DELETE' || operation === 'INSERT') {
+            store.getWoStatsBasedOnId(sono, { attachment: true });
+          }
+          break;
+        }
+
+        // ✅ TAG
+        case 'tag': {
+          if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (operation === 'DELETE') {
+            store.deleteTagById(obj?.id, obj?.reference_id);
+          } else {
+            store.upsertTagById(
+              { ...obj, id: obj?.tag_id },
+              obj?.reference_id
+            );
+          }
+          break;
+        }
+
+        // ✅ EQUIPMENT
+        case 'work_order_equipment': {
+          const equipData = isArray
+            ? record2?.objects?.[0]
+            : obj;
+
+          if (operation === 'DELETE') {
+            store.deleteEquipmentById(
+              equipData?.equipment_id,
+              equipData?.work_order_id
+            );
+          } else {
+            store.upsertEquipmentById(
+              equipData,
+              obj?.work_order_id
+            );
+          }
+          break;
+        }
+
+        // ✅ NOTE
+        case 'note': {
+          if (obj?.reference_type !== notesTagsTypes.work_order) break;
+
+          if (operation === 'DELETE') {
+            store.deleteNoteById(obj?.note_id, obj?.reference_id);
+          } else {
+            store.upsertNotesById([obj], obj?.reference_id);
+          }
+          break;
+        }
+
+        default:
+          break;
+      }
+    } catch (error) {
+      console.error('Error processing socket update:', error);
+    } finally {
+      resetFlagForSocketRender();
+    }
+  },
+  [resetFlagForSocketRender]
+);
+
+
+   const rendereComp = useMemo(() => {
+       return (<></>);
+    },[])
+    return rendereComp;
+}
+
