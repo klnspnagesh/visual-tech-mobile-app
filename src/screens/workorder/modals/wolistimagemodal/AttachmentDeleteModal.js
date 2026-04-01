@@ -43,6 +43,7 @@ const AttachmentDeleteModal = ({
   deleteAttachment,
   attachType,
   contactProfileDelete,
+  FromLibrary,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
@@ -73,14 +74,13 @@ const AttachmentDeleteModal = ({
       const attachName = attachment_name ?? file_name ?? filename;
 
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
-
-      if (deleteReferenceType !== referenceType) {
+if(FromLibrary){
+    if (deleteReferenceType !== referenceType ) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");
         return;
       }
-
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
@@ -136,8 +136,13 @@ const AttachmentDeleteModal = ({
       }
 
       TotalAttachmentsFilter(attachName);
-
-    } catch (error) {
+}
+else {
+    showingMessage = true;
+        setMessageModalVisible(true);
+        return;
+}
+} catch (error) {
       console.error(error, "attachmentsDelete error");
     } finally {
       setAttachDeleteProgress(false);
@@ -244,8 +249,6 @@ const AttachmentDeleteModal = ({
                   showMessage={'This file can only be deleted from its original location.'}
                   multipleActions={false}
                   primaryResponseButton={"Ok"}
-                  // secondaryResponseButton={"Cancel"}
-                  // closeModal={handleCancel}
                 />}
       </Modal>
     </View>

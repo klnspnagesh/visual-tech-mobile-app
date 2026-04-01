@@ -471,6 +471,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                     workorder_step_id: item?.workorder_step_id,
                     workorder_workflow_id:
                       item?.workorder_workflow_id,
+                      created_date: item?.created_date,
                   });
                 }
               }

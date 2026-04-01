@@ -167,7 +167,8 @@ const Library = ({ route, navigation }) => {
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
-        specificStepItem: attachmentItem.reference_id
+        specificStepItem: attachmentItem.reference_id,
+        FromLibrary : true
       });
     }
   }, [
@@ -257,7 +258,8 @@ const Library = ({ route, navigation }) => {
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
-        specificStepItem: attachmentItem.reference_id
+        specificStepItem: attachmentItem.reference_id,
+        FromLibrary : true
       });
     }, 0);
   }
@@ -442,6 +444,7 @@ return (
             removeAttachment(name, { updateIndex: true })
           }
           specificStepItem={attachmentItem?.reference_id}
+          FromLibrary = {true}
         />
       )}
       <View style={LibraryStyles.bottomLine} />

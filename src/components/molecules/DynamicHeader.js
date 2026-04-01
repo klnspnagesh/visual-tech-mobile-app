@@ -402,7 +402,7 @@ const handleMediaCaptured = async (video, type) => {
 
 
     // Success
-    Alert.alert('Success', 'Video uploaded!');
+    // Alert.alert('Success', 'Video uploaded!');
     // clean up local files if wanted
     await RNFS.unlink(originalUri).catch(() => { });
     if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
@@ -555,7 +555,7 @@ const handleMediaCaptured = async (video, type) => {
   ) => {
     if (inpObj?.type?.includes('video/')) {
      await handleMediaCaptured(inpObj, 'video');
-      return;
+      return true;
     }
     const newObj = {
       ...inpObj,
@@ -579,6 +579,7 @@ const handleMediaCaptured = async (video, type) => {
     }
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
+    return true;
     // handleWorkFlowHeaderModal();
   };
 

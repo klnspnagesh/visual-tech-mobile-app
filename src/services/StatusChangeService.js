@@ -3,7 +3,7 @@ import InternetConnectionCheck from "../components/molecules/InternetConnectionC
 import Environment from "../config/Environment";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
-import { getToken } from "../store/globalStore";
+import { getToken, useLoginDetailsStore } from "../store/globalStore";
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
 import Strings from "../utils/Strings";
 
@@ -385,6 +385,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
 
           // 2) Find the assignment/workorder whose LATEST row is still STARTED
           // Join assignment for interface_number, join work_order for customer_id
+          const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           tx.executeSql(
             `
             SELECT 
@@ -407,10 +408,11 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
                   AND t2.work_order_id = t.work_order_id
               )
               AND UPPER(t.status) = 'STARTED'
+              AND a.technician_code = ?
             ORDER BY t.work_order_timesheet_id DESC
             LIMIT 1
             `,
-            [],
+            [currentTechCode],
             (_, res2) => {
               if (res2.rows.length > 0) {
                 const row = res2.rows.item(0);
