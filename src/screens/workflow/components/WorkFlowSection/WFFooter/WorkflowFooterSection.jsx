@@ -8,16 +8,16 @@ import { ORIGINALWOMASTERFIELDS, Status } from "../../../../../utils/constants";
 import { FlexProps, increaseIconSize } from "../../../../../utils/Values";
 import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import useLabourStore from "../../../../../components/TopDetailLabour/LabourStore";
+import useWorkOrderDetailsStore from "../../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore";
 
 function WorkflowFooterSection({
   workflows,
-  jobStatus,
   navigation,
   sono,
-  handleWoStatusFun,
+  assignmentId,
 }) {
     const { fontSize, iconSize } = useFontSize();
-    const {showHideFields} = useTabData();
+    const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
     const statusData = useLabourStore(state => state.statusData);
     const [workFlowStatusModalVisible, setWorkFlowStatusModalVisible] = useState(false);
     if (!workflows || workflows.length === 0) return null;
@@ -63,8 +63,8 @@ function WorkflowFooterSection({
             }
             navigation={navigation}
             sono={sono}
-            jobStatus={jobStatus}
-            handleWoStatusFun={handleWoStatusFun}
+            assignmentId={assignmentId}
+            status={statusData.status}
           />
         )}</>
   );

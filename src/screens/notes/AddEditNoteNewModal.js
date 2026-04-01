@@ -51,6 +51,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import DynamicButton from '../../components/DynamicButton';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -337,7 +338,6 @@ const AddEditNoteNewModal = React.memo(({
                     to: NOTES,
                     params: {
                       sono: sono,
-                      jobStatus: prevStatus,
                       custNo: custNo,
                       customerName: customerName,
                       action: Strings.WORKORDERNOTE,
@@ -601,7 +601,8 @@ const AddEditNoteNewModal = React.memo(({
     <Modal
       animationType={Strings.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
+      // transparent={true}
+      backdropColor={"rgba(0, 0, 0, 0.1)"}
       propagateSwipe={true}
       visible={openModal}
       style={{ flex: 1 }}>
@@ -660,43 +661,29 @@ const AddEditNoteNewModal = React.memo(({
 
 
                 <View style={styles.buttons}>
-                  <Pressable
+                  <DynamicButton
                     testID='cancelNote'
+                    title={Strings.CANCEL}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
                     onPress={handleCancelButton}
-                    style={styles.cancelButton}>
-                    <View
-                      style={styles.cancelViewBtn}>
-                      <Text style={styles.buttonText2(fontSize)}>
-                        {Strings.CANCEL}
-                      </Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </View>
-                  </Pressable>
-
-                  {noteLoading ? (
-                    <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.blue7} />
-                    </View>
-                  ) : (
-                    <Pressable
-                      style={styles.saveButton}
-                      disabled={aiLoading}
-                      onPress={
-                        isWorkflowsAdd && isWorkflows
-                          ? forWorkflowAddNote
-                          : isWorkflows
-                            ? forWorkflowEditNote
-                            : addEditNoteFun
-                      }>
-                      <Text style={styles.buttonText(fontSize)}>
-                        {Strings.SAVE}
-                      </Text>
-                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  )}
+                    disabled={aiLoading || noteLoading}
+                    
+                  />
+                  <DynamicButton
+                    title={Strings.SAVE}
+                    Icon={SaveIcon}
+                    btnSizeValue={iconSizeValue}
+                    disabled={aiLoading}
+                    loading={noteLoading}
+                    onPress={
+                      isWorkflowsAdd && isWorkflows
+                        ? forWorkflowAddNote
+                        : isWorkflows
+                          ? forWorkflowEditNote
+                          : addEditNoteFun
+                    }
+                  />
                 </View>
               </View>
             </View>

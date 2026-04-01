@@ -71,10 +71,10 @@ const AttachPickerModal = ({
     const companyId = await getUserFromStorageAsync('companyId');
 
     try {
-      // ✅ Ask for permission first
+      //  Ask for permission first
       const granted = await requestPickerPermission(type);
       if (!granted) return;
-
+await new Promise(resolve => setTimeout(resolve, 300));
       let res;
 
       switch (type) {
@@ -82,22 +82,29 @@ const AttachPickerModal = ({
           handleNextPageNavigation();
           break;
 
-      case PickerTypes.DOCUMENT:
+ case PickerTypes.DOCUMENT:
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
-    selectionLimit: 0,
+    selectionLimit: 10,
     includeBase64: true,
   });
 
   const assets = galleryAttach.assets;
   if (!assets || assets.length === 0) break;
+// ✅ HARD LIMIT ENFORCEMENT
+if (assets.length > 10) {
+  Alert.alert(
+    'Limit exceeded',
+    'Maximum 10 files allowed. Extra files will be ignored.'
+  );
 
+  assets = assets.slice(0, 10); 
+}
   setLoading(true);
 
-  // ✅ wrap entire upload loop in a Promise
-  await new Promise(async (resolve) => {
-    const results = { success: [], failed: [] };
+  const results = { success: [], failed: [] };
 
+  try {
     for (const asset of assets) {
       try {
         if (asset.type?.startsWith('image')) {
@@ -109,6 +116,7 @@ const AttachPickerModal = ({
             80,
             0
           );
+
           await PostAttachmentMedia(
             {
               ...asset,
@@ -129,55 +137,57 @@ const AttachPickerModal = ({
             companyId,
           );
         }
-        results.success.push(asset.fileName);
+
+        results.success.push(asset.fileName || asset.name || 'file');
       } catch (error) {
         console.error(`Failed: ${asset.fileName}`, error?.message);
-        results.failed.push(asset.fileName);
+        results.failed.push(asset.fileName || asset.name || 'file');
       }
     }
+  } finally {
+    setLoading(false);
+  }
 
-    resolve(results); // ✅ resolves only after ALL assets processed
-  }).then((results) => {
-    setLoading(false); // ✅ hide loader only after all done
+  if (results.failed.length > 0) {
+    Alert.alert(
+      'Upload Summary',
+      `${results.success.length} uploaded successfully.\n${results.failed.length} failed: ${results.failed.join(', ')}`,
+    );
+  }
 
-    if (results.failed.length > 0) {
-      Alert.alert(
-        'Upload Summary',
-        `${results.success.length} uploaded successfully.\n${results.failed.length} failed: ${results.failed.join(', ')}`,
-      );
-    }
-
-    // ✅ close modal only after everything is done
-    handleAttachPickerModal();
-    closeModal();
-  });
+  handleAttachPickerModal();
+  closeModal();
 
   break;
-
 case PickerTypes.PICKERAUDIO:
   res = await pick({
-    type:
-      mode === 'gallery'
-        ? [types.images]
-        : [types.images, types.audio, types.video, types.pdf, types.plainText],
+    type: [types.images, types.audio, types.video, types.pdf, types.plainText],
     allowMultiSelection: true,
+    mode: 'import',
   });
 
   if (!res || res.length === 0) break;
 
-  const allowedTypes =
-    mode === 'gallery'
-      ? ['image/']
-      : ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+  if (!Array.isArray(res)) {
+    res = [res];
+  }
 
-  const allowedExtensions =
-    mode === 'gallery'
-      ? ['jpg', 'jpeg', 'png', 'heic', 'webp']
-      : ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+  if (res.length > 10) {
+    Alert.alert(
+      'Limit exceeded',
+      'Maximum 10 files allowed. Extra files will be ignored.'
+    );
+
+    res = res.slice(0, 10); 
+  }
+
+  const allowedTypes =['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+
+  const allowedExtensions =['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
 
   setLoading(true);
 
-  // ✅ wrap entire upload loop in a Promise
+  //  wrap entire upload loop in a Promise
   await new Promise(async (resolve) => {
     const audioResults = { success: [], failed: [] };
 
@@ -216,9 +226,9 @@ case PickerTypes.PICKERAUDIO:
       }
     }
 
-    resolve(audioResults); // ✅ resolves only after ALL files processed
+    resolve(audioResults); //  resolves only after ALL files processed
   }).then((audioResults) => {
-    setLoading(false); // ✅ hide loader only after all done
+    setLoading(false); //  hide loader only after all done
 
     if (audioResults.failed.length > 0) {
       Alert.alert(
@@ -227,7 +237,7 @@ case PickerTypes.PICKERAUDIO:
       );
     }
 
-    // ✅ close modal only after everything is done
+    //  close modal only after everything is done
     handleAttachPickerModal();
     closeModal();
   });
@@ -320,11 +330,11 @@ case PickerTypes.PICKERAUDIO:
   );
 
   if (ifFileExists) {
-    // ✅ throw so loop tracks it as failed
+    //  throw so loop tracks it as failed
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  // ✅ wrap handleimg in a Promise so we await its full completion
+  //  wrap handleimg in a Promise so we await its full completion
   await new Promise((resolve, reject) => {
     try {
       let img = {
@@ -339,7 +349,7 @@ case PickerTypes.PICKERAUDIO:
       };
       mediapicker === 'true' && handleMediaImg(inpObj);
       handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      resolve(); // ✅ resolves after handleimg is called
+      resolve(); //  resolves after handleimg is called
     } catch (error) {
       reject(error);
     }

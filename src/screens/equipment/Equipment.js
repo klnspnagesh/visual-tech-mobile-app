@@ -55,6 +55,8 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { scale } from '../../utils/Responsive';
+import AddIcon from '../../assets/Images/plus.svg';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -327,7 +329,6 @@ const closeSyncErrorModal = () => {
 
   const commonParams = {
     sono: currentRoute?.sono,
-    jobStatus: currentRoute?.jobStatus,
     custNo: currentRoute?.custNo,
     customerName: currentRoute?.customerName,
     interfacenumber:
@@ -393,23 +394,16 @@ const closeSyncErrorModal = () => {
             </View>
             <View style={styles.cameraIcon}>
               <View>
-                <View style={styles.Addbutton}>
-             <Pressable
-  style={({ pressed }) => ({
-    opacity: pressed ? 0.4 : 1,
-  })}
-  onPress={handleAddEquipmentPress}
->
-  <Image
-    source={require('../../assets/Images/Addimg.png')}
-    style={{
-      width: IconSizes.SEMISMALL,
-      height: IconSizes.SEMISMALL,
-      resizeMode: 'contain',
-    }}
-  />
-</Pressable>
-                </View>
+          
+                <Pressable
+                  style={({ pressed }) => ({
+                    opacity: pressed ? 0.4 : 1,
+                  })}
+                  onPress={handleAddEquipmentPress}>
+                  <AddIcon width={24} height={24} />
+
+                </Pressable>
+                
               </View>
             </View>
           </View>
@@ -421,7 +415,6 @@ const closeSyncErrorModal = () => {
                   screen: 'INFO_CUSTOMER',
                   custItem: params?.custNo || params?.custId,
                   wonum: params?.sono,
-                  status: params?.jobStatus,
                   interfacenumber: params?.interfacenumber,
                   custName: params?.customerName,
                   from_screen: 'equipment',
@@ -682,5 +675,6 @@ const styles = StyleSheet.create({
     width: 30,
      justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal:scale(4),
   },
 });

@@ -16,8 +16,7 @@ export default function TopSocketSyncHandler({
 }) {
 
     const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
-    const { setWorkOrderList, expandedSteps,
-        setExpandedSteps, setServiceOrderNotes, setworkodrDetailsTags , additionalContacts, setAdditionalContacts,
+    const { 
       workorderAttachments, setWorkorderAttachments} = useTabData();
       const setLabourStatus = useLabourStore(state => state.setLabourStatus);
     // ------------- State -------------
@@ -60,12 +59,12 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       const first = payloadArray[0];
 
       // ensure this event is only for this WorkOrder
-      if (Number(first?.work_order_id) === Number(sono)) {
-        const isMemoryBoardDelete =
-          payloadArray[0]?.tableName === 'recent_view' &&
-          payloadArray[0]?.operation === 'DELETE';
-          EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
-      }
+      // if (Number(first?.work_order_id) === Number(sono)) {
+      //   const isMemoryBoardDelete =
+      //     payloadArray[0]?.tableName === 'recent_view' &&
+      //     payloadArray[0]?.operation === 'DELETE';
+      //     EventRegister.emit("DETAIL_SYNC_CALL", isMemoryBoardDelete);
+      // }
     }
 
     if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "time_sheet") {
@@ -94,18 +93,12 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
         return; // Skip processing if assignmentId does not match
       }
     }
-    // 🚀 ALWAYS process socket payload (light processing)
+    // 🚀 ALWAYS process socket payload (light processing)  fetchFlag,
     await processSocketWorkOrderData({
       fetchFlag: shouldFetch,
       workOrderData: socketPayload,
       sono,
       resetFlagForSocketRender,
-      setWorkOrderList,
-      setServiceOrderNotes,
-      setworkodrDetailsTags,
-      customerId,
-      additionalContacts,
-      setAdditionalContacts,
       workorderAttachments,
       setWorkorderAttachments,
       assignmentId
