@@ -105,74 +105,89 @@ export async function uploadLargeVideoToAzure({
   // ── 1. File size ──────────────────────────────────────────────────────────
   const stat = await RNFS.stat(filePath);
   const fileSize = Number(stat.size);
-  const totalChunks = Math.ceil(fileSize / chunkSize);
   const blockIds = [];
   let uploadedBytes = 0;
 
 
-  // ── 2. Upload each block ──────────────────────────────────────────────────
-  for (let i = 0; i < totalChunks; i++) {
-    const start            = i * chunkSize;
-    const end              = Math.min(start + chunkSize, fileSize);
-    const currentChunkSize = end - start;
+  // ── 2. Upload each block via ReactNativeBlobUtil readStream ──────────────
+  // iOS: RNFS.read() fails with "NSInteger is unsupported" for large offsets;
+  // ReactNativeBlobUtil.fs.readStream avoids the native bridge issue entirely.
+  await new Promise((resolve, reject) => {
+    let chunkIdx = 0;
+    let uploadQueue = Promise.resolve();
 
-    const blockId = Buffer.from(String(i).padStart(6, '0')).toString('base64');
-    blockIds.push(blockId);
+    ReactNativeBlobUtil.fs.readStream(filePath, 'base64', chunkSize)
+      .then(ifstream => {
+        ifstream.open();
 
-    // ✅ RNFS.read reads exact bytes at offset — no padding issues
-    const chunkBase64 = await RNFS.read(filePath, currentChunkSize, start, 'base64');
+        ifstream.onData(chunkBase64 => {
+          const i = chunkIdx++;
+          const start = i * chunkSize;
+          const currentChunkSize = Math.min(chunkSize, fileSize - start);
 
-    let lastErr;
-    let success = false;
+          const blockId = Buffer.from(String(i).padStart(6, '0')).toString('base64');
+          blockIds.push(blockId);
 
-    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-      try {
-        const blockUrl = sasBlobUrl.includes('?')
-          ? `${sasBlobUrl}&comp=block&blockid=${encodeURIComponent(blockId)}`
-          : `${sasBlobUrl}?comp=block&blockid=${encodeURIComponent(blockId)}`;
+          uploadQueue = uploadQueue.then(async () => {
+            let lastErr;
+            let success = false;
 
+            for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+              try {
+                const blockUrl = sasBlobUrl.includes('?')
+                  ? `${sasBlobUrl}&comp=block&blockid=${encodeURIComponent(blockId)}`
+                  : `${sasBlobUrl}?comp=block&blockid=${encodeURIComponent(blockId)}`;
 
-        // ✅ Pass base64 string — RNBlobUtil sends it as binary automatically
-        const resp = await ReactNativeBlobUtil.fetch(
-          'PUT',
-          blockUrl,
-          {
-            'Content-Type':   'application/octet-stream',
-            'Content-Length': String(currentChunkSize),
-          },
-          chunkBase64
-        );
+                const resp = await ReactNativeBlobUtil.fetch(
+                  'PUT',
+                  blockUrl,
+                  {
+                    'Content-Type':   'application/octet-stream',
+                    'Content-Length': String(currentChunkSize),
+                  },
+                  chunkBase64
+                );
 
-        const status = resp?.respInfo?.status;
+                const status = resp?.respInfo?.status;
 
-        if (status !== 201) {
-          const body = typeof resp?.text === 'function'
-            ? await resp.text()
-            : 'no body';
-          console.error(`✗ Chunk ${i + 1} Azure error:`, body);
-          throw new Error(`Block upload failed [${status}]: ${body}`);
-        }
+                if (status !== 201) {
+                  const body = typeof resp?.text === 'function'
+                    ? await resp.text()
+                    : 'no body';
+                  console.error(`✗ Chunk ${i + 1} Azure error:`, body);
+                  throw new Error(`Block upload failed [${status}]: ${body}`);
+                }
 
-        uploadedBytes += currentChunkSize;
-        const percent = Math.round((uploadedBytes / fileSize) * 100);
-        onProgress?.(percent, uploadedBytes, fileSize);
-        success = true;
-        break;
+                uploadedBytes += currentChunkSize;
+                const percent = Math.round((uploadedBytes / fileSize) * 100);
+                onProgress?.(percent, uploadedBytes, fileSize);
+                success = true;
+                break;
 
-      } catch (err) {
-        lastErr = err;
-        console.warn(`✗ Chunk ${i + 1} attempt ${attempt + 1} failed:`, err.message);
-        if (attempt < MAX_RETRIES - 1) {
-          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-        }
-      }
-    }
+              } catch (err) {
+                lastErr = err;
+                console.warn(`✗ Chunk ${i + 1} attempt ${attempt + 1} failed:`, err.message);
+                if (attempt < MAX_RETRIES - 1) {
+                  await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+                }
+              }
+            }
 
-    if (!success) {
-      console.error(`❌ Chunk ${i + 1} exhausted all retries. Aborting.`);
-      throw lastErr;
-    }
-  }
+            if (!success) {
+              console.error(`❌ Chunk ${i + 1} exhausted all retries. Aborting.`);
+              throw lastErr;
+            }
+          });
+        });
+
+        ifstream.onEnd(() => {
+          uploadQueue.then(resolve).catch(reject);
+        });
+
+        ifstream.onError(reject);
+      })
+      .catch(reject);
+  });
 
   // ── 3. Commit ─────────────────────────────────────────────────────────────
 
