@@ -2233,6 +2233,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}
                 maxLength={480}
+                showCounter={true}
                 label={
                   getFieldName(
                     ORIGINALEQPTMASTERFIELDS.EQPTNOTE,

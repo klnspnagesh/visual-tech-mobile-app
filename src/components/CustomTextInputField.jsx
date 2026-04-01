@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TextInput, Alert, Pressable, TouchableWithoutFeedback, Platform } from 'react-native'
+import { StyleSheet, Text, View, TextInput, Platform } from 'react-native'
 import React, { forwardRef } from 'react'
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues } from '../utils/Values';
@@ -24,15 +24,26 @@ const CustomTextInputField = forwardRef((
         onLayout,
         onFocus,
          leftPrefix,
+        valueLength,
+        showCounter = false,
     }, ref) => {
-    if (!preferancesVisibilty) {
-        return null
-    }
-    const handlePress = () => {
-        if (ref?.current) {
-            ref.current.focus(); // focus the TextInput
-        }
-    }
+
+    if (!preferancesVisibilty) return null;
+    
+
+const currentLength = value?.length > 0 ? value.length : 0;
+
+const counterText =
+    showCounter && currentLength > 0
+        ? (valueLength
+            ? valueLength
+            : maxLength
+                ? `${currentLength}/${maxLength}`
+                : `${currentLength}`)
+        : null;
+
+
+
     return (
         <View
             onLayout={onLayout}
@@ -40,8 +51,8 @@ const CustomTextInputField = forwardRef((
         >
            {label &&  <Text style={styles.labelText}>
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
-            </Text> }
-            {/* <TouchableWithoutFeedback onPress={handlePress}> */}
+            </Text>
+            }
             <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
@@ -68,6 +79,11 @@ const CustomTextInputField = forwardRef((
                         <LogoComponent />
                     </View>
                 }
+                {counterText && (
+                    <Text style={styles.counterInsideText}>
+                        {counterText}
+                    </Text>
+                )}
             </View>
             {/* </TouchableWithoutFeedback> */}
             {/* {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>} */}
@@ -84,7 +100,6 @@ const styles = StyleSheet.create({
         color: Colors.black,
         fontSize: FontsValues.SEMIMEDIUM,
         marginVertical: 4,
-        // paddingHorizontal: 8,
     },
     requiredIconColor: {
         color: "#f00"
@@ -95,6 +110,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderRadius: 8,
         backgroundColor: isDisabled ? Colors.gray5 : '',
+        position: 'relative',
          minHeight: Platform.OS ==='ios' && 40,
                 paddingTop:Platform.OS ==='ios' && 6,
                 paddingVertical:Platform.OS ==='ios' &&10
@@ -114,8 +130,15 @@ const styles = StyleSheet.create({
     fontSize: 14,
     alignSelf: 'center',
     paddingLeft: 8,
-    // paddingRight: 4,
     color: Colors.black,
 },
-
-})
+    counterInsideText: {
+        position: 'absolute',
+        bottom: 4,
+        right: 8,
+        fontSize: 11,
+        // color: isNearLimit ? '#f00' : '#888',
+         color:  '#888',
+        fontFamily: FontsFamily.SOFIAPRO,
+    },
+});
