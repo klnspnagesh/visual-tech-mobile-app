@@ -307,6 +307,11 @@ const DynamicHeader = ({
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
+  // Close the camera modal first so its native layer is removed on iOS
+  // before the progress modal tries to render on top.
+  setvideoModalVisible(false);
+  setVideoSwitch(false);
+
   setIsVideoUploading(true);
   setUploadProgress(0);
 
@@ -405,9 +410,6 @@ const handleMediaCaptured = async (video, type) => {
 
       // ── 9. Save locally + emit event ──────────────────────────────────
       // ✅ Kept your original event name 'EventListener for Library add'
-      setvideoModalVisible(false);
-      setVideoSwitch(false);
-
       EventRegister.emit('EventListener for Library add', {
         ...attachmentRecord,
         file_path: attachmentRecord?.path_url,
