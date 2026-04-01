@@ -10,6 +10,7 @@ import RenderNoteIconButton from './RenderNoteIconButton'
 import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
+import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 
 const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStepLevel }) => {
       const { fontSize, iconSize } = useFontSize();
@@ -69,7 +70,7 @@ const TableComponent = ({item, handleCheckbox,navigation,route,sono,completeStep
         item={item}
       />
             
-                <RenderNotesSection/>
+                {/* <RenderNotesSection/> */}
 
               </View>
             )

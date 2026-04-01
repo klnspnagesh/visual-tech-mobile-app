@@ -12,11 +12,14 @@ import {
 
 import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
-import { ModalPositions } from '../../../utils/Values';
+import { increaseIconSize, ModalPositions } from '../../../utils/Values';
 import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useFontSize } from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
+import DynamicButton from '../../../components/DynamicButton';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -30,8 +33,8 @@ const ContactDeleteModal = ({
      setdeleteCartLoader
 }) => {
     const orientation = HandleModeChange();
-    const { fontSize } = useFontSize();
-
+    const { fontSize,iconSize } = useFontSize();
+  const iconSizeValue = increaseIconSize(22, iconSize);
 
   const handleDeleteCartItem = () => {
   handleDeleteItem(); // parent controls loader
@@ -62,34 +65,21 @@ const ContactDeleteModal = ({
                             </View>
                             <View>
                                 <View style={WorkFlowModalStyles.buttons}>
-                                    <CustomButton
-                                        btnStyle={[
-                                            WorkFlowModalStyles.customButtonEqpt(orientation),
-                                            deleteCartLoader && { opacity: 0.5 },
-                                        ]}
-                                        text={Strings.CANCEL}
-                                        textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                                        onClick={deleteCartLoader ? null : closeModal}
-                                        imageUrl={require('../../../assets/Images/AddMain.png')}
-                                        imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+
+                                    <DynamicButton
+                                        title={Strings.CANCEL}
+                                        Icon={CloseMainIcon}
+                                        btnSizeValue={iconSizeValue}
+                                        onPress={closeModal}
+                                        disabled={deleteCartLoader}
                                     />
-                                    <CustomButton
-                                        btnStyle={WorkFlowModalStyles.customButtonEqpt(orientation)}
-                                        text={
-                                            deleteCartLoader ? (
-                                                <ActivityIndicator size="small" color={Colors.blue7} />
-                                            ) : (
-                                                deleteProgress ? deleteProgressButtonText : deleteButtonText
-                                            )
-                                        }
-                                        textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
-                                        onClick={deleteCartLoader ? null : handleDeleteCartItem}
-                                        imageUrl={
-                                            deleteCartLoader
-                                                ? null
-                                                : require('../../../assets/Images/trash.png')
-                                        }
-                                        imageStyle={ErrorModalStyles.deleteimageStyle(20)}
+
+                                     <DynamicButton
+                                        title={"Delete"}
+                                        Icon={DeleteIcon}
+                                        btnSizeValue={iconSizeValue}
+                                        onPress={handleDeleteCartItem}
+                                        loading={deleteCartLoader}
                                     />
 
                                 </View>
