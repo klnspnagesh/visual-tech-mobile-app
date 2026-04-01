@@ -1369,8 +1369,8 @@ const HandleWrkflwErrClose = () => {
           <AddWorkFlowPageSkeleton />
         </View>
       )}
-      <KeyboardDoneOverlay/>
       </KeyboardAvoidingView>
+      <KeyboardDoneOverlay/>
       {spinnerSave && (<Modal
       visible={spinnerSave}     
       transparent
