@@ -32,7 +32,7 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
-import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
 
@@ -629,19 +629,15 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   };
   
   const onFocusInputForDone = () => {
-    if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
+    if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
   }
-  }
-const onFocusInput =() => {
-  if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
-  }
+const onFocusInput = () => {
+                          if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }
 const onBlurInput = () => {
-   hideKeyboardDone();
+                          hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
 
@@ -1456,8 +1452,8 @@ const onKeyboardClose = () => {
                                       placeholderTextColor="#CCCCCC"
                                       onFocus={onFocusInputForDone}
                                       onBlur={() => {
-                                         hideKeyboardDone();
-                                         const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                        hideKeyboardDone();
+                                        const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                         const sanitized = bufferText.replace(/[^0-9]/g, '');
                                         debouncedAddInputFunction(item, sanitized, "");
                                       }}
@@ -1612,8 +1608,8 @@ const onKeyboardClose = () => {
                               }}
                               onFocus={onFocusInputForDone}
                               onBlur={() => {
-                                 hideKeyboardDone();
-                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                hideKeyboardDone();
+                                const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
@@ -1659,8 +1655,8 @@ const onKeyboardClose = () => {
                               }}
                               onFocus={onFocusInputForDone}
                               onBlur={() => {
-                                 hideKeyboardDone();
-                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                hideKeyboardDone();
+                                const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
                                 debouncedAddInputFunction(
                                   item,
@@ -1978,7 +1974,8 @@ const onKeyboardClose = () => {
             setSeperateTimeModalIsVisible(false);
           }}
         />)}
-</>                      
+
+</>
             )
 }
 

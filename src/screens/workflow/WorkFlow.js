@@ -146,6 +146,7 @@ const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
+ <>
  <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -172,9 +173,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           navigation={navigation}
           assignmentId={assignmentId}
         />
-    <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
-    
+    <KeyboardDoneOverlay/>
+ </>
+
   );
 };
   const getItemLayout = (sections, index) => {
