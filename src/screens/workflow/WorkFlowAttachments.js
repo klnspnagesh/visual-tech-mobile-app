@@ -277,7 +277,7 @@ const handleCloseImageModal = () => {
       <View style={styles.rowFirst}>
         {firstRow?.map((it, index) => (
           <Pressable
-            key={parseInt(it.attachment_name) || index}
+            key={parseInt(it?.attachment_name) || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
@@ -314,7 +314,7 @@ const handleCloseImageModal = () => {
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => (
                 <Pressable
-                  key={parseInt(it.attachment_name) || index}
+                  key={parseInt(it?.attachment_name) || index}
                   onPress={() =>
                     NavigateToImage(it, firstRowCount + start + index)
                   }
