@@ -22,8 +22,10 @@ const Workorderstyles = StyleSheet.create({
     flex: 1,
     backgroundColor:Colors.white
   },
+  subView:{justifyContent:'center',alignItems:'center'},
+  iconsView:{flexDirection:'row',gap:scale(2)},
   addressView:orientation  => ( {
-    marginLeft: 8,
+     paddingHorizontal: scale(6),
     width:
       orientation === Strings.LANDSCAPE
         ? WINDOWWIDTH
@@ -129,7 +131,7 @@ const Workorderstyles = StyleSheet.create({
     marginHorizontal:12
   },
   woCustNameMainView: {
-    paddingHorizontal: 5,
+    paddingHorizontal: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
@@ -297,7 +299,7 @@ const Workorderstyles = StyleSheet.create({
     alignItems: 'center',
   },
   woEquipLibMainView: {
-    paddingHorizontal: 5,
+    // paddingHorizontal: 5,
     paddingTop:scale(2),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

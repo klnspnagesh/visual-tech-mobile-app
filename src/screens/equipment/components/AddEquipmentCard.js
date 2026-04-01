@@ -54,7 +54,6 @@ const AddEquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
   let orientation = HandleModeChange();
-  const { setWorkOrderList} = useTabData();
 
    
   const handlewfEqpt = async (item, type) => {
@@ -75,7 +74,6 @@ const AddEquipmentCard = ({
         await deleteWorkflowEquipFun(
               item?.equipment_id,
               woWfId,
-              setWorkOrderList,
               sono
             );
         await deleteEquipmentByIdLocal(String(item?.equipment_id), woWfId, [woWfId], sono, route?.params?.custNo || route?.params?.custItem,);
@@ -174,7 +172,6 @@ const AddEquipmentCard = ({
       });
 
       await createWorkflowEquipFun(
-        setWorkOrderList,
         MathTruncStringHandler(woWfId),
         item,
         sono,

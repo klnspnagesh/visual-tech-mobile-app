@@ -28,18 +28,10 @@ const BackArrow = '../../../assets/Images/BackArrow.png';
 
 const TagSearch = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
-  const {jobStatus, action, isSearch} = route?.params;
-  const [prevStatus, setPrevStatus] = React.useState(jobStatus);
-  const getColor = () => (action ? Colors.gray10 : getStatusColor(prevStatus));
 
-  const [workOrderList, setWorkOrderList] = useState([]);
-  const [woListforFilter, setWoListforFilter] = useState([]);
-  const [workorderFullData, setworkorderFullData] = useState([]);
   const [searchResults, setsearchResults] = useState([]);
-  const [statusModal, setStausModal] = useState(false);
   const [loading, setLoading] = React.useState(false);
   const [search, setSearch] = useState('');
-  const isFocused = useIsFocused();
   const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
   const [selectedDate, setSelectedDate] = useState('');
 

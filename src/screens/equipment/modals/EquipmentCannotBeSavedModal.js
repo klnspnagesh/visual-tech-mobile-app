@@ -11,22 +11,17 @@ import {EquipmentCannotBeSavedModalStyles} from './EquipmentCannotBeSavedModalSt
 import {
   ModalPositions,
   JustifyContentProps,
-  alignProps,
-  increaseFontSize,
-  FontsValues,
-  LettersSpacing,
-  FontsFamily,
   FlexProps,
   increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 
 
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DynamicButton from '../../../components/DynamicButton';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -57,12 +52,12 @@ const EquipmentCannotBeSavedModal = ({
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
-  activeOpacity={1}
-  style={[
-    EquipmentCannotBeSavedModalStyles.mainView,
-    { justifyContent: 'center', alignItems: 'center' },
-  ]}
-  onPress={onClose}>
+          activeOpacity={1}
+          style={[
+            EquipmentCannotBeSavedModalStyles.mainView,
+            { justifyContent: 'center', alignItems: 'center' },
+          ]}
+          onPress={onClose}>
             <TouchableWithoutFeedback>
               <View style={EquipmentCannotBeSavedModalStyles.modalView}>
                 <View
@@ -101,27 +96,20 @@ const EquipmentCannotBeSavedModal = ({
                   </Text>
                 </View>
 
-                <View style={styles.buttons}>
-                  <Pressable
-                    style={styles.cancelButton}
-                    onPress={onClose}>
-                    <Text style={styles.buttonText2(fontSize)}>
-                      Continue Editing
-                    </Text>
-                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
-                   <Pressable
-                    style={styles.saveButton}
-                    onPress={handleDiscard}>
-                    <Text style={styles.buttonText(fontSize)}>
-                      {Strings.DISCARD}
-                    </Text>
-                    <CloseMainIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                    />
-                  </Pressable>
-                </View>
+              <View style={styles.buttons}>
+                <DynamicButton
+                  title={'Continue Editing'}
+                  Icon={BlackIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={onClose}
+                />
+                <DynamicButton
+                  title={Strings.DISCARD}
+                  Icon={CloseMainIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleDiscard}
+                />
+              </View>
               </View>
             </TouchableWithoutFeedback>
         </Pressable>
@@ -133,50 +121,6 @@ const EquipmentCannotBeSavedModal = ({
 export default EquipmentCannotBeSavedModal;
 
 const styles = StyleSheet.create({
-  saveButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  cancelButton: {
-    width: '45%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,

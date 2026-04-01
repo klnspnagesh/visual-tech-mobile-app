@@ -35,6 +35,8 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
+import DynamicButton from '../DynamicButton';
+import { scale } from '../../utils/Responsive';
 
 
 const LogoutModal = ({
@@ -149,41 +151,26 @@ const LogoutModal = ({
                   />
                 </View>
                 <View style={styles.buttonsView}>
-                  <View
-                    style={{alignItems: 'center', justifyContent: 'center'}}>
-                    <Pressable
-                      style={styles.cancelView}
-                      onPress={() => {
-                        handlePswdModal();
-                        handleCloseLogoutModal();
-                      }}>
-                      <View style={styles.rowStyle}>
-                        <Text style={styles.cancelTxt}>Cancel</Text>
 
-                        <CloseMainIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </View>
-                    </Pressable>
-                  </View>
-                  <View>
-                    <Pressable
-                      style={styles.cancelView}
-                      onPress={() => {
-                        handleSettingsModal?.();
-                        logoutFun();
-                        handleShowResetPin();
-                      }}>
-                      <View style={styles.rowStyle}>
-                        <Text style={styles.cancelTxt}>Confirm</Text>
-                        <CheckRingIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                        />
-                      </View>
-                    </Pressable>
-                  </View>
+                  <DynamicButton
+                    title={'Cancel'}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={() => {
+                      handlePswdModal();
+                      handleCloseLogoutModal();
+                    }}
+                  />
+                  <DynamicButton
+                    title="Confirm"
+                    Icon={CheckRingIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={() => {
+                      handleSettingsModal?.();
+                      logoutFun();
+                      handleShowResetPin();
+                    }}
+                  />
                 </View>
               </View>
             </TouchableWithoutFeedback>
@@ -225,7 +212,7 @@ const styles = StyleSheet.create({
   buttonsView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    marginTop: 20,
+    paddingVertical:scale(4)
   },
 
   pswdmodalView: orientation => ({
@@ -239,65 +226,9 @@ const styles = StyleSheet.create({
     width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
   }),
-  cancelView: {
-    height: 40,
-    width: 100,
-    borderRadius: 8,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderBottomWidth: 3,
-  },
-  viewTxt: {
-    padding: paddingValues.PADDING_10,
-  },
   centeredView: {
     flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },
-  customButton: {
-    width: '90%',
-    alignSelf: alignProps.ITEMSCENTER,
-    backgroundColor: Colors.blue7,
-    height: 20,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-  },
-  cancelTxt: {
-    fontSize: 14,
-    color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-  },
-  ConformCancelMainView: {
-    display: FlexProps.FLEX,
-    justifyContent: JustifyContentProps.SPACEEVENLY,
-    alignItems: alignProps.ITEMSCENTER,
-    flexDirection: FlexProps.DIRECTIONROW,
-    position: 'absolute',
-    borderTopColor: 'rgb(194,194,194)',
-    borderTopWidth: 1,
-    width: '100%',
-    bottom: 3,
-  },
-
-  CancelView: {
-    width: '50%',
-    padding: 10,
-  },
-
-  ConformView: {
-    borderLeftColor: 'rgb(194,194,194)',
-    borderLeftWidth: 1,
-    width: '50%',
-    padding: 10,
-  },
-
-  ConformCancelText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    textAlign: alignProps.ITEMSCENTER,
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-  }),
 });

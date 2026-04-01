@@ -113,6 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
+import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 
 
@@ -388,7 +389,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);      
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -1466,6 +1467,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
+      await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
@@ -1484,7 +1486,6 @@ scrollToOriginal();
             custNo: res?.data?.workOrderResponse?.data?.customer_id || 0,
             customerName: customername,
             customerDesc: res?.data?.workOrderResponse?.data?.note || '',
-            jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
             woObject: workOrderData || {},
             woName: woName,
@@ -1883,7 +1884,6 @@ const handleBackButtonModal = () => {
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         customerDesc: route?.params?.customerDesc || '',
-        jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
         woName: route?.params?.woName || '',
         assignmentId: route?.params?.assignmentId || route?.params?.woObject?.assignmentId,

@@ -44,6 +44,8 @@ import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI
 import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { generateUuiduuidv4 } from '../../services/Uuid';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -57,6 +59,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
+  const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
 
   const [value, setValue] = useState('');
   const [attempts, setAttempts] = useState(0);
@@ -99,7 +102,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
           : await DeviceInfo.getUniqueId();
         const deviceName = await DeviceInfo.getDeviceName();
         const inpObj = { name: deviceName, device_id: deviceToken, longitude: 0, latitude: 0 };
-        loginAsync(user, pswd, company_Id, inpObj);
+        const uuidNo = await generateUuiduuidv4();
+        loginAsync(user, pswd, company_Id, uuidNo, inpObj, false);
       }
     } catch {}
   };
@@ -117,6 +121,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);
     await handleIsFromPinManager(false);
+    resetAllWorkOrdersFromStore();
   };
 
   const getbackgroundDBdata=async ()=>{
@@ -162,6 +167,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       setToken(storedAuthToken)
       handleSubscribedPackages(storedPackages)
       const correct = storedPassCode && next === storedPassCode;
+      resetAllWorkOrdersFromStore();
 
       if (!isFromPinManager) {
         if (correct) {

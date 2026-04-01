@@ -285,12 +285,12 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   woViewcreate: orientation => ({
-    width: isTablet() ? '99%' : '98%',        // tablet-aware width
-    paddingVertical: scale(5),                // was: 5
+    width: '98%',        // tablet-aware width
+    paddingVertical: scale(4),                // was: 5
     marginTop: scale(3),                      // was: 3
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderRadius: moderateScale(10),          // was: 10
+    borderRadius: moderateScale(4),          // was: 10
     paddingRight: scale(5),                   // was: 5
   }),
   woNameText: fontSize => ({

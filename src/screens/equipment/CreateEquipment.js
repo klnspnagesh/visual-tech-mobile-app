@@ -58,7 +58,6 @@ const CreateEquipment = ({ route, navigation }) => {
   const [showGalleryModal, setShowGalleryModal] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
-  const { setWorkOrderList } = useTabData();
   const hasEditedRef = useRef(false);
 const [scrollToTop, setScrollToTop] = useState(null);
  
@@ -253,7 +252,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
 
           // --- Create Equipment Workflow ---
           await createWorkflowEquipFun(
-            setWorkOrderList,
             work_order_workflow_id,
             item,
             sono,
@@ -363,9 +361,6 @@ const [scrollToTop, setScrollToTop] = useState(null);
               customerDesc: route?.params?.customerDesc
                 ? route?.params?.customerDesc
                 : '',
-              status: route?.params?.jobStatus
-                ? route?.params?.jobStatus
-                : 'TO DO',
               custName: route?.params?.custName
                 ? route?.params?.custName
                 : route.params.customerName,
