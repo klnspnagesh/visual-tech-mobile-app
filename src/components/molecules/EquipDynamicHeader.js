@@ -92,6 +92,7 @@ const EquipDynamicHeader = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
 const [uploadProgress, setUploadProgress] = React.useState(0);
+  const [isVideoUploading, setIsVideoUploading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const recordingTimeoutRef = useRef(null);
@@ -191,10 +192,12 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
-  setUploadProgress(0); // ← add state: const [uploadProgress, setUploadProgress] = useState(0);
+  setIsVideoUploading(true);
+  setUploadProgress(0);
 
   const resetLoadingStates = () => {
     setcameraLoading(false);
+    setIsVideoUploading(false);
     setUploadProgress(0);
   };
 
@@ -732,7 +735,7 @@ const handleMediaCaptured = async (video, type) => {
         />
       )}
       <VideoUploadProgressModal
-  visible={cameraLoading}
+  visible={isVideoUploading}
   progress={uploadProgress}
 />
     </View>

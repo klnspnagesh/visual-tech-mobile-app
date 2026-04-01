@@ -109,8 +109,6 @@ export async function uploadLargeVideoToAzure({
   const blockIds = [];
   let uploadedBytes = 0;
 
-  console.log(`File: ${filePath}`);
-  console.log(`Size: ${fileSize} bytes | Chunks: ${totalChunks}`);
 
   // ── 2. Upload each block ──────────────────────────────────────────────────
   for (let i = 0; i < totalChunks; i++) {
@@ -122,9 +120,7 @@ export async function uploadLargeVideoToAzure({
     blockIds.push(blockId);
 
     // ✅ RNFS.read reads exact bytes at offset — no padding issues
-    console.log(`📖 Reading chunk ${i + 1} | offset: ${start} | length: ${currentChunkSize}`);
     const chunkBase64 = await RNFS.read(filePath, currentChunkSize, start, 'base64');
-    console.log(`✓ Chunk ${i + 1} read | b64 length: ${chunkBase64.length}`);
 
     let lastErr;
     let success = false;
@@ -135,7 +131,6 @@ export async function uploadLargeVideoToAzure({
           ? `${sasBlobUrl}&comp=block&blockid=${encodeURIComponent(blockId)}`
           : `${sasBlobUrl}?comp=block&blockid=${encodeURIComponent(blockId)}`;
 
-        console.log(`⬆️  Uploading chunk ${i + 1} attempt ${attempt + 1}...`);
 
         // ✅ Pass base64 string — RNBlobUtil sends it as binary automatically
         const resp = await ReactNativeBlobUtil.fetch(
@@ -149,7 +144,6 @@ export async function uploadLargeVideoToAzure({
         );
 
         const status = resp?.respInfo?.status;
-        console.log(`📡 Chunk ${i + 1} response: ${status}`);
 
         if (status !== 201) {
           const body = typeof resp?.text === 'function'
@@ -162,7 +156,6 @@ export async function uploadLargeVideoToAzure({
         uploadedBytes += currentChunkSize;
         const percent = Math.round((uploadedBytes / fileSize) * 100);
         onProgress?.(percent, uploadedBytes, fileSize);
-        console.log(`✅ Chunk ${i + 1}/${totalChunks} done — ${percent}%`);
         success = true;
         break;
 
@@ -182,7 +175,6 @@ export async function uploadLargeVideoToAzure({
   }
 
   // ── 3. Commit ─────────────────────────────────────────────────────────────
-  console.log('📝 Committing block list...');
 
   const blockListXml = [
     '<?xml version="1.0" encoding="utf-8"?>',
@@ -191,7 +183,6 @@ export async function uploadLargeVideoToAzure({
     '</BlockList>',
   ].join('');
 
-  console.log('Block XML:', blockListXml);
 
   const commitUrl = sasBlobUrl.includes('?')
     ? `${sasBlobUrl}&comp=blocklist`
@@ -208,7 +199,6 @@ export async function uploadLargeVideoToAzure({
   );
 
   const commitStatus = commitResp?.respInfo?.status;
-  console.log(`📡 Commit status: ${commitStatus}`);
 
   if (commitStatus !== 201) {
     const body = typeof commitResp?.text === 'function'
@@ -219,7 +209,6 @@ export async function uploadLargeVideoToAzure({
   }
 
   onProgress?.(100, fileSize, fileSize);
-  console.log('✅ Video upload complete!');
   return true;
 }
 

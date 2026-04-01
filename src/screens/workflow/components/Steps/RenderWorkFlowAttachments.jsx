@@ -42,6 +42,7 @@ const RenderWorkFlowAttachments = ({route,
   const [showwoListModal, setShowWoListModal] = useState(false);
   const [activeAttachment, setActiveAttachment] = useState('');
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
 
@@ -447,10 +448,12 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
-  setUploadProgress(0); // ← add state: const [uploadProgress, setUploadProgress] = useState(0);
+  setIsVideoUploading(true);
+  setUploadProgress(0);
 
   const resetLoadingStates = () => {
     setcameraLoading(false);
+    setIsVideoUploading(false);
     setUploadProgress(0);
   };
 
@@ -739,7 +742,7 @@ const handleMediaCaptured = async (video, type) => {
         isSaving={cameraLoading}
       />)}
       <VideoUploadProgressModal
-  visible={cameraLoading}
+  visible={isVideoUploading}
   progress={uploadProgress}
 />
       </>

@@ -83,6 +83,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const isConnected = useIsConnected();
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
@@ -142,11 +143,13 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
+  setIsVideoUploading(true);
   setUploadProgress(0);
 
   // ── helper to reset ALL loading states in one place ──────────────────────
   const resetLoadingStates = () => {
     setcameraLoading(false);
+    setIsVideoUploading(false);
     setUploadProgress(0);
   };
 
@@ -166,11 +169,9 @@ const handleMediaCaptured = async (video, type) => {
     // ── 2. Optional compression ──────────────────────────────────────────
     let uploadUri = originalUri;
     if (fileSizeMB > 80) {
-      console.log('Compressing video...');
       uploadUri = await Video.compress(originalUri, {
         compressionMethod: 'auto',
       });
-      console.log('Compression done:', uploadUri);
     }
 
     // ── 3. Generate filename ─────────────────────────────────────────────
@@ -187,27 +188,21 @@ const handleMediaCaptured = async (video, type) => {
     }
 
     // ── 5. Get SAS upload URL ────────────────────────────────────────────
-    console.log('Getting SAS URL for:', fileName);
     const responseData = await postVideoAttachByUrl(fileName);
     const { upload_url, blob_url, filename } = responseData;
 
-    console.log('upload_url:', upload_url);
-    console.log('blob_url:', blob_url);
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
     // ── 6. Upload to Azure ───────────────────────────────────────────────
-    console.log('Starting Azure upload...');
     await uploadLargeVideoToAzure({
       videoUri: uploadUri,
       sasBlobUrl: upload_url,
       chunkSize: 4 * 1024 * 1024,
       onProgress: (percent, uploadedBytes, totalBytes) => {
-        console.log(`Upload progress: ${percent}%`);
         setUploadProgress(percent);
       },
     });
-    console.log('Azure upload done ✅');
 
     // ── 7. Register in backend ───────────────────────────────────────────
     const attachmentData = {
@@ -224,9 +219,7 @@ const handleMediaCaptured = async (video, type) => {
       action: APIMETHODS.POST,
     };
 
-    console.log('Registering attachment...');
     const res = await postVideoAttachForBlob(attachmentData);
-    console.log('Register response:', JSON.stringify(res));
 
     if (!res?.success) {
       throw new Error(`Failed to register attachment: ${JSON.stringify(res)}`);
@@ -242,7 +235,6 @@ const handleMediaCaptured = async (video, type) => {
         attachmentRecord?.path_url,
         attachmentRecord?.attachment_id,
       );
-      console.log('SAS read URL fetched ✅');
     } catch (e) {
       console.warn('Failed to get SAS read URL:', e);
     }
@@ -823,7 +815,7 @@ const closeSyncErrorModal = () => {
         handleModal={DataSyncModalVisible}
       />}
       <VideoUploadProgressModal
-  visible={cameraLoading}
+  visible={isVideoUploading}
   progress={uploadProgress}
 />
 
