@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   saveButton: {
     flex: 1,
     height: 38,
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'center',
   },
   searchButtonText: {

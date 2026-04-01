@@ -1670,18 +1670,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     switch (identifier) {
       case "custom_share":
         try {
-          const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
-          const exists = await RNFS.exists(newPath);
-          if (exists) {
-            await RNFS.unlink(newPath);
-          }
-          await RNFS.copyFile(filedPath, newPath);
-          const options = {
-            url: `file://${newPath}`,
-            type: 'application/pdf',
-            failOnCancel: false,
-          };
-          await Share.open(options);
+          handleShare();
         } catch (error) {
           Alert.alert("Error", "Unable to share the document");
         }
