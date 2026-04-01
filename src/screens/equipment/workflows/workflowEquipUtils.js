@@ -7,6 +7,7 @@ import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDa
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import { getFeatureFlags } from '../../login/pinStore';
 
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
   const updateStep = useWorkflowDataStore.getState().updateStep; 
@@ -24,7 +25,9 @@ export const createWorkflowEquipFun = async (
   const upsertEquipmentById = useWorkOrderListStore.getState().upsertEquipmentById;
   const workflowSteps = await getWorkflowStepsForEquipment(item?.equipment_id, woWfId, sono);
     if (!workflowSteps.length) {
-      if (assignmentId) {
+      const subscribedPackage = await getFeatureFlags();
+
+      if (assignmentId && subscribedPackage?.hasVisualTechLabor) {
         handleTimerClickEvent({ workflowId: woWfId, sono, assignmentId });
       }
       updateWorkflowArray(
