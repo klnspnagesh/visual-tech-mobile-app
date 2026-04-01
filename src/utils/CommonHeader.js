@@ -11,11 +11,13 @@ import {WINDOWWIDTH} from './constants';
 import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 import SaveIcon from '../../src/assets/Images/save.svg';
+import Shareicon from '../../src/assets/Images/share.svg';
 
-const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
+const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handleShare}) => {
   const {fontSize, iconSize} = useFontSize();
   const BACK_ICON = require('../assets/Images/Backimg.png');
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const isViewMode = action === 'view';
   return (
     <View style={styles.container}>
       <View style={styles.backButtonView}>
@@ -27,16 +29,18 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave}) => {
         <Text style={styles.titleColor(fontSize)}>{title}</Text>
       </View>
       <View style={styles.saveButton}>
-      {action !== 'view' &&
-        (!loading ? (
-          <Pressable onPress={handlePdfSave}>
-            <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-          </Pressable>
-        ) : (
-          <ActivityIndicator size={24} color={Colors.blue7} />
-        ))
-      }
-      </View>
+  {!loading ? (
+    <Pressable onPress={isViewMode ? handleShare : handlePdfSave}>
+      {isViewMode ? (
+        <Shareicon width={iconSizeValue} height={iconSizeValue} />
+      ) : (
+        <SaveIcon width={iconSizeValue} height={iconSizeValue} />
+      )}
+    </Pressable>
+  ) : (
+    !isViewMode && <ActivityIndicator size={24} color={Colors.blue7} />
+  )}
+</View>
     </View>
   );
 };
@@ -87,7 +91,7 @@ const styles = StyleSheet.create({
   saveButton: {
     flex: 1,
     height: 38,
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'center',
   },
   searchButtonText: {

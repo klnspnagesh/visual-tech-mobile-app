@@ -35,8 +35,6 @@ const WorkorderList = ({
 
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
-  const [imageindex, setImageindex] = React.useState(0);
   
 
 

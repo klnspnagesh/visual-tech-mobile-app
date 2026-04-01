@@ -1652,12 +1652,8 @@ MathTruncHandler(inputitem?.workorder_step_id),
     await readerRef.current?.save();
     saveDocument();
   }
-
-  const onCustomToolbarItemTapped = async (identifier) => {
-    switch (identifier) {
-      case "custom_share":
-        try {
-          const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
+ const handleShare = async () => {
+   const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
           const exists = await RNFS.exists(newPath);
           if (exists) {
             await RNFS.unlink(newPath);
@@ -1669,6 +1665,12 @@ MathTruncHandler(inputitem?.workorder_step_id),
             failOnCancel: false,
           };
           await Share.open(options);
+ }
+  const onCustomToolbarItemTapped = async (identifier) => {
+    switch (identifier) {
+      case "custom_share":
+        try {
+          handleShare();
         } catch (error) {
           Alert.alert("Error", "Unable to share the document");
         }
@@ -1698,6 +1700,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
         loading={loading}
         action={route?.params?.action}
         handlePdfSave={handlePdfSave}
+        handleShare={handleShare}
       />
       <CPDFReaderView
         ref={readerRef}
