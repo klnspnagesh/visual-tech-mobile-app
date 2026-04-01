@@ -4,6 +4,7 @@ import { generateUuiduuidv4 } from "../../../../../services/Uuid";
 import { workflowCompelteUpdate } from "../../../../../services/WorkFlowService";
 import { getWoFlowStepAndType } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
+import { getFeatureFlags } from "../../../../login/pinStore";
 import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
@@ -21,8 +22,8 @@ export const processWorkflowCompletion = async ({
 }) => {
   const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
   const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
-
-  if (assignmentId) {
+  const subscribedPackage = await getFeatureFlags();
+  if (assignmentId && subscribedPackage?.hasVisualTechLabor) {
       handleTimerClickEvent({workflowId, sono, assignmentId});
   }
 
