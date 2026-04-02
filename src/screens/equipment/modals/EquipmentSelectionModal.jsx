@@ -7,6 +7,7 @@ import {
   useWindowDimensions,
   Pressable,
   FlatList,
+  KeyboardAvoidingView,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
@@ -14,28 +15,28 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import AddEquipmentCard from '../components/AddEquipmentCard';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { ADD_WORKFLOW_PAGE, Varaitions } from '../../../utils/constants';
-import { FontsFamily } from '../../../utils/Values';
+import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import Strings from '../../../utils/Strings';
+import Search from '../../workorder/search/Search';
 
 const EquipmentSelectionModal = ({
   visible,
   onClose,
   customerId,
-  handleEquipSelection
+  handleEquipSelection,
 }) => {
   const { width, height } = useWindowDimensions();
   const orientation = HandleModeChange();
   console.log(orientation, 'orientation')
   const [equipList, setEquipList] = React.useState([]);
   const [filteredEquipments, setFilteredEquipments] = React.useState([]);
+  const [searchText, setSearchText] = React.useState('');
   const modalWidth = width * 0.9;   // 90% of screen width
   const modalHeight = Math.min(height * 0.8); // 60% of screen height
 
   const getCustomerEquipmentList = async () => {
-    // const woid = route?.params?.sono;
-    // const wowfid = route?.params?.work_order_workflow_id;
-    // const sponsor_id = await getUserFromStorageAsync();
     const query = `SELECT * FROM equipment WHERE customer_id = ?`;
 
     const params = [customerId];
@@ -64,8 +65,25 @@ const EquipmentSelectionModal = ({
     });
   };
 
+  const searchFilterFunction = text => {
+    const lowercaseText = text?.toLowerCase();
+    const matchedEquipments = text
+      ? [...equipList].filter(
+          item =>
+            item?.equipment_type
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+            item?.model_number?.toLowerCase().includes(lowercaseText),
+        )
+      : equipList;
+    setFilteredEquipments(matchedEquipments);
+    setSearchText(text);
+  };
+
   useEffect(() => {
-    console.log(visible, 'huefuheifhbeifbhi')
     if (visible) {
       getCustomerEquipmentList();
     }
@@ -78,25 +96,8 @@ const EquipmentSelectionModal = ({
   const renderEquipItem = ({ item }) => (
     <AddEquipmentCard
       item={item}
-      // fontSize={fontSize}
-      // handleEqipCard={handleEqipCard}
       pageName={ADD_WORKFLOW_PAGE}
       handleEquipSelectionInAddWorkflow={handleEquipSelection}
-    // woWfId={route?.params?.work_order_workflow_id}
-    // navigation={navigation}
-    // sono={route?.params?.sono}
-    // globalProcessing={globalProcessing}
-    // setGlobalProcessing={setGlobalProcessing}
-    // type={'custEpmnt'}
-    // addToCurrentEquipments={addToCurrentEquipments}
-    // creation_type={route?.params.creation_type}
-    // custNo={route?.params?.custNo}
-    // getCustomerEquipmentList={getCustomerEquipmentList}
-    // getWoWfEquipmentList={getWoWfEquipmentList}
-    // route={route}
-    // setBulkSave={setBulkSave}
-    // bulkSave={bulkSave}
-    // assignmentId={assignmentId}
     />
   );
 
@@ -108,7 +109,7 @@ const EquipmentSelectionModal = ({
       supportedOrientations={['portrait', 'landscape']}
       propagateSwipe={true}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView style={styles.overlay}>
         <View
           style={[
             styles.modalContainer,
@@ -130,21 +131,49 @@ const EquipmentSelectionModal = ({
                 </Pressable>
               </View>
             </View>
-            <FlatList
-              data={filteredEquipments}
-              keyExtractor={item => {
-                MathTruncStringHandler(item?.equipment_id);
-              }}
-              renderItem={renderEquipItem}
-              // contentContainerStyle={{paddingBottom: 180}}
-              showsVerticalScrollIndicator={false}
-              style={{ flex: 1 }}
-              ListEmptyComponent={() => (
-                <Text >
-                  No Customer Equipment found
-                </Text>
+            <View style={{flex: 1}}>
+              {equipList?.length > 3 && (
+              <View style={{ width: '99%' }}>
+                <Search
+                  onChangeText={text => searchFilterFunction(text)}
+                  placeholder={Strings.SEARCH}
+                  value={searchText}
+                  width={'98%'}
+                  height={SearchDimensions.HEIGHT}
+                  borderWidth={1}
+                  borderColor={Colors.gray4}
+                  elevation={5}
+                  backgroundColor={Colors.white}
+                  inputStyle={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: 15,
+                    height: 42,
+                    marginTop: 2,
+                  }}
+                  borderBottomWidth={4}
+                  borderBottomColor={Colors.shadowColor}
+                  isIconVisible={true}
+                />
+              </View>
               )}
-            />
+              <View style={{flex: 1}}>
+                <FlatList
+                  data={filteredEquipments}
+                  keyExtractor={item => {
+                    MathTruncStringHandler(item?.equipment_id);
+                  }}
+                  renderItem={renderEquipItem}
+                  keyboardShouldPersistTaps={'handled'}
+                  showsVerticalScrollIndicator={false}
+                  style={{ flex: 1 }}
+                  ListEmptyComponent={() => (
+                    <Text >
+                      No Customer Equipment found
+                    </Text>
+                  )}
+                />
+              </View>
+            </View>
 
           </View>
           {/* <View style={{flexDirection: 'row', justifyContent: 'center', marginTop:'auto',paddingTop: 10,}}>
@@ -156,7 +185,7 @@ const EquipmentSelectionModal = ({
                     </Pressable>
                   </View> */}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };

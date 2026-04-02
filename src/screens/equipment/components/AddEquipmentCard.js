@@ -12,6 +12,7 @@ import {
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  ADD_WORKFLOW_PAGE,
   APIMETHODS,
   notesTagsTypes,
   Varaitions,
@@ -25,10 +26,10 @@ import {createWorkflowEquipFun, deleteWorkflowEquipFun} from '../workflows/workf
 import Icon from 'react-native-vector-icons/Ionicons';
 import {generateUuiduuidv4} from '../../../services/Uuid';
 import {getTransactionIdFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
-import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const AddEquipmentCard = ({
   item,
@@ -49,7 +50,8 @@ const AddEquipmentCard = ({
   route,
   setBulkSave,
   bulkSave,
-  assignmentId
+  assignmentId,
+  handleEquipSelectionInAddWorkflow
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
@@ -115,7 +117,7 @@ const AddEquipmentCard = ({
       // Create new equipment link
       const uuidNo = await generateUuiduuidv4();
       const transId = await getTransactionIdFun(uuidNo);
-      const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+      const userId = await getUserFromStorageAsync(Strings.TECH_ID);
   
       const request_body = {
         device_local_db_id: 0,
@@ -215,6 +217,8 @@ const AddEquipmentCard = ({
             } else if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item,'add');
               removeFromCurrentEquipments(item); 
+            } else if (pageName === ADD_WORKFLOW_PAGE) {
+              handleEquipSelectionInAddWorkflow(item);
             }
         }}>
         <View
@@ -229,7 +233,8 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            <Pressable
+            {pageName !== ADD_WORKFLOW_PAGE &&
+              (<Pressable
               onPress={() => {
                 handleEqipCard(item);
               }}
@@ -242,6 +247,7 @@ const AddEquipmentCard = ({
                 color={'black'}
               />
             </Pressable>
+            )}
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <Pressable
