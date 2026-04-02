@@ -79,6 +79,8 @@ import AttachmentDeleteModal from '../../modals/wolistimagemodal/AttachmentDelet
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
+import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+ 
 
 const CreateContactModal = ({
   handleModalContact,
@@ -978,6 +980,12 @@ const CreateContactModal = ({
                             setPhNum(text);
                             formatPhone(text);
                           }}
+                          onFocus={() => {
+                              if (Platform.OS === 'ios') showKeyboardDone();
+                          }}
+                          onBlur={() => {
+                              if (Platform.OS === 'ios') hideKeyboardDone();
+                          }}
                           keyboardType="numeric"
                           leftPrefix={`+${countryCode}`}
                           disabled={handleDisabledField(
@@ -1041,6 +1049,7 @@ const CreateContactModal = ({
               </View>
             </View>
           </KeyboardAvoidingView>
+          <KeyboardDoneOverlay/>
         </SafeAreaView>
 
         {/* ================= ATTACH PICKER MODAL ================= */}

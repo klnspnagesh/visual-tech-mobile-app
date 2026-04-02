@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     },
     mainView: {
         flex: 1,
-        padding: scale(4),
+        // padding: scale(4),
         borderWidth: 1,
         borderColor: Colors.gray4,
         borderRadius: moderateScale(4),
@@ -262,6 +262,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     flex: 1,
+    paddingHorizontal: scale(4),
+     paddingVertical: scale(2),
   },
   contactIconsView: {
     flexDirection: 'row',
@@ -270,7 +272,7 @@ const styles = StyleSheet.create({
   },
   eachDetail: (fontSize) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    paddingHorizontal: scale(4),
+    // paddingHorizontal: scale(4),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   }),
   contactDetailsView: {
