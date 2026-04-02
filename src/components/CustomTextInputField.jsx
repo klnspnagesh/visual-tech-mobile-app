@@ -23,6 +23,7 @@ const CustomTextInputField = forwardRef((
         isDisabled = false,
         onLayout,
         onFocus,
+        onBlur,
          leftPrefix,
         valueLength,
         showCounter = false,
@@ -68,10 +69,11 @@ const counterText =
                         editable={editable}
                         placeholderTextColor={Colors.black}
                         maxLength={maxLength}
-                        returnKeyType='done'
+                        // returnKeyType='done'
                         keyboardType={keyboardType}
                         testID={testID}
                         onFocus={onFocus}
+                        onBlur={onBlur}
                     />
                 </View>
                 {rightIconRequire && LogoComponent &&
