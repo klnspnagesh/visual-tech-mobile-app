@@ -1164,11 +1164,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   style={trashIconStyle}
                 />
               </Pressable>
-              <View>
+              {/* <View> */}
                 <Text key={labelText} style={labelStyle}>
                   {labelText}
                 </Text>
-              </View>
+              {/* </View> */}
             </View>
             <View style={styles.inputNoteNoblur}>
               {/* <CustomTextInputField 
@@ -1251,16 +1251,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                     </Pressable> */}
 
               </View>
+                <View style={{width: 22,height: 22}}>
               {!item?.note && (
-                <View>
                   <Pressable onPress={openAddEditNoteModal}>
                     <Notepad
                       width={22}
                       height={22}
                     />
                   </Pressable>
-                </View>
               )}
+                </View>
             </View>
           </View>
           {item?.note && (
@@ -1633,16 +1633,18 @@ const styles = StyleSheet.create({
   workflowNameSub: {width: '55%'},
   workflowName: {flexDirection: 'row', width: '100%', alignSelf: 'center'},
   previousSelecetedInputBlur: {width: '50%',justifyContent:'center'},
-  inputNoteNoblur: {width: '47%', flexDirection: 'row', justifyContent:'center',alignItems: 'center', paddingHorizontal: 4, marginTop: 4},
-  findByIdView: {flexDirection: 'row', width: '53%', alignItems:'center'},
-  mapSelectedworkflows: {flexDirection: 'row', width: '100%',marginBottom:10,},
+  inputNoteNoblur: {flex: 1, flexDirection: 'row', justifyContent:'center',alignItems: 'center', paddingHorizontal: 4, marginTop: 4, },
+  findByIdView: {flexDirection: 'row', flex: 1.2, alignItems:'center'},
+  mapSelectedworkflows: {flexDirection: 'row', width: '100%',marginBottom:10,alignItems: 'center',},
   labeltxt: (isAttachContent, fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    letterSpacing: 0.5,
+    // letterSpacing: 0.5,
+    position: 'relative',
     color: isAttachContent ? '#C5C5C5' : Colors.Icon_black,
     // marginTop: 8,
     marginLeft: 5,
+    flex: 1, 
     // marginBottom: 10,
   }),
   leftIcons: {
@@ -1659,6 +1661,7 @@ const styles = StyleSheet.create({
     color: Colors.Icon_black,
     // marginTop: 8,
     marginLeft: 5,
+    flex: 1,
   }),
   trashnoblur: {marginTop: 0},
   workflownametxt: fontSize => ({
@@ -1700,7 +1703,7 @@ const styles = StyleSheet.create({
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5,},
   mainView: {flex: 1, backgroundColor: Colors.white},
   dropdownContainer: {
-    flex: 6,
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1709,13 +1712,15 @@ const styles = StyleSheet.create({
     borderColor: Colors.D2D6D3,
     borderRadius: 8,
     backgroundColor: Colors.white,
+    // marginLeft: 4,
   },
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-    overflow: 'hidden',
+    // overflow: 'hidden',
     textAlignVertical: 'center',
+    maxHeight: 40
   }),
   entireNoteView: {
     position: 'relative',
