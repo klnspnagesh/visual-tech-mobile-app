@@ -96,7 +96,7 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
       />
-
+{expanded && <>
       <StepInstruction item={item} />
 
       <View>
@@ -113,7 +113,7 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
         completeStepLevel={completeStepLevel}
         isCompleteFormComponent={false}
       />
-
+</>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}

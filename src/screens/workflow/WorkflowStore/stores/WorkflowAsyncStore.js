@@ -29,6 +29,7 @@ const useWorkflowAsyncStore = create(() => ({
       const { workflows, stepsById, stepsByWorkflowId } =
         await fetchNormalizedWorkflows(sono, assignmentId);
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
+      setUI.initExpandedSteps(Object.keys(stepsById));
     } catch (err) {
       console.error("fetchWorkflows error", err);
     } finally { 

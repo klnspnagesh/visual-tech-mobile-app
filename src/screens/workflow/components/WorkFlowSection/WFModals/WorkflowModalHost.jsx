@@ -33,6 +33,7 @@ import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWor
 import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
 import Strings from "../../../../../utils/Strings";
 import CameraVideoModalHost from "./CameraVideoModalHost";
+import NoteModalHost from "./NoteModalHost";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
 
@@ -423,6 +424,7 @@ const handleLunchStatusPush = async (status) => {
          <CameraVideoModalHost
   navigation={navigation}
 />
+        <NoteModalHost />
       </>
     
     );

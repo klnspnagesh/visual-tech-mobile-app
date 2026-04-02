@@ -97,7 +97,7 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
       />
-
+{expanded && <>
       <StepInstruction item={item} />
 
       <View>
@@ -113,7 +113,7 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
         sono={sono}
         assignmentId={assignmentId}
       />
-
+</>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}

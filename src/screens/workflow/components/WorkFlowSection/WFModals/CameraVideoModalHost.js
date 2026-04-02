@@ -44,8 +44,11 @@ const takePicture = useCallback(async (photo) => {
       stepId: activeStepId,
     });
     closeCameraModal();
-  } catch (error) {}
-}, [activeStepId, closeCameraModal]);
+    setCameraLoading(false);
+  } catch (error) {
+    setCameraLoading(false);
+  }
+}, [activeStepId, closeCameraModal, setCameraLoading]);
 
   // ── Video handlers ────────────────────────────────────────────────────────
   const stopRecordingHandler = useCallback(() => setRecVideo(false), []);

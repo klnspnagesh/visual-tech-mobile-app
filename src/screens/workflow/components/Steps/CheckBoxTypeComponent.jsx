@@ -114,7 +114,7 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         onOpenAttachPicker={handleOpenAttachPicker}
       />
 
-      <StepInstruction item={item} />
+     {expanded && <StepInstruction item={item} />}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}

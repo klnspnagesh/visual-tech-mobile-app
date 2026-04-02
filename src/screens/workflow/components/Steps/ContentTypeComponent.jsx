@@ -97,7 +97,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId }) =
                 onOpenAttachPicker={handleOpenAttachPicker}
             />
 
-            <StepInstruction item={item} />
+            {expanded && <StepInstruction item={item} />}
 
             <RenderNoteComponent
                 completeStepLevel={completeStepLevel}

@@ -5,6 +5,8 @@ import { MathTruncHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import { Buffer } from 'buffer';
 import RNFS from 'react-native-fs';
+import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
+import { insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
@@ -305,3 +307,61 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
     return false;
   }
 }
+
+
+
+
+export const syncAttachmentsForCustomers = async (workOrders) => {
+  if (!Array.isArray(workOrders) || workOrders.length === 0) return;
+
+  // Extract the work_order table's objects array from the response
+  const workOrderTable = workOrders.find(entry => entry.tableName === 'work_order');
+  const workOrderObjects = workOrderTable?.objects ?? [];
+  if (workOrderObjects.length === 0) return;
+
+  // ✅ Deduplicate by work_order_id
+  const uniqueWorkOrders = [
+    ...new Map(workOrderObjects.map(item => [item.work_order_id, item])).values(),
+  ];
+
+  for (const workOrder of uniqueWorkOrders) {
+    const workOrderId = workOrder?.work_order_id;
+    if (!workOrderId) continue;
+    try {
+      const Woattachments = await getWoThumbnails(workOrderId);
+
+      const originalImagesOfWo = await getWoOriginalImages(workOrderId);
+      const CustomerAttachmentLinks = await getWoAttachmentLinks(workOrderId);
+      let updatedAttachments;
+      if (!Woattachments?.data) continue;
+
+      updatedAttachments = Woattachments?.data?.map(attachment => {
+        const originalImage = originalImagesOfWo.data.find(
+          img => img.attachment_id === attachment.attachment_id,
+        );
+        return originalImage
+          ? {
+            ...attachment,
+            content: originalImage.content,
+            work_order_id: Number(workOrderId),
+          }
+          : attachment;
+      });
+
+      if (Array.isArray(CustomerAttachmentLinks?.data)) {
+        for (const link of CustomerAttachmentLinks.data) {
+          await insertAttachmentLink(link);
+        }
+      }
+
+      await originalWoDownLoadAttachments(updatedAttachments);
+
+    } catch (err) {
+      console.error(
+        '[BottomTab] attachment sync error for workOrderId:',
+        workOrderId,
+        err
+      );
+    }
+  }
+};

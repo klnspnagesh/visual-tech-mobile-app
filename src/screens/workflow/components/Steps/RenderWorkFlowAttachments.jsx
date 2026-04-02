@@ -33,18 +33,10 @@ const RenderWorkFlowAttachments = ({route,
   completeStepLevel,  }) => {
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
-      const [cameraModalVisible, setcameraModalVisible] = useState(false);
-      const [videoModalVisible, setvideoModalVisible] = useState(false);
-        const [cameraSwitch, setcameraSwitch] = useState(false);
-        const [videoSwitch, setVideoSwitch] = useState(false);
-            const [RecVideo, setRecVideo] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
-  const recordingTimeoutRef = useRef(null);
-  const isRecordingRef = useRef(false);
 
   const [workflowAttachments, setWorflowAttachments] = useState([]);
-  const [cameraLoading, setcameraLoading]             = useState(false);
   const [showwoListModal, setShowWoListModal]          = useState(false);
   const [activeAttachment, setActiveAttachment]        = useState('');
 
@@ -72,7 +64,7 @@ const RenderWorkFlowAttachments = ({route,
   useEffect(() => { isConnectedRef.current  = isConnected;       });
   useEffect(() => { attachmentsRef.current  = workflowAttachments; });
   // ─────────────────────────────────────────────────────────────────────────
-
+ const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
     setWorflowAttachments(item?.attachment_list ?? []);
   }, [item?.attachment_list]);
@@ -215,7 +207,6 @@ const RenderWorkFlowAttachments = ({route,
   // ─────────────────────────────────────────────────────────────────────────
 
 const PostAttachmentMedia = async (data, type) => {
-  console.log('PostAttachmentMedia called', data?.path || data?.uri);
   const item        = itemRef.current;
   const sono        = sonoRef.current;
   const isConnected = isConnectedRef.current;
@@ -301,14 +292,13 @@ const PostAttachmentMedia = async (data, type) => {
   } catch (error) {}
 };
 
- const handlenoteImageFun = async (  
+ const handlenoteImageFun = async (
   img,
   item,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
   conpanyId,
 ) => {
-   console.log('handlenoteImageFun called', img?.attachment_name);
   const completeStepLevel = completeStepRef.current;
 
   // ── Use attachmentsRef to avoid stale item.attachment_list ───────────
@@ -356,8 +346,6 @@ updateStep(item.workorder_step_id, {
   } else {
     await completeStepLevel(stepUpdate);
   }
-
-  setcameraLoading(false);
 
   localfileattachmentsoriginal && executeInBackground(
     stepUpdate,
@@ -409,7 +397,6 @@ updateStep(item.workorder_step_id, {
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
-  setcameraLoading(true);
   setIsVideoUploading(true);
   setUploadProgress(0);
 
@@ -509,9 +496,6 @@ const handleMediaCaptured = async (video, type) => {
       }
 
       // ── 9. Save locally ────────────────────────────────────────────────
-      setvideoModalVisible(false);
-      setVideoSwitch(false);
-
       await insertAttachment(
         attachmentRecord,
         attachmentRecord?.path_url,
@@ -634,8 +618,8 @@ const handleMediaCaptured = async (video, type) => {
 
   return (
     <>
-      <View style={WorkFlowStyles.attachmentView}>
-        {workflowAttachments.length > 0 && (
+      {expanded && workflowAttachments.length > 0 && (
+        <View style={WorkFlowStyles.attachmentView}>
           <WorkFlowAttachments
             key={workflowAttachments?.filename || workflowAttachments?.attachment_name}
             showwoListModal={showwoListModal}
@@ -648,12 +632,12 @@ const handleMediaCaptured = async (video, type) => {
             sono={sono}
             setShowWoListModal={setShowWoListModal}
           />
-        )}
-         <VideoUploadProgressModal
-  visible={isVideoUploading}
-  progress={uploadProgress}
-/>
-      </View>
+        </View>
+      )}
+      <VideoUploadProgressModal
+        visible={isVideoUploading}
+        progress={uploadProgress}
+      />
     </>
   );
 };

@@ -102,7 +102,7 @@ const YesNoSelectionComponent = ({
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
       />
-
+{expanded && <>
       <StepInstruction item={item} />
 
       <View>
@@ -118,7 +118,7 @@ const YesNoSelectionComponent = ({
         sono={sono}
         assignmentId={assignmentId}
       />
-
+</>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}

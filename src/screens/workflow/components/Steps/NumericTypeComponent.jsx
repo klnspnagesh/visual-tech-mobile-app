@@ -732,14 +732,14 @@ const onKeyboardClose = () => {
     <>
     
               <View style={WorkFlowStyles.addInpt}>
-                <StepNameIconsHeader
+            <StepNameIconsHeader
                   item={item}
                   IconComponent={CheildIcon}
                   iconSize={30}
                   handleCheckbox={handleCheckbox}
                   onOpenAttachPicker={handleOpenAttachPicker}
                 />
-
+ {expanded && <>   
                  <StepInstruction item={item}/>
   
                 <View>
@@ -1633,7 +1633,7 @@ const onKeyboardClose = () => {
                       </Pressable>
                     </View>
                   </View>
-                </View>
+                </View></>}
 
         <RenderNoteComponent
             completeStepLevel={completeStepLevel}

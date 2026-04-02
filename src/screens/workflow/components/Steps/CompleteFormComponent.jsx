@@ -135,7 +135,7 @@ const CompleteFormComponent = ({ item, route, sono,
                 handleCheckbox={handleCheckbox}
                 onOpenAttachPicker={handleOpenAttachPicker}
             />
-
+{expanded && <>
             <StepInstruction item={item} />
 
             <View>
@@ -154,13 +154,13 @@ const CompleteFormComponent = ({ item, route, sono,
                 assignmentId={assignmentId}
             />
 
+</>}
             <RenderNoteComponent
                 completeStepLevel={completeStepLevel}
                 item={item}
                 route={route}
                 sono={sono}
             />
-
             <RenderWorkFlowAttachments
                 navigation={navigation}
                 route={route}
@@ -168,7 +168,6 @@ const CompleteFormComponent = ({ item, route, sono,
                 completeStepLevel={completeStepLevel}
                 item={item}
             />
-
             {errorModal.visible && (
                 <ErrorMsgModal
                     props={() => setErrorModal({ visible: false, message: [] })}

@@ -11,18 +11,14 @@ import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
+import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
+import RenderNoteComponent from './RenderNoteComponent'
 
 const TableComponent = ({ item, handleCheckbox, navigation, route, sono, completeStepLevel }) => {
     const { fontSize, iconSize } = useFontSize();
-    const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
-
-    // ── New store selectors for attach picker ─────────────────────────────────
-    const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-    const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-    const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-    const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
+    const openAttachNoteModal = useWorkflowUIStore(s => s.openAttachNoteModal);
     // ─────────────────────────────────────────────────────────────────────────
-
+const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
     // ── Reads registered callbacks from store — no duplicate processing ──────
     const handleOpenAttachPicker = useCallback(() => {
         const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
@@ -66,7 +62,7 @@ const TableComponent = ({ item, handleCheckbox, navigation, route, sono, complet
                     </View>
                 </View>
             </View>
-
+{expanded && <>
             <StepInstruction item={item} />
 
             <View>
@@ -74,6 +70,13 @@ const TableComponent = ({ item, handleCheckbox, navigation, route, sono, complet
                     Content :
                 </Text>
             </View>
+</>}
+            <RenderNoteComponent
+                item={item}
+                route={route}
+                sono={sono}
+                completeStepLevel={completeStepLevel}
+            />
 
             <RenderWorkFlowAttachments
                 navigation={navigation}
@@ -83,7 +86,6 @@ const TableComponent = ({ item, handleCheckbox, navigation, route, sono, complet
                 item={item}
             />
 
-            <RenderNotesSection />
         </View>
     );
 };

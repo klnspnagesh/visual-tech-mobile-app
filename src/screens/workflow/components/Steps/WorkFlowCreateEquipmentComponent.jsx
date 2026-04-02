@@ -144,20 +144,20 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
       />
-
+{expanded && <>
       <StepInstruction item={item} />
 
       <View style={WorkFlowStyles.textInptStyle}>
         <View style={WorkFlowStyles.searchandtextView} />
       </View>
-
+</>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}
         route={route}
         sono={sono}
       />
-
+{expanded && <>
       <View style={WorkFlowStyles.scanView}>
         <Text style={[WorkflowLatestStyles.instructionStyle(fontSize)]}>
           Content :
@@ -197,7 +197,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
           </View>
         )}
       </View>
-
+</>}
       <RenderWorkFlowAttachments
         navigation={navigation}
         route={route}

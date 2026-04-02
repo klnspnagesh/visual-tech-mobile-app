@@ -25,6 +25,9 @@ const useWorkflowUIStore = create(set => ({
   // Step callbacks registered by RenderWorkFlowAttachments
   stepCallbacks: {},
 
+  // Note callbacks registered by RenderNoteComponent
+  noteStepCallbacks: {},
+
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
 
@@ -32,9 +35,19 @@ const useWorkflowUIStore = create(set => ({
     set(state => ({
       expandedSteps: {
         ...state.expandedSteps,
-        [id]: !state.expandedSteps[id],
+        [id]: state.expandedSteps[id] === false ? true : false,
       },
     })),
+
+  // Called after workflow data loads — marks every step as expanded by default
+  initExpandedSteps: (stepIds) =>
+    set(state => {
+      const next = { ...state.expandedSteps };
+      stepIds.forEach(id => {
+        if (next[String(id)] === undefined) next[String(id)] = true;
+      });
+      return { expandedSteps: next };
+    }),
 
   toggleSection: (wfId) =>
     set(state => ({
@@ -98,6 +111,22 @@ const useWorkflowUIStore = create(set => ({
       return { stepCallbacks: next };
     }),
 
+  // Note callbacks — registered by RenderNoteComponent on mount
+  registerNoteCallbacks: (stepId, callbacks) =>
+    set(state => ({
+      noteStepCallbacks: {
+        ...state.noteStepCallbacks,
+        [stepId]: callbacks,
+      },
+    })),
+
+  unregisterNoteCallbacks: (stepId) =>
+    set(state => {
+      const next = { ...state.noteStepCallbacks };
+      delete next[stepId];
+      return { noteStepCallbacks: next };
+    }),
+
   clearUI: () =>
     set({
       loading: false,
@@ -110,6 +139,7 @@ const useWorkflowUIStore = create(set => ({
       videoModal:       { visible: false, stepId: null },
       cameraLoading:    false,
       stepCallbacks:    {},
+      noteStepCallbacks: {},
     }),
 }));
 
