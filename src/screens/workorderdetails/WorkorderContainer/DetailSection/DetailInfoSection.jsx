@@ -787,7 +787,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     flexWrap: 'wrap',
                     width: '98%',
                     alignSelf: 'center',
-                    paddingHorizontal: scale(4),
+                    // paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
                     <View key={item?.id} style={WoDetailsStyles.techsView}>

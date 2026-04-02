@@ -324,7 +324,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   setwolistImages({ ...wolistImages, data: filteredAttachments });
 
   if (filteredAttachments.length === 0) {
-    navigation.goBack();
+    // navigation.goBack();
     return;
   }
 
