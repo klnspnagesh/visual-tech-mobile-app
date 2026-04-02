@@ -59,6 +59,7 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -202,7 +203,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
           return {
             ...att,
-            content: originalImage.content,
+            content: originalImage?.content,
             work_order_id: Number(workorderId),
           };
         });
@@ -353,19 +354,26 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
       const updatedAttachments = await Promise.all(
         Woattachments.attachments.map(async attachment => {
+          if( isVideo(attachment?.file_type)){
+             return {
+            ...attachment,
+            file_type: attachment?.file_type || 'video/mp4',  // ← ensure file_type exists
+          };
+          }
+              else{
           const originalImagesOfWo = await getMediaOriginalImg(
             attachment?.attachment_id,
           );
-
           if (!originalImagesOfWo?.data) {
             return attachment;
           }
 
           return {
             ...attachment,
-            content: originalImagesOfWo.data.content || attachment.content,
-            filename: originalImagesOfWo.data.filename || attachment.file_name,
+            content: originalImagesOfWo?.data?.content || attachment?.content,
+            filename: originalImagesOfWo?.data?.filename || attachment.file_name,
           };
+        };
         }),
       );
       if (Array.isArray(CustomerAttachmentLinks?.data)) {
@@ -375,6 +383,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
       }
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
+      console.error(bgError,'bgError in fetchMediaapi');
     }
   };
 

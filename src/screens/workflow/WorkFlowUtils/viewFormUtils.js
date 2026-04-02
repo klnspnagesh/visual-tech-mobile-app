@@ -128,6 +128,7 @@ const fillSimpleFields = ({
     if (!tf) continue;
 
     tf.enableReadOnly();
+    tf.setFontSize(10);
     const key = name.toLowerCase();
 
     if (localMap.has(key)) {
@@ -758,7 +759,7 @@ const HandleUpdateFields = async (
     }
     // 👇 Use woStep.content_note or fallback to empty string
     const updatedText = woStep?.content_note ?? '';
-    textObj.setFontSize(15.7);
+    textObj.setFontSize(10);
     if (field_stepType !== 'Note') {
         textObj.setText(updatedText);
     } else {

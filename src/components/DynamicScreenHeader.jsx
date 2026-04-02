@@ -122,7 +122,7 @@ const handleSerialPartdata = (partNumber, item) => {
     if (payload.length > 0) {
       setLoading(true);
       const response = await addPartToCartApi(payload);
-      if(response?.length > 0){
+      if(response?.count > 0){
         handleCartNavigation();
       }
     }

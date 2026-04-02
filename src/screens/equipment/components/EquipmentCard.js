@@ -221,8 +221,8 @@ const EquipmentCard = ({
   useFocusEffect(useCallback(() => {
     getEquipmentTags();
     checkMemoryBoard();
-    getWoEquipmentAttachments()
-  }, []))
+    getWoEquipmentAttachments(item)
+  }, [item]))
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -255,7 +255,8 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     };
 
-  const getWoEquipmentAttachments = async () => {
+  const getWoEquipmentAttachments = async (item) => {
+    console.log(item?.equipment_id,'item?.equipment_id')
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -843,7 +844,7 @@ const goToEquipLink = async () => {
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.name?.equipment_code || eqItem?.equipment_type}
+                {eqItem?.name?.equipment_code || eqItem?.equipment_type || Strings.EQUIPMENTINFO}
                 {' '}{ eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} >
                 -{' '}{eqItem?.note}
               </Text>}

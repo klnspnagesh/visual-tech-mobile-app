@@ -267,7 +267,6 @@ const showPdfFun = async (attachObj, realIndex) => {
         params: {
           fileName: attachObj?.attachment_name || attachmentsFromDB?.[idx]?.filename,
           filePath: attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path ||  attachObj?.original_path_url,
-          workorder: data?.id,
           action: 'view',
         },
       });
