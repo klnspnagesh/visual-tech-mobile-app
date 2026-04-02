@@ -8,6 +8,7 @@ import {
   Easing,
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import Colors from '../../utils/Colors';
 
 const RADIUS = 42;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -90,7 +91,7 @@ export function VideoUploadProgressModal({ visible, progress }) {
                   <Circle
                     cx={SIZE / 2} cy={SIZE / 2} r={RADIUS}
                     fill="none"
-                    stroke="#534AB7"
+                    stroke={Colors.blue7}
                     strokeWidth={7}
                     strokeLinecap="round"
                     strokeDasharray={`48 ${CIRCUMFERENCE - 48}`}
