@@ -56,6 +56,8 @@ const ContactInputField = ({
       preferancesVisibilty={isFieldVisible(fieldName)}
       isDisabled={handleDisabledField(fieldName)}
       onFocus={onFocus}
+      maxLength={1000}
+      showCounter={true}
     />
   );
 };

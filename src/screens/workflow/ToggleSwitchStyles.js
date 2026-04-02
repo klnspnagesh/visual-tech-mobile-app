@@ -13,6 +13,7 @@ import {
 } from '../../utils/Values';
 import {Varaitions, WINDOWWIDTH} from '../../utils/constants';
 import { isTablet } from 'react-native-device-info';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 export const ToggleSwitchStyles = StyleSheet.create({
   modalfirst: {
@@ -58,10 +59,11 @@ export const ToggleSwitchStyles = StyleSheet.create({
   },
   wfHeadermodalView: {
     backgroundColor: Colors.white,
-    paddingVertical: '1%',
-    paddingHorizontal: '2%',
-    borderRadius: 10,
+    paddingVertical: scale(4),
+    paddingHorizontal: scale(6),
+    borderRadius: moderateScale(10),
     justifyContent: 'center',
+    // backgroundColor:'red'
   },
   addworkflowHeadermodalView: {
     backgroundColor: Colors.white,
@@ -399,10 +401,11 @@ export const ToggleSwitchStyles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 20,
     fontSize: 16,
-    color: Colors.gray,
+    color: Colors.gray4,
   },
   headerModal: {
-    height: 30,
+    // height: 30,
+    paddingVertical:scale(2),
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     width: 'auto',

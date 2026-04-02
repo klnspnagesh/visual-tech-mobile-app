@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Alert, LogBox, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
 import { FontSizeProvider } from './src/components/FontSizeContext';
@@ -16,17 +16,37 @@ import { initEnvironment } from './src/config/Environment';
 import { PaperProvider } from 'react-native-paper';
 import { FontsFamily } from './src/utils/Values';
 import { UseAppContext } from './src/screens/AppContextLogin/LoginAppContext';
+import { checkAppUpdate } from './src/utils/versionManager';
+import { clearAllTableData, clearAsyncStorageExceptMode } from './src/sqlDatabase/LocalDbComponents/ClearAllData';
+import { LogoutNavigation } from './src/navigation/SubNavigation';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import RNFS from 'react-native-fs';
 
 LogBox.ignoreAllLogs();
 
 function AppContent() {
   const [navData, setNavData] = useState(undefined);
   const insets = useSafeAreaInsets();
-  const {isenabledTraining,handleEnabledTraining} = UseAppContext();
+  const {isenabledTraining,handleEnabledTraining,handleUsePasswordLoginHide,handleIsFromPinManager} = UseAppContext();
 
 
    const initialize = async () => {
     await initEnvironment();
+    const isUpdated = await checkAppUpdate();
+    if(isUpdated){
+     await clearAllTableData();
+         await clearAsyncStorageExceptMode();
+         await handleEnabledTraining(false);
+         await LogoutNavigation({ to: Strings.AUTHPAGE, params: '' });
+             try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
+             try {
+               if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
+               else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
+             } catch {}
+             handleUsePasswordLoginHide();
+             await handleIsFromPinManager(false);
+             return;
+    }
     const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
     if (state) {
       setNavData(state);

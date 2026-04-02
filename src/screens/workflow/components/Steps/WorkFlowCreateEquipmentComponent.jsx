@@ -35,7 +35,6 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     visible: false,
     message: [],
   });
-  const { setWorkOrderList } = useTabData();
   const { fontSize, iconSize } = useFontSize();
   const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
@@ -52,7 +51,6 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       navigation: navigation,
       params: {
         sono: route.params.sono,
-        jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
@@ -69,7 +67,6 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       navigation: navigation,
       params: {
         sono: route.params.sono,
-        jobStatus: route.params.jobStatus,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
         work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),

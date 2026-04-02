@@ -49,9 +49,9 @@ import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
-import { scale } from '../../utils/Responsive';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const Header = ({
   IconWidth,
@@ -67,11 +67,11 @@ const Header = ({
   tracker,
   workOder,
   data,
-  isFocused,
   woListLenth,
   getAssaignmentViaOpen
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
@@ -274,8 +274,8 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && (
-          <View style={styles.addWoImg}>
+        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
+          <View>
             <Pressable
               disabled={isFilterLoading}
               onPress={filterAssaignmentHandler}
@@ -294,15 +294,12 @@ const Header = ({
 
         {createWOEnable === true && (
           <Pressable      style={styles.touchWrapper}
-          hitSlop={styles.hitSlopAvatar}
           testID = 'woCreation' 
           onPress={handlePress}>
-            <View style={styles.addWoImg}>
               <AddIcon
                 width={avatariconSizeValue}
                 height={avatariconSizeValue}
               />
-            </View>
           </Pressable>
         )}
 
@@ -368,7 +365,6 @@ const closeSyncErrorModal = () => {
                     custNo: details?.WorkOrderDetails?.Customer?.id,
                     customerName: details?.WorkOrderDetails?.name,
                     customerDesc: details?.WorkOrderDetails?.notes,
-                    jobStatus: details?.WorkOrderDetails?.status,
                   },
                   navigation: navigation,
                 });
@@ -384,7 +380,7 @@ const closeSyncErrorModal = () => {
               <Pressable
                hitSlop={styles.hitSlopAvatar}
                testID={ReusalbeComponentTestIds.homeTechnIcon} 
-                 style={styles.touchWrapper}
+                //  style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
@@ -461,6 +457,7 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
     height: 40,
+    gap:scale(6),
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
   globalSearch: {
@@ -513,8 +510,8 @@ const styles = StyleSheet.create({
   syncImg: {height: 28, width: 28, marginLeft: 5},
   hitSlopAvatar:{ top: 30, bottom: 30, left: 30, right: 30},
   touchWrapper: {
-    paddingHorizontal:scale(4),
-    borderRadius: 8,
+    paddingHorizontal:scale(2),
+    borderRadius: moderateScale(8),
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -79,19 +79,26 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
+import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
+import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 const DynamicHeader = ({
   route,
   navigation,
   title,
-  handleWoStatusFun,
   assignmentId,
   customerNameField
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
-  const {woDetails,setWoDetails,showHideFields} = useTabData();
+  const woStatus = useWorkOrderListStore(
+    (state) => state.workOrdersById[assignmentId]?.status,
+    shallow
+  );
+  const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
   const [isInSelection, setIsInSelection] = useState(false);
@@ -106,12 +113,11 @@ const DynamicHeader = ({
   const [RecVideo, setRecVideo] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-
-
-  
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -130,12 +136,13 @@ const DynamicHeader = ({
   }, [route?.woObject]);
 
  
-  const isFocused = useIsFocused();
   const orientation = HandleModeChange();
 
   const handleNewStatusPush = newStatus => {
-    handleWoStatusFun(newStatus);
-       saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
+    const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
+
+    updateWorkOrderFields(assignmentId, 'status', newStatus?.data?.status);
+    saveUserInLocalStorageAsync(newStatus?.data?.status, 'PrevS');
   };
 
   const getStatusData = newStatus => {
@@ -150,7 +157,6 @@ const DynamicHeader = ({
               statusData.push(results.rows.item(i));
             }
             setStatusData(statusData[0]);
-            setWoDetails({...woDetails, status: statusData[0]?.status})
           } else {
             setStatusData({});
           }
@@ -162,10 +168,11 @@ const DynamicHeader = ({
       );
     });
   };
+  useEffect(() => {
+   getStatusData(woStatus);
+  }, [woStatus]);
 
   useEffect(() => {
-    getStatusData(woDetails?.status || route?.jobStatus);
-    fetchWoName(route?.interfacenumber || route?.sono);
     const listener = EventRegister.addEventListener(
       'Wo status change',
       (updatedStatus) => {
@@ -175,7 +182,7 @@ const DynamicHeader = ({
     return () => {
       EventRegister.removeEventListener(listener);
     };
-  }, [route,woDetails?.status]);
+  }, [route]);
 
   const getActionOnHeader = () => {
     if (title === Strings.WODETAIL) {
@@ -280,7 +287,6 @@ const DynamicHeader = ({
           },
           onRecordingFinished: video => {
             clearTimeout(recordingTimeoutRef.current); // ✅ important
-            console.log('Recording finished:', video);
             handleMediaCaptured(video, 'video');
             stopRecordingHandler();
           },
@@ -300,41 +306,64 @@ const DynamicHeader = ({
 
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
-  setcameraLoading(true);
+
+  // Close the camera modal first so its native layer is removed on iOS
+  // before the progress modal tries to render on top.
+  setvideoModalVisible(false);
+  setVideoSwitch(false);
+
+  setIsVideoUploading(true);
+  setUploadProgress(0);
+
+  const resetLoadingStates = () => {
+    setIsVideoUploading(false);
+    setUploadProgress(0);
+  };
+
   try {
     const originalUri = decodeURIComponent(video.path);
     const stat = await RNFS.stat(originalUri);
     const fileSizeMB = stat.size / (1024 * 1024);
-    if (fileSizeMB > 1000) { // e.g. 1.5 GB – adjust as you like
+
+    // ── 1. Size check ────────────────────────────────────────────────────
+    if (fileSizeMB > 1000) {
       Alert.alert('Video too large', 'Please record shorter video (max ~1.00GB).');
-      setcameraLoading(false);
+      resetLoadingStates();
       return;
     }
 
-    // Optional: compress only if very large (test without!)
+    // ── 2. Optional compression ──────────────────────────────────────────
     let uploadUri = originalUri;
-    let shouldCompress = fileSizeMB > 80; // example threshold
-    if (shouldCompress) {
+    if (fileSizeMB > 80) {
       uploadUri = await Video.compress(originalUri, {
-        compressionMethod: 'auto', // or 'manual' + bitrate: 2000 * 1000
+        compressionMethod: 'auto',
       });
     }
-    // Generate unique filename (match your backend convention)
+
+    // ── 3. Generate filename ─────────────────────────────────────────────
     const uuid = await generateUuidGlobal();
-    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    const woOrRefId = route.sono || route?.wonum || route?.custItem; // ✅ kept your original logic
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
-    // Step 1: Get SAS from your backend
+
+    // ── 4. Get SAS upload URL ────────────────────────────────────────────
     const responseData = await postVideoAttachByUrl(fileName);
     const { upload_url, blob_url, filename } = responseData;
 
-    const finalBlobUrl = await uploadVideoToAzureBlob({
+    if (!upload_url) throw new Error('No upload URL returned from server');
+
+    // ── 5. Chunked upload with progress ─────────────────────────────────
+    // ✅ Replaced uploadVideoToAzureBlob with uploadLargeVideoToAzure
+    await uploadLargeVideoToAzure({
       videoUri: uploadUri,
-      sasBlobUrl: upload_url,       // ← this is the full blob SAS URL
-      blobName: filename,           // or extract from upload_url if needed
+      sasBlobUrl: upload_url,
+      chunkSize: 4 * 1024 * 1024,
+      onProgress: (percent) => {
+        setUploadProgress(percent);
+      },
     });
 
-
-    // Step 3: Notify backend / save locally (replaces old base64 POST)
+    // ── 6. Register in backend ───────────────────────────────────────────
+    // ✅ Kept your original reference_type / work_order_id / woOrRefId logic
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
@@ -345,67 +374,75 @@ const handleMediaCaptured = async (video, type) => {
       created_date: `${new Date()}`,
       attachment_id: 0,
       path_url: blob_url,
-      device_local_db_id: "2",
+      device_local_db_id: '2',
       action: APIMETHODS.POST,
     };
+
     const res = await postVideoAttachForBlob(attachmentData);
-    // Call your old endpoint but without content/base64
-    // OR better: create new endpoint like /api/Attachment/RegisterAfterUpload
+
     if (res?.success) {
-      const attachmentRecord = res?.data?.attachment;
+      const attachmentRecord      = res?.data?.attachment;
       const attachmentlinkRecords = res?.data?.attachment_link;
+
+      // ── 7. Duplicate check ─────────────────────────────────────────────
+      // ✅ Kept your original post-upload duplicate check
       const ifFileExists = await checkWorkOrderAttachmentExists(
         attachmentRecord.reference_id,
         attachmentRecord.file_name,
       );
+
       if (ifFileExists) {
-        Alert.alert('File Already Exsits!');
+        Alert.alert('File Already Exists!');
+        resetLoadingStates();
         return;
-      } else {
-
-        let sasUrl = null;
-        try {
-          sasUrl = await getAttachmentSasUrlByPathUrl(attachmentRecord?.path_url, attachmentRecord?.attachment_id);
-        } catch (e) {
-          console.warn(e, 'Failed to get SAS URL....');
-        }
-
-        setvideoModalVisible(false);
-        setcameraLoading(false);
-        setVideoSwitch(false);
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
-       await insertAttachment(
-        attachmentRecord,
-        attachmentRecord?.path_url,
-        sasUrl
-      );
-        if (Array.isArray(attachmentlinkRecords)) {
-          for (const attachLink of attachmentlinkRecords) {
-            await insertAttachmentLink(attachLink);
-          }
-        }
       }
 
-        
+      // ── 8. Get SAS read URL ────────────────────────────────────────────
+      let sasUrl = null;
+      try {
+        sasUrl = await getAttachmentSasUrlByPathUrl(
+          attachmentRecord?.path_url,
+          attachmentRecord?.attachment_id,
+        );
+      } catch (e) {
+        console.warn(e, 'Failed to get SAS URL....');
+      }
+
+      // ── 9. Save locally + emit event ──────────────────────────────────
+      // ✅ Kept your original event name 'EventListener for Library add'
+      EventRegister.emit('EventListener for Library add', {
+        ...attachmentRecord,
+        file_path: attachmentRecord?.path_url,
+        original_file_path: sasUrl,
+        id: attachmentRecord?.attachment_id,
+      });
+
+      await insertAttachment(
+        attachmentRecord,
+        attachmentRecord?.path_url,
+        sasUrl,
+      );
+
+      if (Array.isArray(attachmentlinkRecords)) {
+        for (const attachLink of attachmentlinkRecords) {
+          await insertAttachmentLink(attachLink);
+        }
+      }
+       if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+          getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
+        }
     }
 
-
-    // Success
-    Alert.alert('Success', 'Video uploaded!');
-    // clean up local files if wanted
-    await RNFS.unlink(originalUri).catch(() => { });
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => { });
+    // ── 10. Cleanup local files ──────────────────────────────────────────
+    await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
 
   } catch (error) {
     console.error('Video upload failed:', error);
-    Alert.alert('Upload failed', 'Please try again.');
+    Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    setcameraLoading(false);
+    resetLoadingStates(); // ✅ always runs regardless of exit path
   }
 };
 
@@ -549,7 +586,7 @@ const handleMediaCaptured = async (video, type) => {
   ) => {
     if (inpObj?.type?.includes('video/')) {
      await handleMediaCaptured(inpObj, 'video');
-      return;
+      return true;
     }
     const newObj = {
       ...inpObj,
@@ -573,6 +610,7 @@ const handleMediaCaptured = async (video, type) => {
     }
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
+    return true;
     // handleWorkFlowHeaderModal();
   };
 
@@ -607,14 +645,6 @@ const getTitleConfig = () => {
     labelSuffix: `#${interfaceNumber}`,
   };
 };
-  const fetchWoName = async (interfaceNumber) => {
-    try {
-      const result = await getWoName(interfaceNumber);
-      if (result) {
-        setWorkOrderName(result);
-      }
-    } catch (error) {}
-  };
 
 
 const config = getTitleConfig();
@@ -640,10 +670,10 @@ const navigateToCustomerScreen = () => {
                 screen: 'INFO_CUSTOMER',
                 custItem: route?.custNo || route?.custId,
                 wonum: route?.sono,
-                status: route?.jobStatus,
                 interfacenumber: route?.interfacenumber,
                 custName: route?.customerName,
-                woName: route?.woName ?? '' 
+                woName: route?.woName ?? '',
+                assignmentId: assignmentId,
               });
 }
 
@@ -762,9 +792,10 @@ const closeSyncErrorModal = () => {
 
       <Text
         numberOfLines={1}
+        ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 0 }, // suffix stays visible
+          { flexShrink: 1 }
         ]}
       >
         {config.labelSuffix}
@@ -812,7 +843,7 @@ const closeSyncErrorModal = () => {
               fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
-            {woDetails?.status || statusData?.status}
+            {woStatus || statusData?.status}
           </Text>
         </View>
       </View>
@@ -821,7 +852,6 @@ const closeSyncErrorModal = () => {
       {isInSelection && (<SoStatusModal
         props={() => setIsInSelection(false)}
         props3={isInSelection}
-        status={route?.jobStatus}
         navigation={navigation}
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
@@ -853,7 +883,6 @@ const closeSyncErrorModal = () => {
         handleWorkflowHeaderCloseModal={detailsHeaderModalVisable}
         navigation={navigation}
         route={route}
-        isFocused={isFocused}
         isSearch={Strings.GLOBALSEARCH}
         handleNewStatusPush={handleNewStatusPush}
         title={title}
@@ -911,6 +940,10 @@ const closeSyncErrorModal = () => {
         ModalVisible={closeSyncErrorModal}
         handleModal={DataSyncModalVisible}
       />}
+      <VideoUploadProgressModal
+  visible={isVideoUploading}
+  progress={uploadProgress}
+/>
     </>
   );
 }
@@ -952,12 +985,11 @@ const styles = StyleSheet.create({
   },
 
   threeViews: orientation => ({
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    // paddingHorizontal: scale(5),
-    paddingVertical: moderateScale(2),
-  }),
+  flexDirection: 'row',
+  alignItems: 'center',
+  width: '100%',
+  justifyContent: 'space-between', // important
+}),
   filterMain: (iconSize, flag) => ({
     marginRight: scale(3),
     resizeMode: AttachmentDimensions.AttachmentDimensions,
@@ -967,31 +999,30 @@ const styles = StyleSheet.create({
   }),
 filterMainTop: {
     minWidth: scale(50),
-    paddingRight: scale(5),
+    paddingRight: scale(4),
     flexDirection: 'row',
   justifyContent: 'flex-end',
   alignItems: 'center',
 },
 
-backButtonView: {
-    minWidth: scale(50),
-    paddingLeft: scale(5),
+  backButtonView: {
+  width: 50,
+  paddingLeft: scale(5),
   flexDirection: 'row',
   alignItems: 'center',
 },
 
 titileView: {
-  flex: 1,
-  minWidth: 0,
-  overflow: 'hidden',
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  alignItems: 'center',
   justifyContent: 'center',
-  alignItems:'center',
-   paddingHorizontal: scale(4),
 },
-
   buttonContainerStyle: {
     flexDirection: 'row',
-    marginRight: scale(8),
+    marginRight: 10,
+    // backgroundColor:'orange'
   },
   prefixView: {
     flexDirection: 'row',
@@ -999,8 +1030,8 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-    maxWidth:'100%',
-    flexShrink: 1,
-  },
+  maxWidth: '70%',
+  alignItems: 'center',
+},
 });
 

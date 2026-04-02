@@ -34,19 +34,14 @@ const WorkdetailsComponent = ({ params, navigation, syncFlag }) => (
 );
 
 const WorkFlowComponent = ({ params, navigation }) => {
-  const handleWoStatusFun = useCallback((res) => {
-    if (res?.data?.status) {
-      saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-    }
-  }, []);
+
   return (
     <View style={{marginTop:10,flex:1}}>
-  <WorkFlow
-      route={{params}}
-      navigation={navigation}
-      handleWoStatusFun={handleWoStatusFun}
-      jobStatus={params?.jobStatus}
-    />
+      <WorkFlow
+        route={{ params }}
+        navigation={navigation}
+
+      />
     </View>
   
   );
@@ -104,17 +99,23 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     
   }
 
+  // When navigating to this screen with a specific tab (e.g. from Library footer),
+  // the component may already be mounted so useState won't re-initialize.
+  // This effect keeps the active tab in sync with route.params.screen changes.
+  useEffect(() => {
+    const screen = route?.params?.screen;
+    if (!screen || !routes?.length) return;
+    const foundIndex = routes.findIndex(
+      r => r.title?.toLowerCase() === screen?.toLowerCase()
+    );
+    if (foundIndex !== -1) {
+      setIndex(foundIndex);
+    }
+  }, [route?.params?.screen, routes]);
+
+  
   // ---------- status handler ----------
-  const WoStatusFun = useCallback((res) => {
-    if (!res?.data?.status) return;
 
-    setParams(prev => ({
-      ...prev,
-      jobStatus: res.data.status,
-    }));
-
-    saveUserInLocalStorageAsync(res.data.status, 'PrevS');
-  }, []);
 
   // ---------- routes ----------
   const routes = useMemo(() => {
@@ -136,7 +137,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     }
 
     return base;
-  }, [subscribedPackages, params?.jobStatus]);
+  }, [subscribedPackages]);
 
 
   const goToWorkflowTab = useCallback(() => {
@@ -238,7 +239,7 @@ const renderScene = useCallback(
         sono={params?.sono}
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
-        handleWoStatusFun={WoStatusFun}
+        // handleWoStatusFun={WoStatusFun}
         customerNameField={customerNameField}
       />
 

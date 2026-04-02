@@ -57,7 +57,7 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
   try {
       await addTransactionInUUID(loginData, uuidNo);
 
-      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`;
+      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`;
 
      const insertTran =  await insertTransactionFun(
         'Login',
@@ -211,9 +211,9 @@ export const resetPasswordApi = async (email, newName) => {
 export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
-    const sponsor_id = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
-    const user_id = await getUserFromStorageAsync(Strings.USER_ID);
+    const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
 
 
     const response = await fetch(requestUrl, {
@@ -404,7 +404,7 @@ export const getDateRelativeToToday = viewLimitStatus => {
 // }
 
 export const workorderListAsync = async workOrderNum => {
-  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
+  const ViewLimitStatus = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT]
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
   const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
@@ -500,7 +500,6 @@ function getFormattedDate() {
 //   return `${year}-${month}-${day}`;
 // };
 export const initialworkorderListAsync = async workOrderNum => {
-  const ViewLimitStatus = await getUserFromStorageAsync(Strings.VIEWLIMIT);
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
 
   // const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
@@ -574,9 +573,8 @@ export const getUpdatedWorkOrdersData = async workOrderNum => {
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
-    const Tech_Id = await getUserFromStorageAsync(Strings.TECH_ID);
-    const Sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-    const token = await getUserFromStorageAsync(TOKEN);
+    const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const Sponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
  
     const TechncianDate = beforeLockTime
       ? beforeLockTime
@@ -588,7 +586,6 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
       "SponsorId": ${Number(Sponsor)},
       "WoNo": ${workOrderNum ? Number(workOrderNum) : 0}
     }`;
-
     const response = await fetch(
       Environment.middleWareUrl + `/CommonData/GetWobydate`,
       {
@@ -596,7 +593,7 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json; charset=utf-8", 
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${getToken()}`,
         },
         body: bodyData, 
       }
@@ -604,7 +601,6 @@ export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
  
     // 🔍 Debug response
     const text = await response.text();
-    console.log("RESPONSE TEXT =>", text);
  
     if (!response.ok) {
       throw new Error(`API Error: ${response.status}`);
@@ -894,14 +890,13 @@ export const pushnotifcationasync = async inpObj => {
 };
 
 export const wopushnotifcationasync = async inpObj => {
-  const FIREBASE_SERVER_KEY = await getUserFromStorageAsync(TOKEN);
   try {
     const res = await ReactNativeBlobUtil.fetch(
       APIMETHODS.POST,
       Environment.ninePackUrl + WO_FIREBASE_PUSH_NOTIFICATION,
         {
           'Content-Type': CONTENT_TYPE,
-          Authorization: `${BEARER_VALUE} ${FIREBASE_SERVER_KEY}`,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
         JSON.stringify(inpObj),
       )

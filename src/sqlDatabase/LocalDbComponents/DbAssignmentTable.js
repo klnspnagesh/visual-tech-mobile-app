@@ -3,6 +3,8 @@ import Strings from '../../utils/Strings';
 import { generateUuidV32 } from '../../services/Uuid';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { fetchDetails } from './DbWorkOrderoffline';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -12,16 +14,12 @@ export const insertWOinAssignmentTable = async (
   assignment_id
 ) => {
   const isConnected = await InternetConnectionCheck();
-  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-  const offlineAssignmentId = await generateUuidV32();
-  return new Promise((resolve, reject) => {
-    let processedCount = 0;
-    let assignmentsData = [];
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const assignmentsData = [];
 
-    technician.forEach((techCode, index) => {
-    //   const localAssignmentId = isConnected
-    // ? `${assignment_id}_${techCode}`
-    // : generateUuidV32();
+  for (const techCode of technician) {
+    const offlineAssignmentId = await generateUuidV32();
+    const techAssignments = await new Promise((resolve, reject) => {
       db.transaction(
         tx => {
           tx.executeSql(
@@ -33,8 +31,8 @@ export const insertWOinAssignmentTable = async (
                 innertx.executeSql(
                   'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
                   [presentWorkOrder.work_order_id, techCode],
-                  (updatetx, result) => {
-                    let techassignmentId = result.rows.item(0).assignment_id;
+                  (updatetx, selectResult) => {
+                    let techassignmentId = selectResult.rows.item(0).assignment_id;
                     updatetx.executeSql(
                       'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ? AND assignment_id = ?',
                       [
@@ -47,56 +45,57 @@ export const insertWOinAssignmentTable = async (
                         'test',
                         presentWorkOrder.interface_number,
                         presentWorkOrder.work_order_id,
-                        assignment_id || techassignmentId
+                        assignment_id || techassignmentId,
                       ],
                       (updateinnertx, updateResults) => {
-                        handlePostUpdate(
-                          updateinnertx,
-                          updateResults,
-                          techCode,
-                        );
+                        handlePostUpdate(updateinnertx, updateResults, techCode);
                       },
                       error => {
-                        console.error(
-                          ` Error updating assignment for ${techCode}:`,
-                          error,
-                        );
+                        console.error(` Error updating assignment for ${techCode}:`, error);
                         reject(error);
                       },
                     );
                   },
                   error => {
-                    console.error(
-                      ` Error selecting assignment for update:`,
-                      error,
-                    );
+                    console.error(` Error selecting assignment for update:`, error);
                     reject(error);
                   },
                 );
               } else {
+                const resolvedAssignmentId = isConnected ? assignment_id : offlineAssignmentId;
                 innertx.executeSql(
-                  'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id,assignment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
-                  [
-                    loggedInSponsor,
-                    presentWorkOrder.status,
-                    presentWorkOrder.description,
-                    scheduled,
-                    scheduled_time,
-                    presentWorkOrder.transaction_id,
-                    'test',
-                    techCode,
-                    presentWorkOrder.interface_number,
-                    presentWorkOrder.work_order_id,
-                    isConnected ? assignment_id : offlineAssignmentId
-                  ],
-                  (innertx, insertResults) => {
-                    handlePostUpdate(innertx, insertResults, techCode);
+                  'SELECT COUNT(*) AS count FROM assignment WHERE assignment_id = ?',
+                  [resolvedAssignmentId],
+                  (checkTx, checkResult) => {
+                    // If assignment_id is already taken by another row, use a fresh local UUID
+                    // to avoid replacing the existing technician's record
+                    const insertId = checkResult.rows.item(0).count > 0 ? offlineAssignmentId : resolvedAssignmentId;
+                    checkTx.executeSql(
+                        'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id, assignment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                        [
+                          loggedInSponsor,
+                          presentWorkOrder.status,
+                          presentWorkOrder.description,
+                          scheduled,
+                          scheduled_time,
+                          presentWorkOrder.transaction_id,
+                          'test',
+                          techCode,
+                          presentWorkOrder.interface_number,
+                          presentWorkOrder.work_order_id,
+                          insertId,
+                        ],
+                        (insertTx, insertResults) => {
+                          handlePostUpdate(insertTx, insertResults, techCode);
+                        },
+                        error => {
+                          console.error(` Error inserting assignment for ${techCode}:`, error);
+                          reject(error);
+                        },
+                      );
                   },
                   error => {
-                    console.error(
-                      ` Error inserting assignment for ${techCode}:`,
-                      error,
-                    );
+                    console.error(` Error checking assignment_id for ${techCode}:`, error);
                     reject(error);
                   },
                 );
@@ -117,31 +116,15 @@ export const insertWOinAssignmentTable = async (
                   for (let i = 0; i < tes.rows.length; i++) {
                     assignments.push(tes.rows.item(i));
                   }
-
-                  assignmentsData = assignmentsData.concat(assignments);
-
-                  processedCount++;
-                  if (processedCount === technician.length) {
-                    const dataObj = {
-                      data: {
-                        workOrderResponse: {
-                          data: assignmentsData,
-                        },
-                      },
-                      success: true,
-                    };
-                    resolve(dataObj);
-                  }
+                  resolve(assignments);
                 },
                 error => {
-                  console.error(
-                    ` Error fetching inserted assignment for ${techCode}:`,
-                    error,
-                  );
+                  console.error(` Error fetching inserted assignment for ${techCode}:`, error);
                   reject(error);
                 },
               );
             } else {
+              resolve([]);
             }
           }
         },
@@ -150,7 +133,13 @@ export const insertWOinAssignmentTable = async (
         },
       );
     });
-  });
+    assignmentsData.push(...techAssignments);
+  }
+
+  return {
+    data: { workOrderResponse: { data: assignmentsData } },
+    success: true,
+  };
 };
 
 export const deleteWoAssignment = async (technician, woId) => {
@@ -180,39 +169,66 @@ export const deleteWoAssignment = async (technician, woId) => {
 };
 
 export const insertAssignments = async asigData => {
+  const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+
   return new Promise((resolve, reject) => {
+    const fetchPromises = [];
+
     db.transaction(
       tx => {
-        // Iterate over the asigData array to insert each record
         asigData.forEach(assignment => {
           tx.executeSql(
-            'INSERT INTO assignment (assignment_id , sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ? , ?, ?)',
+            'INSERT INTO assignment (assignment_id, sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
               assignment.assignment_id,
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
-              assignment.scheduled, // Assuming each assignment object has 'scheduled'
-              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.scheduled,
+              assignment.scheduled_time,
               assignment.transaction_id,
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
               assignment.reference_id,
-              assignment.reference_type
+              assignment.reference_type,
             ],
             () => {
-              // Success callback (optional, handle as needed)
+              const fetchPromise = fetchDetails(
+                assignment?.work_order_id === 0 ? null : assignment?.work_order_id,
+                assignment?.customer_id,
+                assignment?.interface_number,
+                assignment?.status || '',
+                assignment?.assignment_id,
+                assignment?.reference_type
+              )
+                .then(workorder => {
+                  if (workorder) {
+                    addAssignmentWithDetails(workorder);
+                    return workorder;
+                  }
+                  return null;
+                })
+                .catch(err => {
+                  console.error('fetchDetails failed:', err);
+                  return null; // don't block Promise.all on failure
+                });
+
+              fetchPromises.push(fetchPromise);
             },
-            error => {
+            (_, error) => {
               reject(error);
+              return true; // rollback transaction
             },
           );
         });
-        resolve(); // Resolve promise after all inserts
       },
       error => {
         reject(error);
+      },
+      async () => {
+        const results = await Promise.all(fetchPromises);
+        resolve(results[0] ?? null);
       },
     );
   });

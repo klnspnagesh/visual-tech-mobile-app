@@ -345,9 +345,9 @@ getAttachmentByWoId,
       const spaceBelow = DimensionsHeight - (y + height);
       const shouldOpenAbove = spaceBelow < 150;
 
-      setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+      setOpenAboveMap(prev => ({ ...prev, [label]: false }));
 
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
+      false ? setDropdownScrollDisable(true) : scrollToTarget(ref);
     });
   };
 
@@ -2233,6 +2233,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}
                 maxLength={480}
+                showCounter={true}
                 label={
                   getFieldName(
                     ORIGINALEQPTMASTERFIELDS.EQPTNOTE,

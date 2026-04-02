@@ -179,7 +179,8 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         specificStepItem: attachmentItem.reference_id,
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
-        ImageModal: { closeModal }
+        ImageModal: { closeModal },
+        FromLibrary : true
       });
         }
    
@@ -276,7 +277,7 @@ const handleCloseImageModal = () => {
       <View style={styles.rowFirst}>
         {firstRow?.map((it, index) => (
           <Pressable
-            key={parseInt(it.attachment_name) || index}
+            key={parseInt(it?.attachment_name) || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
@@ -313,7 +314,7 @@ const handleCloseImageModal = () => {
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => (
                 <Pressable
-                  key={parseInt(it.attachment_name) || index}
+                  key={parseInt(it?.attachment_name) || index}
                   onPress={() =>
                     NavigateToImage(it, firstRowCount + start + index)
                   }
@@ -369,6 +370,7 @@ const handleCloseImageModal = () => {
             removeAttachment(name, { updateIndex: true })
           }
           deleteAttachment={deleteAttachment}
+          FromLibrary = {true}
         />
       )}
 

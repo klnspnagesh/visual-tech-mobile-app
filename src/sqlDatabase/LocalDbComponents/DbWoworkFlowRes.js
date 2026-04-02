@@ -502,7 +502,7 @@ export const getNonCompletedWorkflowStepLevel = async (
                         obj.image_required === stepRequiredBool,
                     )
                   ) {
-                    // ✅ Filter by exact series_number if provided
+                    //  Filter by exact series_number if provided
                     if (attrArray[0]?.series_number === series_number) {
                       records.push(row);
                     }
@@ -1743,6 +1743,8 @@ export const HandleSeriesSubArrChildrenOnly = data => {
 };
 
 
+
+
 export const getWoFlowStepAndType = async (sono, WoWfId) => {
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
@@ -2128,12 +2130,12 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
 
 export const checkWorkflowCompletion = async (sono, workflowId) => {
   try {
-    // ✅ Fetch workflow steps
+    //  Fetch workflow steps
     const workorderstep = await getwoworkflowstep(sono, workflowId).catch(
       () => [],
     );
 
-    // ✅ Extract only required fields
+    //  Extract only required fields
     const workflowData = {
       Workflows_steps: workorderstep.map(step => ({
         workflow_id: step.workflow_id,
@@ -2144,15 +2146,15 @@ export const checkWorkflowCompletion = async (sono, workflowId) => {
       })),
     };
 
-    return workflowData; // ✅ Return true only if all steps are 1
+    return workflowData; //  Return true only if all steps are 1
   } catch (error) {
     console.error('Error checking workflow completion:', error);
-    return false; // ✅ Return false if there's an error
+    return false; //  Return false if there's an error
   }
 };
 
 export const HandleSeriesSubChildrenOnly = data => {
-  // ✅ Group steps by `series_number`
+  //  Group steps by `series_number`
   const groupedData = data.reduce((acc, item) => {
     if (!acc[item.series_number]) {
       acc[item.series_number] = [];
@@ -2161,7 +2163,7 @@ export const HandleSeriesSubChildrenOnly = data => {
     return acc;
   }, {});
 
-  // ✅ Extract only child steps by removing items where `step_type === 'Create Series'`
+  //  Extract only child steps by removing items where `step_type === 'Create Series'`
   const groupedResult = Object.values(groupedData).flatMap(group => {
     const parent = group.find(item => item?.step_type === 'Create Series'); // Identify parent step
     const children = group.filter(item => item?.step_type !== 'Create Series'); // Keep only children
@@ -2169,7 +2171,7 @@ export const HandleSeriesSubChildrenOnly = data => {
     return parent ? children : []; // Return children if a parent exists
   });
 
-  return groupedResult; // ✅ Returns only child steps
+  return groupedResult; //  Returns only child steps
 };
 
 export const getSeriesCompletedstepsFormatted = async step => {
@@ -2206,10 +2208,10 @@ export const getSeriesCompletedstepsFormatted = async step => {
               (_, i) => res.rows.item(i),
             );
 
-            // ✅ Filter out child steps only
+            //  Filter out child steps only
             const filteredSteps = HandleSeriesSubChildrenOnly(workflowsteps);
 
-            // ✅ Format output to match expected structure, including `step_type`
+            //  Format output to match expected structure, including `step_type`
             resolve({
               Workflows_steps: filteredSteps.map(step => ({
                 workflow_id: step.workflow_id,
@@ -2217,7 +2219,7 @@ export const getSeriesCompletedstepsFormatted = async step => {
                 work_order_workflow_id: step.work_order_workflow_id,
                 workorder_step_id: step.work_order_workflow_step_id,
                 work_order_id: step.work_order_id,
-                step_type: step.step_type, // ✅ Added step_type here
+                step_type: step.step_type, //  Added step_type here
               })),
             });
           },

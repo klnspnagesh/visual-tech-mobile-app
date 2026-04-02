@@ -30,6 +30,8 @@ import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
 import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
+import { notesTagsTypes } from '../../../../utils/constants';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 
 const AttachmentDeleteModal = ({
@@ -41,6 +43,7 @@ const AttachmentDeleteModal = ({
   deleteAttachment,
   attachType,
   contactProfileDelete,
+  FromLibrary,
 }) => {
   const [attachDeleteProgress, setAttachDeleteProgress] = React.useState(false);
     const [messageModalVisible, setMessageModalVisible] = React.useState(false);
@@ -61,7 +64,8 @@ const AttachmentDeleteModal = ({
         file_type,
         attachment_name,
         file_name,
-        filename
+        filename,
+        work_order_id
       } = attachmentItem || {};
 
       const attachId = id ?? attachment_id;
@@ -70,14 +74,13 @@ const AttachmentDeleteModal = ({
       const attachName = attachment_name ?? file_name ?? filename;
 
       const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
-
-      if (deleteReferenceType !== referenceType) {
+if(FromLibrary){
+    if (deleteReferenceType !== referenceType ) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");
         return;
       }
-
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
@@ -122,6 +125,10 @@ const AttachmentDeleteModal = ({
           DeleteAttachmentsRecordInTransactionList(attachmentDbId),
         ]);
       }
+      if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
+        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+        getWoStatsBasedOnId(Number(work_order_id), { attachment: true });
+      }
 
       // -------- COMMON CLEANUP --------
       if (specificStepItem == null) {
@@ -129,8 +136,13 @@ const AttachmentDeleteModal = ({
       }
 
       TotalAttachmentsFilter(attachName);
-
-    } catch (error) {
+}
+else {
+    showingMessage = true;
+        setMessageModalVisible(true);
+        return;
+}
+} catch (error) {
       console.error(error, "attachmentsDelete error");
     } finally {
       setAttachDeleteProgress(false);
@@ -237,8 +249,6 @@ const AttachmentDeleteModal = ({
                   showMessage={'This file can only be deleted from its original location.'}
                   multipleActions={false}
                   primaryResponseButton={"Ok"}
-                  // secondaryResponseButton={"Cancel"}
-                  // closeModal={handleCancel}
                 />}
       </Modal>
     </View>

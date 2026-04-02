@@ -38,8 +38,9 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
-
+import DynamicButton from '../../components/DynamicButton';
+import { isTablet } from '../../utils/Responsive';
+ 
 const AddMemoryBoardNote = ({
   ModalVisible,
   handleModal,
@@ -58,14 +59,43 @@ const AddMemoryBoardNote = ({
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+ 
   const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
-  const maxChars = 200;
-  const remainingChars = maxChars - description.length;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
-
+ 
+  const maxChars = 200;
+  const remainingChars = maxChars - description.length;
+ 
+  useEffect(() => {
+    const show = Keyboard.addListener(
+      'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+ 
+    const hide = Keyboard.addListener(
+      'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+ 
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+ 
+ 
+  useEffect(() => {
+    if (handleModal) {
+      setTimeout(() => {
+        memoryNoteRef.current?.focus();
+      }, 100);
+    }
+  }, [handleModal]);
+ 
+ 
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
@@ -80,24 +110,15 @@ const AddMemoryBoardNote = ({
       setDescriptionError(false);
     }
   };
-
-
-
-  useEffect(() => {
-    if (handleModal) {
-      const timeout = setTimeout(() => {
-        memoryNoteRef.current?.focus();
-      }, 100); // slight delay to ensure modal is mounted
-      return () => clearTimeout(timeout);
-    }
-  }, [handleModal]);
-
+ 
+ 
+ 
   const saveMemoryBoardNote = async uuidNo => {
     try {
       if (description.trim() !== '') {
         setLoading(true);
         let InpObj = {};
-
+ 
         if (EQUIPMENTINFO) {
           InpObj = {
             view_type: ViewType.MEMORY_BOARD,
@@ -139,7 +160,7 @@ const AddMemoryBoardNote = ({
             recent_view_id: 0,
           };
         }
-
+ 
         const flag = await findByRecordeRcentViewExists(
           InpObj?.view_type,
           InpObj?.reference_id,
@@ -148,7 +169,7 @@ const AddMemoryBoardNote = ({
         );
         if (!flag) {
           const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
-
+ 
           if (result?.success) {
             !workflow && setIsInMemoryBoardState();
             workflow && savePushInMemoryBoard(InpObj?.reference_id);
@@ -172,14 +193,14 @@ const AddMemoryBoardNote = ({
       setLoading(false);
     }
   };
-
+ 
   const clearDescription = () => {
     memoryNoteRef?.current?.blur();
     setDescription('');
   };
-
-
-
+ 
+ 
+ 
   const aiHandler = async () => {
     const trimmedDescription = description.slice(0, 200);
     try {
@@ -197,37 +218,41 @@ const AddMemoryBoardNote = ({
       setAiLoading(false); // ✅ stop loader
     }
   };
-
-
+ 
+ 
   const handleCancelButton = () => {
     memoryNoteRef?.current.blur();
     setDescription('');
     ModalVisible();
   };
-
-
-
+ 
+ 
+ 
   return (
-    <>
-      <Modal
-        animationType={Strings.FADE}
-        supportedOrientations={['portrait', 'landscape']}
-        transparent={true}
-        propagateSwipe={true}
-        visible={handleModal}
-        style={{ flex: 1, }}
-        onRequestClose={clearDescription}>
+    <Modal
+      transparent
+      supportedOrientations={['portrait','landscape']}
+      visible={handleModal}
+    >
+      <View style={styles.fullScreenOverlay}>
         <KeyboardAvoidingView
-          style={{ flex: 1 }}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+          style={{flex:1}}
+          behavior={keyboardVisible ? 'padding' : undefined}
+          keyboardVerticalOffset={
+            keyboardVisible
+              ? Platform.OS === 'ios'
+                ? (orientation === Varaitions.LANDSCAPE ? 0 : 0)
+                : (orientation === Varaitions.LANDSCAPE ? 40 : 0)
+              : 0
+          }
         >
-
-          <View style={styles.modalfirst}>
-            <View style={styles.centeredView}>
+ 
+          <View style={styles.modalBackground}>
+            <View style={styles.centeredView(orientation)}>
               <View style={styles.settingsmodalView(orientation)}
-                pointerEvents={loading === true || aiLoading === true ? 'none' : 'auto'}>
-
+                pointerEvents={ loading || aiLoading ? 'none' : 'auto'}>
+                {/* HEADER */}
+ 
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
@@ -241,166 +266,164 @@ const AddMemoryBoardNote = ({
                     iconSizeValue={22}
                   />
                 </View>
-
-                <Text
-                  style={{
-                    marginRight: 10,
-                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                    letterSpacing: LettersSpacing.NORMAL,
-                    color: Colors.Icon_black,
-                  }}
-                >
+ 
+                <Text style={styles.label}>
                   Note :
                 </Text>
-
-
+ 
+ 
                 <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
-                    placeholder="Please enter description."
+                    ref={memoryNoteRef}
                     value={description}
                     onChangeText={handleChange}
-                    ref={memoryNoteRef}
-                    style={{ color: Colors.black ,paddingLeft:Platform.OS === 'ios' ? 5:0}}
+                    placeholder="Please enter description"
+                    style={styles.input}
                   />
-                  <Text style={styles.remainingCount}>
+                  <Text style={styles.remaining}>
                     {remainingChars}/{maxChars}
                   </Text>
                 </View>
-
-                {/* Buttons */}
+ 
                 <View style={styles.buttons}>
-                  <Pressable style={styles.cancelButton}
-                    onPress={handleCancelButton}
-                  >
-                    <View style={styles.closeSaveBtn}>
-                      <Text style={styles.buttonText2(fontSize)}>{Strings.CANCEL}</Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </View>
-                  </Pressable>
-
-                  <Pressable
-                    style={styles.saveButton}
-                    onPress={async () => {
+                 
+                  <DynamicButton
+                  title={Strings.CANCEL}
+                  Icon={CloseMainIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleCancelButton}
+                  disabled={loading}
+               
+                />
+                <DynamicButton
+                  title={Strings.SAVE}
+                  Icon={SaveIcon}
+                  btnSizeValue={iconSizeValue}
+                 onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
                       saveMemoryBoardNote(uuidNo);
                     }}
-                    disabled={loading || aiLoading}>
-                    <View style={styles.closeSaveBtn}>
-                      {loading ? (
-                        <ActivityIndicator
-                          size="small"
-                          color={Colors.blue7}
-                          style={{ marginRight: 5 }}
-                        />
-                      ) : (
-                        <>
-                          <Text style={styles.buttonText(fontSize)}>
-                            {Strings.SAVE}
-                          </Text>
-                          <SaveIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </>
-                      )}
-                    </View>
-                  </Pressable>
+                     disabled={loading}
+                     loading={loading}
+               
+                />
                 </View>
               </View>
             </View>
           </View>
         </KeyboardAvoidingView>
-        {messageModalVisible && (<ShowMessageModal
-          handleMessageModal={() => {
-            setMessageModalVisible(false);
-            setShowMessage('');
-          }}
-          messageModalVisible={messageModalVisible}
-          showMessage={showMessage}
-          multipleActions={false}
-          primaryResponseButton={Strings.BTNPOSITIVE}
-        />
-        )}
-      </Modal>
-    </>
+ 
+      </View>
+ 
+    </Modal>
+ 
   );
+ 
 };
-
+ 
 export default AddMemoryBoardNote;
+ 
+ 
+ 
 const styles = StyleSheet.create({
-  modalfirst: {
-    height: '100%',
-    width: '100%',
-    backgroundColor: Colors.modalbgColor,
+ 
+  fullScreenOverlay: {
+    position:'absolute',
+    top:0,
+    left:0,
+    right:0,
+    bottom:0,
+    backgroundColor:Colors.modalbgColor,
   },
-  headertext: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-    letterSpacing: LettersSpacing.EMSMALLWide,
-    color: Colors.black3,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
+ 
+  modalBackground:{
+    flex:1,
+    justifyContent:'center',
+    alignItems:'center',
+  },
+ 
+  centeredView:orientation=>({
+    width:'100%',
+    alignItems:'center',
+    justifyContent:'center',
+    paddingVertical:
+      orientation===Varaitions.LANDSCAPE?10:20,
   }),
-  settingstxtView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-  },
-  settingsmodalView: orientation => ({
-    backgroundColor: Colors.white,
-    shadowColor: Colors.shadow,
-    height: orientation === Varaitions.LANDSCAPE ? '90%' : '40%',
-    width: orientation === Varaitions.LANDSCAPE ? '60%' : '95%',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 8,
-    overflow: 'hidden',
+ 
+  settingsmodalView:orientation=>({
+    width:
+      orientation===Varaitions.LANDSCAPE
+        ?'60%'
+        :'90%',
+    backgroundColor:Colors.white,
+    borderRadius:10,
+    padding:10,
   }),
-  centeredView: {
-    height: '100%',
-    width: '100%',
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
+
+  
+
+  settingstxtView:{
+    flexDirection:'row',
+    justifyContent:'space-between',
   },
-  buttons: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
-    marginTop: 10,
+ 
+  headertext:fontSize=>({
+    fontSize:increaseFontSize(14,fontSize),
+    fontFamily:FontsFamily.SOFIAPROBOLD,
+  }),
+ 
+  label:{
+    marginTop:5,
+    fontFamily:FontsFamily.SOFIAPROMEDIUM,
   },
-  memorycontainer: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: 8,
-    marginTop: 5,
-    backgroundColor: Colors.searchbgColor,
-    height: '70%',
+ 
+  memorycontainer:{
+    borderWidth:1,
+    borderRadius:8,
+    marginTop:5,
+    borderColor:'gray',
+    minHeight:isTablet() ? 140 : 96,
   },
-  saveButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
+ 
+input: {
+  flex: 1,
+  padding: 5,
+  textAlignVertical: 'top', // 👈 important
+},
+  remaining:{
+    position:'absolute',
+    right:5,
+    bottom:5,
   },
-  cancelButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
+ 
+  buttons:{
+    flexDirection:'row',
+    justifyContent:'space-between',
+    paddingVertical:10,
+  },
+ 
+  saveButton:{
+    flex:1,
+    marginLeft:4,
+    height:37,
+    borderWidth:1,
+    borderBottomWidth:3,
+    borderRadius:8,
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
+  },
+  cancelButton:{
+    flex:1,
+    marginRight:4,
+    height:37,
+    borderBottomWidth:3,
+    borderWidth:1,
+    borderRadius:8,
+    flexDirection:'row',
+    justifyContent:'center',
+    alignItems:'center',
   },
   buttonText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -414,17 +437,4 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
   }),
-  remainingCount: {
-    position: 'absolute',
-    bottom: 6,
-    right: 10,
-    fontSize: 12,
-    color: Colors.gray3,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
-  closeSaveBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }
-});
+}); 

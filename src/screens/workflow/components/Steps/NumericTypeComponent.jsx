@@ -32,7 +32,7 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
-import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
 
@@ -607,19 +607,15 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   };
   
   const onFocusInputForDone = () => {
-    if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
+    if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
   }
-  }
-const onFocusInput =() => {
-  if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
-  }
+const onFocusInput = () => {
+                          if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }
 const onBlurInput = () => {
-   hideKeyboardDone();
+                          hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
 
@@ -1845,7 +1841,8 @@ const onKeyboardClose = () => {
             setSeperateTimeModalIsVisible(false);
           }}
         />)}
-</>                      
+
+</>
             )
 }
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -32,6 +32,8 @@ import PhoneIcon from '../../../../assets/Images/phone.svg';
 import LogOutIcon from '../../../../assets/Images/logout.svg';
 import { Avatar } from 'react-native-paper';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { moderateScale, scale } from '../../../../utils/Responsive';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -40,121 +42,73 @@ const CustomerModal = ({
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const navigation = useNavigation();
-  const custItem = customerItem?.Customer?.id;
-  const wonum = customerItem?.id;
+  const orientation = HandleModeChange();
+  const {subscribedPackages} = UseAppContext();
+  const custItem = customerItem?.id;
+  const wonum = customerItem?.sono;
   const status = customerItem?.status;
-  const custName = customerItem?.Customer?.name;
-  const interface_number = customerItem?.interfacenumber;
-  let orientation = HandleModeChange();
-
-  const {subscribedPackages} = UseAppContext()
+  const custName = customerItem?.name;
+  const interfaceNumber = customerItem?.interfacenumber;
+  const assignmentId = customerItem?.assignmentId;
+  const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]);
 
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
   };
 
-  const primaryContact_note =
-    Array.isArray(customerItem?.primaryContact) &&
-    customerItem?.primaryContact[0]?.note !== null &&
-    !customerItem.primaryContact[0]?.note?.includes('null')
-      ? customerItem?.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.note !== null &&
-        !customerItem?.contact?.note?.includes('null')
-      ? customerItem?.contact
-      : {};
+  const primaryContact = customerItem?.primaryContact?.[0] || contactData || {};
 
-  const primaryContact_name =
-    Array.isArray(customerItem?.primaryContact) &&
-    customerItem.primaryContact[0]?.name !== null &&
-    !customerItem.primaryContact[0]?.name?.includes('null')
-      ? customerItem.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.name !== null &&
-        !customerItem?.contact?.name?.includes('null')
-      ? customerItem?.contact
-      : {};
-  const telephone =
-    Array.isArray(customerItem?.primaryContact) &&
-    customerItem.primaryContact[0]?.telephone !== null &&
-    !customerItem.primaryContact[0]?.telephone?.includes('null')
-      ? customerItem.primaryContact[0]
-      : customerItem?.contact &&
-        customerItem?.contact?.telephone !== null &&
-        !customerItem?.contact?.telephone?.includes('null')
-      ? customerItem?.contact
-      : {};
-
-
-
-  const getNameInitials = (name) => {
+  const getNameInitials = name => {
     if (!name) return '';
-    const nameArray = name.trim().toUpperCase().split(/\s+/);
-    if (nameArray.length > 1) {
-      // Take first letter of first two words
-      return `${nameArray[0][0]}${nameArray[1][0]}`;
-    } else {
-      // Take first two letters of single word
-      return nameArray[0].substring(0, 2);
+    const arr = name.trim().toUpperCase().split(/\s+/);
+    return arr.length > 1
+      ? `${arr[0][0]}${arr[1][0]}`
+      : arr[0].substring(0, 2);
+  };
+
+  const iconSizeValue = increaseIconSize(24, iconSize);
+
+  const phoneLink = async telephone => {
+    try {
+      if (!telephone) return;
+      const sponsorCountry = await getSponsorCountry();
+      const callingCode = sponsorCountry?.callingCode || '';
+      const cleaned = telephone.replace(/\D/g, '');
+      Linking.openURL(`tel:+${callingCode}${cleaned}`);
+    } catch {
+      throw new Error('Unable to make phone call');
     }
   };
- 
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
-  const phoneLink = async (telephone) => {
-  try {
-    if (!telephone) return;
-
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-
-    const cleaned = telephone.replace(/\D/g, "");
-    const fullNumber = `tel:+${callingCode}${cleaned}`;
-
-    Linking.openURL(fullNumber);
-  }  catch (error) {
-  throw new Error('Unable to make phone call');
-}
-};
   return (
     <Modal
       animationType={ModalPositions.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      transparent={true}
+      transparent
       onRequestClose={closeCustomerModal}
-      propagateSwipe={true}
       visible={custModalVisible}>
-      <Pressable
-        style={CustomerModalStyles.mainView}
-        onPress={closeCustomerModal}>
-        <View style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
-          <TouchableWithoutFeedback
-            style={{width: '100%',alignItems:'center',justifyContent:'center'}}>
+      <Pressable style={CustomerModalStyles.mainView} onPress={closeCustomerModal}>
+        <View style={styles.centerWrapper}>
+          <TouchableWithoutFeedback>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
               <View style={CustomerModalStyles.customerviewAlign2(orientation)}>
                 <View style={CustomerModalStyles.viewAlignNOte3(orientation)}>
-                  <View style={[CustomerModalStyles.fisrtView(orientation)]}>
+                  
+                  {/* Header */}
+                  <View style={CustomerModalStyles.fisrtView(orientation)}>
                     <View>
-                      {customerItem?.contact?.picture ? (
+                      {contactData?.picture ? (
                         <Image
-                          source={{
-                            uri: getImageUri(customerItem?.contact?.picture),
-                          }}
+                          source={{uri: getImageUri(contactData?.picture)}}
                           style={CustomerModalStyles.contactUserPic(iconSize)}
                         />
                       ) : (
-                    
-                          <View>
-                            <Avatar.Text
-                              size={30}
-                              label={getNameInitials(primaryContact_name?.name
-                                ? primaryContact_name?.name
-                                : '')}
-                              style={styles.avatar}
-                              labelStyle={styles.lableStyles}
-                            />
-                          </View>
-                     
+                        <Avatar.Text
+                          size={30}
+                          label={getNameInitials(primaryContact?.name)}
+                          style={styles.avatar}
+                          labelStyle={styles.labelStyles}
+                        />
                       )}
                     </View>
                     <CustomText
@@ -162,145 +116,79 @@ const CustomerModal = ({
                         fontSize,
                         orientation,
                       )}
-                      text={
-                        primaryContact_name?.name
-                          ? primaryContact_name?.name
-                          : ''
-                      }
+                      text={primaryContact?.name || ''}
                     />
                   </View>
-                  <View style={{marginTop: 3}}>
+
+                  {/* Close */}
+                  <View style={styles.closeWrapper}>
                     <Pressable
-                      hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
-                      onPress={() => handleCustomerCloseModal()}>
+                      hitSlop={styles.hitSlop}
+                      style={styles.touchWrapper}
+                      onPress={handleCustomerCloseModal}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
                   </View>
                 </View>
-                {primaryContact_note?.note?.trim()?.length > 0 && (
-                  <View
-                    style={{
-                      paddingHorizontal: 15,
-                    }}>
-                    <Text
-                      style={{fontSize: 14, fontFamily: FontsFamily.SOFIAPRO,color:Colors.black}}>
-                      {primaryContact_note?.note}
+
+                {/* Note */}
+                {primaryContact?.note?.trim()?.length > 0 && (
+                  <View style={styles.noteContainer}>
+                    <Text style={styles.noteText}>
+                      {primaryContact.note}
                     </Text>
                   </View>
                 )}
 
-                <View>
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'center',
-                      marginTop: 4,
-                    }}>
-                    {subscribedPackages?.hasCommunications && (
-                      <Pressable
-                        onPress={() => phoneLink(telephone?.telephone)}>
-                        <View
-                          style={{
-                            height: 30,
-                            paddingHorizontal:
-                             orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                            borderWidth: 1,
-                            borderRadius: 6,
-                            borderColor: Colors.gray4,
-                            marginBottom: 8,
-                            flexDirection: 'row',
-                            marginRight: 10,
-                            justifyContent: 'center',
-                            borderBottomWidth: 3,
-                            alignItems: 'center',
-                          }}>
-                          <Text
-                            style={styles.textStyle(fontSize)}>
-                            Call
-                          </Text>
-                          <PhoneIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{marginLeft: 4}}
-                          />
-                        </View>
-                      </Pressable>
-                    )}
-                    {subscribedPackages?.hasCommunications && (
-                      <Pressable
-                        onPress={() =>
-                          navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-                            screen: Strings.COMMUNICATION,
-                          })
-                        }>
-                        <View
-                          style={{
-                            height: 30,
-                            paddingHorizontal:
-                              orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                            borderWidth: 1,
-                            borderColor: Colors.gray4,
-                            marginBottom: 8,
-                            borderRadius: 6,
-                            flexDirection: 'row',
-                            marginRight: 10,
-                            borderBottomWidth: 3,
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                          }}>
-                          <Text
-                            style={styles.textStyle(fontSize)}>
-                            Message
-                          </Text>
-                          <ChatIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                            style={{marginLeft: 4}}
-                          />
-                        </View>
-                      </Pressable>
-                    )}
-                    <Pressable
-                      onPress={() => {
-                        closeCustomerModal();
-                        navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                          screen: 'INFO_CUSTOMER',
-                          pageName: 'Customer',
-                          from_screen: Strings.WORKORDERLIST,
-                          custItem,
-                          wonum,
-                          status,
-                          custName,
-                          interface_number,
-                        });
-                      }}>
-                      <View
-                        style={{
-                          height: 30,
-                          paddingHorizontal:
-                            orientation === Varaitions.LANDSCAPE ? 10 : 10,
-                          borderWidth: 1,
-                          borderRadius: 6,
-                          borderColor: Colors.gray4,
-                          marginBottom: 8,
-                          borderBottomWidth: 3,
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                        }}>
-                        <Text
-                          style={styles.textStyle(fontSize)}>
-                          See customer
-                        </Text>
-                        <LogOutIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                          style={{marginLeft: 8}}
-                        />
+                {/* Actions */}
+                <View style={styles.actionsRow}>
+                  {subscribedPackages?.hasCommunications && (
+                    <Pressable onPress={() => phoneLink(primaryContact?.telephone)}>
+                      <View style={styles.button}>
+                        <Text style={styles.textStyle(fontSize)}>Call</Text>
+                        <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
                       </View>
                     </Pressable>
-                  </View>
+                  )}
+
+                  {subscribedPackages?.hasCommunications && (
+                    <Pressable
+                      onPress={() =>
+                        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+                          screen: Strings.COMMUNICATION,
+                        })
+                      }>
+                      <View style={styles.button}>
+                        <Text style={styles.textStyle(fontSize)}>Message</Text>
+                        <ChatIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
+                      </View>
+                    </Pressable>
+                  )}
+
+                  <Pressable
+                    onPress={() => {
+                      closeCustomerModal();
+                      navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                        screen: 'INFO_CUSTOMER',
+                        pageName: 'Customer',
+                        from_screen: Strings.WORKORDERLIST,
+                        custItem,
+                        wonum,
+                        status,
+                        custName,
+                        interfaceNumber,
+                        assignmentId,
+                      });
+                    }}>
+                    <View style={styles.button}>
+                      <Text style={styles.textStyle(fontSize)}>
+                        See customer
+                      </Text>
+                      <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/>
+                    </View>
+                  </Pressable>
                 </View>
+
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -311,22 +199,69 @@ const CustomerModal = ({
 };
 
 export default CustomerModal;
+
 const styles = StyleSheet.create({
+  centerWrapper: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeWrapper: {
+    marginTop: 3,
+  },
+  hitSlop: {top: 25, bottom: 25, left: 25, right: 25},
+  noteContainer: {
+    paddingHorizontal: 15,
+  },
+  noteText: {
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  button: {
+    height: 30,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    marginBottom: 8,
+    flexDirection: 'row',
+    marginRight: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderBottomWidth: 3,
+  },
+  iconSmall: {
+    marginLeft: 4,
+  },
+  iconLarge: {
+    marginLeft: 8,
+  },
   textStyle: fontSize => ({
     textAlign: 'center',
-    fontSize: increaseFontSize(
-      FontsValues.SMALL,
-      fontSize,
-    ),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
-    avatar: {
-      backgroundColor: Colors.tochableColor,// customize color
-      height: 30, width: 30,
-      justifyContent: 'center', alignItems: 'center'
-    },
-  lableStyles: {
+  avatar: {
+    backgroundColor: Colors.tochableColor,
+    height: 30,
+    width: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  labelStyles: {
     color: Colors.black,
-  }
+  },
+  touchWrapper: {
+    padding: scale(4),
+    borderRadius: moderateScale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });

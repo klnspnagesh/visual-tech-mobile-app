@@ -38,6 +38,7 @@ import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderS
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 
 const AddEquipment = ({route, navigation}) => {
@@ -57,7 +58,9 @@ const AddEquipment = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
-  const {setWorkOrderList,setworkflows,saveFlagForTabRender} = useTabData();
+  const { saveFlagForTabRender} = useTabData();
+  const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
+  const deleteEquipmentById = useWorkOrderListStore(state => state.deleteEquipmentById);
 
   const uiBackHandler = () => {
     if (
@@ -293,6 +296,7 @@ const AddEquipment = ({route, navigation}) => {
     setWoEquipList(updated_currentEquipments);
     setEquipList(updated_customerEquipments);
     setFilteredEquipments(updated_customerEquipments);
+    setSearchText('');
   };
 
   const removeFromCurrentEquipments = item => {
@@ -432,7 +436,6 @@ const AddEquipment = ({route, navigation}) => {
               await deleteWorkflowEquipFun(
                 id,
                 wfid,
-                setWorkOrderList,
                 route?.params?.sono,
               );
             }
@@ -490,24 +493,33 @@ const AddEquipment = ({route, navigation}) => {
         }
       }
 
-      if (updated_removedEquip?.length > 0 || filtered_list?.length > 0) {
-        setWorkOrderList(prevArr => {
-          let updatedList = prevArr;
+      if(updated_removedEquip?.length > 0){
+        updated_removedEquip?.map(item =>
+          deleteEquipmentById(item?.equipment_id, route?.params?.sono)
+        );
+      }
 
-          if (updated_removedEquip?.length > 0) {
-            updatedList = updatedList.filter(
-              item =>
-                !updated_removedEquip.some(
-                  it => it?.equipment_id === item?.equipment_id,
-                ),
-            );
-          }
+      if (filtered_list?.length > 0) {
+        // setWorkOrderList(prevArr => {
+        //   let updatedList = prevArr;
 
-          if (filtered_list?.length > 0) {
-            updatedList = [...updatedList, ...filtered_list];
-          }
-          return updatedList;
-        });
+        //   if (updated_removedEquip?.length > 0) {
+        //     updatedList = updatedList.filter(
+        //       item =>
+        //         !updated_removedEquip.some(
+        //           it => it?.equipment_id === item?.equipment_id,
+        //         ),
+        //     );
+        //   }
+
+        //   if (filtered_list?.length > 0) {
+        //     updatedList = [...updatedList, ...filtered_list];
+        //   }
+        //   return updatedList;
+        // });
+        filtered_list?.map(item =>
+          upsertEquipmentById(item, route?.params?.sono)
+        );
       }
 
       navigation.goBack();
@@ -522,7 +534,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         equipment_id: 0,
         sono: route?.params?.sono,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -549,7 +560,6 @@ const AddEquipment = ({route, navigation}) => {
       params: {
         sono: route?.params?.sono,
         assignmentId: assignmentId,
-        jobStatus: route?.params?.jobStatus,
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         interfacenumber: route?.params?.interfacenumber,
@@ -678,30 +688,7 @@ const AddEquipment = ({route, navigation}) => {
           </Text>
         </View>
       )}
-      {equipList?.length > 5 && route?.params.creation_type === 'Duplicate' && (
-        <View style={{width: '99%'}}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={searchText}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
+      
 
       {/* woequipment */}
       {route?.params.creation_type !== 'Duplicate' && (
@@ -743,6 +730,32 @@ const AddEquipment = ({route, navigation}) => {
             </Text>
           </View>
         )}
+
+      {equipList?.length > 3 && (
+        <View style={{ width: '99%', marginTop: 8 }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
+
       <View
         style={{
           flex:1,
@@ -758,7 +771,8 @@ const AddEquipment = ({route, navigation}) => {
               Number(item.equipment_id) ?? Math.random().toString();
             }}
             renderItem={renderEquipItem}
-            contentContainerStyle={{paddingBottom: 180}}
+            contentContainerStyle={{paddingBottom: 50}}
+            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
               No Customer Equipment found

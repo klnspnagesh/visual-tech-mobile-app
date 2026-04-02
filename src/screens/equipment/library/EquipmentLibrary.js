@@ -383,7 +383,8 @@ const NavigateToImage = (it, index, list) => {
       TotalAttachmentsFilter: name =>
         removeAttachment(name, { updateIndex: false }),
       screenName: "WorkOrderList",
-      specificStepItem: attachmentItem.reference_id
+      specificStepItem: attachmentItem.reference_id,
+      FromLibrary : true
     });
   }
 };
@@ -678,6 +679,7 @@ const renderAttachmentItem = useCallback(
           attachmentItem={attachmentItem}
           TotalAttachmentsFilter={(name) => removeAttachment(name, { updateIndex: true })}
           specificStepItem={attachmentItem?.reference_id}
+          FromLibrary = {true}
         />
       )}
       <View style={EquipmentLibraryStyles.bottomLine} />

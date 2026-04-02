@@ -14,12 +14,12 @@ import {
   IconSizes,
   JustifyContentProps,
   LettersSpacing,
+  SearchDimensions,
   alignProps,
   increaseFontSize,
   increaseIconSize,
 } from '../../../../utils/Values';
 import {SubNavigation} from '../../../../navigation/SubNavigation';
-import {getUserFromStorageAsync} from '../../../../services/LocalStorage';
 import {workorderListAsync} from '../../../../services/AuthService';
 import Strings from '../../../../utils/Strings';
 import CustomText from '../../../../components/atoms/CustomText';
@@ -38,11 +38,14 @@ import CommonSyncIcon from './CommonSyncIcon';
 import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
+import Search from '../../search/Search';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [loading, setLoading] = React.useState(false);
   const [data, setData] = useState([]);
+  const [filteredWorkorders, setFileteredWorkorders] = useState([]);
+  const [searchText, setSearchText] = useState('');
   const [selectedObj, setselectedObj] = useState(null);
   const [cID, setCID] = useState(data?.work_order_id);
   const [custID, setCustID] = useState(data?.customer_id);
@@ -69,6 +72,7 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
             }),
           );
           setData(updatedData);
+          setFileteredWorkorders(updatedData)
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);
         }
@@ -94,6 +98,21 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
 const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
+
+  const searchFilterFunction = (text) => {
+    const lowercaseText = text?.toLowerCase();
+    const matchedWorkorders = text
+      ? [...data].filter(
+        item =>
+          item?.customer_name.toLowerCase().includes(lowercaseText) ||
+          item?.name?.toLowerCase().includes(lowercaseText) ||
+          item?.interface_number?.toLowerCase().includes(lowercaseText) ||
+          item?.description?.toLowerCase().includes(lowercaseText),
+      )
+      : data;
+    setFileteredWorkorders(matchedWorkorders);
+    setSearchText(text);
+  }
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -155,6 +174,31 @@ const closeSyncErrorModal = () => {
         </View>
       </Pressable>
 
+      {data?.length > 3 && (
+        <View style={{ width: '99%', marginTop: 8 }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
+
       <View style={styles.descView}>
         <Text style={styles.descTextView(fontSize)}>{Strings.DUPLICATEWODESC}</Text>
       </View>
@@ -164,7 +208,7 @@ const closeSyncErrorModal = () => {
   {loading ? (
     <WorkOrderSkeleton />
   ) : (
-    data?.map((item, index) => (
+    filteredWorkorders?.map((item, index) => (
       <Pressable
         key={item.id}
         style={styles.centeredView}
@@ -286,12 +330,12 @@ const styles = StyleSheet.create({
     color: Colors.black,
   }),
   woViewcreate: orientation => ({
-    width: isTablet() ? '99%' : '98%',        // tablet-aware width
-    paddingVertical: scale(5),                // was: 5
+    width: '98%',        // tablet-aware width
+    paddingVertical: scale(4),                // was: 5
     marginTop: scale(3),                      // was: 3
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderRadius: moderateScale(10),          // was: 10
+    borderRadius: moderateScale(4),          // was: 10
     paddingRight: scale(5),                   // was: 5
   }),
   woNameText: fontSize => ({

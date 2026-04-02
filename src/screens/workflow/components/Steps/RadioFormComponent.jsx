@@ -155,7 +155,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
     // If response workflows exist
-    if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
+        if (getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0) {
       handleYesOrNoModalData({
         isAddOrRemoveText: currentChoiceId === item.choice_result,
         workFlowAdding: '',

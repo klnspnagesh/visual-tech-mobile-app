@@ -40,7 +40,7 @@ export const getImageUri = imageData => {
 };
 
 export const getFileCategory = (file_type = "") => {
-  const ft = file_type.toLowerCase();
+  const ft = file_type?.toLowerCase();
   const check = (list) => list.some(t => t.toLowerCase().includes(ft));
 
   if (check(IMAGE_TYPES)) return PICK_MEDIA.IMAGE;
@@ -85,4 +85,48 @@ export const safeParse = (value) => {
   } catch {
     return [];
   }
+};
+
+
+
+export const normalizeTime = (time) => {
+  if (!time) return '00:00:00Z';
+
+  // Already ISO with timezone → normalize to Z safely
+  if (time.includes('Z')) return time;
+
+  if (time.includes('+')) {
+    // Convert +00:00 → Z (only if it's UTC)
+    if (time.endsWith('+00') || time.endsWith('+00:00')) {
+      return time.replace(/\+00(:00)?$/, 'Z');
+    }
+    return time; // keep other timezones intact
+  }
+
+  // HH:mm → HH:mm:00Z
+  if (/^\d{2}:\d{2}$/.test(time)) {
+    return `${time}:00Z`;
+  }
+
+  // HH:mm:ss → HH:mm:ssZ
+  if (/^\d{2}:\d{2}:\d{2}$/.test(time)) {
+    return `${time}Z`;
+  }
+
+  // HH:mm:ss.sss → HH:mm:ss.sssZ
+  if (/^\d{2}:\d{2}:\d{2}\.\d+$/.test(time)) {
+    return `${time}Z`;
+  }
+
+  return time;
+};
+
+export const getFormattedDate = () => {
+  const now = new Date();
+  const pad = n => n.toString().padStart(2, '0');
+  const year = now.getFullYear();
+  const month = pad(now.getMonth() + 1); // Months are 0-based
+  const day = pad(now.getDate());
+
+  return `${year}-${month}-${day}`;
 };

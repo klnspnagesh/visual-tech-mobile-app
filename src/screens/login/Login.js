@@ -274,16 +274,19 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.WAREHOUSECODE]: responseData?.warehouse_code,
       [Strings.USERINTERFACENUMBER]: responseData?.user_interface_number,
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
+      [Strings.SPONSOR_COUNTRY]: responseData?.country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
     };
    setLoginDetails(storageData);
     for (const [key, value] of Object.entries(storageData)) {
       await saveUserInLocalStorageAsync(value, key);
     }
+    const appVersion = DeviceInfo.getVersion();
+    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
-const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
-await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     }
     setisvalid(false);
 

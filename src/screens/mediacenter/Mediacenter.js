@@ -26,7 +26,6 @@ import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { fetchSingeResultSet } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
@@ -40,6 +39,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -140,8 +140,8 @@ const ITEM_SIZE =
 
   const getMemoryInfo = useCallback(async () => {
     try {
-      const user_id = await getUserFromStorageAsync(Strings.USER_ID);
-      const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+      const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const today = new Date().toISOString().substring(0, 10);
       db.transaction(tx => {
         tx.executeSql(
@@ -338,7 +338,7 @@ const renderGalleryViewItem = useCallback(
   const renderGalleryItem = () => (
     <View
       style={{
-        paddingHorizontal: 10,
+        paddingHorizontal: scale(8),
         flexDirection: 'row',
         flexWrap: 'wrap',
         alignItems: 'center',
@@ -353,7 +353,7 @@ const renderGalleryViewItem = useCallback(
           onPress={galleryPagination.toggle}
           style={{
             justifyContent: 'flex-end',
-            paddingHorizontal: 10,
+            paddingHorizontal: scale(10),
             height: Workorderstyles.mediaImageStyle(iconSize).height,
           }}
         >
@@ -375,7 +375,7 @@ const renderGalleryViewItem = useCallback(
     </View>
   );
 const renderDocumentItem = () => (
-  <View style={{ paddingHorizontal: 10 }}>
+  <View style={{ paddingHorizontal: scale(8) }}>
 
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
       
@@ -390,7 +390,7 @@ const renderDocumentItem = () => (
             justifyContent: 'center',
             alignItems: 'center',
             height: Workorderstyles.mediaImageStyle(iconSize).height,
-            paddingHorizontal: 6,
+            paddingHorizontal: scale(6),
           }}
         >
           {docsPagination.hasMore ? (
@@ -537,13 +537,13 @@ const styles = StyleSheet.create({
   ellipsisText: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginTop: 5,
+    marginTop: scale(4),
     color: 'black',
   },
 
   excelandText: (size,ITEM_SIZE) => ({
     height: ITEM_SIZE,
     width: ITEM_SIZE,
-    borderRadius: 5,
+    borderRadius: moderateScale(4),
   }),
 });

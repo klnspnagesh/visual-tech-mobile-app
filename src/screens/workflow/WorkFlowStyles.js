@@ -13,6 +13,7 @@ import {
   IconSizes,
 } from '../../utils/Values';
 import { Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 export const WorkFlowStyles = StyleSheet.create({
   mainView: {
@@ -154,13 +155,13 @@ export const WorkFlowStyles = StyleSheet.create({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
   descTag: {
-    height: 22,
-    width: 50,
     backgroundColor: Colors.gray_7,
-    borderRadius: 20,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: 'center',
+    justifyContent: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    borderRadius: moderateScale(12),
+    paddingHorizontal:scale(8),
+    paddingVertical:scale(4),
   },
   descTagTxt: fontSize => ({
     color: Colors.white,

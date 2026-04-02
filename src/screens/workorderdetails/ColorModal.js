@@ -42,10 +42,12 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { ModalTestIds } from '../../utils/AutomationTestId';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import DynamicButton from '../../components/DynamicButton';
+import { moderateScale, scale } from '../../utils/Responsive';
 
 const ColorModal = ({
   handlecolorModal,
@@ -73,10 +75,20 @@ const ColorModal = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const orientation = HandleModeChange();
 
   const tagNoteRef = useRef(null);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const generateUuid = async () => {
     const now = new Date();
@@ -125,14 +137,9 @@ const ColorModal = ({
 };
 
   const handleSaveColor = async () => {
-    const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const maintenanceColor = await getTagColorFromMaintenance(
-  title,
-  sponsor
-);
-
-// fallback logic
-const finalColor = maintenanceColor || oldColor;
+    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const maintenanceColor = await getTagColorFromMaintenance(title, sponsor);
+    const finalColor = maintenanceColor || oldColor;
     if (title.trim()?.length === 0) {
        setShowMessage('Please enter a tag name.');
        setMessageModalVisible(true);
@@ -145,21 +152,12 @@ const finalColor = maintenanceColor || oldColor;
     const error = !title ? Strings.TAGERROR : '';
 
     const getReferenceId = (
-        equipmentId,
-        workorderworkflowId,
-        custNo,
-        serviceId,
-      ) => {
-        if (equipmentId) {
-          return equipmentId;
-        } else if (workorderworkflowId) {
-          return workorderworkflowId;
-        } else if (custNo) {
-          return custNo;
-        } else {
-          return serviceId;
-        }
-      };
+      equipmentId, workorderworkflowId, custNo, serviceId) => {
+      if (equipmentId) return equipmentId;
+      else if (workorderworkflowId) return workorderworkflowId;
+      else if (custNo) return custNo;
+      else return serviceId;
+    };
     const refId = getReferenceId(equipmentId,workorderworkflowId,custNo,serviceId)
     const matched = allTags?.filter(
       (item)=>item?.tag_data === title && String(item?.reference_id) === String(refId)
@@ -266,8 +264,7 @@ const finalColor = maintenanceColor || oldColor;
   }, [handleCloseModal]);
 
 const getAllTagsBasedOnSponsorId = useCallback(async () => {
-  const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-
+  const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -316,16 +313,20 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       onDismiss={() =>     tagNoteRef?.current?.blur()}
       propagateSwipe={true}
       visible={handleCloseModal}>
-                  <KeyboardAvoidingView
-                             style={{flex: 1}}
-                             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                             keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
-                             >
-                              
-      <View
-        style={styles.modalBackground}>
-        <View style={styles.centeredView(orientation)}>
-          
+      <View style={styles.fullScreenOverlay}>
+        <KeyboardAvoidingView
+          style={styles.keyboardAvoidingView}
+          behavior={keyboardVisible ? 'padding' : undefined}
+          keyboardVerticalOffset={
+            keyboardVisible
+              ? Platform.OS === 'ios'
+                ? (orientation === Varaitions.LANDSCAPE ? 80 : 0)
+                : (orientation === Varaitions.LANDSCAPE ? 40 : 0)
+              : 0
+          }>
+
+          <View style={styles.modalBackground}>
+       <View style={styles.centeredView(orientation)}>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{ flexDirection: 'row' }}>
@@ -337,7 +338,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 <Pressable 
                 hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
                 testID={ModalTestIds.tagModalCloseIcon} 
-                onPress={handleCancelColor}>
+                onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </View>
@@ -371,7 +372,6 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       setTitle(text);
       setIsValid(false);
 
-      // ✅ Use text directly, not title state
       const filtered = allTags.filter(tag =>
         tag?.tag_data?.toLowerCase().includes(text.toLowerCase())
       );
@@ -390,14 +390,10 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                   {showDropdown &&
                    (filteredTags?.length > 0 ? (
                     <View style={styles.dropdownContainer(orientation)}>
-                      {/* <ScrollView
-                        nestedScrollEnabled
-                        keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={styles.dropdownScroll}> */}
-
                         <FlatList
                           data={filteredTags}
                           extraData={filteredTags}
+                            keyboardShouldPersistTaps="handled"
                           keyExtractor={(item, index) => String(item?.tag_id ?? index)}
                           renderItem={({ item }) => {
                             const bgColor = item?.color || Colors.todostatusbgColor;
@@ -424,16 +420,12 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                                       {item?.tag_data}
                                     </Text>
                                   </View>
-                                  <View>
-                                    {/* Extra content can go here */}
-                                  </View>
+                                  <View />
                                 </View>
                               </Pressable>
                             );
                           }}
                         />
-
-                      {/* </ScrollView> */}
                     </View>
                   ) : (
                       <View>
@@ -443,49 +435,39 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 </View>
 
                 <View style={styles.buttons}>
-                  <Pressable
-                    testID='tagCancel'
-                    style={[styles.cancelButton, isTagSaving && { opacity: 0.5 }]}
-                    onPress={!isTagSaving ? handleCancelColor : undefined}
-                    activeOpacity={0.7}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                      <Text style={styles.buttonText2(fontSize)}>
-                        {Strings.CANCEL}
-                      </Text>
-                      <CloseMainIcon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                      />
-                    </View>
-                  </Pressable>
+                    <DynamicButton
+                      testID='tagCancel'
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                      disabled={isTagSaving}
+                      onPress={!isTagSaving ? handleCancelColor : undefined}
+                    activeOpacity={0.7}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
 
-                  {isTagSaving ? (
-                    <View style={styles.saveButton}>
-                      <ActivityIndicator size={'small'} color={Colors.blue7} />
-                    </View>
-                  ) : (
-                    <Pressable
-                      style={styles.saveButton}
-                      onPress={handleSaveColor}>
-                      <Text style={styles.buttonText(fontSize)}>
-                        {Strings.SAVE}
-                      </Text>
-
-                      <SaveIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  )}
+                    <DynamicButton
+                      title={Strings.SAVE}
+                      Icon={SaveIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={handleSaveColor}
+                      disabled={isTagSaving}
+                      loading={isTagSaving}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
+                  </View>
                 </View>
               </View>
             </View>
-        </View>
+          </View>
+        </KeyboardAvoidingView>
       </View>
-      </KeyboardAvoidingView>
-      {/* <ColorPickerModal
-        colorModalPropHandler={() => setColorPickerModalVisible(false)}
-        handleCloseModal={ColorPickerModalVisible}
-        navigation={navigation}
-        onColorChange={handleColorChange}
-      /> */}
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
@@ -503,21 +485,36 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 export default ColorModal;
 
 const styles = StyleSheet.create({
-  modalBackground: {
-    flex: 1,
+  fullScreenOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
     backgroundColor: Colors.modalbgColor,
   },
-  centeredView: _orientation => ({
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  modalBackground: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  centeredView: orientation => ({
+    alignSelf: 'stretch',
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: orientation === Varaitions.LANDSCAPE ? 10 : 20,
   }),
   modalContent: orientation => ({
     backgroundColor: Colors.white,
-
     width: orientation === Varaitions.LANDSCAPE ? '70%' : '90%',
     borderRadius: 10,
     padding: 10,
+    maxHeight: '100%',
+    flexShrink: 1,
   }),
   headerContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -528,17 +525,6 @@ const styles = StyleSheet.create({
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
-  }),
-  bodyContainer: {
-    flex: 1,
-  },
-  inputContainer: {
-    marginBottom: 20,
-  },
-  labelText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    marginTop: 5,
   }),
   textInput: (fontSize, _orientation) => ({
     height: 'auto',
@@ -559,7 +545,7 @@ const styles = StyleSheet.create({
  
     maxHeight:
       orientation === Varaitions.LANDSCAPE
-        ? (WINDOWWIDTH * 15) / 100
+        ? (WINDOWWIDTH * 8) / 100
         : (WINDOWHEIGHT * 30) / 100,
   }),
   errorText: fontSize => ({
@@ -570,11 +556,12 @@ const styles = StyleSheet.create({
   }),
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEAROUND,
+    justifyContent: 'space-between',
     marginTop: 10,
   },
   saveButton: {
-    width: '48.8%',
+    flex: 1,
+    marginLeft: 4,
     backgroundColor: Colors.white,
     height: 37,
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -585,38 +572,15 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     borderBottomWidth: 3,
   },
-  tagData: bgColor => ( {
-    flexDirection:FlexProps.DIRECTIONROW,
+  tagData: bgColor => ({
+    flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: 'space-between',
     width: '98%',
     backgroundColor: bgColor,
     paddingHorizontal: 5,
-    borderRadius: 5
+    borderRadius: 5,
   }),
-  cancelButton: {
-    width: '48.8%',
-    backgroundColor: Colors.white,
-    height: 37,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: FlexProps.DIRECTIONROW,
-    borderBottomWidth: 3,
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
+
   dropdownContainer: orientation => ({
     backgroundColor: Colors.white,
     borderColor: Colors.gray4,
@@ -624,12 +588,9 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginTop: 5,
     maxHeight: orientation === Varaitions.LANDSCAPE
-      ? (WINDOWHEIGHT * 10) / 100
+      ? (WINDOWWIDTH * 15) / 100
       : (WINDOWHEIGHT * 25) / 100,
   }),
-  dropdownScroll: {
-    // paddingVertical: 5,
-  },
   dropdownItem: {
     paddingVertical: 8,
     paddingHorizontal: 10,
@@ -650,4 +611,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
+    btn: {
+      borderRadius: moderateScale(8),
+      borderWidth: 1,
+      borderColor: Colors.gray4,
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'row',
+    },
+  btnText: {
+    fontSize: 14,
+    fontFamily:
+      FontsFamily.SOFIAPROMEDIUM,
+  },
+      touchWrapper: {
+      paddingHorizontal:scale(4),
+      borderRadius: moderateScale(8),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
 });

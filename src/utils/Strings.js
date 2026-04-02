@@ -35,6 +35,7 @@ export default {
   DATECREATED: 'date_created',
   MODIFIEDDATE: 'modified_date',
   EQUIPMENTPAGE: 'Equipment Page',
+  EQUIPMENTINFO :"Equipment Info",
   //............Login.............//
   WELCOME: 'Welcome,',
   FILEROOM: 'File Room',
@@ -213,8 +214,9 @@ export default {
   // Work order details......
   WODETAILSDETAILS: 'Details',
   WODETAILSNOTES: 'Notes',
+  WODETAILSCONTACTS: 'Contacts',
   WODETAILSEQUIPMENTS: 'Equipments',
-  WODETAILSADDITIONALFIELDS: 'Additional Fields',
+  WODETAILSADDITIONALFIELDS: 'AdditionalFields',
   WODETAILSCOMMUNICATIONS: 'Communications',
   WODETAILSTECHNICIANS: 'Technicians',
   WOEDITNOTE: 'Edit Note',
@@ -407,6 +409,7 @@ export default {
   WOHISTORY: 'Work Order History',
   EMAILADDRESS: 'Email Address  :',
   SECONDARYCONTACT: 'Secondary Contact',
+  CONTACT_DELETE_QUESTION: 'Are you sure you want to delete the contact?',
 
   NOTECANNOTBESAVED: 'Note cannot be saved.',
   ECANNOTBESAVED: 'Equipment Cannot be saved.',
@@ -568,6 +571,7 @@ export default {
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
   DIVISION_COUNTRY:'division_country',
+  SPONSOR_COUNTRY:'sponsor_country',
   DEVICE_ID:'device_id',
   APPMODE:'APP_MODE',
   LEAVETHESCREEN:'Are you sure you want to leave this screen?',
@@ -580,4 +584,6 @@ export default {
   ACKNOWLEDGE: 'ACKNOWLEDGE',
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
+  NO_CUSTOMERS_FOUND : "No Customers Found",
+  ENTER_TO_BROWSE : "Enter Text to Browse Customers"
 };

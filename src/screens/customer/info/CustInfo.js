@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,7 @@ import {
   increaseFontSize,
   FontsValues,
   paddingValues,
+  JustifyContentProps,
 } from '../../../utils/Values';
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -76,6 +77,7 @@ import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
+import { moderateScale, scale } from '../../../utils/Responsive';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
@@ -177,7 +179,7 @@ const CustInfo = ({ route, navigation }) => {
       setCustomerNotesData(prevNotes => [targetObj, ...prevNotes]);
     }
   };
- 
+  const { subscribedPackages } = UseAppContext()
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
@@ -439,7 +441,6 @@ const fetchFormattedPhone = async (contactList) => {
     getCustomerInfo();
   };
 
-  const getContactFromStorage = React.useCallback(_item => { }, []);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -579,7 +580,7 @@ const fetchFormattedPhone = async (contactList) => {
 
   const RenderContactItem = ({ item, size, primaryContact }) => {
     return (
-      <View style={{paddingHorizontal: 4}}>
+      <View>
       <ContactCard
         item={item}
         size={size}
@@ -620,7 +621,7 @@ const fetchFormattedPhone = async (contactList) => {
       contactDeleteItem?.item?.customer_id,
       contactDeleteItem?.item?.contact_id,
     );
-    if(!deleteResponse?.success){
+    if (!deleteResponse?.success){
       setContactDeleteModal(false);
       setContactDelete(true);
       setMessageModalVisible(true);
@@ -688,445 +689,411 @@ const navigateToCommuncation = () => {
           },
         })
   }
- const {subscribedPackages} = UseAppContext()
+
+
+  const handleTagPress = () => {
+    setColorModalVisible(true);
+    setServiceId(route?.params?.wonum);
+  };
+
+  const formatPhoneNumber = (phone) => {
+    return phone.replace(
+      /(\d{3})(\d{3})(\d{4})/,
+      (_, areaCode, prefix, lineNumber) =>
+        `${areaCode}-${prefix}-${lineNumber}`
+    );
+  };
+
+  const HeaderRightIcons = React.memo(({
+    mapUrl,
+    iconSizeValue,
+    iconColor,
+    subscribedPackages,
+    customerData,
+    isInMemoryBoard,
+    MemoryBoardPreview,
+    setMemoryBoardPreview,
+    setAddMemoryBoardModalVisible,
+    navigateToCommuncation,
+  }) => {
+
+    const handleMapPress = useCallback(() => {
+      if (mapUrl) Linking.openURL(mapUrl);
+    }, [mapUrl]);
+
+    const handlePhonePress = useCallback(() => {
+      phoneLink(customerData?.[0]?.telephone);
+    }, [customerData]);
+
+    const handleChatPress = useCallback(() => {
+      navigateToCommuncation();
+    }, [navigateToCommuncation]);
+
+    const handleMemoryToggle = useCallback(() => {
+      setMemoryBoardPreview(prev => !prev);
+    }, []);
+
+    const handleAddMemory = useCallback(() => {
+      setAddMemoryBoardModalVisible(true, customerData);
+    }, [customerData]);
+
+    return (
+   <View style={styles.rightContainer}>
+  <View style={styles.iconRow}>
+    <Pressable style={styles.iconBtn} onPress={handleMapPress} disabled={!mapUrl}  >
+      <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+    </Pressable>
+
+    {subscribedPackages?.hasCommunications && (
+      <Pressable style={styles.iconBtn} onPress={handlePhonePress}>
+        <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
+      </Pressable>
+    )}
+
+    {subscribedPackages?.hasCommunications && (
+      <Pressable style={styles.iconBtn} onPress={handleChatPress}>
+        <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+      </Pressable>
+    )}
+
+          <Pressable
+            onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
+            {isInMemoryBoard ? (
+              <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
+                testID={CustomerTestIds.custBlueMemBoard} />
+            ) : (
+              <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
+                testID={CustomerTestIds.custMemBoard}
+              />
+            )}
+          </Pressable>
+  </View>
+</View>
+    );
+  });
+
+
+
+
+  const renderCustomerDetails = (item) => {
+    if (!item) return null;
+    const {
+      name,
+      telephone,
+      email,
+      address,
+    } = item;
+
+    return (
+      <View>
+        {/* Header Row */}
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            width: '100%',
+          }}
+        >
+          {isNameVisible && name?.trim() !== '' && (
+            <View style={{ width: '80%' }}>
+              <Text style={styles.addressView(fontSize)}>
+                {name}
+              </Text>
+            </View>
+          )}
+
+          <Pressable
+            testID={CustomerTestIds.custTagAddButton}
+            onPress={handleTagPress}
+          >
+            <View style={WoDetailsStyles.DetailsRighttagView}>
+              <Text style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                Tag
+              </Text>
+              <EditPlusIcon
+                width={15}
+                height={15}
+                style={{ color: 'black', marginLeft: 3 }}
+              />
+            </View>
+          </Pressable>
+        </View>
+
+        {/* Phone */}
+        {isPhoneVisible && name && telephone?.trim() !== '' && (
+          <Text style={styles.addressView(fontSize)}>
+            {formatPhoneNumber(telephone)}
+          </Text>
+        )}
+
+        {/* Email */}
+        {isEmailVisible && name?.trim() && email?.trim() !== '' && (
+          <View style={{ width: '90%' }}>
+            <Text style={styles.addressView(fontSize)}>
+              {email}
+            </Text>
+          </View>
+        )}
+
+        {/* Address */}
+        {isAddressVisible && name && address?.trim() !== '' && (
+          <Text style={styles.addressView(fontSize)}>
+            {address}
+          </Text>
+        )}
+
+        {/* Full Address */}
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+          }}
+        >
+          <Text style={styles.addressView(fontSize)}>
+            {getAddress(item)}
+          </Text>
+        </View>
+      </View>
+    );
+  };
+
+
+  const handleCustomerNotesPress = () => {
+  SubNavigation({
+    to: NOTES,
+    params: {
+      sono: route?.params?.wonum,
+      jobStatus: route?.params?.status
+        ? route?.params?.status
+        : route?.params?.status,
+      custNo: route?.params?.custItem,
+      interface_number: customerData[0]?.interface_number || '',
+      customerName: route?.params?.custItem?.Customer?.name
+        ? route?.params?.custItem?.Customer?.name
+        : route?.params?.custName,
+      action: Strings.WORKORDERNOTE,
+      navFalsey: true,
+      custnotes: true,
+      isCustomerNotes: true,
+      on_Press: Strings.CUSTNOTES,
+    },
+    navigation: navigation,
+  });
+};
+
   return (
     <ScrollView
       style={WoDetailsStyles.mainView}
-      keyboardShouldPersistTaps="always">
+      contentContainerStyle={{ paddingBottom: 60 }}
+      keyboardShouldPersistTaps="always"
+    >
       <View>
-        {loading ? (
+      {loading ? (
+        <WorkOrderSkeleton />
+      ) : (
+        <View style={{ paddingHorizontal: scale(6) }}>
+
+          {/* ================= INFO SECTION ================= */}
           <View>
-            <WorkOrderSkeleton />
-          </View>
-        ) : (
-          <View>
-            <View>
-              <Pressable
-                onPress={() => {
-                  setDetailsExpanded(!DetailsExpanded);
-                }}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.contactView}>
-                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                      <View style={{ left: 0 }}>
-                        <ListIcon
-                          width={iconSizeValue}
-                          height={iconSizeValue}
-                          style={{ marginTop: 6 }}
-                        />
-                      </View>
-                      <View style={{ marginTop: 5 }}>
-                        <Text
-                          style={WoDetailsStyles.headerInfoCustomerStyle(
-                            fontSize,
-                          )}>
-                          Info
-                        </Text>
-                      </View>
-                    </View>
-
-                    <View
-                      style={{
-                        flexDirection: FlexProps.DIRECTIONROW,
-                        marginTop: 5,
-                      }}>
-                      <View style={WoDetailsStyles.servicedateView}>
-                          <Pressable style={{ marginRight: 5 }}
-                             hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
-                            onPress={() => Linking.openURL(mapUrl)}
-                            disabled={!mapUrl}
-                          >
-                            <View style={styles.imageicons}>
-                              <LocationIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                                style={{ color: iconColor }}
-                              />
-                            </View>
-                          </Pressable>
-
-                        {subscribedPackages?.hasCommunications && (
-                          <Pressable
-                           onPress={() => phoneLink(customerData?.[0]?.telephone)}
-                               hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}
-                            style={{ marginRight: 3 }}>
-                            <View style={styles.imageicons}>
-                              <View style={{ marginRight: 3 }}>
-                                <PhoneIcon
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                  style={{ color: 'black', marginRight: 2 }}
-                                />
-                              </View>
-                            </View>
-                          </Pressable>
-                        )}
-                        {subscribedPackages?.hasCommunications && (
-                          <Pressable style={{ marginRight: 3 }}
-                           onPress={navigateToCommuncation}
-                             hitSlop={{ top: 20, bottom: 20, left: 0, right: 0 }}>
-                            <View style={styles.imageicons}>
-                              <ChatIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                                style={{ color: 'black', marginRight: 2 }}
-                              />
-                            </View>
-                          </Pressable>
-                        )}
-                        {isInMemoryBoard ? (
-                          <View style={styles.imageicons}>
-                            <Pressable
-                              testID={CustomerTestIds.custBlueMemBoard}
-                              onPress={() => {
-                                setMemoryBoardPreview(!MemoryBoardPreview);
-                              }}
-                              hitSlop={{ top: 20, bottom: 20, left: 0, right: 20 }}>
-                              <BlueMemoryBoardIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                                style={{ color: 'black' }}
-                              />
-                            </Pressable>
-                          </View>
-                        ) : (
-                          <Pressable
-                            testID={CustomerTestIds.custMemBoard}
-                            onPress={() => {
-                              setAddMemoryBoardModalVisible(true, customerData);
-                            }}
-                                  hitSlop={{ top: 20, bottom: 20, left: 0, right: 20 }}>
-                            <View style={styles.imageicons}>
-                              <MemoryBoardIcon
-                                width={iconSizeValue}
-                                height={iconSizeValue}
-                                style={{ color: 'black' }}
-                              />
-                            </View>
-                          </Pressable>
-                        )}
-                      </View>
-                    </View>
-                  </View>
+            <Pressable 
+            onPress={() => setDetailsExpanded(!DetailsExpanded)} 
+            style={styles.touchWrapper}>
+              <View style={styles.headerRow}>
+                {/* //Icon */}
+                <View style={styles.leftHeader}>
+                  <ListIcon width={iconSizeValue} height={iconSizeValue} />
+                  <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Info</Text>
                 </View>
-              </Pressable>
 
-              {DetailsExpanded === true && (
-                <View>
-                  <View style={WoDetailsStyles.flexAdd}>
-                    <View
-                      style={{
-                        flex: 1,
-                        width: '100%',
-                      }}>
-                      {customerData?.map((item, _index) => (
-                        <View>
-                          <View>
-
-                            <View style={{ flexDirection: 'row', justifyContent: 'space-between', width: '100%' }}>
-                              {isNameVisible && item?.name?.trim() !== '' && (
-                                <View style={{ width: '80%'}}>
-                                  <Text style={styles.addressView(fontSize)}>
-                                    {item?.name}
-                                  </Text>
-                                </View>
-                              )}
-
-                               <View>
-                              <Pressable
-                                  testID={CustomerTestIds.custTagAddButton}
-                                  onPress={() => {
-                                    setColorModalVisible(true);
-                                    setServiceId(route?.params?.wonum);
-                                  }}>
-                                  <View
-                                    style={WoDetailsStyles.DetailsRighttagView}>
-                                    <Text
-                                      style={WoDetailsStyles.DetailsRightTagTxt(
-                                        fontSize,
-                                      )}>
-                                      Tag
-                                    </Text>
-                                    <EditPlusIcon
-                                      width={15}
-                                      height={15}
-                                      style={{ color: 'black', marginLeft: 3 }}
-                                    />
-                                  </View>
-                                </Pressable>
-                               </View>
-                            </View>
-                                {isPhoneVisible && item?.name && item?.telephone?.trim() !== '' && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.telephone.replace(
-                                    /(\d{3})(\d{3})(\d{4})/,
-                                    (_, areaCode, prefix, lineNumber) =>
-                                      `${areaCode}-${prefix}-${lineNumber}`,
-                                  )}
-                                </Text>
-                              </View>
-                            )}
-
-                            {isEmailVisible && item?.name?.trim() && item?.email?.trim() !== '' && (
-                              <View style={{ width: '90%' }}>
-                                <Text style={styles.addressView(fontSize)}>{item?.email}</Text>
-                              </View>
-                            )}
-
-                                {isAddressVisible && item?.name && item?.address?.trim() !== '' && (
-                              <View>
-                                <Text style={styles.addressView(fontSize)}>
-                                  {item?.address?.trim() !== '' && (
-                                  <Text style={styles.addressView(fontSize)}>{item?.address}</Text>
-                                )}
-                                </Text>
-                              </View>
-                            )}
-                            <View style={{
-                              flexDirection: 'row',
-                              flexWrap: 'wrap',
-                              alignItems: 'center',
-                            }}>
-                              <Text style={styles.addressView(fontSize)}>{getAddress(item)}</Text> 
-                            </View>
-                          </View>
-
-                        
-                        </View>
-                      ))}
-                    </View>
-                  </View>
-                  <View
-                    style={{ alignItems: 'flex-end', paddingRight: 8 }}></View>
-   <DynamicTagRow
-     tags={equipTags}
-     expanded={expanded}
-     setExpanded={setExpanded}
-     showDots={showDots}
-     setShowDots={setShowDots}
-     scrollWidth={scrollWidth}
-     iconStyle={Workorderstyles.iconHorizontal}
-     onLongPressTag={handlerLongClick}
-   />
-                </View>
-              )}
-            </View>
-            {isContactVisible && (
-              <View>
-                <Pressable
-                  onPress={() => {
-                    setContactExpanded(!ContactExpanded);
-                  }}>
-                  <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                    <View style={WoDetailsStyles.contactView}>
-                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                        <Pressable>
-                          <View style={{ marginTop: 2 }}>
-                            <PersonsIcon
-                              width={iconSizeValue}
-                              height={iconSizeValue}
-                            />
-                          </View>
-                        </Pressable>
-                        <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
-                          Contacts
-                        </Text>
-                      </View>
-                      {createCnctenable === true && (
-                        <Pressable
-                            onPress={navigateToCustomerContacts}
-                          >
-                          <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                            <View style={WoDetailsStyles.servicedateView}>
-                              <View style={styles.singleIcon}>
-                                <AddIcon
-                                  width={iconSizeValue}
-                                  height={iconSizeValue}
-                                />
-                              </View>
-                            </View>
-                          </View>
-                        </Pressable>
-                      )}
-                    </View>
-                  </View>
-                </Pressable>
-                {ContactExpanded === true && (
-                  <View>
-                      <Text style={[styles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
-                        Primary contact:
-                      </Text>
-
-                      {custPrimaryContact && Object.keys(custPrimaryContact).length > 0 &&
-                      (ContactDisplayFields.some(key => custPrimaryContact?.[key]?.trim())) ? (
-                        <View style={{paddingHorizontal: 4}}>
-                        <ContactCard
-                          item={custPrimaryContact}
-                          size={{avatar: 30,icon: 22}}
-                          onPressEdit={() => handleContactEdit(custPrimaryContact)}
-                          onLongPressDelete={() => itemToBeDeleted(custPrimaryContact, true)}
-                          navigation={navigation}
-                          disabled={false}
-                        />
-                        </View>
-                      ) : (
-                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-                          <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
-                            No primary contact available
-                          </Text>
-                        </View>
-                      )}
-
-                      <Text style={[styles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
-                        {`Additional Contacts(${customerAllContactsList?.length})`}:
-                      </Text>
-                    
-                      <FlatList
-                        data={customerAllContactsList
-                          ?.filter(item => ContactDisplayFields.some(key => item?.[key]?.trim()))
-                          .slice(0, 3)}
-                        renderItem={({ item }) =>
-                          RenderContactItem({
-                            item,
-                            size: {
-                              avatar: 30,
-                              icon: 22,
-                            },
-                            primaryContact: false,
-                          })
-                        }
-                        keyExtractor={item => item.contact_id}
-                        ListEmptyComponent={() => (
-                          <View style={styles.noContactsView}>
-                            <Text style={{ textAlign: 'center' }}>No Contacts found</Text>
-                          </View>
-                        )}
-                      />
-                  </View>
-                )}
+                <HeaderRightIcons
+                  mapUrl={mapUrl}
+                  iconSizeValue={iconSizeValue}
+                  iconColor={iconColor}
+                  subscribedPackages={subscribedPackages}
+                  customerData={customerData}
+                  isInMemoryBoard={isInMemoryBoard}
+                  MemoryBoardPreview={MemoryBoardPreview}
+                  setMemoryBoardPreview={setMemoryBoardPreview}
+                  setAddMemoryBoardModalVisible={setAddMemoryBoardModalVisible}
+                  navigateToCommuncation={navigateToCommuncation}
+                />
               </View>
-            )}
+            </Pressable>
 
-            <AdditionalFields
-              additionalFields={!additionalFields}
-              setAdditionalFields={() => setAdditionalFields(!additionalFields)}
-              navigation={navigation}
-              funExpand={funExpand}
-              additionalFieldsRes={customerAdditionalFields}
-              custDetails={true}
-            />
-            <View>
-              <Pressable
-                onPress={() => {
-                  setNotesExpanded(!NotesExpanded);
-                }}>
-                <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                  <View style={WoDetailsStyles.contactView}>
-                    <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                      <Pressable
-                        testID='custNotesList'
-                        onPress={() => {
-                          SubNavigation({
-                            to: NOTES,
-                            params: {
-                              sono: route?.params?.wonum,
-                              jobStatus: route?.params?.status
-                                ? route?.params?.status
-                                : route?.params?.status,
-                              custNo: route?.params?.custItem,
-                              interface_number: customerData[0]?.interface_number || '',
-                              customerName: route?.params?.custItem?.Customer
-                                ?.name
-                                ? route?.params?.custItem?.Customer?.name
-                                : route?.params?.custName,
-                              action: Strings.WORKORDERNOTE,
-                              navFalsey: true,
-                              custnotes: true,
-                              isCustomerNotes: true,
-                              on_Press: Strings.CUSTNOTES
-                            },
-                            navigation: navigation,
-                          });
-                        }}>
-                        <View style={{ marginTop: 4 }}>
-                          <BlackIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                      <Text
-                        style={{
-                          fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                          fontSize: increaseFontSize(
-                            FontsValues.MEDIUM,
-                            fontSize,
-                          ),
-                          color: Colors.shadow,
-                          paddingLeft: 8,
-                          marginTop: 4,
-                        }}>
-                        Notes ({customerNotesData?.length})
-                      </Text>
+            {DetailsExpanded && (
+              <>
+                <View style={{paddingHorizontal:scale(4)}}>
+                  {customerData?.map((item, index) => (
+                    <View key={index}  style={styles.touchWrapper}>
+                      {renderCustomerDetails(item)}
                     </View>
+                  ))}
+                </View>
 
-                    <Pressable
-                      testID='CustNotes'
-                      onPress={() => {
-                        setNoteModalVisible(!isNoteModalVisible);
-                      }}
-                      >
-                      <View style={{ flexDirection: FlexProps.DIRECTIONROW }}>
-                        <View style={WoDetailsStyles.servicedateView}>
-                          <View style={{ marginRight: 5, marginTop: 2 }}>
-                            <AddIcon width={iconSizeValue} height={iconSizeValue} />
-                          </View>
-                        </View>
-                      </View>
-                    </Pressable>
+                <DynamicTagRow
+                  tags={equipTags}
+                  expanded={expanded}
+                  setExpanded={setExpanded}
+                  showDots={showDots}
+                  setShowDots={setShowDots}
+                  scrollWidth={scrollWidth}
+                  iconStyle={Workorderstyles.iconHorizontal}
+                  onLongPressTag={handlerLongClick}
+                />
+              </>
+            )}
+          </View>
+
+          {/* ================= CONTACTS ================= */}
+          {isContactVisible && (
+            <View>
+              <Pressable 
+              onPress={() => setContactExpanded(!ContactExpanded)}
+              style={styles.touchWrapper}>
+                <View style={styles.headerRow}>
+
+                  <View style={styles.leftHeader}>
+                    <PersonsIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
                   </View>
+
+                  {createCnctenable && (
+                    <Pressable onPress={navigateToCustomerContacts} hitSlop={styles.hitSlopRight}>
+                      <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                  )}
                 </View>
               </Pressable>
-              {/* //expanded true for contacts.... */}
-              {NotesExpanded === true && (
-                <View>
+
+              {ContactExpanded && (
+                <>
+                  {/* Primary */}
+                  <Text style={styles.subHeader(fontSize)}>Primary Contact</Text>
+
+                  {custPrimaryContact &&
+                    Object.keys(custPrimaryContact).length > 0 &&
+                    ContactDisplayFields.some(key =>
+                      custPrimaryContact?.[key]?.trim(),
+                    ) ? (
+                    <View>
+                      <ContactCard
+                        item={custPrimaryContact}
+                        size={{ avatar: 30, icon: 22 }}
+                        onPressEdit={() =>
+                          handleContactEdit(custPrimaryContact)
+                        }
+                        onLongPressDelete={() =>
+                          itemToBeDeleted(custPrimaryContact, true)
+                        }
+                        navigation={navigation}
+                        disabled={false}
+                      />
+                    </View>
+                  ) : (
+                    <Text style={styles.emptyText}>
+                      No primary contact available
+                    </Text>
+                  )}
+
+                  {/* Additional */}
+                  <Text style={styles.subHeader(fontSize)}>
+                    Additional Contacts ({customerAllContactsList?.length})
+                  </Text>
+
                   <FlatList
-                    data={customerNotesData
-                      ?.sort(
-                        (a, b) =>
-                          MathTruncHandler(b.note_id) -
-                          MathTruncHandler(a.note_id),
+                    data={customerAllContactsList
+                      ?.filter(item =>
+                        ContactDisplayFields.some(key =>
+                          item?.[key]?.trim(),
+                        ),
                       )
                       .slice(0, 3)}
-                    extraData={customerNotesData}
-                    keyExtractor={item => MathTruncHandler(item.note_id)}
-                    initialNumToRender={customerNotesData?.length}
-                    renderItem={({ item }) => (
-                      <NotesItem
-                        item={item}
-                        params={route.params}
-                        action={false}
-                        isEdited={true}
-                        when={item => handleDeletedCustomerNotePush(item)}
-                        isDetailsNotes={false}
-                        isCustomerName={true}
-                        isCustomerNotes={true}
-                        sono={route?.params?.wonum}
-                        custNo={route?.params?.custItem}
-                        customerName={route?.params?.custName}
-                        handleCustomerSelectedNoteId={
-                          handleCustomerSelectedNoteId
-                        }
-                        noteIdUrl={route?.params?.custItem} //referenceid
-                        postEditGoBack={true}
-                        numberOfLinesTwo={true}
-                      />
-                    )}
+                    keyExtractor={item => item.contact_id}
+                    // contentContainerStyle={{backgroundColor:'red' }}
+                    renderItem={({ item }) =>
+                      RenderContactItem({
+                        item,
+                        size: { avatar: 30, icon: 22 },
+                        primaryContact: false,
+                      })
+                    }
+                    ListEmptyComponent={
+                      <Text style={styles.emptyText}>
+                        No Contacts found
+                      </Text>
+                    }
                   />
-                </View>
+                </>
               )}
             </View>
+          )}
+
+          <AdditionalFields
+            additionalFields={!additionalFields}
+            setAdditionalFields={() => setAdditionalFields(!additionalFields)}
+            navigation={navigation}
+            funExpand={funExpand}
+            additionalFieldsRes={customerAdditionalFields}
+            custDetails={true}
+          />
+
+          {/* ================= NOTES ================= */}
+          <View>
+            <Pressable 
+            onPress={() => setNotesExpanded(!NotesExpanded)}
+             style={styles.touchWrapper}>
+                  <View style={styles.headerRow}>
+                    <View style={styles.leftHeader}>
+                      <Pressable
+                        testID='custNotesList'
+                        onPress={handleCustomerNotesPress}>
+                        <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                      </Pressable>
+                      <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
+                    </View>
+
+                    <Pressable onPress={() => setNoteModalVisible(true)}
+                     testID='CustNotes'
+                      hitSlop={styles.hitSlopRight}>
+                      <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                  </View>
+            </Pressable>
+
+            {NotesExpanded && (
+              <FlatList
+                data={customerNotesData
+                  ?.sort(
+                    (a, b) =>
+                      MathTruncHandler(b.note_id) -
+                      MathTruncHandler(a.note_id),
+                  )
+                  .slice(0, 3)}
+                keyExtractor={item => MathTruncHandler(item.note_id)}
+                // contentContainerStyle={{ gap: 10, marginTop: 10 }}
+                renderItem={({ item }) => (
+                  <NotesItem
+                    item={item}
+                    params={route.params}
+                    action={false}
+                    isEdited={true}
+                    when={item => handleDeletedCustomerNotePush(item)}
+                    isCustomerName
+                    isCustomerNotes
+                    sono={route?.params?.wonum}
+                    custNo={route?.params?.custItem}
+                    customerName={route?.params?.custName}
+                    handleCustomerSelectedNoteId={
+                      handleCustomerSelectedNoteId
+                    }
+                    noteIdUrl={route?.params?.custItem}
+                  />
+                )}
+              />
+            )}
+          </View>
+          {/* ================= EXTRA SPACE ================= */}
 
             <DeleteTagModal
               handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
@@ -1174,6 +1141,7 @@ const navigateToCommuncation = () => {
               mBoardProps={{
                 sono: route?.params?.custItem,
                 workordno: route?.params?.wonum,
+                assignmentId: route?.params?.assignmentId,
               }}
               customer={true}
               setIsInMemoryBoardState={() => setIsInMemoryBoard(true)}
@@ -1182,7 +1150,6 @@ const navigateToCommuncation = () => {
               NoteModalVisible={isNoteModalVisible}
               handleNoteModal={toggleModal}
               sono={0}
-              jobStatus={route?.params?.status}
               interfacenumber={route?.params?.interfacenumber}
               custNo={route?.params?.custItem}
               customerName={route?.params?.custName}
@@ -1209,6 +1176,7 @@ const navigateToCommuncation = () => {
                   sono: route?.params?.sono,
                   custNo: route?.params?.custItem,
                   wonumb: route?.params?.wonum,
+                  assignmentId: route?.params?.assignmentId,
                 }}
                 setIsInMemoryBoardState={() => setIsInMemoryBoard(false)}
               />
@@ -1240,88 +1208,72 @@ const navigateToCommuncation = () => {
 export default CustInfo;
 
 const styles = StyleSheet.create({
-  notesPencilIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginTop: 5,
-    marginLeft: 9,
-    resizeMode: 'contain',
-  }),
-  editIconStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-    width: increaseIconSize(IconSizes.SEMISMALL, iconSize),
-  }),
-  chatBubbleImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginRight: 4,
-  }),
-  callImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    marginRight: 9,
-    marginTop: 3,
-  }),
-  chatUserImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE30, iconSize),
-    width: increaseIconSize(IconSizes.SIZE30, iconSize),
-    marginRight: 5,
-  }),
-  chatUserImageStylePic: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE30, iconSize),
-    width: increaseIconSize(IconSizes.SIZE30, iconSize),
-    margin: 5,
-    borderRadius: 20,
-  }),
-  MBoardImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginTop: 1,
-  }),
-  MBoardBlueStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginTop: 1,
-  }),
-  chatbubbleImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    tintColor: 'black',
-  }),
-  callimageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    width: increaseIconSize(IconSizes.VERYSMALL, iconSize),
-    tintColor: 'black',
-    marginTop: 2,
-    marginRight: 10,
-  }),
-  locImageStyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    tintColor: 'black',
-  }),
   addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
-    marginLeft: 5,
-    width:'90%'
+    // marginLeft: 5,
+    width: '90%'
     // marginTop: 1,
   }),
-  grayImg: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    tintColor: 'gray',
-    marginRight: 10,
-  }),
-  imageicons: { marginRight: 3 },
-  singleIcon: { marginRight: 5, marginTop: 2 },
-  subHeaderTextStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+  headerInfoCustomerStyle: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: paddingValues.PADDING_10,
-    margin: 1,
+    // paddingHorizontal: scale(4)
   }),
-  
+  touchWrapper: {
+    paddingVertical:scale(2),
+  },
+rightContainer: {
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+  // paddingHorizontal: scale(10),
+},
+
+iconRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+iconBtn: {
+  marginRight: scale(14),
+},
+
+  hitSlopRight: {
+    top: 10,
+    bottom: 10,
+    left: 10,
+    right: 10,
+  },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+  },
+
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  leftHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+
+
+
+  subHeader: fontSize => ({
+    color: '#222',
+    fontWeight: '500',
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+  }),
+
+  emptyText: {
+    marginTop: 8,
+    textAlign: 'center',
+    color: 'black',
+  },
 });

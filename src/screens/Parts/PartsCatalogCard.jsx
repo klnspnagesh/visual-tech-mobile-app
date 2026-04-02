@@ -12,6 +12,7 @@ import CartItemCounter from '../../components/CartItemCounter';
 import BarCodeIcon from '../../assets/Images/Qr_code.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { partsCostMethod } from '../../utils/constants';
+import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 
 
 const PartsCatalogCard = ({
@@ -101,10 +102,10 @@ const PartsCatalogCard = ({
                 Part # : {itemType}
               </Text>
             )}
-
-            <View style={{ flexDirection: 'row' }}>
+ 
+            <View style={styles.NetPriceView}>
               {screenName === 'Registry' && (
-                <Text style={[styles.subtitle, { width: 70 }]}>
+                <Text style={[styles.subtitle, ]}>
                   Net Price :
                 </Text>
               )}
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
-    padding: 12,
+    padding: scale(6),
     marginLeft:5,
     marginBottom:5,
     borderBottomWidth: isCostMethod ? 1.5 :   0,
@@ -177,7 +178,7 @@ const styles = StyleSheet.create({
     top: 8,
     right: 8,
     zIndex: 20,
-    padding: 4,
+    padding: scale(2),
   },
 
   imageContainer: {
@@ -197,13 +198,14 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: '#666',
-    fontSize: 12,
+    fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    // fontSize: 12,
   },
   stock: {
     color: Colors.DEFAULTGREEN,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     marginTop: 4,
-    fontSize: 12,
+    fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(12),
   },
   floatingContainer: {
     position: 'absolute',
@@ -213,6 +215,7 @@ const styles = StyleSheet.create({
   valueText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
-    fontSize: 16,
+    fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
+  NetPriceView: { flexDirection: 'row', alignItems: 'center'}
 });

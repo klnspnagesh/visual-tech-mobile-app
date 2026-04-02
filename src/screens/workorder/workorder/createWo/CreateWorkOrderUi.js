@@ -113,6 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
+import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 
 
@@ -388,7 +389,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);      
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -1014,7 +1015,7 @@ const fetchFormattedPhone = async (contactList) => {
 
 
   const getUserFromStorage = async (item) => {
-const DivisionCountryPlace = await getUserFromStorageAsync(Strings.DIVISION_COUNTRY);
+const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_COUNTRY];
   setCustomerId(item.customer_id);
   setcustomerName(item.name);
   setiscontactEmpty(false);
@@ -1466,6 +1467,7 @@ const handleChangeText = (value, item) => {
       return Errormsg;
     } else {
       const res = await CreateWoFun();
+      await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
@@ -1484,7 +1486,6 @@ scrollToOriginal();
             custNo: res?.data?.workOrderResponse?.data?.customer_id || 0,
             customerName: customername,
             customerDesc: res?.data?.workOrderResponse?.data?.note || '',
-            jobStatus: res?.data?.workOrderResponse?.data?.status || 'No Staus',
             cookies: res?.data?.workOrderResponse?.data?.cookies || '',
             woObject: workOrderData || {},
             woName: woName,
@@ -1883,7 +1884,6 @@ const handleBackButtonModal = () => {
         custNo: route?.params?.custNo,
         customerName: route?.params?.customerName,
         customerDesc: route?.params?.customerDesc || '',
-        jobStatus: route?.params?.jobStatus,
         cookies: route?.params?.cookies || '',
         woName: route?.params?.woName || '',
         assignmentId: route?.params?.assignmentId || route?.params?.woObject?.assignmentId,
@@ -1927,10 +1927,10 @@ const handleDropdownOpen = (label, ref) => {
       const spaceBelow = DimensionsHeight - (y + height); // space below input
       const shouldOpenAbove = spaceBelow < 10; // threshold
 
-    setOpenAboveMap(prev => ({ ...prev, [label]: shouldOpenAbove }));
+    setOpenAboveMap(prev => ({ ...prev, [label]: false }));
 
       // Now scroll to input
-      shouldOpenAbove ? setDropdownScrollDisable(true) : scrollToTarget(ref);
+      false ? setDropdownScrollDisable(true) : scrollToTarget(ref);
   });
 };
 
@@ -2039,10 +2039,11 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromDivision = async(key) =>{
+const getCountryFromSponsor = async(key) =>{
+  try{
   const DivisionCountryPlace = await getUserFromStorageAsync(key)
-  const countryObj = countryArry.find(item=>item.country_name === DivisionCountryPlace);
-  const StatesListByCountryId = await getStatesAync(countryObj.country_id);
+  const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
+  const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
@@ -2052,6 +2053,7 @@ const getCountryFromDivision = async(key) =>{
       country_Err: false,
     }));
   return DivisionCountryPlace;
+  }catch(err){}
 }
 
   const fetchPreferences = React.useCallback(async () => {
@@ -2111,7 +2113,7 @@ const getCountryFromDivision = async(key) =>{
       Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromDivision(Strings.DIVISION_COUNTRY);
+      const countryValue = await getCountryFromSponsor(Strings.SPONSOR_COUNTRY);
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
@@ -3413,6 +3415,7 @@ const personIcon = () => {
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
                     maxLength={8000}
+                    showCounter={true}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WODESCRIPTION,
@@ -3442,6 +3445,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
                     maxLength={8000}
+                    showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
@@ -3471,6 +3475,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
                     maxLength={8000}
+                    showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(

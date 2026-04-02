@@ -44,22 +44,8 @@ const insertAttachments =
 //   WHERE al.reference_id = ? AND al.reference_type = ?
 // `;
 
-const selectAttachmentByfileName =  `
-  SELECT 
-    a.id,
-    a.path_url,
-    a.original_path_url,
-    a.file_name,
-    a.file_type,
-    al.reference_type,
-    al.reference_id,
-    a.created_date,
-    al.is_primary
-  FROM attachment a
-  LEFT JOIN attachment_link al
-    ON CAST(a.id AS INTEGER) = al.attachment_id
-  WHERE al.reference_id = ? AND al.reference_type = ? AND  a.file_name= ?
-`;
+const selectAttachmentByfileName =
+  'SELECT * FROM attachment WHERE work_order_id = ? AND reference_type = ? AND  reference_id = ? AND  file_name= ?';
 // const selectAttachmentByfileNameforCustomer =
 //   `
 //   SELECT 
@@ -85,14 +71,17 @@ export const getAttachmentByWoId = `
     a.original_path_url,
     a.file_name,
     a.file_type,
-    al.reference_type,
-    al.reference_id,
+    MAX(al.reference_type) AS reference_type,
+    MAX(al.reference_id) AS reference_id,
     a.created_date,
-    al.is_primary
-   FROM attachment a
+    a.work_order_id,
+    MAX(al.is_primary) AS is_primary
+  FROM attachment a
   LEFT JOIN attachment_link al
     ON CAST(a.id AS INTEGER) = al.attachment_id
-  WHERE al.reference_id = ? AND al.reference_type = ?
+  WHERE al.reference_id = ?
+   AND al.reference_type = ?
+  GROUP BY a.id
 `;
 
 const countstar = 'count(*)';
@@ -388,6 +377,7 @@ export const getAttachmentDetails = async (
                     //   file_type
                     // };base64,${content_type_original}`,
                     attachment_id: attachment.id,
+                    work_order_id: attachment.work_order_id,
                   });
                 }
               }
@@ -420,6 +410,7 @@ export const getAttachmentDetailsByFilename = async (
         tx.executeSql(
           selectAttachmentByfileName,
           [
+            Number(work_order_id),
             refType,
             Number(reference_id),
             file_name,
@@ -571,6 +562,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     thumbnail: `data:${
                       file_type
                     };base64,${content_type_compressed}`,
+                    work_order_id: attachment.work_order_id,
                     // thumbnail_original: `data:${
                     //   file_type
                     // };base64,${content_type_original}`,
@@ -712,7 +704,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 updateQuery,
                 updateValues,
                 (_,results) => {
-                  console.log('attachment_link updated');
+                  // console.log('attachment_link updated');
                 },
                 (_, error) => {
                   console.error('attachment_link update failed', error);

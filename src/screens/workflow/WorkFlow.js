@@ -26,27 +26,22 @@ import {
 } from '../../services/LocalStorage';
 import {
   countByServiceOrderId,
-  deleteAttachmentsBasedOnWorkOrderWorkflowId,
-  deleteNotesBasedOnWorkOrderWorkflowId,
-  deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
-  getRequiredCompletedWorkflowStepsCount,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { workorderListAsync } from '../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { useWorkflowContext } from './WorkflowContext';
 import SectionHeaderItems from './components/WorkFlowSection/SectionHeaderItems';
 import RecursiveStep from './components/WorkFlowSection/SectionStepRenderItems';
-import { deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag } from '../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import useWorkflowUIStore from './WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { isTablet } from 'react-native-device-info';
 import KeyboardDismissOverlay from './WorkFlowUtils/KeyboardDismissOverlay';
+import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -54,8 +49,6 @@ const HEADER_HEIGHT = 40;
 const WorkFlow = ({
   route,
   navigation,
-  handleWoStatusFun,
-  jobStatus,
 }) => {
  
   const sono = route?.params?.sono;
@@ -154,6 +147,7 @@ const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
+ <>
  <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -170,23 +164,20 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           workflows={workflows}
           refreshing={refreshing}
           onRefresh={onRefresh}
-          jobStatus={jobStatus}
           navigation={memoizedNavigation}
           route={memoizedRoute}
-          handleWoStatusFun={handleWoStatusFun}
         />
       )}
         <WorkflowModalHost
           sono={sono}
           workflows={workflows}
           navigation={navigation}
-          handleWoStatusFun={handleWoStatusFun}
           assignmentId={assignmentId}
         />
-         <KeyboardDismissOverlay />
-    <KeyboardDoneOverlay/>
     </KeyboardAvoidingView>
-    
+    <KeyboardDoneOverlay/>
+ </>
+
   );
 };
   const getItemLayout = (sections, index) => {
@@ -232,13 +223,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   const SectionsListComponent =({refreshing,
     onRefresh,
     workflows,
-    jobStatus,
     route,
-    navigation,
-
-    //methods
-    handleWoStatusFun,
-
+    navigation
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
@@ -246,21 +232,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
     const sono = route?.params?.sono;
     const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
-const isScrollingRef = useRef(false);
-const pressTimeoutRef = useRef(null);
-
-
-    // const toggleStep =  useCallback(async(workorder_step_id) => {
-    
-    //   const newSteps = {
-    //     ...expandedSteps,
-    //     [workorder_step_id]: !expandedSteps[workorder_step_id],
-    //   };
-    //   setExpandedSteps(newSteps);
-    //   await saveUserInLocalStorageAsync(newSteps, 'expandedSteps');
-    
-    // },[expandedSteps]);
-
+    const isScrollingRef = useRef(false);
+    const pressTimeoutRef = useRef(null);
+    const jobStatus = useWorkOrderListStore(
+      (state) => state.workOrdersById[assignmentId]?.status,
+      shallow
+    );
 
     
     const handleOpenCloseWorkFlows = async (id) => {
@@ -386,14 +363,14 @@ const pressTimeoutRef = useRef(null);
 
     const workflowHeaderRouteParams = useMemo(() => ({
       sono: route.params?.sono,
-      jobStatus: route.params?.jobStatus,
+      jobStatus: jobStatus,
       custNo: route.params?.custNo,
       interfacenumber: route.params?.interfacenumber,
       customerName: route.params?.customerName,
       customerDesc: route.params?.customerDesc,
       woObject: route.params?.woObject,
       assignmentId: assignmentId,
-    }), [route?.params]);
+    }), [route?.params, jobStatus]);
 
     const SectionRenderHeader = useCallback(({ section }) => {
       return (
@@ -405,7 +382,7 @@ const pressTimeoutRef = useRef(null);
             navigation={navigation}
             assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
             isScrollingRef={isScrollingRef}
-  pressTimeoutRef={pressTimeoutRef}
+            pressTimeoutRef={pressTimeoutRef}
           />
         </View>
       )
@@ -433,14 +410,13 @@ const pressTimeoutRef = useRef(null);
       return (
         <WorkflowFooterSection
           workflows={workflows}
-          jobStatus={jobStatus}
           navigation={navigation}
           sono={sono}
-          handleWoStatusFun={handleWoStatusFun}
+          assignmentId={assignmentId}
         />
 
       );
-    }, [workflows, jobStatus]);
+    }, [workflows]);
 
 
 
@@ -453,6 +429,7 @@ const pressTimeoutRef = useRef(null);
           route={route}
           sono={sono}
           assignmentId={assignmentId}
+          jobStatus={jobStatus}
         />
       );
     }, (prev, next) => prev.item.id === next.item.id); 
