@@ -29,7 +29,6 @@ const EquipmentSelectionModal = ({
 }) => {
   const { width, height } = useWindowDimensions();
   const orientation = HandleModeChange();
-  console.log(orientation, 'orientation')
   const [equipList, setEquipList] = React.useState([]);
   const [filteredEquipments, setFilteredEquipments] = React.useState([]);
   const [searchText, setSearchText] = React.useState('');
@@ -46,13 +45,11 @@ const EquipmentSelectionModal = ({
         query,
         params,
         (_, results) => {
-          console.log(results, 'hyegvdhveguhjvgfue')
           if (results.rows.length > 0) {
             const eqptAllData = [];
             for (let i = 0; i < results.rows.length; i++) {
               eqptAllData.push(results.rows.item(i));
             }
-            console.log(eqptAllData, 'eqptAllData')
             setEquipList(eqptAllData);
             setFilteredEquipments(eqptAllData);
           } else {
