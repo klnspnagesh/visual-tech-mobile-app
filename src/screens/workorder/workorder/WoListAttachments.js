@@ -121,50 +121,80 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          getAttachmentByWoId,
-          [work_order_id,notesTagsTypes?.work_order],
-          async(_, results) => {
-            const attachments = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              const isVideoFile = isVideo(results.rows.item(i).file_type);
-              let sasUrl = null;
-              if (isVideoFile) {
-                sasUrl = await getAttachmentSasUrlByPathUrl(results.rows.item(i).path_url, results.rows.item(i).id);
-                if(!sasUrl) continue;
-              }
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        getAttachmentByWoId,
+        [work_order_id, notesTagsTypes?.work_order],
+        async (_, results) => {
+          try {
+            const rows = [];
+            const promises = [];
 
-              attachments.push({
-                attachment_name: results.rows.item(i).file_name,
-                attachment_type: results.rows.item(i).file_type,
-                company_id: results.rows.item(i).sponsor_id,
-                customer_id: results.rows.item(i).customer_id,
-                equipment_id: results.rows.item(i).equipment_id,
-                file_type: results.rows.item(i).file_type,
-                id: results.rows.item(i).id,
-                reference_type: results.rows.item(i).reference_type,
-                reference_id: results.rows.item(i).reference_id,
-                technician_id: results.rows.item(i).technician_id,
-                file_path: results.rows.item(i).path_url,
-                original_file_path: isVideoFile ? sasUrl : results.rows.item(i).original_path_url,
-                workorder_id: results.rows.item(i).work_order_id,
-                workorder_step_id: results.rows.item(i).workorder_step_id,
-                workorder_workflow_id:
-                  results.rows.item(i).workorder_workflow_id,
-                created_date: results.rows.item(i).created_date,
-              });
+            // Step 1: collect rows + prepare promises
+            for (let i = 0; i < results.rows.length; i++) {
+              const row = results.rows.item(i);
+              rows.push(row);
+
+              if (isVideo(row.file_type)) {
+                promises.push(
+                  getAttachmentSasUrlByPathUrl(row.path_url, row.id)
+                );
+              } else {
+                promises.push(Promise.resolve(null));
+              }
             }
 
-            setGalleryAttachments(attachments);
-            resolve(attachments || []);
-          },
-          error => reject(error),
-        );
-      });
+            // Step 2: resolve all in parallel
+            const sasUrls = await Promise.all(promises);
+
+            // Step 3: build final attachments
+            const attachments = rows.map((row, index) => {
+              const sasUrl = sasUrls[index];
+              const isVideoFile = isVideo(row.file_type);
+
+              return {
+                attachment_name: row.file_name,
+                attachment_type: row.file_type,
+                company_id: row.sponsor_id,
+                customer_id: row.customer_id,
+                equipment_id: row.equipment_id,
+                file_type: row.file_type,
+                id: row.id,
+                reference_type: row.reference_type,
+                reference_id: row.reference_id,
+                technician_id: row.technician_id,
+                file_path: row.path_url,
+                original_file_path: isVideoFile
+                  ? sasUrl
+                  : row.original_path_url,
+                workorder_id: row.work_order_id,
+                workorder_step_id: row.workorder_step_id,
+                workorder_workflow_id: row.workorder_workflow_id,
+                created_date: row.created_date,
+              };
+            });
+
+            // ❗ optional: filter invalid videos
+            const validAttachments = attachments.filter(item => {
+              if (isVideo(item.file_type)) {
+                return !!item.original_file_path;
+              }
+              return true;
+            });
+
+            setGalleryAttachments(validAttachments);
+            resolve(validAttachments);
+          } catch (err) {
+            console.error('DB parse error:', err);
+            resolve([]);
+          }
+        },
+        error => reject(error),
+      );
     });
-  };
+  });
+};
 
   const getAttachmentsWithTimeout = async (workOrderId, timeout = 300) => {
     return new Promise(resolve => {
@@ -324,7 +354,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   setwolistImages({ ...wolistImages, data: filteredAttachments });
 
   if (filteredAttachments.length === 0) {
-    // navigation.goBack();
+    navigation.goBack();
     return;
   }
 
@@ -432,7 +462,10 @@ const numRows = Math.ceil(
         key={it?.id || index}
         onPress={() => {
           const realIndex = globalIndex + index;
-          showPdfFun(it, realIndex);
+          // showPdfFun(it, realIndex);
+            setTimeout(async () => {
+    await showPdfFun(it, realIndex);
+  }, 0);
         }}
         onLongPress={() => HandleAttachmentDeleteModal(it,true)}
         delayLongPress={300}

@@ -303,7 +303,7 @@ tx.executeSql(getAttachmentByWoId,
     });
 
     if (updatedMedia.length === 0) {
-      // navigation.goBack();
+      navigation.goBack();
       return;
     }
 

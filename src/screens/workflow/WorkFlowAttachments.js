@@ -172,7 +172,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         handleImageIndex: handleImageIndex,
         // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         // AttachmentCloseModal: AttachmentCloseModal,
-        deleteAttachment: deleteAttachment,
+        // deleteAttachment: deleteAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",

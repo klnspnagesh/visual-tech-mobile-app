@@ -240,7 +240,7 @@ const Library = ({ route, navigation }) => {
   }
 
   if (updatedMedia.length === 0) {
-    // navigation.goBack();
+    navigation.goBack();
     return;
   }
 
