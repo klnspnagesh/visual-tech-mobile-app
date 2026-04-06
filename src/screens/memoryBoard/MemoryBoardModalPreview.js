@@ -516,7 +516,7 @@ useEffect(() => {
                                     ? preview?.note
                                     : preview?.description,
                                   woName: preview?.name,
-                                  assignmentId: preview?.assignment_id ?? preview?.assignmentId,
+                                  assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
                                 },
                                 navigation: navigation,
                               });

@@ -71,8 +71,8 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
     assignmentId
   } = route?.params;
-  const orientation = HandleModeChange();
-  const isTablet = DeviceInfo.isTablet();
+  // const orientation = HandleModeChange();
+  // const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);

@@ -36,6 +36,7 @@ import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore } from '../../../../store/globalStore';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 
 
@@ -205,6 +206,7 @@ const navigateTo = (screen) =>
       customerDesc: Customer?.description || '',
       woId: id,
       custId: Customer?.id,
+      assignmentId: MathTruncHandler(assignmentId),
     };
 
     if (screen === EQUIPMENT) {

@@ -505,7 +505,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        {allWoAssignAndWoIds?.length > 0 && (
+        {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6,marginHorizontal:12}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}

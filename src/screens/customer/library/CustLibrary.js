@@ -29,9 +29,11 @@ import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
 import DocFilled from '../../../assets/Images/docImg.png';
 import LibraryStyles from '../../library/LibraryStyles';
+import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 
 const CustLibrary = ({ route, navigation }) => {
+  console.log(route,'alkgjklsadjgklaswdhg')
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
@@ -240,7 +242,8 @@ tx.executeSql(getAttachmentByWoId,
         removeAttachment(name, { updateIndex: false }),
       screenName: "WorkOrderList",
       specificStepItem: attachmentItem.reference_id,
-      FromLibrary : true
+      FromLibrary : true,
+      assignId: MathTruncHandler(route?.params?.assignmentId)
     });
   };
 
@@ -322,7 +325,8 @@ tx.executeSql(getAttachmentByWoId,
             removeAttachment(name, { updateIndex: false }),
           screenName: "WorkOrderList",
           specificStepItem: attachmentItem?.reference_id,
-          FromLibrary : true
+          FromLibrary : true,
+          assignId: MathTruncHandler(route?.params?.assignmentId)
         });
       });
     }

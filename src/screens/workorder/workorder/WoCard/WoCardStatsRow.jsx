@@ -53,6 +53,7 @@ const fetchStatCount = async (id, flags) => {
       flags.attachment ? getwoAttachmentDetails(id) : null,
       flags.workflow ? fetchWorkOrderWorkflowDetails(id) : null
     ]);
+    console.log(attachmentDetails, workflowRes, "attachmentDetails, workflowRes in fetchStatCount");
     if (flags.attachment) {
       setAttachments(attachmentDetails || []);
       setAttachCount(attachmentDetails?.length || 0);
