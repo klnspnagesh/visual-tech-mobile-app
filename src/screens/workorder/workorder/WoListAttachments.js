@@ -232,7 +232,7 @@ const getIndexFromMaster = (attachment) => {
 const showPdfFun = async (attachObj, realIndex) => {
   try {
     const workOrderId =
-      attachObj?.reference_id || attachObj?.reference_id || '';
+      attachObj?.work_order_id || attachObj?.workorder_id || '';
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
     let idx = realIndex ?? getIndexFromMaster(attachObj);
     if (idx < 0) idx = 0;
@@ -354,7 +354,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   setwolistImages({ ...wolistImages, data: filteredAttachments });
 
   if (filteredAttachments.length === 0) {
-    navigation.goBack();
+    // navigation.goBack();
     return;
   }
 
