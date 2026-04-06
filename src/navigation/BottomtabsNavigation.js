@@ -52,8 +52,6 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers } from '../services/AttachServices';
-
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -200,10 +198,6 @@ if (!beforeLockTime) {
             }],
           });
           await fetchOpenWoList();
-          // fire-and-forget: refresh attachments in local DB for all affected customers
-          syncAttachmentsForCustomers(res.data).catch(e =>
-            console.error('[BottomTab] syncAttachmentsForCustomers error:', e),
-          );
         }
       } catch (error) {
         console.error('[BottomTab] Sync error:', error);
