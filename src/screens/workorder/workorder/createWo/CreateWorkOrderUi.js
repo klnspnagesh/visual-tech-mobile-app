@@ -1517,6 +1517,7 @@ scrollToOriginal();
 
 
 const getLocationOnSearch = async (text, fieldStatus) => {
+  setdataChanged(true);
   const query = text?.trim();
   if (!query) return;
 
@@ -1528,6 +1529,13 @@ const getLocationOnSearch = async (text, fieldStatus) => {
 
     // STATE SEARCH
     if (fieldStatus === 'State') {
+      setStateTypeObj({
+        state_name: text
+      })
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: '',
+      }));
       const data = Array.isArray(response) ? response : [];
       setStateArry(data);
       return;
@@ -1535,6 +1543,13 @@ const getLocationOnSearch = async (text, fieldStatus) => {
 
     // CITY SEARCH
     if (fieldStatus === 'City') {
+      setCityTypeObj({
+        city_name: text
+      })
+      setWorkOrderData(prev => ({
+        ...prev,
+        city: '',
+      }));
       const data = Array.isArray(response) ? response : [];
       setCityArry(data);
       const stateObj = await getStateById(data?.state_id);
