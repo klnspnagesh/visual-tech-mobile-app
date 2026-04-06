@@ -52,6 +52,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { syncAttachmentsForCustomers } from '../services/AttachServices';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -197,6 +198,7 @@ if (!beforeLockTime) {
               source: 'appstate_sync',
             }],
           });
+          await syncAttachmentsForCustomers(res?.data);
           await fetchOpenWoList();
         }
       } catch (error) {

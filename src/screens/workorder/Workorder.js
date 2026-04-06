@@ -19,6 +19,7 @@ import {
 } from '../../services/AuthService';
 
 import {
+  getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
