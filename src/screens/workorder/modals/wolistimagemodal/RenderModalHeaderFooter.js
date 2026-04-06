@@ -158,6 +158,7 @@ return (
   screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
       <Pressable style={styles.footerItem}
+      disabled={true}
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row' }}>
           <Text style={styles.footerText} numberOfLines={1}>
