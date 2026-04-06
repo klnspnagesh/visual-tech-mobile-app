@@ -69,6 +69,7 @@ export function VideoUploadProgressModal({ visible, progress }) {
       transparent
       animationType="fade"
       statusBarTranslucent
+      presentationStyle="overFullScreen"  
     >
       <View style={styles.backdrop}>
         <View style={styles.card}>
