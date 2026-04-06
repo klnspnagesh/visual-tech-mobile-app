@@ -26,7 +26,7 @@ import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 const Registry = ({ navigation, route }) => {
-  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData } = useTabData()
+  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter } = useTabData()
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -138,6 +138,7 @@ const prepopulateCart = (apiData) => {
       } else {
         setProductData([]);
         RegistryHandleBulkDataCartCounter({type:"RESET_CART"})
+        handleBulkDataCartCounter({ type: 'RESET_CART' });
       }
   }
 
