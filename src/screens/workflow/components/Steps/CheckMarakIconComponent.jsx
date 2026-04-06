@@ -16,12 +16,10 @@ const CheckMarakIconComponent = ({item, handleCheckbox}) => {
         })
      }
     return (
-      <View style={WorkFlowStyles.checkmarkView}>
-        <Pressable
-        accessible={true}
+      <View style={WorkFlowStyles.checkmarkView} accessible={true}
         accessibilityLabel={`checkbox-${isComplete ? 'complete' : 'incomplete'}`}
-        testID={`checkbox-${isComplete ? 'complete' : 'incomplete'}`}
- 
+        testID={`checkbox-${isComplete ? 'complete' : 'incomplete'}`}>
+        <Pressable
          hitSlop={styles.hitSlopCheckMarkStyle}
          
           onPress={checkBoxHandler}

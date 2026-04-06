@@ -36,6 +36,7 @@ import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
 import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore } from '../../../../store/globalStore';
+import SharingOptionsModal from '../modals/SharingOptionsModal';
 
 
 
@@ -57,6 +58,8 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     const [tagsStartY, setTagsStartY] = React.useState(0);
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
+  const [selectedWO, setSelectedWO] = useState(null);
+  const [modalType, setModalType] = useState(null);
 
  const scrollWidth =
     tagsStartY <= 100 - 1
@@ -83,6 +86,17 @@ const [showDots, setShowDots] = React.useState(false);
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
+
+
+    const openShareModal = useCallback((type, workOrder) => {
+      setSelectedWO(workOrder);
+      setModalType(type);
+    }, []);
+  
+    const closeShareModal = useCallback(() => {
+      setSelectedWO(null);
+      setModalType(null);
+    }, []);
 
   const handleExpandCollapse = useCallback((id) => {
     setwoViewExpanded(prevState => !prevState);
@@ -264,7 +278,7 @@ const navigateTo = (screen) =>
               statusData={item?.status_data}
             />
 
-            <WoCardSchedule id={item?.id} assignId={assignmentId} openModal={openModal} runWithTimesheetGuard={runWithTimesheetGuard} status={item?.status} interfaceNumber={item?.interfacenumber}/>
+            <WoCardSchedule id={item?.id} assignId={assignmentId} openModal={openModal}  openShareModal={openShareModal} runWithTimesheetGuard={runWithTimesheetGuard} status={item?.status} interfaceNumber={item?.interfacenumber}/>
 
 
             {woViewExpanded && (
@@ -309,6 +323,15 @@ const navigateTo = (screen) =>
           isPrevAssignment={prevAssaignment}
         />
       )}
+      {modalType === "SHARE" && selectedWO && (
+             <SharingOptionsModal
+               visible={true}
+               close={closeShareModal}
+               url={selectedWO}
+               item={item}
+               custId={Customer?.id}
+             />
+           )}
 
      
     </View>
