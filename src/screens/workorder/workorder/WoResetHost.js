@@ -62,7 +62,7 @@ const setSocketUpdate = useCallback(
 
           const assignmentId = record2?.objects?.[0]?.assignment_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
-          if(Tech_Id !== technicianId) break;
+
           const workorder = await fetchDetails(
             MathTruncHandler(obj?.work_order_id),
             obj?.customer_id,
@@ -71,7 +71,8 @@ const setSocketUpdate = useCallback(
             assignmentId,
             obj?.reference_type
           );
-
+          store.upsertContactById(workorder?.contact, sono)
+          if(Tech_Id !== technicianId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
@@ -79,7 +80,7 @@ const setSocketUpdate = useCallback(
         }
         case 'contact': {
           const custId = obj?.customer_id
-          store.upsertContactById(obj, custId)
+          store.upsertContactById(obj, sono)
           break;
         }
 
