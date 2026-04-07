@@ -464,8 +464,8 @@ const EquipmentWorkFlows = ({
                         pageName: route?.params?.pageName,
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
-                        woName: route?.params?.woName || '',
-                        assignmentId: it.assignment_id,
+                        woName: route?.params?.woName || route?.params?.route.woName || '',
+                        assignmentId: MathTruncHandler(it.assignment_id),
                       },
                       navigation: navigation,
                     });

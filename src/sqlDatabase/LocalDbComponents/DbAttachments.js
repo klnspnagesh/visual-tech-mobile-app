@@ -82,6 +82,7 @@ export const getAttachmentByWoId = `
   WHERE al.reference_id = ?
    AND al.reference_type = ?
   GROUP BY a.id
+  ORDER BY al.attachment_link_id ASC
 `;
 
 const countstar = 'count(*)';

@@ -365,6 +365,8 @@ export const getDateRelativeToToday = viewLimitStatus => {
       return 'current and next two upcoming calls';
     case 6:
       return 'current and next three upcoming calls';
+    case 7:
+      return 'Yesterday Open + Today';
     default:
       return 'today'; // Default to Today if unexpected value
   }
@@ -408,13 +410,6 @@ export const workorderListAsync = async workOrderNum => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
   const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
-  const clientCode = 'AND100'; // Static client code
-  const integrationCode = 'AND';
-  const sponsor_id = 1;
-
-  const date = new Date();
-
-  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
 
   const inpObj = {
     TechCode: Tech_Id,

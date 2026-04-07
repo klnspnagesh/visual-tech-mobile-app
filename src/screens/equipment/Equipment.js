@@ -57,6 +57,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import AddIcon from '../../assets/Images/plus.svg';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -513,6 +514,7 @@ const closeSyncErrorModal = () => {
                           WoData: WoData,
                         }}
                         deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
+                        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
                       />
                     ))}
 
@@ -559,6 +561,7 @@ const closeSyncErrorModal = () => {
                         }}
                         equipmentUpdate={equipmentUpdate}
                         deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
+                        assignmentId={MathTruncHandler(route?.params?.assignmentId)}
                       />
                     ))}
 

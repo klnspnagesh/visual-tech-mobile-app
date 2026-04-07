@@ -195,7 +195,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     });
  
   const source = useMemo(() => {
-
     if(Object.hasOwn(activeObject, "original_file_path")) {
       if (!activeObject?.original_file_path) return null;
     }

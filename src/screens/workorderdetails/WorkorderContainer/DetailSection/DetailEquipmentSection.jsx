@@ -27,6 +27,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { useFocusEffect } from '@react-navigation/native';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -44,9 +45,13 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
 
-  
-  useEffect(() => {
+  const getData = useCallback(() => {
     getCustomerEquipmentList()
+
+  },[])
+  
+  useFocusEffect(() => {
+    getData()
   }, []);
 
 
