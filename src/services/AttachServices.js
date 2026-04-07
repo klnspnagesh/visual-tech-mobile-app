@@ -110,7 +110,6 @@ export async function uploadLargeVideoToAzure({
   try {
     const stat = await RNFS.stat(filePath);
     fileSize = Number(stat.size);
-    console.log(`[Azure Upload] ${(fileSize / 1_048_576).toFixed(2)} MB  path=${filePath}`);
   } catch (e) {
     throw new Error(`Cannot access video file: ${e.message}`);
   }
@@ -171,7 +170,6 @@ export async function uploadLargeVideoToAzure({
     `${blobBase}?comp=block&blockid=${encodeURIComponent(id)}&${sasQuery}`;
 
   let uploadedBytes = 0;
-  console.log(`[Azure Upload] Parallel block upload: ${totalBlocks} blocks, concurrency=${concurrency}`);
 
   for (let batchStart = 0; batchStart < totalBlocks; batchStart += concurrency) {
     const batchEnd = Math.min(batchStart + concurrency, totalBlocks);

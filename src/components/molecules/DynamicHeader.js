@@ -350,8 +350,8 @@ const DynamicHeader = ({
             compressionMethod: 'auto',
             quality: 'low',
           });
-          const compressedStat = await RNFS.stat(uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri);
-          console.log(`[Step 2] Compressed: ${fileSizeMB.toFixed(1)} MB → ${(compressedStat.size / (1024 * 1024)).toFixed(1)} MB`);
+          await RNFS.stat(uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri);
+
         } catch (e) {
           console.error('[Step 2] Video compression failed:', e);
           throw new Error(`Video compression failed: ${e.message}`);
