@@ -96,13 +96,13 @@ const WorkorderList = ({
         />
       )}
 
-      {modalType === "SHARE" && selectedWO && (
+      {/* {modalType === "SHARE" && selectedWO && (
         <SharingOptionsModal
           visible={true}
           close={closeModal}
           url={selectedWO}
         />
-      )}
+      )} */}
 </View>
   );
 };

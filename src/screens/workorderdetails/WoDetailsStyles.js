@@ -947,9 +947,10 @@ descriptionTxt: fontSize => ({
     alignItems: 'center',
   },
       touchWrapperIcons: {
-    paddingHorizontal:scale(4),
+    paddingHorizontal:scale(6),
     justifyContent: 'center',
     alignItems: 'center',
+   paddingVertical:scale(4),
   },
   eqptbordermainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
