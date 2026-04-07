@@ -1516,6 +1516,76 @@ scrollToOriginal();
 
 
 
+// const getLocationOnSearch = async (text, fieldStatus) => {
+//   setdataChanged(true);
+//   const query = text?.trim();
+//   if (!query) return;
+
+//   try {
+//     const response = await searchLocationAsync({
+//       searchText: query,
+//       fieldStatus,
+//     });
+
+//     // STATE SEARCH
+//     if (fieldStatus === 'State') {
+//       setStateTypeObj({
+//         state_name: text
+//       })
+//       setWorkOrderData(prev => ({
+//         ...prev,
+//         state: '',
+//       }));
+//       const data = Array.isArray(response) ? response : [];
+//       setStateArry(data);
+//       return;
+//     }
+
+//     // CITY SEARCH
+//     if (fieldStatus === 'City') {
+//       setCityTypeObj({
+//         city_name: text
+//       })
+//       setWorkOrderData(prev => ({
+//         ...prev,
+//         city: '',
+//       }));
+//       const data = Array.isArray(response) ? response : [];
+//       setCityArry(data);
+//       const stateObj = await getStateById(data?.state_id);
+//       const countryObj = await getCountryById(stateObj.country_id)
+//       setStateTypeObj(stateObj);
+//       setCountryTypeObj(countryObj)
+//       return;
+//     }
+
+//     // ZIP SEARCH (OBJECT response)
+//     if (fieldStatus === 'Zip' && response) {
+//       const city = response.city;
+//       const state = response.state;
+// const country = response.country
+//       if (city) {setCityArry([city]);setCityTypeObj(city)};
+//       if (state) {setStateArry([state]);setStateTypeObj(state)};
+//       if(country){setCountryTypeObj(country)}
+//         setWorkOrderData(prev => ({
+//     ...prev,
+//     city: city?.city_name || '',
+//     state: state?.state_name || '',
+//     zip_code: city?.zip_code || '',
+//     country: country?.country_name || '',
+//   }));
+//     }
+
+//   } catch (err) {
+//     if (fieldStatus === 'City' || fieldStatus === 'Zip') {
+//       setCityArry([]);
+//     }
+//     if (fieldStatus === 'State') {
+//       setStateArry([]);
+//     }
+//   }
+// };
+
 const getLocationOnSearch = async (text, fieldStatus) => {
   setdataChanged(true);
   const query = text?.trim();
@@ -1549,13 +1619,10 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       setWorkOrderData(prev => ({
         ...prev,
         city: '',
+        zip_code: '',
       }));
       const data = Array.isArray(response) ? response : [];
       setCityArry(data);
-      const stateObj = await getStateById(data?.state_id);
-      const countryObj = await getCountryById(stateObj.country_id)
-      setStateTypeObj(stateObj);
-      setCountryTypeObj(countryObj)
       return;
     }
 
@@ -1564,15 +1631,16 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       const city = response.city;
       const state = response.state;
 const country = response.country
-      if (city) {setCityArry([city]);setCityTypeObj(city)};
-      if (state) {setStateArry([state]);setStateTypeObj(state)};
+      if (city) {setCityArry([city])};
+      if (state) {setStateArry([state])};
       if(country){setCountryTypeObj(country)}
+       setCityTypeObj({
+        zip_code: text
+      })
         setWorkOrderData(prev => ({
     ...prev,
-    city: city?.city_name || '',
-    state: state?.state_name || '',
-    zip_code: city?.zip_code || '',
-    country: country?.country_name || '',
+   
+    zip_code:  '',
   }));
     }
 
@@ -1585,9 +1653,6 @@ const country = response.country
     }
   }
 };
-
-
-
 
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
