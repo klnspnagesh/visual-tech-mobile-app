@@ -310,6 +310,10 @@ const DynamicHeader = ({
       setUploadProgress(0);
     };
 
+    // Declared outside try so finally can delete them even on failure
+    let originalUri;
+    let uploadUri;
+
     try {
       if (type !== 'video') return;
 
@@ -322,7 +326,7 @@ const DynamicHeader = ({
       setUploadProgress(0);
 
       // ── 1. Resolve file path + size check ───────────────────────────────
-      let originalUri, fileSizeMB;
+      let fileSizeMB;
       try {
         originalUri = decodeURIComponent(video.path);
         const stat = await RNFS.stat(originalUri);
@@ -339,7 +343,7 @@ const DynamicHeader = ({
       }
 
       // ── 2. Compression (runs for any video > 5 MB) ───────────────────────
-      let uploadUri = originalUri;
+      uploadUri = originalUri;
       if (fileSizeMB > 80) {
         try {
           uploadUri = await Video.compress(originalUri, {
@@ -362,7 +366,7 @@ const DynamicHeader = ({
       // ── 4. Get SAS upload URL ────────────────────────────────────────────
       let upload_url, blob_url, filename;
       try {
-        const responseData = await postVideoAttachByUrl(fileName);
+        const responseData = await postVideoAttachByUrl(fileName, uuid);
         ({ upload_url, blob_url, filename } = responseData);
         if (!upload_url) throw new Error('No upload URL returned from server');
       } catch (e) {
@@ -370,21 +374,36 @@ const DynamicHeader = ({
         throw new Error(`Failed to get upload URL: ${e.message}`);
       }
 
-      // ── 5. Direct upload to Azure (PutBlob, up to 5 GB) ─────────────────
+      // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
+      // Raw callbacks arrive in big network-chunk jumps (0→30, 30→65…).
+      // A smoother ticker moves the displayed value 1-3% per 80 ms toward
+      // the real target so the bar increments 1% at a time visually.
+      const up = { current: 0, target: 0 };
+      const uploadSmoother = setInterval(() => {
+        if (up.current < up.target) {
+          const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+          up.current = Math.min(up.current + step, up.target);
+          setUploadProgress(Math.round(up.current));
+        }
+      }, 80);
+
       try {
         await uploadLargeVideoToAzure({
           videoUri: uploadUri,
           sasBlobUrl: upload_url,
           onProgress: (percent) => {
-            setUploadProgress(percent);
+            up.target = Math.round(percent * 0.9);
           },
         });
       } catch (e) {
         console.error('[Step 5] Chunked upload to Azure failed:', e);
         throw new Error(`Video upload to storage failed: ${e.message}`);
+      } finally {
+        clearInterval(uploadSmoother);
       }
 
-      // ── 6. Register in backend ───────────────────────────────────────────
+      // ── 6. Register in backend (90 → 96%) ───────────────────────────────
+      setUploadProgress(90);
       const attachmentData = {
         file_type: 'video/mp4',
         filename: filename,
@@ -399,12 +418,26 @@ const DynamicHeader = ({
         action: APIMETHODS.POST,
       };
 
+      // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
+      let fakeP = 90;
+      const registerTicker = setInterval(() => {
+        fakeP = Math.min(fakeP + Math.max(0.2, (95 - fakeP) * 0.15), 95);
+        setUploadProgress(Math.round(fakeP));
+      }, 500);
+
       let res;
       try {
-        res = await postVideoAttachForBlob(attachmentData);
+        res = await postVideoAttachForBlob(attachmentData, uuid);
       } catch (e) {
         console.error('[Step 6] Failed to register attachment in backend:', e);
         throw new Error(`Failed to save attachment record: ${e.message}`);
+      } finally {
+        clearInterval(registerTicker);
+      }
+      setUploadProgress(96);
+
+      if (!res?.success) {
+        throw new Error(res?.message || 'Failed to save attachment record');
       }
 
       if (res?.success) {
@@ -426,7 +459,7 @@ const DynamicHeader = ({
           console.warn('[Step 7] Duplicate check failed (continuing):', e);
         }
 
-        // ── 8. Get SAS read URL ────────────────────────────────────────────
+        // ── 8. Get SAS read URL (96 → 100%) ───────────────────────────────
         let sasUrl = null;
         try {
           sasUrl = await getAttachmentSasUrlByPathUrl(
@@ -436,6 +469,7 @@ const DynamicHeader = ({
         } catch (e) {
           console.warn('[Step 8] Failed to get SAS read URL:', e);
         }
+        setUploadProgress(100);
 
         // ── 9. Save locally + emit event ──────────────────────────────────
         EventRegister.emit('EventListener for Library add', {
@@ -471,14 +505,13 @@ const DynamicHeader = ({
         }
       }
 
-      // ── 10. Cleanup local files ──────────────────────────────────────────
-      await RNFS.unlink(originalUri).catch(() => {});
-      if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
-
     } catch (error) {
       console.error('Video upload failed:', error);
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
+      // Always clean up local temp files — even on failure
+      if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
+      if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
       resetLoadingStates();
     }
   };

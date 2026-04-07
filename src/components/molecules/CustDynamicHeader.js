@@ -153,8 +153,12 @@ const handleMediaCaptured = async (video, type) => {
     setUploadProgress(0);
   };
 
+  // Declared outside try so finally can delete them even on failure
+  let originalUri;
+  let uploadUri;
+
   try {
-    const originalUri = decodeURIComponent(video.path);
+    originalUri = decodeURIComponent(video.path);
 
     // ── 1. Size check ────────────────────────────────────────────────────
     const stat = await RNFS.stat(originalUri);
@@ -162,12 +166,12 @@ const handleMediaCaptured = async (video, type) => {
 
     if (fileSizeMB > 1500) {
       Alert.alert('Video too large', 'Please record a shorter video (max ~1.5 GB).');
-      resetLoadingStates(); // ✅ explicit reset
+      resetLoadingStates();
       return;
     }
 
     // ── 2. Optional compression ──────────────────────────────────────────
-    let uploadUri = originalUri;
+    uploadUri = originalUri;
     if (fileSizeMB > 80) {
       uploadUri = await Video.compress(originalUri, {
         compressionMethod: 'auto',
@@ -188,23 +192,36 @@ const handleMediaCaptured = async (video, type) => {
     }
 
     // ── 5. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postVideoAttachByUrl(fileName);
+    const responseData = await postVideoAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = responseData;
-
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 6. Upload to Azure ───────────────────────────────────────────────
-    await uploadLargeVideoToAzure({
-      videoUri: uploadUri,
-      sasBlobUrl: upload_url,
-      chunkSize: 4 * 1024 * 1024,
-      onProgress: (percent, uploadedBytes, totalBytes) => {
-        setUploadProgress(percent);
-      },
-    });
+    // ── 6. Upload to Azure (0 → 90%) ────────────────────────────────────
+    // Smoother: raw callbacks jump in big chunks; ticker moves display 1-3% per 80ms
+    const up = { current: 0, target: 0 };
+    const uploadSmoother = setInterval(() => {
+      if (up.current < up.target) {
+        const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+        up.current = Math.min(up.current + step, up.target);
+        setUploadProgress(Math.round(up.current));
+      }
+    }, 80);
 
-    // ── 7. Register in backend ───────────────────────────────────────────
+    try {
+      await uploadLargeVideoToAzure({
+        videoUri: uploadUri,
+        sasBlobUrl: upload_url,
+        onProgress: (percent) => {
+          up.target = Math.round(percent * 0.9);
+        },
+      });
+    } finally {
+      clearInterval(uploadSmoother);
+    }
+
+    // ── 7. Register in backend (90 → 96%) ───────────────────────────────
+    setUploadProgress(90);
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
@@ -219,13 +236,26 @@ const handleMediaCaptured = async (video, type) => {
       action: APIMETHODS.POST,
     };
 
-    const res = await postVideoAttachForBlob(attachmentData);
+    // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
+    let fakeP = 90;
+    const registerTicker = setInterval(() => {
+      fakeP = Math.min(fakeP + Math.max(0.2, (95 - fakeP) * 0.15), 95);
+      setUploadProgress(Math.round(fakeP));
+    }, 500);
+
+    let res;
+    try {
+      res = await postVideoAttachForBlob(attachmentData, uuid);
+    } finally {
+      clearInterval(registerTicker);
+    }
 
     if (!res?.success) {
       throw new Error(`Failed to register attachment: ${JSON.stringify(res)}`);
     }
+    setUploadProgress(96);
 
-    // ── 8. Get SAS read URL & save locally ──────────────────────────────
+    // ── 8. Get SAS read URL & save locally (96 → 100%) ──────────────────
     const attachmentRecord = res?.data?.attachment;
     const attachmentlinkRecords = res?.data?.attachment_link;
 
@@ -238,6 +268,7 @@ const handleMediaCaptured = async (video, type) => {
     } catch (e) {
       console.warn('Failed to get SAS read URL:', e);
     }
+    setUploadProgress(100);
 
     await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl);
 
@@ -259,14 +290,13 @@ const handleMediaCaptured = async (video, type) => {
     setvideoModalVisible(false);
     setVideoSwitch(false);
 
-    await RNFS.unlink(originalUri).catch(() => {});
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
-
   } catch (error) {
     console.error('❌ Video upload failed:', error.message, error);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    // ✅ This ALWAYS runs — handles ALL exit paths
+    // Always clean up local temp files — even on failure
+    if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
     resetLoadingStates();
   }
 };
