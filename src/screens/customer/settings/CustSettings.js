@@ -34,7 +34,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
-import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -194,7 +194,7 @@ const CustSettings = ({route, navigation}) => {
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
                         woName: route?.params?.woName || '',
-                        assignmentId: item.assignment_id,
+                        assignmentId: MathTruncHandler(item.assignment_id),
                       },
                       navigation: navigation,
                     });

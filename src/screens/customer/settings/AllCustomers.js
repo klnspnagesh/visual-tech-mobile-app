@@ -475,7 +475,7 @@ const loadMoreCustomers = async () => {
       borderColor={Colors.gray4}
       iconColor={Colors.iconColor}
       automationTestId={WorkOrderTestIds.allCustSearchInput}
-      onSubmitEditing={() => getCustomerOnSearch(searchTerm, true)}
+      onSubmitEditing={() => {}}
     />
   </View>
 

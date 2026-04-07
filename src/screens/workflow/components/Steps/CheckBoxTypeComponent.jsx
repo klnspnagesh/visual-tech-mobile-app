@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import React, { useCallback, useState } from 'react'
-import { ContentTypes } from '../../../../utils/constants'
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
 import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values'
@@ -21,6 +21,7 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
+import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 
 const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const updateStep = useWorkflowDataStore(state => state.updateStep);
@@ -29,6 +30,11 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
       message: []
     });
  const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
+  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
+
     const handleCheckbox = useCallback(async (item) => {
       const AttachContentRules = [];
   
@@ -72,6 +78,23 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
   
     }, []);
 
+     // ── Reads registered callbacks from store — no duplicate processing ──────
+  const handleOpenAttachPicker = useCallback(() => {
+    const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+    if (!callbacks) return;
+
+    openAttachNoteModal('attachment', item.workorder_step_id, {
+      item,
+      route,
+      sono,
+      reference_id:     MathTruncHandler(item?.workorder_step_id),
+      reference_type:   notesTagsTypes.work_order_step,
+      handleimgChange:  callbacks.handleimgChange,
+      handleTakeaPhoto: callbacks.handleTakeaPhoto,
+      handleTakeaVideo: callbacks.handleTakeaVideo,
+    });
+  }, [item, route, sono, openAttachNoteModal]);
+
       const completeStepLevel = useCallback(async specificStep => {
         try {
           updateStep(specificStep.workorder_step_id, specificStep);
@@ -88,9 +111,10 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
         IconComponent={Checkbox}
         iconSize={25}
         handleCheckbox={handleCheckbox}
+        onOpenAttachPicker={handleOpenAttachPicker}
       />
 
-      <StepInstruction item={item} />
+     {expanded && <StepInstruction item={item} />}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
         item={item}

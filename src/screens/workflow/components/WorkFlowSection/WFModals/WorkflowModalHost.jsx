@@ -32,6 +32,8 @@ import { insertAssignments } from "../../../../../sqlDatabase/LocalDbComponents/
 import { fetchDetails } from "../../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
 import { replaceNavigation, SubNavigation } from "../../../../../navigation/SubNavigation";
 import Strings from "../../../../../utils/Strings";
+import CameraVideoModalHost from "./CameraVideoModalHost";
+import NoteModalHost from "./NoteModalHost";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
 
@@ -419,7 +421,12 @@ const handleLunchStatusPush = async (status) => {
             isPrevAssignment={null}
           />
         )}
+         <CameraVideoModalHost
+  navigation={navigation}
+/>
+        <NoteModalHost />
       </>
+    
     );
   }, [
     yesOrNoModalData.isOpen,

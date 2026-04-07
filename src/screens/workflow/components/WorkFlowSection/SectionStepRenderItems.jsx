@@ -20,7 +20,7 @@ const RecursiveStep = React.memo(
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <Pressable onPress={() => toggleStep(node.id)} disabled={!hasChildren}>
+        <Pressable onPress={() => toggleStep(node.id)}>
           <View
             pointerEvents={
               jobStatus === "Completed" ? "none" : "auto"
@@ -37,7 +37,7 @@ const RecursiveStep = React.memo(
         </Pressable>
 
         {/* Children */}
-        {hasChildren && !expanded && (
+        {hasChildren && expanded && (
           <View style={styles.flexContainer}>
             {node.children.map((child) => (
               <View style={styles.ChildrenStepsContainer} key={child.id}>

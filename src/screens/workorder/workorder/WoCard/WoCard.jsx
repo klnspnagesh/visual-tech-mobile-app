@@ -37,6 +37,7 @@ import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/
 import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 
 
@@ -219,6 +220,7 @@ const navigateTo = (screen) =>
       customerDesc: Customer?.description || '',
       woId: id,
       custId: Customer?.id,
+      assignmentId: MathTruncHandler(assignmentId),
     };
 
     if (screen === EQUIPMENT) {

@@ -71,8 +71,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
     assignmentId
   } = route?.params;
-  const orientation = HandleModeChange();
-  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -89,13 +87,9 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [additionalFields, setAdditionalFields] = useState([]);
 
   const [selComTypeModal, setSelComTypeModal] = useState(false);
-  const [createEqpenable, setCreateEqpenable] = useState(false);
-  const [contactDelete, setContactDelete] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const scrollRef = useRef(null);
-  const [rightEndY, setRightEndY] = useState(0);
-  const [tagsStartY, setTagsStartY] = useState(0);
 
 
 
@@ -164,15 +158,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const {subscribedPackages} = UseAppContext()
 
 
-  const getEnablevalues = async () => {
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
-    setCreateEqpenable(equipment_enable);
-  };
 
 
   useEffect(() => { 
      triggerApiIfNeeded();
-      getEnablevalues();
 
   }, [ getWorkOrdersDetails]);
 
@@ -198,7 +187,6 @@ const isFieldVisible = fieldName =>
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
-    setContactDelete(false);
   }
 
 
