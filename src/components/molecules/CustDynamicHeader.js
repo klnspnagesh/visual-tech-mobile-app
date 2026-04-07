@@ -783,6 +783,8 @@ const closeSyncErrorModal = () => {
           handleVideoPageNavigation={handleTakeaVideo}
           reference_id={route?.custItem}
           reference_type={notesTagsTypes.customer}
+          isVideoUploading={isVideoUploading}
+  uploadProgress={uploadProgress}
         />)}
  
         <CameraModal

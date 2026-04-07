@@ -715,6 +715,8 @@ const handleMediaCaptured = async (video, type) => {
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
+        isVideoUploading={isVideoUploading}
+  uploadProgress={uploadProgress}
       />)}
 
       {cameraModalVisible && (
