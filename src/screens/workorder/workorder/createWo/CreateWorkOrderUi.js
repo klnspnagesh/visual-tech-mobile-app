@@ -1549,13 +1549,10 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       setWorkOrderData(prev => ({
         ...prev,
         city: '',
+        zip_code: '',
       }));
       const data = Array.isArray(response) ? response : [];
       setCityArry(data);
-      const stateObj = await getStateById(data?.state_id);
-      const countryObj = await getCountryById(stateObj.country_id)
-      setStateTypeObj(stateObj);
-      setCountryTypeObj(countryObj)
       return;
     }
 
@@ -1564,15 +1561,16 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       const city = response.city;
       const state = response.state;
 const country = response.country
-      if (city) {setCityArry([city]);setCityTypeObj(city)};
-      if (state) {setStateArry([state]);setStateTypeObj(state)};
+      if (city) {setCityArry([city])};
+      if (state) {setStateArry([state])};
       if(country){setCountryTypeObj(country)}
+       setCityTypeObj({
+        zip_code: text
+      })
         setWorkOrderData(prev => ({
     ...prev,
-    city: city?.city_name || '',
-    state: state?.state_name || '',
-    zip_code: city?.zip_code || '',
-    country: country?.country_name || '',
+   
+    zip_code:  '',
   }));
     }
 
@@ -1585,9 +1583,6 @@ const country = response.country
     }
   }
 };
-
-
-
 
   const HandleCloseErrorModal = () => {
     setErrorModal(false);

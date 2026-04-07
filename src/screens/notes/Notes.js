@@ -289,6 +289,7 @@ const Notes = ({route, navigation}) => {
       note: noteObj?.note,
       type: noteObj?.type,
       note_id: noteObj?.id,
+      userDetails:noteObj?.userDetails,
     };
     setSelectedNoteId2(noteObj?.id);
     if (isEdited) {
