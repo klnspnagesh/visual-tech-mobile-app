@@ -30,7 +30,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     
 
-    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData } = useTabData();
+    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, handleBulkDataCartCounter } = useTabData();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -69,10 +69,23 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             delete updatedState[item?.line_item_id];
             return updatedState;
         });
-            screenName==="Registry" &&setFilteredData(prevData => prevData.filter(section => section.line_item_id !== item.line_item_id));
+            // screenName==="Registry" &&setFilteredData(prevData => prevData.filter(section => section.line_item_id !== item.line_item_id));
+            if(screenName === "Registry"){
+                setFilteredData(prevData => filterCheck(prevData, item));
+            }
             RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'REMOVE' });
         }
     };
+
+    const filterCheck = (data, item) => {
+        const updatedData = data.filter(section => section.line_item_id !== item.line_item_id)
+        if(updatedData.length === 0){
+             handleBulkDataCartCounter({ type: 'RESET_CART' });
+              return updatedData;
+        }
+
+        return updatedData;
+    }
 
     const handleAddPress = (item) =>
         RegistrySetCartCounter({

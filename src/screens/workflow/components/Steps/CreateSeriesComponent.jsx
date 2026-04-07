@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
-import { ContentTypes } from '../../../../utils/constants'
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import { WorkFlowStyles } from '../../WorkFlowStyles'
 import MenuIcon from '../../../../assets/Images/menu.svg';
@@ -23,7 +23,7 @@ import StepNameIconsHeader from './StepNameIconsHeader'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
-const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) => {
+const CreateSeriesComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const [workflowStepType, setWorkflowStepType] = useState([]);
   const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] =
     React.useState(false);
@@ -34,12 +34,20 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
   const [isAllRequiredStepsAreDone, setIsAllRequiredStepsAreDone] = React.useState(false);
   const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] =
     React.useState(false);
-    const [errorModal, setErrorModal] = useState({
-      visible: false,
-      message: []
-    });
+  const [errorModal, setErrorModal] = useState({
+    visible: false,
+    message: [],
+  });
+
   const loadSeriesChildren = useWorkflowAsyncStore(state => state.loadSeriesChildren);
   const updateStep = useWorkflowDataStore.getState().updateStep;
+
+  // ── New store selectors for attach picker ─────────────────────────────────
+  const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
+  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const checkIfAllChildCompleteDone = async (step) => {
     try {
@@ -60,7 +68,6 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
       } else {
         setWorkflowStepType(requiredIncomplete);
       }
-
       const isAllChildStepsComplete = seriesSteps.every(step => step.step_complete === 1);
       return isAllChildStepsComplete;
     } catch (error) {
@@ -69,133 +76,96 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
     }
   };
 
-
   const viewRemainingOpenSteps = React.useCallback(
     async (val, id, type) => {
       if (type === 'children') {
         loadSeriesChildren(
           sono,
-          id.workorder_step_id, // parent step ID
-          id.work_order_workflow_id, // workflow ID
-          id.series_number, // series number
-          !val, // required only?
+          id.workorder_step_id,
+          id.work_order_workflow_id,
+          id.series_number,
+          !val,
         );
       }
-
     },
-    []
+    [],
   );
 
   const forciblyCompletes = useCallback(async (key) => {
     try {
       const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
-      const updateStep = useWorkflowDataStore.getState().updateStep;
-      const WoWfId = typeof key === "object"
-        ? MathTruncHandler(key.work_order_workflow_id)
-        : key;
+      const updateStep     = useWorkflowDataStore.getState().updateStep;
+      const WoWfId  = typeof key === "object" ? MathTruncHandler(key.work_order_workflow_id) : key;
+      const WoWfSpId = typeof key === "object" ? key.workorder_step_id : null;
 
-      const WoWfSpId = typeof key === "object"
-        ? key.workorder_step_id
-        : null;
       updateStep(WoWfSpId, { step_complete: 1 });
       await updateStepComplete(WoWfSpId, false);
+
       const wfStepData = await getWoFlowStepAndType(sono, WoWfId);
       const allStepsCompleted = await areAllStepsCompleted(wfStepData);
-      if (!allStepsCompleted) {
-        return
-      }
-      updateWorkflow(WoWfId, {
-          workflow_complete: 1,
-      });
+      if (!allStepsCompleted) return;
 
+      updateWorkflow(WoWfId, { workflow_complete: 1 });
       await workflowCmpltStatus(WoWfId, 1);
-
     } catch (error) {
       console.error("Error in forciblyCompletes:", error);
-    } finally{
+    } finally {
       setIsAllRequiredStepsAreDone(false);
       setIsAllNonRequiredStepsAreDone(false);
       setRequiredStepExistModalVisible(false);
     }
   }, []);
 
-
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
-    
-        let valid_email = true;
-        let valid_phoneNumber = true;
+    let valid_email       = true;
+    let valid_phoneNumber = true;
+
     const isStepComplete = item.step_complete === 1;
     if (
       !isStepComplete
         ? item.childrenIds?.length > 0 &&
-        !(await checkIfAllChildCompleteDone(item))
+          !(await checkIfAllChildCompleteDone(item))
         : false
     ) {
       await checkForRemainingSteps(item);
+    } else {
+      const validationErrors = itemValidation(item, valid_email, valid_phoneNumber);
+      AttachContentRules.push(...validationErrors);
+      if (validationErrors.length > 0) {
+        setErrorModal({ visible: true, message: AttachContentRules });
+        return;
+      }
+
+      const newStatus = item.step_complete == 1 ? 0 : 1;
+      updateStep(item.workorder_step_id, { step_complete: newStatus });
+      await updateStepComplete(item.workorder_step_id, !newStatus);
+
+      const specificStep = { ...item, step_complete: newStatus };
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
     }
-    else{
-        const validationErrors = itemValidation(
-          item,
-          valid_email,
-          valid_phoneNumber,
-        );
-
-        AttachContentRules.push(...validationErrors);
-        if (validationErrors.length > 0) {
-          setErrorModal({
-            visible: true,
-            message: AttachContentRules,
-          });
-          return;
-        }
-    const newStatus = item.step_complete == 1 ? 0 : 1;
-    updateStep(item.workorder_step_id, { step_complete: newStatus });
-    await updateStepComplete(item.workorder_step_id, !newStatus);
-
-    const specificStep = {
-      ...item,
-      step_complete: newStatus
-    };
-
-    await processWorkflowCompletion({
-      specificStep,
-      sono,
-      assignmentId,
-    });
-    }
-  }, [])
+  }, []);
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
       updateStep(specificStep.workorder_step_id, specificStep);
-
-      await processWorkflowCompletion({
-        specificStep,
-        sono,
-        assignmentId,
-      });
-
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
   }, []);
 
-
   const checkForRemainingSteps = async (item) => {
     try {
       setRequiredStepExistModalVisible(true);
-
       const checkStep = {
         work_order_workflow_id: item?.work_order_workflow_id,
-        workorder_step_id: item?.workorder_step_id,
-        series_number: item?.series_number,
+        workorder_step_id:      item?.workorder_step_id,
+        series_number:          item?.series_number,
       };
-
       setAllStepsChecked(true);
       setIsReqWWID(checkStep);
-    } catch (e) {
-    }
+    } catch (e) {}
   };
 
   const resetReqStepModal = () => {
@@ -208,6 +178,24 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
     setWorkflowStepType([]);
   };
 
+  // ── Reads registered callbacks from store — no duplicate processing ──────
+  const handleOpenAttachPicker = useCallback(() => {
+    const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+    if (!callbacks) return;
+
+    openAttachNoteModal('attachment', item.workorder_step_id, {
+      item,
+      route,
+      sono,
+      reference_id:     MathTruncHandler(item?.workorder_step_id),
+      reference_type:   notesTagsTypes.work_order_step,
+      handleimgChange:  callbacks.handleimgChange,
+      handleTakeaPhoto: callbacks.handleTakeaPhoto,
+      handleTakeaVideo: callbacks.handleTakeaVideo,
+    });
+  }, [item, route, sono, openAttachNoteModal]);
+  // ─────────────────────────────────────────────────────────────────────────
+
   return (
     <View>
       <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
@@ -216,25 +204,26 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
           IconComponent={MenuIcon}
           iconSize={30}
           handleCheckbox={handleCheckbox}
+          onOpenAttachPicker={handleOpenAttachPicker}
         />
-                  <View>
-        <StepInstruction item={item} />
+        <View>
+          <StepInstruction item={item} />
 
-        <RenderNoteComponent
-          completeStepLevel={completeStepLevel}
-          item={item}
-          route={route}
-          sono={sono}
-        />
+          <RenderNoteComponent
+            completeStepLevel={completeStepLevel}
+            item={item}
+            route={route}
+            sono={sono}
+          />
 
-        <RenderWorkFlowAttachments
-          navigation={navigation}
-          route={route}
-          sono={sono}
-          completeStepLevel={completeStepLevel}
-          item={item}
-        />
-</View>
+          <RenderWorkFlowAttachments
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            completeStepLevel={completeStepLevel}
+            item={item}
+          />
+        </View>
       </View>
 
       {errorModal.visible && (
@@ -264,11 +253,11 @@ const CreateSeriesComponent = ({ item, route, sono,navigation, assignmentId }) =
           />
         )}
     </View>
-  )
-}
+  );
+};
 
-export default React.memo(CreateSeriesComponent)
+export default React.memo(CreateSeriesComponent);
 
 const styles = StyleSheet.create({
-       ml3: { marginLeft: 3 }, 
-})
+  ml3: { marginLeft: 3 },
+});

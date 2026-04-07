@@ -5,6 +5,13 @@ import { MathTruncHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import { Buffer } from 'buffer';
 import RNFS from 'react-native-fs';
+import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
+import { insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import moment from 'moment';
+import { saveLoginTimeStampAsync } from './LocalStorage';
+import Strings from '../utils/Strings';
+import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
@@ -305,3 +312,139 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
     return false;
   }
 }
+
+
+export const formattedDateHandler = async () => {
+
+    const formattedLoginDate = moment()
+      .local()
+      .format('YYYY-MM-DD HH:mm:ssZ');
+    await saveLoginTimeStampAsync(
+      formattedLoginDate,
+      Strings.FORMATTEDLOGINDATE,
+    );
+  }
+
+export const syncAttachmentsForCustomers = async (workOrders) => {
+  try {
+    const { getWoStatsBasedOnId, upsertEquipmentById } = useWorkOrderListStore.getState();
+
+    if (!Array.isArray(workOrders) || workOrders.length === 0) return;
+
+    // Extract tables
+    const workOrderTable = workOrders.find(entry => entry.tableName === 'work_order');
+    const equipmentTable = workOrders.find(entry => entry.tableName === 'work_order_equipment');
+    const workFlowTable = workOrders.find(entry => entry.tableName === 'work_order_workflow');
+
+    // Handle workflow table
+    if (workFlowTable?.objects?.length) {
+      // Build a map of workflow_id → work_order_id
+      const workflowMap = new Map();
+      for (const obj of workFlowTable.objects) {
+        if (obj.workflow_id && obj.work_order_id) {
+          workflowMap.set(obj.workflow_id, obj.work_order_id);
+        }
+      }
+
+      const uniqueWorkflowIds = [...workflowMap.keys()];
+
+      for (const workflowId of uniqueWorkflowIds) {
+        const workOrderId = workflowMap.get(workflowId);
+        try {
+          // Update stats for each workflow’s work order
+          getWoStatsBasedOnId(workOrderId, { workflow: true });
+        } catch (err) {
+          console.error(
+            'Error syncing workflow for workflowId:',
+            workflowId,
+            'workOrderId:',
+            workOrderId,
+            err
+          );
+        }
+      }
+    }
+
+    // Handle equipment table
+    if (equipmentTable?.objects?.length) {
+      const equipmentMap = new Map();
+      for (const obj of equipmentTable.objects) {
+        if (obj.equipment_id && obj.work_order_id) {
+          equipmentMap.set(obj.equipment_id, obj.work_order_id);
+        }
+      }
+
+      const uniqueEquipIds = [...equipmentMap.keys()];
+
+      for (const equipId of uniqueEquipIds) {
+        const workOrderId = equipmentMap.get(equipId);
+        try {
+          const equipmentList = await equipmentDataDuplicateDetails(equipId);
+          upsertEquipmentById(equipmentList, workOrderId);
+        } catch (err) {
+          console.error(
+            'Error syncing equipment for equipmentId:',
+            equipId,
+            'workOrderId:',
+            workOrderId,
+            err
+          );
+        }
+      }
+    }
+
+    // Handle work orders
+    const workOrderObjects = workOrderTable?.objects ?? [];
+    if (workOrderObjects.length === 0) return;
+
+    const uniqueWorkOrders = [
+      ...new Map(workOrderObjects.map(item => [item.work_order_id, item])).values(),
+    ];
+
+    for (const workOrder of uniqueWorkOrders) {
+      const workOrderId = workOrder?.work_order_id;
+      if (!workOrderId) continue;
+
+      try {
+        const Woattachments = await getWoThumbnails(workOrderId);
+
+        if (!Woattachments?.data) continue;
+
+        const originalImagesOfWo = await getWoOriginalImages(workOrderId);
+        const CustomerAttachmentLinks = await getWoAttachmentLinks(workOrderId);
+
+        const updatedAttachments = Woattachments.data.map(attachment => {
+          const originalImage = originalImagesOfWo.data.find(
+            img => img.attachment_id === attachment.attachment_id,
+          );
+          return originalImage
+            ? {
+                ...attachment,
+                content: originalImage.content,
+                work_order_id: Number(workOrderId),
+              }
+            : attachment;
+        });
+
+        if (Array.isArray(CustomerAttachmentLinks?.data)) {
+          for (const link of CustomerAttachmentLinks.data) {
+            await insertAttachmentLink(link);
+          }
+        }
+
+        await originalWoDownLoadAttachments(updatedAttachments);
+
+        getWoStatsBasedOnId(workOrderId, { attachment: true });
+      } catch (err) {
+        console.error(
+          '[BottomTab] attachment sync error for workOrderId:',
+          workOrderId,
+          err
+        );
+      }
+    }
+  } catch (error) {
+    console.error('Error in syncAttachmentsForCustomers:', error);
+  }
+};
+

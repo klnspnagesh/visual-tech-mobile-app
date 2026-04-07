@@ -601,13 +601,13 @@ const AddEditNoteNewModal = React.memo(({
     <Modal
       animationType={Strings.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      // transparent={true}
-      backdropColor={"rgba(0, 0, 0, 0.1)"}
+      transparent={true}
+      // backdropColor={"rgba(0, 0, 0, 0.1)"}
       propagateSwipe={true}
       visible={openModal}
       style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)" }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.modalOverlay}>

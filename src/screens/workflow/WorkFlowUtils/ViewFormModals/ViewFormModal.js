@@ -50,7 +50,6 @@ export default function ViewFormIconButton({
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
-  const screenWidth = Dimensions.get('window').width;
   const iconRef = useRef(null); // NEW → required to measure icon
  
   const iconSize = 24;
@@ -313,7 +312,7 @@ const getCachedSplitFields = async () => {
       > */}
         {/* FULL SCREEN ABSOLUTE ROOT (fixes center shifting) */}
        
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={closeMenu}>
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={closeMenu} supportedOrientations={["landscape", "portrait"]}>
         <Pressable style={styles.modalOverlay} onPress={closeMenu}>
           <View
             style={{
