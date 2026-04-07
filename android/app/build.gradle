@@ -83,23 +83,6 @@ def getFinalVersionName = {
             ?: "1.0.0"
 }
 
-def getAutoIncrementVersionCode = {
-    def versionFile = new File(rootProject.projectDir, "version.properties")
-    def props = new Properties()
-
-    if (versionFile.exists()) {
-        props.load(new FileInputStream(versionFile))
-    }
-
-    def currentVersion = props.getProperty("VERSION_CODE")?.toInteger() ?: 2025053244
-
-    def newVersion = currentVersion + 1
-
-    props.setProperty("VERSION_CODE", newVersion.toString())
-    props.store(new FileOutputStream(versionFile), null)
-
-    return newVersion
-}
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -111,8 +94,7 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        //  versionCode getAutoIncrementVersionCode()
-        versionCode 2025053250
+        versionCode 2025053251
         versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"
@@ -192,5 +174,16 @@ dependencies {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
+    }
+}
+
+// Dynamically rename APKs based on version and build type 
+android.applicationVariants.all { variant ->
+    variant.outputs.all { output ->
+        def versionName = variant.versionName
+        def buildType = variant.buildType.name
+
+        def newApkName = "VTM-V${versionName}-${buildType.capitalize()}.apk"
+        outputFileName = newApkName
     }
 }

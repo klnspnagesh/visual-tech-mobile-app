@@ -547,7 +547,7 @@ const Footer = useMemo(() => (
 
     // 👉 no items left → go back
     if (!updated.length) {
-      navigation.goBack();
+       navigation.goBack();
       return updated;
     }
 

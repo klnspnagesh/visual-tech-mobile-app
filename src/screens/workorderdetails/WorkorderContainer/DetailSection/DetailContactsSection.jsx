@@ -67,7 +67,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         note: primary?.note,
         picture: primary?.picture,
         name: primary?.name,
-      }, custNo);
+      }, sono);
     }
   }, [contactsById]);
 
@@ -88,7 +88,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
     const handleDelete = () => itemToBeDeleted(item, false);
 
     return (
-      <View style={{ paddingHorizontal: scale(4) }}>
+      <>
         <ContactCard
           item={item}
           size={CONTACT_SIZE} // memoized constant
@@ -98,7 +98,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
           navigation={navigation}
           disabled={false}
         />
-      </View>
+      </>
     );
   });
 
@@ -217,7 +217,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             </Text>
             {contactsById && Object.keys(contactsById).length > 0 &&
               (ContactDisplayFields.some(key => contactsById?.[key]?.trim())) ? (
-              <View style={{ paddingHorizontal: scale(4) }}>
+              <>
                 <ContactCard
                   item={contactsById}
                   size={{ avatar: 30, icon: 22 }}
@@ -227,7 +227,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                   navigation={navigation}
                   disabled={false}
                 />
-              </View>
+              </>
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>

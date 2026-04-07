@@ -103,6 +103,9 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 const insertAttachmentLinksfirsttime = async inpObj => {
   try {
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
  
     const baseObj = {

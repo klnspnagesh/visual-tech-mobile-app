@@ -1,3 +1,4 @@
+
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment from '../config/Environment';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
@@ -10,6 +11,7 @@ import {
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { Alert } from 'react-native';
 
 export const getPartsDataAync = async (PartsObj) => {
 const {
@@ -49,6 +51,65 @@ const {
 
 
 
+// export const addPartToCartApi = async inpObj => {
+//   try {
+
+//     const response = await fetch(
+//       Environment.middleWareUrl + '/PartsAndLabour/PartsCreate',
+//       {
+//         method: APIMETHODS.POST,
+//         headers: {
+//           'Content-Type': CONTENT_TYPE,
+//           Accept: ACCEPT,
+//           Authorization: `Bearer ${getToken()}`,
+//         },
+//         body: JSON.stringify(inpObj),
+//       },
+//     );
+
+//     // Read raw response
+//     const rawText = await response.text();
+
+//     console.log('addPartToCartApi response:',JSON.parse(rawText));
+
+//     // Handle no-content responses
+//     if (!rawText || !rawText.trim()) {
+//       return {
+//         success: false,
+//         message: 'Empty response from server',
+//       };
+//     }
+
+//     // Handle HTTP errors
+//     if (!response.ok) {
+//       console.error('Add part failed:', response.status, rawText);
+//       return {
+//         success: false,
+//         message: rawText,
+//       };
+//     }
+
+//     // Safe JSON parsing
+//     try {
+//       return JSON.parse(rawText);
+//     } catch (parseError) {
+//       console.error('Invalid JSON in addPartToCartApi:', rawText);
+//       return {
+//         success: false,
+//         message: 'Invalid server response',
+//       };
+//     }
+//   } catch (error) {
+//     console.error('addPartToCartApi crashed:', error);
+//     return {
+//       success: false,
+//       message: 'Network or unexpected error',
+//     };
+//   }
+// };
+
+
+
 export const addPartToCartApi = async inpObj => {
   try {
 
@@ -65,10 +126,8 @@ export const addPartToCartApi = async inpObj => {
       },
     );
 
-    // Read raw response
-    const rawText = await response.text();
+    const rawText = await response?.text();
 
-    // Handle no-content responses
     if (!rawText || !rawText.trim()) {
       return {
         success: false,
@@ -76,25 +135,37 @@ export const addPartToCartApi = async inpObj => {
       };
     }
 
-    // Handle HTTP errors
-    if (!response.ok) {
-      console.error('Add part failed:', response.status, rawText);
-      return {
-        success: false,
-        message: rawText,
-      };
-    }
 
-    // Safe JSON parsing
+    let parsed;
     try {
-      return JSON.parse(rawText);
-    } catch (parseError) {
-      console.error('Invalid JSON in addPartToCartApi:', rawText);
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      console.error('Invalid JSON:', rawText);
       return {
         success: false,
         message: 'Invalid server response',
       };
     }
+
+    // Handle vt_response inside array
+    if (parsed?.data && Array.isArray(parsed?.data)) {
+      parsed?.data?.forEach(item => {
+        try {
+          const vt = JSON.parse(item?.vt_response);
+          if (vt?.success === false) {
+            Alert.alert(
+              'Error',
+              vt?.message || 'VT response failed'
+            );
+          }
+        } catch (e) {
+          console.error('Invalid vt_response:', item.vt_response);
+        }
+      });
+    }
+
+    return parsed;
+
   } catch (error) {
     console.error('addPartToCartApi crashed:', error);
     return {
@@ -103,8 +174,6 @@ export const addPartToCartApi = async inpObj => {
     };
   }
 };
-
-
 
 
 export const getRegistryDataAync = async (PartsObj) => {

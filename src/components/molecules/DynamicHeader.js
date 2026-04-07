@@ -641,7 +641,7 @@ const getTitleConfig = () => {
   const rawPrefix =  woName;
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${ route?.woName ?? route?.customerName}`,
+    labelPrefix:` ${ route?.woName ? route?.woName : "Work Order" ?? route?.customerName}`,
     labelSuffix: `#${interfaceNumber}`,
   };
 };
