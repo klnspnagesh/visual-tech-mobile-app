@@ -36,7 +36,8 @@ const PartsCatalogCard = ({
 }) => {
 
   const itemType = product?.part_number;
-  const category = product?.description;
+  const category = product?.manufacturer_description;
+  const description = product?.description;
   const netPrice = product?.net_price ?? product?.unit_price ?? 0;
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
@@ -121,6 +122,13 @@ const PartsCatalogCard = ({
                 Warehouse : {wareHouseCode}
               </Text>
             )}
+          {description && (
+            <View style={{ width: '60%' }}>
+              <Text style={styles.subtitle}>
+                Description  : {description}
+              </Text>
+            </View>
+          )}
 
             <Text style={styles.stock}>
               {stock} in Stock
