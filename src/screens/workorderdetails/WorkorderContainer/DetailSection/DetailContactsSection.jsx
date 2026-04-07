@@ -67,7 +67,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         note: primary?.note,
         picture: primary?.picture,
         name: primary?.name,
-      }, custNo);
+      }, sono);
     }
   }, [contactsById]);
 

@@ -311,7 +311,7 @@ export const useWorkOrderListStore = create(
         }
       }),
 
-    upsertContactById: (contact, custId) =>
+    upsertContactById: (contact, work_order_id) =>
       set((state) => {
         if (!contact || contact.contact_id == null) return;
         const id = Number(contact.contact_id);
@@ -320,7 +320,7 @@ export const useWorkOrderListStore = create(
 
         // After upserting contact, ensure the assignment's contactId is in sync
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
-          return String(assignment.customerId) === String(custId);
+          return String(assignment.woId) === String(work_order_id);
         });
 
         if (assignmentEntry) {
