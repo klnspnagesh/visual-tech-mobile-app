@@ -270,7 +270,6 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (isMedia) {
       SetWoImage(currentItem);
       setImageindex(idx);
-      console.log(galleryAttachments, "currentItem in showPdfFun");
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
         workOrderAttachments: galleryAttachments,
@@ -297,7 +296,6 @@ const showPdfFun = async (attachObj, realIndex) => {
         to: PDFCOMVIEW,
         navigation,
         params: {
-          // fileName: attachObj?.attachment_name || attachmentsFromDB?.[idx]?.filename,
           fileName: attachObj?.attachment_name || attachObj?.filename || attachmentsFromDB?.[idx]?.filename,
           filePath: attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path ||  attachObj?.original_path_url,
           action: 'view',

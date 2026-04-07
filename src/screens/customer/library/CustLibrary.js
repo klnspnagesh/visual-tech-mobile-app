@@ -33,9 +33,8 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 
 
 const CustLibrary = ({ route, navigation }) => {
-  console.log(route,'alkgjklsadjgklaswdhg')
+  
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
   const ContextData = WorkOrderUseContext();
   const { getFlagForSocketRender } = useWebSocket();
 

@@ -1066,7 +1066,6 @@ export const getWoThumbnails = async woNo => {
       throw new Error(Req_Failed_Status + response.status);
     }
     const responseJson = await response.json();
-    console.log(responseJson, 'responseJsonresponseJsonresponseJson>>>>>>');
     return responseJson;
   } catch (error) {
     throw error;

@@ -40,7 +40,6 @@ import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/Workflo
 import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { isTablet } from 'react-native-device-info';
-import KeyboardDismissOverlay from './WorkFlowUtils/KeyboardDismissOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 
 const ITEM_HEIGHT = 100;

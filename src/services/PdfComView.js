@@ -1688,11 +1688,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
       </View>
     );
   }
-  console.log(route, "dfskjdbfgaqsdfhjndsbfg")
   return (
     <View style={{flex: 1}} pointerEvents={loading ? 'none' : 'auto'}>
       {loading && <OverlayLoader visible={true} />}
-      {/* <Text>{route}ghg</Text> */}
       <CommonHeader
         title={route?.params?.action === 'view'
           ? route?.params?.fileName
