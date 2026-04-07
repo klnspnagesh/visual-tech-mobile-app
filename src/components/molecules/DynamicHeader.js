@@ -421,7 +421,7 @@ const DynamicHeader = ({
       // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
       let fakeP = 90;
       const registerTicker = setInterval(() => {
-        fakeP = Math.min(fakeP + Math.max(0.2, (95 - fakeP) * 0.15), 95);
+        fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
         setUploadProgress(Math.round(fakeP));
       }, 500);
 
@@ -434,7 +434,7 @@ const DynamicHeader = ({
       } finally {
         clearInterval(registerTicker);
       }
-      setUploadProgress(96);
+      setUploadProgress(100);
 
       if (!res?.success) {
         throw new Error(res?.message || 'Failed to save attachment record');
@@ -469,7 +469,6 @@ const DynamicHeader = ({
         } catch (e) {
           console.warn('[Step 8] Failed to get SAS read URL:', e);
         }
-        setUploadProgress(100);
 
         // ── 9. Save locally + emit event ──────────────────────────────────
         EventRegister.emit('EventListener for Library add', {

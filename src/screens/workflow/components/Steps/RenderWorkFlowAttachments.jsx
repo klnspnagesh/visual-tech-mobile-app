@@ -481,10 +481,10 @@ const handleMediaCaptured = async (video, type) => {
       action: APIMETHODS.POST,
     };
 
-    // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
+    // Slowly creep 90 → 99 so the bar doesn't freeze while API call runs
     let fakeP = 90;
     const registerTicker = setInterval(() => {
-      fakeP = Math.min(fakeP + Math.max(0.2, (95 - fakeP) * 0.15), 95);
+      fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
       setUploadProgress(Math.round(fakeP));
     }, 500);
 
@@ -494,7 +494,7 @@ const handleMediaCaptured = async (video, type) => {
     } finally {
       clearInterval(registerTicker);
     }
-    setUploadProgress(96);
+    setUploadProgress(100);
 
     if (!res?.success) {
       throw new Error(res?.message || 'Failed to save attachment record');
@@ -526,7 +526,6 @@ const handleMediaCaptured = async (video, type) => {
       } catch (e) {
         console.warn(e, 'Failed to get SAS URL....');
       }
-      setUploadProgress(100);
 
       // ── 9. Save locally ────────────────────────────────────────────────
       await insertAttachment(

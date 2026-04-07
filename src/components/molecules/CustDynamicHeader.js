@@ -239,7 +239,7 @@ const handleMediaCaptured = async (video, type) => {
     // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
     let fakeP = 90;
     const registerTicker = setInterval(() => {
-      fakeP = Math.min(fakeP + Math.max(0.2, (95 - fakeP) * 0.15), 95);
+      fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
       setUploadProgress(Math.round(fakeP));
     }, 500);
 
@@ -253,7 +253,7 @@ const handleMediaCaptured = async (video, type) => {
     if (!res?.success) {
       throw new Error(`Failed to register attachment: ${JSON.stringify(res)}`);
     }
-    setUploadProgress(96);
+    setUploadProgress(100);
 
     // ── 8. Get SAS read URL & save locally (96 → 100%) ──────────────────
     const attachmentRecord = res?.data?.attachment;
@@ -268,7 +268,6 @@ const handleMediaCaptured = async (video, type) => {
     } catch (e) {
       console.warn('Failed to get SAS read URL:', e);
     }
-    setUploadProgress(100);
 
     await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl);
 
