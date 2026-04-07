@@ -157,7 +157,7 @@ useEffect(() => {
     const prev = appStateRef.current;
     appStateRef.current = nextAppState;
 
-   if (prev === 'active' && nextAppState === 'background') {
+   if ((prev === 'active' && nextAppState === 'background') || nextAppState === 'inactive') {
   beforeLockTimeRef.current = getCurrentTimeWithOffset();
   disconnectSocketRef.current();
   return;
