@@ -2769,48 +2769,49 @@ const personIcon = () => {
                   <Pressable
                     onPress={handlePressAllCustomers}
                     disabled={route?.params?.type === 'Edit' || Boolean(activeDropdownId)}>
-
-                    <CustomTextInputField
-                      onLayout={event => {
-                        fieldRefs.current[
+                    <View pointerEvents='none'>
+                      <CustomTextInputField
+                        onLayout={event => {
+                          fieldRefs.current[
+                            getFieldLabel(
+                              ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                              createworkorderUI_keys.Customer_Name,
+                            )
+                          ] = event.nativeEvent.layout;
+                        }}
+                        testID={WorkOrderTestIds.WoCustomer}
+                        placeholder={
+                          createworkorderUI_keys.Select_Placeholder
+                        }
+                        value={
+                          route?.params?.type === 'Add'
+                            ? String(customername)
+                              ? String(customername)
+                              : showHideWoFields?.find(
+                                i =>
+                                  i?.master_field ===
+                                  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                              )?.default_value
+                            : String(customername)
+                        }
+                        editable={false}
+                        label={
                           getFieldLabel(
                             ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
                             createworkorderUI_keys.Customer_Name,
                           )
-                        ] = event.nativeEvent.layout;
-                      }}
-                      testID={WorkOrderTestIds.WoCustomer}
-                      placeholder={
-                        createworkorderUI_keys.Select_Placeholder
-                      }
-                      value={
-                        route?.params?.type === 'Add'
-                          ? String(customername)
-                            ? String(customername)
-                            : showHideWoFields?.find(
-                              i =>
-                                i?.master_field ===
-                                ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                            )?.default_value
-                          : String(customername)
-                      }
-                      editable={false}
-                      label={
-                        getFieldLabel(
+                        }
+                        required={isFieldRequired(
                           ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                          createworkorderUI_keys.Customer_Name,
-                        )
-                      }
-                      required={isFieldRequired(
-                        ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                      )}
-                      errorBorder={validationErrors.customer_NameErr}
-                      // onChangeText={handleEquipmentLocationChange}
-                      preferancesVisibilty={isCustNameFieldVisible}
-                      isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
-                      rightIconRequire={true}
-                      LogoComponent={personIcon}
-                    />
+                        )}
+                        errorBorder={validationErrors.customer_NameErr}
+                        // onChangeText={handleEquipmentLocationChange}
+                        preferancesVisibilty={isCustNameFieldVisible}
+                        isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
+                        rightIconRequire={true}
+                        LogoComponent={personIcon}
+                      />
+                    </View>
                   </Pressable>
 
                   {/* { Workorder name view/ */}
@@ -3462,6 +3463,8 @@ const personIcon = () => {
                         ORIGINALWOMASTERFIELDS.WOCOMMENT,
                         createworkorderUI_keys.Work_Comment,
                       )
+                        ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase())
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.WOCOMMENT
@@ -3488,10 +3491,12 @@ const personIcon = () => {
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
-                      getFieldLabel(
-                        ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                        createworkorderUI_keys.Bill_Comment,
-                      )
+                        getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                          createworkorderUI_keys.Bill_Comment,
+                        )
+                         ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase()) 
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.BILLCOMMENT

@@ -303,7 +303,7 @@ const Header = ({
           </Pressable>
         )}
 
-        <Pressable
+        {/* <Pressable
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
@@ -312,7 +312,7 @@ const Header = ({
             });
           }}      style={styles.touchWrapper}>
           <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
-        </Pressable>
+        </Pressable> */}
       </View>
     );
   };
