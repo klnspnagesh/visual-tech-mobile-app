@@ -201,6 +201,11 @@ const useWorkflowAsyncStore = create(() => ({
 
         })
       );
+
+      // Initialize expandedSteps for newly added steps so series children show open
+      if (isNonEmptyObject(mergedStepsById)) {
+        useWorkflowUIStore.getState().initExpandedSteps(Object.keys(mergedStepsById));
+      }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);
     }
