@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import EquipIcon from '../../../../assets/Images/equipment.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ADDEQUIPMENT,  CREATEEQUIPMENT, EQUIPMENT } from '../../../../utils/constants';
@@ -28,6 +28,7 @@ import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListSto
 import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useFocusEffect } from '@react-navigation/native';
+import Search from '../../../workorder/search/Search';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -44,7 +45,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-
+  const [search, setSearch] = useState('');
+  const [filteredEquipment, setFilteredEquipment] = useState([]);
   const getData = useCallback(() => {
     getCustomerEquipmentList()
 
@@ -90,7 +92,9 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
     navigation.goBack();
   };
 
-
+useEffect(() => {
+  setFilteredEquipment(equipmentList || []);
+}, [equipmentList]);
 
     const equipmentUpdate = (equipId, woWfId) => {
       deleteWorkflowEquipFun(
@@ -153,9 +157,35 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
     }, []);
 
 
+   const searchFilterFunction = (text) => {
+  setSearch(text);
 
+  if (text) {
+    const searchText = text.toLowerCase();
+
+    const newData = equipmentList.filter(item => {
+      const itemData = [
+        item?.equipment_name,
+        item?.name,
+        item?.tag_id,
+        item?.serial_number,
+        item?.note,
+        item?.model_number,
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return itemData.includes(searchText);
+    });
+
+    setFilteredEquipment(newData);
+  } else {
+    setFilteredEquipment(equipmentList);
+  }
+};
 
   return (
+    console.log(equipmentList, 'equiomentlist'),
     <>
       <Collapse
         isExpanded={!collapseStates[Strings.WODETAILSEQUIPMENTS]}
@@ -206,11 +236,34 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
           </Pressable>
         </CollapseHeader>
         <CollapseBody>
+        {filteredEquipment?.length >= 1 &&
+            <View style={{ marginTop: 6 }}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={"Search Equipment"}
+          value={search}
+          borderWidth={1}          borderColor={Colors.gray4}
+          elevation={5}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: 15,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
+}
           <View style={WoDetailsStyles.searchTop}></View>
 
-          {woDetails && equipmentList?.length > 0 ? (
+          {woDetails && filteredEquipment?.length > 0 ? (
             <View>
-              {(equipmentList?.slice(-3) || []).reverse().map((item, index) => (
+             {(filteredEquipment || []).slice().reverse().map((item, index) => (
                 <EquipmentCard
                   key={index}
                   item={item}
