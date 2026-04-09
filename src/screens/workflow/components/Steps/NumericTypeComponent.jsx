@@ -388,7 +388,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
             : '');
         }
-      item.content_note = contents;
+      // item.content_note = contents;
       addinputFunction(item, contents, '');
       setStartTimeModalIsVisible(false);
     };
@@ -475,7 +475,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
               : '') + ',' +
             (formattedTime[0] + '-' + formattedTime[1]);
         }
-        item.content_note = contents;
+        // item.content_note = contents;
         addinputFunction(item, contents, '');
         setEndTimeModalIsVisible(false);
       };
@@ -1754,62 +1754,53 @@ const onKeyboardClose = () => {
           content={item?.content_note}
         />)}
         {startTimeModalIsVisible && (<DateTimePickerModal
-        testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
-                  isVisible={startTimeModalIsVisible}
-                  mode={'time'}
+                          isVisible={startTimeModalIsVisible}
+                          mode={'time'}
+                          modalPropsIOS={styles.modalPropsIOS}
+                                  backdropStyleIOS={styles.backdropStyleIOS}
+                                         pickerStyleIOS={styles.pickerStyleIOS}
+                   pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                          date={(() => {
+                            const timeStr = localDateAndTime?.selectedStartTime?.[0];
+                            if (timeStr) {
+                              const parsedTime = moment(timeStr, 'hh:mm');
+                              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+                            }
+                            return new Date();
+                          })()}
+                          onConfirm={selectedStartTimeFun}
+                          themeVariant="light"
+                          onCancel={() => {
+                            setStartTimeModalIsVisible(false);
+                          }}
+                        />)}
+
+                
+                
+                {endTimeModalIsVisible && (<DateTimePickerModal
+                  isVisible={endTimeModalIsVisible}
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
                                  pickerStyleIOS={styles.pickerStyleIOS}
            pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
           pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                  mode={'time'}
                   date={(() => {
-                    const timeStr = localDateAndTime?.selectedStartTime?.[0];
+                    const timeStr = localDateAndTime?.selectedEndTime?.[0];
                     if (timeStr) {
                       const parsedTime = moment(timeStr, 'hh:mm');
                       return parsedTime.isValid() ? parsedTime.toDate() : new Date();
                     }
                     return new Date();
                   })()}
-                  onConfirm={selectedStartTimeFun}
+                  onConfirm={selectedEndTimeFun}
                   themeVariant="light"
                   onCancel={() => {
-                    setStartTimeModalIsVisible(false);
+                    // removeLocalDateAndTimeKey('selectedEndTime');
+                    setEndTimeModalIsVisible(false);
                   }}
                 />)}
-
-                
-                
-                {endTimeModalIsVisible && (<DateTimePickerModal
-                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
-                isVisible={startDateModalIsVisible}
-                mode={'date'}
-                modalPropsIOS={styles.modalPropsIOS}
-                backdropStyleIOS={styles.backdropStyleIOS}
-                pickerStyleIOS={styles.pickerStyleIOS}
-                pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-                pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
-                date={(() => {
-                  try {
-                    if (item.content_note && item.content_note !== null) {
-                      const parsedDate = moment(localDateAndTime.selectedStartDate, 'M/D/Y');
-                      return parsedDate.isValid() ? parsedDate.toDate() : new Date();
-                    } else {
-                      return new Date();
-                    }
-                  } catch (e) {
-                    return new Date();
-                  }
-                })()}
-                onConfirm={selectedStartDateFun}
-                display="inline"
-                themeVariant="light"
-                onCancel={() => setStartDateModalIsVisible(false)}
-                maximumDate={
-                  localDateAndTime?.selectedEndDate
-                    ? moment(localDateAndTime?.selectedEndDate, 'M/D/YYYY').toDate()
-                    : undefined
-                }
-              />)}
 
                 {messageModalVisible && (<ShowMessageModal
                           handleMessageModal={() => {

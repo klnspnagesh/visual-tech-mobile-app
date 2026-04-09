@@ -11,6 +11,133 @@ export const insertWOinAssignmentTable = async (
   scheduled,
   scheduled_time,
   technician,
+  assignment_id,
+  assignmentData,
+) => {
+  const isConnected = await InternetConnectionCheck();
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const assignmentPromises = technician.map(async (techCode) => {
+    const assignment = assignmentData?.find((item) => item?.technician_code == techCode);
+    const offlineAssignmentId = await generateUuidV32();
+
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        (tx) => {
+          tx.executeSql(
+            'SELECT COUNT(*) AS count FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+            [presentWorkOrder.work_order_id, techCode],
+            (innertx, result) => {
+              const techCount = result.rows.item(0).count;
+
+              if (techCount > 0) {
+                innertx.executeSql(
+                  'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+                  [presentWorkOrder.work_order_id, techCode],
+                  (updatetx, selectResult) => {
+                    const techAssignmentId = selectResult.rows.item(0).assignment_id;
+                    updatetx.executeSql(
+                      'UPDATE assignment SET sponsor_id = ?, status = ?, note = ?, scheduled = ?, scheduled_time = ?, transaction_id = ?, uuid_id = ?, interface_number = ? WHERE work_order_id = ? AND assignment_id = ?',
+                      [
+                        loggedInSponsor,
+                        presentWorkOrder.status,
+                        presentWorkOrder.description,
+                        scheduled,
+                        scheduled_time,
+                        presentWorkOrder.transaction_id,
+                        assignment?.uuid_id,
+                        presentWorkOrder.interface_number,
+                        presentWorkOrder.work_order_id,
+                        assignment?.assignment_id || techAssignmentId,
+                      ],
+                      (updateinnertx, updateResults) => {
+                        handlePostUpdate(updateinnertx, updateResults, techCode);
+                      },
+                      (error) => {
+                        console.error(`Error updating assignment for ${techCode}:`, error);
+                        reject(error);
+                      },
+                    );
+                  },
+                  (error) => {
+                    console.error(`Error selecting assignment for update:`, error);
+                    reject(error);
+                  },
+                );
+              } else {
+                const resolvedAssignmentId = isConnected ? assignment?.assignment_id : offlineAssignmentId;
+                innertx.executeSql(
+                  'INSERT INTO assignment (sponsor_id, status, note, scheduled, scheduled_time, transaction_id, uuid_id, technician_code, interface_number, work_order_id, assignment_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                  [
+                    loggedInSponsor,
+                    presentWorkOrder.status,
+                    presentWorkOrder.description,
+                    scheduled,
+                    scheduled_time,
+                    presentWorkOrder.transaction_id,
+                    assignment?.uuid_id,
+                    techCode,
+                    presentWorkOrder.interface_number,
+                    presentWorkOrder.work_order_id,
+                    resolvedAssignmentId,
+                  ],
+                  (insertTx, insertResults) => {
+                    handlePostUpdate(insertTx, insertResults, techCode);
+                  },
+                  (error) => {
+                    console.error(`Error inserting assignment for ${techCode}:`, error);
+                    reject(error);
+                  },
+                );
+              }
+            },
+            (error) => {
+              reject(error);
+            },
+          );
+
+          function handlePostUpdate(innertx, result, techCode) {
+            if (result.rowsAffected > 0) {
+              const assignments = [];
+              innertx.executeSql(
+                'SELECT * FROM assignment WHERE work_order_id = ? AND technician_code = ?',
+                [presentWorkOrder.work_order_id, techCode],
+                (_tx, tes) => {
+                  for (let i = 0; i < tes.rows.length; i++) {
+                    assignments.push(tes.rows.item(i));
+                  }
+                  resolve(assignments);
+                },
+                (error) => {
+                  console.error(`Error fetching assignment for ${techCode}:`, error);
+                  reject(error);
+                },
+              );
+            } else {
+              resolve([]);
+            }
+          }
+        },
+        (error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+
+  const results = await Promise.all(assignmentPromises);
+  const assignmentsData = results.flat();
+
+  return {
+    data: { workOrderResponse: { data: assignmentsData } },
+    success: true,
+  };
+};
+
+export const insertWOinAssignmentTableOffline = async (
+  presentWorkOrder,
+  scheduled,
+  scheduled_time,
+  technician,
   assignment_id
 ) => {
   const isConnected = await InternetConnectionCheck();
