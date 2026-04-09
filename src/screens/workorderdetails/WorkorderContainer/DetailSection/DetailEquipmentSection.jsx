@@ -185,7 +185,6 @@ useEffect(() => {
 };
 
   return (
-    console.log(equipmentList, 'equiomentlist'),
     <>
       <Collapse
         isExpanded={!collapseStates[Strings.WODETAILSEQUIPMENTS]}
