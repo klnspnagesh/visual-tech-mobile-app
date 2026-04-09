@@ -7,16 +7,17 @@ import {
   StyleSheet,
   Pressable,
 } from 'react-native';
-import {ModalPositions} from '../../../utils/Values';
+import {increaseIconSize, ModalPositions} from '../../../utils/Values';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
-import CustomButton from '../../../components/atoms/CustomButton';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import PropTypes from 'prop-types';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import DynamicButton from '../../../components/DynamicButton';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -30,8 +31,9 @@ const EquipmentDeleteModal = ({
   type,
   closeModal,
 }) => {
-  const {fontSize} = useFontSize();
+  const {fontSize,iconSize} = useFontSize();
   const orientation = HandleModeChange();
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <View>
       <Modal
@@ -66,28 +68,18 @@ const EquipmentDeleteModal = ({
                 </View>
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
-                  <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                        orientation,
-                      )}
-                      text={Strings.CANCEL}
-                      textStyle={WorkFlowModalStyles.buttonText(fontSize)}
-                      onClick={() => HandleModalClose()}
-                      imageUrl={require('../../../assets/Images/AddMain.png')}
-                      imageStyle={ErrorModalStyles.cancelimageStyle(20)}
+                    <DynamicButton
+                      title={Strings.CANCEL}
+                      Icon={CloseRoundIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={() => HandleModalClose()}
                     />
-                    <CustomButton
-                      btnStyle={WorkFlowModalStyles.customButtonEqpt(
-                        orientation,
-                      )}
-                      text={equipDeleteProgress === true ? Strings.REMOVE1 : Strings.REMOVE}
-                      textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
-                      onClick={HandleEquipdelete}
-                      imageUrl={
-                        equipDeleteProgress ? null : require('../../../assets/Images/trash.png')
-                      }
-                      imageStyle={ErrorModalStyles.deleteimageStyle(20)}
-                    />                
+                    <DynamicButton
+                      title={equipDeleteProgress === true ? Strings.REMOVE1 : Strings.REMOVE}
+                      Icon={equipDeleteProgress ? null : DeleteIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={HandleEquipdelete}
+                    />
                   </View>
                 </View>
               </View>
