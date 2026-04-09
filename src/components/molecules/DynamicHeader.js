@@ -737,10 +737,11 @@ const getTitleConfig = () => {
 
   // Build prefix: use woName if available, else fallback
   const rawPrefix =  woName;
+  const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? route?.sono : interfaceNumber;
   return {
     onPress: onPressHandler,
     labelPrefix:` ${ route?.woName ? route?.woName : "Work Order" ?? route?.customerName}`,
-    labelSuffix: `#${interfaceNumber}`,
+    labelSuffix: `#${headerNumber}`,
   };
 };
 
@@ -882,7 +883,7 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1, maxWidth: '90%' }, // 🔥 prefix constrained
+          { flexShrink: 1, maxWidth: '68%' }, // 🔥 prefix constrained
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}

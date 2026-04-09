@@ -173,7 +173,8 @@ return (
       </Pressable>
       <View style={{
         paddingHorizontal: 10,
-        flex: 1,
+        // flex: 1,
+        width: '30%'
       }}>
         <Text style={styles.uploadedText}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
@@ -215,7 +216,8 @@ const styles = StyleSheet.create({
   },
   footer: { flexDirection: 'row', padding: 10,marginBottom:10},
   footerItem: {
-    width: 'auto',
+    // width: 'auto',
+    width: '70%',
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 6,

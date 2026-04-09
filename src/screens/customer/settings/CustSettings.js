@@ -35,6 +35,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -104,19 +105,22 @@ const CustSettings = ({route, navigation}) => {
 
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
     db.transaction(tx => {
       tx.executeSql(
         `
       SELECT
         wo.*,
-        a.assignment_id
+        a.assignment_id,
+        a.technician_code
       FROM work_order wo
       LEFT JOIN assignment a
         ON a.work_order_id = wo.work_order_id
       WHERE wo.customer_id = ?
+      AND a.technician_code = ?
       `,
-        [route?.params?.custItem],
+        [route?.params?.custItem, Tech_Id],
         (_, results) => {
           let custWoData = [];
 
