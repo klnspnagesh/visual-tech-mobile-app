@@ -34,7 +34,7 @@ const TechnicianModal = ({...props}) => {
 
   const {width, height} = useWindowDimensions();
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
 const modalWidth =
   orientation === Varaitions.LANDSCAPE

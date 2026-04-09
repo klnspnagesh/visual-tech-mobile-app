@@ -13,7 +13,7 @@ export default function LoginHeader(isLandscape) {
           : LoginStyles.logoContainer(orientation)
       }>
       <Image
-        source={require('../../assets/Images/nlogo1.png')}
+        source={require('../../assets/Images/vtLogo.png')}
         style={
           isLandscape
             ? LoginStyles.logoImgPin
