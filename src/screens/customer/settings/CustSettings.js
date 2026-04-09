@@ -46,6 +46,7 @@ const CustSettings = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const {saveFlagForTabRender} = useTabData();
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     // Perform the search based on name, work_order_id, and description
@@ -105,7 +106,6 @@ const CustSettings = ({route, navigation}) => {
 
   const getCustomerWoInfo = React.useCallback(() => {
     setLoading(true);
-    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
     db.transaction(tx => {
       tx.executeSql(
