@@ -45,14 +45,15 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
 
-  const getData = useCallback(() => {
+  // const getData = useCallback(() => {
+  //   getCustomerEquipmentList()
+
+  // },[])
+  
+  useFocusEffect( useCallback(() => {
     getCustomerEquipmentList()
 
-  },[])
-  
-  useFocusEffect(() => {
-    getData()
-  }, []);
+  },[]));
 
 
   const getCustomerEquipmentList = async () => {
