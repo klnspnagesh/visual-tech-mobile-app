@@ -1341,7 +1341,7 @@ const HandleWrkflwErrClose = () => {
         }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets={true}
+        // automaticallyAdjustKeyboardInsets={true}
         style={{marginBottom:16}}
         // contentContainerStyle={{paddingBottom: 0 }}
         onContentSizeChange={(contentWidth, contentHeight) => {

@@ -18,7 +18,11 @@ import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
 import { addUserSignature } from '../../services/TechnicianService';
 import { HandleModeChange } from '../../utils/OrientationChange';
+import DynamicButton from '../DynamicButton';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import { scale } from '../../utils/Responsive';
 const SignatureScreen = ({
     isVisible,
     onClose,
@@ -40,7 +44,10 @@ const SignatureScreen = ({
     const padWidth = isLandscape ? width * 0.4 : width * 0.9;
     const padHeight = isLandscape ? height * 0.4 : height * 0.4;
     const guideLineTop = padHeight * 0.001; // 0.9% height
-        const guideTextTop = padHeight * 0.5; // 50% height
+    const guideTextTop = padHeight * 0.5; // 50% height
+
+
+    const btnSizeValue = increaseIconSize(22, iconSize);
 
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
@@ -175,25 +182,23 @@ const SignatureScreen = ({
                            
                        
                         </View>
-                        <View style={styles.buttonContainer}>
-                            <Pressable
-                                style={[styles.button, isLoading && { opacity: 0.6 }]}
+
+
+                        <View style={styles.footer}>
+                            <DynamicButton
+                                title={'Clear'}
+                                Icon={CloseMainIcon}
+                                btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
-                                disabled={isLoading}   // disable Clean when loading
-                            >
-                                <Text style={styles.buttonText}>Clear</Text>
-                            </Pressable>
-                            <Pressable
-                                style={[styles.button, isLoading && { opacity: 0.6 }]}
-                                onPress={handleSave}
                                 disabled={isLoading}
-                            >
-                                {isLoading ? (
-                                    <ActivityIndicator size="small" color={Colors.blue7} />
-                                ) : (
-                                    <Text style={styles.buttonText}>Save</Text>
-                                )}
-                            </Pressable>
+                            />
+                            <DynamicButton
+                                title="Save"
+                                Icon={SaveIcon}
+                                btnSizeValue={btnSizeValue}
+                                onPress={handleSave}
+                                loading={isLoading}
+                            />
                         </View>
                     </View>
                 </View>
@@ -218,44 +223,6 @@ const styles = StyleSheet.create({
         // marginTop: 15,
         /* marginRight:55, */
         marginLeft: 30
-    },
-    buttonContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        // marginTop: 10,
-    },
-    button: {
-        backgroundColor: '#333',
-        paddingVertical: 10,
-        paddingHorizontal: 20,
-        borderRadius: 8,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 16,
-    },
-    buttonContainer: {
-        flexDirection: FlexProps.DIRECTIONROW,
-        flexWrap: 'wrap',
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        marginBottom: 20,
-    },
-    button: {
-        backgroundColor: '#ffffff',
-        padding: 10,
-        margin: 5,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: '#bcbcbc',
-        minWidth: '40%',
-        alignItems: alignProps.ITEMSCENTER,
-        borderBottomWidth: 3,
-        borderBottomColor: '#bcbcbc',
-    },
-    buttonText: {
-        color: 'black',
-        fontSize: 16,
-        fontFamily: FontsFamily.SOFIAPROMEDIUM,
     },
     closeImgStyle: iconSize => ({
         height: increaseIconSize(IconSizes.MEDIUM, iconSize),
@@ -298,44 +265,18 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#080808',
     },
-    optionText: {
-        padding: 8,
-        borderRadius: 15,
-        borderWidth: 1,
-        borderColor: '#cfcece',
-        color: '#141414',
-        width: '100%',
-    },
-    guideLine: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        borderTopWidth:2,
-        height:140,
-        borderBottomWidth: 2,
-        borderLeftWidth: 2,
-        borderRightWidth: 2,
-        borderStyle: 'dashed',
-        borderColor: '#5a5a5a',
-        opacity: 0.8,
-        zIndex: 2,
-    },
-    guideText: {
-        position: 'absolute',
-        left: 10,
-        fontSize: 12,
-        color: '#333',
-        backgroundColor: 'rgba(255,255,255,0.7)',
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 4,
-        zIndex: 1,
-    },
     stepName: {
         // fontSize: 12,
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         // fontWeight:"bold"
-    }
+    },
+    footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: scale(10),
+    paddingBottom: scale(15),
+  },
+
 });
 
 export default SignatureScreen;

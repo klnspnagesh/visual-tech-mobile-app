@@ -1,5 +1,5 @@
 import db from '../SqliteMainDb';
-import {insertWOinAssignmentTable} from './DbAssignmentTable';
+import {insertWOinAssignmentTable, insertWOinAssignmentTableOffline} from './DbAssignmentTable';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
@@ -8,7 +8,8 @@ export const createandUpdateWoFn = async (
   scheduled,
   scheduled_time,
   technicinan_code,
-  assignment_id
+  assignment_id,
+  assignmentData,
 ) => {
   try {
     db.transaction(async tx => {
@@ -89,7 +90,8 @@ export const createandUpdateWoFn = async (
                           scheduled,
                           scheduled_time,
                           technicinan_code,
-                          assignment_id
+                          assignment_id,
+                          assignmentData
                         );
 
                         const updatedWorkOrder = {
@@ -183,7 +185,8 @@ export const createandUpdateWoFn = async (
                         scheduled,
                         scheduled_time,
                         technicinan_code,
-                        assignment_id
+                        assignment_id,
+                        assignmentData
                       );
                     } else {
                     }
@@ -369,7 +372,7 @@ export const insertWorkOrderOfflineDb = (
                           },
                           success: true,
                         };
-                        const reswo = await insertWOinAssignmentTable(
+                        const reswo = await insertWOinAssignmentTableOffline(
                           woitem,
                           scheduled,
                           scheduled_time,
@@ -462,7 +465,7 @@ export const insertWorkOrderOfflineDb = (
                             },
                             success: true,
                           };
-                          const reswo = await insertWOinAssignmentTable(
+                          const reswo = await insertWOinAssignmentTableOffline(
                             woitem,
                             scheduled,
                             scheduled_time,

@@ -14,7 +14,6 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 export const useSocketInit = onUpdateEvent => {
   // ✅ Converted to custom hook
   const socketRef = useRef(null);
-  const{setShowHideFields} = useTabData();
   const initializeSocket = useCallback(
     async token => {
       const network = await InternetConnectionCheck();

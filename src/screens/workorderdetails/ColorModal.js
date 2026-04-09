@@ -297,7 +297,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 }, [handleCloseModal]);
 
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <Modal
       useNativeDriver={true}

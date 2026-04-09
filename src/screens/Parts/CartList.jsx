@@ -28,6 +28,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [deleteLoading, setDeleteLoading] = useState(false);
     const [deleteItem, setDeleteItem] = useState({});
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
+    const [editingPartNumber, setEditingPartNumber] = useState(null);
     
 
     const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, handleBulkDataCartCounter } = useTabData();
@@ -367,6 +368,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         toggleSerialsParts={toggleSerialsParts[section?.line_item_id]}
                         disbleToggleSerialParts={section?.data.length < 1}
                         screenName={screenName}
+                        editingPartNumber={editingPartNumber}
+                        setEditingPartNumber={setEditingPartNumber}
                     />
                 )}
                 renderItem={({ item, section, index }) => {
