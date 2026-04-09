@@ -652,7 +652,7 @@ const config = getTitleConfig();
 const navigateToEditWorkOrderHandler = () => {
               SubNavigation({
                 to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', },
+                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', assignmentId },
                 navigation: navigation,
               });
   }

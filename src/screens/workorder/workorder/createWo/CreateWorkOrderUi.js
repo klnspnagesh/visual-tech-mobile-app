@@ -170,6 +170,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
   const orientation = HandleModeChange();
 
@@ -1477,7 +1478,10 @@ scrollToOriginal();
           || route?.params?.woName?.trim()
           || '';
       };
-
+      
+      const response_assignment = res?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
+        item?.technician_code == Tech_Id
+      )
       const woName = getWorkOrderName();
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
@@ -1492,7 +1496,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
-            assignmentId: res?.data?.assignMent?.assignment_id ||
+            assignmentId: response_assignment?.assignment_id ||
               route?.params?.woObject?.assignmentId ||
               route?.params?.assignmentId ||
               0,

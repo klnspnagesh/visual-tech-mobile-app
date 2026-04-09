@@ -366,7 +366,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     return wotechs.filter(tech => tech !== null);
   }, [TechData]);
 
-    const fetchTechnicians = async () => {
+    const getAllTechnicians = async () => {
       try {
         const technicians = await wolinkedTechs();
         setWoTechinicians(technicians);
@@ -377,7 +377,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   useLayoutEffect(() => {
     measure();
-    fetchTechnicians();
+    getAllTechnicians();
   }, []);
 
     return (
