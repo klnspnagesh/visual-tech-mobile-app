@@ -85,6 +85,7 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 const DynamicHeader = ({
   route,
   navigation,
@@ -303,12 +304,13 @@ const DynamicHeader = ({
     setRecVideo(false)
   }
 
+  
+  const resetLoadingStates = () => {
+    setIsVideoUploading(false);
+    setUploadProgress(0);
+  };
 
   const handleMediaCaptured = async (video, type) => {
-    const resetLoadingStates = () => {
-      setIsVideoUploading(false);
-      setUploadProgress(0);
-    };
 
     // Declared outside try so finally can delete them even on failure
     let originalUri;
@@ -375,32 +377,59 @@ const DynamicHeader = ({
       }
 
       // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
-      // Raw callbacks arrive in big network-chunk jumps (0→30, 30→65…).
-      // A smoother ticker moves the displayed value 1-3% per 80 ms toward
-      // the real target so the bar increments 1% at a time visually.
-      const up = { current: 0, target: 0 };
-      const uploadSmoother = setInterval(() => {
-        if (up.current < up.target) {
-          const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
-          up.current = Math.min(up.current + step, up.target);
-          setUploadProgress(Math.round(up.current));
-        }
-      }, 80);
+const up = { current: 0, target: 0 };
 
-      try {
-        await uploadLargeVideoToAzure({
-          videoUri: uploadUri,
-          sasBlobUrl: upload_url,
-          onProgress: (percent) => {
-            up.target = Math.round(percent * 0.9);
-          },
-        });
-      } catch (e) {
-        console.error('[Step 5] Chunked upload to Azure failed:', e);
-        throw new Error(`Video upload to storage failed: ${e.message}`);
-      } finally {
-        clearInterval(uploadSmoother);
-      }
+const uploadSmoother = setInterval(() => {
+  if (up.current < up.target) {
+    const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+    up.current = Math.min(up.current + step, up.target);
+
+    // prevent early 100
+    setUploadProgress(Math.min(99, Math.round(up.current)));
+  }
+}, 80);
+
+try {
+  const filePath = uploadUri.startsWith('file://')
+    ? uploadUri.replace('file://', '')
+    : uploadUri;
+
+  const task = ReactNativeBlobUtil.fetch(
+    'PUT',
+    upload_url,
+    {
+      'Content-Type': 'application/octet-stream',
+      'x-ms-blob-type': 'BlockBlob',
+    },
+    ReactNativeBlobUtil.wrap(filePath),
+  );
+
+  // 🔥 REAL PROGRESS (mapped to 0–90)
+  task.uploadProgress((written, total) => {
+    if (total > 0) {
+      const percent = (written / total) * 90;
+      up.target = percent;
+    }
+  });
+
+  const resp = await task;
+
+  if (resp?.respInfo?.status !== 201) {
+    const text = typeof resp?.text === 'function'
+      ? await resp.text()
+      : '';
+    throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
+  }
+
+  // ensure progress reaches 90 smoothly
+  up.target = 90;
+
+} catch (e) {
+  console.error('[Step 5] Upload failed:', e);
+  throw new Error(`Video upload to storage failed: ${e.message}`);
+} finally {
+  clearInterval(uploadSmoother);
+}
 
       // ── 6. Register in backend (90 → 96%) ───────────────────────────────
       setUploadProgress(90);
