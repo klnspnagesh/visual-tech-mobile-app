@@ -3462,6 +3462,8 @@ const personIcon = () => {
                         ORIGINALWOMASTERFIELDS.WOCOMMENT,
                         createworkorderUI_keys.Work_Comment,
                       )
+                       ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase())
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.WOCOMMENT
@@ -3488,10 +3490,12 @@ const personIcon = () => {
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
-                      getFieldLabel(
-                        ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                        createworkorderUI_keys.Bill_Comment,
-                      )
+                        getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                          createworkorderUI_keys.Bill_Comment,
+                        )
+                         ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase())
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.BILLCOMMENT

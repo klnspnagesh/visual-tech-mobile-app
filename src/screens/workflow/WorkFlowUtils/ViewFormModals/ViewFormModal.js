@@ -214,15 +214,22 @@ const getCachedSplitFields = async () => {
   // Handlers → ICON MEASURE FOR DROPDOWN POSITIONING
   // -----------------------------------------------------------------
   const openMenu = () => {
-    if (formItem.length === 1) {
-      onFormSubmit(formItem[0]?.step);
-      return;
-    }
-    iconRef.current?.measureInWindow((x, y, width, height) => {
-      setIconPosition({ x, y, width, height });
-      setVisible(true);
+  if (formItem.length === 1) {
+    onFormSubmit(formItem[0]?.step);
+    return;
+  }
+
+  iconRef.current?.measureInWindow((x, y, width, height) => {
+    setIconPosition({
+      x: x,              // align with icon
+      y: y + height + 5, // show below icon
+      width,
+      height
     });
-  };
+
+    setVisible(true);
+  });
+};
  
   const closeMenu = () => setVisible(false);
  
@@ -250,7 +257,7 @@ const getCachedSplitFields = async () => {
 //  const [iconPosition, setIconPosition] = useState({ x: 0, y: 0, width: 0, height: 0 });
 //   const iconRef = useRef(null);
 
-  const DROPDOWN_WIDTH = 180;
+  const DROPDOWN_WIDTH = 130;
   const SCREEN_HEIGHT = Dimensions.get('window').height;
   const SCROLL_MAX_HEIGHT = SCREEN_HEIGHT * 0.5;
 
@@ -273,12 +280,6 @@ const getCachedSplitFields = async () => {
   };
 
 
-  useEffect(() => {
-    if (!visible) return;
-
-    const interval = setInterval(measureIcon, 100); // updates every 100ms
-    return () => clearInterval(interval);
-  }, [visible]);
 
   if (!formItem.length) return null;
 
@@ -317,17 +318,14 @@ const getCachedSplitFields = async () => {
           <View
             style={{
               position: 'absolute',
-              top: iconPosition.y,
-              left: iconPosition.x,
-              width: DROPDOWN_WIDTH,
+              top: iconPosition.y + 30,
+              left: iconPosition.x - 20,
+              width: orientation === 'LANDSCAPE' ?DROPDOWN_WIDTH : DROPDOWN_WIDTH - 20,
               maxHeight: SCROLL_MAX_HEIGHT,
               backgroundColor: 'white',
               borderRadius: 8,
-              overflow: 'hidden',
               elevation: 12,
-              shadowColor: '#000',
-              shadowOpacity: 0.25,
-              shadowRadius: 5,
+              
             }}
           >
             <ScrollView style={{ maxHeight: SCROLL_MAX_HEIGHT }} nestedScrollEnabled>
