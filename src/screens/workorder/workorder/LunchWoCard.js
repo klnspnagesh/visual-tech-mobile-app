@@ -126,7 +126,7 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
                   letterSpacing: LettersSpacing.EMTIGHT,
                   fontWeight: FontWeight.BOLD,
                 }}
-                text={item?.status?.toUpperCase() == Strings.LUNCH ? 'OPEN' : item?.status}
+                text={Strings.LUNCH}
               />
             </View>
 

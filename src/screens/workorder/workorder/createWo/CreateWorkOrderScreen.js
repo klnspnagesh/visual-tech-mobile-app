@@ -104,10 +104,10 @@ const closeSyncErrorModal = () => {
     const matchedWorkorders = text
       ? [...data].filter(
         item =>
-          item?.customer_name.toLowerCase().includes(lowercaseText) ||
-          item?.name?.toLowerCase().includes(lowercaseText) ||
-          item?.interface_number?.toLowerCase().includes(lowercaseText) ||
-          item?.description?.toLowerCase().includes(lowercaseText),
+          item?.customer_name?.toLowerCase()?.includes(lowercaseText) ||
+          item?.name?.toLowerCase()?.includes(lowercaseText) ||
+          item?.interface_number?.toLowerCase()?.includes(lowercaseText) ||
+          item?.description?.toLowerCase()?.includes(lowercaseText),
       )
       : data;
     setFileteredWorkorders(matchedWorkorders);

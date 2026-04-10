@@ -99,6 +99,8 @@ const DynamicHeader = ({
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
   );
+  const labourStatus = useLabourStore(state => state.labourStatus);
+    const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
@@ -867,7 +869,7 @@ const closeSyncErrorModal = () => {
             />}   
         </View>
          
-        <View style={styles.titileView}> 
+        <View style={styles.titileView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}> 
          
    {config && (
   <Pressable
@@ -905,7 +907,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && <View style={styles.filterMainTop}>
+        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
         <RenderTitleAction/>
           <Pressable 
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
