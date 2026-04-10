@@ -721,7 +721,6 @@ try {
     EventRegister.emit('EventListener for Library add', tempInpObj);
 
     const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-    console.log(res,'alkgjdklsgjlsdkagjlskdagjklasdgj')
     if (res.success) {
       const serverImgObj = res?.data?.attachment?.attachResponses;
       const serverObj = {

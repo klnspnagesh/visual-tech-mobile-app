@@ -300,7 +300,6 @@ const handleMediaCaptured = async (video, type) => {
     
     const status = resp?.respInfo?.status;
 
-console.log('UPLOAD STATUS:', status);
 
 if (status !== 201) {
   throw new Error(`Upload failed with status ${status}`);
@@ -330,7 +329,6 @@ if (status !== 201) {
       device_local_db_id: '2',
       action: APIMETHODS.POST,
     };
-console.log(attachmentData,'Data to register video attachment in backend');
     // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
     let fakeP = 90;
     const registerTicker = setInterval(() => {
@@ -347,7 +345,6 @@ console.log(attachmentData,'Data to register video attachment in backend');
     setUploadProgress(100);
 
   if (!res?.success) {
-  console.log('❌ Backend failed:', res);
   throw new Error(JSON.stringify(res));
 }
 

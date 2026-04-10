@@ -618,9 +618,8 @@ try {
             const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
             getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
           }
-          console.log(attachmentRecord,'ajgkjsadkljsdlkgjsd')
       // ── 10. handlenoteImageFun ─────────────────────────────────────────
-      // ✅ Kept your original handlenoteImageFun call with all original args
+      // Kept your original handlenoteImageFun call with all original args
       handlenoteImageFun(
         Object.assign(attachmentRecord, {
           file_path:          attachmentRecord?.path_url,

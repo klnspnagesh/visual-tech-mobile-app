@@ -229,7 +229,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
           body: JSON.stringify(newObj),
         });
         const resJson = await response.json();
-        console.log(resJson,'adkjsdlkgjsldkgjsdklgj')
         res = resJson;
       } catch (fetchError) {
         console.error(
