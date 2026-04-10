@@ -63,6 +63,14 @@ import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForB
 import Strings from '../../utils/Strings';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+
+const formatSpeed = (bps) => {
+  if (!bps || bps <= 0) return null;
+  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
+  return '< 1 KB/s';
+};
 
 const EquipDynamicHeader = ({
   route,
@@ -92,6 +100,7 @@ const EquipDynamicHeader = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
 const [uploadProgress, setUploadProgress] = React.useState(0);
+  const [uploadSpeed, setUploadSpeed] = React.useState(0);
   const [isVideoUploading, setIsVideoUploading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
@@ -199,6 +208,7 @@ const handleMediaCaptured = async (video, type) => {
     setcameraLoading(false);
     setIsVideoUploading(false);
     setUploadProgress(0);
+    setUploadSpeed(0);
   };
 
   // Declared outside try so finally can delete them even on failure
@@ -237,29 +247,73 @@ const handleMediaCaptured = async (video, type) => {
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 5. Chunked upload with progress (0 → 90%) ───────────────────────
-    // Smoother: raw callbacks jump in big chunks; ticker moves display 1-3% per 80ms
+     // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
     const up = { current: 0, target: 0 };
+    let speedLastWritten = 0;
+    let speedLastTime    = Date.now();
+    let currentSpeed     = 0;
+
     const uploadSmoother = setInterval(() => {
       if (up.current < up.target) {
         const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
         up.current = Math.min(up.current + step, up.target);
-        setUploadProgress(Math.round(up.current));
+
+        // prevent early 100
+        setUploadProgress(Math.min(99, Math.round(up.current)));
+        setUploadSpeed(currentSpeed);
       }
     }, 80);
-
+    
     try {
-      await uploadLargeVideoToAzure({
-        videoUri: uploadUri,
-        sasBlobUrl: upload_url,
-        onProgress: (percent) => {
-          up.target = Math.round(percent * 0.9);
+      const filePath = uploadUri.startsWith('file://')
+        ? uploadUri.replace('file://', '')
+        : uploadUri;
+    
+      const task = ReactNativeBlobUtil.fetch(
+        'PUT',
+        upload_url,
+        {
+          'Content-Type': 'application/octet-stream',
+          'x-ms-blob-type': 'BlockBlob',
         },
+        ReactNativeBlobUtil.wrap(filePath),
+      );
+    
+      // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
+      task.uploadProgress((written, total) => {
+        const now     = Date.now();
+        const elapsed = (now - speedLastTime) / 1000;
+        const delta = Math.max(1, written - speedLastWritten);
+        if (elapsed >= 0.3 && delta > 0) {
+          currentSpeed     = delta / elapsed;
+          speedLastWritten = written;
+          speedLastTime    = now;
+          setUploadSpeed(currentSpeed);
+        }
+        if (total > 0) {
+          const percent = (written / total) * 90;
+          up.target = percent;
+        }
       });
+    
+      const resp = await task;
+    
+      if (resp?.respInfo?.status !== 201) {
+        const text = typeof resp?.text === 'function'
+          ? await resp.text()
+          : '';
+        throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
+      }
+    
+      // ensure progress reaches 90 smoothly
+      up.target = 90;
+    
+    } catch (e) {
+      console.error('[Step 5] Upload failed:', e);
+      throw new Error(`Video upload to storage failed: ${e.message}`);
     } finally {
       clearInterval(uploadSmoother);
     }
-
     // ── 6. Register in backend (90 → 96%) ───────────────────────────────
     setUploadProgress(90);
     const attachmentData = {
@@ -747,7 +801,8 @@ const handleMediaCaptured = async (video, type) => {
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
         isVideoUploading={isVideoUploading}
-  uploadProgress={uploadProgress}
+        uploadProgress={uploadProgress}
+        uploadSpeed={uploadSpeed}
       />)}
 
       {cameraModalVisible && (
@@ -770,6 +825,7 @@ const handleMediaCaptured = async (video, type) => {
       <VideoUploadProgressModal
   visible={isVideoUploading}
   progress={uploadProgress}
+  speed={uploadSpeed}
 />
     </View>
   );

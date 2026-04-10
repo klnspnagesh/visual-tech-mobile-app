@@ -340,26 +340,20 @@ case PickerTypes.PICKERAUDIO:
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  //  wrap handleimg in a Promise so we await its full completion
-  await new Promise((resolve, reject) => {
-    try {
-      let img = {
-        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        'thumbnail-name': inpObj.filename,
-        filename: inpObj?.filename,
-        file_path: safeCopyUri,
-        original_file_path: safeCopyUri,
-        file_type: inpObj?.file_type,
-        attachment_type: inpObj?.file_type,
-        ...inpObj,
-      };
-      mediapicker === 'true' && handleMediaImg(inpObj);
-      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      resolve(); //  resolves after handleimg is called
-    } catch (error) {
-      reject(error);
-    }
-  });
+  // Await handleimg so multi-image uploads are sequential — prevents concurrent
+  // SQLite writes, concurrent server POSTs, and race conditions in library state.
+  const img = {
+    thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    'thumbnail-name': inpObj.filename,
+    filename: inpObj?.filename,
+    file_path: safeCopyUri,
+    original_file_path: safeCopyUri,
+    file_type: inpObj?.file_type,
+    attachment_type: inpObj?.file_type,
+    ...inpObj,
+  };
+  mediapicker === 'true' && handleMediaImg(inpObj);
+  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
 };
  
  

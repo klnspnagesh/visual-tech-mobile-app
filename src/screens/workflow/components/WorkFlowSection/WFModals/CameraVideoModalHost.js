@@ -4,6 +4,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import CameraModal from '../../../CameraModal';
 import VideoModal from '../../../VideoModal';
 import AttachPickerModal from '../../../WorkFlowModals/AttachPickerModal';
+import { VideoUploadProgressModal } from '../../../../../components/molecules/VideoUploadProgressModal';
 
 import { DocumentPickerTabs } from '../../../../../utils/constants';
 import useWorkflowUIStore from '../../../WorkflowStore/stores/WorkflowUIStore';
@@ -18,6 +19,7 @@ const CameraVideoModalHost = ({ navigation }) => {
   const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
   const cameraLoading     = useWorkflowUIStore(s => s.cameraLoading);
   const setCameraLoading  = useWorkflowUIStore(s => s.setCameraLoading);
+  const videoUpload       = useWorkflowUIStore(s => s.videoUpload);
 
   const [cameraSwitch, setCameraSwitch] = useState(false);
   const [videoSwitch,  setVideoSwitch]  = useState(false);
@@ -83,6 +85,7 @@ const takePicture = useCallback(async (photo) => {
             video,
             stepId: activeStepId,
           });
+          closeVideoModal();
           stopRecordingHandler();
         },
       });
@@ -92,7 +95,8 @@ const takePicture = useCallback(async (photo) => {
     }
   }, [activeStepId, stopRecordingHandler]);
 
-  if (!cameraModal.visible && !videoModal.visible && !attachPickerVisible) {
+  const noModalOpen = !cameraModal.visible && !videoModal.visible && !attachPickerVisible;
+  if (noModalOpen && !videoUpload.isUploading) {
     return null;
   }
 
@@ -111,6 +115,18 @@ const takePicture = useCallback(async (photo) => {
           handleVideoPageNavigation={activeStepData.handleTakeaVideo}
           reference_id={activeStepData.reference_id}
           reference_type={activeStepData.reference_type}
+          isVideoUploading={videoUpload.isUploading}
+          uploadProgress={videoUpload.progress}
+          uploadSpeed={videoUpload.speed}
+        />
+      )}
+
+      {/* Standalone progress modal for camera-recorded videos (picker is not open) */}
+      {!attachPickerVisible && (
+        <VideoUploadProgressModal
+          visible={videoUpload.isUploading}
+          progress={videoUpload.progress}
+          speed={videoUpload.speed}
         />
       )}
 
