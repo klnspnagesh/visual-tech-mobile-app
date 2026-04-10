@@ -183,6 +183,7 @@ const CustSettings = ({route, navigation}) => {
                 <Pressable
                   key={item.id}
                   style={[styles.centeredView]}
+                  disabled={true}
                   onPress={() => {
                     saveFlagForTabRender(true);
                     SubNavigation({
@@ -207,7 +208,7 @@ const CustSettings = ({route, navigation}) => {
                     <View style={styles.nameanddate}>
                       <View>
                         <CustomText
-                          numberOfLines={1}
+                          // numberOfLines={1}
                           txtStyle={styles.woNameText(fontSize, orientation)}
                           text={
                             item.name + ' #' + (item?.interface_number ? item.interface_number : item?.work_order_id)
