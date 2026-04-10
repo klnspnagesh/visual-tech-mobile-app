@@ -86,6 +86,14 @@ import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderCo
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+
+const formatSpeed = (bps) => {
+  if (!bps || bps <= 0) return null;
+  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
+  return '< 1 KB/s';
+};
+
 const DynamicHeader = ({
   route,
   navigation,
@@ -117,6 +125,7 @@ const DynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadSpeed, setUploadSpeed] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
   const recordingTimeoutRef = useRef(null);
@@ -310,6 +319,7 @@ const DynamicHeader = ({
   const resetLoadingStates = () => {
     setIsVideoUploading(false);
     setUploadProgress(0);
+    setUploadSpeed(0);
   };
 
   const handleMediaCaptured = async (video, type) => {
@@ -380,6 +390,9 @@ const DynamicHeader = ({
 
       // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
 const up = { current: 0, target: 0 };
+let speedLastWritten = 0;
+let speedLastTime    = Date.now();
+let currentSpeed     = 0;
 
 const uploadSmoother = setInterval(() => {
   if (up.current < up.target) {
@@ -388,6 +401,7 @@ const uploadSmoother = setInterval(() => {
 
     // prevent early 100
     setUploadProgress(Math.min(99, Math.round(up.current)));
+    setUploadSpeed(currentSpeed);
   }
 }, 80);
 
@@ -406,8 +420,16 @@ try {
     ReactNativeBlobUtil.wrap(filePath),
   );
 
-  // 🔥 REAL PROGRESS (mapped to 0–90)
+  // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
   task.uploadProgress((written, total) => {
+    const now     = Date.now();
+    const elapsed = (now - speedLastTime) / 1000;
+    const delta   = written - speedLastWritten;
+    if (elapsed >= 1 && delta > 0) {
+      currentSpeed     = delta / elapsed;
+      speedLastWritten = written;
+      speedLastTime    = now;
+    }
     if (total > 0) {
       const percent = (written / total) * 90;
       up.target = percent;
@@ -1011,7 +1033,8 @@ const closeSyncErrorModal = () => {
         wonum={route?.sono}
         attachmentPicker={custAttachmentsModal}
         isVideoUploading={isVideoUploading}
-  uploadProgress={uploadProgress}
+        uploadProgress={uploadProgress}
+        uploadSpeed={uploadSpeed}
       />)}
 
       {cameraModalVisible && (<CameraModal
@@ -1046,6 +1069,7 @@ const closeSyncErrorModal = () => {
       <VideoUploadProgressModal
   visible={isVideoUploading}
   progress={uploadProgress}
+  speed={uploadSpeed}
 />
     </>
   );

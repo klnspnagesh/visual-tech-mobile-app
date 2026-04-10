@@ -26,27 +26,31 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { EventRegister } from 'react-native-event-listeners';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachServices';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
-import { VideoUploadProgressModal } from '../../../../components/molecules/VideoUploadProgressModal';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
   completeStepLevel,  }) => {
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [isVideoUploading, setIsVideoUploading] = useState(false);
-
   const [workflowAttachments, setWorflowAttachments] = useState([]);
   const [showwoListModal, setShowWoListModal]          = useState(false);
   const [activeAttachment, setActiveAttachment]        = useState('');
 
   // ── Zustand ───────────────────────────────────────────────────────────────
   const closeAttachNoteModal    = useWorkflowUIStore(s => s.closeAttachNoteModal);
+  const closeVideoModal         = useWorkflowUIStore(s => s.closeVideoModal);
   const openCameraModal         = useWorkflowUIStore(s => s.openCameraModal);
   const openVideoModal          = useWorkflowUIStore(s => s.openVideoModal);
   const registerStepCallbacks   = useWorkflowUIStore(s => s.registerStepCallbacks);
   const unregisterStepCallbacks = useWorkflowUIStore(s => s.unregisterStepCallbacks);
+  const _setVideoUpload         = useWorkflowUIStore(s => s.setVideoUpload);
+  const _setVideoUploadProgress = useWorkflowUIStore(s => s.setVideoUploadProgress);
   // ─────────────────────────────────────────────────────────────────────────
+
+  // ── Video upload state — backed by store so CameraVideoModalHost can read it
+  const setIsVideoUploading = (val) => _setVideoUpload(!!val, 0);
+  const setUploadProgress   = (val, speed = 0) => _setVideoUploadProgress(val, speed);
 
   // ── Stable refs — always point to latest functions without re-registering
   const itemRef             = useRef(item);
@@ -292,52 +296,31 @@ const PostAttachmentMedia = async (data, type) => {
   } catch (error) {}
 };
 
- const handlenoteImageFun = async (
+const handlePostUpdate = async (
+  stepUpdate,
   img,
-  item,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
-  conpanyId,
+  conpanyId
 ) => {
   const completeStepLevel = completeStepRef.current;
 
-  // ── Use attachmentsRef to avoid stale item.attachment_list ───────────
-  const currentAttachments = attachmentsRef.current || [];
-  const alreadyExists = currentAttachments.some(
-    att => att?.attachment_name === img?.attachment_name ||
-           att?.id === img?.id
-  );
-  if (alreadyExists) return; // ← prevent duplicate
-  // ─────────────────────────────────────────────────────────────────────
-
-  const stepUpdate = {
-    ...item,
-    resallowAttachment: true,
-    attachment_list: [...currentAttachments, img], // ← use ref not item
-  };
-const { updateStep } = useWorkflowDataStore.getState();
-updateStep(item.workorder_step_id, {
-  attachment_list: stepUpdate.attachment_list,
-});
-  setWorflowAttachments(stepUpdate?.attachment_list);
-  setWorkorderAttachments(prev => ([...prev, img]));
-
   const checkFlag = await checkStepRules({
     item: stepUpdate,
-    autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+    autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
   });
 
   if (checkFlag) {
-    const { numeric_unit, content_note, workorder_step_id } = item;
+    const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
     const trimmedNote = content_note?.trim() || '';
-    let isValid = false;
+
+    let isValid = true;
     if (numeric_unit === 'Phone number input') {
       isValid = await mobileNumberValidation(trimmedNote);
     } else if (numeric_unit === 'Email input') {
       isValid = emailValidation(trimmedNote);
-    } else {
-      isValid = true;
     }
+
     if (isValid) {
       const updatedItem = { ...stepUpdate, step_complete: 1 };
       await updateStepComplete(workorder_step_id, false);
@@ -347,13 +330,65 @@ updateStep(item.workorder_step_id, {
     await completeStepLevel(stepUpdate);
   }
 
-  localfileattachmentsoriginal && executeInBackground(
-    stepUpdate,
-    img,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  );
+  if (localfileattachmentsoriginal) {
+    executeInBackground(
+      stepUpdate,
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId
+    );
+  }
+};
+
+const handlenoteImageFun = (
+  img,
+  item,
+  localfileattachmentscompressed,
+  localfileattachmentsoriginal,
+  conpanyId,
+) => {
+  // ── Use functional update so `prev` is always the latest React state ─
+  let capturedUpdated = null;
+
+  setWorflowAttachments(prev => {
+    const alreadyExists = prev.some(att => {
+      if (att?.id && img?.id && att.id === img.id) return true;
+      if (
+        (att?.attachment_name && img?.attachment_name &&
+          att.attachment_name === img.attachment_name) ||
+        (att?.filename && img?.filename &&
+          att.filename === img.filename)
+      ) return true;
+      return false;
+    });
+    if (alreadyExists) return prev;
+
+    const updated = [...prev, img];
+    capturedUpdated = updated;       // capture for side effects below
+    attachmentsRef.current = updated; // keep ref in sync
+    return updated;
+  });
+
+  // ── Side effects run OUTSIDE the state updater ───────────────────────
+  // Use a microtask so React has committed the state update first,
+  // then we synchronise the store and trigger step-completion logic.
+  Promise.resolve().then(() => {
+    if (!capturedUpdated) return; // duplicate — nothing was added
+
+    const stepUpdate = {
+      ...item,
+      resallowAttachment: true,
+      attachment_list: capturedUpdated,
+    };
+
+    const { updateStep } = useWorkflowDataStore.getState();
+    updateStep(item.workorder_step_id, { attachment_list: capturedUpdated });
+
+    setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
+
+    handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+  });
 };
 
   const executeInBackground = async (
@@ -398,13 +433,8 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setIsVideoUploading(true);
-  setUploadProgress(0);
 
-  const resetLoadingStates = () => {
-    setcameraLoading(false);
-    setIsVideoUploading(false);
-    setUploadProgress(0);
-  };
+  const resetLoadingStates = () => _setVideoUpload(false, 0);
 
   // Declared outside try so finally can delete them even on failure
   let originalUri;
@@ -433,7 +463,8 @@ const handleMediaCaptured = async (video, type) => {
 
     // ── 3. Generate filename ─────────────────────────────────────────────
     const uuid = await generateUuidGlobal();
-    const woOrRefId = route.sono || route?.wonum || route?.custItem; // ✅ kept your original logic
+    const currentRoute = routeRef.current;
+    const woOrRefId = currentRoute.sono || currentRoute?.wonum || currentRoute?.custItem;
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
 
     // ── 4. Get SAS upload URL ────────────────────────────────────────────
@@ -442,36 +473,79 @@ const handleMediaCaptured = async (video, type) => {
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 5. Chunked upload with progress (0 → 90%) ───────────────────────
-    // Smoother: raw callbacks jump in big chunks; ticker moves display 1-3% per 80ms
-    const up = { current: 0, target: 0 };
-    const uploadSmoother = setInterval(() => {
-      if (up.current < up.target) {
-        const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
-        up.current = Math.min(up.current + step, up.target);
-        setUploadProgress(Math.round(up.current));
-      }
-    }, 80);
+ // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
+const up = { current: 0, target: 0 };
+let speedLastWritten = 0;
+let speedLastTime    = Date.now();
+let currentSpeed     = 0;
 
-    try {
-      await uploadLargeVideoToAzure({
-        videoUri: uploadUri,
-        sasBlobUrl: upload_url,
-        onProgress: (percent) => {
-          up.target = Math.round(percent * 0.9);
-        },
-      });
-    } finally {
-      clearInterval(uploadSmoother);
+const uploadSmoother = setInterval(() => {
+  if (up.current < up.target) {
+    const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+    up.current = Math.min(up.current + step, up.target);
+
+    // prevent early 100
+    setUploadProgress(Math.min(99, Math.round(up.current)), currentSpeed);
+  }
+}, 80);
+
+try {
+  const filePath = uploadUri.startsWith('file://')
+    ? uploadUri.replace('file://', '')
+    : uploadUri;
+
+  const task = ReactNativeBlobUtil.fetch(
+    'PUT',
+    upload_url,
+    {
+      'Content-Type': 'application/octet-stream',
+      'x-ms-blob-type': 'BlockBlob',
+    },
+    ReactNativeBlobUtil.wrap(filePath),
+  );
+
+  // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
+  task.uploadProgress((written, total) => {
+    const now     = Date.now();
+    const elapsed = (now - speedLastTime) / 1000;
+    const delta   = written - speedLastWritten;
+    if (elapsed >= 1 && delta > 0) {
+      currentSpeed     = delta / elapsed;   // bytes per second
+      speedLastWritten = written;
+      speedLastTime    = now;
     }
+    if (total > 0) {
+      const percent = (written / total) * 90;
+      up.target = percent;
+    }
+  });
+
+  const resp = await task;
+
+  if (resp?.respInfo?.status !== 201) {
+    const text = typeof resp?.text === 'function'
+      ? await resp.text()
+      : '';
+    throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
+  }
+
+  // ensure progress reaches 90 smoothly
+  up.target = 90;
+
+} catch (e) {
+  console.error('[Step 5] Upload failed:', e);
+  throw new Error(`Video upload to storage failed: ${e.message}`);
+} finally {
+  clearInterval(uploadSmoother);
+}
 
     // ── 6. Register in backend (90 → 96%) ───────────────────────────────
     setUploadProgress(90);
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
-      work_order_id: sono,
-      reference_id: MathTruncHandler(item?.workorder_step_id),
+      work_order_id: sonoRef.current,
+      reference_id: MathTruncHandler(itemRef.current?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
@@ -545,22 +619,22 @@ const handleMediaCaptured = async (video, type) => {
             getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
           }
       // ── 10. handlenoteImageFun ─────────────────────────────────────────
-      // ✅ Kept your original handlenoteImageFun call with all original args
+      // Kept your original handlenoteImageFun call with all original args
       handlenoteImageFun(
         Object.assign(attachmentRecord, {
-          file_path:       attachmentRecord?.path_url,
+          file_path:          attachmentRecord?.path_url,
           original_file_path: sasUrl,
-          thumbnail:       `base64:video/mp4;base64,${attachmentRecord?.thumbnail_content}`,
-          attachment_name: attachmentRecord?.file_name,
+          thumbnail:          'video',
+          attachment_name:    attachmentRecord?.file_name,
         }),
-        item,
+        itemRef.current,  // ← always current, not stale initial-render value
         null,
         null,
         null,
       );
 
-      // ── 11. Success alert ──────────────────────────────────────────────
-      // ✅ Kept your original success alert
+      // ── 11. Close video modal after successful upload ─────────────────
+      closeVideoModal();
     }
 
   } catch (error) {
@@ -652,7 +726,7 @@ const handleMediaCaptured = async (video, type) => {
       {expanded && workflowAttachments.length > 0 && (
         <View style={WorkFlowStyles.attachmentView}>
           <WorkFlowAttachments
-            key={workflowAttachments?.filename || workflowAttachments?.attachment_name}
+            key={`${item.workorder_step_id}_${workflowAttachments?.length}`}
             showwoListModal={showwoListModal}
             media={workflowAttachments}
             route={route}
@@ -665,10 +739,6 @@ const handleMediaCaptured = async (video, type) => {
           />
         </View>
       )}
-      <VideoUploadProgressModal
-        visible={isVideoUploading}
-        progress={uploadProgress}
-      />
     </>
   );
 };
