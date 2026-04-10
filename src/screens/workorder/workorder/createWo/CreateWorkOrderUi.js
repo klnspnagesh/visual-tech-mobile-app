@@ -1030,6 +1030,7 @@ const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_
     state: item?.state || '',
     zip_code: item?.zip_code || '',
     country: item?.country || DivisionCountryPlace,
+    name: item?.name
   }));
 
   // 🔥 Now resolve the matching dropdown objects
