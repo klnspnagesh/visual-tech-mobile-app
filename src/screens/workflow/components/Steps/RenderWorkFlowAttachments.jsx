@@ -341,55 +341,53 @@ const handlePostUpdate = async (
   }
 };
 
-const handlenoteImageFun = (
-  img,
-  item,
-  localfileattachmentscompressed,
-  localfileattachmentsoriginal,
-  conpanyId,
-) => {
-  // ── Use functional update so `prev` is always the latest React state ─
-  let capturedUpdated = null;
+  const handlenoteImageFun = (
+    img,
+    item,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    // ── Use functional update so `prev` is always the latest React state ─
+    setWorflowAttachments(prev => {
+      const alreadyExists = prev.some(att => {
+        if (att?.id && img?.id && att.id === img.id) return true;
+        if (
+          (att?.attachment_name && img?.attachment_name &&
+            att.attachment_name === img.attachment_name) ||
+          (att?.filename && img?.filename &&
+            att.filename === img.filename)
+        ) return true;
+        return false;
+      });
 
-  setWorflowAttachments(prev => {
-    const alreadyExists = prev.some(att => {
-      if (att?.id && img?.id && att.id === img.id) return true;
-      if (
-        (att?.attachment_name && img?.attachment_name &&
-          att.attachment_name === img.attachment_name) ||
-        (att?.filename && img?.filename &&
-          att.filename === img.filename)
-      ) return true;
-      return false;
+      if (alreadyExists) return prev;
+
+      const updated = [...prev, img];
+      attachmentsRef.current = updated; // ✅ already in sync
+
+      return updated;
     });
-    if (alreadyExists) return prev;
 
-    const updated = [...prev, img];
-    capturedUpdated = updated;       // capture for side effects below
-    attachmentsRef.current = updated; // keep ref in sync
-    return updated;
-  });
+    // ── run side effects directly using attachmentsRef ──
+    const latestAttachments = attachmentsRef.current;
 
-  // ── Side effects run OUTSIDE the state updater ───────────────────────
-  // Use a microtask so React has committed the state update first,
-  // then we synchronise the store and trigger step-completion logic.
-  Promise.resolve().then(() => {
-    if (!capturedUpdated) return; // duplicate — nothing was added
+    if (!latestAttachments) return;
 
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: capturedUpdated,
+      attachment_list: latestAttachments,
     };
 
     const { updateStep } = useWorkflowDataStore.getState();
-    updateStep(item.workorder_step_id, { attachment_list: capturedUpdated });
+    updateStep(item.workorder_step_id, { attachment_list: latestAttachments });
 
     setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
 
     handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
-  });
-};
+
+  };
 
   const executeInBackground = async (
     item,
