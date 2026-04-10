@@ -113,6 +113,7 @@ const WoCardHeader = ({
           ModalVisible={() => setMemoryBoardPreview(false)}
           handleModal={MemoryBoardPreview}
           navigation={navigation}
+          assignmentId={assignId}
           preview={selectedItem}
           removeItem={removeMemoryItem}
           mBoardProps={{

@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     marginTop: 22,
     paddingVertical: 12,
     paddingHorizontal: 28,
-    backgroundColor: Colors.blue7,
+    // backgroundColor: Colors.blue7,
     borderRadius: 10,
   },
   actionButtonText: fontSize => ({

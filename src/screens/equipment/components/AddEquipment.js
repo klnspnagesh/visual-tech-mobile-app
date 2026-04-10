@@ -1,3 +1,4 @@
+
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import AddEquipHeader from './AddEquipHeader';
@@ -40,6 +41,7 @@ import { EquipmentTestIds } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+  import { useWindowDimensions } from 'react-native';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
@@ -57,6 +59,10 @@ const AddEquipment = ({route, navigation}) => {
   const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
+
+
+const { width, height } = useWindowDimensions();
+const isLandscape = width > height;
 
   const { saveFlagForTabRender} = useTabData();
   const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
@@ -645,6 +651,123 @@ const AddEquipment = ({route, navigation}) => {
     setSearchText(text);
   };
 
+
+
+const hasCurrentEquipment =
+  (pageName === 'workflows' ? wfEquipment : woEquipList)?.length > 0;
+
+  const renderCurrentEquipment = () => {
+
+    const currentData =
+  pageName === 'workflows' ? wfEquipment : woEquipList;
+
+const isScrollable = currentData?.length > 3;
+  if (route?.params.creation_type === 'Duplicate') {
+    return null;
+  }
+
+  return (
+    <>
+      <View>
+        <Text style={styles.equipListHeading(fontSize)}>
+          Current Equipment:
+        </Text>
+      </View>
+
+      <View
+      style={{
+    marginBottom: 10,
+    width: '97%',
+    // width: isLandscape ? '50%' : '97%',
+    alignSelf: 'center',
+    maxHeight: isScrollable ? 250 : undefined, // 🔥 key line
+  }}>
+        <FlatList
+          data={pageName === 'workflows' ? wfEquipment : woEquipList}
+          keyExtractor={item => String(item.equipment_id)} // ✅ fix here
+          renderItem={renderWoEquipItem}
+          ListEmptyComponent={() => (
+            <Text style={styles.noListHeading(fontSize)}>
+              No Current Equipment found
+            </Text>
+          )}
+        />
+      </View>
+    </>
+  );
+};
+
+
+const renderCustomerEquipment = () => {
+  if (route?.params.creation_type === 'Duplicate') {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Heading */}
+      <View>
+        <Text style={styles.equipListHeading(fontSize)}>
+          Customer Equipment:
+        </Text>
+      </View>
+
+      {/* Search */}
+      {equipList?.length > 3 && (
+        <View style={{ width: '99%', marginTop: 8 }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
+
+      {/* List */}
+      <View
+        style={{
+          flex: 1,
+          width: '97%',
+          marginBottom: 16,
+          justifyContent: 'center',
+          alignSelf: 'center',
+        }}>
+        <FlatList
+          data={filteredEquipments}
+          keyExtractor={item =>
+            item?.equipment_id
+              ? String(item.equipment_id)
+              : Math.random().toString()
+          }
+          renderItem={renderEquipItem}
+          contentContainerStyle={{ paddingBottom: 50 }}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={() => (
+            <Text style={styles.noListHeading(fontSize)}>
+              No Customer Equipment found
+            </Text>
+          )}
+        />
+      </View>
+    </>
+  );
+};
+
   return (
     <View style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
@@ -690,96 +813,20 @@ const AddEquipment = ({route, navigation}) => {
       )}
       
 
-      {/* woequipment */}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View>
-            <Text style={styles.equipListHeading(fontSize)}>
-              Current Equipment:
-            </Text>
-          </View>
-        )}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View
-            style={{
-              maxHeight: '30%',
-              marginBottom: 10,
-              // alignItems: 'center',
-              width: '97%',
-              alignSelf: 'center',
-              justifyContent: 'center',
-            }}>
-              <FlatList
-                data={pageName === 'workflows' ? wfEquipment : woEquipList}
-                keyExtractor={item => {
-                  Number(item.equipment_id);
-                }}
-                renderItem={renderWoEquipItem}
-                ListEmptyComponent={() => (
-                  
-                <Text style={styles.noListHeading(fontSize)}>
-                  No Current Equipment found
-                </Text>
-                )}
-              />
-          </View>
-        )}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View>
-            <Text style={styles.equipListHeading(fontSize)}>
-              Customer Equipment:
-            </Text>
-          </View>
-        )}
+<View
+  style={{
+    flex: 1,
+    flexDirection: isLandscape ? 'row' : 'column',
+  }}
+>
+  <View style={{ flex: isLandscape ? 1 : 0 }}>
+    {renderCurrentEquipment()}
+  </View>
 
-      {equipList?.length > 3 && (
-        <View style={{ width: '99%', marginTop: 8 }}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={searchText}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
-
-      <View
-        style={{
-          flex:1,
-          width: '97%',
-          marginBottom:16,
-          // alignItems: 'center',
-          justifyContent: 'center',
-          alignSelf: 'center',
-        }}>
-          <FlatList
-            data={filteredEquipments}
-            keyExtractor={item => {
-              Number(item.equipment_id) ?? Math.random().toString();
-            }}
-            renderItem={renderEquipItem}
-            contentContainerStyle={{paddingBottom: 50}}
-            keyboardShouldPersistTaps={'handled'}
-            ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Customer Equipment found
-            </Text>
-            )}
-          />
-      </View>
+  <View style={{ flex: 1 }}>
+    {renderCustomerEquipment()}
+  </View>
+</View>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
