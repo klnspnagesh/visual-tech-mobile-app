@@ -271,6 +271,7 @@ export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => 
       },
       body: JSON.stringify(attachmentData),
     });
+    console.log(response,'response from postVideoAttachForBlob',attachmentData);
     return await response.json();
   } catch (fetchError) {
     console.error(
