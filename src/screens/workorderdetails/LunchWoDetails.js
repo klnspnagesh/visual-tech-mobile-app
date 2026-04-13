@@ -266,7 +266,7 @@ const isFieldVisible = fieldName =>
                       paddingHorizontal: 5,
                     }}>
                     {WoTechinicians?.map((item) => (
-                      <View key={item?.id} style={WoDetailsStyles.techsView}>
+                      <View key={item?.technician_id || item?.id} style={WoDetailsStyles.techsView}>
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>
                             <View style={styles.avatarSubView}>

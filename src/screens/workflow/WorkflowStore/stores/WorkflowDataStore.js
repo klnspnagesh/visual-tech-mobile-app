@@ -82,6 +82,12 @@ const useWorkflowDataStore = create((set, get) => ({
             ui.setInitialLoading(false);
         }
 
+        // Expand newly inserted workflow sections by default
+        ui.toggleNewSections(
+            workflows.map(wf => String(wf.work_order_workflow_id)),
+            { defaultCollapsed: true }
+        );
+
     } catch (error) {
         console.error("Error in setNewWorkflow:", error);
     }

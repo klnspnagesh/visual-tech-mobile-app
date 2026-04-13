@@ -335,6 +335,7 @@ const handleMediaCaptured = async (video, type) => {
       original_file_path: sasUrl,
       attachment_type: attachmentRecord?.file_type,
       id: attachmentRecord.attachment_id,
+      uuid_uuid: attachmentRecord?.uuid_uuid ?? uuid,
     });
 
     // ── 9. Success cleanup ───────────────────────────────────────────────
@@ -359,6 +360,9 @@ const handleMediaCaptured = async (video, type) => {
     }
     cameraRef?.current?.stopRecording();
     isRecordingRef.current = false;
+    setvideoModalVisible(false);
+        setDetailsHeaderModalVisable(false);
+  setVideoSwitch(false);
     stopRecordingHandler()
   };
   const refreshnewEquipment = () => {

@@ -341,53 +341,44 @@ const handlePostUpdate = async (
   }
 };
 
-  const handlenoteImageFun = (
-    img,
-    item,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    // ── Use functional update so `prev` is always the latest React state ─
-    setWorflowAttachments(prev => {
-      const alreadyExists = prev.some(att => {
-        if (att?.id && img?.id && att.id === img.id) return true;
-        if (
-          (att?.attachment_name && img?.attachment_name &&
-            att.attachment_name === img.attachment_name) ||
-          (att?.filename && img?.filename &&
-            att.filename === img.filename)
-        ) return true;
-        return false;
-      });
+const handlenoteImageFun = (
+  img,
+  item,
+  localfileattachmentscompressed,
+  localfileattachmentsoriginal,
+  conpanyId,
+) => {
+  const current = attachmentsRef.current;
 
-      if (alreadyExists) return prev;
+  const alreadyExists = current.some(att => {
+    if (att?.id && img?.id && att.id === img.id) return true;
+    if (
+      (att?.attachment_name && img?.attachment_name &&
+        att.attachment_name === img.attachment_name) ||
+      (att?.filename && img?.filename &&
+        att.filename === img.filename)
+    ) return true;
+    return false;
+  });
+  if (alreadyExists) return;
 
-      const updated = [...prev, img];
-      attachmentsRef.current = updated; // ✅ already in sync
+  const nextAttachments = [...current, img];
+  attachmentsRef.current = nextAttachments;
+  setWorflowAttachments(nextAttachments);
 
-      return updated;
-    });
-
-    // ── run side effects directly using attachmentsRef ──
-    const latestAttachments = attachmentsRef.current;
-
-    if (!latestAttachments) return;
-
-    const stepUpdate = {
-      ...item,
-      resallowAttachment: true,
-      attachment_list: latestAttachments,
-    };
-
-    const { updateStep } = useWorkflowDataStore.getState();
-    updateStep(item.workorder_step_id, { attachment_list: latestAttachments });
-
-    setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
-
-    handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
-
+  const stepUpdate = {
+    ...item,
+    resallowAttachment: true,
+    attachment_list: nextAttachments,
   };
+
+  const { updateStep } = useWorkflowDataStore.getState();
+  updateStep(item.workorder_step_id, { attachment_list: nextAttachments });
+
+  setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
+
+  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+};
 
   const executeInBackground = async (
     item,
@@ -672,7 +663,7 @@ try {
           : stepUpdate.image_required;
 
       const viewFormdeleteAttach =
-        item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1;
+        step?.type === ContentTypes.COMPLETEFORM && step?.step_complete === 1;
 
       const needsImageButMissing =
         (stepUpdate?.image_required || stepUpdate?.type === ContentTypes.SIGNATURE) &&

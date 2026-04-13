@@ -107,8 +107,22 @@ const Library = ({ route, navigation }) => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-    setWorkorderAttachments(attachmentList);
+    const dbAttachments = await getWorkOrderAttachments(route?.params?.sono);
+    setWorkorderAttachments(prev => {
+      if (!prev?.length) return dbAttachments;
+      // Build a set of filenames already confirmed in the DB
+      const dbNames = new Set(
+        dbAttachments
+          .map(a => a?.file_name ?? a?.attachment_name ?? a?.filename)
+          .filter(Boolean)
+      );
+      // Keep optimistic context items not yet persisted to the DB
+      const optimisticOnly = prev.filter(a => {
+        const name = a?.attachment_name ?? a?.file_name ?? a?.filename;
+        return name && !dbNames.has(name);
+      });
+      return [...dbAttachments, ...optimisticOnly];
+    });
     setLoading(false);
   }, [route?.params?.sono]);
   React.useEffect(() => {
