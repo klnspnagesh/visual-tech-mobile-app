@@ -1,329 +1,145 @@
-import { View, Text, Platform, Alert } from 'react-native'
+import { View, Platform, Alert } from 'react-native'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
-import AttachPickerModal from '../../WorkFlowModals/AttachPickerModal';
 import { checkStepRules } from '../../CheckStepRules';
 import { APIMETHODS, ContentTypes, DocumentPickerTabs, notesTagsTypes } from '../../../../utils/constants';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import CameraModal from '../../CameraModal';
-import VideoModal from '../../VideoModal';
 import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import { checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {
+  checkWorkOrderAttachmentExists,
+  insertAttachment,
+  insertAttachmentLink,
+} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
-import {Video} from 'react-native-compressor';
+import { Video } from 'react-native-compressor';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachServices';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
-import { VideoUploadProgressModal } from '../../../../components/molecules/VideoUploadProgressModal';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
   completeStepLevel,  }) => {
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
-    const [workflowAttachments, setWorflowAttachments] = useState([]);
-      const [cameraModalVisible, setcameraModalVisible] = useState(false);
-      const [videoModalVisible, setvideoModalVisible] = useState(false);
-        const [cameraSwitch, setcameraSwitch] = useState(false);
-        const [videoSwitch, setVideoSwitch] = useState(false);
-          const [cameraLoading, setcameraLoading] = useState(false);
-            const [RecVideo, setRecVideo] = useState(false);
-  const [showwoListModal, setShowWoListModal] = useState(false);
-  const [activeAttachment, setActiveAttachment] = useState('');
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [isVideoUploading, setIsVideoUploading] = useState(false);
-  const recordingTimeoutRef = useRef(null);
-  const isRecordingRef = useRef(false);
+  const [workflowAttachments, setWorflowAttachments] = useState([]);
+  const [showwoListModal, setShowWoListModal]          = useState(false);
+  const [activeAttachment, setActiveAttachment]        = useState('');
 
-  const closeAttachNoteModal = useWorkflowUIStore((s) => s.closeAttachNoteModal);
-  const attachPickerModal = useWorkflowUIStore(
-    (state) =>
-      state.attachNoteModal.type === 'attachment' &&
-      state.attachNoteModal.woStepId === item.workorder_step_id &&
-      state.attachNoteModal.visible
-  ) || false;
+  // ── Zustand ───────────────────────────────────────────────────────────────
+  const closeAttachNoteModal    = useWorkflowUIStore(s => s.closeAttachNoteModal);
+  const closeVideoModal         = useWorkflowUIStore(s => s.closeVideoModal);
+  const openCameraModal         = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal          = useWorkflowUIStore(s => s.openVideoModal);
+  const registerStepCallbacks   = useWorkflowUIStore(s => s.registerStepCallbacks);
+  const unregisterStepCallbacks = useWorkflowUIStore(s => s.unregisterStepCallbacks);
+  const _setVideoUpload         = useWorkflowUIStore(s => s.setVideoUpload);
+  const _setVideoUploadProgress = useWorkflowUIStore(s => s.setVideoUploadProgress);
+  // ─────────────────────────────────────────────────────────────────────────
 
+  // ── Video upload state — backed by store so CameraVideoModalHost can read it
+  const setIsVideoUploading = (val) => _setVideoUpload(!!val, 0);
+  const setUploadProgress   = (val, speed = 0) => _setVideoUploadProgress(val, speed);
 
+  // ── Stable refs — always point to latest functions without re-registering
+  const itemRef             = useRef(item);
+  const completeStepRef     = useRef(completeStepLevel);
+  const sonoRef             = useRef(sono);
+  const routeRef            = useRef(route);
+  const isConnectedRef      = useRef(isConnected);
+  const attachmentsRef      = useRef(workflowAttachments);
+
+  // Keep refs up to date on every render
+  useEffect(() => { itemRef.current         = item;              });
+  useEffect(() => { completeStepRef.current = completeStepLevel; });
+  useEffect(() => { sonoRef.current         = sono;              });
+  useEffect(() => { routeRef.current        = route;             });
+  useEffect(() => { isConnectedRef.current  = isConnected;       });
+  useEffect(() => { attachmentsRef.current  = workflowAttachments; });
+  // ─────────────────────────────────────────────────────────────────────────
+ const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
-    const attachments = item?.attachment_list ?? [];
-      setWorflowAttachments(attachments);
+    setWorflowAttachments(item?.attachment_list ?? []);
   }, [item?.attachment_list]);
 
-
+  // ── Stable handlers using refs — never recreated ──────────────────────────
   const handleCloseModal = useCallback(() => {
-    closeAttachNoteModal()
-    // setAttachPickerModal(false)
+    closeAttachNoteModal();
   }, []);
 
-  const handleCloseCameraModal = useCallback(() => {
-    setcameraModalVisible(false)
-  }, []);
-
-  const handleCloseVideoModal = useCallback(() => {
-    setvideoModalVisible(false)
-  }, []);
-
-
- const handleimgChange = async (
-  img,
-  inpObj,
-  selectedStep,
-  localinpObj,
-  companyId,
-) => {
-   if (inpObj?.type?.includes('video/')) {
-     await handleMediaCaptured(inpObj, 'video');
-     return;
-   }
-  const newObj = {
-    ...inpObj,
-    created_by: localinpObj?.technician,
-    modified_by: localinpObj?.technician,
-    created_date: '',
-    modified_date: '',
-  };
-
-  const stepUpdate = {
-    ...item,
-    resallowAttachment: true,
-    attachment_list: [...(item.attachment_list || []), img],
-  };
-
-  // 1. Optimistic update immediately with local UUID object
-  setWorflowAttachments(stepUpdate?.attachment_list);
-  setWorkorderAttachments(prev => ([...prev, img]));
-
-  const dataFlag = await checkStepRules({
-    item: stepUpdate,
-    autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
-  });
-
-  if (dataFlag) {
-    const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
-    const trimmedNote = content_note?.trim() || '';
-    let isValid = false;
-
-    if (numeric_unit === 'Phone number input') {
-      isValid = await mobileNumberValidation(trimmedNote);
-    } else if (numeric_unit === 'Email input') {
-      isValid = emailValidation(trimmedNote);
-    } else {
-      isValid = true; // Default case: assume valid
-    }
-
-    if (isValid) {
-      const updatedItem = {
-        ...stepUpdate,
-        step_complete: 1,
-      };
-      await updateStepComplete(workorder_step_id, false);
-      await completeStepLevel(updatedItem);
-    }
-  } else {
-    await completeStepLevel(stepUpdate);
-  }
-
-  handleCloseModal();
-
-  // 2. Server call - capture response
-  const res = item?.type === 'Signature'
-    ? await PostAttachMediaAsync({ ...inpObj, ...img })
-    : await PostAttachMediaAsync(inpObj);
-  // 3. Patch both states replacing UUID object with server object
-  if (res?.data) {
-  const serverImgObj = res?.data?.attachment?.attachResponses;
-       const serverObj = { 
-        ...inpObj, 
-        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-      };
-
-    setWorflowAttachments(prev =>
-      prev.map(att =>
-        att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
-          ? serverObj
-          : att
-      )
-    );
-
-    setWorkorderAttachments(prev =>
-      prev.map(att =>
-        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-          ? {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id}
-          : att
-      )
-    );
-
-  }
-};
-
-  const handleTakeaPhoto = async () => {
+  const handleTakeaPhoto = useCallback(() => {
+    const stepId = itemRef.current.workorder_step_id;
     if (Platform.OS === 'ios') {
-      setTimeout(() => {
-        setcameraModalVisible(!cameraModalVisible);
-      }, 1)
+      setTimeout(() => openCameraModal(stepId), 1);
     } else {
-      setcameraModalVisible(!cameraModalVisible);
+      openCameraModal(stepId);
     }
-    handleCloseModal()
-  };
+    closeAttachNoteModal();
+  }, []);  // ← no deps, uses ref
 
-  const handleTakeaVideo = async () => {
+  const handleTakeaVideo = useCallback(() => {
+    const stepId = itemRef.current.workorder_step_id;
     if (Platform.OS === 'ios') {
-      setTimeout(() => {
-        setvideoModalVisible(!videoModalVisible);
-      }, 1)
+      setTimeout(() => openVideoModal(stepId), 1);
     } else {
-      setvideoModalVisible(!videoModalVisible);
+      openVideoModal(stepId);
     }
-    handleCloseModal()
-  };
+    closeAttachNoteModal();
+  }, []);  // ← no deps, uses ref
 
-  const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-
-        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
-        setcameraModalVisible(false);
-      } catch (error) { }
-    }
-  };
-
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data || Object.keys(data).length === 0) {
-      return; // Exit function if data is null, undefined, or empty
-    }
-
-    try {
-      const uuidNo = await generateUuidGlobal();
-      const conpanyId = await getUserFromStorageAsync('companyId');
-
-      // Ensure `data.uri` is valid before using it
-      if (!data.uri) {
-        return;
-      }
-
-      const fileName = data.uri.split('/').pop();
-      const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-
-      const imageObj = {
-        base64: data.base64 || '', // Ensure base64 exists, otherwise default to empty string
-        fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-        fileName: fileName,
-      };
-
-      if (!imageObj.base64) {
-        return;
-      }
-
-      const inpObj = {
-        file_type: imageObj.fileType,
-        filename:
-          MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
-        content: imageObj.base64,
-        work_order_id: sono,
-        reference_id: MathTruncHandler(item?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
-        uuid_uuid: uuidNo,
-        id: uuidNo,
-        isConnected: isConnected,
-        created_date: `${new Date()}`
-      };
-      const ifFileExists = await checkWorkOrderAttachmentExists(
-        inpObj.reference_id,
-        inpObj.filename,
-      );
-      if (ifFileExists) {
-        return;
-      } else {
-        const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-          'original_' + inpObj.filename,
-          inpObj.content,
-        );
-        const localfileattachmentscompressed =
-          await storeLocalDeviceAttachments(
-            inpObj.filename,
-            data.base64Compressed,
-          );
-
-        let attachmentData = {
-          ...inpObj,
-          thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-          'thumbnail-name': inpObj.filename,
-          // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-          attachment_name: inpObj.filename,
-          file_path: localfileattachmentscompressed,
-          original_file_path: localfileattachmentsoriginal,
-        };
-
-        handlenoteImageFun(
-          attachmentData,
-          item,
-          localfileattachmentscompressed,
-          localfileattachmentsoriginal,
-          conpanyId,
-        );
-      }
-    } catch (error) { }
-  };
-
-  const handlenoteImageFun = async (
+  const handleimgChange = useCallback(async (
     img,
-    item,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
+    inpObj,
+    selectedStep,
+    localinpObj,
+    companyId,
   ) => {
-    // item?.attachment_list?.push(img);
+    const item             = itemRef.current;
+    const completeStepLevel = completeStepRef.current;
+
+    if (inpObj?.type?.includes('video/')) {
+      await handleMediaCaptured(inpObj, 'video');
+      return;
+    }
+
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
       attachment_list: [...(item.attachment_list || []), img],
     };
+
     setWorflowAttachments(stepUpdate?.attachment_list);
-    setWorkorderAttachments(prev => ([...prev, img]))
-    const checkFlag = await checkStepRules({
+    setWorkorderAttachments(prev => ([...prev, img]));
+
+    const dataFlag = await checkStepRules({
       item: stepUpdate,
-      autoCheck: item?.type === ContentTypes.CHECKBOX ? false : true,
+      autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
     });
-    if (checkFlag) {
-      const { numeric_unit, content_note, workorder_step_id } = item;
+
+    if (dataFlag) {
+      const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
       const trimmedNote = content_note?.trim() || '';
       let isValid = false;
-
       if (numeric_unit === 'Phone number input') {
         isValid = await mobileNumberValidation(trimmedNote);
       } else if (numeric_unit === 'Email input') {
         isValid = emailValidation(trimmedNote);
       } else {
-        isValid = true; // Default case: assume valid
+        isValid = true;
       }
-
       if (isValid) {
-        // item.step_complete = 1;
-        const updatedItem = {
-          ...stepUpdate, // ✅ Spread the updated step
-          step_complete: 1,
-        };
+        const updatedItem = { ...stepUpdate, step_complete: 1 };
         await updateStepComplete(workorder_step_id, false);
         await completeStepLevel(updatedItem);
       }
@@ -331,134 +147,290 @@ const RenderWorkFlowAttachments = ({route,
       await completeStepLevel(stepUpdate);
     }
 
+    handleCloseModal();
 
-    setcameraModalVisible(false);
-    setvideoModalVisible(false);
-    setcameraLoading(false);
-    localfileattachmentsoriginal && executeInBackground(
-      stepUpdate,
-      img,
+    const res = item?.type === 'Signature'
+      ? await PostAttachMediaAsync({ ...inpObj, ...img })
+      : await PostAttachMediaAsync(inpObj);
+
+    if (res?.data) {
+      const serverImgObj = res?.data?.attachment?.attachResponses;
+      const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
+      setWorflowAttachments(prev =>
+        prev.map(att =>
+          att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
+            ? serverObj : att
+        )
+      );
+      setWorkorderAttachments(prev =>
+        prev.map(att =>
+          att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+            ? {
+                ...serverObj,
+                reference_type: notesTagsTypes?.work_order,
+                reference_id:   inpObj?.work_order_id,
+              }
+            : att
+        )
+      );
+    }
+  }, []);  // ← no deps, uses refs
+
+  // ── Register callbacks ONCE on mount only ────────────────────────────────
+  useEffect(() => {
+    registerStepCallbacks(item.workorder_step_id, {
+      handleimgChange,
+      handleTakeaPhoto,
+      handleTakeaVideo,
+    });
+    return () => unregisterStepCallbacks(item.workorder_step_id);
+  }, []);  // ← empty deps — registers once, never re-registers
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── Listen for photo/video captured in CameraVideoModalHost ──────────────
+  useEffect(() => {
+    const photoListener = EventRegister.addEventListener(
+      'CAMERA_PHOTO_TAKEN',
+      async ({ photo, type, stepId }) => {
+        if (stepId !== itemRef.current.workorder_step_id) return;
+        await PostAttachmentMedia(photo, type);
+      },
+    );
+    const videoListener = EventRegister.addEventListener(
+      'VIDEO_RECORDED',
+      async ({ video, stepId }) => {
+        if (stepId !== itemRef.current.workorder_step_id) return;
+        await handleMediaCaptured(video, 'video');
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(photoListener);
+      EventRegister.removeEventListener(videoListener);
+    };
+  }, []);  // ← empty deps — registers once, uses refs internally
+  // ─────────────────────────────────────────────────────────────────────────
+
+const PostAttachmentMedia = async (data, type) => {
+  const item        = itemRef.current;
+  const sono        = sonoRef.current;
+  const isConnected = isConnectedRef.current;
+
+  if (!data || Object.keys(data).length === 0) return;
+  try {
+    const uuidNo    = await generateUuidGlobal();
+    const conpanyId = await getUserFromStorageAsync('companyId');
+
+    // Camera gives path, gallery gives uri — handle both
+    const resolvedUri = data.path || data.uri;
+    if (!resolvedUri) return;
+
+    const fileName = resolvedUri.split('/').pop();
+    const mimeType = resolvedUri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
+
+    // Compress once here — camera photos arrive raw (no base64)
+    // gallery photos already have base64 from AttachPickerModal
+    let base64Content           = data.base64 || '';
+    let base64CompressedContent = data.base64Compressed || '';
+
+    if (!base64Content) {
+      const [compressed, original] = await Promise.all([
+        compressImagefun(resolvedUri),
+        originalImageCompressFun(resolvedUri),
+      ]);
+      base64Content           = original?.base64_original || '';
+      base64CompressedContent = compressed?.base64 || '';
+    }
+
+    if (!base64Content) return;
+
+    const imageObj = {
+      base64:   base64Content,
+      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
+      fileName: fileName,
+    };
+
+    const inpObj = {
+      file_type:      imageObj.fileType,
+      filename:       MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
+      content:        imageObj.base64,
+      work_order_id:  sono,
+      reference_id:   MathTruncHandler(item?.workorder_step_id),
+      reference_type: notesTagsTypes.work_order_step,
+      uuid_uuid:      uuidNo,
+      id:             uuidNo,
+      isConnected:    isConnected,
+      created_date:   `${new Date()}`,
+    };
+
+    const ifFileExists = await checkWorkOrderAttachmentExists(
+      inpObj.reference_id,
+      inpObj.filename,
+    );
+    if (ifFileExists) return;
+
+    const localfileattachmentsoriginal   = await storeLocalDeviceAttachments(
+      'original_' + inpObj.filename,
+      inpObj.content,
+    );
+    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
+      inpObj.filename,
+      base64CompressedContent,
+    );
+
+    const attachmentData = {
+      ...inpObj,
+      thumbnail:          `data:${inpObj.file_type};base64,${base64CompressedContent}`,
+      'thumbnail-name':   inpObj.filename,
+      attachment_name:    inpObj.filename,
+      file_path:          localfileattachmentscompressed,
+      original_file_path: localfileattachmentsoriginal,
+    };
+
+    handlenoteImageFun(
+      attachmentData,
+      item,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
       conpanyId,
     );
+  } catch (error) {}
+};
 
-    setcameraModalVisible(false);
-  };
+const handlePostUpdate = async (
+  stepUpdate,
+  img,
+  localfileattachmentscompressed,
+  localfileattachmentsoriginal,
+  conpanyId
+) => {
+  const completeStepLevel = completeStepRef.current;
 
-      const executeInBackground = async (
-          item,
-          inpObj,
-          localfileattachmentscompressed,
-          localfileattachmentsoriginal,
-          conpanyId,
-        ) => {
-          try {
-            const res = await PostAttachMediaAsync(inpObj);
-            if (res.success) {
-    const serverImgObj = res?.data?.attachment?.attachResponses;
-       const serverObj = { 
-        ...inpObj, 
-        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-      };
+  const checkFlag = await checkStepRules({
+    item: stepUpdate,
+    autoCheck: stepUpdate?.type === ContentTypes.CHECKBOX ? false : true,
+  });
 
-    setWorflowAttachments(prev =>
-      prev.map(att =>
-        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-          ? serverObj
-          : att
-      )
-    );
+  if (checkFlag) {
+    const { numeric_unit, content_note, workorder_step_id } = stepUpdate;
+    const trimmedNote = content_note?.trim() || '';
 
-    setWorkorderAttachments(prev =>
-      prev.map(att =>
-        att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-          ? {...serverObj,reference_type:notesTagsTypes?.work_order,reference_id:inpObj?.work_order_id}
-          : att
-      )
-    );
-
-    // Emit again so Library event listener patches with real server ID
-    EventRegister.emit('EventListener for Library add', serverObj);
-              return true;
-            } else {
-              return false;
-            }
-          } catch (error) {
-            return false;
-          }
-        };
-
-        const switchCameraFun = () => {
-    setcameraSwitch(!cameraSwitch);
-  };
-  const switchVideoFun = () => {
-    setVideoSwitch(!videoSwitch);
-  };
-
-  const handleStartRecording = async cameraRef => {
-    if (cameraRef.current) {
-      try {
-        setRecVideo(true);
-
-        // ⏱ Auto stop after 180 seconds (180000 ms)
-        recordingTimeoutRef.current = setTimeout(() => {
-          if (cameraRef.current) {
-            cameraRef.current.stopRecording();
-            Alert.alert('Recording stopped', 'Max 3 minutes reached');
-          }
-        }, 180000);
-        isRecordingRef.current = true;
-
-        await cameraRef.current.startRecording({
-          flash: 'off',
-          onRecordingError: (err) => {
-            clearTimeout(recordingTimeoutRef.current);
-            stopRecordingHandler();
-          },
-          onRecordingFinished: video => {
-            clearTimeout(recordingTimeoutRef.current); // ✅ important
-            handleMediaCaptured(video, 'video');
-            stopRecordingHandler();
-          },
-        });
-
-      } catch (error) {
-        clearTimeout(recordingTimeoutRef.current);
-        stopRecordingHandler();
-      }
+    let isValid = true;
+    if (numeric_unit === 'Phone number input') {
+      isValid = await mobileNumberValidation(trimmedNote);
+    } else if (numeric_unit === 'Email input') {
+      isValid = emailValidation(trimmedNote);
     }
-  };
 
-  const stopRecordingHandler = () => {
-    setRecVideo(false)
+    if (isValid) {
+      const updatedItem = { ...stepUpdate, step_complete: 1 };
+      await updateStepComplete(workorder_step_id, false);
+      await completeStepLevel(updatedItem);
+    }
+  } else {
+    await completeStepLevel(stepUpdate);
   }
 
-  const stopRecording = (cameraRef) => {
-    if (!isRecordingRef.current) return;
-    if (recordingTimeoutRef.current) {
-      clearTimeout(recordingTimeoutRef.current);
+  if (localfileattachmentsoriginal) {
+    executeInBackground(
+      stepUpdate,
+      img,
+      localfileattachmentscompressed,
+      localfileattachmentsoriginal,
+      conpanyId
+    );
+  }
+};
+
+const handlenoteImageFun = (
+  img,
+  item,
+  localfileattachmentscompressed,
+  localfileattachmentsoriginal,
+  conpanyId,
+) => {
+  const current = attachmentsRef.current;
+
+  const alreadyExists = current.some(att => {
+    if (att?.id && img?.id && att.id === img.id) return true;
+    if (
+      (att?.attachment_name && img?.attachment_name &&
+        att.attachment_name === img.attachment_name) ||
+      (att?.filename && img?.filename &&
+        att.filename === img.filename)
+    ) return true;
+    return false;
+  });
+  if (alreadyExists) return;
+
+  const nextAttachments = [...current, img];
+  attachmentsRef.current = nextAttachments;
+  setWorflowAttachments(nextAttachments);
+
+  const stepUpdate = {
+    ...item,
+    resallowAttachment: true,
+    attachment_list: nextAttachments,
+  };
+
+  const { updateStep } = useWorkflowDataStore.getState();
+  updateStep(item.workorder_step_id, { attachment_list: nextAttachments });
+
+  setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
+
+  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+};
+
+  const executeInBackground = async (
+    item,
+    inpObj,
+    localfileattachmentscompressed,
+    localfileattachmentsoriginal,
+    conpanyId,
+  ) => {
+    try {
+      const res = await PostAttachMediaAsync(inpObj);
+      if (res.success) {
+        const serverImgObj = res?.data?.attachment?.attachResponses;
+        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
+        setWorflowAttachments(prev =>
+          prev.map(att =>
+            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+              ? serverObj : att
+          )
+        );
+        setWorkorderAttachments(prev =>
+          prev.map(att =>
+            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+              ? {
+                  ...serverObj,
+                  reference_type: notesTagsTypes?.work_order,
+                  reference_id:   inpObj?.work_order_id,
+                }
+              : att
+          )
+        );
+        EventRegister.emit('EventListener for Library add', serverObj);
+        return true;
+      }
+      return false;
+    } catch (error) {
+      return false;
     }
-    cameraRef?.current?.stopRecording();
-    isRecordingRef.current = false;
-    stopRecordingHandler()
   };
   
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
-  setcameraLoading(true);
   setIsVideoUploading(true);
-  setUploadProgress(0);
 
-  const resetLoadingStates = () => {
-    setcameraLoading(false);
-    setIsVideoUploading(false);
-    setUploadProgress(0);
-  };
+  const resetLoadingStates = () => _setVideoUpload(false, 0);
+
+  // Declared outside try so finally can delete them even on failure
+  let originalUri;
+  let uploadUri;
 
   try {
-    const originalUri = decodeURIComponent(video.path);
+    originalUri = decodeURIComponent(video.path);
 
     // ── 1. Size check ────────────────────────────────────────────────────
     const stat = await RNFS.stat(originalUri);
@@ -466,12 +438,12 @@ const handleMediaCaptured = async (video, type) => {
 
     if (fileSizeMB > 1500) {
       Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
-      resetLoadingStates(); // ✅ explicit reset
+      resetLoadingStates();
       return;
     }
 
     // ── 2. Optional compression ──────────────────────────────────────────
-    let uploadUri = originalUri;
+    uploadUri = originalUri;
     if (fileSizeMB > 80) {
       uploadUri = await Video.compress(originalUri, {
         compressionMethod: 'auto',
@@ -480,34 +452,90 @@ const handleMediaCaptured = async (video, type) => {
 
     // ── 3. Generate filename ─────────────────────────────────────────────
     const uuid = await generateUuidGlobal();
-    const woOrRefId = route.sono || route?.wonum || route?.custItem; // ✅ kept your original logic
+    const currentRoute = routeRef.current;
+    const woOrRefId = currentRoute.sono || currentRoute?.wonum || currentRoute?.custItem;
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
 
     // ── 4. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postVideoAttachByUrl(fileName);
+    const responseData = await postVideoAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = responseData;
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 5. Chunked upload with progress ──────────────────────────────────
-    // ✅ Replaced uploadVideoToAzureBlob → uploadLargeVideoToAzure
-    await uploadLargeVideoToAzure({
-      videoUri: uploadUri,
-      sasBlobUrl: upload_url,
-      chunkSize: 4 * 1024 * 1024,
-      onProgress: (percent) => {
-        setUploadProgress(percent);
-      },
-    });
+ // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
+const up = { current: 0, target: 0 };
+let speedLastWritten = 0;
+let speedLastTime    = Date.now();
+let currentSpeed     = 0;
 
-    // ── 6. Register in backend ───────────────────────────────────────────
-    // ✅ Kept your original reference_type / work_order_id / reference_id logic
+const uploadSmoother = setInterval(() => {
+  if (up.current < up.target) {
+    const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+    up.current = Math.min(up.current + step, up.target);
+
+    // prevent early 100
+    setUploadProgress(Math.min(99, Math.round(up.current)), currentSpeed);
+  }
+}, 80);
+
+try {
+  const filePath = uploadUri.startsWith('file://')
+    ? uploadUri.replace('file://', '')
+    : uploadUri;
+
+  const task = ReactNativeBlobUtil.fetch(
+    'PUT',
+    upload_url,
+    {
+      'Content-Type': 'application/octet-stream',
+      'x-ms-blob-type': 'BlockBlob',
+    },
+    ReactNativeBlobUtil.wrap(filePath),
+  );
+
+  // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
+  task.uploadProgress((written, total) => {
+    const now     = Date.now();
+    const elapsed = (now - speedLastTime) / 1000;
+    const delta   = written - speedLastWritten;
+    if (elapsed >= 1 && delta > 0) {
+      currentSpeed     = delta / elapsed;   // bytes per second
+      speedLastWritten = written;
+      speedLastTime    = now;
+    }
+    if (total > 0) {
+      const percent = (written / total) * 90;
+      up.target = percent;
+    }
+  });
+
+  const resp = await task;
+
+  if (resp?.respInfo?.status !== 201) {
+    const text = typeof resp?.text === 'function'
+      ? await resp.text()
+      : '';
+    throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
+  }
+
+  // ensure progress reaches 90 smoothly
+  up.target = 90;
+
+} catch (e) {
+  console.error('[Step 5] Upload failed:', e);
+  throw new Error(`Video upload to storage failed: ${e.message}`);
+} finally {
+  clearInterval(uploadSmoother);
+}
+
+    // ── 6. Register in backend (90 → 96%) ───────────────────────────────
+    setUploadProgress(90);
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
-      work_order_id: sono,                                       // ✅ kept
-      reference_id: MathTruncHandler(item?.workorder_step_id),  // ✅ kept
-      reference_type: notesTagsTypes.work_order_step,           // ✅ kept
+      work_order_id: sonoRef.current,
+      reference_id: MathTruncHandler(itemRef.current?.workorder_step_id),
+      reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
       attachment_id: 0,
@@ -516,14 +544,30 @@ const handleMediaCaptured = async (video, type) => {
       action: APIMETHODS.POST,
     };
 
-    const res = await postVideoAttachForBlob(attachmentData);
+    // Slowly creep 90 → 99 so the bar doesn't freeze while API call runs
+    let fakeP = 90;
+    const registerTicker = setInterval(() => {
+      fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
+      setUploadProgress(Math.round(fakeP));
+    }, 500);
+
+    let res;
+    try {
+      res = await postVideoAttachForBlob(attachmentData, uuid);
+    } finally {
+      clearInterval(registerTicker);
+    }
+    setUploadProgress(100);
+
+    if (!res?.success) {
+      throw new Error(res?.message || 'Failed to save attachment record');
+    }
 
     if (res?.success) {
       const attachmentRecord      = res?.data?.attachment;
       const attachmentlinkRecords = res?.data?.attachment_link;
 
       // ── 7. Duplicate check ─────────────────────────────────────────────
-      // ✅ Kept your original post-upload duplicate check position
       const ifFileExists = await checkWorkOrderAttachmentExists(
         attachmentRecord.reference_id,
         attachmentRecord.file_name,
@@ -531,11 +575,11 @@ const handleMediaCaptured = async (video, type) => {
 
       if (ifFileExists) {
         Alert.alert('File Already Exists!');
-        resetLoadingStates(); // ✅ explicit reset
+        resetLoadingStates();
         return;
       }
 
-      // ── 8. Get SAS read URL ────────────────────────────────────────────
+      // ── 8. Get SAS read URL (96 → 100%) ───────────────────────────────
       let sasUrl = null;
       try {
         sasUrl = await getAttachmentSasUrlByPathUrl(
@@ -547,9 +591,6 @@ const handleMediaCaptured = async (video, type) => {
       }
 
       // ── 9. Save locally ────────────────────────────────────────────────
-      setvideoModalVisible(false);
-      setVideoSwitch(false);
-
       await insertAttachment(
         attachmentRecord,
         attachmentRecord?.path_url,
@@ -567,186 +608,128 @@ const handleMediaCaptured = async (video, type) => {
             getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
           }
       // ── 10. handlenoteImageFun ─────────────────────────────────────────
-      // ✅ Kept your original handlenoteImageFun call with all original args
+      // Kept your original handlenoteImageFun call with all original args
       handlenoteImageFun(
         Object.assign(attachmentRecord, {
-          file_path:       attachmentRecord?.path_url,
+          file_path:          attachmentRecord?.path_url,
           original_file_path: sasUrl,
-          thumbnail:       `base64:video/mp4;base64,${attachmentRecord?.thumbnail_content}`,
-          attachment_name: attachmentRecord?.file_name,
+          thumbnail:          'video',
+          attachment_name:    attachmentRecord?.file_name,
         }),
-        item,
+        itemRef.current,  // ← always current, not stale initial-render value
         null,
         null,
         null,
       );
 
-      // ── 11. Success alert ──────────────────────────────────────────────
-      // ✅ Kept your original success alert
+      // ── 11. Close video modal after successful upload ─────────────────
+      closeVideoModal();
     }
-
-    // ── 12. Cleanup local files ──────────────────────────────────────────
-    await RNFS.unlink(originalUri).catch(() => {});
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
 
   } catch (error) {
     console.error('Video upload failed:', error);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    resetLoadingStates(); // ✅ always runs regardless of exit path
+    // Always clean up local temp files — even on failure
+    if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+    resetLoadingStates();
   }
 };
 
   const deleteAttachment = useCallback(
-      async attachName => {
-        if (!attachName) return;
+    async attachName => {
+      if (!attachName) return;
+      const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
+      if (!step) return;
 
-        const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
-        if (!step) return;
+      const normalizedId    = attachName?.toString();
+      const afterDeleteNote = attachmentsRef.current.filter(
+        AttachItem =>
+          !(
+            AttachItem?.attachment_name?.toString() === normalizedId ||
+            AttachItem?.filename?.toString() === normalizedId
+          ),
+      );
+      const stepUpdate = { ...step, attachment_list: afterDeleteNote };
 
-  
-        const normalizedId = attachName?.toString();
-        // const currentIndex = workflowAttachments.findIndex(
-        //   AttachItem =>
-        //     AttachItem?.attachment_name?.toString() === normalizedId ||
-        //     AttachItem?.filename?.toString() === normalizedId,
-        // ); 
-  
-        const afterDeleteNote = workflowAttachments.filter(
-          AttachItem =>
-            !(
-              AttachItem?.attachment_name?.toString() === normalizedId ||
-              AttachItem?.filename?.toString() === normalizedId
-            ),
-        );
-      const stepUpdate = {
-        ...step,
-        attachment_list: afterDeleteNote,
-      };
+      const choiceId      = stepUpdate?.choice_result;
+      const matchedChoice = stepUpdate?.step_choice.find(c => c.choice_id === choiceId);
 
-        const choiceId = stepUpdate?.choice_result;
-        const matchedChoice = stepUpdate?.step_choice.find(
-          choiceObj => choiceObj.choice_id === choiceId,
-        );
-      const yesNoReqStatus = 
-        (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
+      const yesNoReqStatus =
+        (stepUpdate?.type === ContentTypes.YESNO ||
+          stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
           ? matchedChoice?.image_required ?? stepUpdate?.image_required
           : stepUpdate.image_required;
-         const viewFormdeleteAttach = (
-          item?.type === ContentTypes.COMPLETEFORM && item?.step_complete === 1
-        );
-  
-        const needsImageButMissing =
-          (stepUpdate?.image_required || stepUpdate?.type === ContentTypes.SIGNATURE) && stepUpdate.attachment_list?.length === 0;
-        const isOptionalContentTypeWithoutImage =
-          !stepUpdate?.step_required &&
-          stepUpdate.type === ContentTypes.CONTENT_TYPE &&
-          !stepUpdate?.image_required;
-          if (needsImageButMissing || isOptionalContentTypeWithoutImage || yesNoReqStatus || viewFormdeleteAttach) {
 
-          const updatedItem = {
-            ...stepUpdate,
-            step_complete: 0,
-            ...(yesNoReqStatus && {
-            image_required:
-                matchedChoice?.image_required ?? item?.image_required,
-            }),
-          };
-          await updateStepComplete(item?.workorder_step_id, true);
-          await completeStepLevel(updatedItem);
-        } else {
-          await completeStepLevel(stepUpdate);
-        }
-        // if (item?.attachment_list?.length === 0) {
-          setShowWoListModal(false);
-          setActiveAttachment(null);
-        // } else {
-        //   const nextIndex =
-        //     currentIndex >= afterDeleteNote.length
-        //       ? currentIndex - 1
-        //       : currentIndex;
-  
-        //   setActiveAttachment(nextIndex);
-        // }
-        setWorflowAttachments([...afterDeleteNote]);
-        setWorkorderAttachments(prev => (
-          prev?.filter(img =>
-          !(img?.attachment_name?.toString() === normalizedId ||
-            img?.filename?.toString() === normalizedId)
+      const viewFormdeleteAttach =
+        step?.type === ContentTypes.COMPLETEFORM && step?.step_complete === 1;
+
+      const needsImageButMissing =
+        (stepUpdate?.image_required || stepUpdate?.type === ContentTypes.SIGNATURE) &&
+        stepUpdate.attachment_list?.length === 0;
+
+      const isOptionalContentTypeWithoutImage =
+        !stepUpdate?.step_required &&
+        stepUpdate.type === ContentTypes.CONTENT_TYPE &&
+        !stepUpdate?.image_required;
+
+      if (
+        needsImageButMissing ||
+        isOptionalContentTypeWithoutImage ||
+        yesNoReqStatus ||
+        viewFormdeleteAttach
+      ) {
+        const updatedItem = {
+          ...stepUpdate,
+          step_complete: 0,
+          ...(yesNoReqStatus && {
+            image_required: matchedChoice?.image_required ?? item?.image_required,
+          }),
+        };
+        await updateStepComplete(item?.workorder_step_id, true);
+        await completeStepRef.current(updatedItem);
+      } else {
+        await completeStepRef.current(stepUpdate);
+      }
+
+      setShowWoListModal(false);
+      setActiveAttachment(null);
+      setWorflowAttachments([...afterDeleteNote]);
+      setWorkorderAttachments(prev =>
+        prev?.filter(img =>
+          !(
+            img?.attachment_name?.toString() === normalizedId ||
+            img?.filename?.toString() === normalizedId
           )
-        ))
-      },
-      [workflowAttachments],
-    );
-
-  const showWoListFun = flag => {
-    flag ? setShowWoListModal(true) : setShowWoListModal(false);
-  };
-
-    return (
-      <>
-        <View style={WorkFlowStyles.attachmentView}>
-         
-            {workflowAttachments.length > 0  && (<WorkFlowAttachments
-              key={workflowAttachments?.filename || workflowAttachments?.attachment_name}
-              showwoListModal={showwoListModal}
-              media={workflowAttachments}
-              route={route}
-              showWoListFun={showWoListFun}
-              deleteAttachment={deleteAttachment}
-              activeAttachment={activeAttachment}
-              navigation={navigation}
-              sono={sono}
-              setShowWoListModal={setShowWoListModal}
-              />)}
-        </View>
-
-         {attachPickerModal && (<AttachPickerModal
-                    
-                      handleAttachPickerModal={handleCloseModal}
-                      handleAttachPickerCloseModal={attachPickerModal}
-  
-          navigation={navigation}
-          route={route}
-          selectedStep={item}
-          handleimg={handleimgChange}
-          handleNextPageNavigation={handleTakeaPhoto}
-          handleVideoPageNavigation={handleTakeaVideo}
-          reference_id={MathTruncHandler(item?.workorder_step_id)}
-          reference_type={notesTagsTypes.work_order_step}
-    
-                    />)}
-
-        {cameraModalVisible && (<CameraModal
-          handleCameraModal={handleCloseCameraModal}
-          handleCameraCloseModal={cameraModalVisible}
-          navigation={navigation}
-          route={route}
-          takePicture={takePicture}
-          switchCameraFun={switchCameraFun}
-          cameraFlip={cameraSwitch}
-          setcameraSwitch={setcameraSwitch}
-          loading={cameraLoading}
-          setloading={setcameraLoading}
-        />)}
-
-        
-      {videoModalVisible && (<VideoModal
-        handleVideoModal={handleCloseVideoModal}
-        handleVideoCloseModal={videoModalVisible}
-        switchCameraFun={switchVideoFun}
-        takeVideo={handleStartRecording}
-        stopRecording={stopRecording}
-        RecVideo={RecVideo}
-        cameraFlip={videoSwitch}
-        isSaving={cameraLoading}
-      />)}
-      <VideoUploadProgressModal
-  visible={isVideoUploading}
-  progress={uploadProgress}
-/>
-      </>
+        )
       );
-}
+    },
+    [],  // ← no deps, uses refs
+  );
+
+  const showWoListFun = flag => setShowWoListModal(!!flag);
+
+  return (
+    <>
+      {expanded && workflowAttachments.length > 0 && (
+        <View style={WorkFlowStyles.attachmentView}>
+          <WorkFlowAttachments
+            key={`${item.workorder_step_id}_${workflowAttachments?.length}`}
+            showwoListModal={showwoListModal}
+            media={workflowAttachments}
+            route={route}
+            showWoListFun={showWoListFun}
+            deleteAttachment={deleteAttachment}
+            activeAttachment={activeAttachment}
+            navigation={navigation}
+            sono={sono}
+            setShowWoListModal={setShowWoListModal}
+          />
+        </View>
+      )}
+    </>
+  );
+};
 
 export default React.memo(RenderWorkFlowAttachments);

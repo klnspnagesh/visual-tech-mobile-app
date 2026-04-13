@@ -336,8 +336,14 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 
   const wolinkedTechs = useCallback(async () => {
+    const uniqueTechData = Object.values(
+      TechData.reduce((acc, item) => {
+        acc[item.technician_code] = item;
+        return acc;
+      }, {})
+    );
     const wotechs = await Promise.all(
-      TechData.map(async item => {
+      uniqueTechData?.map(async item => {
         const technicianId = item?.technician_code;
 
         return new Promise((resolve, reject) => {
@@ -366,7 +372,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     return wotechs.filter(tech => tech !== null);
   }, [TechData]);
 
-    const fetchTechnicians = async () => {
+    const getAllTechnicians = async () => {
       try {
         const technicians = await wolinkedTechs();
         setWoTechinicians(technicians);
@@ -377,7 +383,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   useLayoutEffect(() => {
     measure();
-    fetchTechnicians();
+    getAllTechnicians();
   }, []);
 
     return (
@@ -406,7 +412,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   <View style={WoDetailsStyles.servicedatenewView}>
 
                   {subscribedPackages?.hasVisualTechLabor && (
-                    <View>
+                    <View style={{display:'none'}}>
                       <Pressable
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}

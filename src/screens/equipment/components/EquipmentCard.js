@@ -230,8 +230,8 @@ const EquipmentCard = ({
     setcardViewExpanded(true);
   };
 
-  const handleNewTagPush = tag => {
-    pageName === "equipment"  && setTagsArr(prevTags => [...prevTags, tag]);
+    const handleNewTagPush = tag => {
+    pageName === "equipment"  && getEquipmentTags();
     setServiceId('');
   };
   const handleClearAction = () => {
@@ -256,7 +256,6 @@ const EquipmentCard = ({
     };
 
   const getWoEquipmentAttachments = async (item) => {
-    console.log(item?.equipment_id,'item?.equipment_id')
     try {
       db.transaction(tx => {
         tx.executeSql(

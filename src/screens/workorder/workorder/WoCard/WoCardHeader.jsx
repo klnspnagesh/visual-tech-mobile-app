@@ -25,6 +25,7 @@ const WoCardHeader = ({
   const { fontSize, iconSize } = useFontSize();
   const statusData = useLabourStore(state => state.statusData);
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -58,7 +59,7 @@ const WoCardHeader = ({
           <Text
             style={Workorderstyles.woNameTextname(fontSize)}
             numberOfLines={1}>
-            #{interfaceNumber}
+            #{headerNumber}
           </Text>
         </View>
 
@@ -112,6 +113,7 @@ const WoCardHeader = ({
           ModalVisible={() => setMemoryBoardPreview(false)}
           handleModal={MemoryBoardPreview}
           navigation={navigation}
+          assignmentId={assignId}
           preview={selectedItem}
           removeItem={removeMemoryItem}
           mBoardProps={{

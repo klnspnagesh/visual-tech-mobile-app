@@ -446,6 +446,7 @@ const EquipmentWorkFlows = ({
               {workflows.map((it, index) => (
                 <Pressable
                   style={{width: '100%'}}
+                  disabled={true}
                   onPress={() => {
                     saveFlagForTabRender(true);
                     SubNavigation({
@@ -464,8 +465,8 @@ const EquipmentWorkFlows = ({
                         pageName: route?.params?.pageName,
                         from_screen: route?.params?.from_screen,
                         route: route?.params,
-                        woName: route?.params?.woName || '',
-                        assignmentId: it.assignment_id,
+                        woName: route?.params?.woName || route?.params?.route.woName || '',
+                        assignmentId: MathTruncHandler(it.assignment_id),
                       },
                       navigation: navigation,
                     });

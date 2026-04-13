@@ -80,7 +80,7 @@ export const getWorkorderAttachments = async (
   } catch (error) {}
 };
 
-export const shareFun = async item => {
+export const shareFun = async (item,custId) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = await getUserFromStorageAsync('companyId')
@@ -104,9 +104,10 @@ export const shareFun = async item => {
     `woid=${item?.id}&assign_id=${assignIdValue}`
   );
 
+  const customerId = item?.Customer?.id ? item.Customer.id : custId;
   const message =
     Environment.shareUrl +
-    `#/WoDetails/${woidAndAssign}/${item?.Customer.id}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
+    `#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserName}/${encodedPass}/${Company}/1/${enabledTraining}`;
 
   Share.share({ message }).catch();
 };

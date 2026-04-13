@@ -52,10 +52,14 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
   const TechData = useAssignmentTechnicians(assignId);
       
 
+  const hadAttachmentsFromParams = React.useRef(false);
+ 
+ 
   const getAttachemetnsList = React.useCallback(async() => {
     if (attachmentList.length > 0) {
+      hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    } else if (!isConnected) {
+    } else if (!isConnected || hadAttachmentsFromParams.current) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     }  else {
       if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
@@ -63,6 +67,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
       }
     }
   }, [attachmentList, assignId, isConnected]);
+ 
 
   React.useEffect(() => {
     getAttachemetnsList();
@@ -116,6 +121,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
           console.error(error, 'insertAttachmentLink error');
         }
         setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
+        setGalleryAttachments(newUpdatedAttachments);
       } catch (bgError) { }
     } catch (error) { }
   };
@@ -269,7 +275,6 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (isMedia) {
       SetWoImage(currentItem);
       setImageindex(idx);
-
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
         workOrderAttachments: galleryAttachments,
@@ -284,6 +289,7 @@ const showPdfFun = async (attachObj, realIndex) => {
           removeAttachment(name, { updateIndex: false }),
         screenName: 'WorkOrderList',
         specificStepItem: attachmentItem?.reference_id,
+         assignId: assignId,
       });
 
       return;
@@ -295,7 +301,7 @@ const showPdfFun = async (attachObj, realIndex) => {
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: attachObj?.attachment_name || attachmentsFromDB?.[idx]?.filename,
+          fileName: attachObj?.attachment_name || attachObj?.filename || attachmentsFromDB?.[idx]?.filename,
           filePath: attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path ||  attachObj?.original_path_url,
           action: 'view',
         },
@@ -374,7 +380,8 @@ if(!isItLongPress){
     TotalAttachmentsFilter: name =>
       removeAttachment(name, { updateIndex: false }),
     screenName: "WorkOrderList",
-    refreshKey: Date.now() 
+    refreshKey: Date.now() ,
+    assignId: assignId,
   })};
 };
  const round = v => PixelRatio.roundToNearestPixel(v);

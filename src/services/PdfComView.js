@@ -673,8 +673,7 @@ const PdfComView = ({route, navigation}) => {
                 choic?.response === field_stepType,
               );
               fieldValue = field.isChecked() ? 'checked' : 'unchecked';
-
-              const existed_choice_result = JSON.parse(woStep?.choice_result);
+              const existed_choice_result = woStep?.choice_result ? JSON.parse(woStep?.choice_result) : null;
               if(existed_choice_result?.choice_result == choices?.workflow_step_choice_id &&
                fieldValue === 'checked' && field_stepType !== 'CheckBox'){
                 return;

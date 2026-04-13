@@ -450,7 +450,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
       const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-      getWoStatsBasedOnId(Number(sono), { workflow: true });
+        getWoStatsBasedOnId(Number(sono), {
+        workflow: true,
+        ...(removeIds.length > 0 && { attachment: true }),
+      });
     }
     // 5️⃣ Batch update
     await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
@@ -1509,8 +1512,8 @@ const HandleWrkflwErrClose = () => {
         }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets={true}
-        style={{marginBottom: 30}}
+        // automaticallyAdjustKeyboardInsets={true}
+        style={{marginBottom:30}}
         // contentContainerStyle={{paddingBottom: 0 }}
         onContentSizeChange={(contentWidth, contentHeight) => {
             if(unSelectingItem){

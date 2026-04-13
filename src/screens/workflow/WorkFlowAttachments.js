@@ -248,7 +248,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       return require('../../assets/Images/word.png');
     if (thumbnail?.includes('application/vnd.ms-excel'))
       return require('../../assets/Images/excel.png');
-    if (thumbnail?.includes('video/'))
+    if (thumbnail === 'video' || thumbnail?.includes('video/'))
       return require('../../assets/Images/videoimage.png');
     if (thumbnail?.includes('audio/'))
       return require('../../assets/Images/audio.png');

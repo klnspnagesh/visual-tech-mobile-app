@@ -42,6 +42,7 @@ import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveIm
 import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
 import { scale } from '../../utils/Responsive';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -56,6 +57,8 @@ const Library = ({ route, navigation }) => {
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const { width } = useWindowDimensions();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const labourStatus = useLabourStore(state => state.labourStatus);
+  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 
 
   const ITEM_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize) + 7;
@@ -104,8 +107,22 @@ const Library = ({ route, navigation }) => {
 
   const getPreviousWorkorders = React.useCallback(async () => {
     setLoading(true);
-    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-    setWorkorderAttachments(attachmentList);
+    const dbAttachments = await getWorkOrderAttachments(route?.params?.sono);
+    setWorkorderAttachments(prev => {
+      if (!prev?.length) return dbAttachments;
+      // Build a set of filenames already confirmed in the DB
+      const dbNames = new Set(
+        dbAttachments
+          .map(a => a?.file_name ?? a?.attachment_name ?? a?.filename)
+          .filter(Boolean)
+      );
+      // Keep optimistic context items not yet persisted to the DB
+      const optimisticOnly = prev.filter(a => {
+        const name = a?.attachment_name ?? a?.file_name ?? a?.filename;
+        return name && !dbNames.has(name);
+      });
+      return [...dbAttachments, ...optimisticOnly];
+    });
     setLoading(false);
   }, [route?.params?.sono]);
   React.useEffect(() => {
@@ -417,7 +434,7 @@ return (
 };
 
   return (
-    <View style={LibraryStyles.mainView}>
+    <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
 
       {!loading ? (
        <FlashList

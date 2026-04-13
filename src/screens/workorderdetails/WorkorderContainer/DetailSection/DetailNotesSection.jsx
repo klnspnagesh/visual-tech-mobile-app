@@ -188,7 +188,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                 notesByIdMap
                   ?.map(n => ({ ...n, note_id: String(n.note_id) })) // normalize once
                   .sort((a, b) => b.note_id.localeCompare(a.note_id))
-                  .slice(0, 3)
+                  // .slice(0, 3)
                   .map((item, index) => (
                     <NotesItem
                       key={item.id}

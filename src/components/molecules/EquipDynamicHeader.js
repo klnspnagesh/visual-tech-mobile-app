@@ -63,6 +63,14 @@ import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForB
 import Strings from '../../utils/Strings';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+
+const formatSpeed = (bps) => {
+  if (!bps || bps <= 0) return null;
+  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
+  return '< 1 KB/s';
+};
 
 const EquipDynamicHeader = ({
   route,
@@ -92,6 +100,7 @@ const EquipDynamicHeader = ({
   const [cameraModalVisible, setcameraModalVisible] = React.useState(false);
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
 const [uploadProgress, setUploadProgress] = React.useState(0);
+  const [uploadSpeed, setUploadSpeed] = React.useState(0);
   const [isVideoUploading, setIsVideoUploading] = React.useState(false);
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
@@ -199,10 +208,15 @@ const handleMediaCaptured = async (video, type) => {
     setcameraLoading(false);
     setIsVideoUploading(false);
     setUploadProgress(0);
+    setUploadSpeed(0);
   };
 
+  // Declared outside try so finally can delete them even on failure
+  let originalUri;
+  let uploadUri;
+
   try {
-    const originalUri = decodeURIComponent(video.path);
+    originalUri = decodeURIComponent(video.path);
 
     // ── 1. Size check ────────────────────────────────────────────────────
     const stat = await RNFS.stat(originalUri);
@@ -210,12 +224,12 @@ const handleMediaCaptured = async (video, type) => {
 
     if (fileSizeMB > 1500) {
       Alert.alert('Video too large', 'Please record shorter video (max ~1.5 GB).');
-      resetLoadingStates(); // ✅ explicit reset
+      resetLoadingStates();
       return;
     }
 
     // ── 2. Optional compression ──────────────────────────────────────────
-    let uploadUri = originalUri;
+    uploadUri = originalUri;
     if (fileSizeMB > 80) {
       uploadUri = await Video.compress(originalUri, {
         compressionMethod: 'auto',
@@ -228,29 +242,85 @@ const handleMediaCaptured = async (video, type) => {
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
 
     // ── 4. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postVideoAttachByUrl(fileName);
+    const responseData = await postVideoAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = responseData;
 
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 5. Chunked upload with progress ──────────────────────────────────
-    // ✅ Replaced uploadVideoToAzureBlob → uploadLargeVideoToAzure
-    await uploadLargeVideoToAzure({
-      videoUri: uploadUri,
-      sasBlobUrl: upload_url,
-      chunkSize: 4 * 1024 * 1024,
-      onProgress: (percent) => {
-        setUploadProgress(percent);
-      },
-    });
+     // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
+    const up = { current: 0, target: 0 };
+    let speedLastWritten = 0;
+    let speedLastTime    = Date.now();
+    let currentSpeed     = 0;
 
-    // ── 6. Register in backend ───────────────────────────────────────────
-    // ✅ Kept your original reference_type / work_order_id / reference_id logic
+    const uploadSmoother = setInterval(() => {
+      if (up.current < up.target) {
+        const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+        up.current = Math.min(up.current + step, up.target);
+
+        // prevent early 100
+        setUploadProgress(Math.min(99, Math.round(up.current)));
+        setUploadSpeed(currentSpeed);
+      }
+    }, 80);
+    
+    try {
+      const filePath = uploadUri.startsWith('file://')
+        ? uploadUri.replace('file://', '')
+        : uploadUri;
+    
+      const task = ReactNativeBlobUtil.fetch(
+        'PUT',
+        upload_url,
+        {
+          'Content-Type': 'application/octet-stream',
+          'x-ms-blob-type': 'BlockBlob',
+        },
+        ReactNativeBlobUtil.wrap(filePath),
+      );
+    
+      // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
+      task.uploadProgress((written, total) => {
+        const now     = Date.now();
+        const elapsed = (now - speedLastTime) / 1000;
+        const delta = Math.max(1, written - speedLastWritten);
+        if (elapsed >= 0.3 && delta > 0) {
+          currentSpeed     = delta / elapsed;
+          speedLastWritten = written;
+          speedLastTime    = now;
+          setUploadSpeed(currentSpeed);
+        }
+        if (total > 0) {
+          const percent = (written / total) * 90;
+          up.target = percent;
+        }
+      });
+    
+      const resp = await task;
+    
+    const status = resp?.respInfo?.status;
+
+
+if (status !== 201) {
+  throw new Error(`Upload failed with status ${status}`);
+}
+    
+      // ensure progress reaches 90 smoothly
+      up.target = 90;
+    
+    } catch (e) {
+      console.error('[Step 5] Upload failed:', e);
+      throw new Error(`Video upload to storage failed: ${e.message}`);
+    } finally {
+      clearInterval(uploadSmoother);
+    }
+    // ── 6. Register in backend (90 → 96%) ───────────────────────────────
+    setUploadProgress(90);
     const attachmentData = {
       file_type: 'video/mp4',
       filename: filename,
-      work_order_id: route?.params?.sono,
-      reference_id: route?.params?.equipmentId,
+      work_order_id: MathTruncHandler(route?.params?.sono),
+      reference_id: MathTruncHandler(route?.params?.equipmentId),
       reference_type: notesTagsTypes.equipment,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
@@ -259,15 +329,30 @@ const handleMediaCaptured = async (video, type) => {
       device_local_db_id: '2',
       action: APIMETHODS.POST,
     };
+    // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
+    let fakeP = 90;
+    const registerTicker = setInterval(() => {
+      fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
+      setUploadProgress(Math.round(fakeP));
+    }, 500);
 
-    const res = await postVideoAttachForBlob(attachmentData);
+    let res;
+    try {
+      res = await postVideoAttachForBlob(attachmentData, uuid);
+    } finally {
+      clearInterval(registerTicker);
+    }
+    setUploadProgress(100);
+
+  if (!res?.success) {
+  throw new Error(JSON.stringify(res));
+}
 
     if (res?.success) {
       const attachmentRecord      = res?.data?.attachment;
       const attachmentlinkRecords = res?.data?.attachment_link;
 
       // ── 7. Duplicate check ─────────────────────────────────────────────
-      // ✅ Kept your original post-upload duplicate check position
       const ifFileExists = await checkWorkOrderAttachmentExists(
         attachmentRecord.reference_id,
         attachmentRecord.file_name,
@@ -275,11 +360,11 @@ const handleMediaCaptured = async (video, type) => {
 
       if (ifFileExists) {
         Alert.alert('File Already Exists!');
-        resetLoadingStates(); // ✅ explicit reset
+        resetLoadingStates();
         return;
       }
 
-      // ── 8. Get SAS read URL ────────────────────────────────────────────
+      // ── 8. Get SAS read URL (96 → 100%) ───────────────────────────────
       let sasUrl = null;
       try {
         sasUrl = await getAttachmentSasUrlByPathUrl(
@@ -311,21 +396,23 @@ const handleMediaCaptured = async (video, type) => {
         ...attachmentRecord,
         file_path: attachmentRecord?.path_url,
         original_file_path: sasUrl,
+        attachment_type: attachmentRecord?.file_type,
+        id: attachmentRecord.attachment_id,
+        uuid_uuid: attachmentRecord?.uuid_uuid ?? uuid,
       });
 
       // ── 10. Success alert ────────────────────────────────────────────
       // ✅ Kept your original success alert
     }
 
-    // ── 11. Cleanup local files ──────────────────────────────────────────
-    await RNFS.unlink(originalUri).catch(() => {});
-    if (uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
-
   } catch (error) {
     console.error('Video upload failed:', error);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    resetLoadingStates(); // ✅ always runs regardless of exit path
+    // Always clean up local temp files — even on failure
+    if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
+    if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+    resetLoadingStates();
   }
 };
 
@@ -715,6 +802,9 @@ const handleMediaCaptured = async (video, type) => {
         handleVideoPageNavigation={handleTakeaVideo}
         reference_id={MathTruncHandler(route?.params?.equipmentId)}
         reference_type={notesTagsTypes.equipment}
+        isVideoUploading={isVideoUploading}
+        uploadProgress={uploadProgress}
+        uploadSpeed={uploadSpeed}
       />)}
 
       {cameraModalVisible && (
@@ -737,6 +827,7 @@ const handleMediaCaptured = async (video, type) => {
       <VideoUploadProgressModal
   visible={isVideoUploading}
   progress={uploadProgress}
+  speed={uploadSpeed}
 />
     </View>
   );

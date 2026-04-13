@@ -19,7 +19,7 @@ import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContain
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 
-const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status}) => {
+const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status,openShareModal}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -94,9 +94,11 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
       const woidAndAssign = encodeURIComponent(`woid=${id}&assign_id=${assignId}`);
 
-      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${customerData?.id}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
+     const customerId = customerData?.id ? customerData?.id : custId;
 
-      openModal("SHARE", Url)
+      const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
+
+      openShareModal("SHARE", Url,customerData?.id ? customerData?.id : custId)
     } catch (error) {
     }
   };
@@ -178,7 +180,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
 
                 <Pressable 
-                style={{marginLeft: scale(10)}}
+                style={{marginLeft: scale(6)}}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >

@@ -6,6 +6,8 @@ import {
   StyleSheet,
   RefreshControl,
   Pressable,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import {
   Collapse,
@@ -71,8 +73,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
     assignmentId
   } = route?.params;
-  const orientation = HandleModeChange();
-  const isTablet = DeviceInfo.isTablet();
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -83,19 +83,17 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const statusData = useLabourStore(state => state.statusData);
+  const labourStatus = useLabourStore(state => state.labourStatus);
+  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 
   const [initialLoading, setInitialLoading] = useState(false);
 
   const [additionalFields, setAdditionalFields] = useState([]);
 
   const [selComTypeModal, setSelComTypeModal] = useState(false);
-  const [createEqpenable, setCreateEqpenable] = useState(false);
-  const [contactDelete, setContactDelete] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const scrollRef = useRef(null);
-  const [rightEndY, setRightEndY] = useState(0);
-  const [tagsStartY, setTagsStartY] = useState(0);
 
 
 
@@ -164,15 +162,10 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const {subscribedPackages} = UseAppContext()
 
 
-  const getEnablevalues = async () => {
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
-    setCreateEqpenable(equipment_enable);
-  };
 
 
   useEffect(() => { 
      triggerApiIfNeeded();
-      getEnablevalues();
 
   }, [ getWorkOrdersDetails]);
 
@@ -198,7 +191,6 @@ const isFieldVisible = fieldName =>
   const closeShowMessageModalhandler = () => {
     setMessageModalVisible(false);
     setShowMessage('');
-    setContactDelete(false);
   }
 
 
@@ -215,6 +207,11 @@ const isFieldVisible = fieldName =>
   }
 
   return (
+    <KeyboardAvoidingView
+style={{flex:1}}
+ behavior={Platform.OS === "ios" ? "padding" : "height"}
+ keyboardVerticalOffset={180}
+>
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
@@ -229,7 +226,7 @@ const isFieldVisible = fieldName =>
       ) : (
         <View
           pointerEvents={
-            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+            (statusData?.complete_status == 1 || laburStatusHalt) ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
@@ -310,6 +307,7 @@ const isFieldVisible = fieldName =>
         </View>
       )}
     </ScrollView>
+      </KeyboardAvoidingView>
   );
 };
 

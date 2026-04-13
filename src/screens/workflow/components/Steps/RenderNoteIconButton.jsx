@@ -13,7 +13,6 @@ const RenderNoteIconButton = ({ item }) => {
   const { iconSize } = useFontSize();
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
    const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
-  const toggleStep = useWorkflowUIStore(state => state.toggleStep);
   // ✅ Memoize derived values so they only recompute when `item` changes
   const { hasNotes, isRequired, Icon, iconStyle, iconSizeValue } = useMemo(() => {
     const choiceId = item?.choice_result;
@@ -53,8 +52,12 @@ const RenderNoteIconButton = ({ item }) => {
 
   // ✅ Stable handler
   const handleNote = useCallback(() => {
-// toggleStep(item.workorder_step_id);
-    openAttachNoteModal("note", item.workorder_step_id);
+    const noteCallbacks = useWorkflowUIStore.getState().noteStepCallbacks[item.workorder_step_id];
+    if (noteCallbacks?.openNoteModal) {
+      noteCallbacks.openNoteModal();
+    } else {
+      openAttachNoteModal('note', item.workorder_step_id);
+    }
   }, [item.workorder_step_id]);
 
   return (
