@@ -123,17 +123,20 @@ const PartsCatalogCard = ({
               </Text>
             )}
           {description && (
-            <View style={{ width: '60%' }}>
+            <View>
               <Text style={styles.subtitle}>
                 Description  : {description}
               </Text>
             </View>
           )}
 
-            <Text style={styles.stock}>
-              {stock} in Stock
-            </Text>
-
+            {/* </View> */}
+          <View style={{ height: 40,marginTop: 2 }}>
+            <View style={styles.stockContainer}>
+              <Text style={styles.stock}>
+                {stock} in Stock
+              </Text>
+            </View>
             <View style={styles.floatingContainer}>
               <CartItemCounter
                 handleAddPress={handleAddPress}
@@ -147,13 +150,8 @@ const PartsCatalogCard = ({
                 editingPartNumber={editingPartNumber}
                 setEditingPartNumber={setEditingPartNumber}
               />
-
-              
-
-
-         
-
             </View>
+          </View>
         {isCostMethod && product?.data?.length === 0 ? (
       <Text>No serial parts to add</Text>
     ) : null}
@@ -212,14 +210,19 @@ const styles = StyleSheet.create({
   stock: {
     color: Colors.DEFAULTGREEN,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    marginTop: 4,
-    fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    // marginTop: 4,
+    fontSize:isTablet() ? responsiveFont(7.5) : responsiveFont(16),
   },
   floatingContainer: {
     position: 'absolute',
-    bottom: 5,
+    bottom: 0,
     right: 5,
   },
+  stockContainer: {
+  justifyContent: 'center',   // ✅ vertical center
+  // alignItems: 'center',       // ✅ horizontal center (optional)
+  height: '100%',             // important if parent has height
+},
   valueText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,

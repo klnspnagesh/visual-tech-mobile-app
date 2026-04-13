@@ -435,6 +435,7 @@ const styles = StyleSheet.create({
         borderColor: '#ccc',
         borderLeftWidth: 1.5,
         borderRightWidth: 1.5,
+        marginLeft:4,
         borderBottomWidth:
             isIndexMatch ? 1.5 : 0,
         borderBottomEndRadius:

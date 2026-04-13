@@ -432,6 +432,7 @@ const styles = StyleSheet.create({
     renderItemContainer: (isIndexMatch) => ({
         borderColor: '#ccc',
         borderLeftWidth: 1.5,
+        marginLeft:4,
         borderRightWidth: 1.5,
         borderBottomWidth:
             isIndexMatch ? 1.5 : 0,
