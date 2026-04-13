@@ -360,6 +360,9 @@ const handleMediaCaptured = async (video, type) => {
     }
     cameraRef?.current?.stopRecording();
     isRecordingRef.current = false;
+    setvideoModalVisible(false);
+        setDetailsHeaderModalVisable(false);
+  setVideoSwitch(false);
     stopRecordingHandler()
   };
   const refreshnewEquipment = () => {
