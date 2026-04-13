@@ -305,7 +305,7 @@ export const insertAssignments = async asigData => {
       tx => {
         asigData.forEach(assignment => {
           tx.executeSql(
-            'INSERT INTO assignment (assignment_id, sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT OR REPLACE INTO assignment (assignment_id, sponsor_id, status, note, scheduled, scheduled_time, transaction_id, technician_code, interface_number, work_order_id, reference_id, reference_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
               assignment.assignment_id,
               assignment.sponsor_id,

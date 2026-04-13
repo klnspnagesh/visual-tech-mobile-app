@@ -52,10 +52,14 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
   const TechData = useAssignmentTechnicians(assignId);
       
 
+  const hadAttachmentsFromParams = React.useRef(false);
+ 
+ 
   const getAttachemetnsList = React.useCallback(async() => {
     if (attachmentList.length > 0) {
+      hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    } else if (!isConnected) {
+    } else if (!isConnected || hadAttachmentsFromParams.current) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     }  else {
       if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
@@ -63,6 +67,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
       }
     }
   }, [attachmentList, assignId, isConnected]);
+ 
 
   React.useEffect(() => {
     getAttachemetnsList();
@@ -74,6 +79,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
       try {
         const originalImagesOfWo = await getWoOriginalImages(woId);
         const WoAttachmentLinks = await getWoAttachmentLinks(woId);
+        console.log(Woattachments,originalImagesOfWo,'ldkjlkwirtuieor',WoAttachmentLinks)
         let updatedAttachments;
         if (galleryAttachments?.length > 0) {
           updatedAttachments = galleryAttachments.data.map(attachment => {
