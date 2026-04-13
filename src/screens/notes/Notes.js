@@ -304,10 +304,16 @@ const Notes = ({route, navigation}) => {
      upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
-      setNoteList(prevNotes => [targetObj, ...prevNotes]);
-      upsertNotesById([targetObj, ...prevNotes], sono);
-      setNoteListforFilter(prevNotes => [targetObj, ...prevNotes]);
+      setNoteList(prev => {
+        const updated = [targetObj, ...prev];
+
+        // IMPORTANT: use same updated array everywhere
+        upsertNotesById(updated, sono);
+        setNoteListforFilter(updated);
+        return updated;
+      })
     }
+ 
   };
 
   const getcustomerpageNotes = React.useCallback(() => {

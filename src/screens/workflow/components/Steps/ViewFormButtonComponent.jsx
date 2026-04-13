@@ -124,7 +124,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       }
       // Save to API
       try {
-        await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
+        PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
         setWorkorderAttachments(prev => {
         const index = prev?.findIndex(
           attachment =>
