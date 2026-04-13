@@ -13,6 +13,9 @@ import Strings from '../../../utils/Strings';
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
       const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
+      const allWoAssignAndWoIds = useWorkOrderListStore(
+            (state) => state.allWoAssignAndWoIds
+          );
 
     useFocusEffect(
        useCallback(() => {
@@ -71,7 +74,10 @@ const setSocketUpdate = useCallback(
             assignmentId,
             obj?.reference_type
           );
-          store.upsertContactById(workorder?.contact, sono)
+          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono)
+          if (workOrderExist) {
+            store.upsertContactById(workorder?.contact, sono)
+          }
           if(Tech_Id !== technicianId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);

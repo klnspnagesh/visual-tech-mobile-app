@@ -16,7 +16,14 @@ const SIZE = 100;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-export function VideoUploadProgressModal({ visible, progress }) {
+const formatSpeed = (bps) => {
+  if (!bps || bps <= 0) return 'Calculating...';
+  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
+  if (bps >= 1024) return `${Math.round(bps / 1024)} KB/s`;
+  return '< 1 KB/s';
+};
+
+export function VideoUploadProgressModal({ visible, progress, speed = 0 }) {
   const animatedProgress = useRef(new Animated.Value(0)).current;
   const spinAnim         = useRef(new Animated.Value(0)).current;
   const spinLoopRef      = useRef(null);
@@ -165,7 +172,7 @@ export function VideoUploadProgressModal({ visible, progress }) {
               ? 'Getting ready…'
               : isDone
               ? 'Saved successfully'
-              : `${Math.round(progress)}% uploaded`}
+              : formatSpeed(speed)}
           </Text>
 
           {/* ── Footer ── */}

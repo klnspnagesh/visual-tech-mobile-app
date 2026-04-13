@@ -39,6 +39,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 import Search from '../../search/Search';
+import { notesTagsTypes } from '../../../../utils/constants';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -71,8 +72,11 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               } catch (error) {}
             }),
           );
-          setData(updatedData);
-          setFileteredWorkorders(updatedData)
+          const filteredList = updatedData?.filter(
+            (item)=> item?.reference_type !== notesTagsTypes.unapplied_time
+          )
+          setData(filteredList);
+          setFileteredWorkorders(filteredList)
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);
         }
