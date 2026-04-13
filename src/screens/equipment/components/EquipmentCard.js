@@ -258,7 +258,6 @@ const EquipmentCard = ({
     };
 
   const getWoEquipmentAttachments = async (item) => {
-    console.log(item?.equipment_id,'item?.equipment_id')
     try {
       db.transaction(tx => {
         tx.executeSql(
