@@ -173,9 +173,11 @@ React.useEffect(() => {
     'EventListener for Equipment Library add',
     inpObj => {
       setGalleryAttachments(prevState => {
-        const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
-        if (exists) {
-          return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
+        if (inpObj?.uuid_uuid != null) {
+          const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
+          if (exists) {
+            return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
+          }
         }
         return [...prevState, inpObj];
       });
