@@ -416,19 +416,29 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   const normalizedId = attachName.toString();
  
   setGalleryAttachments(prev => {
-    const currentIndex = prev.findIndex(
-      item =>
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
-    );
+    const currentIndex = prev?.findIndex(item => {
+      const name1 = item?.attachment_name?.toString();
+      const name2 = item?.filename?.toString();
+      const filePath = item?.file_path?.toString();
  
-    const updated = prev.filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        )
-    );
+      return (
+        name1 === normalizedId ||
+        name2 === normalizedId ||
+        filePath?.includes(normalizedId)
+      );
+    });
+ 
+    const updated = prev?.filter(item => {
+      const name1 = item?.attachment_name?.toString();
+      const name2 = item?.filename?.toString();
+      const filePath = item?.file_path?.toString();
+ 
+      return !(
+        name1 === normalizedId ||
+        name2 === normalizedId ||
+        filePath?.includes(normalizedId)
+      );
+    });
  
     if (updated.length > 0 && currentIndex !== -1) {
       const nextIndex =
