@@ -230,8 +230,13 @@ const EquipmentCard = ({
     setcardViewExpanded(true);
   };
 
-  const handleNewTagPush = tag => {
-    pageName === "equipment"  && setTagsArr(prevTags => [...prevTags, tag]);
+  // const handleNewTagPush = tag => {
+  //   pageName === "equipment"  && setTagsArr(prevTags => [...prevTags, tag]);
+  //   setServiceId('');
+  // };
+
+    const handleNewTagPush = tag => {
+    pageName === "equipment"  && getEquipmentTags();
     setServiceId('');
   };
   const handleClearAction = () => {
