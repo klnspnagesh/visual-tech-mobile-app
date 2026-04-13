@@ -231,7 +231,9 @@ const EquipmentCard = ({
   };
 
   const handleNewTagPush = tag => {
-    pageName === "equipment"  && setTagsArr(prevTags => [...prevTags, tag]);
+    if (pageName === "equipment") {
+      getEquipmentTags();
+    }
     setServiceId('');
   };
   const handleClearAction = () => {

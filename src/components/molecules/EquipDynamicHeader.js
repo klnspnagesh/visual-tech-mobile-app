@@ -396,6 +396,9 @@ if (status !== 201) {
         ...attachmentRecord,
         file_path: attachmentRecord?.path_url,
         original_file_path: sasUrl,
+        attachment_type: attachmentRecord?.file_type,
+        id: attachmentRecord.attachment_id,
+        uuid_uuid: attachmentRecord?.uuid_uuid ?? uuid,
       });
 
       // ── 10. Success alert ────────────────────────────────────────────
