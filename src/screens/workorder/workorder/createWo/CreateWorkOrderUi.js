@@ -3038,7 +3038,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       'zip_code',
                     )}
-                    value={CityTypeObj?.zip_code || workOrderData?.zip_code}
+                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code)?.toString()}
                     placeholder={
                       'Search for zip to display'
                     }
