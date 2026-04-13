@@ -180,7 +180,7 @@ const searchFilterFunction = (text) => {
 
   if (text) {
     const newData = additionalContacts.filter(item => {
-      const itemName = `${item?.first_name || ''} ${item?.last_name || ''} ${item?.name || ''} ${item?.telephone || ''} ${item?.email || ''}`.toLowerCase();
+      const itemName = `${item?.first_name || ''} ${item?.last_name || ''} ${item?.name || ''} ${item?.telephone || ''} ${item?.email || ''} ${item?.note}`.toLowerCase();
       const searchText = text.toLowerCase();
       return itemName.includes(searchText);
     });
@@ -261,7 +261,7 @@ const searchFilterFunction = (text) => {
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
-             {filteredContacts?.length >= 1 &&
+             {(filteredContacts?.length >= 1 || search.length !== 0) &&
               <View style={{ marginTop: 6 }}>
         <Search
           onChangeText={text => searchFilterFunction(text)}

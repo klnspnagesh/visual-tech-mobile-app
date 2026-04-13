@@ -167,6 +167,7 @@ useEffect(() => {
 
     const newData = equipmentList.filter(item => {
       const itemData = [
+        item?.equipment_type,
         item?.equipment_name,
         item?.name,
         item?.tag_id,
@@ -237,7 +238,7 @@ useEffect(() => {
           </Pressable>
         </CollapseHeader>
         <CollapseBody>
-        {filteredEquipment?.length >= 1 &&
+        {(filteredEquipment?.length >= 1 || search.length !== 0) &&
             <View style={{ marginTop: 6 }}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
