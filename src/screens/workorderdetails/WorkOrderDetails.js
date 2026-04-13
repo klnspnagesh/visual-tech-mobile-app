@@ -6,6 +6,8 @@ import {
   StyleSheet,
   RefreshControl,
   Pressable,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import {
   Collapse,
@@ -205,6 +207,11 @@ const isFieldVisible = fieldName =>
   }
 
   return (
+    <KeyboardAvoidingView
+style={{flex:1}}
+ behavior={Platform.OS === "ios" ? "padding" : "height"}
+ keyboardVerticalOffset={180}
+>
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
@@ -300,6 +307,7 @@ const isFieldVisible = fieldName =>
         </View>
       )}
     </ScrollView>
+      </KeyboardAvoidingView>
   );
 };
 
