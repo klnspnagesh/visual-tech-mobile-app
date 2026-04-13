@@ -39,6 +39,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 import Search from '../../search/Search';
+import { notesTagsTypes } from '../../../../utils/constants';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -71,8 +72,11 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
               } catch (error) {}
             }),
           );
-          setData(updatedData);
-          setFileteredWorkorders(updatedData)
+          const filteredList = updatedData?.filter(
+            (item)=> item?.reference_type !== notesTagsTypes.unapplied_time
+          )
+          setData(filteredList);
+          setFileteredWorkorders(filteredList)
           setCID(updatedData?.work_order_id);
           setinterfaceNo(updatedData?.interface_number);
         }
@@ -104,10 +108,10 @@ const closeSyncErrorModal = () => {
     const matchedWorkorders = text
       ? [...data].filter(
         item =>
-          item?.customer_name.toLowerCase().includes(lowercaseText) ||
-          item?.name?.toLowerCase().includes(lowercaseText) ||
-          item?.interface_number?.toLowerCase().includes(lowercaseText) ||
-          item?.description?.toLowerCase().includes(lowercaseText),
+          item?.customer_name?.toLowerCase()?.includes(lowercaseText) ||
+          item?.name?.toLowerCase()?.includes(lowercaseText) ||
+          item?.interface_number?.toLowerCase()?.includes(lowercaseText) ||
+          item?.description?.toLowerCase()?.includes(lowercaseText),
       )
       : data;
     setFileteredWorkorders(matchedWorkorders);

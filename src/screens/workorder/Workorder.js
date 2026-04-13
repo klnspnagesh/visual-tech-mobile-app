@@ -436,7 +436,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       //     // await fetchImagesapi(item?.id)
       //   }) || []
       // );
-      const Wores = await fetchWoList(TechId, loggedInSponsor);
+      // const Wores = await fetchWoList(TechId, loggedInSponsor);
+      await getAssaignmentViaOpen(true);
       // const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
       //   const techA = a?.Technician[0];
       //   const techB = b?.Technician[0];

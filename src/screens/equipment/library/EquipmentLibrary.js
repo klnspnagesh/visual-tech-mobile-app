@@ -191,7 +191,7 @@ React.useEffect(() => {
     db.transaction(tx => {
       tx.executeSql(
        `
-  SELECT DISTINCT 
+  SELECT  
     a.id,
     a.path_url,
     a.original_path_url,
@@ -203,7 +203,7 @@ React.useEffect(() => {
     al.is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+    ON CAST(a.id AS INTEGER) = al.attachment_id
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?

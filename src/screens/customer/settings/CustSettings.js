@@ -35,6 +35,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import {useWebSocket} from '../../WebSocket/WebSocketContext';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -45,6 +46,7 @@ const CustSettings = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
   const {saveFlagForTabRender} = useTabData();
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
     // Perform the search based on name, work_order_id, and description
@@ -110,13 +112,15 @@ const CustSettings = ({route, navigation}) => {
         `
       SELECT
         wo.*,
-        a.assignment_id
+        a.assignment_id,
+        a.technician_code
       FROM work_order wo
       LEFT JOIN assignment a
         ON a.work_order_id = wo.work_order_id
       WHERE wo.customer_id = ?
+      AND a.technician_code = ?
       `,
-        [route?.params?.custItem],
+        [route?.params?.custItem, Tech_Id],
         (_, results) => {
           let custWoData = [];
 
@@ -179,6 +183,7 @@ const CustSettings = ({route, navigation}) => {
                 <Pressable
                   key={item.id}
                   style={[styles.centeredView]}
+                  disabled={true}
                   onPress={() => {
                     saveFlagForTabRender(true);
                     SubNavigation({
@@ -203,7 +208,7 @@ const CustSettings = ({route, navigation}) => {
                     <View style={styles.nameanddate}>
                       <View>
                         <CustomText
-                          numberOfLines={1}
+                          // numberOfLines={1}
                           txtStyle={styles.woNameText(fontSize, orientation)}
                           text={
                             item.name + ' #' + (item?.interface_number ? item.interface_number : item?.work_order_id)

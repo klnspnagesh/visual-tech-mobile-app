@@ -535,12 +535,12 @@ const Login = ({ navigation, EsLintIssues }) => {
               resizeMode="contain"
             />
             </Pressable>
-            <Image
+            {/* <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}
               style={{height: 70, width: 100}}
               resizeMode="contain"
-            />
+            /> */}
           </View>
           <View style={{padding: 10, alignItems: alignProps.ITEMSCENTER,}}>
           <Text

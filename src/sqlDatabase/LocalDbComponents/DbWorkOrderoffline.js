@@ -148,7 +148,7 @@ async function fetchTagDetails(workorderId) {
   }
 }
 
-async function fetchTechnicians(_techId, workorder) {
+export const fetchTechnicians = async (_techId, workorder) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -156,7 +156,7 @@ async function fetchTechnicians(_techId, workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=?',
-            [MathTruncHandler(workorder), loggedInSponsor],
+            [MathTruncStringHandler(workorder), MathTruncStringHandler(loggedInSponsor)],
             async (_, res) => {
               const techs = [];
               for (let i = 0; i < res.rows.length; i++) {

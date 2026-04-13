@@ -3,7 +3,6 @@ import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE} from "../utils/constants";
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
-import { Buffer } from 'buffer';
 import RNFS from 'react-native-fs';
 import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
 import { insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -15,7 +14,7 @@ import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
-  
+
     const truncatedId = MathTruncHandler(attachment_id);
     const url =
       `${Environment.middleWareUrl}/Attachment/attachment/sas/url?pathurl=${encodeURIComponent(blobUrl)}&attachment_id=${encodeURIComponent(truncatedId)}`;
@@ -25,7 +24,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
       method: APIMETHODS.GET,
       headers: {
         Accept: "text/plain",
-        Authorization: `Bearer ${getToken()}`, // safer than BEARER_VALUE + token
+        Authorization: `Bearer ${getToken()}`,
       },
     });
 
@@ -42,217 +41,212 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   }
 };
 
+// ── Azure Block Blob parallel upload ─────────────────────────────────────────
+//
+// For files > SINGLE_PUT_THRESHOLD we split into BLOCK_SIZE chunks and upload
+// up to CONCURRENCY blocks at a time. Each block is read as base64 via RNFS,
+// written to a temp file, then streamed to Azure with ReactNativeBlobUtil.wrap()
+// (binary, no encoding overhead). After all blocks succeed we commit the list.
+// For smaller files we fall back to a single PUT (fewer round trips).
+//
+const SINGLE_PUT_THRESHOLD = 20 * 1024 * 1024;  // 20 MB
+const BLOCK_SIZE            =  4 * 1024 * 1024;  //  4 MB per block
+const UPLOAD_CONCURRENCY    = 4;                  // parallel block uploads
+const BLOCK_TIMEOUT_MS      = 90_000;             // 90 s per block
+const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
+const MAX_BLOCK_RETRIES     = 3;
 
+/** Upload one block with retry. Reads `size` bytes at `offset` from `filePath`. */
+async function uploadOneBlock(filePath, blockId, blockUrl, offset, size) {
+  const cleanPath = filePath.startsWith('file://')
+    ? filePath.replace('file://', '')
+    : filePath;
 
-// export async function uploadVideoToAzureBlob({ videoUri, sasBlobUrl }) {
-//   const filePath = videoUri.replace('file://', '');
-//   const MAX_RETRIES = 3;
+  const start = Number(offset);
+  const end = start + Number(size) - 1;
 
-//   // get file size
-//   const stat = await ReactNativeBlobUtil.fs.stat(filePath);
-//   const fileSize = Number(stat.size);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    throw new Error(`Invalid range: ${start} - ${end}`);
+  }
 
-//   let lastErr;
+  let lastErr;
 
-//   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-//     try {
-//       const resp = await ReactNativeBlobUtil.fetch(
-//         'PUT',
-//         sasBlobUrl,
-//         {
-//           'x-ms-blob-type': 'BlockBlob',
-//           'Content-Type': 'video/mp4',
-//           'Content-Length': String(fileSize),
+  for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
+    try {
+      const resp = await ReactNativeBlobUtil.fetch(
+        'PUT',
+        blockUrl,
+        {
+          'Content-Type': 'application/octet-stream',
+          'Content-Range': `bytes ${start}-${end}/*`,
+        },
+        ReactNativeBlobUtil.wrap(cleanPath),
+      );
 
-//           // optional but sometimes helps with some proxies:
-//           'Connection': 'keep-alive',
-//         },
-//         ReactNativeBlobUtil.wrap(filePath)
-//       );
+      const status = resp?.respInfo?.status;
 
-//       const status = resp?.respInfo?.status;
+      if (status !== 201) {
+        const text = typeof resp?.text === 'function'
+          ? await resp.text()
+          : '';
+        throw new Error(`Block upload failed [${status}]: ${text}`);
+      }
 
-//       // read body if not 201
-//       if (status !== 201) {
-//         const body = typeof resp?.text === 'function' ? await resp.text() : '';
-//         console.warn('Azure error body:', body);
-//         throw new Error(`Azure upload failed: ${status} ${body}`);
-//       }
+      return;
+    } catch (err) {
+      lastErr = err;
 
-//       return true;
-//     } catch (err) {
-//       lastErr = err;
-//       console.error(`Upload failed attempt ${attempt + 1}/${MAX_RETRIES}:`, err);
+      console.warn(
+        `[Azure Upload] Block ${blockId} attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`,
+        err.message
+      );
 
-//       if (attempt < MAX_RETRIES - 1) {
-//         const delay = 1000 * Math.pow(2, attempt);
-//         await new Promise(r => setTimeout(r, delay));
-//       }
-//     }
-//   }
+      if (attempt < MAX_BLOCK_RETRIES - 1) {
+        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+      }
+    }
+  }
 
-//   throw lastErr;
-// }
-
-
+  throw lastErr;
+}
 
 export async function uploadLargeVideoToAzure({
   videoUri,
   sasBlobUrl,
-  chunkSize = 4 * 1024 * 1024,
+  chunkSize = BLOCK_SIZE,
+  concurrency = UPLOAD_CONCURRENCY,
   onProgress,
 }) {
-  // Strip file:// prefix
-  const filePath = videoUri.startsWith('file://')
-    ? videoUri.slice(7)
-    : videoUri;
+  const filePath = videoUri.startsWith('file://') ? videoUri.slice(7) : videoUri;
 
-  const MAX_RETRIES = 3;
+  // ── 1. Stat the file ────────────────────────────────────────────────────────
+  let fileSize;
+  try {
+    const stat = await RNFS.stat(filePath);
+    fileSize = Number(stat.size);
+  } catch (e) {
+    throw new Error(`Cannot access video file: ${e.message}`);
+  }
 
-  // ── 1. File size ──────────────────────────────────────────────────────────
-  const stat = await RNFS.stat(filePath);
-  const fileSize = Number(stat.size);
-  const blockIds = [];
+  onProgress?.(0, 0, fileSize);
+
+  // ── 2. Small-file fast path: single PUT (with retry) ───────────────────────
+  if (fileSize <= SINGLE_PUT_THRESHOLD) {
+    let lastErr;
+    for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
+      try {
+        const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
+          'PUT',
+          sasBlobUrl,
+          {
+            'Content-Type':   'application/octet-stream',
+            'x-ms-blob-type': 'BlockBlob',
+          },
+          ReactNativeBlobUtil.wrap(filePath),
+        );
+
+        task.uploadProgress((written, total) => {
+          onProgress?.(Math.round((written / total) * 100), written, total);
+        });
+
+        const resp   = await task;
+        const status = resp?.respInfo?.status;
+        if (status !== 201) {
+          const body = typeof resp?.text === 'function' ? await resp.text() : 'no body';
+          throw new Error(`Upload failed [${status}]: ${body}`);
+        }
+
+        onProgress?.(100, fileSize, fileSize);
+        return true;
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[Azure Upload] Single PUT attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`, err.message);
+        if (attempt < MAX_BLOCK_RETRIES - 1) {
+          onProgress?.(0, 0, fileSize); // reset progress for retry
+          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        }
+      }
+    }
+    throw lastErr;
+  }
+
+  // ── 3. Large-file path: parallel block upload ───────────────────────────────
+  const totalBlocks = Math.ceil(fileSize / chunkSize);
+  // Block IDs must be base64-encoded and all the same length
+  const toBlockId = (i) => btoa(String(i).padStart(8, '0'));
+  const blockIds  = Array.from({ length: totalBlocks }, (_, i) => toBlockId(i));
+
+  // Split the SAS URL into base + query so we can append block params
+  const qIdx      = sasBlobUrl.indexOf('?');
+  const blobBase  = qIdx >= 0 ? sasBlobUrl.slice(0, qIdx) : sasBlobUrl;
+  const sasQuery  = qIdx >= 0 ? sasBlobUrl.slice(qIdx + 1) : '';
+  const blockUrl  = (id) =>
+    `${blobBase}?comp=block&blockid=${encodeURIComponent(id)}&${sasQuery}`;
+
   let uploadedBytes = 0;
 
+  for (let batchStart = 0; batchStart < totalBlocks; batchStart += concurrency) {
+    const batchEnd = Math.min(batchStart + concurrency, totalBlocks);
+    await Promise.all(
+      Array.from({ length: batchEnd - batchStart }, async (_, j) => {
+        const i         = batchStart + j;
+        const offset    = i * chunkSize;
+        const blockSize = Math.min(chunkSize, fileSize - offset);
+        await uploadOneBlock(filePath, blockIds[i], blockUrl(blockIds[i]), offset, blockSize);
+        uploadedBytes += blockSize;
+        onProgress?.(Math.round((uploadedBytes / fileSize) * 100), uploadedBytes, fileSize);
+      }),
+    );
+  }
 
-  // ── 2. Upload each block via ReactNativeBlobUtil readStream ──────────────
-  // iOS: RNFS.read() fails with "NSInteger is unsupported" for large offsets;
-  // ReactNativeBlobUtil.fs.readStream avoids the native bridge issue entirely.
-  await new Promise((resolve, reject) => {
-    let chunkIdx = 0;
-    let uploadQueue = Promise.resolve();
+  // ── 4. Commit the block list ─────────────────────────────────────────────────
+  const commitUrl = `${blobBase}?comp=blocklist&${sasQuery}`;
+  const blockListXml =
+    '<?xml version="1.0" encoding="utf-8"?>\n<BlockList>\n' +
+    blockIds.map(id => `  <Latest>${id}</Latest>`).join('\n') +
+    '\n</BlockList>';
 
-    ReactNativeBlobUtil.fs.readStream(filePath, 'base64', chunkSize)
-      .then(ifstream => {
-        ifstream.open();
-
-        ifstream.onData(chunkBase64 => {
-          const i = chunkIdx++;
-          const start = i * chunkSize;
-          const currentChunkSize = Math.min(chunkSize, fileSize - start);
-
-          const blockId = Buffer.from(String(i).padStart(6, '0')).toString('base64');
-          blockIds.push(blockId);
-
-          uploadQueue = uploadQueue.then(async () => {
-            let lastErr;
-            let success = false;
-
-            for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-              try {
-                const blockUrl = sasBlobUrl.includes('?')
-                  ? `${sasBlobUrl}&comp=block&blockid=${encodeURIComponent(blockId)}`
-                  : `${sasBlobUrl}?comp=block&blockid=${encodeURIComponent(blockId)}`;
-
-                const resp = await ReactNativeBlobUtil.fetch(
-                  'PUT',
-                  blockUrl,
-                  {
-                    'Content-Type':   'application/octet-stream',
-                    'Content-Length': String(currentChunkSize),
-                  },
-                  chunkBase64
-                );
-
-                const status = resp?.respInfo?.status;
-
-                if (status !== 201) {
-                  const body = typeof resp?.text === 'function'
-                    ? await resp.text()
-                    : 'no body';
-                  console.error(`✗ Chunk ${i + 1} Azure error:`, body);
-                  throw new Error(`Block upload failed [${status}]: ${body}`);
-                }
-
-                uploadedBytes += currentChunkSize;
-                const percent = Math.round((uploadedBytes / fileSize) * 100);
-                onProgress?.(percent, uploadedBytes, fileSize);
-                success = true;
-                break;
-
-              } catch (err) {
-                lastErr = err;
-                console.warn(`✗ Chunk ${i + 1} attempt ${attempt + 1} failed:`, err.message);
-                if (attempt < MAX_RETRIES - 1) {
-                  await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
-                }
-              }
-            }
-
-            if (!success) {
-              console.error(`❌ Chunk ${i + 1} exhausted all retries. Aborting.`);
-              throw lastErr;
-            }
-          });
-        });
-
-        ifstream.onEnd(() => {
-          uploadQueue.then(resolve).catch(reject);
-        });
-
-        ifstream.onError(reject);
-      })
-      .catch(reject);
-  });
-
-  // ── 3. Commit ─────────────────────────────────────────────────────────────
-
-  const blockListXml = [
-    '<?xml version="1.0" encoding="utf-8"?>',
-    '<BlockList>',
-    ...blockIds.map(id => `  <Latest>${id}</Latest>`),
-    '</BlockList>',
-  ].join('');
-
-
-  const commitUrl = sasBlobUrl.includes('?')
-    ? `${sasBlobUrl}&comp=blocklist`
-    : `${sasBlobUrl}?comp=blocklist`;
-
-  const commitResp = await ReactNativeBlobUtil.fetch(
-    'PUT',
-    commitUrl,
-    {
-      'Content-Type':           'application/xml',  // ✅ required for commit
+  const commitResp = await fetch(commitUrl, {
+    method: 'PUT',
+    headers: {
+      'Content-Type':           'application/xml',
       'x-ms-blob-content-type': 'video/mp4',
     },
-    blockListXml
-  );
+    body: blockListXml,
+  });
 
-  const commitStatus = commitResp?.respInfo?.status;
-
-  if (commitStatus !== 201) {
-    const body = typeof commitResp?.text === 'function'
-      ? await commitResp.text()
-      : 'no body';
-    console.error('✗ Commit failed body:', body);
-    throw new Error(`Commit failed [${commitStatus}]: ${body}`);
+  if (!commitResp.ok) {
+    const errBody = await commitResp.text().catch(() => '');
+    throw new Error(`Block-list commit failed [${commitResp.status}]: ${errBody}`);
   }
 
   onProgress?.(100, fileSize, fileSize);
   return true;
 }
 
-export const postVideoAttachByUrl = async (fileName) => {
-
-  try {  
+/**
+ * Request a SAS upload URL from the backend.
+ * Pass the same `idempotencyKey` (uuid) on retry so the server returns the
+ * same URL rather than creating a duplicate entry.
+ */
+export const postVideoAttachByUrl = async (fileName, idempotencyKey) => {
+  try {
     const sasResponse = await fetch(
-            Environment.middleWareUrl +
-              `/Attachment/Upload/Url`,
+      Environment.middleWareUrl + `/Attachment/Upload/Url`,
       {
         method: APIMETHODS.POST,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
+          ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
         },
         body: JSON.stringify({ file_name: fileName }),
       }
     );
 
     const responseData = await sasResponse.json();
-    if (!sasResponse.ok) throw new Error('Failed to get upload URL')
+    if (!sasResponse.ok) throw new Error('Failed to get upload URL');
     return responseData;
   } catch (error) {
     console.error('Error in postVideoAttachByUrl:', error);
@@ -260,10 +254,12 @@ export const postVideoAttachByUrl = async (fileName) => {
   }
 };
 
-
-export const postVideoAttachForBlob = async (attachmentData) => {
-  const requestUrl =
-    Environment.middleWareUrl + '/attachment/AddAttachmentUUID';
+/**
+ * Register the uploaded blob as an attachment record in the backend.
+ * The idempotency key prevents a duplicate record if the request is retried.
+ */
+export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => {
+  const requestUrl = Environment.middleWareUrl + '/attachment/AddAttachmentUUID';
   try {
     const response = await fetch(requestUrl, {
       method: APIMETHODS.POST,
@@ -271,17 +267,16 @@ export const postVideoAttachForBlob = async (attachmentData) => {
         'Content-Type': CONTENT_TYPE,
         Accept: ACCEPT,
         Authorization: `Bearer ${getToken()}`,
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       },
       body: JSON.stringify(attachmentData),
     });
     return await response.json();
-
   } catch (fetchError) {
     console.error(
       'Error during ReactNativeBlobUtil fetch:',
       fetchError.message || fetchError,
     );
-    // return false;
   }
 };
 

@@ -446,6 +446,7 @@ const EquipmentWorkFlows = ({
               {workflows.map((it, index) => (
                 <Pressable
                   style={{width: '100%'}}
+                  disabled={true}
                   onPress={() => {
                     saveFlagForTabRender(true);
                     SubNavigation({

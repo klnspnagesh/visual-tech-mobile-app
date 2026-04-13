@@ -35,6 +35,8 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
+   const [search, setSearch] = useState('');
+  const [filteredEquipment, setFilteredEquipment] = useState([]);
   const woDetails = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]
   );
@@ -45,16 +47,16 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-  const [search, setSearch] = useState('');
-  const [filteredEquipment, setFilteredEquipment] = useState([]);
-  const getData = useCallback(() => {
+
+  // const getData = useCallback(() => {
+  //   getCustomerEquipmentList()
+
+  // },[])
+  
+  useFocusEffect( useCallback(() => {
     getCustomerEquipmentList()
 
-  },[])
-  
-  useFocusEffect(() => {
-    getData()
-  }, []);
+  },[]));
 
 
   const getCustomerEquipmentList = async () => {

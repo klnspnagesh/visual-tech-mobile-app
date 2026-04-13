@@ -118,11 +118,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
+      upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      notesByIdMap.length > 0 && upsertNotesById([mapSourceToTarget(instantnote)], sono);
+      upsertNotesById([mapSourceToTarget(instantnote)], sono);
       setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
@@ -264,7 +264,7 @@ const Notes = ({route, navigation}) => {
             }
             setNoteListforFilter(detailnotes);
             setNoteList(detailnotes);
-            notesByIdMap.length > 0 && upsertNotesById(detailnotes, sono);
+             upsertNotesById(detailnotes, sono);
           } else {
             setLoading(false);
           }
@@ -301,11 +301,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      notesByIdMap.length > 0 && upsertNotesById(updatedNoteList, sono);
+     upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setNoteList(prevNotes => [targetObj, ...prevNotes]);
-      notesByIdMap.length > 0 && upsertNotesById([targetObj, ...prevNotes], sono);
+      upsertNotesById([targetObj, ...prevNotes], sono);
       setNoteListforFilter(prevNotes => [targetObj, ...prevNotes]);
     }
   };
