@@ -568,6 +568,7 @@ export default {
   ADDLABOUR: 'Add Labors',
   ADDPARTS:'Add Parts',
   CatalogSearch : 'Please input search',
+  ContactsSearch : 'Type a name, phone number, or email',
   WAREHOUSECODE:'warehouse_code',
   USERINTERFACENUMBER:'user_interface_number',
   DIVISION_COUNTRY:'division_country',
