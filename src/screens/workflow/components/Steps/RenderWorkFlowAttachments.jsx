@@ -33,7 +33,9 @@ const RenderWorkFlowAttachments = ({route,
   completeStepLevel,  }) => {
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
-  const [workflowAttachments, setWorflowAttachments] = useState([]);
+
+  const storeAttachments = useWorkflowDataStore(s => s.stepsById[item.workorder_step_id]?.attachment_list);
+  const workflowAttachments = storeAttachments ?? item?.attachment_list ?? [];
   const [showwoListModal, setShowWoListModal]          = useState(false);
   const [activeAttachment, setActiveAttachment]        = useState('');
 
@@ -70,8 +72,11 @@ const RenderWorkFlowAttachments = ({route,
   // ─────────────────────────────────────────────────────────────────────────
  const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
-    setWorflowAttachments(item?.attachment_list ?? []);
-  }, [item?.attachment_list]);
+    const { stepsById, updateStep } = useWorkflowDataStore.getState();
+    if (!stepsById[item.workorder_step_id]?.attachment_list) {
+      updateStep(item.workorder_step_id, { attachment_list: item?.attachment_list ?? [] });
+    }
+  }, []);
 
   // ── Stable handlers using refs — never recreated ──────────────────────────
   const handleCloseModal = useCallback(() => {
@@ -119,7 +124,7 @@ const RenderWorkFlowAttachments = ({route,
       attachment_list: [...(item.attachment_list || []), img],
     };
 
-    setWorflowAttachments(stepUpdate?.attachment_list);
+    useWorkflowDataStore.getState().updateStep(item.workorder_step_id, { attachment_list: stepUpdate.attachment_list });
     setWorkorderAttachments(prev => ([...prev, img]));
 
     const dataFlag = await checkStepRules({
@@ -156,12 +161,14 @@ const RenderWorkFlowAttachments = ({route,
     if (res?.data) {
       const serverImgObj = res?.data?.attachment?.attachResponses;
       const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
-      setWorflowAttachments(prev =>
-        prev.map(att =>
+      const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+      const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
+      _updateStep(item.workorder_step_id, {
+        attachment_list: _curList.map(att =>
           att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
             ? serverObj : att
-        )
-      );
+        ),
+      });
       setWorkorderAttachments(prev =>
         prev.map(att =>
           att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
@@ -363,8 +370,7 @@ const handlenoteImageFun = (
   if (alreadyExists) return;
 
   const nextAttachments = [...current, img];
-  attachmentsRef.current = nextAttachments;
-  setWorflowAttachments(nextAttachments);
+  attachmentsRef.current = nextAttachments;  
 
   const stepUpdate = {
     ...item,
@@ -392,12 +398,14 @@ const handlenoteImageFun = (
       if (res.success) {
         const serverImgObj = res?.data?.attachment?.attachResponses;
         const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
-        setWorflowAttachments(prev =>
-          prev.map(att =>
+        const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
+        const _bgList = _sBg[item.workorder_step_id]?.attachment_list ?? [];
+        _updateBg(item.workorder_step_id, {
+          attachment_list: _bgList.map(att =>
             att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
               ? serverObj : att
-          )
-        );
+          ),
+        });
         setWorkorderAttachments(prev =>
           prev.map(att =>
             att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
@@ -695,7 +703,7 @@ try {
 
       setShowWoListModal(false);
       setActiveAttachment(null);
-      setWorflowAttachments([...afterDeleteNote]);
+      useWorkflowDataStore.getState().updateStep(item.workorder_step_id, { attachment_list: afterDeleteNote });
       setWorkorderAttachments(prev =>
         prev?.filter(img =>
           !(
