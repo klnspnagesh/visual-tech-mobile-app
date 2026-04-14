@@ -1,7 +1,7 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE} from "../utils/constants";
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
 import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
@@ -283,7 +283,7 @@ export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => 
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 
-    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${attachmentId}`;
+    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
 
   try {
     const response = await fetch(url, {

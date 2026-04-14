@@ -205,7 +205,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           return {
             ...att,
             content: originalImage?.content,
-            work_order_id: Number(workorderId),
+            work_order_id: 0,
           };
         });
 
@@ -285,8 +285,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
           for (const workorderId of woIds) {
             try {
-              const equipmentList =
-              getEquipmentIdsFromWorkOrders([workorderId]);
+              const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
               processEquipmentAttachments(equipmentList, workorderId);
             } catch { }
           }

@@ -252,7 +252,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
        }
       if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(attachmentData?.work_order_id, { attachment: true });
+        getWoStatsBasedOnId(MathTruncStringHandler(attachmentData?.work_order_id), { attachment: true });
       }
       await UpdateTransactionFun(
         inpObj?.isConnected,
