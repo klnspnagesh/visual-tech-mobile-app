@@ -346,6 +346,7 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
+      {visible &&
         <ShakeReportModal
           visible={visible}
           onClose={() => setVisible(false)}
@@ -353,6 +354,7 @@ if (!beforeLockTime) {
           shakeEnabled={shakeEnabled}
           setShakeEnabled={setShakeEnabled}
         />
+      }
   </>
     //  </SafeAreaView>
   );
