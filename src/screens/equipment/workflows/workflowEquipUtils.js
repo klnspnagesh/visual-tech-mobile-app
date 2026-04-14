@@ -101,6 +101,7 @@ export const deleteWorkflowEquipFun = async (
 export const deleteWfEquipFun = async (
   equipId,
   woWfId,
+  sono,
 ) => {
   const equip_Id = Number(equipId);
   updateWorkflowArray(

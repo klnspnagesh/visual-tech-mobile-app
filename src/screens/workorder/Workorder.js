@@ -40,7 +40,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
-import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
@@ -229,16 +229,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 };
 
   const runCriticalBackgroundTasks = async (resList) => {
-    /* -------- workorder critical part -------- */
-    const woIds = Array.from(
-      new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
-    );
-
-    await Promise.all(
-      woIds.map(async (workorderId) => {
-        await localdbTimeSheet(workorderId);
-      })
-    );
 
     /* -------- customer critical part -------- */
     const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
@@ -247,13 +237,28 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
       const customerId = customer?.Customer?.id;
       if (!customerId) continue;
 
-      // media + customer data MUST be ready
-
       const custData = await getCustOriginalEquip([customer]);
-      if (custData) {
-        await insertOrReplaceCrticalData(custData[0].tableName, custData[0].objects);
+      if (Array.isArray(custData) && custData.length > 0) {
+        for (const tableData of custData) {
+          if (tableData?.tableName && tableData?.objects?.length) {
+            await insertOrReplaceCrticalData(tableData.tableName, tableData.objects);
+          }
+        }
+        const { batchUpsertEquipmentsForWo } = useWorkOrderListStore.getState();
+        const customerWos = (resList?.data || []).filter(
+          wo => wo?.Customer?.id === customerId
+        );
+        for (const wo of customerWos) {
+          try {
+            const equipments = await fetchEquipmentDetails(wo?.id);
+            if (equipments?.length) {
+             await batchUpsertEquipmentsForWo(equipments, wo?.id);
+            }
+          } catch { }
+        }
       }
-      await fetchMediaapi([customer]);
+
+     await fetchMediaapi([customer]);
     }
   };
 
@@ -402,13 +407,21 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 const filterWorkOrdersByDateRange = useCallback(async () => {
   try {
     setLoading(true);
-    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    getWorkoOrderPreferences();
+    await fetchOpenWoList();
 
     const res = await initialworkorderListAsync();
-    await runCriticalBackgroundTasks(res);
-    await fetchOpenWoList(techId);
+    
+    /* -------- workorder critical part -------- */
+    const woIds = Array.from(
+      new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
+    );
+    woIds.map(async (workorderId) => {
+      await localdbTimeSheet(workorderId);
+    })
+    getWorkoOrderPreferences();
+    runCriticalBackgroundTasks(res); // fire-and-forget: equipment inserts + zustand update happen in background
     startBackgroundTask(res);
+
   } finally {
     setLoading(false);
     isFirstLoad.current = false;
@@ -420,8 +433,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
