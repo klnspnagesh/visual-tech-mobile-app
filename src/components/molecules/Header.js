@@ -274,7 +274,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
+        {subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
               disabled={isFilterLoading}
