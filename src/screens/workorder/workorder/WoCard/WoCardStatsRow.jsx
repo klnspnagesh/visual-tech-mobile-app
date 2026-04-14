@@ -15,6 +15,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useAssignmentEquipment } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 
 const WoCardStatsRow = ({
@@ -32,9 +33,7 @@ const WoCardStatsRow = ({
   const HandleAttachCount = count => {
     setAttachCount(count);
   };
-  const equipmentCount = useWorkOrderListStore(
-    state => state.workOrdersById[assignId]?.equipmentCount || 0
-  );
+  const equipmentCount = useAssignmentEquipment(assignId)?.length;
   const workflowCount = useWorkOrderListStore(state => state.workOrdersById[assignId]?.workflow_count || 0);
 
   const woStatFlags = useWorkOrderListStore(

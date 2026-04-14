@@ -75,6 +75,8 @@ const useWorkflowDataStore = create((set, get) => ({
         } catch (error) {
             console.error("Error in setNewWorkflow:", error);
             setInitialLoading(false); // ✅ always turn off even on error
+        } finally {
+            setInitialLoading(false);
         }
     },
 
