@@ -374,7 +374,7 @@ export const useWorkOrderListStore = create(
         const woIdStr = String(custId);
 
         Object.entries(state.assignments).forEach(
-          ([assignment]) => {
+          ([assignmentId, assignment]) => {
             if (String(assignment.customerId) === woIdStr) {
               assignment.contactId = null; // Assuming one contact per assignment
             }
@@ -394,8 +394,8 @@ export const useWorkOrderListStore = create(
             if (String(assignment.woId) === woIdStr) {
               const updatedIds = assignment.equipmentIds.filter(eid => Number(eid) !== id);
               assignment.equipmentIds = updatedIds;
-              state.workOrdersById[assignment.assignmentId] = {
-                ...state.workOrdersById[assignment.assignmentId],
+              state.workOrdersById[assignmentId] = {
+                ...state.workOrdersById[assignmentId],
                 equipmentCount: updatedIds.length,
               };
             }
