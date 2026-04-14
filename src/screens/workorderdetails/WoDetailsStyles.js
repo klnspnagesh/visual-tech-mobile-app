@@ -19,13 +19,13 @@ import {
 import { WINDOWHEIGHT, WINDOWWIDTH } from '../../utils/constants';
 import { Varaitions } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-import { moderateScale, scale } from '../../utils/Responsive';
+import { isTablet, moderateScale, scale } from '../../utils/Responsive';
 
 export const WoDetailsStyles = StyleSheet.create({
   mainView: {
     flex: 1,
     backgroundColor: Colors.white,
-    margin:scale(4)
+    margin:scale(2)
   },
   aiHandle:{ flexDirection: 'row', alignItems: 'center', gap: scale(10) },
   mboardblue: iconSize => ({
@@ -68,7 +68,7 @@ export const WoDetailsStyles = StyleSheet.create({
   iconView: { marginTop: 2 },
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginLeft: 8,
+    marginLeft: scale(2),
     alignItems: 'center',
   },
   collapseHeaderView: { alignItems: 'center'},
@@ -157,7 +157,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   searchTop: { marginTop: 4 },
   detailsMainView: {
-    paddingHorizontal: scale(8),
+    paddingHorizontal: isTablet ? scale(4) : scale(8),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   
@@ -172,12 +172,13 @@ export const WoDetailsStyles = StyleSheet.create({
   servicedatenewView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
-    gap:moderateScale(6),
+    gap:moderateScale(2),
   },
 
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
-    // borderWidth:1
+    // borderWidth:1,
+    paddingVertical:2
   },
 
   servicetagView: {
@@ -391,12 +392,12 @@ export const WoDetailsStyles = StyleSheet.create({
 descriptionText: {
   flexDirection: FlexProps.DIRECTIONROW,
   flexWrap: JustifyContentProps.WRAP,
-  paddingHorizontal: scale(8),
+  paddingHorizontal: scale(4),
 },
   descriptiontechview: {
     flex: 1,
     paddingVertical: scale(2),
-    paddingHorizontal: scale(8),
+    paddingHorizontal: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     flexWrap: JustifyContentProps.WRAP,
   },
@@ -946,9 +947,10 @@ descriptionTxt: fontSize => ({
     alignItems: 'center',
   },
       touchWrapperIcons: {
-    paddingHorizontal:scale(4),
+    paddingHorizontal:scale(6),
     justifyContent: 'center',
     alignItems: 'center',
+   paddingVertical:scale(4),
   },
   eqptbordermainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

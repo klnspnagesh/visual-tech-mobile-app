@@ -309,7 +309,7 @@ Customer: {
             setReferenceTypeName(parsed.name);
             setOriginalRefType(reference_type);
             setOriginalRefId(parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
-            setReferenceTypeObj(parsed.obj);
+            setReferenceTypeObj({...parsed?.obj, assignmentId:props?.route?.params?.assignId});
           },
           () => true
         );
@@ -547,7 +547,7 @@ const Footer = useMemo(() => (
 
     // 👉 no items left → go back
     if (!updated.length) {
-      navigation.goBack();
+       navigation.goBack();
       return updated;
     }
 

@@ -840,14 +840,14 @@ const HeaderName = () => {
           tagupdate={value => tagUpdated(value)}
         />
       )}
-      {sharingModal && (
+      {/* {sharingModal && (
         <SharingOptionsModal
           visible={sharingModal}
           close={() => setSharingModal(false)}
           url={shareURL}
           item={item}
         />
-      )}
+      )} */}
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
           ModalVisible={() => setMemoryBoardPreview(false)}

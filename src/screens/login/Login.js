@@ -99,6 +99,8 @@ const Login = ({ navigation }) => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
+    
+    
   }, []);
 
   useEffect(() => {
@@ -150,9 +152,10 @@ const Login = ({ navigation }) => {
   const getUserId = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
-
+    const appVersion = DeviceInfo.getVersion();
     setStoredUser(user);
     setStoredPswd(pswd);
+    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
   };
 
   // -----------------------------
@@ -270,10 +273,15 @@ const Login = ({ navigation }) => {
     // for (const [key, value] of Object.entries(storageData)) {
     //   await saveUserInLocalStorageAsync(value, key);
     // }
+    // for (const [key, value] of Object.entries(storageData)) {
+    //   await saveUserInLocalStorageAsync(value, key);
+    // }
+    // const appVersion = DeviceInfo.getVersion();
+    // await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
-const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
-await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
     }
     setisvalid(false);
 
@@ -520,12 +528,12 @@ await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
               resizeMode="contain"
             />
             </Pressable>
-            <Image
+            {/* <Image
               source={require('../../assets/Images/vtLogo.png')}
               size={10}
               style={{height: 70, width: 100}}
               resizeMode="contain"
-            />
+            /> */}
           </View>
           <View style={{padding: 10, alignItems: alignProps.ITEMSCENTER,}}>
           <Text

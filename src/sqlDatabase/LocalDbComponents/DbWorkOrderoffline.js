@@ -148,7 +148,7 @@ async function fetchTagDetails(workorderId) {
   }
 }
 
-async function fetchTechnicians(_techId, workorder) {
+export const fetchTechnicians = async (_techId, workorder) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -156,7 +156,7 @@ async function fetchTechnicians(_techId, workorder) {
         tx => {
           tx.executeSql(
             'SELECT * FROM assignment WHERE work_order_id=? AND sponsor_id=?',
-            [MathTruncHandler(workorder), loggedInSponsor],
+            [MathTruncStringHandler(workorder), MathTruncStringHandler(loggedInSponsor)],
             async (_, res) => {
               const techs = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -470,6 +470,12 @@ export async function fetchWoListBasedOnTech() {
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate);
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
+    const statusFilter = TechncianDate === 'yesterday and today'
+      ? `AND UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')`
+      : '';
+    const statusFilterRef120 = TechncianDate === 'yesterday and today'
+      ? `AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')`
+      : '';
 
     const sql = `
 WITH assi_filt AS (
@@ -478,6 +484,7 @@ WITH assi_filt AS (
   WHERE technician_code = ?
     AND sponsor_id = ?
     AND scheduled BETWEEN ? AND ?
+    ${statusFilter}
 ),
 
 ranked AS (
@@ -500,6 +507,7 @@ ref120 AS (
     AND a.technician_code = ?
     AND a.sponsor_id = ?
     AND date(a.scheduled) BETWEEN date(?) AND date(?)
+    ${statusFilterRef120}
 )
 
 SELECT
@@ -725,6 +733,11 @@ const getDateRange = view_limit_name => {
     case 'current and next three upcoming calls':
       startDate = formatDate(baseDate);
       endDate = formatDate(addDays(baseDate, 3));
+      break;
+
+    case 'yesterday open + today':
+      startDate = formatDate(addDays(baseDate, -1));
+      endDate = formatDate(baseDate);
       break;
 
     default:

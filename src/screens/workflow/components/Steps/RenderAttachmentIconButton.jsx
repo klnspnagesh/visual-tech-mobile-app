@@ -9,35 +9,42 @@ import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 
-const RenderAttachmentIconButton = ({ item }) => {
+const RenderAttachmentIconButton = ({ item, onOpenAttachPicker }) => {
     const { iconSize } = useFontSize();
+
+    // Fallback to old behaviour for step components not yet updated
     const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
-const toggleStep = useWorkflowUIStore(state => state.toggleStep);
+
     const hasAttachments = item?.attachment_list?.length > 0;
-    const choiceId = item?.choice_result
-    const matchedChoice = item?.step_choice.find((item) => item.choice_id === choiceId)
+    const choiceId = item?.choice_result;
+    const matchedChoice = item?.step_choice.find((i) => i.choice_id === choiceId);
     const isRequired = item?.type === ContentTypes.CONTENT_TYPE ? item?.step_required :
-        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item?.image_required;
+        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
+          ? matchedChoice?.image_required ?? item?.image_required
+          : item?.image_required;
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);
-    const handleAttachments = useCallback(() => {       
-    openAttachNoteModal("attachment", item.workorder_step_id);
-    //  toggleStep(item.workorder_step_id)
-    }, [item.workorder_step_id]);
+
+    const handleAttachments = useCallback(() => {
+        if (onOpenAttachPicker) {
+            // New path — full stepData passed via prop
+            onOpenAttachPicker();
+        } else {
+            // Old fallback — works until each step component is updated
+            openAttachNoteModal("attachment", item.workorder_step_id);
+        }
+    }, [onOpenAttachPicker, item.workorder_step_id]);
+
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
-            <Pressable onPress={handleAttachments}  
+            <Pressable
+              onPress={handleAttachments}
               accessible={true}
-              accessibilityLabel={`attachment-${Number(isRequired)}-${Number(hasAttachments)}`} // attachment-0-0, attachment-1-0, attachment-0-1, attachment-1-1
+              accessibilityLabel={`attachment-${Number(isRequired)}-${Number(hasAttachments)}`}
               hitSlop={styles.hitSlopStyleAttachment}>
-                <View
-                    style={styles.marginRight3}
-                >
-                    <Icon
-                        width={iconSizeValue}
-                        height={iconSizeValue}
-                    />
+                <View style={styles.marginRight3}>
+                    <Icon width={iconSizeValue} height={iconSizeValue} />
                 </View>
             </Pressable>
         </View>
@@ -63,5 +70,5 @@ const styles = StyleSheet.create({
         }
     },
     marginRight3: { marginRight: 3 },
-    hitSlopStyleAttachment: {top: 10, bottom: 10, left: 10, right: 0}
-})
+    hitSlopStyleAttachment: { top: 10, bottom: 10, left: 10, right: 0 },
+});

@@ -30,8 +30,7 @@ import { ModalTestIds } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import Orientation from 'react-native-orientation-locker';
 
-const SharingOptionsModal = ({ visible, close, url, item }) => {
-
+const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const { width, height } = useWindowDimensions();
 
   const isLandscape = width > height;
@@ -81,7 +80,7 @@ const handleQuickShare = async () => {
     }
 
     try {
-      await shareFun(item);
+      await shareFun(item,custId);
     } finally {
       setTimeout(() => {
         Orientation.unlockAllOrientations();
@@ -200,10 +199,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: scale(6),
-  },
-
-  closeBtn: {
-    opacity: 1,
   },
 
   hitSlop: {

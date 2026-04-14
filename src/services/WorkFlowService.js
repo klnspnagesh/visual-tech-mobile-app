@@ -102,6 +102,9 @@ export const getSpecificWorkFlowsAsync = async () => {
 
 const insertAttachmentLinksfirsttime = async inpObj => {
   try {
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
  
     const baseObj = {
@@ -170,7 +173,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       file_type: inpObj.file_type,
       filename: inpObj.filename,
       content: inpObj?.content,
-      work_order_id: isNaN(Number(inpObj.work_order_id))
+      work_order_id: inpObj.reference_type === notesTagsTypes.equipment ? 0 : isNaN(Number(inpObj.work_order_id))
         ? String(inpObj.work_order_id)
         : Number(inpObj.work_order_id),
       reference_id: isNaN(Number(inpObj.reference_id))

@@ -243,6 +243,7 @@ useFocusEffect(
       FileViewer.open(it?.original_file_path || it?.original_path_url).catch(() => { });
     }
     else {
+      //This need to be discuss
       navigation.navigate("WoListImageScreen", {
         activeObject,
         workOrderAttachments: attachments,

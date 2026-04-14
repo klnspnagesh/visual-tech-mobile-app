@@ -6,14 +6,8 @@ import {
 } from '../../../services/NotesService';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
-import CustomButton from '../../../components/atoms/CustomButton';
 import {
-  alignProps,
-  FontsFamily,
-  FontsValues,
-  increaseFontSize,
-  JustifyContentProps,
-  LettersSpacing,
+  increaseIconSize,
   ModalPositions,
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
@@ -21,9 +15,14 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Varaitions} from '../../../utils/constants';
+import DynamicButton from '../../../components/DynamicButton';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
+import { scale } from '../../../utils/Responsive';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
-  const {fontSize} = useFontSize();
+  const {fontSize,iconSize} = useFontSize();
+    const iconSizeValue = increaseIconSize(22, iconSize);
   const orientation = HandleModeChange();
   const deleteNote = async noteId => {
     const uuidNo = await generateUuidGlobal();
@@ -66,37 +65,19 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       <Text style={{color: Colors.red}}> ?</Text>
                     </Text>
                   </ScrollView>
-                  <View>
-                    <View style={WorkFlowModalStyles.buttons}>
-                      <CustomButton
-                        btnStyle={styles.cancelButton}
-                        text={Strings.CANCEL}
-                        onClick={props.props}
-                        textStyle={styles.buttonText2(fontSize)}
-                        imageUrl={require('../../../assets/Images/AddMain.png')}
-                        imageStyle={{
-                          transform: [{rotate: '45deg'}],
-                          height: 18,
-                          width: 18,
-                          marginTop: 1,
-                          marginLeft: 1,
-                        }}
-                      />
-
-                      <CustomButton
-                        btnStyle={styles.saveButton}
-                        text={Strings.DELETE}
-                        onClick={() => deleteNote(props?.noteId)}
-                        textStyle={styles.buttonText(fontSize)}
-                        imageUrl={require('../../../assets/Images/trash.png')}
-                        imageStyle={{
-                          height: 18,
-                          width: 18,
-                          marginLeft: 1,
-                          marginLeft: 3,
-                        }}
-                      />
-                    </View>
+                  <View style={styles.buttons}>
+                    <DynamicButton
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={props.props}
+                    />
+                    <DynamicButton
+                      title={Strings.DELETE}
+                      Icon={DeleteIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={() => deleteNote(props?.noteId)}
+                    />
                   </View>
                 </View>
               </View>
@@ -111,51 +92,11 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
 export default NoteDeleteModal;
 
 const styles = StyleSheet.create({
-  saveButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
+  buttons: {
     flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  cancelButton: {
-    width: '48%',
-    backgroundColor: Colors.white,
-    height: 38,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-    // elevation: 5,
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
-  buttonText3: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-    // textTransform: alignProps.UPPERCASE,
-  }),
+    justifyContent: 'center',
+     marginTop: scale(6),
+     marginBottom: scale(6),
+     gap: scale(10),
+  }
 });

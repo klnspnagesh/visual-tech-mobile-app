@@ -78,6 +78,7 @@ import { resolveImageSource } from '../../../components/molecules/AttachmentUtil
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EquipmentCard = ({ 
   item,
@@ -136,6 +137,17 @@ const EquipmentCard = ({
   const [expanded, setExpanded] = useState(false);
   const [showDots, setShowDots] = useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
+  const [currentMode,setCurrentMode]= useState('production')
+
+
+    const getAppModeFromStorage = async () => {
+    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
+    setCurrentMode(appMode);
+  };
+ 
+  React.useEffect(() => {
+    getAppModeFromStorage();
+  }, []);
 
 
     const { width } = useWindowDimensions();
@@ -219,8 +231,8 @@ const EquipmentCard = ({
   useFocusEffect(useCallback(() => {
     getEquipmentTags();
     checkMemoryBoard();
-    getWoEquipmentAttachments()
-  }, []))
+    getWoEquipmentAttachments(item)
+  }, [item]))
 
   const tagUpdated = value => {
     const updateTagArr = tagsArr.filter(it => it.id !== value.id);
@@ -228,8 +240,8 @@ const EquipmentCard = ({
     setcardViewExpanded(true);
   };
 
-  const handleNewTagPush = tag => {
-    pageName === "equipment"  && setTagsArr(prevTags => [...prevTags, tag]);
+    const handleNewTagPush = tag => {
+    pageName === "equipment"  && getEquipmentTags();
     setServiceId('');
   };
   const handleClearAction = () => {
@@ -253,7 +265,7 @@ const EquipmentCard = ({
       setIsInMemoryBoard(flag);
     };
 
-  const getWoEquipmentAttachments = async () => {
+  const getWoEquipmentAttachments = async (item) => {
     try {
       db.transaction(tx => {
         tx.executeSql(
@@ -841,7 +853,7 @@ const goToEquipLink = async () => {
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
                 numberOfLines={1}>
-                {eqItem?.name?.equipment_code || eqItem?.equipment_type}
+                {eqItem?.name?.equipment_code || eqItem?.equipment_type || Strings.EQUIPMENTINFO}
                 {' '}{ eqItem?.note?.length > 0 &&  <Text  style={EquipmentStyles.EqHeaderText(fontSize)} >
                 -{' '}{eqItem?.note}
               </Text>}
@@ -898,6 +910,7 @@ const goToEquipLink = async () => {
                 </Pressable>
               )}
                 <View style={EquipmentStyles.memoView}>
+                  {currentMode !== 'production' &&
                  <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
@@ -905,6 +918,7 @@ const goToEquipLink = async () => {
                       // style={{marginRight:5}}
                     />
                   </Pressable>
+}
              </View>
               <Pressable
                 onPress={() => {

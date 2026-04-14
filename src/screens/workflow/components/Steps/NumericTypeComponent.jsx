@@ -14,7 +14,7 @@ import moment from 'moment';
 import { mobileNumberValidation, emailValidation } from '../../../../utils/MobileEmailValidations';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { ContentTypes, inputErrors, mappingsMeasurement, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
+import { ContentTypes, inputErrors, mappingsMeasurement, notesTagsTypes, numericUnitShortcuts, Varaitions } from '../../../../utils/constants';
 import { FontsFamily } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -32,7 +32,7 @@ import Strings from '../../../../utils/Strings';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
-import { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
 
@@ -49,6 +49,12 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   const statusData = useLabourStore(state => state.statusData);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
+  // ── New store selectors for attach picker ─────────────────────────────────
+  const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
+  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
+  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
+  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const isValidItem = (item) =>
     (item?.numeric_type === 'Date/Time' ||
@@ -158,11 +164,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 
   const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
     try {
-
-
-      // if (isDropdown) {
-      //   inputitem.choice_result = addInput;
-      // }
       let stepUpdate = {
         ...inputitem,
         content_note: addInput,
@@ -214,7 +215,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       } else {
         stepComplete = checkStepRules({item: stepUpdate, autoCheck: true}) ? 1 : 0;
       }
-      // item.step_complete = stepComplete;
         await updateStepComplete(stepUpdate?.workorder_step_id, !stepComplete);
         completeStepLevel({
           ...stepUpdate,
@@ -251,11 +251,9 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
   
-    // 1. Validation
       const content = item?.content_note?.trim() ?? '';
       const isGeneralField = item?.numeric_type === 'General Fields';
 
-      // ✅ Run validations in parallel
       const [valid_phoneNumber, valid_email] = await Promise.all([
         isGeneralField && item?.numeric_unit === 'Phone number input'
           ? mobileNumberValidation(content)
@@ -281,7 +279,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       return;
     }
   
-    // 2. Update clicked step
     const newStatus = item.step_complete == 1 ? 0 : 1;
   
     updateStep(item.workorder_step_id, { step_complete: newStatus });
@@ -292,7 +289,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       step_complete: newStatus
     };
   
-    // 3. Use the shared helper
     await processWorkflowCompletion({
       specificStep,
       sono,
@@ -300,9 +296,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
     });
   
   }, []);
-
-
-
 
   const selectedStartDateFun = date => {
       let formattedDate;
@@ -338,7 +331,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
           ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
           : '');
       }
-      // item.content_note = contents;
       addinputFunction({...item, content_note: contents}, contents, '');
       setStartDateModalIsVisible(false);
     };
@@ -365,7 +357,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       stringify = `${allDays}`;
     }
 
-    // item.content_note = stringify;
     addinputFunction(item, stringify, '');
   };
 
@@ -397,7 +388,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
             : '');
         }
-      item.content_note = contents;
+      // item.content_note = contents;
       addinputFunction(item, contents, '');
       setStartTimeModalIsVisible(false);
     };
@@ -428,8 +419,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             ? parsedContent?.selectedEndTime[0] + '-' + parsedContent?.selectedEndTime[1]
             : '');
         }
-    
-        // item.content_note = contents;
         addinputFunction({...item, content_note: contents}, contents, '');
         setEndDateModalIsVisible(false);
       };
@@ -441,7 +430,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
           const endTimeStr = formattedTime.join(' ');
           const endMoment = moment(endTimeStr, 'hh:mm A')
     
-          // ✅ Condition 1: End must not exceed 11:59 PM today
           if (endMoment.isAfter(maxMoment)) {
             setShowMessage('End time cannot go past 11:59 PM');
             setMessageModalVisible(true);
@@ -449,7 +437,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
             return;
           }
     
-          // ✅ Condition 2: End must be after start (if start exists)
           if (localDateAndTime.selectedStartTime) {
             const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
             const startMoment = moment(startTimeStr, 'hh:mm A');
@@ -488,7 +475,7 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
               : '') + ',' +
             (formattedTime[0] + '-' + formattedTime[1]);
         }
-        item.content_note = contents;
+        // item.content_note = contents;
         addinputFunction(item, contents, '');
         setEndTimeModalIsVisible(false);
       };
@@ -497,7 +484,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     let input = inpttext ?? '';
 
     setGenericFieldError({ phoneNumber: '', email: '' });
-    // Phone number formatting
     if (newitem?.numeric_unit === 'Phone number input') {
       const cleaned = input.replace(/\D/g, '');
       if (cleaned.length <= 3) {
@@ -509,7 +495,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       }
     }
 
-    // Min/Max handling — base off CURRENT BUFFER (not stale item.content_note)
     if (
       newitem?.numeric_type === 'General Fields' &&
       newitem?.numeric_unit === 'Max/Min input'
@@ -525,7 +510,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       }
     }
 
-    // Write once here
     inputBuffer.current[String(newitem?.workorder_step_id ?? '')] = input;
   };
 
@@ -533,17 +517,12 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       let errors = false;
       let input = text;
   
-      // if (item?.content_note?.trim() === '') {
-      //   item.content_note = '';
-      //   input = '';
-      // }
       if (
         item?.numeric_type === 'General Fields' &&
         item?.numeric_unit === 'Phone number input'
       ) {
         if (input.length > 12) {
           input = input.slice(0, 12);
-          // item.content_note = input;
         }
         const isValid = await mobileNumberValidation(input.replace(/-/g, ''));
         if (input.trim() !== '' && !isValid) {
@@ -593,7 +572,6 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
         const min = parseFloat(parts[0]);
         const max = parseFloat(parts[1]);
   
-  
         if (parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0) {
           if (max <= min) {
             setShowMessage('Max value must be greater than min value.');
@@ -629,19 +607,15 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   };
   
   const onFocusInputForDone = () => {
-    if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
+    if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
   }
-  }
-const onFocusInput =() => {
-  if (Platform.OS === 'ios' && isNumericInput) {
-    showKeyboardDone();
-  }
+const onFocusInput = () => {
+                          if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
                         }
 const onBlurInput = () => {
-   hideKeyboardDone();
+                          hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.delete(id);
 
@@ -735,17 +709,37 @@ const onKeyboardClose = () => {
       item?.numeric_unit !== 'Email input'
     )
   );
+
+  // ── Reads registered callbacks from store — no duplicate processing ──────
+  const handleOpenAttachPicker = useCallback(() => {
+    const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+    if (!callbacks) return;
+
+    openAttachNoteModal('attachment', item.workorder_step_id, {
+      item,
+      route,
+      sono,
+      reference_id:     MathTruncHandler(item?.workorder_step_id),
+      reference_type:   notesTagsTypes.work_order_step,
+      handleimgChange:  callbacks.handleimgChange,
+      handleTakeaPhoto: callbacks.handleTakeaPhoto,
+      handleTakeaVideo: callbacks.handleTakeaVideo,
+    });
+  }, [item, route, sono, openAttachNoteModal]);
+  // ─────────────────────────────────────────────────────────────────────────
+
   return (
     <>
     
               <View style={WorkFlowStyles.addInpt}>
-                <StepNameIconsHeader
+            <StepNameIconsHeader
                   item={item}
                   IconComponent={CheildIcon}
                   iconSize={30}
                   handleCheckbox={handleCheckbox}
+                  onOpenAttachPicker={handleOpenAttachPicker}
                 />
-
+ {expanded && <>   
                  <StepInstruction item={item}/>
   
                 <View>
@@ -860,8 +854,7 @@ const onKeyboardClose = () => {
                             </View>
                           </Pressable>
                         </View>
-  
-                    
+
                   ) : item?.numeric_unit === 'Year' ? (
                  
                         <View
@@ -880,10 +873,6 @@ const onKeyboardClose = () => {
                             </View>
                           </Pressable>
                         </View>
-                      
-  
-                   
-                    
                   ) : (
                     ''
                   )}
@@ -981,15 +970,10 @@ const onKeyboardClose = () => {
                               </Pressable>
                             </View>
                           </View>
-                         
-  
-                       
-                      
                     )}
                   {item?.numeric_type === 'Date/Time' &&
                     item?.numeric_unit === 'Select multiple Dates' && (
                       <View>
-                     
                           <View
                             style={styles.multipleDatesContainer}>
                             <Pressable
@@ -1082,9 +1066,7 @@ const onKeyboardClose = () => {
                               </View>
                             </Pressable>
                           </View>
-                          {/* Third Line */}
                         </View>
-                    
                     )}
                   {item?.numeric_type === 'Date/Time' &&
                     item?.numeric_unit === 'Date Range' && (
@@ -1153,30 +1135,21 @@ const onKeyboardClose = () => {
                           </Pressable>
                         </View>
                         {/* Second Line */}
-                        <View
-                        style={WorkFlowStyles.dateTimeMainView}>
-                          <View
-                            style={WorkFlowStyles.dateAndTime}>
+                        <View style={WorkFlowStyles.dateTimeMainView}>
+                          <View style={WorkFlowStyles.dateAndTime}>
                             {localDateAndTime?.selectedEndTime &&
                             localDateAndTime?.selectedEndTime.length === 2 ? (
-                              <Text
-                                style={styles.selectStartTime}>
+                              <Text style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedEndTime[1]}
                               </Text>
                             ) : (
-                              <Text
-                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 AM/PM
                               </Text>
                             )}
                           </View>
-  
-                          <View
-                            style={styles.contentCenterWithML10}>
-                            <Text
-                              style={styles.selectStartTimeMedium}>
-                              On
-                            </Text>
+                          <View style={styles.contentCenterWithML10}>
+                            <Text style={styles.selectStartTimeMedium}>On</Text>
                           </View>
   
                           <Pressable
@@ -1184,42 +1157,32 @@ const onKeyboardClose = () => {
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedStartDate ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartDate}
                                 </Text>
                               ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                          <View
-                            style={styles.contentCenterWithML10}>
-                            <Text
-                              style={styles.selectStartTime}>
-                              And
-                            </Text>
+                          <View style={styles.contentCenterWithML10}>
+                            <Text style={styles.selectStartTime}>And</Text>
                           </View>
                         </View>
                         {/* Third Line */}
-  
-                        <View
-                          style={WorkFlowStyles.dateTimeMainView}>
+                        <View style={WorkFlowStyles.dateTimeMainView}>
                           <Pressable
                             onPress={openEndDateModal} style={styles.marginTop5}>
                             <View
                               style={[styles.selectStartDate, styles.ml10, styles.mb4]}>
                               {localDateAndTime?.selectedEndDate ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -1228,7 +1191,7 @@ const onKeyboardClose = () => {
                         </View>
                       </View>
                     )}
-                  {/* //added new */}
+                  {/* added new */}
                   {item?.numeric_type === 'Date' &&
                     item?.numeric_unit === 'Date Range' && (
                       <View
@@ -1238,24 +1201,18 @@ const onKeyboardClose = () => {
                           <View
                             style={styles.selectStartDate}>
                             {localDateAndTime?.selectedStartDate ? (
-                              <Text
-                                style={styles.selectStartTime}>
+                              <Text style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartDate}
                               </Text>
                             ) : (
-                              <Text
-                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 Input Date (M/D/Y)
                               </Text>
                             )}
                           </View>
                         </Pressable>
-                        <View
-                          style={styles.contentCenterWithML10}>
-                          <Text
-                            style={styles.selectStartTimeMedium}>
-                            To
-                          </Text>
+                        <View style={styles.contentCenterWithML10}>
+                          <Text style={styles.selectStartTimeMedium}>To</Text>
                         </View>
                         <View
                           style={styles.contentCenterWithRow}>
@@ -1264,13 +1221,11 @@ const onKeyboardClose = () => {
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
                               {localDateAndTime?.selectedEndDate ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndDate}
                                 </Text>
                               ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Date (M/D/Y)
                                 </Text>
                               )}
@@ -1279,7 +1234,7 @@ const onKeyboardClose = () => {
                         </View>
                       </View>
                     )}
-  
+
                   {item?.numeric_type === 'Date/Time' &&
                     item?.numeric_unit === 'Time' && (
                       <View>
@@ -1291,39 +1246,30 @@ const onKeyboardClose = () => {
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedStartTime &&
                               localDateAndTime?.selectedStartTime.length === 2 ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedStartTime[0]}
                                 </Text>
                               ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Time
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                          <View
-                            style={WorkFlowStyles.dateAndTime}>
+                          <View style={WorkFlowStyles.dateAndTime}>
                             {localDateAndTime?.selectedStartTime &&
                             localDateAndTime?.selectedStartTime.length === 2 ? (
-                              <Text
-                                style={styles.selectStartTime}>
+                              <Text style={styles.selectStartTime}>
                                 {localDateAndTime?.selectedStartTime[1]}
                               </Text>
                             ) : (
-                              <Text
-                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                 AM/PM
                               </Text>
                             )}
                           </View>
-                          <View
-                            style={styles.alignJustifyCenters}>
-                            <Text
-                              style={[styles.selectStartTimeMedium, styles.ph5]}>
-                              Between
-                            </Text>
+                          <View style={styles.alignJustifyCenters}>
+                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>Between</Text>
                           </View>
                           <Pressable
                             onPress={openEndTimeModal}>
@@ -1331,13 +1277,11 @@ const onKeyboardClose = () => {
                               style={styles.dateLongShort}>
                               {localDateAndTime?.selectedEndTime &&
                               localDateAndTime?.selectedEndTime.length === 2 ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndTime[0]}
                                 </Text>
                               ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                   Input Time
                                 </Text>
                               )}
@@ -1346,14 +1290,11 @@ const onKeyboardClose = () => {
                         </View>
                         {/* Second Line */}
                         <View style={styles.mt4}>
-                          <View
-                            style={WorkFlowStyles.dateTimeMainView}>
-                            <View
-                              style={WorkFlowStyles.dateAndTime}>
+                          <View style={WorkFlowStyles.dateTimeMainView}>
+                            <View style={WorkFlowStyles.dateAndTime}>
                               {localDateAndTime?.selectedEndTime &&
                                 localDateAndTime?.selectedEndTime.length === 2 ? (
-                                <Text
-                                  style={styles.selectStartTime}>
+                                <Text style={styles.selectStartTime}>
                                   {localDateAndTime?.selectedEndTime[1]}
                                 </Text>
                               ) : (
@@ -1376,45 +1317,35 @@ const onKeyboardClose = () => {
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedStartDate ? (
-                                  <Text
-                                    style={styles.selectStartTime}>
+                                  <Text style={styles.selectStartTime}>
                                     {localDateAndTime?.selectedStartDate}
                                   </Text>
                                 ) : (
-                                  <Text
-                                    style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                     Input Date (M/D/Y)
                                   </Text>
                                 )}
                               </View>
                             </Pressable>
-                            <View
-                              style={styles.contentCenterWithML10}>
-                              <Text
-                                style={styles.selectStartTimeMedium}>
-                                And
-                              </Text>
+                            <View style={styles.contentCenterWithML10}>
+                              <Text style={styles.selectStartTimeMedium}>And</Text>
                             </View>
                           </View>
                         </View>
                         {/* Third Line */}
-  
                         <View style={[styles.mb4, styles.mt4]}>
-                          <View
-                            style={WorkFlowStyles.dateTimeMainView}>
+                          <View style={WorkFlowStyles.dateTimeMainView}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
                               onPress={openEndDateModal}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedEndDate ? (
-                                  <Text
-                                    style={styles.selectStartTime}>
+                                  <Text style={styles.selectStartTime}>
                                     {localDateAndTime?.selectedEndDate}
                                   </Text>
                                 ) : (
-                                  <Text
-                                    style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
+                                  <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
                                     Input Date (M/D/Y)
                                   </Text>
                                 )}
@@ -1425,14 +1356,8 @@ const onKeyboardClose = () => {
                       </View>
                     )}
                 </View>
-  
-               
-  
-                <View
-                  style={[
-                    WorkFlowStyles.textInptStyle,
-                    styles.dateDisplay(item?.numeric_type)
-                  ]}>
+
+                <View style={[WorkFlowStyles.textInptStyle, styles.dateDisplay(item?.numeric_type)]}>
                   <View style={WorkFlowStyles.searchandtextView}>
                     <View>
                       {item?.numeric_type === 'Time' ? (
@@ -1443,7 +1368,7 @@ const onKeyboardClose = () => {
                                 <View style={styles.ViewFlex}>
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
-                                    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
@@ -1456,8 +1381,8 @@ const onKeyboardClose = () => {
                                       placeholderTextColor="#CCCCCC"
                                       onFocus={onFocusInputForDone}
                                       onBlur={() => {
-                                         hideKeyboardDone();
-                                         const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                        hideKeyboardDone();
+                                        const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                         const sanitized = bufferText.replace(/[^0-9]/g, '');
                                         debouncedAddInputFunction(item, sanitized, "");
                                       }}
@@ -1468,22 +1393,19 @@ const onKeyboardClose = () => {
                                       style={WorkFlowStyles.timeInputArrowButtonView}
                                       pointerEvents="box-none"
                                       onBlur={() => {
-                                         const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                        const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                         const sanitizedText = bufferText.replace(/[^0-9]/g, "");
                                         debouncedAddInputFunction(item, sanitizedText, "");
-                                      }}
-                                    >
+                                      }}>
                                       <Pressable
                                         disabled={statusData?.complete_status == 1}
                                         onPress={() => {
                                           timeInputRef.current?.focus();
                                           let num = inputBuffer.current[item.workorder_step_id] ? Number(inputBuffer.current[item.workorder_step_id]) + 1 : 1;
                                           handleTextChange(num.toString(), item, "");
-                                        }}
-                                      >
+                                        }}>
                                         <Text style={WorkFlowStyles.timeArrowButton}>▲</Text>
                                       </Pressable>
-   
                                       <Pressable
                                         disabled={statusData?.complete_status == 1}
                                         onPress={() => {
@@ -1491,17 +1413,14 @@ const onKeyboardClose = () => {
                                           let num = inputBuffer.current[item.workorder_step_id] ? Number(inputBuffer.current[item.workorder_step_id]) - 1 : 1;
                                           if (num < 1) num = 1;
                                           handleTextChange(num.toString(), item, "");
-                                        }}
-                                      >
+                                        }}>
                                         <Text style={WorkFlowStyles.timeArrowButton}>▼</Text>
                                       </Pressable>
                                     </View> */}
                                   </View>
                                 </View>
                           ) : item?.numeric_unit === 'Timeframe' ? (
-                              <View
-                                style={WorkFlowStyles.timeFrameView}>
-                                {/* Start Time */}
+                              <View style={WorkFlowStyles.timeFrameView}>
                                 <View style={styles.timeFrameInnerView}>
                                   <Pressable disabled={statusData?.complete_status == 1} onPress={openStartTimeModal}>
                                     <View
@@ -1511,34 +1430,23 @@ const onKeyboardClose = () => {
                                           {localDateAndTime.selectedStartTime[0]}
                                         </Text>
                                       ) : (
-                                        <Text style={styles.timeFrameTextwithColor}>
-                                          Input Time
-                                        </Text>
+                                        <Text style={styles.timeFrameTextwithColor}>Input Time</Text>
                                       )}
                                     </View>
                                   </Pressable>
-   
                                   <View style={WorkFlowStyles.dateAndTime}>
                                     {localDateAndTime?.selectedStartTime?.length === 2 ? (
                                       <Text style={styles.timerFrameText}>
                                         {localDateAndTime.selectedStartTime[1]}
                                       </Text>
                                     ) : (
-                                      <Text style={styles.timeFrameTextwithColor}>
-                                        AM/PM
-                                      </Text>
+                                      <Text style={styles.timeFrameTextwithColor}>AM/PM</Text>
                                     )}
                                   </View>
                                 </View>
-   
                                 <View>
-                                  <Text
-                                    style={styles.betweenTextStyle}>
-                                    Between
-                                  </Text>
+                                  <Text style={styles.betweenTextStyle}>Between</Text>
                                 </View>
-   
-                                {/* End Time */}
                                 <View style={styles.flexRowAlignCenter}>
                                   <Pressable disabled={statusData?.complete_status == 1} onPress={openEndTimeModal}>
                                     <View
@@ -1548,37 +1456,27 @@ const onKeyboardClose = () => {
                                           {localDateAndTime.selectedEndTime[0]}
                                         </Text>
                                       ) : (
-                                        <Text style={styles.timeFrameTextwithColor}>
-                                          Input Time
-                                        </Text>
+                                        <Text style={styles.timeFrameTextwithColor}>Input Time</Text>
                                       )}
                                     </View>
                                   </Pressable>
-   
                                   <View style={WorkFlowStyles.dateAndTime}>
                                     {localDateAndTime?.selectedEndTime?.length === 2 ? (
                                       <Text style={styles.timerFrameText}>
                                         {localDateAndTime.selectedEndTime[1]}
                                       </Text>
                                     ) : (
-                                      <Text style={styles.timeFrameTextwithColor}>
-                                        AM/PM
-                                      </Text>
+                                      <Text style={styles.timeFrameTextwithColor}>AM/PM</Text>
                                     )}
                                   </View>
                                 </View>
                               </View>
-                          )
-                          : (
-                            <Pressable
-                            onPress={KeyboradCloseForTimeOrDate}
-                            activeOpacity={0.8}
-                            >
+                          ) : (
+                            <Pressable onPress={KeyboradCloseForTimeOrDate} activeOpacity={0.8}>
                               <TextInput
-                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
-                                // editable={statusData?.complete_status != 1}
                                 pointerEvents="none"
                                 value={item?.content_note || ''}
                                 placeholder="Enter Time"
@@ -1590,16 +1488,13 @@ const onKeyboardClose = () => {
                         ) : item?.numeric_type === 'General Fields' &&
                         item?.numeric_unit === 'Max/Min input' ? (
                         <View style={styles.rowGap}>
-                          {/* Min Input */}
-                          <View
-                            style={styles.flexRowAlignCenter}>
+                          <View style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
-                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
-                              style={
-                                WorkFlowStyles.maxtxtInptStyle(true)}
+                              style={WorkFlowStyles.maxtxtInptStyle(true)}
                               placeholder="Enter Min Value"
                               placeholderTextColor="#CCCCCC"
                               keyboardType='decimal-pad'
@@ -1612,23 +1507,17 @@ const onKeyboardClose = () => {
                               }}
                               onFocus={onFocusInputForDone}
                               onBlur={() => {
-                                 hideKeyboardDone();
-                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                hideKeyboardDone();
+                                const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
-                                debouncedAddInputFunction(
-                                  item,
-                                  sanitizedText,
-                                  'min',
-                                );
+                                debouncedAddInputFunction(item, sanitizedText, 'min');
                               }}
-                              value={
-                                (inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[0] || ''
-                              }
+                              value={(inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[0] || ''}
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
                               submitBehavior="submit"
-                              onSubmitEditing={()=>{
+                              onSubmitEditing={() => {
                                 const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
                                 if (parts[1]?.trim()?.length <= 0) {
                                   maxInputRef.current?.focus();
@@ -1638,12 +1527,10 @@ const onKeyboardClose = () => {
                               }}
                             />
                           </View>
-                          <View
-                            style={styles.flexRowAlignCenter}>
+                          <View style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Max:</Text>
-  
                             <TextInput
-                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1659,23 +1546,17 @@ const onKeyboardClose = () => {
                               }}
                               onFocus={onFocusInputForDone}
                               onBlur={() => {
-                                 hideKeyboardDone();
-                                 const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
+                                hideKeyboardDone();
+                                const bufferText = inputBuffer.current[item.workorder_step_id] ?? item?.content_note ?? "";
                                 const sanitizedText = bufferText.replace(/[^0-9.-]/g, '');
-                                debouncedAddInputFunction(
-                                  item,
-                                  sanitizedText,
-                                  'max',
-                                );
+                                debouncedAddInputFunction(item, sanitizedText, 'max');
                               }}
-                              value={
-                                (inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[1] || ''
-                              }
+                              value={(inputBuffer.current[item.workorder_step_id] || item?.content_note || '').split('-')[1] || ''}
                               maxLength={50}
                               numberOfLines={1}
                               textAlign="left"
                               submitBehavior="submit"
-                              onSubmitEditing={()=>{
+                              onSubmitEditing={() => {
                                 const parts = (inputBuffer.current[String(item?.workorder_step_id ?? '')]).split('-');
                                 if (parts[0]?.trim()?.length <= 0) {
                                   minInputRef.current?.focus();
@@ -1688,103 +1569,78 @@ const onKeyboardClose = () => {
                         </View>
                       ) : (
                         <View>
-                      <TextInput
-                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
-                        style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
-                            //  returnKeyType={isNumericInput ? "done" : 'default'}
-                        // disableFullscreenUI={true}
-                        // editable={true}
-                        onFocus={onFocusInput}
-                        editable={statusData?.complete_status != 1}
-                        onBlur={onBlurInput}
-                        onChangeText={onChangeInputText}
-                        value={getDisplayValue(item)}
-                        keyboardType={
-                          item?.numeric_type === 'General Fields' &&
-                            (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
-                            ? 'default'
-                            : 'decimal-pad'
-                        }
-                        placeholder={
-                          item?.numeric_type === 'General Fields'
-                            ? item?.numeric_unit === 'Email input'
-                              ? 'Enter E-mail'
-                              : item?.numeric_unit === 'Phone number input'
-                                ? 'Enter Phone Number'
+                          <TextInput
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
+                            onFocus={onFocusInput}
+                            editable={statusData?.complete_status != 1}
+                            onBlur={onBlurInput}
+                            onChangeText={onChangeInputText}
+                            value={getDisplayValue(item)}
+                            keyboardType={
+                              item?.numeric_type === 'General Fields' &&
+                                (item?.numeric_unit === 'Text Input' || item?.numeric_unit === 'Email input')
+                                ? 'default'
+                                : 'decimal-pad'
+                            }
+                            placeholder={
+                              item?.numeric_type === 'General Fields'
+                                ? item?.numeric_unit === 'Email input'
+                                  ? 'Enter E-mail'
+                                  : item?.numeric_unit === 'Phone number input'
+                                    ? 'Enter Phone Number'
+                                    : 'Enter Value'
                                 : 'Enter Value'
-                            : 'Enter Value'
-                        }
-                        placeholderTextColor="#CCCCCC"
-                        textAlign="left"
-                        maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
-                        submitBehavior="submit"
-                        onSubmitEditing={onKeyboardClose}
-                      />
-
-  
+                            }
+                            placeholderTextColor="#CCCCCC"
+                            textAlign="left"
+                            maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+                            submitBehavior="submit"
+                            onSubmitEditing={onKeyboardClose}
+                          />
                           {genericFieldError.phoneNumber?.length > 0 && (
-                            <Text style={styles.colorRed}>
-                              {genericFieldError.phoneNumber}
-                            </Text>
+                            <Text style={styles.colorRed}>{genericFieldError.phoneNumber}</Text>
                           )}
                           {genericFieldError.email?.length > 0 && (
-                            <Text style={styles.colorRed}>
-                              {genericFieldError.email}
-                            </Text>
+                            <Text style={styles.colorRed}>{genericFieldError.email}</Text>
                           )}
                         </View>
                       )}
                     </View>
-  
-                    {(item?.numeric_type === 'Area' ||
-                      item?.numeric_type === 'Volume') && (
+
+                    {(item?.numeric_type === 'Area' || item?.numeric_type === 'Volume') && (
                       <View style={styles.ml4}>
-                        <Text style={WorkFlowStyles.customTextPer(fontSize)}>
-                          Per
-                        </Text>
+                        <Text style={WorkFlowStyles.customTextPer(fontSize)}>Per</Text>
                       </View>
                     )}
-  
+
                     <View style={[WorkFlowStyles.customtxtinptView, styles.width58p]}>
-                      <Pressable
-                        style={styles.dynamicMarginLeft(item?.numeric_type)}>
+                      <Pressable style={styles.dynamicMarginLeft(item?.numeric_type)}>
                         {item?.numeric_type !== 'General Fields' &&
-                          (item?.numeric_type === 'Area' ||
-                            item?.numeric_type === 'Volume' ? (
-                            <View
-                              style={styles.numericUnitContainer}>
-                              <Text
-                                style={styles.numericUnitText}>
+                          (item?.numeric_type === 'Area' || item?.numeric_type === 'Volume' ? (
+                            <View style={styles.numericUnitContainer}>
+                              <Text style={styles.numericUnitText}>
                                 {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
                             </View>
                           ) : (
-                            <View
-                              style={styles.numericUnitContainer}
-                            >
-                              <Text
-                                style={styles.numericUnitText}
-                              >
+                            <View style={styles.numericUnitContainer}>
+                              <Text style={styles.numericUnitText}>
                                 {numericUnitShortcuts[item?.numeric_unit?.trim()?.toLowerCase()] || item?.numeric_unit}
                               </Text>
-  
                             </View>
-  
-  
                           ))}
                       </Pressable>
                     </View>
                   </View>
-                </View>
-               
-  
+                </View></>}
+
         <RenderNoteComponent
             completeStepLevel={completeStepLevel}
             item={item}
             route={route}
             sono={sono}
         />
-
 
         <RenderWorkFlowAttachments
             navigation={navigation}
@@ -1801,9 +1657,9 @@ const onKeyboardClose = () => {
             message={errorModal.message}
             woId={sono}
           />
-        )}             
+        )}
               </View>
-         
+
               {startDateModalIsVisible && (<DateTimePickerModal
               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
@@ -1898,33 +1754,31 @@ const onKeyboardClose = () => {
           content={item?.content_note}
         />)}
         {startTimeModalIsVisible && (<DateTimePickerModal
-        testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
-                  isVisible={startTimeModalIsVisible}
-                  mode={'time'}
-                  modalPropsIOS={styles.modalPropsIOS}
-                          backdropStyleIOS={styles.backdropStyleIOS}
-                                 pickerStyleIOS={styles.pickerStyleIOS}
-           pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-          pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
-                  date={(() => {
-                    const timeStr = localDateAndTime?.selectedStartTime?.[0];
-                    if (timeStr) {
-                      const parsedTime = moment(timeStr, 'hh:mm');
-                      return parsedTime.isValid() ? parsedTime.toDate() : new Date();
-                    }
-                    return new Date();
-                  })()}
-                  onConfirm={selectedStartTimeFun}
-                  themeVariant="light"
-                  onCancel={() => {
-                    setStartTimeModalIsVisible(false);
-                  }}
-                />)}
+                          isVisible={startTimeModalIsVisible}
+                          mode={'time'}
+                          modalPropsIOS={styles.modalPropsIOS}
+                                  backdropStyleIOS={styles.backdropStyleIOS}
+                                         pickerStyleIOS={styles.pickerStyleIOS}
+                   pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                  pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                          date={(() => {
+                            const timeStr = localDateAndTime?.selectedStartTime?.[0];
+                            if (timeStr) {
+                              const parsedTime = moment(timeStr, 'hh:mm');
+                              return parsedTime.isValid() ? parsedTime.toDate() : new Date();
+                            }
+                            return new Date();
+                          })()}
+                          onConfirm={selectedStartTimeFun}
+                          themeVariant="light"
+                          onCancel={() => {
+                            setStartTimeModalIsVisible(false);
+                          }}
+                        />)}
 
                 
                 
                 {endTimeModalIsVisible && (<DateTimePickerModal
-                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                   isVisible={endTimeModalIsVisible}
                   modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
@@ -1978,69 +1832,44 @@ const onKeyboardClose = () => {
             setSeperateTimeModalIsVisible(false);
           }}
         />)}
-</>                      
+
+</>
             )
 }
 
 export default React.memo(NumericTypeComponent)
 
 const styles = StyleSheet.create({
-  pickerComponentStyleIOS: (orientation)=>({height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto' }),
-  pickerContainerStyleIOS: (orientation)=>({flexDirection:
-              orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
-                 justifyContent: 'center',marginTop:Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE  &&'10%'}),
-  pickerStyleIOS: {alignSelf: 'center',
-                 alignItems: 'center',
-                 justifyContent: 'center'},
-  backdropStyleIOS: {width:'auto',  },
-  modalPropsIOS: {supportedOrientations: ['portrait',
-     'landscape']},
-  ViewFlex: {
-    flex: 1
-  },
+  pickerComponentStyleIOS: (orientation) => ({ height: orientation === Varaitions.LANDSCAPE ? '95%' : 'auto' }),
+  pickerContainerStyleIOS: (orientation) => ({
+    flexDirection: orientation === Varaitions.LANDSCAPE ? 'row' : 'column',
+    justifyContent: 'center',
+    marginTop: Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE && '10%'
+  }),
+  pickerStyleIOS: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
+  backdropStyleIOS: { width: 'auto' },
+  modalPropsIOS: { supportedOrientations: ['portrait', 'landscape'] },
+  ViewFlex: { flex: 1 },
   marginTop5: { marginTop: 5 },
   flexRowAlignCenter: { flexDirection: 'row', alignItems: 'center' },
-
-  mr2: {
-    marginRight: 2,
-  },
-  genericFeildContainer: {
-    flexDirection: 'row',
-    // alignItems: 'center',
-    marginTop: 3,
-    marginBottom: 4
-  },
+  mr2: { marginRight: 2 },
+  genericFeildContainer: { flexDirection: 'row', marginTop: 3, marginBottom: 4 },
   selectStartDataTxt: {
     marginHorizontal: 10,
     fontSize: 15,
-    // letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.black
+    color: Colors.black,
   },
-  selectStartDataTxtColor: {
-    color: "#CCC"
-  },
-  dateTimeContainerView: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 5,
-    marginBottom: 4
-  },
+  selectStartDataTxtColor: { color: "#CCC" },
+  dateTimeContainerView: { flexDirection: 'row', alignItems: 'center', marginTop: 5, marginBottom: 4 },
   weekDayTxt: (content_note) => ({
-
     marginHorizontal: 10,
     fontSize: 14,
     color: content_note ? 'black' : '#CCCCCC',
     fontFamily: FontsFamily.SOFIAPRO,
-
   }),
-  letterSpacing0_5: { letterSpacing: 0.5, },
-  monthYearContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 3,
-    marginBottom: 4
-  },
+  letterSpacing0_5: { letterSpacing: 0.5 },
+  monthYearContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 3, marginBottom: 4 },
   dateLongShort: {
     height: 28,
     width: 90,
@@ -2051,18 +1880,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.bgColor,
   },
-  selectStartTime: {
-    fontSize: 15,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.black
-  },
-  selectStartTimeMedium: {
-    fontSize: 15,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-
-  },
+  selectStartTime: { fontSize: 15, letterSpacing: 0.5, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
+  selectStartTimeMedium: { fontSize: 15, letterSpacing: 0.5, fontFamily: FontsFamily.SOFIAPROMEDIUM },
   selectedStartTimeOne: {
     marginLeft: 10,
     height: 28,
@@ -2083,23 +1902,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.bgColor,
   },
-  contentCenterWithML: {
-    marginLeft: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  contentCenterWithRowML: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginLeft: 8,
-  },
-  multipleDatesContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    marginTop: 3,
-  },
+  contentCenterWithML: { marginLeft: 8, justifyContent: 'center', alignItems: 'center' },
+  contentCenterWithRowML: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginLeft: 8 },
+  multipleDatesContainer: { flexDirection: 'row', paddingHorizontal: 10, alignItems: 'center', marginTop: 3 },
   startTimeContainer: {
     marginLeft: 10,
     height: 28,
@@ -2110,19 +1915,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
   },
-  contentCenterWithML10: {
-    marginLeft: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  contentCenterWithRowMT: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 8,
-  },
+  contentCenterWithML10: { marginLeft: 10, justifyContent: 'center', alignItems: 'center' },
+  contentCenterWithRowMT: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   selectStartDate: {
-
     height: 28,
     width: 155,
     borderWidth: 1,
@@ -2132,73 +1927,30 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderColor: Colors.bgColor,
   },
-  ml10: {
-    marginLeft: 10,
-  },
-  mb4: {
-    marginBottom: 4,
-  },
-  dateRangeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 3,
-    marginBottom: 4
-  },
-  newDataRangeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 4
-  },
-  contentCenterWithRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dateTimeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 3,
-  },
-  alignJustifyCenters: {
-    alignItems: "center",
-    justifyContent: "center"
-  },
+  ml10: { marginLeft: 10 },
+  mb4: { marginBottom: 4 },
+  dateRangeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 3, marginBottom: 4 },
+  newDataRangeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 4 },
+  contentCenterWithRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
+  dateTimeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 3 },
+  alignJustifyCenters: { alignItems: "center", justifyContent: "center" },
   ph5: { paddingHorizontal: 5 },
   mt4: { marginTop: 4 },
   colorRed: { color: 'red' },
   dateDisplay: (numeric_type) => ({
-    display: numeric_type === 'Date' ||
-      numeric_type === 'Date/Time'
-      ? 'none' : 'flex',
+    display: numeric_type === 'Date' || numeric_type === 'Date/Time' ? 'none' : 'flex',
   }),
   timeFrameInnerView: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
   timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
-  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, },
+  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM },
   rowGap: { flexDirection: 'row', gap: 12 },
   ml4: { marginLeft: 4 },
   width58p: { width: "57%" },
-  numericUnitContainer: {
-    flexWrap: 'wrap',
-    flexDirection: 'row',
-  },
-  numericUnitText: {
-    borderWidth: 1,
-    padding: 5,
-    borderRadius: 8,
-    marginLeft: 1,
-    borderColor: Colors.bgColor,
-    fontSize: 12
-  },
-
+  numericUnitContainer: { flexWrap: 'wrap', flexDirection: 'row' },
+  numericUnitText: { borderWidth: 1, padding: 5, borderRadius: 8, marginLeft: 1, borderColor: Colors.bgColor, fontSize: 12 },
   dynamicMarginLeft: (numeric_type) => ({
     marginLeft: numeric_type === 'Text Field' ? 5 : 0,
     left: Platform.OS == 'ios' ? 1 : 0,
   }),
- 
-
-
 });

@@ -9,7 +9,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, equipmentDeleteProp, FlexProps, IconSizes, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
@@ -24,6 +24,8 @@ import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { getContactList } from '../../../../services/CreateWoService';
 import { scale } from '../../../../utils/Responsive';
+import { TextInput } from 'react-native-paper';
+import Search from '../../../workorder/search/Search';
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -39,7 +41,8 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
   const contactsById = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]) || {};
   const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
   const deleteContactById = useWorkOrderListStore((state) => state.deleteContactById);
-
+  const [search, setSearch] = useState('');
+  const [filteredContacts, setFilteredContacts] = useState([]);
   const addContactHandler = () => {
     SubNavigation({
       to: 'CustomerContacts',
@@ -67,7 +70,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         note: primary?.note,
         picture: primary?.picture,
         name: primary?.name,
-      }, custNo);
+      }, sono);
     }
   }, [contactsById]);
 
@@ -88,7 +91,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
     const handleDelete = () => itemToBeDeleted(item, false);
 
     return (
-      <View style={{ paddingHorizontal: scale(4) }}>
+      <>
         <ContactCard
           item={item}
           size={CONTACT_SIZE} // memoized constant
@@ -98,7 +101,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
           navigation={navigation}
           disabled={false}
         />
-      </View>
+      </>
     );
   });
 
@@ -161,13 +164,32 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         handleAdditionalContactsData();
     }, [contactsById?.contact_id]);
 
-  const handleAdditionalContactsData = async () => {
-    const contacts = await getContactList(custNo);
-    setAdditionalContacts(
-      contacts?.filter(contact => contact?.contact_id != contactsById?.contact_id)
-    )
+ const handleAdditionalContactsData = async () => {
+  const contacts = await getContactList(custNo);
+
+  const filtered = contacts?.filter(
+    contact => contact?.contact_id != contactsById?.contact_id
+  );
+
+  setAdditionalContacts(filtered);
+  setFilteredContacts(filtered);
+};
+  
+const searchFilterFunction = (text) => {
+  setSearch(text);
+
+  if (text) {
+    const newData = additionalContacts.filter(item => {
+      const itemName = `${item?.first_name || ''} ${item?.last_name || ''} ${item?.name || ''} ${item?.telephone || ''} ${item?.email || ''} ${item?.note}`.toLowerCase();
+      const searchText = text.toLowerCase();
+      return itemName.includes(searchText);
+    });
+
+    setFilteredContacts(newData);
+  } else {
+    setFilteredContacts(additionalContacts);
   }
-    
+};
 
     return (
       <>
@@ -217,7 +239,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             </Text>
             {contactsById && Object.keys(contactsById).length > 0 &&
               (ContactDisplayFields.some(key => contactsById?.[key]?.trim())) ? (
-              <View style={{ paddingHorizontal: scale(4) }}>
+              <>
                 <ContactCard
                   item={contactsById}
                   size={{ avatar: 30, icon: 22 }}
@@ -227,7 +249,7 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
                   navigation={navigation}
                   disabled={false}
                 />
-              </View>
+              </>
             ) : (
               <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                 <Text style={{ fontSize: 16, fontWeight: 'bold', color: 'black' }}>
@@ -239,16 +261,40 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
             <Text style={[WoDetailsStyles.subHeaderTextStyle(fontSize), { marginTop: 5 }]}>
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
-            {additionalContacts?.length > 0 ? (
-              additionalContacts?.filter(item =>
-                ContactDisplayFields.some(key => item?.[key]?.trim()))
-                .slice(0, 3)
-                .map(item => (
-                  <RenderContactItem
-                    key={item.contact_id}
-                    item={item}
-                  />
-                ))
+             {(filteredContacts?.length >= 1 || search.length !== 0) &&
+              <View style={{ marginTop: 6 }}>
+        <Search
+          onChangeText={text => searchFilterFunction(text)}
+          placeholder={Strings.ContactsSearch}
+          value={search}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          width={SearchDimensions.WIDTH98}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={{
+            fontFamily: FontsFamily.SOFIAPROMEDIUM,
+            fontSize: 15,
+            height: 42,
+            marginTop: 2,
+          }}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
+}
+            {filteredContacts?.length > 0 ? (
+             filteredContacts?.filter(item =>
+  ContactDisplayFields.some(key => item?.[key]?.trim())
+)
+      .map(item => (
+        <RenderContactItem
+          key={item.contact_id}
+          item={item}
+        />
+      ))
             ) : (
               <View style={styles.noContactsView}>
                 <Text style={{ textAlign: 'center' }}>No Contacts found</Text>

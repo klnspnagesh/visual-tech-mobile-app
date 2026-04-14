@@ -1222,7 +1222,7 @@ const fetchFormattedPhone = async (contactList) => {
                       dropdownNameLabel={'zip_code'}
                       isHighlight={validationErrors.zip_code}
                       isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERZIPCODE)}
-                      value={MathTruncHandler(CityTypeObj?.zip_code) || MathTruncHandler(customerData?.zip_code)}
+                      value={(CityTypeObj?.zip_code || customerData?.zip_code)?.toString()}
                       placeholder={'Search for zip to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}

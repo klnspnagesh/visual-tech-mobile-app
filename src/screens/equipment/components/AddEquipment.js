@@ -296,6 +296,7 @@ const AddEquipment = ({route, navigation}) => {
     setWoEquipList(updated_currentEquipments);
     setEquipList(updated_customerEquipments);
     setFilteredEquipments(updated_customerEquipments);
+    setSearchText('');
   };
 
   const removeFromCurrentEquipments = item => {
@@ -687,30 +688,7 @@ const AddEquipment = ({route, navigation}) => {
           </Text>
         </View>
       )}
-      {equipList?.length > 5 && route?.params.creation_type === 'Duplicate' && (
-        <View style={{width: '99%'}}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={searchText}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
+      
 
       {/* woequipment */}
       {route?.params.creation_type !== 'Duplicate' && (
@@ -752,6 +730,32 @@ const AddEquipment = ({route, navigation}) => {
             </Text>
           </View>
         )}
+
+      {equipList?.length > 3 && (
+        <View style={{ width: '99%', marginTop: 8 }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
+
       <View
         style={{
           flex:1,
@@ -768,6 +772,7 @@ const AddEquipment = ({route, navigation}) => {
             }}
             renderItem={renderEquipItem}
             contentContainerStyle={{paddingBottom: 50}}
+            keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={() => (
             <Text style={styles.noListHeading(fontSize)}>
               No Customer Equipment found

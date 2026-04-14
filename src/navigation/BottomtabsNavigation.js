@@ -46,8 +46,13 @@ import {
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
 import ShakeReportModal from '../utils/ShakeReportModal';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
-import { getModifiedWoByDate, workorderListAsync } from '../services/AuthService';
+import {
+  getModifiedWoByDate,
+  workorderListAsync,
+} from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { syncAttachmentsForCustomers } from '../services/AttachServices';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -88,7 +93,7 @@ const handleBIcon = (focused, tabName, iconSize) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
 
-  const {handleIconStatusHide,isCommunicationTabEnable} = UseAppContext();
+  const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -145,13 +150,14 @@ useEffect(() => {
   saveFlagRef.current = saveFlagForSocketRender;
 }, [initializeSocket, disconnectSocket, saveFlagForSocketRender]);
 
+
 // ── AppState listener ─────────────────────────────────────────────
 useEffect(() => {
   const handleAppStateChange = async nextAppState => {
     const prev = appStateRef.current;
     appStateRef.current = nextAppState;
 
-   if (prev === 'active' && nextAppState === 'background') {
+   if ((prev === 'active' && nextAppState === 'background') || nextAppState === 'inactive') {
   beforeLockTimeRef.current = getCurrentTimeWithOffset();
   disconnectSocketRef.current();
   return;
@@ -177,10 +183,13 @@ if (!beforeLockTime) {
   return;
 }
 
-const res = await getModifiedWoByDate(0, beforeLockTime);
+        const today = getCurrentTimeWithOffset().slice(0, 10);
+        const lockDate = beforeLockTime.slice(0, 10);
+        const syncTime = lockDate !== today ? null : beforeLockTime;
+        const res = syncTime == null ? await workorderListAsync() : await getModifiedWoByDate(0, syncTime);
         if (res?.data) {
           await insertOrReplaceBulkObjects(res?.data);
-          await saveFlagRef.current({       
+          await saveFlagRef.current({
             flag: true,
             data: [{
               tableName: 'work_order',
@@ -189,6 +198,8 @@ const res = await getModifiedWoByDate(0, beforeLockTime);
               source: 'appstate_sync',
             }],
           });
+          await syncAttachmentsForCustomers(res?.data);
+          await fetchOpenWoList();
         }
       } catch (error) {
         console.error('[BottomTab] Sync error:', error);

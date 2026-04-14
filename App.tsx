@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import {  LogBox, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Alert, LogBox, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
 import { FontSizeProvider } from './src/components/FontSizeContext';
 import { WorkOrderProvider } from './src/screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -15,19 +15,38 @@ import { PaperProvider } from 'react-native-paper';
 import { FontsFamily } from './src/utils/Values';
 import { UseAppContext } from './src/screens/AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from './src/store/globalStore';
+import { checkAppUpdate } from './src/utils/versionManager';
+import { clearAllTableData, clearAsyncStorageExceptMode } from './src/sqlDatabase/LocalDbComponents/ClearAllData';
+import { LogoutNavigation } from './src/navigation/SubNavigation';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import RNFS from 'react-native-fs';
+import Strings from './src/utils/Strings';
 
 LogBox.ignoreAllLogs();
 
 function AppContent() {
-  const {isenabledTraining,handleEnabledTraining} = UseAppContext();
+  const {isenabledTraining,handleEnabledTraining,handleUsePasswordLoginHide,handleIsFromPinManager} = UseAppContext();
 
 
    const initialize = async () => {
     await initEnvironment();
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-    if (enableTrainingValue !== null && enableTrainingValue !== undefined) {
-      handleEnabledTraining(enableTrainingValue);
+    const isUpdated = await checkAppUpdate();
+    if(isUpdated){
+     await clearAllTableData();
+         await clearAsyncStorageExceptMode();
+         await handleEnabledTraining(false);
+         await LogoutNavigation({ to: Strings.AUTHPAGE, params: '' });
+             try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
+             try {
+               if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
+               else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
+             } catch {}
+             handleUsePasswordLoginHide();
+             await handleIsFromPinManager(false);
+             return;
     }
+    
   };
 
   useEffect(() => {

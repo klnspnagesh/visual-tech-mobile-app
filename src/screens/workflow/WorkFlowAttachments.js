@@ -172,7 +172,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
         handleImageIndex: handleImageIndex,
         // HandleAttachmentDeleteModal: HandleAttachmentDeleteModal,
         // AttachmentCloseModal: AttachmentCloseModal,
-        // deleteAttachment: deleteAttachment,
+        deleteAttachment: deleteAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
@@ -248,7 +248,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       return require('../../assets/Images/word.png');
     if (thumbnail?.includes('application/vnd.ms-excel'))
       return require('../../assets/Images/excel.png');
-    if (thumbnail?.includes('video/'))
+    if (thumbnail === 'video' || thumbnail?.includes('video/'))
       return require('../../assets/Images/videoimage.png');
     if (thumbnail?.includes('audio/'))
       return require('../../assets/Images/audio.png');
@@ -277,7 +277,7 @@ const handleCloseImageModal = () => {
       <View style={styles.rowFirst}>
         {firstRow?.map((it, index) => (
           <Pressable
-            key={parseInt(it.attachment_name) || index}
+            key={parseInt(it?.attachment_name) || index}
             onPress={() => NavigateToImage(it, index)}
             onLongPress={() => HandleAttachmentDeleteModal(it)}>
             <Image
@@ -314,7 +314,7 @@ const handleCloseImageModal = () => {
             <View key={rowIndex} style={styles.rowWrap}>
               {rowItems.map((it, index) => (
                 <Pressable
-                  key={parseInt(it.attachment_name) || index}
+                  key={parseInt(it?.attachment_name) || index}
                   onPress={() =>
                     NavigateToImage(it, firstRowCount + start + index)
                   }

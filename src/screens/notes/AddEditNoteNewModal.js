@@ -599,13 +599,13 @@ const AddEditNoteNewModal = React.memo(({
     <Modal
       animationType={Strings.FADE}
       supportedOrientations={['portrait', 'landscape']}
-      // transparent={true}
-      backdropColor={"rgba(0, 0, 0, 0.1)"}
+      transparent={true}
+      // backdropColor={"rgba(0, 0, 0, 0.1)"}
       propagateSwipe={true}
       visible={openModal}
       style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)" }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <View style={styles.modalOverlay}>
@@ -722,46 +722,10 @@ const styles = StyleSheet.create({
   justifyContent: 'center',
   alignItems: 'center',
 },
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  saveButton: {
-    width: '48.8%',
-    backgroundColor: Colors.white,
-    height: 37,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
-  },
   buttons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     marginTop: 10,
-  },
-  cancelButton: {
-    width: '48.8%',
-    backgroundColor: Colors.white,
-    height: 37,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: alignProps.ITEMSCENTER,
-    borderRadius: 8,
-    borderColor: Colors.gray4,
-    borderWidth: 1,
-    flexDirection: 'row',
-    borderBottomWidth: 3,
   },
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
@@ -813,9 +777,4 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.searchbgColor,
     height: '70%',
   },
-  cancelViewBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }
 });

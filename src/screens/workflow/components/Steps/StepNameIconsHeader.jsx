@@ -11,6 +11,7 @@ const StepNameIconsHeader = ({
   IconComponent,
   iconSize = 30,
   handleCheckbox,
+  onOpenAttachPicker,
 }) => {
   const statusData = useLabourStore((state) => state.statusData);
   return (
@@ -26,7 +27,7 @@ const StepNameIconsHeader = ({
       <View style={styles.stepRightSideIcons}>
         {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
           <>
-            <RenderAttachmentIconButton item={item} />
+            <RenderAttachmentIconButton item={item} onOpenAttachPicker={onOpenAttachPicker}/>
             <RenderNoteIconButton item={item} />
           </>
         }

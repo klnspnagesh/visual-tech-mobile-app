@@ -35,7 +35,7 @@ export const createWorkOrderasync = async (
 ) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-
+    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     await addTransactionInUUID(
       createWorkOrderData,
       route.params.uuid_id ? route.params.uuid_id : uuid,
@@ -101,12 +101,16 @@ export const createWorkOrderasync = async (
 
       const responseData = await response.json();
       if (responseData?.success === true) {
+          const response_assignment = responseData?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
+        item?.technician_code == techId
+      )
         await createandUpdateWoFn(
           responseData?.data?.workOrderResponse?.data,
           createWorkOrderData.scheduled,
           createWorkOrderData.scheduled_time,
           createWorkOrderData.technician_code,
-          responseData?.data?.assignMent?.assignment_id
+          response_assignment?.assignment_id,
+          responseData?.data?.workOrderResponse?.data?.assignmentData
         );
 
         await UpdateTransactionFun(

@@ -13,6 +13,9 @@ import Strings from '../../../utils/Strings';
 export default function WoResetHost() {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
       const { resetFlagForSocketRender, getFlagForSocketRender} = useWebSocket();
+      const allWoAssignAndWoIds = useWorkOrderListStore(
+            (state) => state.allWoAssignAndWoIds
+          );
 
     useFocusEffect(
        useCallback(() => {
@@ -62,16 +65,20 @@ const setSocketUpdate = useCallback(
 
           const assignmentId = record2?.objects?.[0]?.assignment_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
-          if(Tech_Id !== technicianId) break;
+          const assignment_status = record2?.objects?.[0]?.status;
           const workorder = await fetchDetails(
             MathTruncHandler(obj?.work_order_id),
             obj?.customer_id,
             obj?.interface_number,
-            obj?.assignmentStatus || '',
+            obj?.assignmentStatus || assignment_status || '',
             assignmentId,
             obj?.reference_type
           );
-
+          const workOrderExist = allWoAssignAndWoIds?.some((wo) => wo?.woId == sono)
+          if (workOrderExist) {
+            store.upsertContactById(workorder?.contact, sono)
+          }
+          if(Tech_Id !== technicianId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
@@ -79,7 +86,7 @@ const setSocketUpdate = useCallback(
         }
         case 'contact': {
           const custId = obj?.customer_id
-          store.upsertContactById(obj, custId)
+          store.upsertContactById(obj, sono)
           break;
         }
 

@@ -170,6 +170,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
 
   const orientation = HandleModeChange();
 
@@ -1029,6 +1030,7 @@ const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_
     state: item?.state || '',
     zip_code: item?.zip_code || '',
     country: item?.country || DivisionCountryPlace,
+    name: item?.name
   }));
 
   // 🔥 Now resolve the matching dropdown objects
@@ -1477,7 +1479,10 @@ scrollToOriginal();
           || route?.params?.woName?.trim()
           || '';
       };
-
+      
+      const response_assignment = res?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
+        item?.technician_code == Tech_Id
+      )
       const woName = getWorkOrderName();
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
@@ -1492,7 +1497,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
-            assignmentId: res?.data?.assignMent?.assignment_id ||
+            assignmentId: response_assignment?.assignment_id ||
               route?.params?.woObject?.assignmentId ||
               route?.params?.assignmentId ||
               0,
@@ -1517,6 +1522,7 @@ scrollToOriginal();
 
 
 const getLocationOnSearch = async (text, fieldStatus) => {
+  setdataChanged(true);
   const query = text?.trim();
   if (!query) return;
 
@@ -1528,6 +1534,13 @@ const getLocationOnSearch = async (text, fieldStatus) => {
 
     // STATE SEARCH
     if (fieldStatus === 'State') {
+      setStateTypeObj({
+        state_name: text
+      })
+      setWorkOrderData(prev => ({
+        ...prev,
+        state: '',
+      }));
       const data = Array.isArray(response) ? response : [];
       setStateArry(data);
       return;
@@ -1535,12 +1548,16 @@ const getLocationOnSearch = async (text, fieldStatus) => {
 
     // CITY SEARCH
     if (fieldStatus === 'City') {
+      setCityTypeObj({
+        city_name: text
+      })
+      setWorkOrderData(prev => ({
+        ...prev,
+        city: '',
+        zip_code: '',
+      }));
       const data = Array.isArray(response) ? response : [];
       setCityArry(data);
-      const stateObj = await getStateById(data?.state_id);
-      const countryObj = await getCountryById(stateObj.country_id)
-      setStateTypeObj(stateObj);
-      setCountryTypeObj(countryObj)
       return;
     }
 
@@ -1549,15 +1566,16 @@ const getLocationOnSearch = async (text, fieldStatus) => {
       const city = response.city;
       const state = response.state;
 const country = response.country
-      if (city) {setCityArry([city]);setCityTypeObj(city)};
-      if (state) {setStateArry([state]);setStateTypeObj(state)};
+      if (city) {setCityArry([city])};
+      if (state) {setStateArry([state])};
       if(country){setCountryTypeObj(country)}
+       setCityTypeObj({
+        zip_code: text
+      })
         setWorkOrderData(prev => ({
     ...prev,
-    city: city?.city_name || '',
-    state: state?.state_name || '',
-    zip_code: city?.zip_code || '',
-    country: country?.country_name || '',
+   
+    zip_code:  '',
   }));
     }
 
@@ -1570,9 +1588,6 @@ const country = response.country
     }
   }
 };
-
-
-
 
   const HandleCloseErrorModal = () => {
     setErrorModal(false);
@@ -2759,48 +2774,49 @@ const personIcon = () => {
                   <Pressable
                     onPress={handlePressAllCustomers}
                     disabled={route?.params?.type === 'Edit' || Boolean(activeDropdownId)}>
-
-                    <CustomTextInputField
-                      onLayout={event => {
-                        fieldRefs.current[
+                    <View pointerEvents='none'>
+                      <CustomTextInputField
+                        onLayout={event => {
+                          fieldRefs.current[
+                            getFieldLabel(
+                              ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                              createworkorderUI_keys.Customer_Name,
+                            )
+                          ] = event.nativeEvent.layout;
+                        }}
+                        testID={WorkOrderTestIds.WoCustomer}
+                        placeholder={
+                          createworkorderUI_keys.Select_Placeholder
+                        }
+                        value={
+                          route?.params?.type === 'Add'
+                            ? String(customername)
+                              ? String(customername)
+                              : showHideWoFields?.find(
+                                i =>
+                                  i?.master_field ===
+                                  ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
+                              )?.default_value
+                            : String(customername)
+                        }
+                        editable={false}
+                        label={
                           getFieldLabel(
                             ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
                             createworkorderUI_keys.Customer_Name,
                           )
-                        ] = event.nativeEvent.layout;
-                      }}
-                      testID={WorkOrderTestIds.WoCustomer}
-                      placeholder={
-                        createworkorderUI_keys.Select_Placeholder
-                      }
-                      value={
-                        route?.params?.type === 'Add'
-                          ? String(customername)
-                            ? String(customername)
-                            : showHideWoFields?.find(
-                              i =>
-                                i?.master_field ===
-                                ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                            )?.default_value
-                          : String(customername)
-                      }
-                      editable={false}
-                      label={
-                        getFieldLabel(
+                        }
+                        required={isFieldRequired(
                           ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                          createworkorderUI_keys.Customer_Name,
-                        )
-                      }
-                      required={isFieldRequired(
-                        ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
-                      )}
-                      errorBorder={validationErrors.customer_NameErr}
-                      // onChangeText={handleEquipmentLocationChange}
-                      preferancesVisibilty={isCustNameFieldVisible}
-                      isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
-                      rightIconRequire={true}
-                      LogoComponent={personIcon}
-                    />
+                        )}
+                        errorBorder={validationErrors.customer_NameErr}
+                        // onChangeText={handleEquipmentLocationChange}
+                        preferancesVisibilty={isCustNameFieldVisible}
+                        isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
+                        rightIconRequire={true}
+                        LogoComponent={personIcon}
+                      />
+                    </View>
                   </Pressable>
 
                   {/* { Workorder name view/ */}
@@ -3022,7 +3038,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       'zip_code',
                     )}
-                    value={CityTypeObj?.zip_code || workOrderData?.zip_code}
+                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code)?.toString()}
                     placeholder={
                       'Search for zip to display'
                     }
@@ -3415,6 +3431,7 @@ const personIcon = () => {
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
                     maxLength={8000}
+                    showCounter={true}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WODESCRIPTION,
@@ -3444,12 +3461,15 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
                     maxLength={8000}
+                    showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
                       getFieldLabel(
                         ORIGINALWOMASTERFIELDS.WOCOMMENT,
                         createworkorderUI_keys.Work_Comment,
                       )
+                       ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase())
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.WOCOMMENT
@@ -3473,12 +3493,15 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
                     maxLength={8000}
+                    showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
-                      getFieldLabel(
-                        ORIGINALWOMASTERFIELDS.BILLCOMMENT,
-                        createworkorderUI_keys.Bill_Comment,
-                      )
+                        getFieldLabel(
+                          ORIGINALWOMASTERFIELDS.BILLCOMMENT,
+                          createworkorderUI_keys.Bill_Comment,
+                        )
+                         ?.replace(/_/g, ' ')
+                        ?.replace(/\b\w/g, c => c.toUpperCase())
                     }
                     required={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.BILLCOMMENT

@@ -56,7 +56,7 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
   try {
       await addTransactionInUUID(loginData, uuidNo);
 
-      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj.name}&device=${inpObj.device_id}&app_type=visual%20tech%20mobile`;
+      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`;
 
      const insertTran =  await insertTransactionFun(
         'Login',
@@ -239,7 +239,7 @@ export const forgetPasswordAPI = async userEmail => {
   const headers = {'Content-Type': CONTENT_TYPE};
   const body = JSON.stringify({
     // email_id_or_user_name_or_phone_number: userEmail.toLowerCase(),
-  email_id_or_user_name_or_phone_number: userEmail,
+  email_id_or_user_name: userEmail,
   });
 
   try {
@@ -329,6 +329,8 @@ export const getDateRelativeToToday = viewLimitStatus => {
       return 'current and next two upcoming calls';
     case 6:
       return 'current and next three upcoming calls';
+    case 7:
+      return 'Yesterday Open + Today';
     default:
       return 'today'; // Default to Today if unexpected value
   }
@@ -372,13 +374,6 @@ export const workorderListAsync = async workOrderNum => {
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
   const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
 
-  const clientCode = 'AND100'; // Static client code
-  const integrationCode = 'AND';
-  const sponsor_id = 1;
-
-  const date = new Date();
-
-  const TechncianDate = getDateRelativeToToday(ViewLimitStatus);
 
   const inpObj = {
     TechCode: Tech_Id,

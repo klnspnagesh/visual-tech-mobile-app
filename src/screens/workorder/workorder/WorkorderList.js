@@ -35,8 +35,6 @@ const WorkorderList = ({
 
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
-  const [workOrderAttachments, setWorkOrderAttachments] = React.useState('');
-  const [imageindex, setImageindex] = React.useState(0);
   
 
 
@@ -98,13 +96,13 @@ const WorkorderList = ({
         />
       )}
 
-      {modalType === "SHARE" && selectedWO && (
+      {/* {modalType === "SHARE" && selectedWO && (
         <SharingOptionsModal
           visible={true}
           close={closeModal}
           url={selectedWO}
         />
-      )}
+      )} */}
 </View>
   );
 };

@@ -29,6 +29,7 @@ const useWorkflowAsyncStore = create(() => ({
       const { workflows, stepsById, stepsByWorkflowId } =
         await fetchNormalizedWorkflows(sono, assignmentId);
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
+      setUI.initExpandedSteps(Object.keys(stepsById));
     } catch (err) {
       console.error("fetchWorkflows error", err);
     } finally { 
@@ -59,7 +60,6 @@ const useWorkflowAsyncStore = create(() => ({
           .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
         if (ids.length > 0) {
           fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id, assignmentId)));
-          // setUI.toggleNewSections(ids, { defaultCollapsed: true });
         }
       }
 
@@ -200,6 +200,11 @@ const useWorkflowAsyncStore = create(() => ({
 
         })
       );
+
+      // Initialize expandedSteps for newly added steps so series children show open
+      if (isNonEmptyObject(mergedStepsById)) {
+        useWorkflowUIStore.getState().initExpandedSteps(Object.keys(mergedStepsById));
+      }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);
     }

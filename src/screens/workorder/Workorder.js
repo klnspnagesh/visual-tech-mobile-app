@@ -19,6 +19,7 @@ import {
 } from '../../services/AuthService';
 
 import {
+  getLoginTimeStampStorageAsync,
   getUserFromStorageAsync,
   saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
@@ -59,6 +60,7 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -202,7 +204,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
           return {
             ...att,
-            content: originalImage.content,
+            content: originalImage?.content,
             work_order_id: Number(workorderId),
           };
         });
@@ -353,19 +355,26 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
       const updatedAttachments = await Promise.all(
         Woattachments.attachments.map(async attachment => {
+          if( isVideo(attachment?.file_type)){
+             return {
+            ...attachment,
+            file_type: attachment?.file_type || 'video/mp4',  // ← ensure file_type exists
+          };
+          }
+              else{
           const originalImagesOfWo = await getMediaOriginalImg(
             attachment?.attachment_id,
           );
-
           if (!originalImagesOfWo?.data) {
             return attachment;
           }
 
           return {
             ...attachment,
-            content: originalImagesOfWo.data.content || attachment.content,
-            filename: originalImagesOfWo.data.filename || attachment.file_name,
+            content: originalImagesOfWo?.data?.content || attachment?.content,
+            filename: originalImagesOfWo?.data?.filename || attachment.file_name,
           };
+        };
         }),
       );
       if (Array.isArray(CustomerAttachmentLinks?.data)) {
@@ -375,6 +384,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
       }
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
+      console.error(bgError,'bgError in fetchMediaapi');
     }
   };
 
@@ -407,22 +417,27 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
 
- const onRefresh = async () => {
+  const onRefresh = async () => {
     setisRefreshing(true);
     try {
       const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
-
-      await Promise.all(
-        allWoAssignAndWoIds?.map(async (item) => {
-
-          const res = await getModifiedWoByDate(item?.woId);
-          await insertOrReplaceBulkObjects(res);
-          // await fetchImagesapi(item?.id)
-        }) || []
+      const TechncianDate = await getLoginTimeStampStorageAsync(
+        Strings.FORMATTEDLOGINDATE,
       );
-      const Wores = await fetchWoList(TechId, loggedInSponsor);
+      const res = await getModifiedWoByDate(0, TechncianDate);
+      await insertOrReplaceBulkObjects(res);
+      // await Promise.all(
+      //   allWoAssignAndWoIds?.map(async (item) => {
+
+      //     const res = await getModifiedWoByDate(item?.woId);
+      //     await insertOrReplaceBulkObjects(res);
+      //     // await fetchImagesapi(item?.id)
+      //   }) || []
+      // );
+      // const Wores = await fetchWoList(TechId, loggedInSponsor);
+      await getAssaignmentViaOpen(true);
       // const sortedArray = [...Wores?.WorkOrderList]?.sort((a, b) => {
       //   const techA = a?.Technician[0];
       //   const techB = b?.Technician[0];
@@ -442,11 +457,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       // setWoListforFilter(sortedArray);
     } catch (error) {
     } finally {
-      // setisRefreshing(false);
-      //     setTimeout(()=>{
-      //       formattedDateHandler()
-      //     },5000)
-       setisRefreshing(false);
+      setisRefreshing(false);
+          setTimeout(()=>{
+            formattedDateHandler()
+          },5000)
+      setisRefreshing(false);
     }
   };
 
@@ -491,7 +506,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        {allWoAssignAndWoIds?.length > 0 && (
+        {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
           <View style={{marginTop: 6,marginHorizontal:12}}>
             <Search
               onChangeText={text => searchFilterFunction(text)}

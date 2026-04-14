@@ -757,14 +757,17 @@ const navigateToCommuncation = () => {
       </Pressable>
     )}
 
-    <Pressable
-      onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
-      {isInMemoryBoard ? (
-        <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
-      ) : (
-        <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue} />
-      )}
-    </Pressable>
+          <Pressable
+            onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
+            {isInMemoryBoard ? (
+              <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
+                testID={CustomerTestIds.custBlueMemBoard} />
+            ) : (
+              <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
+                testID={CustomerTestIds.custMemBoard}
+              />
+            )}
+          </Pressable>
   </View>
 </View>
     );
@@ -856,6 +859,29 @@ const navigateToCommuncation = () => {
     );
   };
 
+
+  const handleCustomerNotesPress = () => {
+  SubNavigation({
+    to: NOTES,
+    params: {
+      sono: route?.params?.wonum,
+      jobStatus: route?.params?.status
+        ? route?.params?.status
+        : route?.params?.status,
+      custNo: route?.params?.custItem,
+      interface_number: customerData[0]?.interface_number || '',
+      customerName: route?.params?.custItem?.Customer?.name
+        ? route?.params?.custItem?.Customer?.name
+        : route?.params?.custName,
+      action: Strings.WORKORDERNOTE,
+      navFalsey: true,
+      custnotes: true,
+      isCustomerNotes: true,
+      on_Press: Strings.CUSTNOTES,
+    },
+    navigation: navigation,
+  });
+};
 
   return (
     <ScrollView
@@ -1018,16 +1044,22 @@ const navigateToCommuncation = () => {
             <Pressable 
             onPress={() => setNotesExpanded(!NotesExpanded)}
              style={styles.touchWrapper}>
-              <View style={styles.headerRow}>
-                <View style={styles.leftHeader}>
-                  <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
-                </View>
+                  <View style={styles.headerRow}>
+                    <View style={styles.leftHeader}>
+                      <Pressable
+                        testID='custNotesList'
+                        onPress={handleCustomerNotesPress}>
+                        <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                      </Pressable>
+                      <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
+                    </View>
 
-                <Pressable onPress={() => setNoteModalVisible(true)} hitSlop={styles.hitSlopRight}>
-                  <AddIcon width={iconSizeValue} height={iconSizeValue} />
-                </Pressable>
-              </View>
+                    <Pressable onPress={() => setNoteModalVisible(true)}
+                     testID='CustNotes'
+                      hitSlop={styles.hitSlopRight}>
+                      <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                  </View>
             </Pressable>
 
             {NotesExpanded && (

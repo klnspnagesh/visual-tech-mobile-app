@@ -40,6 +40,7 @@ import { requestPickerPermission } from '../../../components/Permissions/permiss
 import { launchImageLibrary } from 'react-native-image-picker';
 import ImageResizer from 'react-native-image-resizer';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 
  
 const AttachPickerModal = ({
@@ -56,6 +57,8 @@ const AttachPickerModal = ({
   reference_type,
   wonum,
   attachmentPicker,
+  isVideoUploading,
+  uploadProgress
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -99,6 +102,9 @@ if (assets.length > 10) {
 
   assets = assets.slice(0, 10); 
 }
+
+// small delay so iOS unmounts modal
+await new Promise(resolve => setTimeout(resolve, 300));
   setLoading(true);
 
   const results = { success: [], failed: [] };
@@ -333,26 +339,20 @@ case PickerTypes.PICKERAUDIO:
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  //  wrap handleimg in a Promise so we await its full completion
-  await new Promise((resolve, reject) => {
-    try {
-      let img = {
-        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        'thumbnail-name': inpObj.filename,
-        filename: inpObj?.filename,
-        file_path: safeCopyUri,
-        original_file_path: safeCopyUri,
-        file_type: inpObj?.file_type,
-        attachment_type: inpObj?.file_type,
-        ...inpObj,
-      };
-      mediapicker === 'true' && handleMediaImg(inpObj);
-      handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
-      resolve(); //  resolves after handleimg is called
-    } catch (error) {
-      reject(error);
-    }
-  });
+  // Await handleimg so multi-image uploads are sequential — prevents concurrent
+  // SQLite writes, concurrent server POSTs, and race conditions in library state.
+  const img = {
+    thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    'thumbnail-name': inpObj.filename,
+    filename: inpObj?.filename,
+    file_path: safeCopyUri,
+    original_file_path: safeCopyUri,
+    file_type: inpObj?.file_type,
+    attachment_type: inpObj?.file_type,
+    ...inpObj,
+  };
+  mediapicker === 'true' && handleMediaImg(inpObj);
+  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
 };
  
  
@@ -446,6 +446,9 @@ case PickerTypes.PICKERAUDIO:
             </View>
           </View>
         </Pressable>
+         <VideoUploadProgressModal
+          visible={isVideoUploading}
+          progress={uploadProgress}/>
       </Modal>
     </View>
   );

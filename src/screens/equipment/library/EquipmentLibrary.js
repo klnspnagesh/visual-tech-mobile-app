@@ -173,9 +173,11 @@ React.useEffect(() => {
     'EventListener for Equipment Library add',
     inpObj => {
       setGalleryAttachments(prevState => {
-        const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
-        if (exists) {
-          return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
+        if (inpObj?.uuid_uuid != null) {
+          const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
+          if (exists) {
+            return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
+          }
         }
         return [...prevState, inpObj];
       });
@@ -191,7 +193,7 @@ React.useEffect(() => {
     db.transaction(tx => {
       tx.executeSql(
        `
-  SELECT DISTINCT 
+  SELECT  
     a.id,
     a.path_url,
     a.original_path_url,
@@ -203,7 +205,7 @@ React.useEffect(() => {
     al.is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+    ON CAST(a.id AS INTEGER) = al.attachment_id
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
@@ -414,19 +416,29 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   const normalizedId = attachName.toString();
  
   setGalleryAttachments(prev => {
-    const currentIndex = prev.findIndex(
-      item =>
-        item?.attachment_name?.toString() === normalizedId ||
-        item?.filename?.toString() === normalizedId
-    );
+    const currentIndex = prev?.findIndex(item => {
+      const name1 = item?.attachment_name?.toString();
+      const name2 = item?.filename?.toString();
+      const filePath = item?.file_path?.toString();
  
-    const updated = prev.filter(
-      item =>
-        !(
-          item?.attachment_name?.toString() === normalizedId ||
-          item?.filename?.toString() === normalizedId
-        )
-    );
+      return (
+        name1 === normalizedId ||
+        name2 === normalizedId ||
+        filePath?.includes(normalizedId)
+      );
+    });
+ 
+    const updated = prev?.filter(item => {
+      const name1 = item?.attachment_name?.toString();
+      const name2 = item?.filename?.toString();
+      const filePath = item?.file_path?.toString();
+ 
+      return !(
+        name1 === normalizedId ||
+        name2 === normalizedId ||
+        filePath?.includes(normalizedId)
+      );
+    });
  
     if (updated.length > 0 && currentIndex !== -1) {
       const nextIndex =

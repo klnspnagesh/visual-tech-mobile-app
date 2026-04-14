@@ -100,6 +100,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const loadingStatus = useLabourStore(state => state.loadingStatus); 
     const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
     const setAssignmentStatus = useLabourStore(state => state.setAssignmentStatus);
+    const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
 
@@ -193,6 +194,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             res?.assignment_status,
             assignmentid
           );
+          updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
           return res;
         } catch (error) {

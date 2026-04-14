@@ -271,7 +271,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
+        {subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
               disabled={isFilterLoading}
@@ -300,7 +300,7 @@ const Header = ({
           </Pressable>
         )}
 
-        <Pressable
+        {/* <Pressable
           onPress={() => {
             SubNavigation({
               to: TAGSEARCH,
@@ -309,7 +309,7 @@ const Header = ({
             });
           }}      style={styles.touchWrapper}>
           <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
-        </Pressable>
+        </Pressable> */}
       </View>
     );
   };
