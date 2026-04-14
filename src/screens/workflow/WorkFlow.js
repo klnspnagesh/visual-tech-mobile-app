@@ -9,6 +9,7 @@ import {
   Platform,
   Alert,
   Keyboard,
+  Dimensions,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -16,7 +17,6 @@ import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
   Status,
-  WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import {useIsFocused } from '@react-navigation/native';
@@ -147,7 +147,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={false}>
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
@@ -239,8 +239,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       if (!stepNode || !scrollResponder) return;
       stepNode.measure((_fx, _fy, _width, height, _px, py) => {
         const stepBottom = py + height;
+        // Use window height (not screen height) so py and visibleBottom share the same coordinate space
+        const windowH = Dimensions.get('window').height;
         // Extra padding accounts for keyboard toolbar row (emoji/clipboard bar above keys)
-        const visibleBottom = WINDOWHEIGHT - keyboardH - 60;
+        const visibleBottom = windowH - keyboardH - 60;
         if (stepBottom > visibleBottom) {
           // Save position only when we actually scroll, right before moving
           scrollYBeforeKeyboard.current = currentScrollY.current;
@@ -488,7 +490,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
             onScroll={(e) => { currentScrollY.current = e.nativeEvent.contentOffset.y; }}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
+            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? Dimensions.get('window').height * 0.1 : Dimensions.get('window').height * 0.27 }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
