@@ -18,7 +18,8 @@ const ContactInputField = ({
   handleDisabledField,
   isFieldVisible,
   onChangeText,
-  onFocus
+  onFocus,
+  counter
 }) => {
 
   if (!isFieldVisible(fieldName)) return null;
@@ -57,7 +58,7 @@ const ContactInputField = ({
       isDisabled={handleDisabledField(fieldName)}
       onFocus={onFocus}
       maxLength={1000}
-      showCounter={true}
+      showCounter={counter}
     />
   );
 };

@@ -33,10 +33,8 @@ const WoCardStatsRow = ({
     setAttachCount(count);
   };
   const equipmentCount = useWorkOrderListStore(
-      state => state.assignments[assignId]?.equipmentIds || [],
-      shallow
-    ).length;
-
+    state => state.workOrdersById[assignId]?.equipmentCount || 0
+  );
   const workflowCount = useWorkOrderListStore(state => state.workOrdersById[assignId]?.workflow_count || 0);
 
   const woStatFlags = useWorkOrderListStore(

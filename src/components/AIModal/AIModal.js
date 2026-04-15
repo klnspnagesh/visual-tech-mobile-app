@@ -51,7 +51,6 @@ const AIModal = ({
   let reason;
 
   useEffect(() => {
-    console.log('AIModal workOrderData:', workOrderData);
     if (!isVisible) return;
     const matcher = new RegExpMatcher({
       ...englishDataset.build(),

@@ -58,6 +58,7 @@ import { aiFunction } from '../../components/AIModal/AiHandlers';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -75,7 +76,9 @@ const MemoryBoardModalPreview = ({
   custtype,
   pageName,
   onRefresh,
+  assignmentId
 }) => {
+  const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
@@ -509,9 +512,13 @@ useEffect(() => {
                                   custNo: preview.customer_id
                                     ? preview?.customer_id
                                     : preview?.Customer?.id,
-                                  customerName: preview.customer_name
-                                    ? preview.customer_name
-                                    : preview.Customer?.name,
+                                  // customerName: preview.customer_name
+                                  //   ? preview.customer_name
+                                  //   : preview.Customer?.name,
+                                  customerName:
+                                    preview?.customer_name ||
+                                    preview?.Customer?.name ||
+                                    custName,
                                   customerDesc: preview?.note
                                     ? preview?.note
                                     : preview?.description,
@@ -693,7 +700,7 @@ useEffect(() => {
                                 to: TOP_TABS_NAVIGATION,
                                 params: {
                                   sono: preview?.work_order_id,
-                                  assignmentId: preview?.assignment_id,
+                                  assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
                                   interfacenumber: preview?.interface_number,
                                   custNo: preview?.customer_id,
                                   customerName: preview?.customer_name,

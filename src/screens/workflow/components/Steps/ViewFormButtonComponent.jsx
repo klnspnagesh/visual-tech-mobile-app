@@ -123,9 +123,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         await completeStepLevel(stepUpdate);
       }
       // Save to API
-      let apiResult = null;
       try {
-        apiResult = await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
+        PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
         setWorkorderAttachments(prev => {
         const index = prev?.findIndex(
           attachment =>
@@ -143,7 +142,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       })
       } catch (apiError) {
         console.error('API call failed (will retry later):', apiError);
-        apiResult = { success: false };
       }
 
       // Mark step as allowing attachments and complete level
@@ -444,12 +442,12 @@ const getCachedSplitFields = async () => {
         pdfExists,
       };
       const mediaPayload = {
-        thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+        thumbnail: `data:${attachmentPayload?.file_type};base64,${attachmentPayload?.content}`,
         'thumbnail-name': fileName,
         filename: fileName,
         file_path: `file://${filedPath}`,
         original_file_path: `file://${filedPath}`,
-        file_type: attachmentPayload.file_type,
+        file_type: attachmentPayload?.file_type,
       };
 
       const attachResponse = await PostAttachMediaAsync({
@@ -483,14 +481,14 @@ const getCachedSplitFields = async () => {
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {
-            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
             await updateStepComplete(woItem?.workorder_step_id, false);
+            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           }
         }
       } else {
         if (woItem.step_complete === 0) {
-          await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           await updateStepComplete(woItem?.workorder_step_id, false);
+          await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
         }
       } 
     }

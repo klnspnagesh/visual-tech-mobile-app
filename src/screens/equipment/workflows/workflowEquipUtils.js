@@ -75,7 +75,6 @@ export const deleteWorkflowEquipFun = async (
   sono,
   assignmentId
 ) => {
-    const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
     const stepsById = useWorkflowDataStore.getState().stepsById;
   const equip_Id = Number(equipId);
   const workflowSteps = await getWorkflowStepsForEquipment(equipId, woWfId, sono);
@@ -96,13 +95,13 @@ export const deleteWorkflowEquipFun = async (
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
   );
 
-    deleteEquipmentById(equip_Id, sono);
 
 };
 
 export const deleteWfEquipFun = async (
   equipId,
   woWfId,
+  sono,
 ) => {
   const equip_Id = Number(equipId);
   updateWorkflowArray(
@@ -111,8 +110,8 @@ export const deleteWfEquipFun = async (
     list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
   );
 
-    const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
-    deleteEquipmentById(equip_Id, sono);
+    // const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
+    // deleteEquipmentById(equip_Id, sono);
 
 
 };

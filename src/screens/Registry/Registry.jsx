@@ -24,9 +24,12 @@ import PartsIcon from '../../assets//Images/parts_add.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter } = useTabData()
+  const labourStatus = useLabourStore(state => state.labourStatus);
+  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -258,7 +261,7 @@ const handleSerialPartdata = (lineItemId, item) => {
 
 
   return (
-    <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
+    <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
       <Pressable style={styles.header}
         onPress={() => funExpand(RegistryCategories.CART)}>
         <View style={styles.headerLeft}>

@@ -137,7 +137,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     }
 
     return base;
-  }, [subscribedPackages]);
+  }, [subscribedPackages, params]);
 
 
   const goToWorkflowTab = useCallback(() => {

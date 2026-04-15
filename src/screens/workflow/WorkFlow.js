@@ -41,6 +41,7 @@ import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-
 import { runOnJS } from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -67,6 +68,8 @@ const assignmentId =
 const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 const setInitialLoading = useWorkflowUIStore(state => state.setInitialLoading);
+const labourStatus = useLabourStore(state => state.labourStatus);
+  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 // actions  
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
@@ -147,7 +150,14 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={false}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={false}  pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+ {/* <KeyboardAvoidingView
+  style={{flex:1}}
+  behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
+  keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 140 : 140}
+  animationDuration={Platform.OS === 'android' ? 0 : undefined}
+  pointerEvents={laburStatusHalt ? 'none' : 'auto'}
+> */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />

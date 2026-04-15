@@ -430,6 +430,13 @@ const loadMoreCustomers = async () => {
     }
   };
 
+
+  const handleSearchSubmit = () => {
+  if (searchTerm?.length < 3) {
+    getCustomerOnSearch(searchTerm, true);
+  }
+};
+
   return (
     <View style={styles.safeView} pointerEvents={(custSearchLoad || onCustomerPress) ? 'none' : 'auto'}>
       <View style={styles.secondView}>
@@ -475,7 +482,7 @@ const loadMoreCustomers = async () => {
       borderColor={Colors.gray4}
       iconColor={Colors.iconColor}
       automationTestId={WorkOrderTestIds.allCustSearchInput}
-      onSubmitEditing={() => {}}
+      onSubmitEditing = {handleSearchSubmit}
     />
   </View>
 

@@ -1,7 +1,7 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE} from "../utils/constants";
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
 import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
@@ -58,42 +58,56 @@ const MAX_BLOCK_RETRIES     = 3;
 
 /** Upload one block with retry. Reads `size` bytes at `offset` from `filePath`. */
 async function uploadOneBlock(filePath, blockId, blockUrl, offset, size) {
-  const tempPath = `${RNFS.CachesDirectoryPath}/vtm_blk_${blockId}.bin`;
-  try {
-    // Read the slice as base64, write to a temp binary file, then stream it
-    const b64 = await RNFS.read(filePath, size, offset, 'base64');
-    await RNFS.writeFile(tempPath, b64, 'base64');
+  const cleanPath = filePath.startsWith('file://')
+    ? filePath.replace('file://', '')
+    : filePath;
 
-    let lastErr;
-    for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
-      try {
-        const resp = await ReactNativeBlobUtil
-          .config({ timeout: BLOCK_TIMEOUT_MS })
-          .fetch(
-            'PUT',
-            blockUrl,
-            { 'Content-Type': 'application/octet-stream' },
-            ReactNativeBlobUtil.wrap(tempPath),
-          );
+  const start = Number(offset);
+  const end = start + Number(size) - 1;
 
-        const status = resp?.respInfo?.status;
-        if (status !== 201) {
-          const body = typeof resp?.text === 'function' ? await resp.text() : '';
-          throw new Error(`Block upload failed [${status}]: ${body}`);
-        }
-        return; // success
-      } catch (err) {
-        lastErr = err;
-        console.warn(`[Azure Upload] Block ${blockId} attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`, err.message);
-        if (attempt < MAX_BLOCK_RETRIES - 1) {
-          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-        }
+  if (!Number.isFinite(start) || !Number.isFinite(end)) {
+    throw new Error(`Invalid range: ${start} - ${end}`);
+  }
+
+  let lastErr;
+
+  for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
+    try {
+      const resp = await ReactNativeBlobUtil.fetch(
+        'PUT',
+        blockUrl,
+        {
+          'Content-Type': 'application/octet-stream',
+          'Content-Range': `bytes ${start}-${end}/*`,
+        },
+        ReactNativeBlobUtil.wrap(cleanPath),
+      );
+
+      const status = resp?.respInfo?.status;
+
+      if (status !== 201) {
+        const text = typeof resp?.text === 'function'
+          ? await resp.text()
+          : '';
+        throw new Error(`Block upload failed [${status}]: ${text}`);
+      }
+
+      return;
+    } catch (err) {
+      lastErr = err;
+
+      console.warn(
+        `[Azure Upload] Block ${blockId} attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`,
+        err.message
+      );
+
+      if (attempt < MAX_BLOCK_RETRIES - 1) {
+        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
       }
     }
-    throw lastErr;
-  } finally {
-    await RNFS.unlink(tempPath).catch(() => {});
   }
+
+  throw lastErr;
 }
 
 export async function uploadLargeVideoToAzure({
@@ -269,7 +283,7 @@ export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => 
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 
-    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${attachmentId}`;
+    const url = `${Environment.middleWareUrl}/Attachment/attachment/delete?attachment_id=${MathTruncStringHandler(attachmentId)}`;
 
   try {
     const response = await fetch(url, {

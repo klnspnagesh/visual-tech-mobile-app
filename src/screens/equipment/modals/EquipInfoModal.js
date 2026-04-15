@@ -3,15 +3,12 @@ import {
   View,
   Text,
   Modal,
-  TouchableWithoutFeedback,
   StyleSheet,
   useWindowDimensions,
   Pressable,
-  ScrollView,
-  Platform,
+  FlatList,
 } from 'react-native';
-import { alignProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
-import { WorkFlowModalStyles } from '../../workflow/WorkFlowModals/WorkFlowModalStyles';
+import { alignProps, FontsFamily, FontsValues, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
@@ -22,7 +19,7 @@ import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
-import { scale,moderateScale,isTablet,responsiveFont } from '../../../utils/Responsive';
+import { scale,moderateScale,isTablet } from '../../../utils/Responsive';
 const InfoRow = React.memo(({ label, value }) => {
   return (
     <View style={styles.row}>
@@ -30,7 +27,7 @@ const InfoRow = React.memo(({ label, value }) => {
       <Text style={styles.value}>{value || '-'}</Text>
     </View>
   );
-});
+}, (prev, next) => prev.value === next.value);
 const EquipInfoModal = ({
   handlecloseModal,
   handleModal,
@@ -49,29 +46,21 @@ const EquipInfoModal = ({
     };
     loadUser();
   }, []);
-const modalWidth = useMemo(() => {
-  if (orientation === 'LANDSCAPE') {
-    return isTablet() ? width * 0.60 : width * 0.65;
-  }
 
-  return width * 0.95;
-}, [orientation, width]);
-
-
-
-  const modalHeight = useMemo(() => {
+  const modalWidth = useMemo(() => {
     if (orientation === 'LANDSCAPE') {
-      return height * 0.9;
+      return isTablet() ? width * 0.6 : width * 0.65;
     }
+    return width * 0.95;
+  }, [orientation, width]);
+
+const modalHeight = useMemo(() => {
+  if (orientation === 'LANDSCAPE') {
     return height * 0.8;
-  }, [orientation, height]);
+  }
+  return height * 0.45;
+}, [orientation, height]);
 
-
-
-  const HEADER_HEIGHT = scale(40);
-  const FOOTER_HEIGHT = scale(60);
-
-  const contentMaxHeight = modalHeight - HEADER_HEIGHT - FOOTER_HEIGHT;
   const rows = useMemo(() => {
     return [
       {
@@ -153,72 +142,71 @@ const modalWidth = useMemo(() => {
           onPress={handlecloseModal}
         />
         <View style={styles.centeredView}>
-          <TouchableWithoutFeedback>
-            <View
-              style={[
-                styles.container,
-                {
-                  width: modalWidth,
-                  maxHeight: modalHeight,
-                },
-              ]}
-            >
-              {/* HEADER */}
-              <View style={{flexDirection:'row',justifyContent:'space-between',padding:10}}>
-                <Text
-                  numberOfLines={1}
-                  style={styles.headerText}
-                >
-                  {equipmentData?.equipment_type}
-                  {' / '}
-                  {equipmentData?.manufacturer_code}
-                </Text>
-                <Pressable onPress={handlecloseModal}
-                 hitSlop={20}>
-                  <CloseIcon width={26} height={26} />
-                </Pressable>
-              </View>
-              {/* BODY */}
-              <ScrollView
-                style={{ maxHeight: contentMaxHeight }}
-                contentContainerStyle={styles.content}
-                showsVerticalScrollIndicator
-              >
-                {rows.map((item, index) => (
-                  <InfoRow key={index} label={item.label} value={item.value} />
-                ))}
-             
-              </ScrollView>
-              <View style={styles.createdByStyle}>
-                <Text style={styles.value}>
-                  Created by {user} at {time} on {date}
-                </Text>
-              </View>
-              <View style={styles.footer}>
-                <DynamicButton
-                  title={'Cancel'}
-                  Icon={CloseMainIcon}
-                  btnSizeValue={btnSizeValue}
-                  onPress={handlecloseModal}
-                  style={{
-                    container: styles.btn,
-                    text: styles.btnText,
-                  }}
-                />
-                <DynamicButton
-                  title="Open"
-                  Icon={EqptIcon}
-                  btnSizeValue={btnSizeValue}
-                  onPress={handleEquipNav }
-                  style={{
-                    container:
-                      styles.btn,
-                    text: styles.btnText,
-                  }}
-                />
-              </View>
+          <View
+            style={[
+              styles.container,
+              {
+                width: modalWidth,
+                height: modalHeight,
+              },
+            ]}
+          >
+            {/* HEADER */}
+            <View style={styles.headerRow}>
+              <Text numberOfLines={1} style={styles.headerText}>
+                {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
+              </Text>
+
+              <Pressable onPress={handlecloseModal} hitSlop={20}>
+                <CloseIcon width={26} height={26} />
+              </Pressable>
             </View>
-          </TouchableWithoutFeedback>
+
+            {/* SCROLLABLE BODY */}
+            <View style={{ flex: 1 }}>
+              <FlatList
+                data={rows}
+                keyExtractor={(_, i) => i.toString()}
+                renderItem={({ item }) => (
+                  <InfoRow label={item.label} value={item.value} />
+                )}
+                contentContainerStyle={{
+                  paddingHorizontal: scale(10),
+                  // paddingBottom: 10,
+                }}
+                showsVerticalScrollIndicator
+                nestedScrollEnabled
+                keyboardShouldPersistTaps="handled"
+              />
+            </View>
+
+            {/* CREATED INFO */}
+            <View style={styles.createdByStyle}>
+              <Text style={styles.value}>
+                Created by {user} at {time} on {date}
+              </Text>
+            </View>
+
+            {/* FOOTER */}
+            <View style={styles.footer}>
+              <DynamicButton
+                title={'Cancel'}
+                Icon={CloseMainIcon}
+                btnSizeValue={btnSizeValue}
+                onPress={handlecloseModal}
+                style={{ container: styles.btn, text: styles.btnText }}
+              />
+
+              <DynamicButton
+                title="Open"
+                Icon={EqptIcon}
+                btnSizeValue={btnSizeValue}
+                onPress={handleEquipNav}
+                style={{ container: styles.btn, text: styles.btnText }}
+              />
+            </View>
+
+          </View>
         </View>
       </View>
     </Modal>
@@ -234,7 +222,6 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     backgroundColor: Colors.modalbgColor,
-    zIndex: 999,
   },
   centeredView: {
     flex: 1,
@@ -245,40 +232,38 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: moderateScale(12),
     overflow: 'hidden',
+    flexDirection: 'column',
   },
-  header: {
+
+  headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: scale(12),
+    padding: 10,
   },
+
   headerText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 16,
     flexShrink: 1,
     color: '#000',
   },
-  content: {
-    paddingHorizontal: scale(15),
-    paddingVertical: scale(5),
-  },
   row: {
     flexDirection: 'row',
-    marginBottom: scale(10),
+    // marginBottom: scale(10),
+    padding:scale(5),
     flexWrap: 'wrap',
   },
   label: {
-    width: '45%',
-    fontSize: 13,
+    width: '40%',
+    fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: '#000',
   },
 
   value: {
-    // width: '55%',
     fontSize: 13,
     fontFamily:
-    FontsFamily.SOFIAPROREGULAR,
+   FontsFamily.SOFIAPROREGULAR,
     color: '#333',
     letterSpacing:0.5
   },

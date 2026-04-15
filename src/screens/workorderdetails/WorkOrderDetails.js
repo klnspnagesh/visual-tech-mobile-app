@@ -6,6 +6,8 @@ import {
   StyleSheet,
   RefreshControl,
   Pressable,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import {
   Collapse,
@@ -81,6 +83,8 @@ const WorkOrderDetails = ({ route, navigation }) => {
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const statusData = useLabourStore(state => state.statusData);
+  const labourStatus = useLabourStore(state => state.labourStatus);
+  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -203,6 +207,11 @@ const isFieldVisible = fieldName =>
   }
 
   return (
+    <KeyboardAvoidingView
+style={{flex:1}}
+ behavior={Platform.OS === "ios" ? "padding" : "height"}
+ keyboardVerticalOffset={180}
+>
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
@@ -217,7 +226,7 @@ const isFieldVisible = fieldName =>
       ) : (
         <View
           pointerEvents={
-            statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
+            (statusData?.complete_status == 1 || laburStatusHalt) ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
@@ -298,6 +307,7 @@ const isFieldVisible = fieldName =>
         </View>
       )}
     </ScrollView>
+      </KeyboardAvoidingView>
   );
 };
 

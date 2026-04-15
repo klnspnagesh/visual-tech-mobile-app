@@ -60,7 +60,6 @@ const useWorkflowAsyncStore = create(() => ({
           .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
         if (ids.length > 0) {
           fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id, assignmentId)));
-          // setUI.toggleNewSections(ids, { defaultCollapsed: true });
         }
       }
 

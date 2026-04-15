@@ -1033,6 +1033,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handledescription}
+                          counter={true}
                           onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });

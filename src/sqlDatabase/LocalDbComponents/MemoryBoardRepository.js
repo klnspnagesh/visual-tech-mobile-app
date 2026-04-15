@@ -47,7 +47,7 @@ const fetchSingeResultSet = request => {
 
         // ---------------- WORKFLOW ----------------
         if (referenceType === 'WORKFLOW') {
-          query = 'SELECT wow.work_order_id, wow.label_workflow AS workflow_label, wow.note AS workflow_note, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id WHERE wow.work_order_workflow_id = ?';
+          query = 'SELECT wow.work_order_id, wow.label_workflow AS workflow_label, wow.note AS workflow_note, wo.customer_id, wo.status, wo.interface_number, c.name AS customer_name, a.assignment_id FROM work_order_workflow wow LEFT JOIN work_order wo ON wow.work_order_id = wo.work_order_id LEFT JOIN customer c ON wo.customer_id = c.customer_id LEFT JOIN assignment a ON a.work_order_id = wow.work_order_id WHERE wow.work_order_workflow_id = ?';
         }
 
         // ---------------- EQUIPMENT ----------------
@@ -137,6 +137,7 @@ const fetchSingeResultSet = request => {
   response.customer_name = row?.customer_name;
   response.status = row?.status;
   response.interface_number = row?.interface_number;
+  response.assignment_id = row?.assignment_id;
 }
 
           else if (referenceType === 'EQUIPMENT') {
