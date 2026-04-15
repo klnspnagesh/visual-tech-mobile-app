@@ -39,6 +39,7 @@ import { COMPDF_LICENSE } from '@env';
 import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
 import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
+import { setPdfViewerOpen } from './PdfViewFlag';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -68,8 +69,12 @@ const PdfComView = ({route, navigation}) => {
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
 
   useEffect(() => {
+    setPdfViewerOpen(true);
     getVersionCode();
-    initialize()
+    initialize();
+    return () => {
+      setPdfViewerOpen(false);
+    };
   }, []);
 
   useEffect(() => {
