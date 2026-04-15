@@ -89,7 +89,7 @@ export const useWorkOrderListStore = create(
           woId,
           customerId: Customer?.id,
           contactId: contact?.contact_id,
-          equipmentIds: equipments.map((e) => e.equipment_id),
+          equipmentIds: equipments.map((e) => Number(e.equipment_id)),
           noteIds: notes.map((n) => n.note_id),
           attachmentIds: attachments.map((a) => a.id),
           technicianIds: Technician.map((t) => t.assignment_id),
@@ -100,7 +100,7 @@ export const useWorkOrderListStore = create(
         if (contact?.contact_id) state.contactsById[contact.contact_id] = contact;
 
         tags.forEach((t) => (state.tagsById[t.id] = t));
-        equipments.forEach((e) => (state.equipmentsById[e.equipment_id] = e));
+        equipments.forEach((e) => (state.equipmentsById[Number(e.equipment_id)] = e));
         notes.forEach((n) => (state.notesById[n.note_id] = n));
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
