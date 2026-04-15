@@ -45,7 +45,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
+import {FlatList, Platform, StatusBar,StyleSheet,View,useWindowDimensions} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -61,23 +61,38 @@ import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
+import LunchWoCard from './workorder/LunchWoCard';
+import WoCard from './workorder/WoCard/WoCard';
+import CustomerModal from './modals/customermodal/CustomerModal';
+import CustomText from '../../components/atoms/CustomText';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
-    const allWoAssignAndWoIds = useWorkOrderListStore(
-      (state) => state.allWoAssignAndWoIds
-    );
-  const [selectedStatus, setSelectedStatus] = useState([]);
-
-
-  const [loading, setLoading] = React.useState(true);
-  const [search, setSearch] = useState('');
-  const [isRefreshing, setisRefreshing] = React.useState(false);
+  const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  const { workOrdersById, transformWorkOrders, batchUpsertEquipmentsForWo, resetAllWorkOrdersFromStore,} = useWorkOrderListStore.getState();
+  const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
+    
+  const network = InternetConnectionCheck();
   const isFirstLoad = useRef(true);
-  const state = UseAppContext();
-  const { isInitialLogin ,handleSetInitialLogin} = state;
 
 
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [isRefreshing, setisRefreshing] = useState(false);
+  const [selectedWO, setSelectedWO] = useState(null);
+  const [modalType, setModalType] = useState(null);
+  
+
+
+  const openModal = useCallback((type, workOrder) => {
+    setSelectedWO(workOrder);
+    setModalType(type);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedWO(null);
+    setModalType(null);
+  }, []);
 
 
   useEffect(() => {
@@ -98,22 +113,19 @@ const Workorder = ({navigation, route}) => {
 
 
    
-const searchFilterFunction = useCallback((text = '') => {
+const searchFilterFunction = (text = '') => {
   const searchText = text.trim().toLowerCase();
-  const network = InternetConnectionCheck();
-  const { workOrdersById, transformWorkOrders } =
-    useWorkOrderListStore.getState();
-
-  // ✅ Convert normalized object → array
-  const sourceList = Object.values(workOrdersById);
-
   // 🔄 Reset when search is cleared
   if (!searchText) {
+     transformWorkOrders({
+    network,
+    filterFn: () => true,
+  });
     setSearch(text);
     return;
   }
-
-  const searchResults = sourceList.filter(item => {
+  setSearch(text);
+  const searchResults = Object.values(workOrdersById)?.filter(item => {
     if (!item) return false;
 
     const address = item?.woAdress || {};
@@ -141,14 +153,13 @@ const searchFilterFunction = useCallback((text = '') => {
 
     return fieldMatch || tagMatch;
   });
-  setSearch(text);
   transformWorkOrders({
   network,
   filterFn: ({ assignmentId }) => {
     return searchResults.some(result => Number(result.assignmentId) === Number(assignmentId));
   },
 });
-}, []);
+};
 
  
   const getWorkOrdersList = useCallback(async () => {
@@ -244,7 +255,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
             await insertOrReplaceCrticalData(tableData.tableName, tableData.objects);
           }
         }
-        const { batchUpsertEquipmentsForWo } = useWorkOrderListStore.getState();
+
         const customerWos = (resList?.data || []).filter(
           wo => wo?.Customer?.id === customerId
         );
@@ -477,7 +488,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
   const getAssaignmentViaOpen = useCallback(async (flag) => {
     try {
-      const resetAllWorkOrdersFromStore = useWorkOrderListStore.getState().resetAllWorkOrdersFromStore;
+      
       isFirstLoad.current = true;
       setLoading(true);
       getWorkoOrderPreferences();
@@ -516,10 +527,21 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
-          <View style={{marginTop: 6,marginHorizontal:12}}>
+        {!loading || !isFirstLoad.current ? (
+          <>
+
+            <View style={styles.container}>
+  <FlatList
+    data={allWoAssignAndWoIds}
+    keyExtractor={(item) => item?.assignmentId?.toString()}
+    initialNumToRender={5}
+    refreshing={isRefreshing}
+    onRefresh={onRefresh}
+    keyboardShouldPersistTaps="always"
+    contentContainerStyle={{flexGrow:1}}
+    ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
             <Search
-              onChangeText={text => searchFilterFunction(text)}
+              onChangeText={searchFilterFunction}
               placeholder={Strings.SEARCH}
               value={search}
               borderWidth={1}
@@ -528,29 +550,54 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               width={SearchDimensions.WIDTH100}
               height={SearchDimensions.HEIGHT}
               backgroundColor={Colors.white}
-              inputStyle={{
-                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                fontSize: 15,
-                height: 42,
-                marginTop: 2,
-              }}
+              inputStyle={styles.searchInputStyle}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
               automationTestId={WorkOrderTestIds.WolListSearchInput}
             />
-          </View>
-        )}
-        {!loading || !isFirstLoad.current ? (
-          <>
-            <WorkorderList
-              workOrderByIds={allWoAssignAndWoIds}
-              params={route.params}
-              navigation={navigation}
-              selectedStatus={selectedStatus}
-              isRefreshing={isRefreshing}
-              onRefresh={onRefresh}
-            />
+          </View>}
+          // ListHeaderComponentStyle={{borderWidth:1}}
+    renderItem={({ item: { assignmentId } }) => {
+      const isTaskLunch = workOrdersById?.[assignmentId]?.isTaskLunch;
+      if (isTaskLunch) {
+        return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
+      }
+      return (
+        <WoCard
+          assignmentId={assignmentId}
+          navigation={navigation}
+          openModal={openModal}
+          isTaskLunch={isTaskLunch}
+        />
+      );
+    }}
+    ListEmptyComponent={
+      <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
+      <CustomText
+        txtStyle={Workorderstyles.noWoTxt(fontSize)}
+        text={Strings.THEREARENOWOTODISPLAY}
+        />
+        </View>
+    }
+  />
+
+      {modalType === "CUSTOMER" && selectedWO && (
+        <CustomerModal
+          custModalVisible={true}
+          customerItem={selectedWO}
+          closeCustomerModal={closeModal}
+        />
+      )}
+
+      {/* {modalType === "SHARE" && selectedWO && (
+        <SharingOptionsModal
+          visible={true}
+          close={closeModal}
+          url={selectedWO}
+        />
+      )} */}
+</View>
             <WoResetHost />
           </>
         ) : (
@@ -562,3 +609,14 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 };
 
 export default Workorder;
+
+const styles = StyleSheet.create({
+  container: {flex: 1,backgroundColor:'white'},
+  searchInputStyle: {
+                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                fontSize: 15,
+                height: 42,
+                marginTop: 2,
+              },
+              listHeaderStyle:{marginTop: 6,marginHorizontal:12, }
+});
