@@ -306,9 +306,11 @@ export const useWorkOrderListStore = create(
 
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
+          const existingIds = new Set(assignment.equipmentIds || []);
+          incoming.forEach(e => existingIds.add(Number(e.equipment_id)));
           state.assignments[assignmentId] = {
             ...assignment,
-            equipmentIds: Array.from(merged),
+            equipmentIds: Array.from(existingIds),
           };
         }
       }),

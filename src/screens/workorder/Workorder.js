@@ -239,14 +239,15 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 };
 
-  const runCriticalBackgroundTasks = async (resList) => {
+  const runCriticalBackgroundTasks = async (resList, woIds) => {
+    const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
 
     /* -------- customer critical part -------- */
-    const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+    const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
 
-    for (const customer of uniqueCustomers) {
+    await Promise.all(uniqueCustomers.map(async (customer) => {
       const customerId = customer?.Customer?.id;
-      if (!customerId) continue;
+      if (!customerId) return;
 
       const custData = await getCustOriginalEquip([customer]);
       if (Array.isArray(custData) && custData.length > 0) {
@@ -256,21 +257,18 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           }
         }
 
-        const customerWos = (resList?.data || []).filter(
-          wo => wo?.Customer?.id === customerId
-        );
-        for (const wo of customerWos) {
-          try {
-            const equipments = await fetchEquipmentDetails(wo?.id);
-            if (equipments?.length) {
-             await batchUpsertEquipmentsForWo(equipments, wo?.id);
-            }
-          } catch { }
-        }
       }
+      await fetchMediaapi([customer]);
+    }));
 
-     await fetchMediaapi([customer]);
-    }
+    await Promise.all(woIds.map(async (workorderId) => {
+      try {
+        const equipments = await fetchEquipmentDetails(workorderId);
+        if (equipments?.length) {
+          await batchUpsertEquipmentsForWo(equipments, workorderId);
+        }
+      } catch { }
+    }));
   };
 
   const startBackgroundTask = async (resList) => {
@@ -330,7 +328,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           formattedDateHandler();
 
           /* -------- non‑critical customer data -------- */
-          const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+          const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
 
           for (const customer of uniqueCustomers) {
             try {
@@ -407,7 +405,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 
 
-  const deduplicateByCustomerId = data => {
+  const deduplicateByCustomerId = async (data) => {
     return data.filter(
       (item, index, self) =>
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
@@ -429,7 +427,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       await localdbTimeSheet(workorderId);
     })
     getWorkoOrderPreferences();
-    runCriticalBackgroundTasks(res); // fire-and-forget: equipment inserts + zustand update happen in background
+    runCriticalBackgroundTasks(res, woIds); 
     startBackgroundTask(res);
 
   } finally {
