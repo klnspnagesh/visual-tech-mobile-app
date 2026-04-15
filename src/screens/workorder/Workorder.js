@@ -258,7 +258,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         }
 
       }
-      await fetchMediaapi([customer]);
+       fetchMediaapi([customer]);
     }));
 
     await Promise.all(woIds.map(async (workorderId) => {
