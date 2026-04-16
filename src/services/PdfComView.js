@@ -35,7 +35,6 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
-import { COMPDF_LICENSE } from '@env';
 import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
 import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
@@ -71,7 +70,6 @@ const PdfComView = ({route, navigation}) => {
   useEffect(() => {
     setPdfViewerOpen(true);
     getVersionCode();
-    initialize();
     return () => {
       setPdfViewerOpen(false);
     };
@@ -94,17 +92,6 @@ const PdfComView = ({route, navigation}) => {
       const version = await ComPDFKit.getVersionCode();
       setVersionCode(version);
     } catch (error) {}
-  };
-
-  const initialize = async () => {
-    try {
-      
-  
-      await ComPDFKit.init_(COMPDF_LICENSE);
-      setIsInitialized(true);
-    } catch (error) {
-      console.error('PDFKit initialization failed:', error);
-    }
   };
 
   const onAndroidBackPress = () => {
@@ -1684,7 +1671,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     }
   };
 
-  if (!isInitialized || !filedPath) {
+  if (!filedPath) {
     return (
       <View
         style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>

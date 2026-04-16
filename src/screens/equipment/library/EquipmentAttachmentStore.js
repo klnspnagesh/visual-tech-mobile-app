@@ -1,0 +1,55 @@
+import { create } from 'zustand';
+
+const useEquipmentAttachmentStore = create(set => ({
+  galleryAttachments: [],
+
+  /**
+   * Replace the full attachment list (used after DB fetch).
+   */
+  setGalleryAttachments: (attachments) =>
+    set({ galleryAttachments: attachments }),
+
+  /**
+   * Add a new attachment or update an existing one.
+   * Matches first by local_id (optimistic temp → server update),
+   * then falls back to uuid_uuid, then appends as new.
+   */
+  addOrUpdateAttachment: (inpObj) =>
+    set(state => {
+      const prevState = state.galleryAttachments;
+
+      // Priority: match by local_id (temp → server update)
+      if (inpObj?.local_id) {
+        const exists = prevState.some(item => item.local_id === inpObj.local_id);
+        if (exists) {
+          return {
+            galleryAttachments: prevState.map(item =>
+              item.local_id === inpObj.local_id ? inpObj : item
+            ),
+          };
+        }
+      }
+
+      // Fallback: match by uuid_uuid (older / DB items)
+      if (inpObj?.uuid_uuid) {
+        const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
+        if (exists) {
+          return {
+            galleryAttachments: prevState.map(item =>
+              item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item
+            ),
+          };
+        }
+      }
+
+      // New item — append
+      return { galleryAttachments: [...prevState, inpObj] };
+    }),
+
+  /**
+   * Clear all attachments (e.g. on equipment change / unmount).
+   */
+  clearAttachments: () => set({ galleryAttachments: [] }),
+}));
+
+export default useEquipmentAttachmentStore;
