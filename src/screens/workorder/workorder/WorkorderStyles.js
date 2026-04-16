@@ -107,7 +107,7 @@ const Workorderstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   },
   noWoView: {
-    flex: 2,
+    flex: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },

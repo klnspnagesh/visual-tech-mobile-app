@@ -38,7 +38,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
 import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
-import { getLicense } from '../screens/login/pinStore';
+import { setPdfViewerOpen } from './PdfViewFlag';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -68,7 +68,11 @@ const PdfComView = ({route, navigation}) => {
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
 
   useEffect(() => {
+    setPdfViewerOpen(true);
     getVersionCode();
+    return () => {
+      setPdfViewerOpen(false);
+    };
   }, []);
 
   useEffect(() => {
