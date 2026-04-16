@@ -81,6 +81,7 @@ import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const EquipmentCard = ({ 
   item,
@@ -146,6 +147,8 @@ const EquipmentCard = ({
     const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
     setCurrentMode(appMode);
   };
+
+  const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
  
   React.useEffect(() => {
     getAppModeFromStorage();
@@ -468,6 +471,7 @@ const EquipmentCard = ({
         workOrderId
       );
     }
+    deleteEquipmentById(equipmentId, workOrderId);
   };
 
   const HandleEquipdelete = async () => {
