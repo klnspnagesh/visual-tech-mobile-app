@@ -22,6 +22,7 @@ import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -266,6 +267,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         
         const newWorkflowIds = insertWorkFlowForYesData?.newWFData?.map(wf => wf.newWorkflowId) || [];
         const removeIds = item.automation_work_flow_ids || [];
+        
+        if (newWorkflowIds.length > 0 || removeIds.length > 0) {
+          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+          getWoStatsBasedOnId(Number(sono), {
+            workflow: true,
+            ...(removeIds.length > 0 && { attachment: true }),
+          });
+        }
+
         await batchUpdateWorkflows({
           sono,
           newWorkflowIds,

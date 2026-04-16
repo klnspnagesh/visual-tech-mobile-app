@@ -30,10 +30,6 @@ const useWorkflowAsyncStore = create(() => ({
         await fetchNormalizedWorkflows(sono, assignmentId);
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
       setUI.initExpandedSteps(Object.keys(stepsById));
-      setUI.toggleNewSections(
-        workflows.map(w => String(w.work_order_workflow_id)),
-        { defaultCollapsed: true }
-      );
     } catch (err) {
       console.error("fetchWorkflows error", err);
     } finally { 
@@ -134,6 +130,11 @@ const useWorkflowAsyncStore = create(() => ({
 
           // 2) ADD workflows (new ones only)
           if (hasAdds) {
+            draft.workflows.forEach((wf, idx) => {
+              const byId = draft.workflowsById[String(wf.work_order_workflow_id)];
+              if (byId) draft.workflows[idx] = byId;
+            });
+
             const existingIds = new Set(draft.workflows.map((w) => String(w.work_order_workflow_id)));
             mergedWF.forEach((wf) => {
               const wfIdStr = String(wf.work_order_workflow_id);
@@ -208,13 +209,6 @@ const useWorkflowAsyncStore = create(() => ({
       // Initialize expandedSteps for newly added steps so series children show open
       if (isNonEmptyObject(mergedStepsById)) {
         useWorkflowUIStore.getState().initExpandedSteps(Object.keys(mergedStepsById));
-      }
-      // Expand newly added workflow sections by default
-      if (isNonEmptyArray(mergedWF)) {
-        useWorkflowUIStore.getState().toggleNewSections(
-          mergedWF.map(wf => String(wf.work_order_workflow_id)),
-          { defaultCollapsed: true }
-        );
       }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);

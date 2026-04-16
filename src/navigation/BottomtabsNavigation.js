@@ -53,6 +53,7 @@ import {
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { syncAttachmentsForCustomers } from '../services/AttachServices';
+import { isPdfViewerOpen } from '../services/PdfViewFlag';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -143,6 +144,7 @@ const saveFlagRef = useRef(saveFlagForSocketRender);
 const appStateRef = useRef(AppState.currentState);
 const isSyncing = useRef(false);
 const beforeLockTimeRef = useRef(null);
+const isPdfViewerActiveRef = useRef(false);
 // Keep all refs fresh — no stale closures
 useEffect(() => {
   initSocketRef.current = initializeSocket;
@@ -158,6 +160,12 @@ useEffect(() => {
     appStateRef.current = nextAppState;
 
    if ((prev === 'active' && nextAppState === 'background') || nextAppState === 'inactive') {
+  if (isPdfViewerOpen()) {
+    // PDF viewer launched a native activity — skip socket disconnect/sync
+    isPdfViewerActiveRef.current = true;
+    return;
+  }
+  isPdfViewerActiveRef.current = false;
   beforeLockTimeRef.current = getCurrentTimeWithOffset();
   disconnectSocketRef.current();
   return;
@@ -167,6 +175,11 @@ useEffect(() => {
       (prev === 'background' || prev === 'inactive') &&
       nextAppState === 'active'
     ) {
+      if (isPdfViewerActiveRef.current) {
+        // Returning from PDF viewer native activity — skip socket re-init/sync
+        isPdfViewerActiveRef.current = false;
+        return;
+      }
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
       if (token) {
         disconnectSocketRef.current();
@@ -346,6 +359,7 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
+      {visible &&
         <ShakeReportModal
           visible={visible}
           onClose={() => setVisible(false)}
@@ -353,6 +367,7 @@ if (!beforeLockTime) {
           shakeEnabled={shakeEnabled}
           setShakeEnabled={setShakeEnabled}
         />
+      }
   </>
     //  </SafeAreaView>
   );

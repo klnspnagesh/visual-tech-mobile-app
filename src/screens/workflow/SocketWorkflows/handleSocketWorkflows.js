@@ -6,6 +6,7 @@ import { fetchSingleNormalizedWorkflow } from '../WorkflowStore/Services/workflo
 import useWorkflowDataStore from '../WorkflowStore/stores/WorkflowDataStore';
 import { normalizeChoiceResult } from '../WorkflowStore/stores/StoreHelpers';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
 
 
 
@@ -154,9 +155,13 @@ const handleWorkflowSocket = async (
   workflows,
   assignmentId,
 ) => {
+  const { setInitialLoading } = useWorkflowUIStore.getState();
   const setNewWorkflow = useWorkflowDataStore.getState().setNewWorkflow;
     const {  getWoStatsBasedOnId } =
       useWorkOrderListStore.getState();
+  if (workflows?.length <= 0) {
+    setInitialLoading(true);
+  }
   try {
     const normalizeId = (v) => {
       const n = Number(v);

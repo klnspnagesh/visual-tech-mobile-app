@@ -124,7 +124,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       }
       // Save to API
       try {
-        await PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
+        PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
         setWorkorderAttachments(prev => {
         const index = prev?.findIndex(
           attachment =>
@@ -442,12 +442,12 @@ const getCachedSplitFields = async () => {
         pdfExists,
       };
       const mediaPayload = {
-        thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
+        thumbnail: `data:${attachmentPayload?.file_type};base64,${attachmentPayload?.content}`,
         'thumbnail-name': fileName,
         filename: fileName,
         file_path: `file://${filedPath}`,
         original_file_path: `file://${filedPath}`,
-        file_type: attachmentPayload.file_type,
+        file_type: attachmentPayload?.file_type,
       };
 
       const attachResponse = await PostAttachMediaAsync({

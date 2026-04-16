@@ -700,7 +700,7 @@ useEffect(() => {
                                 to: TOP_TABS_NAVIGATION,
                                 params: {
                                   sono: preview?.work_order_id,
-                                  assignmentId: preview?.assignment_id,
+                                  assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
                                   interfacenumber: preview?.interface_number,
                                   custNo: preview?.customer_id,
                                   customerName: preview?.customer_name,

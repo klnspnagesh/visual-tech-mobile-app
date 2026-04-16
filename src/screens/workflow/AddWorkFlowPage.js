@@ -462,12 +462,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
     await updateEquipmentForExistedWorkorderWorkflows(combinedWorkflowsRef.current, sono, assignmentId, route?.params?.custNo);
     handleLineNumberUpdate(newdragarray);
+    navigation.goBack();
+    setSpinnerSave(false);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
   }
 
       setSpinnerSave(false);
-      // navigation.goBack();
     } catch (error) {
       console.error("Error in PostWorkFlows:", error);
       setSpinnerSave(false);
@@ -595,9 +596,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           setWorkFlowErrorData(response?.workflow);
           setWorkflowErrorsModal(true);
           return
-        } else {
-          setSpinnerSave(false);
-          navigation.goBack()
         }
       } catch (error) {
         console.error(error, 'pjiu40yijegrgye4>>>>>>>')
@@ -739,7 +737,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           }
         }
         setSpinnerSave(false);
-        navigation.goBack();
         resolve({newWorkflowIds});
       } catch (error) {
         reject(error);

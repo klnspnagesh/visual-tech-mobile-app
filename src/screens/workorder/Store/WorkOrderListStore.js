@@ -89,7 +89,7 @@ export const useWorkOrderListStore = create(
           woId,
           customerId: Customer?.id,
           contactId: contact?.contact_id,
-          equipmentIds: equipments.map((e) => e.equipment_id),
+          equipmentIds: equipments.map((e) => Number(e.equipment_id)),
           noteIds: notes.map((n) => n.note_id),
           attachmentIds: attachments.map((a) => a.id),
           technicianIds: Technician.map((t) => t.assignment_id),
@@ -100,7 +100,7 @@ export const useWorkOrderListStore = create(
         if (contact?.contact_id) state.contactsById[contact.contact_id] = contact;
 
         tags.forEach((t) => (state.tagsById[t.id] = t));
-        equipments.forEach((e) => (state.equipmentsById[e.equipment_id] = e));
+        equipments.forEach((e) => (state.equipmentsById[Number(e.equipment_id)] = e));
         notes.forEach((n) => (state.notesById[n.note_id] = n));
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
@@ -286,6 +286,35 @@ export const useWorkOrderListStore = create(
         );
       }),
 
+    batchUpsertEquipmentsForWo: (equipmentsArray, woId) =>
+      set((state) => {
+        if (!equipmentsArray?.length) return;
+
+        const incoming = equipmentsArray.filter(
+          e => e?.equipment_id != null && !state.equipmentsById[Number(e.equipment_id)]
+        );
+
+        if (!incoming.length) return;
+
+        incoming.forEach(equipment => {
+          state.equipmentsById[Number(equipment.equipment_id)] = equipment;
+        });
+
+        const assignmentEntry = Object.entries(state.assignments).find(
+          ([_, assignment]) => String(assignment.woId) === String(woId)
+        );
+
+        if (assignmentEntry) {
+          const [assignmentId, assignment] = assignmentEntry;
+          const existingIds = new Set(assignment.equipmentIds || []);
+          incoming.forEach(e => existingIds.add(Number(e.equipment_id)));
+          state.assignments[assignmentId] = {
+            ...assignment,
+            equipmentIds: Array.from(existingIds),
+          };
+        }
+      }),
+
     upsertEquipmentById: (equipment, woId) =>
       set((state) => {
         if (!equipment || equipment.equipment_id == null) return;
@@ -302,9 +331,14 @@ export const useWorkOrderListStore = create(
           const [assignmentId, assignment] = assignmentEntry;
           const existingEquipmentIds = new Set(assignment.equipmentIds);
           existingEquipmentIds.add(id);
+          const updatedIds = Array.from(existingEquipmentIds);
           state.assignments[assignmentId] = {
             ...assignment,
-            equipmentIds: Array.from(existingEquipmentIds),
+            equipmentIds: updatedIds,
+          };
+          state.workOrdersById[assignmentId] = {
+            ...state.workOrdersById[assignmentId],
+            equipmentCount: updatedIds.length,
           };
         } else {
           console.warn(`No assignment found for woId ${woId} when upserting equipment.`);
@@ -342,7 +376,7 @@ export const useWorkOrderListStore = create(
         const woIdStr = String(custId);
 
         Object.entries(state.assignments).forEach(
-          ([assignment]) => {
+          ([assignmentId, assignment]) => {
             if (String(assignment.customerId) === woIdStr) {
               assignment.contactId = null; // Assuming one contact per assignment
             }
@@ -358,9 +392,14 @@ export const useWorkOrderListStore = create(
         const woIdStr = String(woId);
 
         Object.entries(state.assignments).forEach(
-          ([assignment]) => {
+          ([assignmentId, assignment]) => {
             if (String(assignment.woId) === woIdStr) {
-              assignment.equipmentIds = assignment.equipmentIds.filter(eid => Number(eid) !== id);
+              const updatedIds = assignment.equipmentIds.filter(eid => Number(eid) !== id);
+              assignment.equipmentIds = updatedIds;
+              state.workOrdersById[assignmentId] = {
+                ...state.workOrdersById[assignmentId],
+                equipmentCount: updatedIds.length,
+              };
             }
           }
         );

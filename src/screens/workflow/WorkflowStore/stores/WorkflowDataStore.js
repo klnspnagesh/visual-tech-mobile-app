@@ -32,66 +32,53 @@ const useWorkflowDataStore = create((set, get) => ({
         ),
         
     setNewWorkflow: ({ workflows, stepsById, stepsByWorkflowId }) => {
-    try {
-        const ui = useWorkflowUIStore.getState();
+        const { setInitialLoading, initExpandedSteps } = useWorkflowUIStore.getState();
+        try {
+            if (!workflows?.length) {
+                setInitialLoading(false);
+                return;
+            }
 
-        const draftState = get();   // snapshot before mutation
+            set(
+                produce(draft => {
+                    for (const wf of workflows) {
+                        const wfId = wf.work_order_workflow_id;
+                        if (draft.workflowsById[wfId]) continue;
 
-        const wasEmptyBeforeInsert = draftState.workflows.length === 0;
+                        draft.workflows.push(wf);
 
-        // If no workflows exist earlier → show loading
-        if (wasEmptyBeforeInsert) {
-            ui.setInitialLoading(true);
+                        if (stepsById) {
+                            for (const [stepId, stepData] of Object.entries(stepsById)) {
+                                draft.stepsById[stepId] = stepData;
+                            }
+                        }
+
+                        if (stepsByWorkflowId) {
+                            for (const [id, stepIds] of Object.entries(stepsByWorkflowId)) {
+                                draft.stepsByWorkflowId[id] = stepIds;
+                            }
+                        }
+
+                        draft.workflowsById[wfId] = wf;
+                    }
+                })
+            );
+
+            // ✅ turn off AFTER data is in store
+            setInitialLoading(false);
+
+            // Initialize expanded state for newly inserted steps
+        if (stepsById && Object.keys(stepsById).length > 0) {
+            initExpandedSteps(Object.keys(stepsById));
         }
 
-        set(
-            produce(draft => {
-
-                for (const wf of workflows) {
-                    const wfId = wf.work_order_workflow_id;
-
-                    // skip duplicates
-                    if (draft.workflowsById[wfId]) continue;
-
-                    // insert workflow
-                    draft.workflows.push(wf);
-
-                    // insert steps
-                    if (stepsById) {
-                        for (const [stepId, stepData] of Object.entries(stepsById)) {
-                            draft.stepsById[stepId] = stepData;
-                        }
-                    }
-
-                    // insert workflow-step relations
-                    if (stepsByWorkflowId) {
-                        for (const [id, stepIds] of Object.entries(stepsByWorkflowId)) {
-                            draft.stepsByWorkflowId[id] = stepIds;
-                        }
-                    }
-
-                    // map entry LAST
-                    draft.workflowsById[wfId] = wf;
-                }
-
-            })
-        );
-
-        // After insert → turn off loader
-        if (wasEmptyBeforeInsert) {
-            ui.setInitialLoading(false);
+        } catch (error) {
+            console.error("Error in setNewWorkflow:", error);
+            setInitialLoading(false); // ✅ always turn off even on error
+        } finally {
+            setInitialLoading(false);
         }
-
-        // Expand newly inserted workflow sections by default
-        ui.toggleNewSections(
-            workflows.map(wf => String(wf.work_order_workflow_id)),
-            { defaultCollapsed: true }
-        );
-
-    } catch (error) {
-        console.error("Error in setNewWorkflow:", error);
-    }
-},
+    },
 
 
     addOrUpdateWorkflows: (updatesArray) =>

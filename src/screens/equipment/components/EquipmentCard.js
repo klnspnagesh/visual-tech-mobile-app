@@ -80,6 +80,8 @@ import { resolveImageSource } from '../../../components/molecules/AttachmentUtil
 import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
 const EquipmentCard = ({ 
   item,
@@ -138,6 +140,19 @@ const EquipmentCard = ({
   const [expanded, setExpanded] = useState(false);
   const [showDots, setShowDots] = useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
+  const [currentMode,setCurrentMode]= useState('production')
+
+
+    const getAppModeFromStorage = async () => {
+    const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
+    setCurrentMode(appMode);
+  };
+
+  const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
+ 
+  React.useEffect(() => {
+    getAppModeFromStorage();
+  }, []);
 
 
     const { width } = useWindowDimensions();
@@ -456,6 +471,7 @@ const EquipmentCard = ({
         workOrderId
       );
     }
+    deleteEquipmentById(equipmentId, workOrderId);
   };
 
   const HandleEquipdelete = async () => {
@@ -900,6 +916,7 @@ const goToEquipLink = async () => {
                 </Pressable>
               )}
                 <View style={EquipmentStyles.memoView}>
+                  {currentMode !== 'production' &&
                  <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
@@ -907,6 +924,7 @@ const goToEquipLink = async () => {
                       // style={{marginRight:5}}
                     />
                   </Pressable>
+}
              </View>
               <Pressable
                 onPress={() => {

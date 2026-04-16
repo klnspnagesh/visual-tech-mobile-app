@@ -235,6 +235,7 @@ const Header = ({
 
     if (headerText === Strings.FILEROOM) {
       return (
+        <View style={{display:'none'}}>
         <Pressable
           hitSlop={styles.hitSlopAvatar}
           onPress={() => {
@@ -254,6 +255,7 @@ const Header = ({
             />
           </View>
         </Pressable>
+        </View>
       );
     }
 
@@ -274,7 +276,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && woListLenth > 0 && (
+        {subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
               disabled={isFilterLoading}
@@ -456,7 +458,9 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     marginTop: 2,
+    paddingHorizontal:scale(2),
     height: 40,
+    // backgroundColor:'red'
     gap:scale(6),
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
@@ -471,16 +475,22 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: Colors.blue7,
   }),
-  iconStyle: orientation => ({
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    width: '15%',
-    alignItems: 'flex-end',
-  }),
-  backbtnIconStyle: {
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
-    width: '15%',
-    alignItems: 'flex-start',
-  },
+iconStyle: orientation => ({
+  justifyContent: 'center',       
+  width: '25%',
+  alignItems: 'flex-end',
+  // backgroundColor: 'green',
+  height: 40,                     
+  marginTop: 2,                    
+}),
+backbtnIconStyle: {
+  justifyContent: 'center',       
+  width: '25%',
+  alignItems: 'flex-start',
+  // backgroundColor: 'blue',
+  height: 40,                    
+  marginTop: 2,                    
+},
   headerTextStyle: (textColor, textSize, textWeight) => ({
     color: textColor,
     fontSize: textSize,
@@ -492,13 +502,13 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 40,
     marginTop: 2,
-    width: '70%',
+     width: '50%',
   },
   settingsIcon: (IconWidth, IconHeight) => ({
     width: IconWidth,
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
-    marginTop: 15,
+    // marginTop: 15,
   }),
     avatar: {
       backgroundColor: Colors.tochableColor,// customize color
