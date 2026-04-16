@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Text, TextInput, StyleSheet} from 'react-native';
+import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {
@@ -63,7 +63,6 @@ const renderIcon = () => {
       );
     }
 
-    const Image = require('react-native').Image;
     return (
       <Image
         source={imageurl}
@@ -159,9 +158,9 @@ const styles = StyleSheet.create({
   //   includeFontPadding: false,   
   // },
   textInput: {
-  // minHeight: scale(30),
+   minHeight: scale(30),
   // paddingVertical: scale(6),
-  lineHeight: scale(20),
+  // lineHeight: scale(20),
   // textAlignVertical: 'center',
   includeFontPadding: false,
 }

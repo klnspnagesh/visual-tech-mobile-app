@@ -23,7 +23,7 @@ const Workorderstyles = StyleSheet.create({
     backgroundColor:Colors.white
   },
   subView:{justifyContent:'center',alignItems:'center'},
-  iconsView:{flexDirection:'row',gap:scale(2)},
+  iconsView:{flexDirection:'row',gap:scale(4)},
   addressView:orientation  => ( {
      paddingHorizontal: scale(4),
      paddingVertical:scale(2)

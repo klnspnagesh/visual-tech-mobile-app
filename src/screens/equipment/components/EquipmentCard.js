@@ -1008,33 +1008,14 @@ const goToEquipLink = async () => {
                   setEquipmentId(item?.equipment_id);
                 }}
               >
-                <View
-                  style={{
-                    flexDirection: FlexProps.DIRECTIONROW,
-                    alignItems: alignProps.ITEMSCENTER,
-                    justifyContent: JustifyContentProps.CONTENTCENTER,
-                    borderRadius: scale(20),
-                    flexWrap: 'wrap',
-                    backgroundColor: Colors.TXTINPT,
-                    padding:scale(4)
-                  }}
-                >
-                  <Text
-                    style={{
-                      // marginLeft: 3,
-                      color: 'black',
-                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                      fontFamily: FontsFamily.SOFIAPRO,
-                      textAlign:'center',
-                    
-                    }}
-                  >
+                <View style={styles.addTagView}>
+                  <Text style={styles.tagText(fontSize)}>
                     Add Tag
                   </Text>
 
                   <Icon
                     name={Strings.ADDPLUS}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)} // LARGE is too big
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
                     color={'black'}
                   />
                 </View>
@@ -1232,12 +1213,13 @@ export default React.memo(EquipmentCard)
 const styles = StyleSheet.create({
   equipmentImageContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
-    gap: 3,
+    gap: scale(4),
+    marginTop:scale(2)
   },
     containerStyle: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 2,
+    gap: scale(2),
   },
       excelandText: iconSize => ({
       height: increaseIconSize(IconSizes.SIZE44, iconSize),
@@ -1260,5 +1242,21 @@ const styles = StyleSheet.create({
     color: Colors.red,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  })
+  }),
+    addTagView: {
+      flexDirection: FlexProps.DIRECTIONROW,
+      alignItems: alignProps.ITEMSCENTER,
+      justifyContent: JustifyContentProps.CONTENTCENTER,
+      borderRadius: scale(20),
+      flexWrap: 'wrap',
+      backgroundColor: Colors.TXTINPT,
+      padding: scale(2),
+    },
+    tagText: (fontSize) => ({
+    color: 'black',
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    textAlign: 'center',
+    marginLeft: 4,
+  }),
 });

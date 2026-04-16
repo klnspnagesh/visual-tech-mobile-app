@@ -1,5 +1,5 @@
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {
   FontWeight,
@@ -41,21 +41,22 @@ import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
   import { useWindowDimensions } from 'react-native';
+import { scale } from '../../../utils/Responsive';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
   const {fontSize, iconSize} = useFontSize();
-  const [equipList, setEquipList] = React.useState([]);
-  const [filteredEquipments, setFilteredEquipments] = React.useState([]);
-  const [woEquipList, setWoEquipList] = React.useState([]);
-  const [wfEquipment, setWfEquipment] = React.useState([]);
-  const [pageName, setPageName] = React.useState('');
-  const [removedEquip, setRemovedEquip] = React.useState([]);
-  const [bulkSave, setBulkSave] = React.useState(false);
-  const [searchText, setSearchText] = React.useState('');
-  const [showMessage, setShowMessage] = React.useState('');
-  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
-  const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
+  const [equipList, setEquipList] = useState([]);
+  const [filteredEquipments, setFilteredEquipments] = useState([]);
+  const [woEquipList, setWoEquipList] = useState([]);
+  const [wfEquipment, setWfEquipment] = useState([]);
+  const [pageName, setPageName] = useState('');
+  const [removedEquip, setRemovedEquip] = useState([]);
+  const [bulkSave, setBulkSave] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [globalProcessing, setGlobalProcessing] = useState(false);
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
 
@@ -557,6 +558,19 @@ const isLandscape = width > height;
     });
   };
 
+
+    const currentData =
+  pageName === 'workflows' ? wfEquipment : woEquipList;
+
+const currentCount = currentData?.length || 0;
+const customerCount = filteredEquipments?.length || 0;
+
+// 🔥 dynamic flex calculation
+const total = currentCount + customerCount || 1;
+
+const currentFlex = currentCount === 0 ? 0.1 : currentCount / total;
+const customerFlex = customerCount === 0 ? 0.6 : customerCount / total;
+
   const handleEqipCard = item => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -675,10 +689,10 @@ const isScrollable = currentData?.length > 3;
       <View
       style={{
     marginBottom: 10,
-    width: '97%',
-    // width: isLandscape ? '50%' : '97%',
+    // width: '97%',
+     width:  '100%',
     alignSelf: 'center',
-    maxHeight: isScrollable ? 250 : undefined, // 🔥 key line
+    // maxHeight: isScrollable ? 50 : undefined, // 🔥 key line
   }}>
         <FlatList
           data={pageName === 'workflows' ? wfEquipment : woEquipList}
@@ -688,6 +702,9 @@ const isScrollable = currentData?.length > 3;
             <Text style={styles.noListHeading(fontSize)}>
               No Current Equipment found
             </Text>
+          )}
+          ListFooterComponent={()=>(
+            <View style={{marginBottom:20}}></View>
           )}
         />
       </View>
@@ -740,8 +757,9 @@ const renderCustomerEquipment = () => {
       <View
         style={{
           flex: 1,
-          width: '97%',
-          marginBottom: 16,
+           width:  '100%',
+            // width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
+          // marginBottom: 16,
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
@@ -814,14 +832,29 @@ const renderCustomerEquipment = () => {
 <View
   style={{
     flex: 1,
-    flexDirection: isLandscape ? 'row' : 'column',
+    flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
+    paddingHorizontal: scale(8),
+    gap:scale(2)
   }}
 >
-  <View style={{ flex: isLandscape ? 1 : 0 }}>
+  {/* CURRENT EQUIPMENT */}
+  <View
+    style={{
+     flex: orientation === Strings.LANDSCAPE ? 1 : currentFlex,
+    // backgroundColor: 'red',
+    }}
+  >
     {renderCurrentEquipment()}
   </View>
 
-  <View style={{ flex: 1 }}>
+  {/* CUSTOMER EQUIPMENT */}
+  <View
+      style={{
+        flex:1
+    // flex: orientation === Strings.LANDSCAPE ? 1 : customerFlex,
+    // backgroundColor: 'gray',
+  }}
+  >
     {renderCustomerEquipment()}
   </View>
 </View>
@@ -876,12 +909,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {height: '100%', width: '100%', backgroundColor: 'white'},
-  bodyTextStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-    textAlign: 'center',
-  }),
   createView: orientation => ({
     marginLeft: 10,
     height: 'auto',
@@ -917,6 +944,7 @@ color:Colors.black
     paddingHorizontal: 5,
     textDecorationLine: 'underline',
     letterSpacing: 0.5,
+    backgroundColor:'white'
   }),
   noListHeading: fontSize => ({
     color: Colors.black,

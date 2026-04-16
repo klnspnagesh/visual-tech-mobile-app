@@ -861,57 +861,24 @@ const navigateToCommuncation = () => {
 
 
 
-        <Pressable
-          style={{ marginTop: scale(4),  }}
-          testID={CustomerTestIds.custTagAddButton}
-          onPress={handleTagPress}
-        >
-          <View
-            style={{
-              flexDirection: FlexProps.DIRECTIONROW,
-              alignItems: alignProps.ITEMSCENTER,
-              justifyContent: JustifyContentProps.CONTENTCENTER,
-              borderRadius: scale(20),
-              // flexWrap: 'wrap',
-              backgroundColor: Colors.TXTINPT,
-              width: 100
+         <View style={WoDetailsStyles.servicedateView}>
+             <Pressable
+                  testID={CustomerTestIds.custTagAddButton}
+                  onPress={handleTagPress}
+                >
+                  <View style={styles.addTagView}>
+                    <Text style={styles.tagText(fontSize)}>
+                      Add Tag
+                    </Text>
 
-            }}
-          >
-            <Text
-              style={{
-                color: 'black',
-                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                fontFamily: FontsFamily.SOFIAPRO,
-                padding: scale(4)
-              }}
-            >
-              Add Tag
-            </Text>
-
-            <Icon
-              name={Strings.ADDPLUS}
-              size={increaseIconSize(IconSizes.SMALL, iconSize)} // LARGE is too big
-              color={'black'}
-            />
-          </View>
-        </Pressable>
-
-        {/* <Pressable
-            testID={CustomerTestIds.custTagAddButton}
-            onPress={handleTagPress}
-          >
-            <View style={WoDetailsStyles.DetailsRighttagView}>
-              <Text style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                Tag
-              </Text>
-              <EditPlusIcon
-                width={15}
-                height={15}
-                style={{ color: 'black', marginLeft: 3 }}
-              />
-            </View>
-          </Pressable> */}
+                    <Icon
+                      name={Strings.ADDPLUS}
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                      color={'black'}
+                    />
+                  </View>
+                  </Pressable>
+                </View>
       </View>
     );
   };
@@ -950,7 +917,7 @@ const navigateToCommuncation = () => {
       {loading ? (
         <WorkOrderSkeleton />
       ) : (
-        <View style={{ paddingHorizontal: scale(2) }}>
+        <View style={{ paddingHorizontal: scale(4) }}>
 
           {/* ================= INFO SECTION ================= */}
           <View>
@@ -1307,11 +1274,6 @@ iconBtn: {
     left: 10,
     right: 10,
   },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-  },
-
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1323,18 +1285,30 @@ iconBtn: {
     alignItems: 'center',
     gap: 4,
   },
-
-
-
   subHeader: fontSize => ({
     color: '#222',
     fontWeight: '500',
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
-
   emptyText: {
     marginTop: 8,
     textAlign: 'center',
     color: 'black',
   },
+    addTagView: {
+      flexDirection: FlexProps.DIRECTIONROW,
+      alignItems: alignProps.ITEMSCENTER,
+      justifyContent: JustifyContentProps.CONTENTCENTER,
+      borderRadius: scale(20),
+      flexWrap: 'wrap',
+      backgroundColor: Colors.TXTINPT,
+      padding: scale(2),
+    },
+    tagText: (fontSize) => ({
+    color: 'black',
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    textAlign: 'center',
+    marginLeft: 4,
+  }),
 });

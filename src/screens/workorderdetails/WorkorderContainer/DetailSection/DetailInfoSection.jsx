@@ -584,94 +584,75 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   testID={WorkOrderTestIds.woTagAddButton}
                   onPress={addTagHandler}
                 >
-                  <View
-                    style={{
-                       flexDirection: FlexProps.DIRECTIONROW,
-                          alignItems: alignProps.ITEMSCENTER,
-                          justifyContent: JustifyContentProps.CONTENTCENTER,
-                          borderRadius: scale(20),
-                          flexWrap: 'wrap',
-                          backgroundColor: Colors.TXTINPT,
-                    
-                    }}
-                  >
-                    <Text
-                        style={{
-                          // marginLeft: 3,
-                          color: 'black',
-                          fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-                          fontFamily: FontsFamily.SOFIAPRO,
-                          padding: scale(4)
-                        }}
-                    >
+                  <View style={styles.addTagView}>
+                    <Text style={styles.tagText(fontSize)}>
                       Add Tag
                     </Text>
 
                     <Icon
                       name={Strings.ADDPLUS}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)} // LARGE is too big
+                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
                       color={'black'}
                     />
                   </View>
                   </Pressable>
-      
                 </View>
-                                {tagsById?.length > 0 && (
-              <View
-                ref={tagsViewRef}
-                style={{
-                  width: containerWidth,
-                  flexDirection: !expanded ? 'row' : 'column'
-                }}
-              >
-                <ScrollView
-                  horizontal={expanded ? false : true}
-                  showsVerticalScrollIndicator={false}
-                  style={{ width: !expanded ? '80%' : 'auto' }}
-                >
-                  <View onLayout={(e) => {
-                    const totalWidth = e.nativeEvent.layout.width;
-                    setShowDots(totalWidth > scrollWidth);
-                  }}
+                {tagsById?.length > 0 && (
+                  <View
+                    ref={tagsViewRef}
                     style={{
-                      flexDirection: 'row',
-                      flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                      // marginRight: 15,
-                      // paddingHorizontal: scale(10),
-                      // // paddingVertical: scale(6),
+                      width: containerWidth,
+                      flexDirection: !expanded ? 'row' : 'column'
                     }}
                   >
-                    {tagsById?.map((it) => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        handlerLongClick={handlerLongClick}
-                      />
-                    ))}
+                    <ScrollView
+                      horizontal={expanded ? false : true}
+                      showsVerticalScrollIndicator={false}
+                      style={{ width: !expanded ? '80%' : 'auto' }}
+                    >
+                      <View onLayout={(e) => {
+                        const totalWidth = e.nativeEvent.layout.width;
+                        setShowDots(totalWidth > scrollWidth);
+                      }}
+                        style={{
+                          flexDirection: 'row',
+                          flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                          // marginRight: 15,
+                          // paddingHorizontal: scale(10),
+                          // // paddingVertical: scale(6),
+                        }}
+                      >
+                        {tagsById?.map((it) => (
+                          <TagItems
+                            key={it.id}
+                            it={it}
+                            handlerLongClick={handlerLongClick}
+                          />
+                        ))}
 
 
+                      </View>
+
+                    </ScrollView>
+                    {!expanded && showDots && (
+                      <Pressable onPress={expandImagesHandler}
+                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                        style={Workorderstyles.iconHorizontal}
+                      >
+                        <Icon name="ellipsis-horizontal" size={18} color="#555" />
+                      </Pressable>
+                    )}
+                    {expanded && (
+                      <Pressable
+                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                        onPress={collapseImagesHandler}
+                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                      >
+                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                      </Pressable>
+                    )}
                   </View>
-
-                </ScrollView>
-                {!expanded && showDots && (
-                  <Pressable onPress={expandImagesHandler}
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                    style={Workorderstyles.iconHorizontal}
-                  >
-                    <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                  </Pressable>
                 )}
-                {expanded && (
-                  <Pressable
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                    onPress={collapseImagesHandler}
-                    style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                  >
-                    <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                  </Pressable>
-                )}
-              </View>
-            )}
 
 
                 {/* <Pressable
@@ -999,5 +980,21 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
-  })
+  }),
+  addTagView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    borderRadius: scale(20),
+    flexWrap: 'wrap',
+    backgroundColor: Colors.TXTINPT,
+    padding: scale(2),
+  },
+  tagText: (fontSize) => ({
+  color: 'black',
+  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  fontFamily: FontsFamily.SOFIAPRO,
+  textAlign: 'center',
+  marginLeft: 4,
+}),
 });
