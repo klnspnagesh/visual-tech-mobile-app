@@ -35,6 +35,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { showKeyboardDone, hideKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
+import { useWorkflowContext } from '../../WorkflowContext';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
@@ -45,8 +46,10 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
     visible: false,
     message: []
   });
-  const updateStep = useWorkflowDataStore(state => state.updateStep);  
+  const updateStep = useWorkflowDataStore(state => state.updateStep);
   const statusData = useLabourStore(state => state.statusData);
+  const { focusedStepViewRef } = useWorkflowContext();
+  const stepViewRef = useRef(null);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
   // ── New store selectors for attach picker ─────────────────────────────────
@@ -608,11 +611,13 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   
   const onFocusInputForDone = () => {
     if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
+    if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
   }
 const onFocusInput = () => {
                           if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
                           if (id) focusedIdsRef.current.add(id);
+                          if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
                         }
 const onBlurInput = () => {
                           hideKeyboardDone();
@@ -730,8 +735,8 @@ const onKeyboardClose = () => {
 
   return (
     <>
-    
-              <View style={WorkFlowStyles.addInpt}>
+
+              <View ref={stepViewRef} style={WorkFlowStyles.addInpt}>
             <StepNameIconsHeader
                   item={item}
                   IconComponent={CheildIcon}
