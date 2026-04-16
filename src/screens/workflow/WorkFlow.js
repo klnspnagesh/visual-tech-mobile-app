@@ -10,6 +10,7 @@ import {
   Alert,
   Keyboard,
   Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -235,6 +236,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const currentScrollY = useRef(0);
     const scrollYBeforeKeyboard = useRef(-1); // -1 means no scroll was done
 
+    const { height: screenHeight } = useWindowDimensions();
+    const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60;
+
     const restoreScrollPosition = useCallback(() => {
       if (scrollYBeforeKeyboard.current < 0) return; // nothing to restore
       const scrollResponder = sectionListRef.current?.getScrollResponder?.();
@@ -250,9 +254,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       stepNode.measure((_fx, _fy, _width, height, _px, py) => {
         const stepBottom = py + height;
         // Use window height (not screen height) so py and visibleBottom share the same coordinate space
-        const windowH = Dimensions.get('window').height;
+        const windowH = screenHeight;
         // Extra padding accounts for keyboard toolbar row (emoji/clipboard bar above keys)
-        const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60; 
 // 50 (header) + ~40 (Done bar)
 
 const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
@@ -503,7 +506,11 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             onScroll={(e) => { currentScrollY.current = e.nativeEvent.contentOffset.y; }}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? Dimensions.get('window').height * 0.1 : Dimensions.get('window').height * 0.27 }}
+            contentContainerStyle={{ 
+              flexGrow: workflows.length === 0 ? 1 : 0, 
+              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1 
+              : screenHeight * 0.27 
+            }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
