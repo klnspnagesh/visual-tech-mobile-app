@@ -1245,20 +1245,20 @@ const handleChangeText = (value, item) => {
       ]);
       Errormsg = Errormsg + 1;
     }
-    if (
-      !workOrderData.country &&
-      woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY)
-    ) {
-      setvalidationErrors(prevState => ({
-        ...prevState,
-        country_Err: true,
-      }));
-      setModalErrors(prevState => [
-        ...prevState,
-        getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY, 'Country'),
-      ]);
-      Errormsg = Errormsg + 1;
-    }
+    // if (
+    //   !workOrderData.country &&
+    //   woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY)
+    // ) {
+    //   setvalidationErrors(prevState => ({
+    //     ...prevState,
+    //     country_Err: true,
+    //   }));
+    //   setModalErrors(prevState => [
+    //     ...prevState,
+    //     getFieldLabel(ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY, 'Country'),
+    //   ]);
+    //   Errormsg = Errormsg + 1;
+    // }
     if (
       !workOrderData.state &&
       woShowHideValidation(ORIGINALWOMASTERFIELDS.CUSTOMERSTATE)

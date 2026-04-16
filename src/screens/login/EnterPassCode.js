@@ -46,6 +46,7 @@ import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDyn
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
+import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
 
 const EnterPassCode = ({ navigation, routeCallBack }) => {
   const {
@@ -178,6 +179,9 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
             getbackgroundDBdata();
+            if (storedAuthToken && !isComPDFInitialized()) {
+              initComPDF(); // fire-and-forget
+            }
             routeCallBack(true, state);
             handleIsFromPinManager(false);
             setValue('');

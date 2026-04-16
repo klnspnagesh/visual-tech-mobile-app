@@ -9,6 +9,8 @@ import {
   Platform,
   Alert,
   Keyboard,
+  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -16,7 +18,6 @@ import Strings from '../../utils/Strings';
 import {
   notesTagsTypes,
   Status,
-  WINDOWHEIGHT,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
 import {useIsFocused } from '@react-navigation/native';
@@ -37,9 +38,9 @@ import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
-import { KeyboardAvoidingView, } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
+import { runOnJS } from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
-import { isTablet } from 'react-native-device-info';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
@@ -150,19 +151,19 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
- <KeyboardAvoidingView
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}  pointerEvents={laburStatusHalt ? 'none' : 'auto'} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
+ {/* <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
   keyboardVerticalOffset={Platform.OS == 'ios' ? 0 : isTablet() ? 140 : 140}
   animationDuration={Platform.OS === 'android' ? 0 : undefined}
   pointerEvents={laburStatusHalt ? 'none' : 'auto'}
->
+> */}
       {initialLoading ? (
         <View style={WorkFlowStyles.loaderStyle}>
           <Loader />
         </View>
       ) : (
-
         <SectionsListComponent
           workflows={workflows}
           refreshing={refreshing}
@@ -171,12 +172,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           route={memoizedRoute}
         />
       )}
-        <WorkflowModalHost
-          sono={sono}
-          workflows={workflows}
-          navigation={navigation}
-          assignmentId={assignmentId}
-        />
+      <WorkflowModalHost
+        sono={sono}
+        workflows={workflows}
+        navigation={navigation}
+        assignmentId={assignmentId}
+      />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>
  </>
@@ -231,12 +232,60 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
+    const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
+    const currentScrollY = useRef(0);
+    const scrollYBeforeKeyboard = useRef(-1); // -1 means no scroll was done
 
+    const { height: screenHeight } = useWindowDimensions();
+    const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60;
+
+    const restoreScrollPosition = useCallback(() => {
+      if (scrollYBeforeKeyboard.current < 0) return; // nothing to restore
+      const scrollResponder = sectionListRef.current?.getScrollResponder?.();
+      if (!scrollResponder) return;
+      scrollResponder.scrollTo({ y: scrollYBeforeKeyboard.current, animated: true });
+      scrollYBeforeKeyboard.current = -1;
+    }, []);
+
+    const scrollFocusedStepIntoView = useCallback((keyboardH) => {
+      const stepNode = focusedStepViewRef?.current;
+      const scrollResponder = sectionListRef.current?.getScrollResponder?.();
+      if (!stepNode || !scrollResponder) return;
+      stepNode.measure((_fx, _fy, _width, height, _px, py) => {
+        const stepBottom = py + height;
+        // Use window height (not screen height) so py and visibleBottom share the same coordinate space
+        const windowH = screenHeight;
+        // Extra padding accounts for keyboard toolbar row (emoji/clipboard bar above keys)
+// 50 (header) + ~40 (Done bar)
+
+const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
+        if (stepBottom > visibleBottom) {
+          // Save position only when we actually scroll, right before moving
+          scrollYBeforeKeyboard.current = currentScrollY.current;
+          const newScrollY = currentScrollY.current + (stepBottom - visibleBottom);
+          scrollResponder.scrollTo({ y: newScrollY, animated: true });
+        }
+      });
+    }, []);
+
+    useKeyboardHandler({
+      onEnd: (e) => {
+        'worklet';
+        if (Platform.OS === 'android') {
+          if (e.height > 0) {
+            runOnJS(scrollFocusedStepIntoView)(e.height);
+          } else {
+            runOnJS(restoreScrollPosition)();
+          }
+        }
+      },
+    }, [scrollFocusedStepIntoView, restoreScrollPosition]);
 
     const sono = route?.params?.sono;
     const assignmentId = route?.params?.assignmentId || route?.params?.woObject?.assignmentId || '';
     const isScrollingRef = useRef(false);
     const pressTimeoutRef = useRef(null);
+
     const jobStatus = useWorkOrderListStore(
       (state) => state.workOrdersById[assignmentId]?.status,
       shallow
@@ -417,7 +466,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           sono={sono}
           assignmentId={assignmentId}
         />
-
       );
     }, [workflows]);
 
@@ -437,33 +485,36 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       );
     }, (prev, next) => prev.item.id === next.item.id); 
 
-// const { height} = useKeyboardAnimation();
-
     return (
       <>
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
-          // contentContainerStyle={{ paddingBottom: height }}
+            ref={sectionListRef}
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
             renderItem={({ item }) => <SectionRenderItems item={item} />}
             initialNumToRender={8}
             maxToRenderPerBatch={4}
-            windowSize={15}                   
-            removeClippedSubviews={true} 
+            windowSize={15}
+            removeClippedSubviews={true}
             updateCellsBatchingPeriod={100}
             stickySectionHeadersEnabled={true}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
+            onScroll={(e) => { currentScrollY.current = e.nativeEvent.contentOffset.y; }}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-             contentContainerStyle={{ flexGrow: workflows.length === 0 ? 1 : 0, paddingBottom: Platform.OS === 'ios' ? WINDOWHEIGHT * 0.1 : WINDOWHEIGHT * 0.27 }}
+            contentContainerStyle={{ 
+              flexGrow: workflows.length === 0 ? 1 : 0, 
+              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1 
+              : screenHeight * 0.27 
+            }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}
-            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios' ? true : false}
+            automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
              onScrollBeginDrag={() => {
     isScrollingRef.current = true;
     if (pressTimeoutRef.current) {
@@ -482,7 +533,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
   onMomentumScrollEnd={() => {
     isScrollingRef.current = false;
   }}
-            // contentInsetAdjustmentBehavior="never"
           />
         </View>
 

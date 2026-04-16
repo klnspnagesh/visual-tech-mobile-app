@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   PixelRatio,
+  InteractionManager,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
@@ -63,7 +64,9 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     }  else {
       if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
-      await fetchImagesapi(TechData[0]?.work_order_id);
+      InteractionManager.runAfterInteractions(() => {
+        fetchImagesapi(TechData[0]?.work_order_id);
+      });
       }
     }
   }, [attachmentList, assignId, isConnected]);

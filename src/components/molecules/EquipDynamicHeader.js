@@ -43,7 +43,7 @@ import {
   compressImagefun,
   originalImageCompressFun,
 } from '../organisms/CompressFunction';
-import {EventRegister} from 'react-native-event-listeners';
+import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
@@ -392,7 +392,7 @@ if (status !== 201) {
         }
       }
 
-      EventRegister.emit('EventListener for Equipment Library add', {
+      useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
         ...attachmentRecord,
         file_path: attachmentRecord?.path_url,
         original_file_path: sasUrl,
@@ -467,29 +467,49 @@ if (status !== 201) {
     setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
   };
 
-  const handleimgChange = async (
-    img,
-    inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
-  ) => {
-    if (inpObj?.type?.includes('video/')) {
-      await handleMediaCaptured(inpObj, 'video');
-      return;
-    }
-    EventRegister.emit('EventListener for Equipment Library add', inpObj);
-    setSelectedDocPickerModalVisible(false);
-    const res = await PostAttachMediaAsync(inpObj);
-     if(res.success){
-        const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = { 
-                ...inpObj, 
-                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-              };         
-        EventRegister.emit('EventListener for Equipment Library add', serverObj);
-        }      
+const handleimgChange = async (
+  img,
+  inpObj,
+  selectedStep,
+  localinpObj,
+  companyId,
+) => {
+  if (inpObj?.type?.includes('video/')) {
+    await handleMediaCaptured(inpObj, 'video');
+    return;
+  }
+
+  // 🔥 ADD STABLE LOCAL ID
+  const local_id = Date.now().toString();
+
+  const tempObj = {
+    ...inpObj,
+    local_id,
+    id: local_id,
+    isUploading: true,
   };
+
+  // ✅ Add TEMP to store (UI shows immediately)
+  useEquipmentAttachmentStore.getState().addOrUpdateAttachment(tempObj);
+
+  setSelectedDocPickerModalVisible(false);
+
+  const res = await PostAttachMediaAsync(inpObj);
+
+  if (res?.success) {
+    const serverImgObj = res?.data?.attachment?.attachResponses;
+
+    const serverObj = {
+      ...inpObj,
+      id: serverImgObj?.attachment_id,
+      local_id, // 🔥 SAME ID (critical)
+      isUploading: false,
+    };
+
+    // ✅ Update store (replace existing item, not add new)
+    useEquipmentAttachmentStore.getState().addOrUpdateAttachment(serverObj);
+  }
+};
 
   const handlenoteImageFun = async (
     img,
@@ -506,35 +526,55 @@ if (status !== 201) {
     );
   };
 
-  const executeInBackground = async (
-    {},
-    inpObj,
-    _localfileattachmentscompressed,
-    _localfileattachmentsoriginal,
-    _conpanyId,
-  ) => {
-    try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
-      EventRegister.emit('EventListener for Equipment Library add', inpObj);
-      setcameraSwitch(false);
-      setcameraLoading(false);
-      const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
-          const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = { 
-                ...inpObj, 
-                id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-              };
-         EventRegister.emit('EventListener for Equipment Library add', serverObj);
-        return true;
-      } else {
-        return false;
-      }
-    } catch (error) {
+ const executeInBackground = async (
+  {},
+  inpObj,
+  _localfileattachmentscompressed,
+  _localfileattachmentsoriginal,
+  _conpanyId,
+) => {
+  try {
+    setcameraModalVisible(false);
+    setvideoModalVisible(false);
+    setcameraSwitch(false);
+    setcameraLoading(false);
+
+    // 🔥 ADD STABLE LOCAL ID
+    const local_id = Date.now().toString();
+
+    const tempObj = {
+      ...inpObj,
+      local_id,
+      id: local_id,
+      isUploading: true,
+    };
+
+    // ✅ Add TEMP to store
+    useEquipmentAttachmentStore.getState().addOrUpdateAttachment(tempObj);
+
+    const res = await PostAttachMediaAsync(inpObj);
+
+    if (res?.success) {
+      const serverImgObj = res?.data?.attachment?.attachResponses;
+
+      const serverObj = {
+        ...inpObj,
+        id: serverImgObj?.attachment_id,
+        local_id, // 🔥 SAME ID
+        isUploading: false,
+      };
+
+      // ✅ Update store
+      useEquipmentAttachmentStore.getState().addOrUpdateAttachment(serverObj);
+
+      return true;
+    } else {
       return false;
     }
-  };
+  } catch (error) {
+    return false;
+  }
+};
 
   const takePicture = async photo => {
     if (photo) {

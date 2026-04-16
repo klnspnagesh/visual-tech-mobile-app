@@ -72,6 +72,7 @@ import { removePassCodePin } from './pinStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
+import { initComPDF } from '../../utils/ComPDFService';
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -198,7 +199,10 @@ const Login = ({ navigation, EsLintIssues }) => {
         initialBrowseData(),
         localdbAllCountries(),
         getAllTagMaintanceData(),
+        // initializeLicenses(),
+        // initComPDF(),
       ]);
+      initComPDF(); // background — no await needed
     } catch (err) {
       throw err;
     }
