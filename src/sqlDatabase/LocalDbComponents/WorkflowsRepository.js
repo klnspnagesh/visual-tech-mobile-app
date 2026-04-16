@@ -13,6 +13,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../../store/globalStore';
+import { getEquipmentById } from './DbEquipmentCreation';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -218,7 +219,7 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
 
           tx.executeSql(
             `SELECT workflow_id, work_order_workflow_id, label_workflow as label, 
-              note, line_number
+              note, line_number, equipment_id
               FROM work_order_workflow
               WHERE work_order_id = ? AND sponsor_id = ?
               ORDER BY line_number ASC`,
@@ -226,7 +227,12 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
             async (_, res) => {
               const woWorkflowResponse = [];
               for (let i = 0; i < res.rows.length; i++) {
-                woWorkflowResponse.push(res.rows.item(i));
+                const workflow_item = res.rows.item(i);
+                let selected_equipment = {};
+                if(workflow_item?.equipment_id){
+                  selected_equipment = await getEquipmentById(workflow_item?.equipment_id, true);
+                }
+                woWorkflowResponse.push({...workflow_item, selected_equipment: selected_equipment});
               }
               resolve(woWorkflowResponse);
             },
