@@ -150,7 +150,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={false}  pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}  pointerEvents={laburStatusHalt ? 'none' : 'auto'} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
  {/* <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -252,7 +252,10 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         // Use window height (not screen height) so py and visibleBottom share the same coordinate space
         const windowH = Dimensions.get('window').height;
         // Extra padding accounts for keyboard toolbar row (emoji/clipboard bar above keys)
-        const visibleBottom = windowH - keyboardH - 60;
+        const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60; 
+// 50 (header) + ~40 (Done bar)
+
+const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         if (stepBottom > visibleBottom) {
           // Save position only when we actually scroll, right before moving
           scrollYBeforeKeyboard.current = currentScrollY.current;
