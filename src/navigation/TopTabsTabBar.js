@@ -17,6 +17,7 @@ import ManualsIcon from '../assets/Images/Manuals.svg';
 import RegistryActive from "../assets/Images/RegistryActive.svg";
 import RegistryInActive from "../assets/Images/RegistryInActive.svg";
 import { scale,moderateScale,responsiveFont,isTablet } from '../utils/Responsive';
+import { FontsFamily, FontsValues } from '../utils/Values';
 
 const ICONS = {
   details: [FileIcon, FileOutlineIcon],
@@ -105,25 +106,31 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     position: 'relative',
     paddingVertical: scale(2),
+    // padding:scale(4)
   },
 
   item: {
     flex: 1,
-    paddingVertical: scale(2),
+    // paddingVertical: scale(2),
     alignItems: 'center',
     justifyContent: 'center',
+        padding:scale(4)
   },
 
   landscapeItem: {
     flexDirection: 'row',
     columnGap: scale(2),
+
   },
 
   label: {
-    fontSize: 14,
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    marginTop: scale(2),
+    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily:FontsFamily.SOFIAPROBOLD,
+    marginTop:scale(2)
+    // fontWeight: '700',
+    // fontFamily: 'Roboto',
+    // marginTop: scale(2),
+    // padding:scale(4)
   },
 
   indicator: {

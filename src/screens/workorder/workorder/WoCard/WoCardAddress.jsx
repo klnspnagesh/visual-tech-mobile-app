@@ -8,6 +8,7 @@ import Colors, { getContrastTextColor } from '../../../../utils/Colors';
 import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { scale } from '../../../../utils/Responsive';
 
 const WoCardAddress = ({assignId, address, statusData }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
@@ -22,23 +23,21 @@ const WoCardAddress = ({assignId, address, statusData }) => {
     <View>
       <View style={Workorderstyles.woCustNameandstatusView}>
         {customerName && (
-          <View style={Workorderstyles.custNameView}>
-            <CustomText
-              txtStyle={Workorderstyles.customerText(fontSize)}
-              text={customerName}
-              numberOfLines={2}
-            />
-          </View>
+          <CustomText
+            txtStyle={Workorderstyles.customerText(fontSize)}
+            text={customerName}
+            numberOfLines={2}
+          />
         )}
 
-        <View>
+        <>
 
           <View
             style={{
               backgroundColor: bgColor?.length > 0 ? bgColor : Colors.STATUS_DEFAULT_COLOR,
-              marginLeft: 3,
+              // marginLeft: 3,
               height: 20,
-              paddingHorizontal: 10,
+              paddingHorizontal: scale(10),
               justifyContent: JustifyContentProps.CONTENTCENTER,
               alignItems: alignProps.ITEMSCENTER,
               borderRadius: 5,
@@ -59,7 +58,7 @@ const WoCardAddress = ({assignId, address, statusData }) => {
               text={assignStatus || statusData?.status || ''}
             />
           </View>
-        </View>
+        </>
       </View>
 
       {(

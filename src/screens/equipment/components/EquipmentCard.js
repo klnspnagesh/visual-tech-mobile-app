@@ -55,7 +55,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -82,6 +82,7 @@ import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 
 const EquipmentCard = ({ 
   item,
@@ -104,7 +105,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(23, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const navigation = useNavigation();
   const [tagsArr, setTagsArr] = useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -854,7 +855,7 @@ const goToEquipLink = async () => {
             <View
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%'
+                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%',
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -886,7 +887,19 @@ const goToEquipLink = async () => {
                       //  style={{marginRight:5}}
                     />
                 </Pressable>
-              {isInMemoryBoard ? (
+      
+                <View style={EquipmentStyles.memoView}>
+                  {currentMode !== 'production' &&
+                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
+                    <EquipinfoIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      // style={{marginRight:5}}
+                    />
+                  </Pressable>
+}
+             </View>
+                     {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable
                     onPress={() => {
@@ -915,18 +928,7 @@ const goToEquipLink = async () => {
                   </View>
                 </Pressable>
               )}
-                <View style={EquipmentStyles.memoView}>
-                  {currentMode !== 'production' &&
-                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
-                    <EquipinfoIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      // style={{marginRight:5}}
-                    />
-                  </Pressable>
-}
-             </View>
-              <Pressable
+              {/* <Pressable
                 onPress={() => {
                   setColorModalVisible(true);
                   setServiceId(woId || route?.params?.sono);
@@ -940,7 +942,7 @@ const goToEquipLink = async () => {
                     style={{ color: Colors.black, marginLeft: 3 }}
                   />
                 </View>
-              </Pressable>
+              </Pressable> */}
             </View>
           </View>
             <View
@@ -976,6 +978,124 @@ const goToEquipLink = async () => {
                 Serial No: {item?.serial_number}
               </Text>
               </View>
+
+
+                   {/* <Pressable
+                onPress={() => {
+                  setColorModalVisible(true);
+                  setServiceId(woId || route?.params?.sono);
+                  setEquipmentId(item?.equipment_id);
+                }} >
+                <View style={EquipmentStyles.tagImgView}>
+                  <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
+                  <EditPlusIcon
+                    width={15}
+                    height={15}
+                    style={{ color: Colors.black, marginLeft: 3 }}
+                  />
+                </View>
+              </Pressable> */}
+
+
+
+
+            <View style={WoDetailsStyles.servicedateView}>
+              <Pressable
+                style={{ marginTop: scale(4) }}
+                onPress={() => {
+                  setColorModalVisible(true);
+                  setServiceId(woId || route?.params?.sono);
+                  setEquipmentId(item?.equipment_id);
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: FlexProps.DIRECTIONROW,
+                    alignItems: alignProps.ITEMSCENTER,
+                    justifyContent: JustifyContentProps.CONTENTCENTER,
+                    borderRadius: scale(20),
+                    flexWrap: 'wrap',
+                    backgroundColor: Colors.TXTINPT,
+                    padding:scale(4)
+                  }}
+                >
+                  <Text
+                    style={{
+                      // marginLeft: 3,
+                      color: 'black',
+                      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                      fontFamily: FontsFamily.SOFIAPRO,
+                      textAlign:'center',
+                    
+                    }}
+                  >
+                    Add Tag
+                  </Text>
+
+                  <Icon
+                    name={Strings.ADDPLUS}
+                    size={increaseIconSize(IconSizes.SMALL, iconSize)} // LARGE is too big
+                    color={'black'}
+                  />
+                </View>
+              </Pressable>
+              {/* {tagsById?.length > 0 && (
+                            <View
+                              ref={tagsViewRef}
+                              style={{
+                                width: containerWidth,
+                                flexDirection: !expanded ? 'row' : 'column'
+                              }}
+                            >
+                              <ScrollView
+                                horizontal={expanded ? false : true}
+                                showsVerticalScrollIndicator={false}
+                                style={{ width: !expanded ? '80%' : 'auto' }}
+                              >
+                                <View onLayout={(e) => {
+                                  const totalWidth = e.nativeEvent.layout.width;
+                                  setShowDots(totalWidth > scrollWidth);
+                                }}
+                                  style={{
+                                    flexDirection: 'row',
+                                    flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
+                                    // marginRight: 15,
+                                    // paddingHorizontal: scale(10),
+                                    // // paddingVertical: scale(6),
+                                  }}
+                                >
+                                  {tagsById?.map((it) => (
+                                    <TagItems
+                                      key={it.id}
+                                      it={it}
+                                      handlerLongClick={handlerLongClick}
+                                    />
+                                  ))}
+              
+              
+                                </View>
+              
+                              </ScrollView>
+                              {!expanded && showDots && (
+                                <Pressable onPress={expandImagesHandler}
+                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                                  style={Workorderstyles.iconHorizontal}
+                                >
+                                  <Icon name="ellipsis-horizontal" size={18} color="#555" />
+                                </Pressable>
+                              )}
+                              {expanded && (
+                                <Pressable
+                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
+                                  onPress={collapseImagesHandler}
+                                  style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
+                                >
+                                  <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
+                                </Pressable>
+                              )}
+                            </View>
+                          )} */}
+            </View>
           {cardViewExpanded === true && (
             <View>
                 <DynamicTagRow
@@ -1130,8 +1250,8 @@ const styles = StyleSheet.create({
   gap: 3,
 },
   touchWrapper: {
-    paddingHorizontal:scale(2),
-    margin:scale(2),
+    paddingHorizontal:scale(4),
+    // margin:scale(2),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',

@@ -118,7 +118,7 @@ const EquipmentInfo = ({route, navigation}) => {
         
 
   const equiObject = CommonEquipObj(data);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -283,7 +283,7 @@ const EquipmentInfo = ({route, navigation}) => {
               <Text
                 style={{
                   fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
                   color: Colors.black3,
                 }}>
                 {item?.name} : {' '}
@@ -291,7 +291,7 @@ const EquipmentInfo = ({route, navigation}) => {
               <Text
                 style={{
                   fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
                   color: Colors.black2,
                 }}>
                 {item?.control_type === 'Date'
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
   },
   labelText: fontSize => ({
     minWidth: 80,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     textAlign: 'right',
     paddingRight: 10,
     color: Colors.black3,

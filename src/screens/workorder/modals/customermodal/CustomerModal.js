@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   touchWrapper: {
-    padding: scale(4),
+    // padding: scale(4),
     borderRadius: moderateScale(8),
     justifyContent: 'center',
     alignItems: 'center',

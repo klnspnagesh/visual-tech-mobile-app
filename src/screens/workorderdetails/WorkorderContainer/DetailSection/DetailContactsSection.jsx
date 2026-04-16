@@ -7,6 +7,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
+import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
 import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
@@ -30,7 +31,7 @@ import Search from '../../../workorder/search/Search';
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
   const { fontSize, iconSize } = useFontSize();
   const [additionalContacts, setAdditionalContacts] = useState([]);
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const [contactDeleteItem, setContactDeleteItem] = useState({});
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [contactDelete, setContactDelete] = useState(false);
@@ -221,11 +222,9 @@ const searchFilterFunction = (text) => {
                   onPress={addContactHandler}
                   style={WoDetailsStyles.touchWrapper}>
                   <View style={WoDetailsStyles.eqptViewlatest}>
-                    <Icon
-                      name={Strings.ADDPLUS}
-                      size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                      color={Colors.shadow}
-                      style={WoDetailsStyles.iconView}
+                    <AddIconSvg
+                      width={iconSizeValue}
+                      height={iconSizeValue}
                     />
                   </View>
                 </Pressable>

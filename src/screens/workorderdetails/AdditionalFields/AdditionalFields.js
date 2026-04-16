@@ -31,7 +31,7 @@ const AdditionalFields = ({
   const {fontSize, iconSize} = useFontSize();
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
   const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const filteredAdditionalFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
@@ -45,30 +45,18 @@ const AdditionalFields = ({
           onPress={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-            <View style={styles.mainView}>
-              <View
-                style={{
-                  flexDirection: FlexProps.DIRECTIONROW,
-                  alignItems:"center",
-                  marginRight: custDetails ? 7 : 11,
-                  left: custDetails ? 5 : 6,
-                }}>
-               
-                  <AddFieldsIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                  />
-             
-                  <Text
-                    style={{
-                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                      fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
-                      color: Colors.shadow,
-                      paddingLeft: custDetails ? 4 : 4,       
-                    }}>
-                    Additional Fields
-                  </Text>
-                {/* </View> */}
+            <View style={WoDetailsStyles.iconTxtView}>
+              <View style={WoDetailsStyles.mainSub}>
+                <AddFieldsIcon
+                  height={iconSizeValue}
+                  width={iconSizeValue}
+                />
+              </View>
+
+              <View>
+                <Text style={WoDetailsStyles.headerTextStyle(fontSize)}>
+                  Additional Fields
+                </Text>
               </View>
             </View>
           </View>
@@ -102,3 +90,31 @@ const styles = StyleSheet.create({
 });
 
 export default AdditionalFields;
+
+
+//  <View style={styles.mainView}>
+//               <View
+//                 style={{
+//                   flexDirection: FlexProps.DIRECTIONROW,
+//                   alignItems:"center",
+//                   marginRight: custDetails ? 7 : 11,
+//                   left: custDetails ? 5 : 6,
+//                 }}>
+               
+//                   <AddFieldsIcon
+//                     width={iconSizeValue}
+//                     height={iconSizeValue}
+//                   />
+             
+//                   <Text
+//                     style={{
+//                       fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+//                       fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+//                       color: Colors.shadow,
+//                       paddingLeft: custDetails ? 4 : 4,       
+//                     }}>
+//                     Additional Fields
+//                   </Text>
+//                 {/* </View> */}
+//               </View>
+//             </View>

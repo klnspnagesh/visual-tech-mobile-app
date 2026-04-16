@@ -4,8 +4,8 @@ import {
   Pressable,
   Text,
   Image,
-  Platform,
   Linking,
+  StyleSheet,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -70,6 +70,8 @@ import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sq
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import UserIcon from '../../assets/Images/user.svg';
+import PasswordIcon from '../../assets/Images/Password.svg'; 
 
 const Login = ({ navigation, EsLintIssues }) => {
 
@@ -392,13 +394,17 @@ const Login = ({ navigation, EsLintIssues }) => {
               });
  }
   return (
-    <View style={{flex: 1,}} edges={['left', 'right',]}>
+    <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
+        showsVerticalScrollIndicator={false}
           style={{flex: 1}}
-          contentContainerStyle={{flexGrow: 1}}
+          contentContainerStyle={styles.contentContainer(orientation)}
           keyboardShouldPersistTaps={'handled'}
-          enableOnAndroid>
+          enableOnAndroid
+          enableResetScrollToCoords={false}
+          extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
+          extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
           <LoginHeader />
 
         <View style={LoginStyles.welcomeStyles}>
@@ -427,7 +433,7 @@ const Login = ({ navigation, EsLintIssues }) => {
             />
           </View>
         )}
-        <View style={{alignSelf: 'center', width: '95%'}}>
+        <View style={styles.formWrapper}>
           <View style={LoginStyles.inputContainer}>
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
@@ -437,7 +443,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 isUserIcon={true}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 onChangeText={onChangeUserName}
-                imageurl={require('../../assets/Images/User_main_fill.png')}
+                imageurl={<UserIcon width={24} height={24} color={Colors.gray3} />}
                 editable={!isLoading}
               />
 
@@ -447,10 +453,10 @@ const Login = ({ navigation, EsLintIssues }) => {
                 value={password}
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 onChangeText={onChangePassword}
-                imageurl={require('../../assets/Images/lock_main.png')}
+                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                pwdSize={20}
+                pwdSize={24}
                 pwdIconColor={Colors.gray3}
                 handlePwdSecure={handlePwdEyeIcon}
                 editable={!isLoading}
@@ -459,7 +465,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           </View>
 
           <View style={LoginStyles.pinforgot(orientation, true)}>
-            <View style={{flexDirection: 'row', alignItems: 'center', gap: 6}}>
+            <View style={styles.rowCenter}>
               <CustomText
                 txtStyle={LoginStyles.pin(fontSize)}
                 text={Strings.TRAINING}
@@ -535,25 +541,15 @@ const Login = ({ navigation, EsLintIssues }) => {
               resizeMode="contain"
             />
             </Pressable>
-            {/* <Image
-              source={require('../../assets/Images/vtLogo.png')}
-              size={10}
-              style={{height: 70, width: 100}}
-              resizeMode="contain"
-            /> */}
           </View>
-          <View style={{padding: 10, alignItems: alignProps.ITEMSCENTER,}}>
+        </View>
+          <View style={styles.versionContainer}>
           <Text
-            style={{
-              textAlign: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
-              color: Colors.grey12,
-            }}>
+            style={styles.versionText}>
                V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
           </Text>
         </View>
-
-        <View style={{padding: 0}}>
+        <View>
           <Text
             style={{
               textAlign: alignProps.ITEMSCENTER,
@@ -564,7 +560,6 @@ const Login = ({ navigation, EsLintIssues }) => {
             {Strings.COPYRIGHT}
           </Text>
         </View>
-        </View>
       </KeyboardAwareScrollView>
     ) : (
       <View style={LoginStyles.overlay} pointerEvents="auto">
@@ -574,25 +569,12 @@ const Login = ({ navigation, EsLintIssues }) => {
           {loadingMessages[loadingTextIndex]}
         </Text>
 
-        {/* Optional small footer inside overlay */}
-        <View
-          style={{
-            position: 'absolute',
-            bottom: '8%',
-            width: '100%',
-            alignItems: 'center',
-          }}>
-          <Text
-            style={{
-              textAlign: 'center',
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
-              color: Colors.grey12,
-              fontSize: 11,
-            }}>
-            {Strings.COPYRIGHT}
-          </Text>
-        </View>
-      </View>
+            <View style={styles.overlayFooter}>
+              <Text style={styles.overlayFooterText}>
+                {Strings.COPYRIGHT}
+              </Text>
+            </View>
+          </View>
     )}
     {showModal && (
       <EnvSwitchModal
@@ -606,3 +588,66 @@ const Login = ({ navigation, EsLintIssues }) => {
 };
 
 export default Login;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  
+  contentContainer: (orientation) => ({
+    flexGrow: 1,
+    paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0,
+  }),
+
+  formWrapper: {
+    alignSelf: 'center',
+    width: '95%',
+  },
+
+  rowCenter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+
+  poweredByContainer: {
+    alignItems: 'center',
+    marginTop: 20,
+  },
+
+  poweredByText: {
+    textAlign: 'center',
+  },
+
+  versionContainer: {
+    padding: 10,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+
+  versionText: {
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.grey12,
+  },
+
+  copyrightText: {
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.grey12,
+  },
+
+  overlayFooter: {
+    position: 'absolute',
+    bottom: '8%',
+    width: '100%',
+    alignItems: 'center',
+  },
+
+  overlayFooterText: {
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.grey12,
+    fontSize: 11,
+  },
+});
+

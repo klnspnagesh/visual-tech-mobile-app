@@ -65,6 +65,7 @@ import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
 import CustomerModal from './modals/customermodal/CustomerModal';
 import CustomText from '../../components/atoms/CustomText';
+import { scale } from '../../utils/Responsive';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -540,6 +541,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     keyboardShouldPersistTaps="always"
     contentContainerStyle={{flexGrow:1}}
     ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
+        {/* {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
+          <View style={{marginTop: 6, paddingHorizontal: scale(6)}}> */}
             <Search
               onChangeText={searchFilterFunction}
               placeholder={Strings.SEARCH}
@@ -618,5 +621,5 @@ const styles = StyleSheet.create({
                 height: 42,
                 marginTop: 2,
               },
-              listHeaderStyle:{marginTop: 6,marginHorizontal:12, }
+              listHeaderStyle:{marginTop: 6,marginHorizontal:scale(6), }
 });

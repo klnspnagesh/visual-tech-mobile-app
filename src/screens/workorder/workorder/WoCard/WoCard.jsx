@@ -1,6 +1,7 @@
 import {
   View,
   TouchableHighlight,
+  StyleSheet,
 
 } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -38,6 +39,7 @@ import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOr
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { scale } from '../../../../utils/Responsive';
 
 
 
@@ -252,7 +254,7 @@ const navigateTo = (screen) =>
 
 
   return (
-    <View style={Workorderstyles.listPageMainView}>
+    <View style={styles.listPageMainView}>
       <TouchableHighlight
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
@@ -261,7 +263,7 @@ const navigateTo = (screen) =>
           await navigateTo(Strings.DETAILS)();
         }}>
         <View key={assignmentId}>
-          <View style={Workorderstyles.woView}>
+          <>
 
             <WoCardHeader
               name={item?.name}
@@ -298,7 +300,7 @@ const navigateTo = (screen) =>
                 <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
               </View>
             )}
-          </View>
+          </>
         </View>
       </TouchableHighlight>
 
@@ -341,3 +343,14 @@ const navigateTo = (screen) =>
 };
 
 export default WoCard;
+const styles = StyleSheet.create({
+  listPageMainView: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderColor: '#CCCCCC',
+    marginTop: scale(6),
+    borderRadius: 5,
+    marginHorizontal: scale(6)
+  },
+});
+

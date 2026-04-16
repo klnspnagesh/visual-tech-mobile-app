@@ -37,7 +37,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
 
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
@@ -106,10 +106,10 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
   return (
       
             <View style={Workorderstyles.statusMainView}>
-              <View style={Workorderstyles.subView}>
+              <View style={{flexDirection:'row',alignItems:'center'}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
-                <View style={Workorderstyles.reqDate}>
+                <>
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
@@ -129,7 +129,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                       text={formatViewDate(scheduledDate)}
                     />
                   </View>
-                </View>
+                </>
               )}
               </View>
 
@@ -142,13 +142,13 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                     onPress={runWithTimesheetGuard(async () => {
                       openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId});
                     })}>
-                    <View style={styles.touchWrapper}>
+                  
                       <UserIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                         style={{color: Colors.black}}
                       />
-                    </View>
+                  
                   </Pressable>
                 ) : (
                   <View style={Workorderstyles.personIconFigmablur(iconSize)}>
@@ -180,7 +180,8 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
 
                 <Pressable 
-                style={{marginLeft: scale(6)}}
+                // style={{marginLeft: scale(6)}}
+                 style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >

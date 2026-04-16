@@ -129,20 +129,42 @@ const handlePhoneIcon = async () => {
     }
   };
 
-  const nameHandler = (item) => {   
-    const name = item?.name?.trim()
-    const firstName = item?.first_name?.trim()
-    const lastName = item?.last_name?.trim()
-    if(name) {
-      return name
-    } else if(firstName && !lastName) {
-      return firstName
-    } else if(!firstName && lastName) {
-      return lastName
-    } else if(firstName && lastName) {
-      return `${firstName} ${lastName}`
-    }
-  }
+  // const nameHandler = (item) => {   
+  //   const name = item?.name?.trim()
+  //   const firstName = item?.first_name?.trim()
+  //   const lastName = item?.last_name?.trim()
+  //   if(name) {
+  //     return name
+  //   } else if(firstName && !lastName) {
+  //     return firstName
+  //   } else if(!firstName && lastName) {
+  //     return lastName
+  //   } else if(firstName && lastName) {
+  //     return `${firstName} ${lastName}`
+  //   }
+  // }
+
+
+
+  const nameHandler = (item) => {
+  const name = item?.name?.trim();
+  const firstName = item?.first_name?.trim();
+  const lastName = item?.last_name?.trim();
+
+  const format = (str) =>
+    str
+      ?.toLowerCase()
+      .replace(/\b\w/g, char => char.toUpperCase());
+
+  const finalName =
+    name ||
+    (firstName && lastName && `${firstName} ${lastName}`) ||
+    firstName ||
+    lastName ||
+    '';
+
+  return format(finalName);
+};
   return (
     <Pressable
       onPress={handleEdit}
@@ -151,81 +173,85 @@ const handlePhoneIcon = async () => {
       <View style={styles.mainView}>
 
         {/* TOP ROW */}
-        <View style={styles.contactTopView}>
-          <View style={styles.contactNameView}>
-            <View>
-              <Pressable
-                onPress={handleContactEdit}
-                  style={WoDetailsStyles.touchableWrapper}
-              >
-                {item?.picture && item?.picture !== 'null' ? (
-                  <Image
-                    source={{ uri: processedPicture }}
-                    style={[
-                      WoDetailsStyles.contactUserPic(avatarSize),
-                      { width: avatarSize, height: avatarSize }
-                    ]}
-                  />
-                ) : (
-                  <Avatar.Text
-                    size={30}
-                    label={getAvatarInitials(item)}
-                    style={styles.avatar}
-                    labelStyle={styles.labelStyles}
-                  />
-                )}
-              </Pressable>
-            </View>
+        <View style={styles.topRow}>
 
-            <View style={styles.contactDetailsView}>
+          {/* LEFT: Avatar + Name */}
+          <View style={styles.leftSection}>
+            <Pressable onPress={handleContactEdit}>
+              {item?.picture && item?.picture !== 'null' ? (
+                <Image
+                  source={{ uri: processedPicture }}
+                  style={[WoDetailsStyles.contactUserPic(avatarSize), { width: avatarSize, height: avatarSize }]}
+                />
+              ) : (
+                <Avatar.Text
+                  size={30}
+                  label={getAvatarInitials(item)}
+                  style={styles.avatar}
+                  labelStyle={styles.labelStyles}
+                />
+              )}
+            </Pressable>
+
+            <View style={styles.nameContainer}>
               {(item?.name?.trim() || item?.first_name?.trim()) && (
-                <Text
-                  style={[
-                    CreateWoUiStyles.contactMainText(fontSize),
-                  ]}
-                >
+                <Text style={styles.MainData(fontSize)} numberOfLines={1}>
                   {nameHandler(item)}
-                </Text>
-              )}
-              {item?.telephone && (
-                <Text style={styles.eachDetail(fontSize)}>
-                  {item?.formattedPhone || item?.telephone}
-                </Text>
-              )}
-
-              {item?.email && (
-                <Text style={styles.eachDetail(fontSize)}>
-                  {item.email}
-                </Text>
-              )}
-
-              {item?.note && (
-                <Text style={styles.eachDetail(fontSize)}>
-                  {item.note}
                 </Text>
               )}
             </View>
           </View>
 
-          {/* RIGHT: ICONS */}
-          {subscribedPackages?.hasCommunications && (
-            <View style={styles.contactIconsView}>
-              {Boolean(item?.telephone?.length) && (
-                <Pressable onPress={handlePhoneIcon} 
-                style={Workorderstyles.touchableWrapper}>
-                  <PhoneIcon
-                    width={iconSizeValue}
-                    height={iconSizeValue}
-                    style={{ color: Colors.black, marginRight: 10 }}
-                  />
+          {/* RIGHT: Icons */}
+          <View style={styles.rightSection}>
+            {!subscribedPackages?.hasCommunications && (
+              <View style={styles.contactIconsView}>
+                {Boolean(item?.telephone?.length) && (
+                  <Pressable onPress={handlePhoneIcon} style={{padding:scale(4)}}>
+                    <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
+                  </Pressable>
+                )}
+                <Pressable onPress={handleChatIcon} style={{padding:scale(4)}}>
+                  <ChatIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
-              )}
-              <Pressable onPress={handleChatIcon} style={Workorderstyles.touchableWrapper}>
-                <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-              </Pressable>
-            </View>
-          )}
+              </View>
+            )}
+          </View>
+
         </View>
+        <View>
+          <View style={styles.detailsContainer}>
+
+            {item?.telephone && (
+              <View style={styles.detailRow}>
+                <Text style={styles.label}>Telephone :</Text>
+                <Text style={styles.value}>
+                  {item?.formattedPhone || item?.telephone}
+                </Text>
+              </View>
+            )}
+
+            {item?.email && (
+              <View style={styles.detailRow}>
+                <Text style={styles.label}>Email :</Text>
+                <Text style={styles.value}>
+                  {item.email}
+                </Text>
+              </View>
+            )}
+
+            {item?.note && (
+              <View style={styles.detailRow}>
+                <Text style={styles.label}>Description :</Text>
+                <Text style={styles.value}>
+                  {item.note}
+                </Text>
+              </View>
+            )}
+
+          </View>
+        </View>
+
       </View>
     </Pressable>
   );
@@ -234,50 +260,85 @@ const handlePhoneIcon = async () => {
 export default ContactCard;
 
 const styles = StyleSheet.create({
-    iconView: {
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-    },
-    mainView: {
-        flex: 1,
-        // padding: scale(4),
-        borderWidth: 1,
-        borderColor: Colors.gray4,
-        borderRadius: moderateScale(4),
-        marginTop: scale(4),
-        width: '98%',
-    },
-    avatar: {
-        backgroundColor: Colors.tochableColor,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    labelStyles:{color:Colors.black},
-  contactTopView: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+  iconView: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    // backgroundColor:'red'
   },
-  contactNameView: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+  mainView: {
     flex: 1,
-    paddingHorizontal: scale(4),
-     paddingVertical: scale(2),
+    //  padding: scale(4),
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(4),
+    margin: scale(4),
+    width: '97%',
   },
+  avatar: {
+    backgroundColor: Colors.tochableColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  labelStyles: { color: Colors.black },
   contactIconsView: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding:scale(6)
+
+    gap:scale(6)
   },
-  eachDetail: (fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-    // paddingHorizontal: scale(4),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  MainData: (fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: scale(4)
   }),
-  contactDetailsView: {
-    flexDirection: FlexProps.COLUMN,
-    paddingHorizontal: scale(4),
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: scale(6),
+    paddingVertical: scale(2),
+  },
+
+  leftSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
     flex: 1,
+  },
+
+  nameContainer: {
+    marginLeft: scale(4),
+    flex: 1,
+  },
+
+  rightSection: {
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+  },
+  detailsContainer: {
+    paddingHorizontal: scale(4),
+    // paddingBottom: scale(6),
+  },
+
+  detailRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingHorizontal: scale(2),
+    paddingVertical:scale(1)
+  },
+
+  label: {
+    fontSize: FontsValues.SMALLSEMI,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    // minWidth: scale(90), // 🔥 keeps alignment same
+  },
+
+  value: {
+    flex: 1,
+    marginLeft: scale(6),
+    marginTop: 1,
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
 })

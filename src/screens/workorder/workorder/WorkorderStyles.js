@@ -25,11 +25,13 @@ const Workorderstyles = StyleSheet.create({
   subView:{justifyContent:'center',alignItems:'center'},
   iconsView:{flexDirection:'row',gap:scale(2)},
   addressView:orientation  => ( {
-     paddingHorizontal: scale(6),
-    width:
-      orientation === Strings.LANDSCAPE
-        ? WINDOWWIDTH
-        : (WINDOWWIDTH * 90) / 100,
+     paddingHorizontal: scale(4),
+     paddingVertical:scale(2)
+    // width:
+    //   orientation === Strings.LANDSCAPE
+    //     ? WINDOWWIDTH
+    //     : (WINDOWWIDTH * 95) / 100,
+        // backgroundColor:'red'
   }),
   custView: {width: 105},
   subView: {flex: 1},
@@ -139,7 +141,6 @@ const Workorderstyles = StyleSheet.create({
     paddingHorizontal: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-    marginTop: scale(2),
     flexWrap: 'wrap',
   },
   iconandWoNameView: {flexDirection: FlexProps.DIRECTIONROW},
@@ -185,7 +186,7 @@ const Workorderstyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
   customerText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.Icon_black,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -193,14 +194,14 @@ const Workorderstyles = StyleSheet.create({
   reqDate: fontSize => ({
     marginRight: 8,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: LettersSpacing.NORMAL,
     color: Colors.Icon_black,
   }),
   reqONDate: fontSize => ({
     marginRight: 8,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.Icon_black,
   }),
   addresstext: fontSize => ({
@@ -224,9 +225,10 @@ const Workorderstyles = StyleSheet.create({
     marginTop: 4,
   },
   statusMainView: {
-    paddingHorizontal: 8,
+    paddingHorizontal:scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+    // backgroundColor:'red'
   },
   iconsStyle: {marginRight: 5, marginTop: 2},
   tagsMainView: {
@@ -287,7 +289,7 @@ const Workorderstyles = StyleSheet.create({
   WoEquipLibText: fontSize => ({
     textDecorationLine: 'underline',
     marginTop: 2,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.LibText,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
@@ -300,7 +302,8 @@ const Workorderstyles = StyleSheet.create({
   },
   woEquipLibMainView: {
     // paddingHorizontal: 5,
-    paddingTop:scale(2),
+    // paddingTop:scale(2),
+    // backgroundColor:'red',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEAROUND,
     alignItems: 'center',
@@ -518,7 +521,7 @@ const Workorderstyles = StyleSheet.create({
     textAlign: alignProps.ITEMSCENTER,
   },
   custNameView: {
-    marginLeft: 3,
+    // marginLeft: 3,
   },
   wocustNameView: {flexDirection: FlexProps.DIRECTIONROW, marginLeft: 3},
   threeIconsRow: {flexDirection: FlexProps.DIRECTIONROW},

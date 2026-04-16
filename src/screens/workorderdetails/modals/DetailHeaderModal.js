@@ -439,6 +439,7 @@ return (
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
+                {console.log(statusPreference,'askjdhaskjdh')}
                 {statusPreference?.view && (
                   status?.complete_status == 1 ? (
                     <View style={DetailModalStyles.headerModal}>

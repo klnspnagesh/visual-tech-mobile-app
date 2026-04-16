@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {View, Text, TextInput, StyleSheet, Image} from 'react-native';
+import {View, Text, TextInput, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import {
@@ -12,6 +12,7 @@ import {CustomTextInput_Values} from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import Strings from '../../utils/Strings';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import { scale } from '../../utils/Responsive';
 
 const CustomTextInput = ({
   placeholder,
@@ -33,40 +34,74 @@ const CustomTextInput = ({
   placeholderTextColor,
   isUserIcon,
   isCompanyIcon,
-  inputRef, // Accepting ref as a prop
+  inputRef,
 }) => {
   const {iconSize} = useFontSize();
+
+  const iconSizeValue = isUserIcon
+    ? increaseIconSize(IconSizes.LARGE, iconSize)
+    : isCompanyIcon
+    ? increaseIconSize(IconSizes.LARGE, iconSize)
+    : increaseIconSize(IconSizes.LARGE, iconSize);
+
+const renderIcon = () => {
+    if (!imageurl) return null;
+
+    if (React.isValidElement(imageurl)) {
+      return (
+        <View
+          style={{
+            width: iconSizeValue,
+            height: iconSizeValue,
+            marginTop: isCompanyIcon ? 5 : 3,
+            marginRight: isCompanyIcon ? 4 : 0,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}>
+          {React.cloneElement(imageurl, { color: Colors.black2 })}
+        </View>
+      );
+    }
+
+    const Image = require('react-native').Image;
+    return (
+      <Image
+        source={imageurl}
+        style={[
+          isUserIcon
+            ? styles.imagestyleUserIcon(iconSize)
+            : isCompanyIcon
+            ? styles.imagestyleCompanyIcon(iconSize)
+            : styles.imagestyle(iconSize),
+          { tintColor: Colors.black2 },
+        ]}
+        resizeMode={AttachmentDimensions.RESIZEMODE}
+      />
+    );
+  };
   return (
     <View style={style}>
       <View style={styles.iconandTextView}>
-        {imageurl && (
-          <Image
-            source={imageurl}
-            style={
-              isUserIcon
-                ? styles.imagestyleUserIcon(iconSize)
-                : isCompanyIcon
-                ? styles.imagestyleCompanyIcon(iconSize)
-                : styles.imagestyle(iconSize)
-            }
-            resizeMode={AttachmentDimensions.RESIZEMODE}
-          />
-        )}
+        {renderIcon()}
         <View style={styles.inputanderror(pwdIcon)}>
           {isError === true && <Text style={errorStyle}>{errorText}</Text>}
           <TextInput
-            tesID={ReusalbeComponentTestIds.customInput}
-            ref={inputRef} // Passing the ref to TextInput
+            testID={ReusalbeComponentTestIds.customInput}
+            ref={inputRef}
             placeholder={placeholder}
             placeholderTextColor={
               placeholderTextColor ? placeholderTextColor : Colors.black2
             }
-            style={inputStyle}
+            // style={inputStyle}
+            style={[inputStyle, styles.textInput]}
             onChangeText={onChangeText}
             value={value}
             secureTextEntry={secureText}
             editable={editable}
             multiline={multiline}
+            
+  //  style={[inputStyle, { padding:scale(4),marginBottom:scale(4) }]}
+
           />
         </View>
       </View>
@@ -94,27 +129,40 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   }),
   imagestyle: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginTop: CustomTextInput_Values.imagestyle_marginTop,
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    // marginTop: CustomTextInput_Values.imagestyle_marginTop,
   }),
   iconStyle: placeholder => ({
-    marginTop: CustomTextInput_Values.iconStyle_marginTop,
+    // marginTop: CustomTextInput_Values.iconStyle_marginTop,
     marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD && 20,
     color: Colors.black2,
   }),
   imagestyleUserIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
+    height: increaseIconSize(IconSizes.LARGE, iconSize),
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
     marginTop: 7,
   }),
   imagestyleCompanyIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    marginTop: 5,
+    width: increaseIconSize(IconSizes.LARGE, iconSize),
+    // marginTop: 5,
     marginRight: 4,
   }),
   iconandTextView: {
     flexDirection: 'row',
   },
+  // textInput: {
+  //   height: 40,
+  //   paddingVertical: 0,
+  //   textAlignVertical: 'center',
+  //   includeFontPadding: false,   
+  // },
+  textInput: {
+  // minHeight: scale(30),
+  // paddingVertical: scale(6),
+  lineHeight: scale(20),
+  // textAlignVertical: 'center',
+  includeFontPadding: false,
+}
 });

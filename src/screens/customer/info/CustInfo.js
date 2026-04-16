@@ -29,6 +29,7 @@ import {
   FontsValues,
   paddingValues,
   JustifyContentProps,
+  alignProps,
 } from '../../../utils/Values';
 
 import AdditionalFields from '../../workorderdetails/AdditionalFields/AdditionalFields';
@@ -55,6 +56,7 @@ import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import ListIcon from '../../../assets/Images/list.svg';
@@ -78,6 +80,7 @@ import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import { moderateScale, scale } from '../../../utils/Responsive';
+import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
@@ -206,7 +209,7 @@ const CustInfo = ({ route, navigation }) => {
     }
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
@@ -792,6 +795,7 @@ const navigateToCommuncation = () => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             width: '100%',
+           
           }}
         >
           {isNameVisible && name?.trim() !== '' && (
@@ -802,7 +806,7 @@ const navigateToCommuncation = () => {
             </View>
           )}
 
-          <Pressable
+          {/* <Pressable
             testID={CustomerTestIds.custTagAddButton}
             onPress={handleTagPress}
           >
@@ -816,7 +820,7 @@ const navigateToCommuncation = () => {
                 style={{ color: 'black', marginLeft: 3 }}
               />
             </View>
-          </Pressable>
+          </Pressable> */}
         </View>
 
         {/* Phone */}
@@ -854,6 +858,60 @@ const navigateToCommuncation = () => {
             {getAddress(item)}
           </Text>
         </View>
+
+
+
+        <Pressable
+          style={{ marginTop: scale(4),  }}
+          testID={CustomerTestIds.custTagAddButton}
+          onPress={handleTagPress}
+        >
+          <View
+            style={{
+              flexDirection: FlexProps.DIRECTIONROW,
+              alignItems: alignProps.ITEMSCENTER,
+              justifyContent: JustifyContentProps.CONTENTCENTER,
+              borderRadius: scale(20),
+              // flexWrap: 'wrap',
+              backgroundColor: Colors.TXTINPT,
+              width: 100
+
+            }}
+          >
+            <Text
+              style={{
+                color: 'black',
+                fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                fontFamily: FontsFamily.SOFIAPRO,
+                padding: scale(4)
+              }}
+            >
+              Add Tag
+            </Text>
+
+            <Icon
+              name={Strings.ADDPLUS}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)} // LARGE is too big
+              color={'black'}
+            />
+          </View>
+        </Pressable>
+
+        {/* <Pressable
+            testID={CustomerTestIds.custTagAddButton}
+            onPress={handleTagPress}
+          >
+            <View style={WoDetailsStyles.DetailsRighttagView}>
+              <Text style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
+                Tag
+              </Text>
+              <EditPlusIcon
+                width={15}
+                height={15}
+                style={{ color: 'black', marginLeft: 3 }}
+              />
+            </View>
+          </Pressable> */}
       </View>
     );
   };
@@ -884,7 +942,7 @@ const navigateToCommuncation = () => {
 
   return (
     <ScrollView
-      style={WoDetailsStyles.mainView}
+      // style={WoDetailsStyles.mainView}
       contentContainerStyle={{ paddingBottom: 60 }}
       keyboardShouldPersistTaps="always"
     >
@@ -892,7 +950,7 @@ const navigateToCommuncation = () => {
       {loading ? (
         <WorkOrderSkeleton />
       ) : (
-        <View style={{ paddingHorizontal: scale(6) }}>
+        <View style={{ paddingHorizontal: scale(2) }}>
 
           {/* ================= INFO SECTION ================= */}
           <View>
@@ -947,7 +1005,7 @@ const navigateToCommuncation = () => {
 
           {/* ================= CONTACTS ================= */}
           {isContactVisible && (
-            <View>
+            <View style={{marginTop:scale(2)}}>
               <Pressable 
               onPress={() => setContactExpanded(!ContactExpanded)}
               style={styles.touchWrapper}>
@@ -958,11 +1016,16 @@ const navigateToCommuncation = () => {
                     <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
                   </View>
 
-                  {createCnctenable && (
-                    <Pressable onPress={navigateToCustomerContacts} hitSlop={styles.hitSlopRight}>
-                      <AddIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
-                  )}
+                      {createCnctenable && (
+                        <Pressable onPress={navigateToCustomerContacts} hitSlop={styles.hitSlopRight}>
+
+                          <AddIconSvg
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+
+                        </Pressable>
+                      )}
                 </View>
               </Pressable>
 
@@ -1056,7 +1119,7 @@ const navigateToCommuncation = () => {
                     <Pressable onPress={() => setNoteModalVisible(true)}
                      testID='CustNotes'
                       hitSlop={styles.hitSlopRight}>
-                      <AddIcon width={iconSizeValue} height={iconSizeValue} />
+                      <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
                   </View>
             </Pressable>
@@ -1210,17 +1273,15 @@ export default CustInfo;
 const styles = StyleSheet.create({
   addressView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
-    // marginLeft: 5,
     width: '90%'
-    // marginTop: 1,
   }),
   headerInfoCustomerStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    // paddingHorizontal: scale(4)
+     paddingHorizontal: scale(2),
   }),
   touchWrapper: {
     paddingVertical:scale(2),
