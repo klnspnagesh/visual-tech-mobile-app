@@ -1219,6 +1219,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                   <TextInput
                     style={styles.inputSearchStyle(fontSize)}
                     placeholder={'select equipment'}
+                    placeholderTextColor={Colors.black}
                     value={Object.keys(item?.selected_equipment || {})?.length > 0
                       ? `${item?.selected_equipment?.equipment_type}/${item?.selected_equipment?.manufacturer_code}`
                       : ''
@@ -1712,6 +1713,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.D2D6D3,
     borderRadius: 8,
     backgroundColor: Colors.white,
+    height: 40,
     // marginLeft: 4,
   },
   inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
