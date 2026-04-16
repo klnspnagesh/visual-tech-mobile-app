@@ -1452,7 +1452,6 @@ export const decryptAllKeys = async () => {
   for (const keyName of Object.keys(keys)) {
     result[keyName] = await DecryptLicenseKeys(keys[keyName]);
   }
-console.log(result,'aldkgjsaldkgjslkagj')
   await setAllLicenseKeys(result);
 
   return result;
