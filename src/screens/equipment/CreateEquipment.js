@@ -39,6 +39,7 @@ import { postTagsAsync } from '../../services/TagService';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
+import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
 
 const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -60,6 +61,7 @@ const CreateEquipment = ({ route, navigation }) => {
   const isConnected = useIsConnected();
   const hasEditedRef = useRef(false);
 const [scrollToTop, setScrollToTop] = useState(null);
+const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
  
   const handleScrollToTop = () => {
     if (scrollToTop) scrollToTop(); // Calls child's scroll function
@@ -338,6 +340,7 @@ const [scrollToTop, setScrollToTop] = useState(null);
           if (route.params.pageName = 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---
+          clearAttachments();
           SubNavigation({
             to: Strings.TOP_EQUIP_TABS_NAVIGATION,
             screen: Strings.EQUIPMENT_INFO,
