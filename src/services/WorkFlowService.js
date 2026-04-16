@@ -122,7 +122,7 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       case notesTagsTypes?.work_order_workflow_step:
         refs = [
           { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step ,primary: 1},
-          { id: Number(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+          { id: MathTruncStringHandler(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
           { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
@@ -136,7 +136,7 @@ const insertAttachmentLinksfirsttime = async inpObj => {
  
       case notesTagsTypes?.equipment:
         refs = [
-          { id: Number(inpObj?.reference_id), type: notesTagsTypes?.equipment, primary: 1 },
+          { id: MathTruncStringHandler(inpObj?.reference_id), type: notesTagsTypes?.equipment, primary: 1 },
           { id: customer_id, type: notesTagsTypes?.customer },
         ];
         break;
@@ -157,8 +157,10 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       reference_id: r.id,
       reference_type: r.type,
     }));
-    // 🔥 insert parallel (faster than for-await)
-    await Promise.all(localattachmentLinks.map(insertAttachmentLink));
+    // Sequential to avoid race condition: parallel SELECTs all see 0 rows → all INSERT → duplicates
+    for (const link of localattachmentLinks) {
+      await insertAttachmentLink(link);
+    }
  
   } catch (err) {
     console.error('insertAttachmentLinksfirsttime error', err);
