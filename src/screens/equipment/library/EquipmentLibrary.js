@@ -397,11 +397,13 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
 
   const normalizedId = attachName.toString();
 
-  const currentIndex = galleryAttachments?.findIndex(item => {
+  // ✅ FIX: Read LIVE state from Zustand, not the closed-over React value
+  const currentAttachments = useEquipmentAttachmentStore.getState().galleryAttachments;
+
+  const currentIndex = currentAttachments?.findIndex(item => {
     const name1 = item?.attachment_name?.toString();
     const name2 = item?.filename?.toString();
     const filePath = item?.file_path?.toString();
-
     return (
       name1 === normalizedId ||
       name2 === normalizedId ||
@@ -409,11 +411,10 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
     );
   });
 
-  const updated = galleryAttachments?.filter(item => {
+  const updated = currentAttachments?.filter(item => {
     const name1 = item?.attachment_name?.toString();
     const name2 = item?.filename?.toString();
     const filePath = item?.file_path?.toString();
-
     return !(
       name1 === normalizedId ||
       name2 === normalizedId ||
@@ -425,10 +426,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
 
   if (updated.length > 0 && currentIndex !== -1) {
     const nextIndex =
-      currentIndex >= updated.length
-        ? updated.length - 1
-        : currentIndex;
-
+      currentIndex >= updated.length ? updated.length - 1 : currentIndex;
     setTimeout(() => {
       handleImageIndex(nextIndex);
     }, 0);
