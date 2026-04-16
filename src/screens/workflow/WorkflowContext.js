@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useRef } from 'react';
 
 const WorkflowContext = createContext();
 
@@ -11,6 +11,9 @@ export const WorkflowProvider = ({ children }) => {
   const [expandedSections, setExpandedSections] = useState({});
   const [collapsedSections, setCollapsedSections] = useState({});
   const [scrollVertical,handleScrollVerticalPostion] = useState(0);
+  const sectionListRef = useRef(null);
+  // Holds the native view ref of whichever NumericTypeComponent step is currently focused
+  const focusedStepViewRef = useRef(null);
 
   return (
     <WorkflowContext.Provider value={{
@@ -23,6 +26,8 @@ export const WorkflowProvider = ({ children }) => {
     collapsedSections, setCollapsedSections,
     handleScrollVerticalPostion,
     scrollVertical,
+    sectionListRef,
+    focusedStepViewRef,
     }}>
       {children}
     </WorkflowContext.Provider>
