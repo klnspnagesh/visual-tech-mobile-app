@@ -980,7 +980,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             workflow?.work_order_workflow_id,
           );
           await deleteWorkflowEquipFun(
-            workflow?.equipmentResultValue,
+            MathTruncStringHandler(workflow?.equipmentResultValue),
             workflow?.work_order_workflow_id,
             sono,
             assignmentId
