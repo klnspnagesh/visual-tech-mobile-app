@@ -39,7 +39,7 @@ import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComp
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
-import { setAuthToken } from '../screens/login/pinStore';
+import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getAttachmentSasUrlByPathUrl } from './AttachServices';
@@ -1397,3 +1397,74 @@ export const getCustOriginalEquip = async customerData => {
   }
 };
 
+// Get encrypted keys
+export const GetLicenseKeysFromAPI = async () => {
+  const res = await fetch(
+    `${Environment.middleWareUrl}/Maintenance/pdfkeys`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+      },
+    }
+  );
+
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+
+  if (!res.ok) {
+    throw new Error(data?.reason || 'Failed to fetch keys');
+  }
+
+  return data?.data;
+};
+
+// Decrypt one key
+export const DecryptLicenseKeys = async (key) => {
+  const res = await fetch(
+    `${Environment.middleWareUrl}/Maintenance/decrypt`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify({ content: key }),
+    }
+  );
+
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : null;
+
+  if (!res.ok) {
+    throw new Error(data?.reason || 'Decrypt failed');
+  }
+
+  return data?.data;
+};
+
+// Decrypt all + store
+export const decryptAllKeys = async () => {
+  const keys = await GetLicenseKeysFromAPI();
+
+  const result = {};
+
+  for (const keyName of Object.keys(keys)) {
+    result[keyName] = await DecryptLicenseKeys(keys[keyName]);
+  }
+console.log(result,'aldkgjsaldkgjslkagj')
+  await setAllLicenseKeys(result);
+
+  return result;
+};
+
+// ✅ SINGLE FUNCTION (use in login)
+export const initializeLicenses = async () => {
+  try {
+    await decryptAllKeys(); // also sets memory cache
+    return true;
+  } catch (e) {
+    console.error('License init failed:', e);
+    return false;
+  }
+};

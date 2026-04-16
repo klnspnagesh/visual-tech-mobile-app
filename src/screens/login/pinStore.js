@@ -2,9 +2,13 @@
 // pinStore.js
 import * as Keychain from 'react-native-keychain';
 import { useEffect, useState } from 'react';
+
 const PIN_SERVICE = 'ninepack_pin_v1';
 const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
 const TOKEN_SERVICE = 'ninepack_token_v1';
+const LICENSE_SERVICE = 'ninepack_all_licenses_v1';
+
+let licenseCache = null;
 
 export const useFeatureFlags = () => {
   const [features, setFeatures] = useState(null);
@@ -103,6 +107,43 @@ export async function removeAuthToken() {
   }
 }
 
+// Save all keys (Keychain + memory)
+export const setAllLicenseKeys = async (keys) => {
+  await Keychain.setGenericPassword('licenses', JSON.stringify(keys), {
+    service: LICENSE_SERVICE,
+  });
 
+  licenseCache = keys; // keep in memory
+};
 
+// Load from Keychain (used on app restart)
+export const initLicenseCache = async () => {
+  if (!licenseCache) {
+    const creds = await Keychain.getGenericPassword({
+      service: LICENSE_SERVICE,
+    });
 
+    licenseCache = creds ? JSON.parse(creds.password) : null;
+  }
+
+  return licenseCache;
+};
+
+// Get single key (MAIN METHOD)
+export const getLicense = (key) => {
+  return licenseCache?.[key] || null;
+};
+
+// Clear cache (logout)
+export const clearLicenseCache = () => {
+  licenseCache = null;
+};
+
+// Optional: remove from Keychain
+export const removeAllLicenseKeys = async () => {
+  await Keychain.resetGenericPassword({
+    service: LICENSE_SERVICE,
+  });
+
+  licenseCache = null;
+};

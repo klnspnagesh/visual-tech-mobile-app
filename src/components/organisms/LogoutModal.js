@@ -37,6 +37,7 @@ import CheckRingIcon from '../../assets/Images/CheckRing.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
 import { scale } from '../../utils/Responsive';
+import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
 
 
 const LogoutModal = ({
@@ -66,7 +67,9 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
+ await removeAllLicenseKeys();   
 
+    clearLicenseCache();
       handlePinVerification(false);
       naviga.dispatch(
         CommonActions.reset({

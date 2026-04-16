@@ -85,7 +85,7 @@ const setSocketUpdate = useCallback(
           break;
         }
         case 'contact': {
-          const custId = obj?.customer_id
+          // const custId = obj?.customer_id
           store.upsertContactById(obj, sono)
           break;
         }
