@@ -1291,7 +1291,6 @@ iconBtn: {
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
   }),
   emptyText: {
-    marginTop: 8,
     textAlign: 'center',
     color: 'black',
   },

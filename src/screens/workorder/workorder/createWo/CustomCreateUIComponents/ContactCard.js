@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
   value: {
     flex: 1,
     marginLeft: scale(6),
-    marginTop: 1,
+    marginTop: scale(2),
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },

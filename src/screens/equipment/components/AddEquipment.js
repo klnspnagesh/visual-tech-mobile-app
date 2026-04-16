@@ -568,8 +568,9 @@ const customerCount = filteredEquipments?.length || 0;
 // 🔥 dynamic flex calculation
 const total = currentCount + customerCount || 1;
 
-const currentFlex = currentCount === 0 ? 0.1 : currentCount / total;
-const customerFlex = customerCount === 0 ? 0.6 : customerCount / total;
+// const currentFlex = currentCount === 0 ? 0.1 : currentCount / total;
+const currentFlex = currentCount === 0 ? 0.3 : Math.min(currentCount / total, 0.45);
+const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
 
   const handleEqipCard = item => {
     SubNavigation({
@@ -668,12 +669,9 @@ const customerFlex = customerCount === 0 ? 0.6 : customerCount / total;
 const hasCurrentEquipment =
   (pageName === 'workflows' ? wfEquipment : woEquipList)?.length > 0;
 
-  const renderCurrentEquipment = () => {
+const renderCurrentEquipment = () => {
+  const currentData = pageName === 'workflows' ? wfEquipment : woEquipList;
 
-    const currentData =
-  pageName === 'workflows' ? wfEquipment : woEquipList;
-
-const isScrollable = currentData?.length > 3;
   if (route?.params.creation_type === 'Duplicate') {
     return null;
   }
@@ -686,28 +684,31 @@ const isScrollable = currentData?.length > 3;
         </Text>
       </View>
 
-      <View
-      style={{
+  <View
+  style={{
     marginBottom: 10,
-    // width: '97%',
-     width:  '100%',
+    width: '100%',
     alignSelf: 'center',
-    // maxHeight: isScrollable ? 50 : undefined, // 🔥 key line
-  }}>
-        <FlatList
-          data={pageName === 'workflows' ? wfEquipment : woEquipList}
-          keyExtractor={item => String(item.equipment_id)} // ✅ fix here
-          renderItem={renderWoEquipItem}
-          ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Current Equipment found
-            </Text>
-          )}
-          ListFooterComponent={()=>(
-            <View style={{marginBottom:20}}></View>
-          )}
-        />
-      </View>
+  }}
+>
+  <FlatList
+    data={pageName === 'workflows' ? wfEquipment : woEquipList}
+    keyExtractor={item => String(item.equipment_id)}
+    renderItem={renderWoEquipItem}
+    contentContainerStyle={{
+      flexGrow: 1,
+    }}
+    scrollEnabled={currentCount > 2} // ✅ only scroll when multiple items
+    ListEmptyComponent={() => (
+      <Text style={styles.noListHeading(fontSize)}>
+        No Current Equipment found
+      </Text>
+    )}
+    ListFooterComponent={() => (
+      <View style={{ marginBottom: 20 }} />
+    )}
+  />
+</View>
     </>
   );
 };
@@ -838,21 +839,34 @@ const renderCustomerEquipment = () => {
   }}
 >
   {/* CURRENT EQUIPMENT */}
+  {/* <View
+  style={{
+    maxHeight: height * 0.30, // ✅ cap at 30% of screen height
+    minHeight: currentCount > 0 ? 60 : 50, // ✅ always visible
+    flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
+  }}
+  > */}
+
   <View
-    style={{
-     flex: orientation === Strings.LANDSCAPE ? 1 : currentFlex,
-    // backgroundColor: 'red',
-    }}
-  >
+  style={{
+    maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
+    minHeight:
+      orientation === Strings.LANDSCAPE
+        ? undefined
+        : currentCount > 0
+        ? 60
+        : 50,
+    flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
+    
+  }}
+>
     {renderCurrentEquipment()}
   </View>
 
   {/* CUSTOMER EQUIPMENT */}
   <View
       style={{
-        flex:1
-    // flex: orientation === Strings.LANDSCAPE ? 1 : customerFlex,
-    // backgroundColor: 'gray',
+        flex:1,
   }}
   >
     {renderCustomerEquipment()}

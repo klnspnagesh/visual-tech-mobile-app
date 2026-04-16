@@ -76,7 +76,7 @@ const closeSyncErrorModal = () => {
             ) : ((pageName === 'workorder' || pageName === 'equipment') &&
             <View style={{flexDirection:'row',gap:scale(10)}}>
 
-               <Pressable
+               {/* <Pressable
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 testID='AddEqptIcon'
                 // onPress={() => {
@@ -84,7 +84,7 @@ const closeSyncErrorModal = () => {
                 // }}
                 >
                 <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
-              </Pressable>
+              </Pressable> */}
 
               <Pressable
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}

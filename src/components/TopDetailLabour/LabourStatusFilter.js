@@ -31,6 +31,7 @@ import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
 import { scale } from "../../utils/Responsive";
+import { FontsFamily, FontsValues } from "../../utils/Values";
 
 
 
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     // justifyContent:'center',
     // alignItems:'center',
     gap: scale(4),
-    paddingHorizontal: scale(4),
+    paddingHorizontal: scale(2),
     flexWrap: "wrap",
     // backgroundColor: "red",
     rowGap: 5,
@@ -436,8 +437,8 @@ const styles = StyleSheet.create({
     },
     tabText: {
         color: "#555",
-        fontSize: 16,
-        fontWeight: "600",
+        fontSize:FontsValues.SMALLSEMI,
+        fontFamily:FontsFamily.SOFIAPROMEDIUM
     },
     activeTabText: {
         color: "#fff",
