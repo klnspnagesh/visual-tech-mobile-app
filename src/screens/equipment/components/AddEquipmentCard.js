@@ -12,6 +12,7 @@ import {
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
+  ADD_WORKFLOW_PAGE,
   APIMETHODS,
   notesTagsTypes,
   Varaitions,
@@ -49,7 +50,8 @@ const AddEquipmentCard = ({
   route,
   setBulkSave,
   bulkSave,
-  assignmentId
+  assignmentId,
+  handleEquipSelectionInAddWorkflow
 }) => {
   const eqItem = CommonEquipObj(item);
   const {fontSize} = useFontSize();
@@ -215,6 +217,8 @@ const AddEquipmentCard = ({
             } else if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item,'add');
               removeFromCurrentEquipments(item); 
+            } else if (pageName === ADD_WORKFLOW_PAGE) {
+              handleEquipSelectionInAddWorkflow(item);
             }
         }}>
         <View
@@ -229,7 +233,8 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            <Pressable
+            {pageName !== ADD_WORKFLOW_PAGE &&
+              (<Pressable
               onPress={() => {
                 handleEqipCard(item);
               }}
@@ -242,6 +247,7 @@ const AddEquipmentCard = ({
                 color={'black'}
               />
             </Pressable>
+            )}
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <Pressable

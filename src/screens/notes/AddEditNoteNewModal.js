@@ -78,6 +78,7 @@ const AddEditNoteNewModal = React.memo(({
   isWorkflows,
   selectedWorkflowstepItem,
   route,
+  isAddWorkflowNotes
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const {userDetails} = UseAppContext();
@@ -145,6 +146,10 @@ const AddEditNoteNewModal = React.memo(({
   }, []);
 
   const addEditNoteFun = async () => {
+    if (isAddWorkflowNotes) {
+      handleinstantNotePush(discription);
+      return
+    };
     try {
       setNoteLoading(true);
       const user = useLoginDetailsStore.getState()?.[Strings.EMPID];;
