@@ -1,0 +1,220 @@
+import React, { useEffect } from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  StyleSheet,
+  useWindowDimensions,
+  Pressable,
+  FlatList,
+  KeyboardAvoidingView,
+} from 'react-native';
+import Colors from '../../../utils/Colors';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import AddEquipmentCard from '../components/AddEquipmentCard';
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { ADD_WORKFLOW_PAGE, Varaitions } from '../../../utils/constants';
+import { FontsFamily, SearchDimensions } from '../../../utils/Values';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import Strings from '../../../utils/Strings';
+import Search from '../../workorder/search/Search';
+
+const EquipmentSelectionModal = ({
+  visible,
+  onClose,
+  customerId,
+  handleEquipSelection,
+}) => {
+  const { width, height } = useWindowDimensions();
+  const orientation = HandleModeChange();
+  const [equipList, setEquipList] = React.useState([]);
+  const [filteredEquipments, setFilteredEquipments] = React.useState([]);
+  const [searchText, setSearchText] = React.useState('');
+  const modalWidth = width * 0.9;   // 90% of screen width
+  const modalHeight = Math.min(height * 0.8); // 60% of screen height
+
+  const getCustomerEquipmentList = async () => {
+    const query = `SELECT * FROM equipment WHERE customer_id = ?`;
+
+    const params = [customerId];
+
+    db.transaction(tx => {
+      tx.executeSql(
+        query,
+        params,
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const eqptAllData = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              eqptAllData.push(results.rows.item(i));
+            }
+            setEquipList(eqptAllData);
+            setFilteredEquipments(eqptAllData);
+          } else {
+            setEquipList([]);
+            setFilteredEquipments([]);
+          }
+        },
+        (_, error) => { },
+      );
+    });
+  };
+
+  const searchFilterFunction = text => {
+    const lowercaseText = text?.toLowerCase();
+    const matchedEquipments = text
+      ? [...equipList].filter(
+          item =>
+            item?.equipment_type
+              ?.toString()
+              .toLowerCase()
+              .includes(lowercaseText) ||
+            item?.manufacturer_code?.toLowerCase().includes(lowercaseText) ||
+            item?.serial_number?.toLowerCase().includes(lowercaseText) ||
+            item?.model_number?.toLowerCase().includes(lowercaseText),
+        )
+      : equipList;
+    setFilteredEquipments(matchedEquipments);
+    setSearchText(text);
+  };
+
+  useEffect(() => {
+    if (visible) {
+      getCustomerEquipmentList();
+    }
+  }, [])
+
+  const handleSelectedEquipment = (item) => {
+    handleEquipSelection(item);
+  }
+
+  const renderEquipItem = ({ item }) => (
+    <AddEquipmentCard
+      item={item}
+      pageName={ADD_WORKFLOW_PAGE}
+      handleEquipSelectionInAddWorkflow={handleEquipSelection}
+    />
+  );
+
+  return (
+    <Modal
+      transparent
+      visible={visible}
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      propagateSwipe={true}
+    >
+      <KeyboardAvoidingView style={styles.overlay}>
+        <View
+          style={[
+            styles.modalContainer,
+            {
+              width: modalWidth,
+              height: modalHeight,
+            },
+          ]}
+        >
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View>
+                <Text style={styles.title}>Please select equipment</Text>
+              </View>
+              <View>
+                <Pressable
+                  onPress={onClose}>
+                  <CloseIcon width={24} height={24} />
+                </Pressable>
+              </View>
+            </View>
+            <View style={{flex: 1}}>
+              {equipList?.length > 3 && (
+              <View style={{ width: '99%' }}>
+                <Search
+                  onChangeText={text => searchFilterFunction(text)}
+                  placeholder={Strings.SEARCH}
+                  value={searchText}
+                  width={'98%'}
+                  height={SearchDimensions.HEIGHT}
+                  borderWidth={1}
+                  borderColor={Colors.gray4}
+                  elevation={5}
+                  backgroundColor={Colors.white}
+                  inputStyle={{
+                    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                    fontSize: 15,
+                    height: 42,
+                    marginTop: 2,
+                  }}
+                  borderBottomWidth={4}
+                  borderBottomColor={Colors.shadowColor}
+                  isIconVisible={true}
+                />
+              </View>
+              )}
+              <View style={{flex: 1}}>
+                <FlatList
+                  data={filteredEquipments}
+                  keyExtractor={item => {
+                    MathTruncStringHandler(item?.equipment_id);
+                  }}
+                  renderItem={renderEquipItem}
+                  keyboardShouldPersistTaps={'handled'}
+                  showsVerticalScrollIndicator={false}
+                  style={{ flex: 1 }}
+                  ListEmptyComponent={() => (
+                    <Text >
+                      No Customer Equipment found
+                    </Text>
+                  )}
+                />
+              </View>
+            </View>
+
+          </View>
+          {/* <View style={{flexDirection: 'row', justifyContent: 'center', marginTop:'auto',paddingTop: 10,}}>
+                    <Pressable onPress={onClose} style={styles.button}>
+                        <Text style={{ color: '#fff' }}>Close</Text>
+                    </Pressable>
+                    <Pressable onPress={onClose} style={styles.button}>
+                        <Text style={{ color: '#fff' }}>Add Equipment</Text>
+                    </Pressable>
+                  </View> */}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+};
+
+export default EquipmentSelectionModal;
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    padding: 6,
+    elevation: 5,
+  },
+  title: {
+    fontSize: 18,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    marginBottom: 16,
+    color: Colors.blue7
+  },
+  button: {
+    flex: 1,
+    marginTop: 'auto',
+    backgroundColor: Colors.blue7,
+    padding: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+    margin: 8,
+  },
+});

@@ -13,6 +13,7 @@ import {
 } from '../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
 import {
+  deleteEquipmentByIdLocal,
   getEquipmentById,
   insertEquipment,
   updateEquipment,
@@ -38,6 +39,7 @@ import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { createWorkflowEquipFun, deleteWorkflowEquipFun } from '../screens/equipment/workflows/workflowEquipUtils';
 
 export const addEquipmentFun = async (
   technician,
@@ -854,5 +856,167 @@ export const getEquipmentAddPreferencesBasedOnEquipType = async equipCode => {
     return [];
   }
 };
+
+export const updateWorkorderflowEquipment = async (
+  item,
+  woWfId,
+  sono,
+) => {
+  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      // 1. UPDATE workflow
+      tx.executeSql(
+        `UPDATE work_order_workflow
+         SET equipment_id = ?
+         WHERE work_order_workflow_id = ?`,
+        [MathTruncStringHandler(item?.equipment_id), MathTruncStringHandler(woWfId)],
+        (tx, updateResults) => {
+          if (updateResults.rowsAffected > 0) {
+            // 2. CHECK if equipment already exists
+            tx.executeSql(
+              `SELECT * FROM work_order_equipment
+               WHERE equipment_id = ? AND work_order_id = ?`,
+              [
+                MathTruncStringHandler(item?.equipment_id),
+                MathTruncStringHandler(sono),
+              ],
+              (tx, selectResults) => {
+                // 3. INSERT if not exists
+                if (selectResults.rows.length <= 0) {
+                  tx.executeSql(
+                    `INSERT INTO work_order_equipment
+                     (equipment_id, work_order_id, sponsor_id, created_date, modified_date, created_by, modified_by)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                    [
+                      item?.equipment_id,
+                      MathTruncStringHandler(sono),
+                      item?.sponsor_id,
+                      item?.created_date || '',
+                      '',
+                      userId,
+                      0,
+                    ],
+                    () => resolve(),
+                    (tx, error) => reject(error),
+                  );
+                } else {
+                  resolve();
+                }
+              },
+              (tx, error) => reject(error),
+            );
+
+          } else {
+            resolve(); // nothing updated
+          }
+        },
+        (tx, error) => reject(error),
+      );
+    });
+  });
+};
+
+export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, sono, assignmentId, custNo) => {
+  // const hasWorkorderWorkflowId = allWorkflows?.some(wf => wf?.work_order_workflow_id)
+  // if(!hasWorkorderWorkflowId) return;
+  try {
+    allWorkflows?.map(async (workflow) => {
+      if (workflow?.work_order_workflow_id) {
+
+        if (workflow?.selected_equipment?.equipment_id && workflow?.equipmentResultValue !== workflow?.selected_equipment?.equipment_id) {
+          const uuidNo = await generateUuiduuidv4();
+          const request_body = {
+            device_local_db_id: 0,
+            device_id: '',
+            action: APIMETHODS.PUT,
+            uuid: uuidNo,
+            work_order_id: MathTruncStringHandler(sono),
+            work_order_woworkflowid: MathTruncStringHandler(workflow?.work_order_workflow_id),
+            equipmentid: MathTruncStringHandler(workflow?.selected_equipment?.equipment_id),
+            reference_type: notesTagsTypes.work_order_work_flow,
+          };
+          updateWoWfEquipment(request_body);
+          await updateWorkorderflowEquipment(
+            workflow?.selected_equipment,
+            workflow?.work_order_workflow_id,
+            sono
+          );
+          await createWorkflowEquipFun(
+            MathTruncStringHandler(workflow?.work_order_workflow_id),
+            workflow?.selected_equipment,
+            sono,
+            assignmentId
+          );
+
+        } else if (workflow?.equipmentResultValue && !workflow?.selected_equipment?.equipment_id) {
+          await equipmentDelete(
+            workflow?.equipmentResultValue,
+            sono,
+            workflow?.work_order_workflow_id,
+          );
+          await deleteWorkflowEquipFun(
+            MathTruncStringHandler(workflow?.equipmentResultValue),
+            workflow?.work_order_workflow_id,
+            sono,
+            assignmentId
+          );
+          await deleteEquipmentByIdLocal(
+            String(workflow?.equipmentResultValue),
+            workflow?.work_order_workflow_id,
+            [workflow?.work_order_workflow_id],
+            sono,
+            custNo,
+          );
+        }
+      }
+    })
+  } catch (err) {
+
+  }
+}
+
+export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflow_response, sono, assignmentId) => {
+  try {
+    allWorkflows?.map(async (workflow) => {
+      if (!workflow?.work_order_workflow_id) {
+
+        const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
+          workflow?.line_number == item?.WoWorkflow?.line_number &&
+          workflow?.workflow_id == item?.WoWorkflow?.workflow_id &&
+          Object.keys(workflow?.selected_equipment || {}).length > 0
+        )
+
+        if (matchedWorkflow) {
+          const uuidNo = await generateUuiduuidv4();
+          const request_body = {
+            device_local_db_id: 0,
+            device_id: '',
+            action: APIMETHODS.PUT,
+            uuid: uuidNo,
+            work_order_id: MathTruncStringHandler(sono),
+            work_order_woworkflowid: MathTruncStringHandler(matchedWorkflow.WoWorkflow?.work_order_workflow_id),
+            equipmentid: MathTruncStringHandler(workflow?.selected_equipment?.equipment_id),
+            reference_type: notesTagsTypes.work_order_work_flow,
+          };
+          updateWoWfEquipment(request_body);
+          await updateWorkorderflowEquipment(
+            workflow?.selected_equipment,
+            matchedWorkflow.WoWorkflow?.work_order_workflow_id,
+            sono
+          );
+          await createWorkflowEquipFun(
+            matchedWorkflow.WoWorkflow?.work_order_workflow_id,
+            workflow?.selected_equipment,
+            sono,
+            assignmentId
+          );
+        }
+      }
+    })
+  } catch (err) {
+
+  }
+}
 
 

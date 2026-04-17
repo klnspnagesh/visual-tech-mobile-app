@@ -25,7 +25,7 @@ import {manufacture_type, notesTagsTypes, PDFCOMVIEW} from '../../../utils/const
 import db from '../../../sqlDatabase/SqliteMainDb';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { EventRegister } from 'react-native-event-listeners';
+import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
@@ -64,7 +64,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [loading, setLoading] = React.useState(true);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
-  const [galleryAttachments, setGalleryAttachments] = React.useState([]);
+  const galleryAttachments = useEquipmentAttachmentStore(state => state.galleryAttachments);
+  const setGalleryAttachments = useEquipmentAttachmentStore(state => state.setGalleryAttachments);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [manualsLoading, setManualsLoading] = React.useState(false);
@@ -168,25 +169,6 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getImageBase64();
   }, [galleryAttachments]);
 
-React.useEffect(() => {
-  const zoneWoStatusListener = EventRegister.addEventListener(
-    'EventListener for Equipment Library add',
-    inpObj => {
-      setGalleryAttachments(prevState => {
-        if (inpObj?.uuid_uuid != null) {
-          const exists = prevState.some(item => item.uuid_uuid === inpObj.uuid_uuid);
-          if (exists) {
-            return prevState.map(item => item.uuid_uuid === inpObj.uuid_uuid ? inpObj : item);
-          }
-        }
-        return [...prevState, inpObj];
-      });
-    },
-  );
-  return () => {
-    EventRegister.removeEventListener(zoneWoStatusListener);
-  };
-}, [galleryAttachments]);
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);
@@ -412,47 +394,43 @@ const AttachmentCloseModal = () => {
 
 const removeAttachment = (attachName, { updateIndex = false } = {}) => {
   if (!attachName) return;
- 
+
   const normalizedId = attachName.toString();
- 
-  setGalleryAttachments(prev => {
-    const currentIndex = prev?.findIndex(item => {
-      const name1 = item?.attachment_name?.toString();
-      const name2 = item?.filename?.toString();
-      const filePath = item?.file_path?.toString();
- 
-      return (
-        name1 === normalizedId ||
-        name2 === normalizedId ||
-        filePath?.includes(normalizedId)
-      );
-    });
- 
-    const updated = prev?.filter(item => {
-      const name1 = item?.attachment_name?.toString();
-      const name2 = item?.filename?.toString();
-      const filePath = item?.file_path?.toString();
- 
-      return !(
-        name1 === normalizedId ||
-        name2 === normalizedId ||
-        filePath?.includes(normalizedId)
-      );
-    });
- 
-    if (updated.length > 0 && currentIndex !== -1) {
-      const nextIndex =
-        currentIndex >= updated.length
-          ? updated.length - 1
-          : currentIndex;
- 
-      setTimeout(() => {
-        handleImageIndex(nextIndex);
-      }, 0);
-    }
- 
-    return updated;
+
+  // ✅ FIX: Read LIVE state from Zustand, not the closed-over React value
+  const currentAttachments = useEquipmentAttachmentStore.getState().galleryAttachments;
+
+  const currentIndex = currentAttachments?.findIndex(item => {
+    const name1 = item?.attachment_name?.toString();
+    const name2 = item?.filename?.toString();
+    const filePath = item?.file_path?.toString();
+    return (
+      name1 === normalizedId ||
+      name2 === normalizedId ||
+      filePath?.includes(normalizedId)
+    );
   });
+
+  const updated = currentAttachments?.filter(item => {
+    const name1 = item?.attachment_name?.toString();
+    const name2 = item?.filename?.toString();
+    const filePath = item?.file_path?.toString();
+    return !(
+      name1 === normalizedId ||
+      name2 === normalizedId ||
+      filePath?.includes(normalizedId)
+    );
+  });
+
+  setGalleryAttachments(updated);
+
+  if (updated.length > 0 && currentIndex !== -1) {
+    const nextIndex =
+      currentIndex >= updated.length ? updated.length - 1 : currentIndex;
+    setTimeout(() => {
+      handleImageIndex(nextIndex);
+    }, 0);
+  }
 };
  
 

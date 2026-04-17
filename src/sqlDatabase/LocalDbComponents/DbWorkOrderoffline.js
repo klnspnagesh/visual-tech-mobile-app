@@ -247,6 +247,25 @@ export async function fetchTaskTechnicians(taskId, workorder) {
 //   });
 // }
 
+export async function fetchEquipmentCount(workorderId) {
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        tx.executeSql(
+          'SELECT COUNT(*) AS cnt FROM work_order_equipment WHERE work_order_id=? AND sponsor_id=?',
+          [MathTruncHandler(workorderId), loggedInSponsor],
+          (_, res) => {
+            resolve(res.rows.item(0)?.cnt ?? 0);
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+    );
+  });
+}
+
 export async function fetchEquipmentDetails(workorderId) {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -800,7 +819,7 @@ export async function fetchWoList(techcode) {
   }
 }
 
-export async function fetchOpenWoList(techCode) {
+export async function fetchOpenWoList() {
   const {
     assignments,
     addAssignmentWithDetails,
@@ -990,6 +1009,7 @@ export async function fetchDetails(
       customers,
       tags,
       equipments,
+      equipmentCount,
       notesres,
       woWorkflowResponse,
     ] = await Promise.all([
@@ -997,6 +1017,7 @@ export async function fetchDetails(
       fetchCustomerDetails(customer), //done
       fetchTagDetails(workorder), //done
       fetchEquipmentDetails(workorder),
+      fetchEquipmentCount(workorder),
       fetchDetailsPageNotes(workorder),
       fetchWorkOrderWorkflowDetails(workorder), //done
     ]);
@@ -1041,7 +1062,7 @@ export async function fetchDetails(
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
-      equipment_count: equipments.length,
+      equipmentCount: equipmentCount ?? equipments.length,
       // library_count: attachmentsResponse,
       workflow_count: woWorkflowResponse,
       assignmentId: MathTruncStringHandler(assignmentId) || '',

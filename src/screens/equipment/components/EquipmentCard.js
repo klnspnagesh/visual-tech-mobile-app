@@ -79,6 +79,8 @@ import { FlashList } from '@shopify/flash-list';
 import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 
 const EquipmentCard = ({ 
   item,
@@ -144,6 +146,9 @@ const EquipmentCard = ({
     const appMode = await AsyncStorage.getItem(Strings.APPMODE) ?? "production";
     setCurrentMode(appMode);
   };
+
+  const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
+  const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
  
   React.useEffect(() => {
     getAppModeFromStorage();
@@ -466,6 +471,7 @@ const EquipmentCard = ({
         workOrderId
       );
     }
+    deleteEquipmentById(equipmentId, workOrderId);
   };
 
   const HandleEquipdelete = async () => {
@@ -687,7 +693,8 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
 
 
 const handleEquipNav = () => {
-    setEqptinfoModalVisible(false)
+    setEqptinfoModalVisible(false);
+    clearAttachments();
            SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
             params: {
               equipmentName: item?.equipment_type,

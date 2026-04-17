@@ -69,6 +69,7 @@ import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sq
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { initComPDF } from '../../utils/ComPDFService';
 
 const Login = ({ navigation }) => {
 
@@ -188,7 +189,10 @@ const Login = ({ navigation }) => {
         initialBrowseData(),
         localdbAllCountries(),
         getAllTagMaintanceData(),
+        // initializeLicenses(),
+        // initComPDF(),
       ]);
+      initComPDF(); // background — no await needed
     } catch (err) {
       throw err;
     }

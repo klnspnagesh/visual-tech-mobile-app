@@ -113,7 +113,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
   const equipmentUpdate = useCallback(async (equipId, woWfId) => {
     const workflowSteps = { ...item, step_complete: 0 };
     await updateStepComplete(workflowSteps?.workorder_step_id, true);
-    deleteWfEquipFun(equipId, woWfId);
+    deleteWfEquipFun(equipId, woWfId, sono);
     await completeStepLevel(workflowSteps);
   }, []);
 

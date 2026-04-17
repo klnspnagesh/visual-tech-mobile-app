@@ -40,12 +40,12 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
-import {fetchOpenWoList, fetchWoList} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
-import {Platform, StatusBar,View,useWindowDimensions} from 'react-native';
+import {FlatList, Platform, StatusBar,StyleSheet,View,useWindowDimensions} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
@@ -61,23 +61,38 @@ import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
+import LunchWoCard from './workorder/LunchWoCard';
+import WoCard from './workorder/WoCard/WoCard';
+import CustomerModal from './modals/customermodal/CustomerModal';
+import CustomText from '../../components/atoms/CustomText';
 
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
-    const allWoAssignAndWoIds = useWorkOrderListStore(
-      (state) => state.allWoAssignAndWoIds
-    );
-  const [selectedStatus, setSelectedStatus] = useState([]);
-
-
-  const [loading, setLoading] = React.useState(true);
-  const [search, setSearch] = useState('');
-  const [isRefreshing, setisRefreshing] = React.useState(false);
+  const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
+  const { workOrdersById, transformWorkOrders, batchUpsertEquipmentsForWo, resetAllWorkOrdersFromStore,} = useWorkOrderListStore.getState();
+  const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
+    
+  const network = InternetConnectionCheck();
   const isFirstLoad = useRef(true);
-  const state = UseAppContext();
-  const { isInitialLogin ,handleSetInitialLogin} = state;
 
 
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [isRefreshing, setisRefreshing] = useState(false);
+  const [selectedWO, setSelectedWO] = useState(null);
+  const [modalType, setModalType] = useState(null);
+  
+
+
+  const openModal = useCallback((type, workOrder) => {
+    setSelectedWO(workOrder);
+    setModalType(type);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setSelectedWO(null);
+    setModalType(null);
+  }, []);
 
 
   useEffect(() => {
@@ -98,22 +113,19 @@ const Workorder = ({navigation, route}) => {
 
 
    
-const searchFilterFunction = useCallback((text = '') => {
+const searchFilterFunction = (text = '') => {
   const searchText = text.trim().toLowerCase();
-  const network = InternetConnectionCheck();
-  const { workOrdersById, transformWorkOrders } =
-    useWorkOrderListStore.getState();
-
-  // ✅ Convert normalized object → array
-  const sourceList = Object.values(workOrdersById);
-
   // 🔄 Reset when search is cleared
   if (!searchText) {
+     transformWorkOrders({
+    network,
+    filterFn: () => true,
+  });
     setSearch(text);
     return;
   }
-
-  const searchResults = sourceList.filter(item => {
+  setSearch(text);
+  const searchResults = Object.values(workOrdersById)?.filter(item => {
     if (!item) return false;
 
     const address = item?.woAdress || {};
@@ -141,14 +153,13 @@ const searchFilterFunction = useCallback((text = '') => {
 
     return fieldMatch || tagMatch;
   });
-  setSearch(text);
   transformWorkOrders({
   network,
   filterFn: ({ assignmentId }) => {
     return searchResults.some(result => Number(result.assignmentId) === Number(assignmentId));
   },
 });
-}, []);
+};
 
  
   const getWorkOrdersList = useCallback(async () => {
@@ -205,7 +216,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           return {
             ...att,
             content: originalImage?.content,
-            work_order_id: Number(workorderId),
+            work_order_id: 0,
           };
         });
 
@@ -228,33 +239,36 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 };
 
-  const runCriticalBackgroundTasks = async (resList) => {
-    /* -------- workorder critical part -------- */
-    const woIds = Array.from(
-      new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
-    );
-
-    await Promise.all(
-      woIds.map(async (workorderId) => {
-        await localdbTimeSheet(workorderId);
-      })
-    );
+  const runCriticalBackgroundTasks = async (resList, woIds) => {
+    const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
 
     /* -------- customer critical part -------- */
-    const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+    const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
 
-    for (const customer of uniqueCustomers) {
+    await Promise.all(uniqueCustomers.map(async (customer) => {
       const customerId = customer?.Customer?.id;
-      if (!customerId) continue;
-
-      // media + customer data MUST be ready
+      if (!customerId) return;
 
       const custData = await getCustOriginalEquip([customer]);
-      if (custData) {
-        await insertOrReplaceCrticalData(custData[0].tableName, custData[0].objects);
+      if (Array.isArray(custData) && custData.length > 0) {
+        for (const tableData of custData) {
+          if (tableData?.tableName && tableData?.objects?.length) {
+            await insertOrReplaceCrticalData(tableData.tableName, tableData.objects);
+          }
+        }
+
       }
-      await fetchMediaapi([customer]);
-    }
+       fetchMediaapi([customer]);
+    }));
+
+    await Promise.all(woIds.map(async (workorderId) => {
+      try {
+        const equipments = await fetchEquipmentDetails(workorderId);
+        if (equipments?.length) {
+          await batchUpsertEquipmentsForWo(equipments, workorderId);
+        }
+      } catch { }
+    }));
   };
 
   const startBackgroundTask = async (resList) => {
@@ -280,8 +294,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
           for (const workorderId of woIds) {
             try {
-              const equipmentList =
-              getEquipmentIdsFromWorkOrders([workorderId]);
+              const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
               processEquipmentAttachments(equipmentList, workorderId);
             } catch { }
           }
@@ -315,7 +328,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
           formattedDateHandler();
 
           /* -------- non‑critical customer data -------- */
-          const uniqueCustomers = deduplicateByCustomerId(resList?.data || []);
+          const uniqueCustomers = await deduplicateByCustomerId(resList?.data || []);
 
           for (const customer of uniqueCustomers) {
             try {
@@ -392,7 +405,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 
 
 
-  const deduplicateByCustomerId = data => {
+  const deduplicateByCustomerId = async (data) => {
     return data.filter(
       (item, index, self) =>
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
@@ -402,13 +415,21 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
 const filterWorkOrdersByDateRange = useCallback(async () => {
   try {
     setLoading(true);
-    const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    getWorkoOrderPreferences();
+    await fetchOpenWoList();
 
     const res = await initialworkorderListAsync();
-    await runCriticalBackgroundTasks(res);
-    await fetchOpenWoList(techId);
+    
+    /* -------- workorder critical part -------- */
+    const woIds = Array.from(
+      new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
+    );
+    woIds.map(async (workorderId) => {
+      await localdbTimeSheet(workorderId);
+    })
+    getWorkoOrderPreferences();
+    runCriticalBackgroundTasks(res, woIds); 
     startBackgroundTask(res);
+
   } finally {
     setLoading(false);
     isFirstLoad.current = false;
@@ -420,8 +441,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   const onRefresh = async () => {
     setisRefreshing(true);
     try {
-      const TechId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       isFirstLoad.current = true;
       const TechncianDate = await getLoginTimeStampStorageAsync(
         Strings.FORMATTEDLOGINDATE,
@@ -467,7 +486,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
   const getAssaignmentViaOpen = useCallback(async (flag) => {
     try {
-      const resetAllWorkOrdersFromStore = useWorkOrderListStore.getState().resetAllWorkOrdersFromStore;
+      
       isFirstLoad.current = true;
       setLoading(true);
       getWorkoOrderPreferences();
@@ -506,10 +525,21 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           woListLenth={allWoAssignAndWoIds?.length}
           getAssaignmentViaOpen={getAssaignmentViaOpen}
         />
-        {(allWoAssignAndWoIds?.length > 0 || search.length > 0) && (
-          <View style={{marginTop: 6,marginHorizontal:12}}>
+        {!loading || !isFirstLoad.current ? (
+          <>
+
+            <View style={styles.container}>
+  <FlatList
+    data={allWoAssignAndWoIds}
+    keyExtractor={(item) => item?.assignmentId?.toString()}
+    initialNumToRender={5}
+    refreshing={isRefreshing}
+    onRefresh={onRefresh}
+    keyboardShouldPersistTaps="always"
+    contentContainerStyle={{flexGrow:1}}
+    ListHeaderComponent={<View style={[styles.listHeaderStyle,{display:Object.values(workOrdersById)?.length > 0 ? "flex" : "none"}]}>
             <Search
-              onChangeText={text => searchFilterFunction(text)}
+              onChangeText={searchFilterFunction}
               placeholder={Strings.SEARCH}
               value={search}
               borderWidth={1}
@@ -518,29 +548,54 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               width={SearchDimensions.WIDTH100}
               height={SearchDimensions.HEIGHT}
               backgroundColor={Colors.white}
-              inputStyle={{
-                fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                fontSize: 15,
-                height: 42,
-                marginTop: 2,
-              }}
+              inputStyle={styles.searchInputStyle}
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
               automationTestId={WorkOrderTestIds.WolListSearchInput}
             />
-          </View>
-        )}
-        {!loading || !isFirstLoad.current ? (
-          <>
-            <WorkorderList
-              workOrderByIds={allWoAssignAndWoIds}
-              params={route.params}
-              navigation={navigation}
-              selectedStatus={selectedStatus}
-              isRefreshing={isRefreshing}
-              onRefresh={onRefresh}
-            />
+          </View>}
+          // ListHeaderComponentStyle={{borderWidth:1}}
+    renderItem={({ item: { assignmentId } }) => {
+      const isTaskLunch = workOrdersById?.[assignmentId]?.isTaskLunch;
+      if (isTaskLunch) {
+        return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
+      }
+      return (
+        <WoCard
+          assignmentId={assignmentId}
+          navigation={navigation}
+          openModal={openModal}
+          isTaskLunch={isTaskLunch}
+        />
+      );
+    }}
+    ListEmptyComponent={
+      <View style={{flex:1, justifyContent:"center", alignItems:"center"}}>
+      <CustomText
+        txtStyle={Workorderstyles.noWoTxt(fontSize)}
+        text={Strings.THEREARENOWOTODISPLAY}
+        />
+        </View>
+    }
+  />
+
+      {modalType === "CUSTOMER" && selectedWO && (
+        <CustomerModal
+          custModalVisible={true}
+          customerItem={selectedWO}
+          closeCustomerModal={closeModal}
+        />
+      )}
+
+      {/* {modalType === "SHARE" && selectedWO && (
+        <SharingOptionsModal
+          visible={true}
+          close={closeModal}
+          url={selectedWO}
+        />
+      )} */}
+</View>
             <WoResetHost />
           </>
         ) : (
@@ -552,3 +607,14 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 };
 
 export default Workorder;
+
+const styles = StyleSheet.create({
+  container: {flex: 1,backgroundColor:'white'},
+  searchInputStyle: {
+                fontFamily: FontsFamily.SOFIAPROMEDIUM,
+                fontSize: 15,
+                height: 42,
+                marginTop: 2,
+              },
+              listHeaderStyle:{marginTop: 6,marginHorizontal:12, }
+});

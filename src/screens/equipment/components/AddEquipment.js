@@ -384,9 +384,9 @@ const AddEquipment = ({route, navigation}) => {
           !woEquipList?.some(
             it =>
               MathTruncHandler(it?.equipment_id) ===
-              MathTruncHandler(item?.equipment_id),
+            MathTruncHandler(item?.equipment_id),
           ),
-      );
+        );
       if (updated_removedEquip?.length > 0) {
         const eqipIds = updated_removedEquip?.map(it =>
           MathTruncHandler(it?.equipment_id),
@@ -492,7 +492,6 @@ const AddEquipment = ({route, navigation}) => {
           }
         }
       }
-
       if(updated_removedEquip?.length > 0){
         updated_removedEquip?.map(item =>
           deleteEquipmentById(item?.equipment_id, route?.params?.sono)
