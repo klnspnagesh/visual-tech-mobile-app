@@ -99,7 +99,9 @@ const DynamicHeader = ({
   navigation,
   title,
   assignmentId,
-  customerNameField
+  customerNameField,
+  isReadOnly,
+  onReadOnlyPress,
 }) => {
   const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
@@ -772,21 +774,23 @@ const getTitleConfig = () => {
 
 const config = getTitleConfig();
 
-const navigateToEditWorkOrderHandler = () => {
-              SubNavigation({
-                to: 'CreateWorkOrderUi',
-                params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', assignmentId },
-                navigation: navigation,
-              });
-  }
+  const navigateToEditWorkOrderHandler = () => {
+    if (isReadOnly) { onReadOnlyPress?.(); return; }
+    SubNavigation({
+      to: 'CreateWorkOrderUi',
+      params: { ...route, type: 'Edit', from_screen: WORK_ORDER_DETAILS, uuid_id: route?.sono, woName: route?.woName || '', assignmentId },
+      navigation: navigation,
+    });
+  };
 
-const navigateToAddWorkflowScreen = () => {
-                  SubNavigation({
-                    to: ADD_WORKFLOW_PAGE,
-                    params: route,
-                    navigation: navigation,
-                  });
-   }
+  const navigateToAddWorkflowScreen = () => {
+    if (isReadOnly) { onReadOnlyPress?.(); return; }
+    SubNavigation({
+      to: ADD_WORKFLOW_PAGE,
+      params: route,
+      navigation: navigation,
+    });
+  };
 
 const navigateToCustomerScreen = () => {
               navigation.navigate('TOP_CUST_TABS_NAVIGATION', {

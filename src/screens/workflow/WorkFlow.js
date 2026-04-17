@@ -50,6 +50,8 @@ const HEADER_HEIGHT = 40;
 const WorkFlow = ({
   route,
   navigation,
+  isReadOnly,
+  onReadOnlyPress,
 }) => {
  
   const sono = route?.params?.sono;
@@ -151,7 +153,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}  pointerEvents={laburStatusHalt ? 'none' : 'auto'} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}  pointerEvents={laburStatusHalt || isReadOnly ? Status.NONE : Status.AUTO} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
  {/* <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -179,6 +181,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         assignmentId={assignmentId}
       />
     </KeyboardAvoidingView>
+      {isReadOnly && (
+        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      )}
     <KeyboardDoneOverlay/>
  </>
 

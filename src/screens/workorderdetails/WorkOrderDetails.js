@@ -64,7 +64,7 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
-const WorkOrderDetails = ({ route, navigation }) => {
+const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const {
     sono,
     custNo,
@@ -94,8 +94,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const scrollRef = useRef(null);
-
-
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -203,15 +201,15 @@ const isFieldVisible = fieldName =>
   }
 
   const handleCommuncationTypeModal = () => {
-      setSelComTypeModal(!selComTypeModal)
-  }
+    setSelComTypeModal(!selComTypeModal);
+  };
 
   return (
     <KeyboardAvoidingView
-style={{flex:1}}
- behavior={Platform.OS === "ios" ? "padding" : "height"}
- keyboardVerticalOffset={180}
->
+      style={{flex:1}}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={180}
+    >
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
@@ -226,7 +224,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            (statusData?.complete_status == 1 || laburStatusHalt) ? Status.NONE : Status.AUTO
+            (statusData?.complete_status == 1 || laburStatusHalt || isReadOnly) ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
@@ -306,8 +304,11 @@ style={{flex:1}}
             />)}
         </View>
       )}
+      {isReadOnly && (
+        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      )}
     </ScrollView>
-      </KeyboardAvoidingView>
+    </KeyboardAvoidingView>
   );
 };
 

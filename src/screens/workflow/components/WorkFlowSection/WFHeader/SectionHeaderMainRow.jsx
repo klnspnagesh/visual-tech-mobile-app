@@ -30,7 +30,9 @@ const SectionHeaderMainRow = ({
     sono,
     assignmentId,
     isScrollingRef,
-    pressTimeoutRef
+    pressTimeoutRef,
+    isReadOnly,
+    onReadOnlyPress,
 }) => {
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
