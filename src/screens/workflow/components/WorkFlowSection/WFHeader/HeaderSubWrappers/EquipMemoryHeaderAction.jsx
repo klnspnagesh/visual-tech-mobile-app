@@ -37,7 +37,7 @@ const EquipMemoryHeaderAction = ({
     const isCompleted = workflowHeaderRouteParams?.jobStatus === Status.COMPLETED;
     const [createEqpenable, setCreateEqpenable] = useState(false);
     const { subscribedPackages } = UseAppContext();
-    const iconSizeValue = increaseIconSize(22, iconSize);
+    const iconSizeValue = increaseIconSize(24, iconSize);
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
     const setassignmentStatus = useLabourStore(state => state.setAssignmentStatus);
 
@@ -168,8 +168,8 @@ const EquipMemoryHeaderAction = ({
                             <Image
                                 source={require('../../../../../../assets/Images/EditEqptimg.png')}
                                 style={{
-                                    height: increaseIconSize(22, iconSize),
-                                    width: increaseIconSize(22, iconSize),
+                                    height: increaseIconSize(24, iconSize),
+                                    width: increaseIconSize(24, iconSize),
                                     resizeMode: 'contain',
                                 }}
                             />

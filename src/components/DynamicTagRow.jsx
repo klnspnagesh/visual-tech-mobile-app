@@ -14,6 +14,7 @@ const DynamicTagRow = ({
   containerStyle,
   iconStyle,
   orientationKey,
+  leadingComponent, // ADD TAG button passed from parent
 }) => {
   const [containerWidth, setContainerWidth] = useState(0);
   const [collapsedContentWidth, setCollapsedContentWidth] = useState(0);
@@ -59,6 +60,9 @@ const DynamicTagRow = ({
               expanded ? styles.wrap : styles.noWrap,
             ]}
           >
+            {/* ADD TAG button rendered as first item in the same row */}
+            {leadingComponent && leadingComponent}
+
             {tags?.map(it => (
               <TagItems
                 key={it.id}
@@ -102,6 +106,8 @@ const DynamicTagRow = ({
 
       {/* -------------------------------
           HIDDEN MEASUREMENT ROW
+          Includes leadingComponent so overflow
+          detection accounts for its width too
       -------------------------------- */}
       <View
         pointerEvents="none"
@@ -110,6 +116,9 @@ const DynamicTagRow = ({
           setCollapsedContentWidth(e.nativeEvent.layout.width)
         }
       >
+        {/* Include leadingComponent in measurement so width calc is accurate */}
+        {leadingComponent && leadingComponent}
+
         {tags?.map(it => (
           <TagItems
             key={`measure-${it.id}`}
@@ -151,6 +160,7 @@ const styles = StyleSheet.create({
 
   tagsContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
   },
 
   wrap: {

@@ -699,6 +699,23 @@ const navigateToCommuncation = () => {
     setServiceId(route?.params?.wonum);
   };
 
+
+    const addTagButton = (
+      <Pressable
+        testID={CustomerTestIds.custTagAddButton}
+        onPress={handleTagPress}
+      >
+        <View style={styles.addTagView}>
+          <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+          <Icon
+            name={Strings.ADDPLUS}
+            size={increaseIconSize(IconSizes.SMALL, iconSize)}
+            color={'black'}
+          />
+        </View>
+      </Pressable>
+    );
+
   const formatPhoneNumber = (phone) => {
     return phone.replace(
       /(\d{3})(\d{3})(\d{4})/,
@@ -859,26 +876,17 @@ const navigateToCommuncation = () => {
           </Text>
         </View>
 
-
-
-         <View style={WoDetailsStyles.servicedateView}>
-             <Pressable
-                  testID={CustomerTestIds.custTagAddButton}
-                  onPress={handleTagPress}
-                >
-                  <View style={styles.addTagView}>
-                    <Text style={styles.tagText(fontSize)}>
-                      Add Tag
-                    </Text>
-
-                    <Icon
-                      name={Strings.ADDPLUS}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      color={'black'}
-                    />
-                  </View>
-                  </Pressable>
-                </View>
+          <DynamicTagRow
+            tags={equipTags}
+            expanded={expanded}
+            setExpanded={setExpanded}
+            showDots={showDots}
+            setShowDots={setShowDots}
+            scrollWidth={scrollWidth}
+            iconStyle={Workorderstyles.iconHorizontal}
+            onLongPressTag={handlerLongClick}
+            leadingComponent={addTagButton}
+          />
       </View>
     );
   };
@@ -956,16 +964,6 @@ const navigateToCommuncation = () => {
                   ))}
                 </View>
 
-                <DynamicTagRow
-                  tags={equipTags}
-                  expanded={expanded}
-                  setExpanded={setExpanded}
-                  showDots={showDots}
-                  setShowDots={setShowDots}
-                  scrollWidth={scrollWidth}
-                  iconStyle={Workorderstyles.iconHorizontal}
-                  onLongPressTag={handlerLongClick}
-                />
               </>
             )}
           </View>
@@ -1294,20 +1292,21 @@ iconBtn: {
     textAlign: 'center',
     color: 'black',
   },
-    addTagView: {
-      flexDirection: FlexProps.DIRECTIONROW,
-      alignItems: alignProps.ITEMSCENTER,
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      borderRadius: scale(20),
-      flexWrap: 'wrap',
-      backgroundColor: Colors.TXTINPT,
-      padding: scale(2),
-    },
-    tagText: (fontSize) => ({
-    color: 'black',
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPRO,
-    textAlign: 'center',
-    marginLeft: 4,
-  }),
+  addTagView: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  borderRadius: scale(20),
+  backgroundColor: Colors.TXTINPT,
+  paddingHorizontal: scale(8),
+  paddingVertical: scale(4),
+  // margin: scale(4),
+  },
+  tagText: (fontSize) => ({
+  color: 'black',
+  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  fontFamily: FontsFamily.SOFIAPRO,
+  textAlign: 'center',
+  marginLeft: 4,
+}),
 });

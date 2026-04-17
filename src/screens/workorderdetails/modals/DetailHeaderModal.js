@@ -480,7 +480,7 @@ return (
                   </Pressable>
                 </View>
              
-                <Pressable
+                {/* <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -498,7 +498,7 @@ return (
                       Search
                     </Text>
                   </View>
-                </Pressable>
+                </Pressable> */}
               </View>
             </TouchableWithoutFeedback>
           </View>

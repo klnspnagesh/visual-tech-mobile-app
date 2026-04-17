@@ -787,7 +787,24 @@ const handleEquipNav = () => {
 };
 
 
-
+  const addTagButton = (
+    <Pressable
+      onPress={() => {
+        setColorModalVisible(true);
+        setServiceId(woId || route?.params?.sono);
+        setEquipmentId(item?.equipment_id);
+      }}
+    >
+      <View style={styles.addTagView}>
+        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+        <Icon
+          name={Strings.ADDPLUS}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={'black'}
+        />
+      </View>
+    </Pressable>
+  );
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
@@ -931,21 +948,6 @@ const goToEquipLink = async () => {
                   </View>
                 </Pressable>
               )}
-              {/* <Pressable
-                onPress={() => {
-                  setColorModalVisible(true);
-                  setServiceId(woId || route?.params?.sono);
-                  setEquipmentId(item?.equipment_id);
-                }} >
-                <View style={EquipmentStyles.tagImgView}>
-                  <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
-                  <EditPlusIcon
-                    width={15}
-                    height={15}
-                    style={{ color: Colors.black, marginLeft: 3 }}
-                  />
-                </View>
-              </Pressable> */}
             </View>
           </View>
             <View
@@ -980,119 +982,21 @@ const goToEquipLink = async () => {
               >
                 Serial No: {item?.serial_number}
               </Text>
-              </View>
-
-
-                   {/* <Pressable
-                onPress={() => {
-                  setColorModalVisible(true);
-                  setServiceId(woId || route?.params?.sono);
-                  setEquipmentId(item?.equipment_id);
-                }} >
-                <View style={EquipmentStyles.tagImgView}>
-                  <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
-                  <EditPlusIcon
-                    width={15}
-                    height={15}
-                    style={{ color: Colors.black, marginLeft: 3 }}
-                  />
-                </View>
-              </Pressable> */}
-
-
-
-
-            <View style={WoDetailsStyles.servicedateView}>
-              <Pressable
-                style={{ marginTop: scale(4) }}
-                onPress={() => {
-                  setColorModalVisible(true);
-                  setServiceId(woId || route?.params?.sono);
-                  setEquipmentId(item?.equipment_id);
-                }}
-              >
-                <View style={styles.addTagView}>
-                  <Text style={styles.tagText(fontSize)}>
-                    Add Tag
-                  </Text>
-
-                  <Icon
-                    name={Strings.ADDPLUS}
-                    size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                    color={'black'}
-                  />
-                </View>
-              </Pressable>
-              {/* {tagsById?.length > 0 && (
-                            <View
-                              ref={tagsViewRef}
-                              style={{
-                                width: containerWidth,
-                                flexDirection: !expanded ? 'row' : 'column'
-                              }}
-                            >
-                              <ScrollView
-                                horizontal={expanded ? false : true}
-                                showsVerticalScrollIndicator={false}
-                                style={{ width: !expanded ? '80%' : 'auto' }}
-                              >
-                                <View onLayout={(e) => {
-                                  const totalWidth = e.nativeEvent.layout.width;
-                                  setShowDots(totalWidth > scrollWidth);
-                                }}
-                                  style={{
-                                    flexDirection: 'row',
-                                    flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                                    // marginRight: 15,
-                                    // paddingHorizontal: scale(10),
-                                    // // paddingVertical: scale(6),
-                                  }}
-                                >
-                                  {tagsById?.map((it) => (
-                                    <TagItems
-                                      key={it.id}
-                                      it={it}
-                                      handlerLongClick={handlerLongClick}
-                                    />
-                                  ))}
-              
-              
-                                </View>
-              
-                              </ScrollView>
-                              {!expanded && showDots && (
-                                <Pressable onPress={expandImagesHandler}
-                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                                  style={Workorderstyles.iconHorizontal}
-                                >
-                                  <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                                </Pressable>
-                              )}
-                              {expanded && (
-                                <Pressable
-                                  hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                                  onPress={collapseImagesHandler}
-                                  style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                                >
-                                  <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                                </Pressable>
-                              )}
-                            </View>
-                          )} */}
             </View>
+
+
           {cardViewExpanded === true && (
-            <View>
-                <DynamicTagRow
-                  tags={tagsArr}
-                  expanded={expanded}
-                  setExpanded={setExpanded}
-                  showDots={showDots}
-                  setShowDots={setShowDots}
-                  scrollWidth={scrollWidth}
-                  iconStyle={Workorderstyles.iconHorizontal}
-                  onLongPressTag={handlerLongClick}
-                />
-            </View>
+            <DynamicTagRow
+              tags={tagsArr}
+              expanded={expanded}
+              setExpanded={setExpanded}
+              showDots={showDots}
+              setShowDots={setShowDots}
+              scrollWidth={scrollWidth}
+              iconStyle={Workorderstyles.iconHorizontal}
+              onLongPressTag={handlerLongClick}
+              leadingComponent={addTagButton}
+            />
           )}
             <View style={styles.equipmentImageContainer}>
               <FlashList
@@ -1246,16 +1150,17 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
-    addTagView: {
-      flexDirection: FlexProps.DIRECTIONROW,
-      alignItems: alignProps.ITEMSCENTER,
-      justifyContent: JustifyContentProps.CONTENTCENTER,
-      borderRadius: scale(20),
-      flexWrap: 'wrap',
-      backgroundColor: Colors.TXTINPT,
-      padding: scale(2),
-    },
-    tagText: (fontSize) => ({
+  addTagView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    borderRadius: scale(20),
+    backgroundColor: Colors.TXTINPT,
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(4),
+    margin: scale(2),
+  },
+  tagText: (fontSize) => ({
     color: 'black',
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,

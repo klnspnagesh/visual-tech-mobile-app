@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert } from 'react-native';
 import {
     Collapse,
     CollapseHeader,
@@ -43,6 +43,7 @@ import { isTablet } from 'react-native-device-info';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
+import DynamicTagRow from '../../../../components/DynamicTagRow';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -388,6 +389,24 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 
 
+
+  const addTagButton = (
+    <Pressable
+     testID={WorkOrderTestIds.woTagAddButton}
+      onPress={addTagHandler}
+    >
+      <View style={styles.addTagView}>
+        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+        <Icon
+          name={Strings.ADDPLUS}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={'black'}
+        />
+      </View>
+    </Pressable>
+  );
+
+
     return (
       <>
         <Collapse
@@ -579,134 +598,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </View>
                 )}
 
-           <View style={WoDetailsStyles.servicedateView}>
-             <Pressable
-                  testID={WorkOrderTestIds.woTagAddButton}
-                  onPress={addTagHandler}
-                >
-                  <View style={styles.addTagView}>
-                    <Text style={styles.tagText(fontSize)}>
-                      Add Tag
-                    </Text>
-
-                    <Icon
-                      name={Strings.ADDPLUS}
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      color={'black'}
-                    />
-                  </View>
-                  </Pressable>
-                </View>
-                {tagsById?.length > 0 && (
-                  <View
-                    ref={tagsViewRef}
-                    style={{
-                      width: containerWidth,
-                      flexDirection: !expanded ? 'row' : 'column'
-                    }}
-                  >
-                    <ScrollView
-                      horizontal={expanded ? false : true}
-                      showsVerticalScrollIndicator={false}
-                      style={{ width: !expanded ? '80%' : 'auto' }}
-                    >
-                      <View onLayout={(e) => {
-                        const totalWidth = e.nativeEvent.layout.width;
-                        setShowDots(totalWidth > scrollWidth);
-                      }}
-                        style={{
-                          flexDirection: 'row',
-                          flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                          // marginRight: 15,
-                          // paddingHorizontal: scale(10),
-                          // // paddingVertical: scale(6),
-                        }}
-                      >
-                        {tagsById?.map((it) => (
-                          <TagItems
-                            key={it.id}
-                            it={it}
-                            handlerLongClick={handlerLongClick}
-                          />
-                        ))}
-
-
-                      </View>
-
-                    </ScrollView>
-                    {!expanded && showDots && (
-                      <Pressable onPress={expandImagesHandler}
-                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                        style={Workorderstyles.iconHorizontal}
-                      >
-                        <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                      </Pressable>
-                    )}
-                    {expanded && (
-                      <Pressable
-                        hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                        onPress={collapseImagesHandler}
-                        style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                      >
-                        <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                      </Pressable>
-                    )}
-                  </View>
-                )}
-
-
-                {/* <Pressable
-                  testID={WorkOrderTestIds.woTagAddButton}
-                  onPress={addTagHandler}
-                >
-                  <View
-                    ref={rightViewRef}
-                    style={WoDetailsStyles.DetailsRighttagView}>
-                    <Text
-                      style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                      Tag
-                    </Text>
-                    <EditPlusIcon
-                      width={14}
-                      height={14}
-                      style={{ color: Colors.black, marginLeft: 3, marginTop: 1 }}
-                    />
-                  </View>
-                </Pressable> */}
-
-                {/* {...........* Reason................. */}
-                {isReasonVisible && (
-              <View style={WoDetailsStyles.servicedateView}>
-                  <View
-                    ref={reasonViewRef}
-                    style={[
-                      WoDetailsStyles.descriptionView,
-                      {
-                        width:
-                          reasonStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : isTablet() ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - 2
-                              : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                        // paddingRight: 5,
-                      },
-                    ]}>
-                    <Text style={WoDetailsStyles.descView(fontSize)}>
-                      Reason :
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                        {woDetails?.reason}
-                      </Text>
-                    </Text>
-                  </View>
-                  </View>
-                )}
-
-
               </View>
               <View
                 style={{
@@ -749,28 +640,53 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </Text>
                   </View>
                 )}
-                {/* <Pressable
-                  testID={WorkOrderTestIds.woTagAddButton}
-                  onPress={addTagHandler}
-                >
-                  <View
-                    ref={rightViewRef}
-                    style={WoDetailsStyles.DetailsRighttagView}>
-                    <Text
-                      style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                      Tag
-                    </Text>
-                    <EditPlusIcon
-                      width={14}
-                      height={14}
-                      style={{ color: Colors.black, marginLeft: 3, marginTop: 1 }}
-                    />
-                  </View>
-                </Pressable> */}
               </View>
             </View>
 
+            <View style={WoDetailsStyles.servicedateView}>
+              <DynamicTagRow
+                tags={tagsById}
+                expanded={expanded}
+                setExpanded={setExpanded}
+                showDots={showDots}
+                setShowDots={setShowDots}
+                scrollWidth={scrollWidth}
+                iconStyle={Workorderstyles.iconHorizontal}
+                onLongPressTag={handlerLongClick}
+                leadingComponent={addTagButton}
+              />
+            </View>
 
+            {isReasonVisible && (
+              <View style={WoDetailsStyles.servicedateView}>
+                <View
+                  ref={reasonViewRef}
+                  style={[
+                    WoDetailsStyles.descriptionView,
+                    {
+                      width:
+                        reasonStartY <= rightEndY - 1
+                          ? orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                            : isTablet() ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
+                          : orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH - 2
+                            : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                      // paddingRight: 5,
+                    },
+                  ]}>
+                  <Text style={WoDetailsStyles.descView(fontSize)}>
+                    Reason :
+                    <Text style={WoDetailsStyles.servicetypeReasonText(
+                      fontSize,
+                    )}>
+                      {' '}
+                      {woDetails?.reason}
+                    </Text>
+                  </Text>
+                </View>
+              </View>
+            )}
             {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
             {isDescriptionVisible && (
               <View style={WoDetailsStyles.servicedateView}>
@@ -982,13 +898,14 @@ const styles = StyleSheet.create({
     color: Colors.black2,
   }),
   addTagView: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    borderRadius: scale(20),
-    flexWrap: 'wrap',
-    backgroundColor: Colors.TXTINPT,
-    padding: scale(2),
+  flexDirection: 'row',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  borderRadius: scale(20),
+  backgroundColor: Colors.TXTINPT,
+  paddingHorizontal: scale(8),
+  paddingVertical: scale(4),
+  // margin: scale(4),
   },
   tagText: (fontSize) => ({
   color: 'black',
