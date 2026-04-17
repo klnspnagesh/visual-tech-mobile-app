@@ -2,21 +2,15 @@ import { View, Text } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { WorkFlowStyles } from '../../WorkFlowStyles';
 import StatusListIcon from '../../../../assets/Images/StatusList.svg';
-import RenderStepNameView from './RenderStepNameView';
-import RenderAttachmentIconButton from './RenderAttachmentIconButton';
-import RenderNoteIconButton from './RenderNoteIconButton';
 import { useFontSize } from '../../../../components/FontSizeContext';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import RadioFormComponent from './RadioFormComponent';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
-import { areAllStepsCompleted, itemValidation } from '../utils/workflowStepUtils';
+import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
-import { updateStepComplete, workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
@@ -34,9 +28,6 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
 
   const handleCheckbox = useCallback(async (item) => {
