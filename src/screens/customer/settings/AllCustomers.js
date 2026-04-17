@@ -53,7 +53,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
 import { isTablet } from 'react-native-device-info';
 import { useLoginDetailsStore } from '../../../store/globalStore';
-import { scale } from '../../../utils/Responsive';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -333,77 +332,72 @@ const loadMoreCustomers = async () => {
         activeOpacity={0.6}
         onPress={() => handleCustomerPress(item)}
         delayPressIn={0}
-        delayPressOut={0} style={{ width: '95%', }}>
+        delayPressOut={0} style={{ width: '95%',}}>
 
         <View
           style={styles.avatarView}>
           <View style={styles.avatarSubView}>
             <View style={styles.avatarNameView}>
-                <View style={{ flex: 1, flexDirection: 'row' }}>
-                    <View style={styles.mainView2}>
-                      <Avatar.Text
-                        size={avatariconSizeValue}
-                        label={getNameInitials(item?.name)}
-                        style={styles.avatar}
-                        labelStyle={{
-                          color: Colors.black,
-                        }}
-                      />
-
+              <View style={{ flexDirection: 'row' }}>
+                <Pressable>
+                  <View>
+                    <View style={styles.mainView}>
+                      <View style={styles.mainView2}>
+                        <Avatar.Text
+                          size={avatariconSizeValue}
+                          label={getNameInitials(item?.name)}
+                          style={styles.avatar}
+                          labelStyle={{
+                            color: Colors.black,
+                          }}
+                        />
+                      </View>
                     </View>
-                  <View style={{ justifyContent: 'center', alignItems: 'center', paddingHorizontal: scale(4) }}>
-                    {item?.name &&
-                      <Text style={styles.contactMainText(fontSize)}>
-                        {item?.name}
+                  </View>
+                </Pressable>
+
+                <View style={styles.custCardTextView(orientation)}>
+                  {item?.name &&
+                    <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                      {item?.name}
+                    </Text>
+                  }
+
+                  {item?.telephone &&
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item?.telephone}
+                    </Text>
+                  }
+
+                  {item?.email &&
+                    <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                      {item?.email}
+                    </Text>
+                  }
+             
+                  <View style={styles.addressCity(orientation)}>
+                    {(item?.address || item?.state || item?.city || item?.zip_code || item?.country) ? (
+                      <Text
+                        style={[
+                          CreateWoUiStyles.contactSubText(fontSize),
+                          { flexShrink: 1, flexWrap: 'wrap', width: orientation === Varaitions.LANDSCAPE ? '100%' : '90%' },
+                        ]}
+                        numberOfLines={0} // allow wrapping
+                      >
+                        {[
+                          item?.address,
+                          item?.state,
+                          item?.city,
+                          item?.zip_code,
+                          item?.country,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
                       </Text>
-                    }
+                    ) : null}
                   </View>
                 </View>
-
-            </View>
-
-          </View>
-          <View style={styles.custCardTextView(orientation)}>
-
-            {item?.telephone &&
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Telephone :</Text>
-                <Text style={styles.value}>
-                  {item?.telephone}
-                </Text>
               </View>
-            }
-
-
-            {item?.email &&
-              <View style={styles.detailRow}>
-                <Text style={styles.label}>Email :</Text>
-                <Text style={styles.value}>
-                  {item?.email}
-                </Text>
-              </View>
-            }
-
-
-            <View>
-              {(item?.address || item?.state || item?.city || item?.zip_code || item?.country) ? (
-                <View style={{ flexDirection: 'row' }}>
-                  <Text style={styles.label}>Address :
-                    <Text style={styles.value}>{' '}
-                      {[
-                        item?.address,
-                        item?.state,
-                        item?.city,
-                        item?.zip_code,
-                        item?.country,
-                      ]
-                        .filter(Boolean)
-                        .join(', ')}
-                    </Text>
-                  </Text>
-
-                </View>
-              ) : null}
             </View>
           </View>
         </View>
@@ -451,7 +445,7 @@ const loadMoreCustomers = async () => {
           onPress={goBackFun}
           style={({ pressed }) => [
             {
-              opacity: pressed ? 0.5 : 1,
+              opacity: pressed ? 0.5 : 1, // 👈 opacity effect
             },
           ]}
         >
@@ -587,13 +581,20 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
   }),
-  mainView:{  justifyContent: 'center', alignItems: 'center' },
+  mainView:{ height: 40, width: 40, justifyContent: 'center', alignItems: 'center' },
   main: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems:'center',
     justifyContent:'center'
   },
+  nameText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    paddingHorizontal: 10,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+    width: (WINDOWWIDTH * 80) / 100,
+  }),
   noResultsContainer: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -641,13 +642,19 @@ searchInputWrapper: {
     backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
+  // nameText: {
+  //   fontWeight: '600',
+  //   color: '#222',
+  //   marginLeft: 5,
+  //   flexShrink: 1,
+  // },
   avatarView: {
     flex: 1,
-    padding:scale(4),
+    padding: 3,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 4,
-    marginVertical: scale(4),
+    marginTop: 7,
     overflow:'hidden'
   },
   avatarSubView: { flexDirection: 'row', paddingHorizontal: 3 },
@@ -662,6 +669,11 @@ searchInputStyle: {
   height: 42,
 },
   mainView2:{ flexDirection: 'row', alignItems: 'center' },
+  addressCity:(orientation)=>({
+    width: orientation === Varaitions.LANDSCAPE ? '100%' : '100%',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  }),
   preogressIndicator: {
     width: 30,
     justifyContent: 'center',
@@ -677,29 +689,7 @@ searchBtnWrapper: {
   marginLeft: 6,
 },
 custCardTextView:(orientation)=>({
-width: '100%',
-}),
-  contactMainText: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    color:Colors.black
-  }),
-    detailRow: {
-    flexDirection: 'row',
-    paddingHorizontal: scale(2),
-    justifyContent:'center',
-    alignItems:'center',
-    paddingVertical:scale(1),
-  },
-    label: {
-    fontSize: FontsValues.SMALLSEMI,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  }, 
-   value: {
-    flex: 1,
-    marginLeft: scale(6),
-    marginTop: 1,
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
+marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
+})
 });
+ 
