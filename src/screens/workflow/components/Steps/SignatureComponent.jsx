@@ -2,12 +2,7 @@ import { View, Text } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { WorkFlowStyles } from '../../WorkFlowStyles';
 import SignatureIcon from '../../../../assets/Images/SignatureStep.svg';
-import RenderStepNameView from './RenderStepNameView';
-import RenderAttachmentIconButton from './RenderAttachmentIconButton';
-import RenderNoteIconButton from './RenderNoteIconButton';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
@@ -33,9 +28,6 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
 
   const handleCheckbox = useCallback(async (item) => {
