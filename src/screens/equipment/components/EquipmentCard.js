@@ -83,6 +83,7 @@ import { scale } from '../../../utils/Responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
+import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 
 const EquipmentCard = ({ 
   item,
@@ -150,6 +151,7 @@ const EquipmentCard = ({
   };
 
   const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;
+  const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachments);
  
   React.useEffect(() => {
     getAppModeFromStorage();
@@ -694,7 +696,8 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
 
 
 const handleEquipNav = () => {
-    setEqptinfoModalVisible(false)
+    setEqptinfoModalVisible(false);
+    clearAttachments();
            SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
             params: {
               equipmentName: item?.equipment_type,
