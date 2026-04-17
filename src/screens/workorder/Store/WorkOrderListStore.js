@@ -364,7 +364,7 @@ export const useWorkOrderListStore = create(
             contactId: id,
           };
         } else {
-          console.warn(`No assignment found for woId ${custId} when upserting contact.`);
+          console.warn(`No assignment found for woId ${work_order_id} when upserting contact.`);
         }
       }),
 

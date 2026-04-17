@@ -980,6 +980,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setUnSelectingItem(true);
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
+    setAllSelectedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
   const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
