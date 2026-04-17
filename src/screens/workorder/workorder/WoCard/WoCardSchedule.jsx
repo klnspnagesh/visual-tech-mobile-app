@@ -53,24 +53,32 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
 
   const iconColor = mapUrl ? Colors.black : '#f0eeed';  
 
-  const openMapWithDestination = () => {
-    if (!fullAddress) return;
-    const destination = encodeURIComponent(fullAddress);
-    const url = Platform.OS === 'ios'
-      ? `maps://?daddr=${destination}`
-      : `geo:0,0?q=${destination}`;
 
-    Linking.canOpenURL(url).then(supported => {
-      if (supported) {
-        Linking.openURL(url);
-      } else {
-        // Fallback: open Google Maps in browser (works on both platforms)
-        Linking.openURL(
-          `${mapsNavigation?.locationUrl}${destination}&travelmode=driving`
-        );
-      }
-    });
-  };
+// usage
+const openMapWithDestination = async () => {
+  if (!fullAddress) return;
+
+  const destination = encodeURIComponent(fullAddress);
+
+  try {
+    if (Platform.OS === 'ios') {
+      const googleMapsUrl = `${mapsNavigation.ios.googleMaps}${destination}&directionsmode=driving`;
+      const appleMapsUrl  = `${mapsNavigation.ios.appleMaps}${destination}&dirflg=d`;
+
+      const canOpenGoogle = await Linking.canOpenURL(googleMapsUrl);
+      await Linking.openURL(canOpenGoogle ? googleMapsUrl : appleMapsUrl);
+    } else {
+      const geoUrl     = `${mapsNavigation.android.geoApp}${destination}`;
+      const webFallback = `${mapsNavigation.android.webFallback}${destination}&travelmode=driving`;
+
+      const supported = await Linking.canOpenURL(geoUrl);
+      await Linking.openURL(supported ? geoUrl : webFallback);
+    }
+  } catch (error) {
+    console.log('Map open error:', error);
+    Linking.openURL(`${mapsNavigation.locationUrl}${destination}`);
+  }
+};
     const formatViewDate = dateStr => {
       if (!dateStr) return 'Select Date';
       const parts = dateStr.split('-');
