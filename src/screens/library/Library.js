@@ -50,6 +50,7 @@ const Library = ({ route, navigation }) => {
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
   const [loading, setLoading] = React.useState(true);
+  const hasLoadedRef = React.useRef(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [deleteModal, setDeleteModal] = React.useState(false);
@@ -106,9 +107,21 @@ const Library = ({ route, navigation }) => {
   };
 
   const getPreviousWorkorders = React.useCallback(async () => {
-    setLoading(true);
-    let attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-    setWorkorderAttachments(attachmentList);
+    if (!hasLoadedRef.current) setLoading(true);
+    const attachmentList = await getWorkOrderAttachments(route?.params?.sono);
+    setWorkorderAttachments(prev => {
+      // Build a lookup of names already returned by the DB query
+      const dbNames = new Set(
+        attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
+      );
+      // Keep any in-memory items that are not yet in the DB (pending upload)
+      const pending = (prev ?? []).filter(item => {
+        const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
+        return name && !dbNames.has(name);
+      });
+      return [...attachmentList, ...pending];
+    });
+    hasLoadedRef.current = true;
     setLoading(false);
   }, [route?.params?.sono]);
   React.useEffect(() => {
