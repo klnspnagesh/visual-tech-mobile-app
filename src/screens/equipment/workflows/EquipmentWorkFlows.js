@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -29,7 +29,6 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
-import {useFocusEffect} from '@react-navigation/native';
 import {checkStepRules} from '../../workflow/CheckStepRules';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
@@ -60,14 +59,10 @@ const EquipmentWorkFlows = ({
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
-  const customerNum = EquipmentWorkFlows_Values.Static_custNo;
   const [workflows, setworkflows] = useState([]);
   const [expandedLabel, setExpandedLabel] = useState([]);
   const [workflowsFilter, setworkflowsFilter] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [equipmentId, setEquipmentId] = useState('');
-  const [serviceId, setServiceId] = useState('');
-  const [workflowId, setWorkflowId] = useState('');
   const [search, setSearch] = useState('');
   const [requiredSteps, setRequiredSteps] = useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
@@ -99,7 +94,6 @@ const EquipmentWorkFlows = ({
         setExpandedLabel(LocalExpandedLabel || []);
       } catch (error) {}
     }
-
     fetchData();
   }, []);
 
@@ -136,43 +130,23 @@ const EquipmentWorkFlows = ({
     });
   }
 
-  // const getWorkFlows = React.useCallback(async () => {
-  //   setLoading(true);
-  //   const equipId = route?.params?.equipmentId;
-  //   const res = await fetchEquipmentDetails(equipId);
-
-  //   setworkflows(res);
-  //   setworkflowsFilter(res);
-  //   setLoading(false);
-  // }, [route?.params?.equipmentId]);
-
-
-
   const getWorkFlows = async () => {
-  setLoading(true);
-
-  const equipId = route?.params?.equipmentId;
-  
-console.log(route.params,'askjdhajsdga')
-  if (isConnected) {
-    const specificEquipment = await getEquipInterfaceNumber(equipId);
-    console.log(specificEquipment,'specificEquipment')
-     const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
- console.log(res,'specificEquipment')
-    if (res?.total_count > 0) {
-      setworkflows(res.data);
-      setworkflowsFilter(res.data);
+    setLoading(true);
+    const equipId = route?.params?.equipmentId;
+    if (isConnected) {
+      const specificEquipment = await getEquipInterfaceNumber(equipId);
+      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      if (res?.total_count > 0) {
+        setworkflows(res.data);
+        setworkflowsFilter(res.data);
+      }
+    } else {
+      const res = await fetchEquipmentDetails(equipId);
+      setworkflows(res);
+      setworkflowsFilter(res);
     }
-  } else {
-    //  OFFLINE → use local DB
-    const res = await fetchEquipmentDetails(equipId);
-
-    setworkflows(res);
-    setworkflowsFilter(res);
-  }
-
-  setLoading(false);
-};
+    setLoading(false);
+  };
 
   useEffect(() => {
     getWorkFlows();

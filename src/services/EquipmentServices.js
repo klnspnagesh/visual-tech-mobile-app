@@ -1050,9 +1050,9 @@ export const getWorkordersByEquipment = async (
   pageSize = 100,
 ) => {
   try {
- 
+
     const apiObj = {
-      interfaceNo : value, 
+      InterfaceNumber : value, 
       pageNo: pageNo,
       pageSize: pageSize,     
     };
@@ -1079,7 +1079,7 @@ console.log(resJson,'resJsonresJson')
     const resJson = await response.json();
     return resJson;
   } catch (error) {
-    console.error('getAllCustomersSearch error:', error);
+    console.error('getAllEqptWorkOrders error:', error);
     throw error;
   }
 };
