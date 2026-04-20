@@ -3,10 +3,6 @@ import React, { useState, useRef, useCallback, useEffect } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import CheildIcon from '../../../../assets/Images/Cheild.svg';
-import RenderStepNameView from './RenderStepNameView';
-import RenderAttachmentIconButton from './RenderAttachmentIconButton';
-import RenderNoteIconButton from './RenderNoteIconButton';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import RenderNoteComponent from './RenderNoteComponent';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -54,9 +50,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
 
   const isValidItem = (item) =>

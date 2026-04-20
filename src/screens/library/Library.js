@@ -50,7 +50,6 @@ const Library = ({ route, navigation }) => {
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
   const [loading, setLoading] = React.useState(true);
-  const hasLoadedRef = React.useRef(false);
   const [WoImage, SetWoImage] = React.useState('');
   const [imageindex, setImageindex] = React.useState(0);
   const [deleteModal, setDeleteModal] = React.useState(false);

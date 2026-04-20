@@ -306,9 +306,12 @@ Customer: {
           (_, refRs) => {
             if (!refRs.rows.length) return;
             const parsed = conf.parse(refRs.rows.item(0));
+            const refId = type === 'Work Order Step' || type === 'Equipment'
+              ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
+              : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id)
             setReferenceTypeName(parsed.name);
             setOriginalRefType(reference_type);
-            setOriginalRefId(parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
+            setOriginalRefId(refId);
             setReferenceTypeObj({...parsed?.obj, assignmentId:props?.route?.params?.assignId});
           },
           () => true
