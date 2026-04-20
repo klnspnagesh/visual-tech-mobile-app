@@ -980,6 +980,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setUnSelectingItem(true);
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
+    setAllSelectedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
   }, []);
   const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
@@ -1220,7 +1221,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 >
                   <TextInput
                     style={styles.inputSearchStyle(fontSize)}
-                    placeholder={'select equipment'}
+                    placeholder={'Select Equipment'}
                     placeholderTextColor={Colors.black}
                     value={Object.keys(item?.selected_equipment || {})?.length > 0
                       ? `${item?.selected_equipment?.equipment_type}/${item?.selected_equipment?.manufacturer_code}`
@@ -1722,10 +1723,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black,
-    // overflow: 'hidden',
+  textAlign: 'center',       // ← add this
     textAlignVertical: 'center',
-    maxHeight: 40
-  }),
+    maxHeight: 40,
+}),
   entireNoteView: {
     position: 'relative',
     marginLeft: 8,

@@ -102,6 +102,7 @@ const ITEM_SIZE =
         `SELECT * FROM attachment
    WHERE file_type LIKE 'image%'
    OR file_type LIKE 'video%'
+   OR file_type LIKE 'signature%'
    OR file_type LIKE 'audio%'`,
         [],
         (_, results) => {

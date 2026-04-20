@@ -1,13 +1,8 @@
-import { View, Text, StyleSheet, Platform } from 'react-native'
+import { View, StyleSheet} from 'react-native'
 import React, { useCallback, useState } from 'react'
-import { WorkFlowStyles } from '../../WorkFlowStyles'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
 import AttachContentIcon from '../../../../assets/Images/AttachContent.svg';
-import RenderStepNameView from './RenderStepNameView'
-import RenderAttachmentIconButton from './RenderAttachmentIconButton'
-import RenderNoteIconButton from './RenderNoteIconButton'
-import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
@@ -26,9 +21,6 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId }) =
     const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
     const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-    const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-    const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-    const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
 
     const [errorModal, setErrorModal] = useState({
         visible: false,

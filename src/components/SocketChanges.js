@@ -10,6 +10,7 @@ import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { getAttachmentSasUrlByPathUrl } from '../services/AttachServices';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();

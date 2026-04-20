@@ -31,9 +31,18 @@ export const secretKeys = {
 };
 
 export const mapsNavigation = {
-locationUrl:`https://www.google.com/maps/dir/?api=1&destination=`
-};
+  locationUrl: `https://www.google.com/maps/dir/?api=1&destination=`,
 
+  ios: {
+    googleMaps: `comgooglemaps://?daddr=`,      
+    appleMaps: `http://maps.apple.com/?daddr=`,  
+  },
+
+  android: {
+    geoApp: `geo:0,0?q=`,                        
+    webFallback: `https://www.google.com/maps/dir/?api=1&destination=`, 
+  },
+};
 // const getEnvVar = () => {
 //     if (process.env.MY_ENV === 'dev') {
 //     return ENV.dev;

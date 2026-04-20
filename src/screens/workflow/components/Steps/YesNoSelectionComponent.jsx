@@ -35,9 +35,6 @@ const YesNoSelectionComponent = ({
   const expanded             = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   const toggleStep           = useWorkflowUIStore(state => state.toggleStep);
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
 
   const onHeaderPress = () => toggleStep(item.workorder_step_id);
 
