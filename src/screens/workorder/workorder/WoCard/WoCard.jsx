@@ -38,6 +38,7 @@ import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOr
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 
 
@@ -47,6 +48,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     shallow
   );
  const { subscribedPackages } = UseAppContext();  
+ const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
 
   const orientation = HandleModeChange();
 
@@ -204,6 +206,7 @@ const workorderPreferences = useAuthStore.getState().preferences.work_order;
 
 const navigateTo = (screen) =>
   runWithTimesheetGuard(async () => {
+    setAllCollapsesFalse();
     const {
       id,
       interfacenumber,
