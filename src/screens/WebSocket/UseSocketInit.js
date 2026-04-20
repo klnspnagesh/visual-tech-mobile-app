@@ -42,6 +42,7 @@ export const useSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
 
       socketRef.current.on('updateEvent', async data => {
+        console.log(data, '<<<<<<<<<Received updateEvent from socket');
         if (
           [
             'workflow',

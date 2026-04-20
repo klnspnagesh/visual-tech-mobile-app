@@ -153,7 +153,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'}  pointerEvents={laburStatusHalt || isReadOnly ? Status.NONE : Status.AUTO} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
  {/* <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -172,6 +172,8 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           onRefresh={onRefresh}
           navigation={memoizedNavigation}
           route={memoizedRoute}
+          isReadOnly={isReadOnly}
+          onReadOnlyPress={onReadOnlyPress}
         />
       )}
       <WorkflowModalHost
@@ -181,9 +183,6 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         assignmentId={assignmentId}
       />
     </KeyboardAvoidingView>
-      {isReadOnly && (
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
-      )}
     <KeyboardDoneOverlay/>
  </>
 
@@ -233,7 +232,9 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     onRefresh,
     workflows,
     route,
-    navigation
+    navigation,
+    isReadOnly,
+    onReadOnlyPress
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
@@ -440,10 +441,12 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             assignmentId={route?.params?.assignmentId || route?.params?.woObject?.assignmentId || ''}
             isScrollingRef={isScrollingRef}
             pressTimeoutRef={pressTimeoutRef}
+            isReadOnly={isReadOnly}
+            onReadOnlyPress={onReadOnlyPress}
           />
         </View>
       )
-    }, []);
+    }, [isReadOnly]);
 
     
     const keyExtractor = useCallback(
@@ -478,17 +481,24 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
     const SectionRenderItems = React.memo(({ item }) => {
       return (
-        <RecursiveStep
-          key={item.id}  
-          node={item}
-          navigation={navigation}
-          route={route}
-          sono={sono}
-          assignmentId={assignmentId}
-          jobStatus={jobStatus}
-        />
+        <>                
+        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+          <RecursiveStep
+            key={item.id}
+            node={item}
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            assignmentId={assignmentId}
+            jobStatus={jobStatus}
+          />
+
+        </View>
+        {isReadOnly && (
+        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      )}</>
       );
-    }, (prev, next) => prev.item.id === next.item.id); 
+    }, (prev, next) => prev.item.id === next.item.id);
 
     return (
       <>

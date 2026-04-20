@@ -32,11 +32,11 @@ import { isTablet } from '../utils/Responsive';
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = ({ params, navigation, syncFlag, isReadOnly, onReadOnlyPress }) => (
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, onReadOnlyPress }) => (
   <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} />
-);
+));
 
-const WorkFlowComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
@@ -47,7 +47,7 @@ const WorkFlowComponent = ({ params, navigation, isReadOnly, onReadOnlyPress }) 
       />
     </View>
   );
-};
+});
 
 const LibraryComponent = ({ params, navigation }) => (
   <Library route={{params}} navigation={navigation} />
@@ -77,6 +77,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const isReadOnly = params?.isReadOnly ?? false;
   const prevAssignment = params?.prevAssignment ?? {};
   const [guardModalVisible, setGuardModalVisible] = useState(false);
+  const handleReadOnlyPress = useCallback(() => setGuardModalVisible(true), []);
 
 
   const handleLunchStatusPush = async prevAssign => {
@@ -208,7 +209,6 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // ---------- render scene ----------
 const renderScene = useCallback(
   ({ route }) => {
-
     const isLunchTask = Boolean(
       params?.woObject?.isTaskLunch ??
       params?.woObject?.Technician?.reference_type ===
@@ -225,10 +225,10 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={() => setGuardModalVisible(true)} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress} />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={() => setGuardModalVisible(true)} />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress} />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
@@ -243,7 +243,7 @@ const renderScene = useCallback(
 
     return <View style={{ flex: 1 }}>{content}</View>;
   },
-  [params, navigation, isReadOnly, setGuardModalVisible]
+  [params, navigation, isReadOnly, handleReadOnlyPress]
 );
 
   // ---------- title sync ----------
@@ -262,7 +262,7 @@ const renderScene = useCallback(
         navigation={navigation}
         customerNameField={customerNameField}
         isReadOnly={isReadOnly}
-        onReadOnlyPress={() => setGuardModalVisible(true)}
+        onReadOnlyPress={handleReadOnlyPress}
       />
 
       <TabView
@@ -287,7 +287,7 @@ const renderScene = useCallback(
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View style={styles.statusBox}>
                 {isReadOnly ? (
-                  <Pressable onPress={() => setGuardModalVisible(true)} style={{ width: '100%' }}>
+                  <Pressable onPress={handleReadOnlyPress} style={{ width: '100%' }}>
                     <View pointerEvents="none">
                       <LabourStatusFilter
                         initialParams={route?.params?.params ?? route?.params}
