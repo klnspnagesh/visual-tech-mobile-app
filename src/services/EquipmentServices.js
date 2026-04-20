@@ -205,6 +205,7 @@ export const addEquipmentFun = async (
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       additionalFieldsObj,
       uuid_id: isConnected ? uuid_id : equipment_id,
+      interface_number: equipmentResponse?.interface_number
     };
     // Check if equipment exists locally before deciding to update
     const existingEquipment = await new Promise((resolve, reject) => {
@@ -1042,5 +1043,68 @@ export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflo
 
   }
 }
+
+export const getWorkordersByEquipment = async (
+  value,
+  pageNo = 1,
+  pageSize = 100,
+) => {
+  try {
+ 
+    const apiObj = {
+      interfaceNo : value, 
+      pageNo: pageNo,
+      pageSize: pageSize,     
+    };
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/GetWorkordersByEquipment`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify(apiObj),
+      },
+    );
+ 
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(
+        `Failed to fetch customers: ${response.status} ${errorText}`,
+      );
+    }
+console.log(resJson,'resJsonresJson')
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('getAllCustomersSearch error:', error);
+    throw error;
+  }
+};
+
+export const getEquipInterfaceNumber = equipId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM equipment WHERE equipment_id = ?',
+        [equipId],
+        (_, results) => {
+          if (results.rows.length > 0) {
+            const equipment = results.rows.item(0);
+            resolve(equipment);
+          } else {
+            resolve({});
+          }
+        },
+        (_, error) => {
+          console.error('Error executing query:', error);
+        },
+      );
+    });
+  });
+};
+
 
 
