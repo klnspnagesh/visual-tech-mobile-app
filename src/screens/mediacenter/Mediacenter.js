@@ -107,7 +107,7 @@ const ITEM_SIZE =
       tx.executeSql(
         `SELECT a.* FROM attachment a
          INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
-         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT)
+         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
          WHERE asgn.technician_code = ?
          AND al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
@@ -128,7 +128,7 @@ const ITEM_SIZE =
       tx.executeSql(
         `SELECT a.* FROM attachment a
          INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
-         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT)
+         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
          WHERE asgn.technician_code = ?
          AND al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
