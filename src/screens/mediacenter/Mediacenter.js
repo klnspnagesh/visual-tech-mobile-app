@@ -38,6 +38,8 @@ import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getDateRelativeToToday } from '../../services/AuthService';
+import { getDateRange } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 
@@ -95,47 +97,53 @@ const ITEM_SIZE =
   }, []);
 
 
-  const getAllAttachments = useCallback((async) => {
+  const getAllAttachments = useCallback(() => {
+    const emp_id = String(parseInt(useLoginDetailsStore.getState()?.[Strings.EMPID], 10));
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+    const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
+
     db.transaction(tx => {
       tx.executeSql(
-
-        `SELECT * FROM attachment
-   WHERE file_type LIKE 'image%'
-   OR file_type LIKE 'video%'
-   OR file_type LIKE 'signature%'
-   OR file_type LIKE 'audio%'`,
-        [],
+        `SELECT a.* FROM attachment a
+         INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
+         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT)
+         WHERE asgn.technician_code = ?
+         AND al.sponsor_id = ?
+         AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
+         AND (a.file_type LIKE 'image%'
+           OR a.file_type LIKE 'video%'
+           OR a.file_type LIKE 'signature%'
+           OR a.file_type LIKE 'audio%')`,
+        [emp_id, String(sponsor_id), startDate, endDate],
         (_, results) => {
-
           const gallery = [];
-
           for (let i = 0; i < results.rows.length; i++) {
             gallery.push(results.rows.item(i));
           }
-
           setgalleryAttachments(gallery);
-
         }
       );
 
       tx.executeSql(
-        `SELECT * FROM attachment 
-         WHERE file_type LIKE 'application%' 
-           OR file_type LIKE 'text/plain%'`,
-        [],
+        `SELECT a.* FROM attachment a
+         INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
+         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT)
+         WHERE asgn.technician_code = ?
+         AND al.sponsor_id = ?
+         AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
+         AND (a.file_type LIKE 'application%'
+           OR a.file_type LIKE 'text/plain%')`,
+        [emp_id, String(sponsor_id), startDate, endDate],
         (_, results) => {
-
           const docs = [];
-
           for (let i = 0; i < results.rows.length; i++) {
             docs.push(results.rows.item(i));
           }
           setdocumentView(docs);
         }
       );
-
     });
-
   }, []);
 
 
