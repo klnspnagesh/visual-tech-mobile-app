@@ -30,6 +30,8 @@ import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataVi
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
+import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
+import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 
 
 
@@ -103,6 +105,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
+    const { subscribedPackages } = UseAppContext();
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -250,6 +253,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.reference_type
             );
             clearZustData();
+            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
               params: {
@@ -266,6 +271,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 woName: navWoData?.name || '',
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
+                ...readOnlyParams,
               }
               ,
               navigation: navigation,
@@ -320,6 +326,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             closestOpenAssignment?.reference_type
           );
           clearZustData();
+          
+          const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
           replaceNavigation({
             to: TOP_TABS_NAVIGATION,
             params: {
@@ -336,6 +344,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               woName: navWoData?.name || '',
               screen: Strings.DETAILS,
               assignmentId: navWoData?.assignmentId,
+              ...readOnlyParams,
             }
             ,
             navigation: navigation,

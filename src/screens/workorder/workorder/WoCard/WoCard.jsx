@@ -35,7 +35,7 @@ import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
-import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
+import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 
 
 const WoCard = ({assignmentId, params, navigation, openModal}) => {
@@ -141,29 +141,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
       });
     }
 
-    let readOnlyParams = {};
-    if (subscribedPackages?.hasVisualTechLabor) {
-      const latest = await getCurrentStartedTimesheetWoAndAssignment(
-        MathTruncHandler(assignmentId),
-        id,
-      );
-      if (
-        latest?.work_order_id &&
-        latest?.assignment_id &&
-        latest.assignment_id != MathTruncHandler(assignmentId)
-      ) {
-        readOnlyParams = {
-          isReadOnly: true,
-          prevAssignment: {
-            work_order_id: latest.work_order_id,
-            assignment_id: latest.assignment_id,
-            interfaceNumber: latest.interface_number,
-            customerId: latest.customer_id,
-            currentWoId: id,
-          },
-        };
-      }
-    }
+    const readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
 
     SubNavigation({
       to: TOP_TABS_NAVIGATION,
