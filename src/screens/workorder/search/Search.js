@@ -37,7 +37,8 @@ const Search = ({
   isIconVisible,
   isSearch,
   automationTestId,
-  onSubmitEditing
+  onSubmitEditing,
+  onFocus
 }) => {
   const {iconSize} = useFontSize();
   return (
@@ -76,6 +77,7 @@ const Search = ({
         onBlur={onBlur}
         returnKeyType="search" 
         onSubmitEditing={onSubmitEditing}
+        onFocus={onFocus}
       />
     </View>
   );

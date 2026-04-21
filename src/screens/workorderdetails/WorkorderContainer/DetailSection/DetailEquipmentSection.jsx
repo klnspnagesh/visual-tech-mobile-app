@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState, useEffect } from 'react';
+import React, { memo, useLayoutEffect, useCallback, useState, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import {
   Collapse,
@@ -29,8 +29,10 @@ import { useAssignmentEquipment } from '../AssignSectionData/useAssignSplitData'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useFocusEffect } from '@react-navigation/native';
 import Search from '../../../workorder/search/Search';
+import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 
-const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) => {
+const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
+  const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [createEqpenable, setCreateEqpenable] = useState(false);
@@ -97,6 +99,12 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId }) =>
 useEffect(() => {
   setFilteredEquipment(equipmentList || []);
 }, [equipmentList]);
+
+useEffect(() => {
+  if (search.length > 0) {
+    handleFocus();
+  }
+}, [filteredEquipment?.length]);
 
     const equipmentUpdate = (equipId, woWfId) => {
       deleteWorkflowEquipFun(
@@ -239,7 +247,7 @@ useEffect(() => {
         </CollapseHeader>
         <CollapseBody>
         {(filteredEquipment?.length >= 1 || search.length !== 0) &&
-            <View style={{ marginTop: 6 }}>
+            <View style={{ marginTop: 6 }} ref={containerRef} onTouchStart={handleFocus}>
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={"Search Equipment"}
@@ -258,6 +266,7 @@ useEffect(() => {
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
+          onFocus={handleFocus}
         />
       </View>
 }

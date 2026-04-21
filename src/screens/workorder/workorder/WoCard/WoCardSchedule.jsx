@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, Linking, Pressable } from 'react-native';
+import { View, Text, Linking, Pressable, Platform } from 'react-native';
 import styles from './WoCardStyles';
 import Workorderstyles from '../WorkorderStyles';
 import CustomText from '../../../../components/atoms/CustomText';
@@ -19,7 +19,7 @@ import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContain
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 
-const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status,openShareModal}) => {
+const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -39,19 +39,46 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
 
-    const iconColor = mapUrl ? Colors.black : '#f0eeed';
 
   const fullAddress = [
-    customerData?.address?.street_1 ? customerData?.address?.street_1 : customerData?.address?.address,
-    customerData?.address?.city,
-    customerData?.address?.state,
-    customerData?.address?.zip ? customerData?.address?.zip :  customerData?.address?.zip_code,
-    customerData?.address?.country,
+    item?.woAdress?.street_1 ? item?.woAdress?.street_1 : item?.woAdress?.street_2,
+    item?.woAdress?.city,
+    item?.woAdress?.state,
+    item?.woAdress?.zip,
+    item?.woAdress?.country,
   ]
     .filter(Boolean)
     .join(", ");
-  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
-  
+  const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : null;
+
+  const iconColor = mapUrl ? Colors.black : '#f0eeed';  
+
+
+// usage
+const openMapWithDestination = async () => {
+  if (!fullAddress) return;
+
+  const destination = encodeURIComponent(fullAddress);
+
+  try {
+    if (Platform.OS === 'ios') {
+      const googleMapsUrl = `${mapsNavigation.ios.googleMaps}${destination}&directionsmode=driving`;
+      const appleMapsUrl  = `${mapsNavigation.ios.appleMaps}${destination}&dirflg=d`;
+
+      const canOpenGoogle = await Linking.canOpenURL(googleMapsUrl);
+      await Linking.openURL(canOpenGoogle ? googleMapsUrl : appleMapsUrl);
+    } else {
+      const geoUrl     = `${mapsNavigation.android.geoApp}${destination}`;
+      const webFallback = `${mapsNavigation.android.webFallback}${destination}&travelmode=driving`;
+
+      const supported = await Linking.canOpenURL(geoUrl);
+      await Linking.openURL(supported ? geoUrl : webFallback);
+    }
+  } catch (error) {
+    console.log('Map open error:', error);
+    Linking.openURL(`${mapsNavigation.locationUrl}${destination}`);
+  }
+};
     const formatViewDate = dateStr => {
       if (!dateStr) return 'Select Date';
       const parts = dateStr.split('-');
@@ -139,9 +166,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                   <Pressable
                   style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={runWithTimesheetGuard(async () => {
-                      openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId});
-                    })}>
+                    onPress={() => openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId})}>
                     <View style={styles.touchWrapper}>
                       <UserIcon
                         width={iconSizeValue}
@@ -161,23 +186,26 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
                 ))
                 }
 
-                <Pressable
+        {/* <Pressable
                   style={styles.touchWrapper}
                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                  onPress={runWithTimesheetGuard(async () => {
-                    await Linking.openURL(mapUrl);
-                  })}
+                  onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
-                >
-                  <View style={Workorderstyles.locationIconFigma(iconSize)}>
-                    <LocationIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      style={{ color: iconColor }}
-                    />
-                  </View>
-                </Pressable>
-
+                > */}
+        <Pressable
+          style={styles.touchWrapper}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          onPress={openMapWithDestination}   // ← no runWithTimesheetGuard wrapper
+          disabled={!fullAddress}
+        >
+          <View style={Workorderstyles.locationIconFigma(iconSize)}>
+            <LocationIcon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              style={{ color: iconColor }}
+            />
+          </View>
+        </Pressable>
 
                 <Pressable 
                 style={{marginLeft: scale(6)}}

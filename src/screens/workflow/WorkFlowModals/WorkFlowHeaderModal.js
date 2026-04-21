@@ -267,7 +267,7 @@ const WorkFlowHeaderModal = ({
                   </View>
                 </Pressable>
 
-                <Pressable
+                {/* <Pressable
                   onPress={() => {
                     SubNavigation({
                       to: TAGSEARCH,
@@ -284,7 +284,7 @@ const WorkFlowHeaderModal = ({
 
                     <Text style={styles.shareText(fontSize)}>Search</Text>
                   </View>
-                </Pressable>
+                </Pressable> */}
               </View>
             </TouchableWithoutFeedback>
           </View>

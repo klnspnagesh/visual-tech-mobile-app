@@ -40,9 +40,6 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
 
   const equipmentIconPressHandler = () => {

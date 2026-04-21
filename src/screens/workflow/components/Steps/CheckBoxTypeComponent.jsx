@@ -2,13 +2,6 @@ import { View } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants'
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles'
-import { WorkFlowStyles } from '../../WorkFlowStyles'
-import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values'
-import Icon from 'react-native-vector-icons/Ionicons';
-import RenderStepNameView from './RenderStepNameView'
-import RenderAttachmentIconButton from './RenderAttachmentIconButton'
-import RenderNoteIconButton from './RenderNoteIconButton'
-import CheckMarakIconComponent from './CheckMarakIconComponent'
 import StepInstruction from './StepInstruction'
 import RenderNoteComponent from './RenderNoteComponent'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
@@ -31,9 +24,6 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
     });
  const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
    const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-  const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-  const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-  const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
 
     const handleCheckbox = useCallback(async (item) => {
       const AttachContentRules = [];

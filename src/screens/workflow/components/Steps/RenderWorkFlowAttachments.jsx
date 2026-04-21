@@ -122,7 +122,13 @@ const RenderWorkFlowAttachments = ({route,
     };
 
     useWorkflowDataStore.getState().updateStep(item.workorder_step_id, { attachment_list: stepUpdate.attachment_list });
-    setWorkorderAttachments(prev => ([...prev, img]));
+    setWorkorderAttachments(prev => ([
+  ...prev,
+  {
+    ...img,
+    reference_type: notesTagsTypes?.work_order,
+  }
+]));
 
     const dataFlag = await checkStepRules({
       item: stepUpdate,
@@ -378,7 +384,10 @@ const handlenoteImageFun = (
   const { updateStep } = useWorkflowDataStore.getState();
   updateStep(item.workorder_step_id, { attachment_list: nextAttachments });
 
-  setWorkorderAttachments(prevGlobal => [...prevGlobal, img]);
+  setWorkorderAttachments(prevGlobal => [...prevGlobal, {
+    ...img,
+    reference_type: notesTagsTypes?.work_order,
+  }]);
 
   handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
 };
@@ -414,7 +423,11 @@ const handlenoteImageFun = (
               : att
           )
         );
-        EventRegister.emit('EventListener for Library add', serverObj);
+        EventRegister.emit('EventListener for Library add', {
+          ...serverObj,
+          reference_type: notesTagsTypes?.work_order,
+          reference_id:   inpObj?.work_order_id,
+        });
         return true;
       }
       return false;

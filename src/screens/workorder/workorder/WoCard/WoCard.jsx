@@ -31,38 +31,36 @@ import WoCardAddress from './../WoCard/WoCardAddress';
 import WoCardSchedule from './../WoCard/WoCardSchedule';
 import WoCardStatsRow from './../WoCard/WoCardStatsRow';
 import { useAssignmentCustomer, useAssignmentTags } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
-import LunchUpdateModal from '../../../workflow/WorkFlowModals/LunchUpdateModal';
-import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
-import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
-import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
+import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 
 
 
 const WoCard = ({assignmentId, params, navigation, openModal}) => {
-   const item = useWorkOrderListStore(
+  const item = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
  const { subscribedPackages } = UseAppContext();  
+ const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
 
   const orientation = HandleModeChange();
 
   const [woViewExpanded, setwoViewExpanded] = React.useState(true);
-  const [lunchUpdate, setLunchUpdate] = useState(false);
-  const [prevAssaignment, setPrevAssignment] = useState({});
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     React.useState(false);
   const [DeleteTag, SetDeleteTag] = React.useState({});
-    const [tagsStartY, setTagsStartY] = React.useState(0);
-const [expanded, setExpanded] = React.useState(false);
-const [showDots, setShowDots] = React.useState(false);
+  const [tagsStartY] = React.useState(0);
+  const [expanded, setExpanded] = React.useState(false);
+  const [showDots, setShowDots] = React.useState(false);
   const [selectedWO, setSelectedWO] = useState(null);
   const [modalType, setModalType] = useState(null);
 
- const scrollWidth =
+  const scrollWidth =
     tagsStartY <= 100 - 1
       ? orientation !== 'LANDSCAPE'
         ? WINDOWWIDTH * 0.68
@@ -75,31 +73,28 @@ const [showDots, setShowDots] = React.useState(false);
       ? WINDOWWIDTH * 1.6
       : WINDOWWIDTH * 1.9;
   const tagsById = useAssignmentTags(assignmentId);
-  
 
   const tagUpdated = value => {
     const deleteTagById = useWorkOrderListStore.getState().deleteTagById;
     deleteTagById(value?.id, item?.id);
   };
 
-
   const handlerLongClick = tag => {
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
 
+  const openShareModal = useCallback((type, workOrder) => {
+    setSelectedWO(workOrder);
+    setModalType(type);
+  }, []);
 
-    const openShareModal = useCallback((type, workOrder) => {
-      setSelectedWO(workOrder);
-      setModalType(type);
-    }, []);
-  
-    const closeShareModal = useCallback(() => {
-      setSelectedWO(null);
-      setModalType(null);
-    }, []);
+  const closeShareModal = useCallback(() => {
+    setSelectedWO(null);
+    setModalType(null);
+  }, []);
 
-  const handleExpandCollapse = useCallback((id) => {
+  const handleExpandCollapse = useCallback(() => {
     setwoViewExpanded(prevState => !prevState);
   }, []);
 
@@ -119,95 +114,13 @@ const [showDots, setShowDots] = React.useState(false);
     };
   }, [showWorkOrdersHandle]);
 
-
-
-  const closeLunchUpdateModal = () => {
-    setLunchUpdate(false)
-  }
-
-  const handleLunchStatusPush = useCallback(async (prevAssignment) => {
-    try {
-      const navWoData = await fetchDetails(
-        prevAssignment?.work_order_id,
-        prevAssignment?.customerId,
-        item?.interfacenumber,
-        prevAssignment?.status || '',
-        prevAssignment?.assignment_id,
-        prevAssignment?.reference_type 
-      );
-      SubNavigation({
-        to: TOP_TABS_NAVIGATION,
-        params: {
-          sono: navWoData?.id,
-          interfacenumber: navWoData?.interfacenumber,
-          custNo: prevAssignment?.customerId,
-          customerName: navWoData?.Customer?.name,
-          customerDesc: navWoData?.Customer?.description
-            ? navWoData?.Customer?.description
-            : '',
-          cookies: '',
-          attachment: navWoData?.attachments,
-          woObject: navWoData,
-          woName: navWoData?.name || '',
-          screen: Strings.DETAILS,
-          assignmentId: navWoData?.assignmentId,
-        },
-        navigation: navigation,
-      });
-    } catch (error) {
-      console.error('Error navigating to previous assignment:', error);
-    } finally {
-      setLunchUpdate(false);
-      setPrevAssignment({});
-    }
-  }, [prevAssaignment]);
-
-
-  const checkStartedTimesheetOrShowModal = async () => {
-
-    return { blocked: false, latestStartedTimesheet };
-    
-    const latestStartedTimesheet = await getCurrentStartedTimesheetWoAndAssignment(
-      assignmentId,
-      item?.id
-    );
-    if (latestStartedTimesheet?.work_order_id && latestStartedTimesheet?.assignment_id) {
-      if (latestStartedTimesheet.assignment_id != assignmentId) {
-        setLunchUpdate(true);
-        setPrevAssignment({
-          work_order_id: latestStartedTimesheet.work_order_id,
-          assignment_id: latestStartedTimesheet.assignment_id,
-          interfaceNumber: latestStartedTimesheet.interface_number,
-          customerId: latestStartedTimesheet.customer_id,
-          currentWoId: item?.id,
-        });
-        return { blocked: true, latestStartedTimesheet };
-      }
-    }
-
-  };
-
-  const runWithTimesheetGuard = (action) => async () => {
-    try {
-      if(subscribedPackages?.hasVisualTechLabor) {
-      const { blocked } = await checkStartedTimesheetOrShowModal();
-      if (blocked) return;
-      }
-      await action?.();
-    } catch (e) {
-      console.error("Timesheet guard error", e);
-    }
-  };
-const workorderPreferences = useAuthStore.getState().preferences.work_order;
+  const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Customer = useAssignmentCustomer(assignmentId);
 
-
-const navigateTo = (screen) =>
-  runWithTimesheetGuard(async () => {
+  const navigateTo = useCallback((screen) => async () => {
     const {
       id,
       interfacenumber,
-      status,
       name,
       attachments,
     } = item || {};
@@ -226,13 +139,12 @@ const navigateTo = (screen) =>
     if (screen === EQUIPMENT) {
       return SubNavigation({
         to: EQUIPMENT,
-        params: {
-          ...commonParams,
-          pageName: 'equipment',
-        },
+        params: { ...commonParams, pageName: 'equipment' },
         navigation,
       });
     }
+
+    const readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
 
     SubNavigation({
       to: TOP_TABS_NAVIGATION,
@@ -245,11 +157,11 @@ const navigateTo = (screen) =>
         screen,
         assignmentId,
         workorderPreferences,
+        ...readOnlyParams,
       },
       navigation,
     });
-  });
-
+  }, [item, Customer, assignmentId, params, navigation, workorderPreferences, subscribedPackages]);
 
   return (
     <View style={Workorderstyles.listPageMainView}>
@@ -257,9 +169,7 @@ const navigateTo = (screen) =>
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
-        onPress={async () => {
-          await navigateTo(Strings.DETAILS)();
-        }}>
+        onPress={navigateTo(Strings.DETAILS)}>
         <View key={assignmentId}>
           <View style={Workorderstyles.woView}>
 
@@ -271,7 +181,6 @@ const navigateTo = (screen) =>
               handleExpandCollapse={handleExpandCollapse}
               navigation={navigation}
               item={item}
-              runWithTimesheetGuard={runWithTimesheetGuard}
             />
 
             <WoCardAddress
@@ -280,8 +189,14 @@ const navigateTo = (screen) =>
               statusData={item?.status_data}
             />
 
-            <WoCardSchedule id={item?.id} assignId={assignmentId} openModal={openModal}  openShareModal={openShareModal} runWithTimesheetGuard={runWithTimesheetGuard} status={item?.status} interfaceNumber={item?.interfacenumber}/>
-
+            <WoCardSchedule
+              id={item?.id}
+              assignId={assignmentId}
+              openModal={openModal}
+              openShareModal={openShareModal}
+              status={item?.status}
+              interfaceNumber={item?.interfacenumber}
+            />
 
             {woViewExpanded && (
               <View>
@@ -302,8 +217,6 @@ const navigateTo = (screen) =>
         </View>
       </TouchableHighlight>
 
-
-
       {DeleteTagModalVisible && (
         <DeleteTagModal
           handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
@@ -314,28 +227,15 @@ const navigateTo = (screen) =>
         />
       )}
 
-      {lunchUpdate && (
-        <LunchUpdateModal
-          modalVisible={lunchUpdate}
-          handleModal={closeLunchUpdateModal}
-          title="Work Order in Progress"
-          actions={[
-            { key: 'NAVIGATE', label: 'Navigate to' }]}
-          onSelectStatus={handleLunchStatusPush}
-          isPrevAssignment={prevAssaignment}
+      {modalType === "SHARE" && selectedWO && (
+        <SharingOptionsModal
+          visible={true}
+          close={closeShareModal}
+          url={selectedWO}
+          item={item}
+          custId={Customer?.id}
         />
       )}
-      {modalType === "SHARE" && selectedWO && (
-             <SharingOptionsModal
-               visible={true}
-               close={closeShareModal}
-               url={selectedWO}
-               item={item}
-               custId={Customer?.id}
-             />
-           )}
-
-     
     </View>
   );
 };

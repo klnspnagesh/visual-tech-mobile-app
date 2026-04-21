@@ -373,7 +373,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // backgroundColor: 'red',
   },
   textInptStyle: { marginTop: 5, paddingVertical: 0, marginBottom: 5 },
-  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW },
+  searchandtextView: { flexDirection: FlexProps.DIRECTIONROW,width:'100%'},
   searchinptStyle: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     paddingVertical: 0,

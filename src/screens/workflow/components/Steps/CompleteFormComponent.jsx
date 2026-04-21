@@ -2,10 +2,7 @@ import { View, Text, Pressable, StyleSheet } from 'react-native'
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
-import { WorkFlowStyles } from '../../WorkFlowStyles';
 import FormIcon from '../../../../assets/Images/Form.svg';
-import RenderStepNameView from './RenderStepNameView';
-import CheckMarakIconComponent from './CheckMarakIconComponent';
 import StepInstruction from './StepInstruction';
 import Colors from '../../../../utils/Colors';
 import RenderNoteComponent from './RenderNoteComponent';
@@ -29,9 +26,6 @@ const CompleteFormComponent = ({ item, route, sono,
 
     // ── New store selectors for attach picker ─────────────────────────────────
     const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
-    const openCameraModal      = useWorkflowUIStore(s => s.openCameraModal);
-    const openVideoModal       = useWorkflowUIStore(s => s.openVideoModal);
-    const closeAttachNoteModal = useWorkflowUIStore(s => s.closeAttachNoteModal);
     // ─────────────────────────────────────────────────────────────────────────
 
     item = {

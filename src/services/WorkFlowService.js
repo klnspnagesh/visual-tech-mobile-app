@@ -34,6 +34,7 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -241,6 +242,16 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     }
     if (res?.success) {
       const attachmentData = res?.data?.attachment?.attachResponses;
+      if(inpObj?.file_type?.toLowerCase() === 'signature'){
+            const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
+        const _bgList = _sBg[attachmentData?.reference_id]?.attachment_list ?? [];
+        _updateBg(attachmentData?.reference_id, {
+          attachment_list: _bgList.map(att =>
+            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+              ? {...att, id: attachmentData?.attachment_id} : att
+          ),
+        });
+        }
       await updateAttachment(
         attachmentData,
         inpObj?.uuid_uuid,
@@ -508,10 +519,10 @@ export const deleteWorkFlowAsync = async (
 ) => {
   try {
     const requestUrl =
-      Environment.ninePackUrl +
-      `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
+      Environment.middleWareUrl +
+      `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
-      )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
+      )}&work_order_id=${MathTruncHandler(sono)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',
