@@ -698,7 +698,7 @@ const renderCurrentEquipment = () => {
     contentContainerStyle={{
       flexGrow: 1,
     }}
-    scrollEnabled={currentCount > 2} // ✅ only scroll when multiple items
+    scrollEnabled={currentCount > 2} // only scroll when multiple items
     ListEmptyComponent={() => (
       <Text style={styles.noListHeading(fontSize)}>
         No Current Equipment found
@@ -759,8 +759,6 @@ const renderCustomerEquipment = () => {
         style={{
           flex: 1,
            width:  '100%',
-            // width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
-          // marginBottom: 16,
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
@@ -847,6 +845,24 @@ const renderCustomerEquipment = () => {
   }}
   > */}
 
+  {/* <View
+  style={{
+    // maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
+    // minHeight:
+    //   orientation === Strings.LANDSCAPE
+    //     ? undefined
+    //     : currentCount > 0
+    //     ? 60
+    //     : 50,
+    flex:1,
+    // flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
+    backgroundColor:'red',
+  }}
+>
+    {renderCurrentEquipment()}
+  </View> */}
+
+
   <View
   style={{
     maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
@@ -856,12 +872,12 @@ const renderCustomerEquipment = () => {
         : currentCount > 0
         ? 60
         : 50,
-    flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
-    
+    width:  orientation === Strings.LANDSCAPE ?  '50%' : '100%', //  FORCE WIDTH
+    flex:  orientation === Strings.LANDSCAPE  ? undefined : 1,
   }}
 >
-    {renderCurrentEquipment()}
-  </View>
+  {renderCurrentEquipment()}
+</View>
 
   {/* CUSTOMER EQUIPMENT */}
   <View
