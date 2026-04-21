@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -19,10 +19,6 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import Strings from '../../../utils/Strings';
-import ColorModal from '../../workorderdetails/ColorModal';
-import CompleteWoModal from '../../workflow/WorkFlowModals/CompleteWoModal';
-import TagNameModal from '../../workorder/modals/tagdeletemodal/TagNameModal';
-import {deleteWorkFlowAsync} from '../../../services/WorkFlowService';
 
 import {
   EquipmentWorkFlows_Values,
@@ -33,18 +29,11 @@ import {
   WINDOWWIDTH,
 } from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
-import DeleteWorkFlowModal from '../../workflow/WorkFlowModals/DeleteWorkFlowModal';
-import DeleteTagModal from '../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import {useFocusEffect} from '@react-navigation/native';
-import ErrorMsgModal from '../../workflow/WorkFlowModals/ErrorMsgModal';
 import {checkStepRules} from '../../workflow/CheckStepRules';
 import {wostatusasync} from '../../../services/WorkOrderService';
-import {deleteWorkorderWorkflows} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import WorkflowErrorModal from '../../workflow/WorkFlowModals/WorkflowErrorModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {
   getUserFromStorageAsync,
-  saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
@@ -57,6 +46,7 @@ import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
+import { getEquipInterfaceNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
 
 const EquipmentWorkFlows = ({
   route,
@@ -68,185 +58,44 @@ const EquipmentWorkFlows = ({
   const {fontSize} = useFontSize();
   const isConnected = useIsConnected();
   const sono = EquipmentWorkFlows_Values.Static_SONO;
-  const customerNum = EquipmentWorkFlows_Values.Static_custNo;
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [tagViewExpanded, setTagViewExpanded] = React.useState({});
-  const [CompleteWoModalVisible, setCompleteWoModalVisible] =
-    React.useState(false);
-  const [workflows, setworkflows] = React.useState([]);
-  const [expandedLabel, setExpandedLabel] = React.useState([]);
-  const [workflowsFilter, setworkflowsFilter] = React.useState([]);
-  const [loading, setLoading] = React.useState(true);
-  const [equipmentId, setEquipmentId] = React.useState('');
-  const [serviceId, setServiceId] = React.useState('');
-  const [workflowId, setWorkflowId] = React.useState('');
-  const [delworkflowId, setdelWorkflowId] = React.useState('');
-  const [delworkordWrkflowId, setworkordWrkflowId] = React.useState('');
-  const [deleteobj, setdeleteobj] = React.useState('');
-  const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] =
-    React.useState(false);
-  const [search, setSearch] = React.useState('');
-  const [workorderwfId] = React.useState('');
-  const [workorderworkflowId, setWorkorderworkflowId] = React.useState('');
-  const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [TagFullName, SetTagFullName] = React.useState({});
-  const [workflowData, setWorkflowData] = React.useState({steps: []});
-  const [ErrorMsgVisible, setErrorMsgVisible] = React.useState(false);
-  const [ErrorMsg, setErrorMsg] = React.useState(null);
-  const [requiredSteps, setRequiredSteps] = React.useState([]);
+  const [workflows, setworkflows] = useState([]);
+  const [expandedLabel, setExpandedLabel] = useState([]);
+  const [workflowsFilter, setworkflowsFilter] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [requiredSteps, setRequiredSteps] = useState([]);
   const [requiredStepsVisible, setRequiredStepsVisibleVisible] =
-    React.useState(false);
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+    useState(false);
+  const [custNameFromdb, setcustNameFromdb] = useState('');
 
   let orientation = HandleModeChange();
 
-  const handleCheckbox = item => {
-    let AttachContentRules = [];
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowNote === false)
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Note_Required);
-    }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowAttachment === false)
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(EquipmentWorkFlows_Values.Attachment_Required);
-    }
-    if (
-      item.required === true ||
-      (item.required === false && item.resallowCustomerView === false)
-    ) {
-      setErrorMsgVisible(!ErrorMsgVisible);
-      AttachContentRules.push(
-        EquipmentWorkFlows_Values.Customer_Share_Required,
-      );
-    }
-    if (item.required === true || item.required === false) {
-      if (
-        item.type === EquipmentWorkFlows_Values.Add_Input_Field &&
-        item.content_note === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Equipment &&
-        item.content_note === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Value_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.Create_Drop_Down &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      } else if (
-        item.type === EquipmentWorkFlows_Values.YesNo_Selection &&
-        item.choice_result === ''
-      ) {
-        setErrorMsgVisible(!ErrorMsgVisible);
-        AttachContentRules.push(EquipmentWorkFlows_Values.Choice_Required);
-      }
-    }
 
-    setErrorMsg(AttachContentRules);
-  };
 
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(
       route?.params?.equipObj?.customer_id,
     );
-
     setcustNameFromdb(customerNameFromDb);
   };
 
-  React.useEffect(() => {
-    getcustName();
-  }, []);
+useEffect(() => {
+  getcustName();
 
-  const handleClearAction = () => {
-    setServiceId('');
-    setEquipmentId('');
-    setWorkflowId('');
-    setWorkorderworkflowId('');
-  };
-
-  const handleNewTagPush = tag => {
-    const updatedWorkflows = workflows?.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = [...workflow.tags, tag];
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
-    setWorkorderworkflowId('');
-  };
-
-  const handleWorkflowData = (stepName, data, workorderstepId) => {
-    setWorkflowData(prevData => ({
-      ...prevData,
-
-      [stepName]: {
-        content_note: data,
-        work_order_step_id: workorderstepId,
-      },
-    }));
-  };
-
-  React.useEffect(() => {
-    async function fetchData() {
-      try {
-        const LocalExpandedLabel = await getUserFromStorageAsync(
-          EquipmentWorkFlows_Values.ExpandedLabel,
-        );
-        setExpandedLabel(LocalExpandedLabel || []);
-      } catch (error) {}
+  const fetchData = async () => {
+    try {
+      const LocalExpandedLabel = await getUserFromStorageAsync(
+        EquipmentWorkFlows_Values.ExpandedLabel,
+      );
+      setExpandedLabel(LocalExpandedLabel || []);
+    } catch (error) {
+      // optional: handle error
     }
-
-    fetchData();
-  }, []);
-
-  const toggleIconExpand = async item => {
-    let data = [...expandedLabel];
-
-    if (data.includes(item.work_order_workflow_id)) {
-      data = data.filter(it => it !== item.work_order_workflow_id);
-    } else {
-      data.push(item.work_order_workflow_id);
-    }
-
-    await saveUserInLocalStorageAsync(
-      data,
-      EquipmentWorkFlows_Values.ExpandedLabel,
-    );
-
-    const LocalExpandedLabel = await getUserFromStorageAsync(
-      EquipmentWorkFlows_Values.ExpandedLabel,
-    );
-    setExpandedLabel(LocalExpandedLabel || data);
   };
 
-  const handleDeleteWorkflow = async it => {
-    setdeleteobj(it);
-    setdelWorkflowId(it.workflow_id);
-    setworkordWrkflowId(it.work_order_workflow_id);
-    SetDeleteWorkFlowModalVisible(true, deleteobj);
-  };
+  fetchData();
+}, []);
 
-  const toggleExpands = item => {
-    setTagViewExpanded(prevState => ({
-      ...prevState,
-      [item.workflow_id]: !prevState[item.workflow_id],
-    }));
-  };
 
   function fetchEquipmentDetails(equipId) {
     return new Promise((resolve, reject) => {
@@ -271,7 +120,6 @@ const EquipmentWorkFlows = ({
             for (let i = 0; i < res.rows.length; i++) {
               equipments.push(res.rows.item(i));
             }
-
             resolve(equipments);
           },
           (_, error) => reject(error)
@@ -280,76 +128,28 @@ const EquipmentWorkFlows = ({
     });
   }
 
-  const getWorkFlows = React.useCallback(async () => {
+  const getWorkFlows = async () => {
     setLoading(true);
     const equipId = route?.params?.equipmentId;
-    const res = await fetchEquipmentDetails(equipId);
-
-    setworkflows(res);
-    setworkflowsFilter(res);
+    if (isConnected) {
+      const specificEquipment = await getEquipInterfaceNumber(equipId);
+      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      if (res?.total_count > 0) {
+        setworkflows(res.data);
+        setworkflowsFilter(res.data);
+      }
+    } else {
+      const res = await fetchEquipmentDetails(equipId);
+      setworkflows(res);
+      setworkflowsFilter(res);
+    }
     setLoading(false);
+  };
+
+  useEffect(() => {
+    getWorkFlows();
   }, [route?.params?.equipmentId]);
 
-  const DeleteWorkFlows = React.useCallback(async () => {
-    const res = await deleteWorkFlowAsync(
-      delworkflowId,
-      delworkordWrkflowId,
-      sono,
-    );
-
-    if (res.success) {
-      const result = await deleteWorkorderWorkflows(delworkordWrkflowId);
-      if (result) {
-        Alert.alert(Strings.DELETESUCCESS);
-        const deletedWFArr = workflows.filter(
-          item => item.work_order_workflow_id !== delworkordWrkflowId,
-        );
-        setworkflows(deletedWFArr);
-        SetDeleteWorkFlowModalVisible(false);
-      }
-    }
-  }, [delworkflowId, delworkordWrkflowId, sono, workflows]);
-  useFocusEffect(
-    React.useCallback(() => {
-      setServiceId('');
-      setEquipmentId('');
-      setWorkflowId('');
-      getWorkFlows();
-    }, [getWorkFlows]),
-  );
-
-  function chunkArray(arr, size) {
-    const chunkedArr = [];
-    let index = 0;
-    while (index < arr.length) {
-      const chunk = arr.slice(index, index + size);
-      chunkedArr.push(chunk);
-      index += size;
-    }
-    return chunkedArr;
-  }
-
-  const handlerLongClick = tag => {
-    setDeleteTagModalVisible(true);
-    SetDeleteTag(tag);
-  };
-
-  const handlerClick = tag => {
-    setTagNameModalVisible(true);
-    SetTagFullName(tag);
-  };
-
-  const handleTagDeletePush = tagId => {
-    const updatedWorkflows = workflows.map(workflow => {
-      if (workflow.work_order_workflow_id === workorderworkflowId) {
-        const updatedTags = workflow.tags.filter(tag => tag.id !== tagId);
-        return {...workflow, tags: updatedTags};
-      }
-      return workflow;
-    });
-    setworkflows(updatedWorkflows);
-    setWorkorderworkflowId('');
-  };
 
   const setCompleteWoFun = React.useCallback(
     async newJobStatus => {
@@ -389,7 +189,7 @@ const EquipmentWorkFlows = ({
     [handleWoStatusFun, sono, workflows],
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
       newStatus => {
@@ -411,6 +211,10 @@ const EquipmentWorkFlows = ({
               .toLowerCase()
               .includes(lowercaseText) ||
             item?.work_order_id
+              ?.toString()
+              ?.toLowerCase()
+              .includes(lowercaseText) ||
+            item?.interface_number
               ?.toString()
               ?.toLowerCase()
               .includes(lowercaseText),
@@ -555,60 +359,8 @@ const EquipmentWorkFlows = ({
               </View>
             </View>
           )}
-          <ColorModal
-            handlecolorModal={() => setColorModalVisible(false)}
-            handleCloseModal={ColorModalVisible}
-            navigation={navigation}
-            serviceId={serviceId}
-            equipmentId={equipmentId}
-            workflowId={workflowId}
-            work_order_workflow_id={workorderwfId}
-            onNewTagPush={handleNewTagPush}
-            workorderworkflowId={workorderworkflowId}
-            onNewTagPushWorkFlow={handleNewTagPush}
-            handleClearAction={handleClearAction}
-          />
-          <CompleteWoModal
-            handleCompleteWoModal={() => setCompleteWoModalVisible(false)}
-            handleWoCloseModal={CompleteWoModalVisible}
-            navigation={navigation}
-            completeData={workflowData}
-          />
-          <DeleteWorkFlowModal
-            handleDeleteWorkFlowModal={() =>
-              SetDeleteWorkFlowModalVisible(false)
-            }
-            handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
-            DeleteWorkFlowsFun={DeleteWorkFlows}
-            navigation={navigation}
-            workflow={delworkflowId}
-            delobject={deleteobj}
-            route={route}
-          />
-          <WorkflowErrorModal
-            handleAddWorkFlowModal={() => setRequiredStepsVisibleVisible(false)}
-            handleAddWorkFlowCloseModal={requiredStepsVisible}
-            requiredSteps={requiredSteps}
-          />
-          <TagNameModal
-            handleTagNameModal={() => setTagNameModalVisible(false)}
-            handleTagNameCloseModal={TagNameModalVisible}
-            navigation={navigation}
-            tagfullname={TagFullName}
-          />
-          <DeleteTagModal
-            handleDeleteTagModal={() => setDeleteTagModalVisible(false)}
-            handleDeleteTagCloseModal={DeleteTagModalVisible}
-            navigation={navigation}
-            tagname={DeleteTag}
-            onHandleTagDeletePush={handleTagDeletePush}
-            action={EquipmentWorkFlows_Values.workflow}
-          />
-          <ErrorMsgModal
-            props={() => setErrorMsgVisible(false)}
-            props3={ErrorMsgVisible}
-            message={ErrorMsg}
-          />
+     
+          
         </View>
       )}
     </ScrollView>
