@@ -621,15 +621,21 @@ const onFocusInput = () => {
                         
 
 const onBlurTextInput = () => {
+  hideKeyboardDone();
+
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.delete(id);
-  // use textInputValue state, not buffer, since state is always current
+
   debouncedAddInputFunction(item, textInputValue, '');
 };
-                        const onFocusTextInput = () => {
+
+const onFocusTextInput = () => {
+  if (shouldShowDoneButton) showKeyboardDone();
+
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.add(id);
 };
+
 const onBlurInput = () => {
                           hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
@@ -753,6 +759,9 @@ const onKeyboardClose = () => {
 const isGeneralTextInput =
   item?.numeric_type === 'General Fields' &&
   item?.numeric_unit === 'Text Input';
+
+  const shouldShowDoneButton =
+  Platform.OS === 'ios' && isGeneralTextInput;
 
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleOpenAttachPicker = useCallback(() => {
