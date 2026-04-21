@@ -108,14 +108,13 @@ const ITEM_SIZE =
         `SELECT a.* FROM attachment a
          INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
          INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
-         WHERE asgn.technician_code = ?
-         AND al.sponsor_id = ?
+         WHERE al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'image%'
            OR a.file_type LIKE 'video%'
            OR a.file_type LIKE 'signature%'
            OR a.file_type LIKE 'audio%')`,
-        [emp_id, String(sponsor_id), startDate, endDate],
+        [String(sponsor_id), startDate, endDate],
         (_, results) => {
           const gallery = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -129,12 +128,11 @@ const ITEM_SIZE =
         `SELECT a.* FROM attachment a
          INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id
          INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
-         WHERE asgn.technician_code = ?
-         AND al.sponsor_id = ?
+         WHERE al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'application%'
            OR a.file_type LIKE 'text/plain%')`,
-        [emp_id, String(sponsor_id), startDate, endDate],
+        [String(sponsor_id), startDate, endDate],
         (_, results) => {
           const docs = [];
           for (let i = 0; i < results.rows.length; i++) {
