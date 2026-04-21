@@ -19,6 +19,7 @@ import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStor
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
 import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
+import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
 
 const SectionHeaderMainRow = ({
     section,
@@ -389,7 +390,7 @@ const safePressIn = useCallback((action) => {
     return (
         <View>
             <Pressable
-                testID="woFlow"
+               testID={workflows_test_ids.workflow_form}
                 onPressIn={() =>
     safePressIn(() =>
       headerExpandHandler(section.work_order_workflow_id)
@@ -404,7 +405,8 @@ const safePressIn = useCallback((action) => {
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                            <Pressable
+                            <Pressable 
+                            testID={workflows_test_ids.workflow_status_checkbox}
                                   onPressIn={() =>
     safePressIn(() =>
       handleOpenRequiredStepsModal(section)

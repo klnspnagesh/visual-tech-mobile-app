@@ -81,7 +81,7 @@ import EquipScanErrorModal from './EquipScanErrorModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { EquipmentTestIds } from '../../utils/AutomationTestId';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate } from '../../services/AIServices';
@@ -1980,7 +1980,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     )
                   ] = event.nativeEvent.layout;
                 }}
-                testID={EquipmentTestIds.equipSerial}
+                testID={equipment_test_ids.equipment_serial}
                 placeholder={equipementUI_keys.SerialNumber_Placeholder}
                 value={serial || String(equipSeqNo)}
                 editable={!Boolean(activeDropdownId)}
@@ -2123,7 +2123,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     )
                   ] = event.nativeEvent.layout;
                 }}
-                testID={EquipmentTestIds.equipLocation}
+                testID={equipment_test_ids.equipment_location}
                 placeholder={
                   equipementUI_keys.EquipLocation_Placeholder
                 }
@@ -2228,7 +2228,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     )
                   ] = event.nativeEvent.layout;
                 }}
-                testID={EquipmentTestIds.equipNotes}
+                testID={equipment_test_ids.equipment_notes}
                 placeholder={equipementUI_keys.Note_Placeholder}
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}

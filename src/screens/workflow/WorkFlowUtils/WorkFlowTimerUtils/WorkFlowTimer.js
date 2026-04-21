@@ -4,6 +4,7 @@ import Svg, { Circle, Line } from "react-native-svg";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors from "../../../../utils/Colors";
 import { scale } from "../../../../utils/Responsive";
+import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 
 const SIZE = 22; // 🔥 reduced size
 const CENTER = SIZE / 2;
@@ -94,7 +95,7 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
 
   return (
     <View style={{ justifyContent: "center", alignItems: "center",paddingHorizontal:scale(2) }}>
-      <Pressable onPress={() => handleClick(woWorkflowId)}>
+      <Pressable testID={workflows_test_ids.workflow_timer_button} onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
           <Icon name="access-time" size={26} color={Colors.black2} />

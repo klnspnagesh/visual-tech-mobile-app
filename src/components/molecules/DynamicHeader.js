@@ -71,7 +71,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
-import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { workflows_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -810,7 +810,7 @@ const navigateToCustomerScreen = () => {
           <View style={styles.buttonContainerStyle}>
             <Pressable      
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-            testID={WorkOrderTestIds.WoEdit}
+            testID={work_order_test_ids.work_order_edit}
              onPress={navigateToEditWorkOrderHandler}
              >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -824,7 +824,7 @@ const navigateToCustomerScreen = () => {
           <View style={styles.buttonContainerStyle}>
             <Pressable
              hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-             testID={WorkOrderTestIds.woHeaderAttachmentAddIcon}
+             testID={work_order_test_ids.work_order_header_attachment_add_icon}
               onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
             </Pressable>
@@ -837,7 +837,7 @@ const navigateToCustomerScreen = () => {
               pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
               <Pressable
-                testID={WorkflowsTestIds.addWorkflowsButton}
+                testID={workflows_test_ids.add_workflows_button}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
                 <AddIcon
@@ -895,7 +895,7 @@ const closeSyncErrorModal = () => {
          
    {config && (
   <Pressable
-    testID={WorkOrderTestIds.woNameOnHeader}
+    testID={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
     style={styles.mainNameView}   // 🔥 prevents overflow
   >
@@ -934,7 +934,7 @@ const closeSyncErrorModal = () => {
           <Pressable 
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader} 
-          testID={WorkflowsTestIds.wfActionHeaderDots}>
+          testID={workflows_test_ids.workflow_action_header_dots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
@@ -948,7 +948,7 @@ const closeSyncErrorModal = () => {
         <View style={styles.direction}>
           <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-          testID={WorkOrderTestIds.woHeaderCustName}
+          testID={work_order_test_ids.work_order_header_customer_name}
           onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}

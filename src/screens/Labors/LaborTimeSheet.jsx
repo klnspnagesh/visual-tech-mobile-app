@@ -16,6 +16,7 @@ import ArrowIcon from "../../assets/Images/arrow.svg";
 import EditIcon from "../../assets/Images/EditPencil.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
+import { labor_test_ids } from "../../utils/AutomationTestId";
 
 /* =======================================================
     ⭐ ROW COMPONENT (MEMOIZED + RESPONSIVE)
@@ -48,6 +49,7 @@ const Row = memo(
 
         {/* Start Time */}
         <Pressable
+        testID={labor_test_ids.labor_time_sheet_start_time}
           onPress={() => onEdit(item, "START")}
           style={styles.timeCol}
         > {item?.start_time ? (
@@ -61,6 +63,7 @@ const Row = memo(
 
         {/* End Time */}
         <Pressable
+         testID={labor_test_ids.labor_time_sheet_end_time}
           onPress={() => onEdit(item, "END")}
           style={[styles.timeCol, { marginLeft: 10 }]}
         >
@@ -225,7 +228,7 @@ const calculateTotalHours = useCallback(() => {
 
       {/* Header */}
       <View style={styles.mainView}>
-        <Pressable onPress={navigation.goBack} style={styles.backButtonView}>
+        <Pressable testID={labor_test_ids.labor_time_sheet_back} onPress={navigation.goBack} style={styles.backButtonView}>
           <ArrowIcon width={28} height={28} />
         </Pressable>
 
@@ -239,13 +242,13 @@ const calculateTotalHours = useCallback(() => {
       {/* Filters */}
       {data.length > 0 && (
         <View style={styles.filterRow}>
-          <Pressable style={styles.filterBtn}>
+          <Pressable testID={labor_test_ids.labor_time_filter_time} style={styles.filterBtn}>
             <Text style={styles.filterText}>Time</Text>
           </Pressable>
-          <Pressable style={styles.filterBtn}>
+          <Pressable testID={labor_test_ids.labor_time_filter_today} style={styles.filterBtn}>
             <Text style={styles.filterText}>Today</Text>
           </Pressable>
-          <Pressable style={styles.filterBtn}>
+          <Pressable testID={labor_test_ids.labor_time_filter_clock_in} style={styles.filterBtn}>
             <Text style={styles.filterText}>Clock In</Text>
           </Pressable>
         </View>

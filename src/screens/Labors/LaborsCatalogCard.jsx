@@ -10,6 +10,7 @@ import Colors from '../../utils/Colors';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { LABORDETAILS } from '../../utils/constants';
 import { alignProps, FlexProps, FontsFamily } from '../../utils/Values';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
 
@@ -36,7 +37,7 @@ const LaborsCatalogCard = ({ product, navigation }) => {
     });
   }
   return (
-    <Pressable onPress={handleLaborDetails}>
+    <Pressable testID={labor_test_ids.labor_catalog_card} onPress={handleLaborDetails}>
       <View style={styles.card}>
 
         <View style={styles.content}>

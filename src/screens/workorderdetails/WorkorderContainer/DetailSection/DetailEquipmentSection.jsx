@@ -17,7 +17,7 @@ import Strings from '../../../../utils/Strings';
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
-import { EquipmentTestIds } from '../../../../utils/AutomationTestId';
+import { equipment_test_ids } from '../../../../utils/AutomationTestId';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
@@ -222,7 +222,7 @@ useEffect(() => {
                   {createEqpenable === true && (
                     <Pressable
                       style={WoDetailsStyles.touchWrapper}
-                      testID={EquipmentTestIds.woEquipmentPlus}
+                      testID={equipment_test_ids.work_order_equipment_plus}
                       onPress={handleEquipmentNavigation}>
                       <Icon
                         name={Strings.ADDPLUS}

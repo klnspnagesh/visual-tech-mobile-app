@@ -55,7 +55,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
-import { CustomerTestIds } from '../../utils/AutomationTestId';
+import { customer_test_ids } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -772,7 +772,7 @@ const renderNameView = useCallback(
     switch (title) {
       case Strings.TITLECUSTINFO:
         return (
-          <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
+          <Pressable testID={customer_test_ids.customer_info_edit} onPress={handleIconPress}>
             <EditPencilIcon width={24} height={24} />
           </Pressable>
         );

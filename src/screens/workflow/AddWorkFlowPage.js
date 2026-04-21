@@ -104,7 +104,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
-import { WorkflowsTestIds } from '../../utils/AutomationTestId';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 
 import CustomIcon from '../../components/atoms/CustomIcon';
@@ -1399,7 +1399,7 @@ const HandleWrkflwErrClose = () => {
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
                   <Pressable 
-                    testID={WorkflowsTestIds.addWorkflowsBackButton}
+                    testID={workflows_test_ids.add_workflows_button}
                     disabled={spinnerSave}
                     onPress={handleBackButton}
                   >
@@ -1420,7 +1420,7 @@ const HandleWrkflwErrClose = () => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <Pressable testID='WorkFlowSaveClick' onPress={handleButtonClick}>
+                  <Pressable testID={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
                     <SaveIcon width={26} height={26} />
                   </Pressable>
                 )}

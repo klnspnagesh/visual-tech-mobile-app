@@ -14,6 +14,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const VideoModal = ({
   handleVideoModal,
@@ -90,7 +91,7 @@ const VideoModal = ({
           </Pressable>
           {/* Record Button */}
           <Pressable
-            testID='Record'
+            testID={workflows_test_ids.workflow_video_record}
             style={[styles.recordButton, RecVideo && styles.recordingButton]}
             disabled={isSaving}
             onPress={() =>

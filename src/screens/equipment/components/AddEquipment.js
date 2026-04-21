@@ -36,7 +36,7 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { postTagsAsync } from '../../../services/TagService';
 import { deleteTagAsync, deleteTagByIdLocal } from '../../../services/WorkOrderService';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import { EquipmentTestIds } from '../../../utils/AutomationTestId';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
@@ -657,7 +657,7 @@ const AddEquipment = ({route, navigation}) => {
       <View style={{height: 37, marginTop: 10}}>
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          testID={EquipmentTestIds.createNewEquipButton}
+          testID={equipment_test_ids.create_new_equipment_button}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>

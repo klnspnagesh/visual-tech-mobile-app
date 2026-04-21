@@ -50,7 +50,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { ModalTestIds } from '../../../utils/AutomationTestId';
+import { modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
@@ -287,7 +287,7 @@ const WoStatusUpdateModal2 = ({
 
           {/* Close Button */}
           <View>
-            <Pressable testID={ModalTestIds.updateWo2StatusModalClose} 
+            <Pressable testID={modal_test_ids.update_work_order_2_status_modal_close} 
               hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
              onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -304,7 +304,7 @@ const WoStatusUpdateModal2 = ({
     return (
       <Animated.View style={styles.fixedBottomButtons}>
      <DynamicButton
-          testID={ModalTestIds.updateWo2StatusModalCancel}
+          testID={modal_test_ids.update_work_order_2_status_modal_cancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -314,7 +314,7 @@ const WoStatusUpdateModal2 = ({
 
 
          <DynamicButton
-          testID={ModalTestIds.updateWo2StatusModalSave}
+          testID={modal_test_ids.update_work_order_2_status_modal_save}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}

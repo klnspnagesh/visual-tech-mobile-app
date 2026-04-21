@@ -667,7 +667,7 @@ const AddEditNoteNewModal = React.memo(({
 
                 <View style={styles.buttons}>
                   <DynamicButton
-                    testID='cancelNote'
+                    testID={notes_test_ids.note_cancel_button}
                     title={Strings.CANCEL}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}

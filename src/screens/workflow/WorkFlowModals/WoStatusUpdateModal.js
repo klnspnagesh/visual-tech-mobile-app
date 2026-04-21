@@ -45,7 +45,7 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
-import { ModalTestIds } from '../../../utils/AutomationTestId';
+import { modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
@@ -305,7 +305,7 @@ useEffect(() => {
 
           {/* Close Button */}
           <View>
-            <Pressable testID={ModalTestIds.updateWoStatusModalClose} 
+            <Pressable testID={modal_test_ids.update_work_order_status_modal_close} 
               hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
               onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -364,7 +364,7 @@ useEffect(() => {
       <Animated.View style={styles.fixedBottomButtons}>
        
         <DynamicButton
-          testID={ModalTestIds.updateWoStatusModalCancel}
+          testID={modal_test_ids.update_work_order_status_modal_cancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -373,7 +373,7 @@ useEffect(() => {
         />
 
          <DynamicButton
-          testID={ModalTestIds.updateWoStatusModalSave}
+          testID={modal_test_ids.update_work_order_status_modal_save}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}

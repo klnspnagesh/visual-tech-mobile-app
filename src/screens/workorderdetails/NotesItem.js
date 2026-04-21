@@ -30,7 +30,7 @@ import { HandleModeChange } from '../../utils/OrientationChange';
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import UserAvatar from 'react-native-user-avatar';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
-import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { notes_test_ids, WorkOrderTestIds } from '../../utils/AutomationTestId';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 const NotesItem = ({
@@ -212,7 +212,7 @@ useEffect(() => {
                 </View>
 
                 {showDeleteIcon && (
-                  <Pressable testID='NoteDel'
+                  <Pressable testID={notes_test_ids.note_delete_button}
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}

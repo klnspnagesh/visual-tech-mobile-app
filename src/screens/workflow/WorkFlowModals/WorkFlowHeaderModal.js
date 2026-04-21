@@ -39,6 +39,7 @@ import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { workflows_test_ids } from '../../../utils/AutomationTestId';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -173,7 +174,7 @@ const WorkFlowHeaderModal = ({
                       pointerEvents={
                         (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
                       }>
-                      <Pressable onPress={handleUpdateStatus}
+                      <Pressable testID={workflows_test_ids.workflow_update_status} onPress={handleUpdateStatus}
                         style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
                       >
                         <View style={ToggleSwitchStyles.headerModal}>
@@ -199,6 +200,7 @@ const WorkFlowHeaderModal = ({
                     JobStatusValue?.complete_status == 1 ? 'none' : 'auto'
                   }>
                   <Pressable
+                  testID={workflows_test_ids.workflow_menu_icon}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
@@ -219,7 +221,8 @@ const WorkFlowHeaderModal = ({
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
-                  <Pressable
+                  <Pressable 
+                    testID={workflows_test_ids.workflow_step_mode}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
 
@@ -257,7 +260,8 @@ const WorkFlowHeaderModal = ({
                   </Pressable>
                 </View>
 
-                <Pressable
+                <Pressable 
+                testID={workflows_test_ids.workflow_share}
                   onPress={() => {
                     shareOptionModalFun(item);
                     handleWorkFlowHeaderModal();

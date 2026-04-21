@@ -18,6 +18,7 @@ import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../../utils/AutomationTestId';
 let statusArr = [];
 const FilterImg = '../../../../assets/Images/Status.png';
 
@@ -91,6 +92,7 @@ const CommunicationStatusModal = ({
         visible={Visible}
         onRequestClose={closeModal}>
         <Pressable
+          testID={communication_test_ids.communication_status_modal_backdrop}
           style={CommunicationStatusModalStyle.container}
           onPress={closeModal}>
           <View style={CommunicationStatusModalStyle.mainView}>
@@ -98,7 +100,7 @@ const CommunicationStatusModal = ({
               <View
                 style={CommunicationStatusModalStyle.modalView(orientation)}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
-                  <Pressable onPress={closeModal}>
+                  <Pressable testID={communication_test_ids.communication_status_modal_cancel} onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
                         style={CommunicationStatusModalStyle.statusText(
@@ -115,6 +117,7 @@ const CommunicationStatusModal = ({
                     </View>
                   </Pressable>
                   <Pressable
+                    testID={communication_test_ids.communication_status_read_filter}
                     onPress={() => statusSelectFun(ComStatus.READ)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -136,6 +139,7 @@ const CommunicationStatusModal = ({
                     </View>
                   </Pressable>
                   <Pressable
+                  testID={communication_test_ids.communication_status_unread_filter}
                     onPress={() => statusSelectFun(ComStatus.UNREAD)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -156,7 +160,8 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </Pressable>
-                  <Pressable
+                  <Pressable 
+                  testID={communication_test_ids.communication_status_voicemail_filter}
                     onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -177,7 +182,8 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </Pressable>
-                  <Pressable
+                  <Pressable 
+                  testID={communication_test_ids.communication_status_missed_call_filter}
                     onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text

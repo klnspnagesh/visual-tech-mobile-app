@@ -45,7 +45,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { ModalTestIds } from '../../utils/AutomationTestId';
+import { modal_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
 
@@ -337,7 +337,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 </View>
                 <Pressable 
                 hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
-                testID={ModalTestIds.tagModalCloseIcon} 
+                testID={modal_test_ids.tag_modal_close_icon} 
                 onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
