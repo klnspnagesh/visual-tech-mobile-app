@@ -132,7 +132,7 @@ const setSocketUpdate = useCallback(
           if (obj?.reference_type !== notesTagsTypes.work_order) break;
 
           if (operation === 'DELETE') {
-            store.deleteTagById(obj?.id, obj?.reference_id);
+            store.deleteTagById(obj?.id ?? obj?.tag_id, obj?.reference_id);
           } else {
             store.upsertTagById(
               { ...obj, id: obj?.tag_id },
