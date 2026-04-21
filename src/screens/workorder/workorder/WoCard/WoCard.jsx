@@ -36,6 +36,8 @@ import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
+import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+
 
 
 const WoCard = ({assignmentId, params, navigation, openModal}) => {
@@ -43,6 +45,8 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
+ const { subscribedPackages } = UseAppContext();  
+ const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
 
   const orientation = HandleModeChange();
 
@@ -112,7 +116,6 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
 
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Customer = useAssignmentCustomer(assignmentId);
-  const { subscribedPackages } = UseAppContext();
 
   const navigateTo = useCallback((screen) => async () => {
     const {

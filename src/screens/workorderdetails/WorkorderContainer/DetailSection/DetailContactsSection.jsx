@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useRef, useCallback, useMemo, useState } from 'react';
+import React, { memo, useLayoutEffect, useEffect, useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable } from 'react-native';
 import {
     Collapse,
@@ -26,8 +26,10 @@ import { getContactList } from '../../../../services/CreateWoService';
 import { scale } from '../../../../utils/Responsive';
 import { TextInput } from 'react-native-paper';
 import Search from '../../../workorder/search/Search';
+import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 
-const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) => {
+const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId, onInputFocus}) => {
+const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize, iconSize } = useFontSize();
   const [additionalContacts, setAdditionalContacts] = useState([]);
   const iconSizeValue = increaseIconSize(20, iconSize);
@@ -164,6 +166,12 @@ const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId}) =>
         handleAdditionalContactsData();
     }, [contactsById?.contact_id]);
 
+  useEffect(() => {
+    if (search.length > 0) {
+      handleFocus();
+    }
+  }, [filteredContacts?.length]);
+
  const handleAdditionalContactsData = async () => {
   const contacts = await getContactList(custNo);
 
@@ -190,6 +198,8 @@ const searchFilterFunction = (text) => {
     setFilteredContacts(additionalContacts);
   }
 };
+
+
 
     return (
       <>
@@ -262,7 +272,11 @@ const searchFilterFunction = (text) => {
               {`Additional Contacts(${additionalContacts?.length})`}:
             </Text>
              {(filteredContacts?.length >= 1 || search.length !== 0) &&
-              <View style={{ marginTop: 6 }}>
+              <View
+  style={{ marginTop: 6 }}
+  ref={searchContainerRef}
+  onTouchStart={handleFocus}
+>
         <Search
           onChangeText={text => searchFilterFunction(text)}
           placeholder={Strings.ContactsSearch}
@@ -282,6 +296,7 @@ const searchFilterFunction = (text) => {
           borderBottomWidth={4}
           borderBottomColor={Colors.shadowColor}
           isIconVisible={true}
+          onFocus={handleFocus}
         />
       </View>
 }
