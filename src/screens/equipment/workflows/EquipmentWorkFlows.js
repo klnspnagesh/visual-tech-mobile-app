@@ -53,7 +53,6 @@ const EquipmentWorkFlows = ({
   navigation,
   handleWoStatusFun,
 }) => {
-  console.log(route,'AHSGDAHSDHAGS')
   const {saveFlagForTabRender} = useTabData();
   const statusData = useWorkflowUIStore(state => state.statusData);
   const {fontSize} = useFontSize();
@@ -80,23 +79,22 @@ const EquipmentWorkFlows = ({
     setcustNameFromdb(customerNameFromDb);
   };
 
-  useEffect(() => {
-    getcustName();
-  }, []);
+useEffect(() => {
+  getcustName();
 
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const LocalExpandedLabel = await getUserFromStorageAsync(
-          EquipmentWorkFlows_Values.ExpandedLabel,
-        );
-        setExpandedLabel(LocalExpandedLabel || []);
-      } catch (error) {}
+  const fetchData = async () => {
+    try {
+      const LocalExpandedLabel = await getUserFromStorageAsync(
+        EquipmentWorkFlows_Values.ExpandedLabel,
+      );
+      setExpandedLabel(LocalExpandedLabel || []);
+    } catch (error) {
+      // optional: handle error
     }
-    fetchData();
-  }, []);
+  };
 
+  fetchData();
+}, []);
 
 
   function fetchEquipmentDetails(equipId) {
@@ -204,7 +202,6 @@ const EquipmentWorkFlows = ({
   }, [setCompleteWoFun]);
 
   const searchFilterFunction = text => {
-    console.log(text,workflowsFilter,'hrgbfhybgefhe4')
     const lowercaseText = text.toLowerCase();
     const searchResults = text
       ? [...workflowsFilter].filter(
