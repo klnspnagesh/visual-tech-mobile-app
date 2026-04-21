@@ -164,6 +164,7 @@ export const insertEquipment = async (
       sponsor_id,
       active,
       unit_reference,
+      interface_number,
       extra_field_1,
       extra_field_2,
       extra_field_3,
@@ -196,7 +197,7 @@ export const insertEquipment = async (
       extra_field_30,
       note,
       uuid_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `,
           [
             item.equipment_id || 0, // assuming item object has an equipment_id
@@ -217,6 +218,7 @@ export const insertEquipment = async (
             sponcer_id || 0, // assuming item object has a sponsor_id property
             item.active, // assuming item object has an active property
             item.unit_reference || '', // assuming item object has a unit_reference property
+            item?.interface_number || '',
             item?.additionalFieldsObj?.extra_field_1 || '', // extra_field_1
             item?.additionalFieldsObj?.extra_field_2 || '', // extra_field_2
             item?.additionalFieldsObj?.extra_field_3, // extra_field_3
