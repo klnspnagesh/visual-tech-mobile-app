@@ -32,6 +32,7 @@ import { showKeyboardDone, hideKeyboardDone } from '../../../../components/Keybo
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { useWorkflowContext } from '../../WorkflowContext';
+import CustomTextInputField from '../../../../components/CustomTextInputField';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
@@ -127,6 +128,10 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
     if (note === 'Add Input Field' || note === 'Enter Value') return '';
     return note ?? '';
   };
+  
+  const [textInputValue, setTextInputValue] = useState(() => 
+  normalizeServerNote(item?.content_note)
+);
 
   const getDisplayValue = (item) => {
     const id = String(item?.workorder_step_id ?? '');
@@ -612,6 +617,19 @@ const onFocusInput = () => {
                           if (id) focusedIdsRef.current.add(id);
                           if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
                         }
+
+                        
+
+const onBlurTextInput = () => {
+  const id = String(item?.workorder_step_id ?? '');
+  if (id) focusedIdsRef.current.delete(id);
+  // use textInputValue state, not buffer, since state is always current
+  debouncedAddInputFunction(item, textInputValue, '');
+};
+                        const onFocusTextInput = () => {
+  const id = String(item?.workorder_step_id ?? '');
+  if (id) focusedIdsRef.current.add(id);
+};
 const onBlurInput = () => {
                           hideKeyboardDone();
                           const id = String(item?.workorder_step_id ?? '');
@@ -638,6 +656,24 @@ const onBlurInput = () => {
                         
 }
 
+// const onChangeInputText = (txt) => {
+//   const isNumberPad =
+//     item?.numeric_type !== 'General Fields' ||
+//     (item?.numeric_type === 'General Fields' &&
+//       item?.numeric_unit !== 'Text Input' &&
+//       item?.numeric_unit !== 'Email input');
+
+//   const sanitizedText = isNumberPad
+//     ? (txt?.replace(/[^0-9.]/g, '') ?? '')
+//     : (txt ?? '');
+
+//   handleTextChange(
+//     sanitizedText,
+//     item,
+//     getShorterForm(item?.numeric_type, item?.numeric_unit)
+//   );
+
+// }
 const onChangeInputText = (txt) => {
   const isNumberPad =
     item?.numeric_type !== 'General Fields' ||
@@ -648,6 +684,11 @@ const onChangeInputText = (txt) => {
   const sanitizedText = isNumberPad
     ? (txt?.replace(/[^0-9.]/g, '') ?? '')
     : (txt ?? '');
+
+  // ← update local state so TextInput re-renders immediately
+  if (isGeneralTextInput) {
+    setTextInputValue(sanitizedText);
+  }
 
   handleTextChange(
     sanitizedText,
@@ -707,6 +748,11 @@ const onKeyboardClose = () => {
       item?.numeric_unit !== 'Email input'
     )
   );
+
+
+const isGeneralTextInput =
+  item?.numeric_type === 'General Fields' &&
+  item?.numeric_unit === 'Text Input';
 
   // ── Reads registered callbacks from store — no duplicate processing ──────
   const handleOpenAttachPicker = useCallback(() => {
@@ -1357,7 +1403,7 @@ const onKeyboardClose = () => {
 
                 <View style={[WorkFlowStyles.textInptStyle, styles.dateDisplay(item?.numeric_type)]}>
                   <View style={WorkFlowStyles.searchandtextView}>
-                    <View>
+                    <View style={{width:'100%'}}>
                       {item?.numeric_type === 'Time' ? (
                           item?.numeric_unit === 'Hours' ||
                             item?.numeric_unit === 'Minutes' ||
@@ -1567,7 +1613,7 @@ const onKeyboardClose = () => {
                         </View>
                       ) : (
                         <View>
-                          <TextInput
+                          {/* <TextInput
                             testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                             style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
                             onFocus={onFocusInput}
@@ -1595,7 +1641,131 @@ const onKeyboardClose = () => {
                             maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
                             submitBehavior="submit"
                             onSubmitEditing={onKeyboardClose}
-                          />
+                          /> */}
+                          {/* <TextInput
+  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+  style={[
+    WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
+    isGeneralTextOrEmail && styles.redInput   // 🔥 APPLY RED
+  ]}
+  onFocus={onFocusInput}
+  editable={statusData?.complete_status != 1}
+  onBlur={onBlurInput}
+  onChangeText={onChangeInputText}
+  value={getDisplayValue(item)}
+
+  keyboardType={isGeneralTextOrEmail ? 'default' : 'decimal-pad'}
+
+  placeholder={
+    item?.numeric_type === 'General Fields'
+      ? item?.numeric_unit === 'Email input'
+        ? 'Enter E-mail'
+        : item?.numeric_unit === 'Phone number input'
+          ? 'Enter Phone Number'
+          : 'Enter Value'
+      : 'Enter Value'
+  }
+
+  placeholderTextColor="#CCCCCC"
+  textAlign="left"
+  maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+  submitBehavior="submit"
+  onSubmitEditing={onKeyboardClose}
+
+  multiline={isGeneralTextOrEmail}        // ✅ multiline
+  numberOfLines={isGeneralTextOrEmail ? 4 : 1}
+/> */}
+
+
+{/* <TextInput
+  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+  style={[
+    WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
+    isGeneralTextInput && styles.redInput   // 🔥 ONLY Text Input
+  ]}
+  onFocus={onFocusInput}
+  editable={statusData?.complete_status != 1}
+  onBlur={onBlurInput}
+  onChangeText={onChangeInputText}
+  value={getDisplayValue(item)}
+
+  keyboardType={isGeneralTextInput ? 'default' : 'decimal-pad'}
+
+  placeholder={
+    item?.numeric_type === 'General Fields'
+      ? item?.numeric_unit === 'Email input'
+        ? 'Enter E-mail'
+        : item?.numeric_unit === 'Phone number input'
+        ? 'Enter Phone Number'
+        : 'Enter Value'
+      : 'Enter Value'
+  }
+
+  placeholderTextColor="#CCCCCC"
+  textAlign="left"
+  maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+  submitBehavior="submit"
+  onSubmitEditing={onKeyboardClose}
+
+  multiline={isGeneralTextInput}   // ✅ only for Text Input
+  numberOfLines={isGeneralTextInput ? 4 : 1}
+/> */}
+
+{isGeneralTextInput ? (
+  <>
+    <CustomTextInputField
+      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+      value={textInputValue}                  // ← state, not getDisplayValue
+      onChangeText={onChangeInputText}
+      onFocus={onFocusTextInput}
+      onBlur={onBlurTextInput}
+      editable={statusData?.complete_status != 1}
+      keyboardType="default"
+      placeholder="Enter Value"
+      submitBehavior="submit"
+      onSubmitEditing={onKeyboardClose}
+      WorkFlowCustomTextInput ={true}
+    />
+  </>
+
+) : (
+
+  //  KEEP OLD INPUT FOR EVERYTHING ELSE
+  <TextInput
+    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+    style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
+    onFocus={onFocusInput}
+    editable={statusData?.complete_status != 1}
+    onBlur={onBlurInput}
+    onChangeText={onChangeInputText}
+    value={getDisplayValue(item)}
+
+    keyboardType={
+      item?.numeric_type === 'General Fields' &&
+      item?.numeric_unit === 'Email input'
+        ? 'default'
+        : 'decimal-pad'
+    }
+
+    placeholder={
+      item?.numeric_type === 'General Fields'
+        ? item?.numeric_unit === 'Email input'
+          ? 'Enter E-mail'
+          : item?.numeric_unit === 'Phone number input'
+          ? 'Enter Phone Number'
+          : 'Enter Value'
+        : 'Enter Value'
+    }
+
+    placeholderTextColor="#CCCCCC"
+    textAlign="left"
+    maxLength={item?.numeric_unit === 'Phone number input' ? 12 : 50}
+    submitBehavior="submit"
+    onSubmitEditing={onKeyboardClose}
+  />
+
+)}
+
                           {genericFieldError.phoneNumber?.length > 0 && (
                             <Text style={styles.colorRed}>{genericFieldError.phoneNumber}</Text>
                           )}

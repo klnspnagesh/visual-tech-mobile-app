@@ -27,6 +27,7 @@ const CustomTextInputField = forwardRef((
          leftPrefix,
         valueLength,
         showCounter = false,
+        WorkFlowCustomTextInput = false
     }, ref) => {
 
     if (!preferancesVisibilty) return null;
@@ -54,7 +55,7 @@ const counterText =
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
             </Text>
             }
-            <View style={styles.fieldBoxView(errorBorder, isDisabled)}>
+            <View style={styles.fieldBoxView(errorBorder, isDisabled,WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
     )}
@@ -67,7 +68,7 @@ const counterText =
                         onChangeText={onChangeText}
                         style={styles.inputText}
                         editable={editable}
-                        placeholderTextColor={Colors.black}
+                        placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
                         maxLength={maxLength}
                         // returnKeyType='done'
                         keyboardType={keyboardType}
@@ -106,9 +107,13 @@ const styles = StyleSheet.create({
     requiredIconColor: {
         color: "#f00"
     },
-    fieldBoxView: (errorBorder, isDisabled) => ({
+    fieldBoxView: (errorBorder, isDisabled,WorkFlowCustomTextInput) => ({
         flexDirection: "row",
-        borderColor: errorBorder ? "#f00" : '#ccc',
+        borderColor: WorkFlowCustomTextInput
+        ? Colors.bgColor
+        : errorBorder
+        ? "#f00"
+        : "#ccc",
         borderWidth: 1,
         borderRadius: 8,
         backgroundColor: isDisabled ? Colors.gray5 : '',
