@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -7,8 +7,9 @@ import {
   RefreshControl,
   Pressable,
   KeyboardAvoidingView,
-  Platform
+  Platform,
 } from 'react-native';
+import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
 import {
   Collapse,
   CollapseHeader,
@@ -73,7 +74,7 @@ const WorkOrderDetails = ({ route, navigation }) => {
     interfacenumber,
     assignmentId
   } = route?.params;
-
+const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const [refreshing, setRefreshing] = useState(false);
@@ -93,9 +94,6 @@ const WorkOrderDetails = ({ route, navigation }) => {
   const [selComTypeModal, setSelComTypeModal] = useState(false);
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
-  const scrollRef = useRef(null);
-
-
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -209,12 +207,15 @@ const isFieldVisible = fieldName =>
   return (
     <KeyboardAvoidingView
 style={{flex:1}}
- behavior={Platform.OS === "ios" ? "padding" : "height"}
- keyboardVerticalOffset={180}
+ behavior={Platform.OS === "ios" ? "padding" : undefined}
+//  keyboardVerticalOffset={180}
 >
     <ScrollView
       ref={scrollRef}
       style={WoDetailsStyles.mainView}
+      onScroll={onScrollUpdate}
+      scrollEventThrottle={16}
+       contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -230,13 +231,13 @@ style={{flex:1}}
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
-          {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} />}
+          {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
             additionalFieldsRes={additionalFields}
             assignmentId={assignmentId}
           />
 
-          <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} />
+          <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} onInputFocus={onInputFocus} />
 
           <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
             {subscribedPackages?.hasCommunications !== false && (
