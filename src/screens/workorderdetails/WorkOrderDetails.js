@@ -65,7 +65,7 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { WorkOrderTestIds } from '../../utils/AutomationTestId';
 
-const WorkOrderDetails = ({ route, navigation }) => {
+const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const {
     sono,
     custNo,
@@ -201,8 +201,8 @@ const isFieldVisible = fieldName =>
   }
 
   const handleCommuncationTypeModal = () => {
-      setSelComTypeModal(!selComTypeModal)
-  }
+    setSelComTypeModal(!selComTypeModal);
+  };
 
   return (
     <KeyboardAvoidingView
@@ -227,7 +227,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            (statusData?.complete_status == 1 || laburStatusHalt) ? Status.NONE : Status.AUTO
+            (statusData?.complete_status == 1 || laburStatusHalt || isReadOnly) ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 
@@ -307,8 +307,11 @@ style={{flex:1}}
             />)}
         </View>
       )}
+      {isReadOnly && (
+        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+      )}
     </ScrollView>
-      </KeyboardAvoidingView>
+    </KeyboardAvoidingView>
   );
 };
 
