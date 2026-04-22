@@ -196,12 +196,43 @@ export const UpdateReqBodyInTransactionBasedOnClientId = (client_id, transData) 
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
+        // ── Step 1: Update the record ─────────────────────────────────────
         tx.executeSql(
           'UPDATE Transactions SET transaction_data = ? WHERE client_id = ?',
           [transData, client_id],
-          (_, results) => {
-            console.log('Transactions Update Successfull:', results);
-            resolve(results);
+          (_, updateResult) => {
+            if (updateResult.rowsAffected === 0) {
+              reject(new Error('No transaction found for the given client_id'));
+              return;
+            }
+
+            // ── Step 2: Fetch the updated record ──────────────────────────
+            tx.executeSql(
+              'SELECT * FROM Transactions WHERE client_id = ?',
+              [client_id],
+              (_, selectResult) => {
+                if (selectResult.rows.length > 0) {
+                  const row = selectResult.rows.item(0);
+
+                  // Fix double-stringified transaction_data if needed
+                  try {
+                    let parsed = JSON.parse(row.transaction_data);
+                    if (typeof parsed === 'string') {
+                      parsed = JSON.parse(parsed);
+                    }
+                    row.transaction_data = parsed;
+                  } catch (_) {}
+
+                  resolve(row); // ✅ return the full updated row
+                } else {
+                  reject(new Error('Updated record not found'));
+                }
+              },
+              (_, error) => {
+                console.error('Select error after update:', error);
+                reject(error);
+              },
+            );
           },
           (_, error) => {
             console.error('Transactions Update error:', error);
@@ -219,7 +250,7 @@ export const UpdateReqBodyInTransactionBasedOnClientId = (client_id, transData) 
 
 export const insertTransactionAndInsertUuid = async (
   // UUID params
-  uuidItems,
+  primary_obj,
   uuid,
   // Transaction params
   tablename,
@@ -228,7 +259,6 @@ export const insertTransactionAndInsertUuid = async (
   serversync,
   clientId,
   requestUri,
-  transaction_data,
   exchangeId,
 ) => {
   const priorityValc = typeData => {
@@ -247,7 +277,7 @@ export const insertTransactionAndInsertUuid = async (
   };
 
   const uuidItem = {
-    ...uuidItems,
+    ...primary_obj,
     created_date: new Date().toISOString(),
   };
 
@@ -267,7 +297,7 @@ export const insertTransactionAndInsertUuid = async (
             serversync,
             clientId,
             requestUri,
-            JSON.stringify(transaction_data),
+            JSON.stringify(primary_obj),
             priorityValc(type),
             exchangeId,
           ],
@@ -311,33 +341,34 @@ export const insertTransactionAndInsertUuid = async (
               ],
               (_, uuidResult) => {
                 // ── Step 3: Fetch the inserted Transaction row ────────────
-                tx.executeSql(
-                  'SELECT * FROM Transactions WHERE transaction_id = ?',
-                  [transactionId],
-                  (_, selectResult) => {
-                    if (selectResult.rows.length > 0) {
-                      const row = selectResult.rows.item(0);
+                // tx.executeSql(
+                //   'SELECT * FROM Transactions WHERE transaction_id = ?',
+                //   [transactionId],
+                //   (_, selectResult) => {
+                //     if (selectResult.rows.length > 0) {
+                //       const row = selectResult.rows.item(0);
 
-                      // Fix double-stringified data if needed
-                      try {
-                        let parsed = JSON.parse(row.transaction_data);
-                        if (typeof parsed === 'string') {
-                          parsed = JSON.parse(parsed);
-                        }
-                        row.transaction_data = parsed;
-                      } catch (_) {}
+                //       // Fix double-stringified data if needed
+                //       try {
+                //         let parsed = JSON.parse(row.transaction_data);
+                //         if (typeof parsed === 'string') {
+                //           parsed = JSON.parse(parsed);
+                //         }
+                //         row.transaction_data = parsed;
+                //       } catch (_) {}
 
-                      resolve({
-                        transaction: row,         // full transaction row
-                        uuidInsertId: uuidResult.insertId, // uuid insert result
-                        transactionId,            // the transaction_id used
-                      });
-                    } else {
-                      reject(new Error('Inserted transaction row not found'));
-                    }
-                  },
-                  (_, error) => reject(error),
-                );
+                //       resolve({
+                //         transaction: row,         // full transaction row
+                //         uuidInsertId: uuidResult.insertId, // uuid insert result
+                //         transactionId,            // the transaction_id used
+                //       });
+                //     } else {
+                //       reject(new Error('Inserted transaction row not found'));
+                //     }
+                //   },
+                //   (_, error) => reject(error),
+                // );
+                resolve(transactionId);
               },
               (_, error) => reject(error),
             );

@@ -20,9 +20,11 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import {
+  checkForExistedTransaction,
   getTransactionIdFun,
   insertTransactionAndInsertUuid,
   insertTransactionFun,
+  UpdateReqBodyInTransactionBasedOnClientId,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
@@ -61,14 +63,12 @@ export const createWorkOrderasync = async (
     //   createWorkOrderData,
     //   isConnected,
     // );
+
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
-    let transactionResult;
-    // if(isConnected || actionTypeAdd){
-      transactionResult = await insertTransactionAndInsertUuid(
-        // UUID params
+    const insertNewTransaction = async () => {
+      return await insertTransactionAndInsertUuid(
         createWorkOrderData,
         activeUuid,
-        // Transaction params
         tableName?.work_order,
         actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT,
         actionTypeAdd ? 0 : createWorkOrderData.work_order_id,
@@ -78,9 +78,35 @@ export const createWorkOrderasync = async (
         createWorkOrderData,
         isConnected,
       );
-    // }else if(!actionTypeAdd){
-    //   console.log()
-    // }
+    };
+    let transactionResult;
+    if(isConnected || actionTypeAdd){
+      console.log(createWorkOrderData,route,activeUuid,'uyhedbgdjfvjdujgefedf')
+      transactionResult = await insertNewTransaction();
+    }else if(!actionTypeAdd){
+      console.log(createWorkOrderData,route,activeUuid,'createWorkOrderData')
+      const work_order_id = createWorkOrderData?.work_order_id
+      const woNum = Number(work_order_id);
+  
+      console.log(Number.isNaN(woNum),'rufhuehfuhgfeuhrub')
+
+      if (Number.isNaN(woNum)) { 
+        // for the WOs which were created in offline itself
+        const transaction_data = { ...createWorkOrderData, uuid_id: work_order_id }
+        const updatedTransaction = await UpdateReqBodyInTransactionBasedOnClientId(work_order_id, JSON.stringify(transaction_data));
+        transactionResult = {...updatedTransaction, transactionId: updatedTransaction?.transaction_id}
+        console.log(transactionResult,'jhefnubdcufubgfujed')
+      } else{
+        // for the WOs which were created in online and now editing in offline
+        const existedTRansaction = await checkForExistedTransaction(work_order_id);
+        if(existedTRansaction){
+          const updatedTransaction = await UpdateReqBodyInTransactionBasedOnClientId(work_order_id, JSON.stringify(createWorkOrderData));
+          transactionResult = {...updatedTransaction, transactionId: updatedTransaction?.transaction_id}
+        }else{
+          transactionResult = await insertNewTransaction();
+        }
+      }
+    }
 
 
 

@@ -65,7 +65,7 @@ console.log()
 console.log(listItem,'uhwsdusfcusc')
         // ✅ UPSERT in main list
         const idx = state.allWoAssignAndWoIds.findIndex(
-          (item) => Number(item.assignmentId) === assignmentId
+          (item) => MathTruncStringHandler(item.assignmentId) === assignmentId
         );
 console.log(idx,'iesfihnefchniknhfsecefs')
         if (idx === -1) {
@@ -80,7 +80,7 @@ console.log(idx,'iesfihnefchniknhfsecefs')
 
         // // ✅ UPSERT in master list too
         const midx = state.allWoAssignAndWoIdsMaster.findIndex(
-          (item) => Number(item.assignmentId) === assignmentId
+          (item) => MathTruncStringHandler(item.assignmentId) === assignmentId
         );
 console.log(midx,'irjnfihnedgvikedv')
         if (midx === -1) {
