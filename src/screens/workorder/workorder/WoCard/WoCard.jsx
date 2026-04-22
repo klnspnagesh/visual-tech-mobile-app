@@ -22,7 +22,6 @@ import {EventRegister} from 'react-native-event-listeners';
 
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { shallow } from 'zustand/shallow';
@@ -38,6 +37,7 @@ import { fetchDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOr
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 
 
@@ -254,7 +254,7 @@ const navigateTo = (screen) =>
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
-        testID={WorkOrderTestIds.woCardClick}
+        testID={work_order_test_ids.work_order_card_click}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={async () => {

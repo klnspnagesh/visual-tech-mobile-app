@@ -8,6 +8,7 @@ import Colors, { getContrastTextColor } from '../../../../utils/Colors';
 import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const WoCardAddress = ({assignId, address, statusData }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
@@ -23,7 +24,8 @@ const WoCardAddress = ({assignId, address, statusData }) => {
       <View style={Workorderstyles.woCustNameandstatusView}>
         {customerName && (
           <View style={Workorderstyles.custNameView}>
-            <CustomText
+            <CustomText 
+            testID={work_order_test_ids.work_order_card_customer_name}
               txtStyle={Workorderstyles.customerText(fontSize)}
               text={customerName}
               numberOfLines={2}
@@ -33,7 +35,8 @@ const WoCardAddress = ({assignId, address, statusData }) => {
 
         <View>
 
-          <View
+          <View 
+          testID={work_order_test_ids.work_order_card_status_badge}
             style={{
               backgroundColor: bgColor?.length > 0 ? bgColor : Colors.STATUS_DEFAULT_COLOR,
               marginLeft: 3,
@@ -70,7 +73,8 @@ const WoCardAddress = ({assignId, address, statusData }) => {
         address?.zip?.trim()?.length > 0
       ) && (
           <View style={Workorderstyles.addressView(orientation)}>
-            <CustomText
+            <CustomText 
+            testID={work_order_test_ids.work_order_card_address}
               txtStyle={Workorderstyles.reqDate(fontSize)}
               text={[
                 address?.street_1,

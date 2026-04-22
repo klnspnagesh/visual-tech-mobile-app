@@ -9,6 +9,7 @@ import { increaseIconSize } from '../../../../utils/Values';
 import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 
 
@@ -47,16 +48,19 @@ const WoCardHeader = ({
 
   return (
     <View>
-      <Pressable
+      <Pressable 
+      testID={work_order_test_ids.work_order_card_header_toggle}
         style={Workorderstyles.woCustNameMainView}
         onPress={() => handleExpandCollapse(assignId)}>
         <View style={Workorderstyles.namenumView}>
-          <Text
+          <Text 
+          testID={work_order_test_ids.work_order_card_name}
             numberOfLines={1}
             style={Workorderstyles.woNameText2(fontSize)}>
             {name}
           </Text>
-          <Text
+          <Text 
+          testID={work_order_test_ids.work_order_card_interface_number}
             style={Workorderstyles.woNameTextname(fontSize)}
             numberOfLines={1}>
             #{headerNumber}
@@ -69,7 +73,7 @@ const WoCardHeader = ({
           {isRecentViewExist ? (
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
-              testID='woMBoard'
+              testID={work_order_test_ids.work_order_memory_board_preview}
               
               onPress={runWithTimesheetGuard(async () => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
@@ -84,7 +88,7 @@ const WoCardHeader = ({
           ) : (
             <Pressable
               hitSlop={Workorderstyles.hitSlopAvatar}
-              testID='woBlueMBoard'
+              testID={work_order_test_ids.work_order_memory_board_add}
               onPress={runWithTimesheetGuard(async () => {
                 setAddMemoryBoardModalVisible(true);
               })}

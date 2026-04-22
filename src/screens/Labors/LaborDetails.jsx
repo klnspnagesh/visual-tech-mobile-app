@@ -16,6 +16,7 @@ import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import DynamicButton from '../../components/DynamicButton';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
 

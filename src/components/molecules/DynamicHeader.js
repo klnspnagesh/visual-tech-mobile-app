@@ -875,7 +875,7 @@ const closeSyncErrorModal = () => {
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
             <Pressable
-              testID='WoDetails'
+              testID={work_order_test_ids.work_order_details}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={backNavigationHandler}
               style={({ pressed }) => [

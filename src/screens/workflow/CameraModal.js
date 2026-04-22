@@ -15,6 +15,7 @@ import {
   ModalPositions,
 } from '../../utils/Values';
 import { isTablet } from 'react-native-device-info';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const CameraModal = ({
   handleCameraModal,

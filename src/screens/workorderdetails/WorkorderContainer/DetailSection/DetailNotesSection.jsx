@@ -15,7 +15,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { NOTES } from '../../../../utils/constants';
 import Strings from '../../../../utils/Strings';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import NotesItem from '../../NotesItem';
 import AddEditNoteNewModal from '../../../notes/AddEditNoteNewModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
@@ -142,7 +142,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.Notes}>
                       <Pressable 
-                        testID='woDetailsNotes'
+                        testID={work_order_test_ids.work_order_details_notes}
                         onPress={navigateToNotes}
                         >
                             <View style={WoDetailsStyles.mainSub}>
@@ -166,7 +166,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                     ) : (
                       <>
                         <View>
-                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
+                          <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
                             onPress={handleNotesModal}   
                             style={WoDetailsStyles.touchWrapper}>
                             <Icon
