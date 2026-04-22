@@ -7,6 +7,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import EquipIcon from '../../../../assets/Images/equipment.svg';
+import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
 import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, IconSizes, increaseIconSize, JustifyContentProps, SearchDimensions } from '../../../../utils/Values';
@@ -34,7 +35,7 @@ import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const [createEqpenable, setCreateEqpenable] = useState(false);
   const [equipList, setEquipList] = useState(0);
    const [search, setSearch] = useState('');
@@ -232,12 +233,12 @@ useEffect(() => {
                       style={WoDetailsStyles.touchWrapper}
                       testID={EquipmentTestIds.woEquipmentPlus}
                       onPress={handleEquipmentNavigation}>
-                      <Icon
-                        name={Strings.ADDPLUS}
-                        size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                        color={Colors.shadow}
-                        style={WoDetailsStyles.iconStyle}
-                      />
+
+                        <AddIconSvg
+                          width={iconSizeValue}
+                          height={iconSizeValue}
+                        />
+                  
                     </Pressable>
                   )}
                 </View>

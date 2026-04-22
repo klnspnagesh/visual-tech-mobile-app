@@ -817,8 +817,8 @@ const navigateToCustomerScreen = () => {
             testID={WorkOrderTestIds.WoEdit}
              onPress={navigateToEditWorkOrderHandler}
              >
-              <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
-                style={styles.ellipsStyle(iconSize)} />
+              <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.LARGE, iconSize)}
+               />
             </Pressable>
           </View>
         );
@@ -923,9 +923,10 @@ const closeSyncErrorModal = () => {
         style={[
           styles.titleColor(fontSize, orientation),
           { flexShrink: 1 }
+          
         ]}
       >
-        {config.labelSuffix}
+         {' '}{config.labelSuffix}
       </Text>
     </View>
   </Pressable>
@@ -941,7 +942,7 @@ const closeSyncErrorModal = () => {
           testID={WorkflowsTestIds.wfActionHeaderDots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
-              size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
+              size={increaseIconSize(IconSizes.LARGE, iconSize)}
               style={{color: Colors.black}}
             />
           </Pressable>
@@ -967,7 +968,7 @@ const closeSyncErrorModal = () => {
               alignSelf: alignProps.FLEXEND,
               marginRight: 1,
               marginTop: 3,
-              fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+              fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
               color: statusData?.color?.length > 0  ? statusData?.color : Colors.STATUS_DEFAULT_COLOR,
             }}>
             {woStatus || statusData?.status}
@@ -1097,6 +1098,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     color: Colors.LibText,
     flexShrink: 1,
+    paddingHorizontal:scale(2)
   }),
   woView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1108,6 +1110,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
+
   }),
   direction: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -1138,7 +1141,7 @@ filterMainTop: {
 
   backButtonView: {
   width: 50,
-  paddingLeft: scale(5),
+  paddingLeft: scale(4),
   flexDirection: 'row',
   alignItems: 'center',
 },

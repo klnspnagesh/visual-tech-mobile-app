@@ -1,6 +1,7 @@
 import {
   View,
   TouchableHighlight,
+  StyleSheet,
 
 } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -34,6 +35,7 @@ import { useAssignmentCustomer, useAssignmentTags } from '../../../workorderdeta
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { scale } from '../../../../utils/Responsive';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -164,14 +166,14 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   }, [item, Customer, assignmentId, params, navigation, workorderPreferences, subscribedPackages]);
 
   return (
-    <View style={Workorderstyles.listPageMainView}>
+    <View style={styles.listPageMainView}>
       <TouchableHighlight
         testID={WorkOrderTestIds.woCardClick}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={navigateTo(Strings.DETAILS)}>
         <View key={assignmentId}>
-          <View style={Workorderstyles.woView}>
+          <>
 
             <WoCardHeader
               name={item?.name}
@@ -213,7 +215,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                 <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
               </View>
             )}
-          </View>
+          </>
         </View>
       </TouchableHighlight>
 
@@ -241,3 +243,14 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
 };
 
 export default WoCard;
+const styles = StyleSheet.create({
+  listPageMainView: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderColor: '#CCCCCC',
+    marginTop: scale(6),
+    borderRadius: 5,
+    marginHorizontal: scale(6)
+  },
+});
+

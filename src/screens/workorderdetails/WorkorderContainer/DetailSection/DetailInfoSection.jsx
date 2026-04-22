@@ -1,5 +1,5 @@
 import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert } from 'react-native';
 import {
     Collapse,
     CollapseHeader,
@@ -18,8 +18,7 @@ import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
-import { alignProps, FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
-import Colors from '../../../../utils/Colors';
+import { alignProps, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../../utils/Values';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Navigation from '../../../../navigation/Navigation';
 import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTERFIELDS, Varaitions, WINDOWWIDTH } from '../../../../utils/constants';
@@ -43,6 +42,8 @@ import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } fr
 import { isTablet } from 'react-native-device-info';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { scale } from '../../../../utils/Responsive';
+import Colors from '../../../../utils/Colors';
+import DynamicTagRow from '../../../../components/DynamicTagRow';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -74,7 +75,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       : TechData?.scheduled || '';
 
     const avatariconSizeValue = increaseIconSize(28, iconSize);
-    const iconSizeValue = increaseIconSize(20, iconSize);
+    const iconSizeValue = increaseIconSize(24, iconSize);
     const orientation = HandleModeChange();
     const iconColor = mapUrl ? Colors.black : '#f0eeed';
     const rightViewRef = useRef(null);
@@ -386,6 +387,26 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     getAllTechnicians();
   }, []);
 
+
+
+
+  const addTagButton = (
+    <Pressable
+     testID={WorkOrderTestIds.woTagAddButton}
+      onPress={addTagHandler}
+    >
+      <View style={styles.addTagView}>
+        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+        <Icon
+          name={Strings.ADDPLUS}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={'black'}
+        />
+      </View>
+    </Pressable>
+  );
+
+
     return (
       <>
         <Collapse
@@ -397,16 +418,19 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                 <View style={WoDetailsStyles.DetailsStyles}>
-                  <View style={WoDetailsStyles.mainSub}>
-                    <ClipBoardIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      style={{ marginTop: 2 }}
-                    />
+                  <View style={WoDetailsStyles.iconTxtView}>
+                    <View style={WoDetailsStyles.mainSub}>
+                      <ClipBoardIcon
+                        height={iconSizeValue}
+                        width={iconSizeValue}
+                      />
+                    </View>
 
-                    <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
-                      Info
-                    </Text>
+                    <View>
+                      <Text style={WoDetailsStyles.headerTextStyle2(fontSize)}>
+                        Info
+                      </Text>
+                    </View>
                   </View>
 
                   <View style={WoDetailsStyles.servicedatenewView}>
@@ -416,7 +440,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       <Pressable
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
-                        hitSlop={10}
+                        // hitSlop={10}
                       >
                           <TimeLogIcon
                             width={iconSizeValue}
@@ -430,7 +454,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       onPress={mapUrlHandler}
                       disabled={!mapUrl}
                          style={WoDetailsStyles.touchWrapperIcons}
-                      hitSlop={{ top: 20, bottom: 20, left: 20, right: 0 }}
+                      hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                     >
                    
                         <LocationIcon
@@ -505,16 +529,16 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   flexGrow: 1,
                   flexShrink: 1,
                   flexBasis: 0,
-                  paddingRight: 8,
+                  // paddingRight: 8,
                 }}>
                 {isWoNameVisible && (
                   <View style={WoDetailsStyles.servicedateView}>
-                    <View>
+                    
                       <Text
                         style={WoDetailsStyles.servicetypeText(fontSize)}>
                         {woDetails?.name}
                       </Text>
-                    </View>
+                  
                   </View>
                 )}
                 {isCustomerNameVisible && (
@@ -528,7 +552,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </View>
                 )}
                 {customerData?.phone && (
-                  <View>
+                  <View  style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.phone
                         ? `${customerData?.phone.replace(
@@ -550,7 +574,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                 )}
 
                 {isAddressVisible && (
-                  <View>
+                  <View style={WoDetailsStyles.servicedateView}>
                     <View
                       style={styles.addressView(orientation)}>
                       {woDetails?.woAdress && (
@@ -573,37 +597,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </View>
                   </View>
                 )}
-
-                {/* {...........* Reason................. */}
-                {isReasonVisible && (
-                  <View
-                    ref={reasonViewRef}
-                    style={[
-                      WoDetailsStyles.descriptionView,
-                      {
-                        width:
-                          reasonStartY <= rightEndY - 1
-                            ? orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
-                              : isTablet() ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
-                            : orientation !== Varaitions.LANDSCAPE
-                              ? WINDOWWIDTH - 2
-                              : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
-                        // paddingRight: 5,
-                      },
-                    ]}>
-                    <Text style={WoDetailsStyles.descView(fontSize)}>
-                      Reason :
-                      <Text style={WoDetailsStyles.servicetypeReasonText(
-                        fontSize,
-                      )}>
-                        {' '}
-                        {woDetails?.reason}
-                      </Text>
-                    </Text>
-                  </View>
-                )}
-
 
               </View>
               <View
@@ -638,7 +631,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                 )}
 
                 {isScheduledTimeVisible && (
-                  <View>
+                  <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {moment(scheduledTime, 'HH:mm:ss')
                         .local()
@@ -647,37 +640,63 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </Text>
                   </View>
                 )}
-                <Pressable
-                  testID={WorkOrderTestIds.woTagAddButton}
-                  onPress={addTagHandler}
-                >
-                  <View
-                    ref={rightViewRef}
-                    style={WoDetailsStyles.DetailsRighttagView}>
-                    <Text
-                      style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                      Tag
-                    </Text>
-                    <EditPlusIcon
-                      width={14}
-                      height={14}
-                      style={{ color: Colors.black, marginLeft: 3, marginTop: 1 }}
-                    />
-                  </View>
-                </Pressable>
               </View>
             </View>
 
+            <View style={WoDetailsStyles.servicedateView}>
+              <DynamicTagRow
+                tags={tagsById}
+                expanded={expanded}
+                setExpanded={setExpanded}
+                showDots={showDots}
+                setShowDots={setShowDots}
+                scrollWidth={scrollWidth}
+                iconStyle={Workorderstyles.iconHorizontal}
+                onLongPressTag={handlerLongClick}
+                leadingComponent={addTagButton}
+              />
+            </View>
 
+            {isReasonVisible && (
+              <View style={WoDetailsStyles.servicedateView}>
+                <View
+                  ref={reasonViewRef}
+                  style={[
+                    WoDetailsStyles.descriptionView,
+                    {
+                      width:
+                        reasonStartY <= rightEndY - 1
+                          ? orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH - (33 / 100) * WINDOWWIDTH
+                            : isTablet() ? WINDOWWIDTH * 1.4 : WINDOWWIDTH * 1.5
+                          : orientation !== Varaitions.LANDSCAPE
+                            ? WINDOWWIDTH - 2
+                            : isTablet() ? WINDOWWIDTH * 1.6 : WINDOWWIDTH * 1.9,
+                      // paddingRight: 5,
+                    },
+                  ]}>
+                  <Text style={WoDetailsStyles.descView(fontSize)}>
+                    Reason :
+                    <Text style={WoDetailsStyles.servicetypeReasonText(
+                      fontSize,
+                    )}>
+                      {' '}
+                      {woDetails?.reason}
+                    </Text>
+                  </Text>
+                </View>
+              </View>
+            )}
             {/* ................Descriptiom ,,,,,,,,,,,,,,,,*/}
             {isDescriptionVisible && (
+              <View style={WoDetailsStyles.servicedateView}>
               <View
                 ref={descViewRef}
                 style={
                   WoDetailsStyles.descriptionText
                 }>
                 <View>
-                  <Text style={WoDetailsStyles.descriptionMainView(fontSize)}>
+                  <Text  style={WoDetailsStyles.descView(fontSize)}>
                     Description :
                   </Text>
                 </View>
@@ -690,9 +709,11 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </Text>
                 </View>
               </View>
+              </View>
             )}
 
             {isWoCommentVisible && (
+              <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
                   Work Comment :
@@ -705,11 +726,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </Text>
                 </View>
               </View>
+              </View>
             )}
 
 
 
             {isBillCommentVisible && (
+              <View style={WoDetailsStyles.servicedateView}>
               <View style={WoDetailsStyles.descriptionText}>
                 <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
                   Bill Comment :
@@ -720,70 +743,17 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     {woDetails?.bill_comment}
                   </Text>
                 </View>
+                </View>
               </View>
             )}
 
-            {tagsById?.length > 0 && (
-              <View
-                ref={tagsViewRef}
-                style={{
-                  width: containerWidth,
-                  flexDirection: !expanded ? 'row' : 'column'
-                }}
-              >
-                <ScrollView
-                  horizontal={expanded ? false : true}
-                  showsVerticalScrollIndicator={false}
-                  style={{ width: !expanded ? '80%' : 'auto' }}
-                >
-                  <View onLayout={(e) => {
-                    const totalWidth = e.nativeEvent.layout.width;
-                    setShowDots(totalWidth > scrollWidth);
-                  }}
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: expanded ? 'wrap' : 'nowrap', // toggle row/column
-                      marginRight: 15,
-                      paddingHorizontal: 10,
-                    }}
-                  >
-                    {tagsById?.map((it) => (
-                      <TagItems
-                        key={it.id}
-                        it={it}
-                        handlerLongClick={handlerLongClick}
-                      />
-                    ))}
-
-
-                  </View>
-
-                </ScrollView>
-                {!expanded && showDots && (
-                  <Pressable onPress={expandImagesHandler}
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                    style={Workorderstyles.iconHorizontal}
-                  >
-                    <Icon name="ellipsis-horizontal" size={18} color="#555" />
-                  </Pressable>
-                )}
-                {expanded && (
-                  <Pressable
-                    hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
-                    onPress={collapseImagesHandler}
-                    style={{ alignSelf: 'flex-end', marginTop: 8, marginRight: 10 }}
-                  >
-                    <Text style={{ color: '#007AFF', fontWeight: '600' }}>Show Less</Text>
-                  </Pressable>
-                )}
-              </View>
-            )}
+       
 
             {isTechnicianVisible && (
               <>
-                <View style={WoDetailsStyles.descriptiontechview}>
+                <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.descView(fontSize)}>
-                    Techs :
+                    Technicians :
                   </Text>
                 </View>
 
@@ -917,15 +887,31 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER
   },
   woBillHeadingText: (fontSize, FontsFamily) => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
-    marginRight: 6,
   }),
   woBillVaule: (fontSize, FontsFamily) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
-  })
+  }),
+  addTagView: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  alignSelf: 'flex-start',
+  borderRadius: scale(20),
+  backgroundColor: Colors.TXTINPT,
+  paddingHorizontal: scale(8),
+  paddingVertical: scale(4),
+  // margin: scale(4),
+  },
+  tagText: (fontSize) => ({
+  color: 'black',
+  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  fontFamily: FontsFamily.SOFIAPRO,
+  textAlign: 'center',
+  marginLeft: 4,
+}),
 });

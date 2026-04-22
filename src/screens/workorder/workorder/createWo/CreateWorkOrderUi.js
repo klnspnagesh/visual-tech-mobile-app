@@ -3760,6 +3760,7 @@ const personIcon = () => {
       {timePickerStatus && (
         <DateTimePickerModal
           isVisible={timePickerStatus}
+   key={orientation}
           mode={Strings.TIME}
            modalPropsIOS={styles.modalPropsIOS}
           backdropStyleIOS={styles.backdropStyleIOS}

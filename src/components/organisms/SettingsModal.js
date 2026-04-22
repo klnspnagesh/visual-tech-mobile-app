@@ -150,7 +150,7 @@ handleIsFromPinManager(true)
     setTransData(data);
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   return (
     <>
 <Modal
@@ -387,7 +387,7 @@ const styles = StyleSheet.create({
   },
 
   profileInfo: fontSize => ({
-    fontSize:increaseFontSize(FontsValues.SMALL,fontSize),
+    fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: '#585A5B',
     marginTop: scale(2),
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     paddingHorizontal: scale(6),
-    padding:scale(4),
+    padding:scale(6),
     // height: scale(30),
     borderRadius: moderateScale(6),
     borderWidth: 1,
