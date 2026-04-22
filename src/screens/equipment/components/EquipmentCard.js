@@ -53,7 +53,7 @@ import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage'
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../utils/Values';
+import { alignProps, equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
@@ -80,6 +80,7 @@ import { getToken } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 
 const EquipmentCard = ({ 
@@ -103,7 +104,7 @@ const EquipmentCard = ({
   const eqItem = CommonEquipObj(item);
   const statusData = useLabourStore(state => state.statusData);
   const orientation = HandleModeChange();
-  const iconSizeValue = increaseIconSize(23, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const navigation = useNavigation();
   const [tagsArr, setTagsArr] = useState([]);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
@@ -784,7 +785,24 @@ const handleEquipNav = () => {
 };
 
 
-
+  const addTagButton = (
+    <Pressable
+      onPress={() => {
+        setColorModalVisible(true);
+        setServiceId(woId || route?.params?.sono);
+        setEquipmentId(item?.equipment_id);
+      }}
+    >
+      <View style={styles.addTagView}>
+        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+        <Icon
+          name={Strings.ADDPLUS}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={'black'}
+        />
+      </View>
+    </Pressable>
+  );
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
@@ -855,7 +873,7 @@ const goToEquipLink = async () => {
             <View
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%'
+                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%',
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -887,7 +905,19 @@ const goToEquipLink = async () => {
                       //  style={{marginRight:5}}
                     />
                 </Pressable>
-              {isInMemoryBoard ? (
+      
+                <View style={EquipmentStyles.memoView}>
+                  {currentMode !== 'production' &&
+                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
+                    <EquipinfoIcon
+                      width={iconSizeValue}
+                      height={iconSizeValue}
+                      // style={{marginRight:5}}
+                    />
+                  </Pressable>
+}
+             </View>
+                     {isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable
                     onPress={() => {
@@ -916,32 +946,6 @@ const goToEquipLink = async () => {
                   </View>
                 </Pressable>
               )}
-                <View style={EquipmentStyles.memoView}>
-                  {currentMode !== 'production' &&
-                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
-                    <EquipinfoIcon
-                      width={iconSizeValue}
-                      height={iconSizeValue}
-                      // style={{marginRight:5}}
-                    />
-                  </Pressable>
-}
-             </View>
-              <Pressable
-                onPress={() => {
-                  setColorModalVisible(true);
-                  setServiceId(woId || route?.params?.sono);
-                  setEquipmentId(item?.equipment_id);
-                }} >
-                <View style={EquipmentStyles.tagImgView}>
-                  <Text style={EquipmentStyles.tagImgTxt(fontSize)}>Tag</Text>
-                  <EditPlusIcon
-                    width={15}
-                    height={15}
-                    style={{ color: Colors.black, marginLeft: 3 }}
-                  />
-                </View>
-              </Pressable>
             </View>
           </View>
             <View
@@ -976,20 +980,21 @@ const goToEquipLink = async () => {
               >
                 Serial No: {item?.serial_number}
               </Text>
-              </View>
-          {cardViewExpanded === true && (
-            <View>
-                <DynamicTagRow
-                  tags={tagsArr}
-                  expanded={expanded}
-                  setExpanded={setExpanded}
-                  showDots={showDots}
-                  setShowDots={setShowDots}
-                  scrollWidth={scrollWidth}
-                  iconStyle={Workorderstyles.iconHorizontal}
-                  onLongPressTag={handlerLongClick}
-                />
             </View>
+
+
+          {cardViewExpanded === true && (
+            <DynamicTagRow
+              tags={tagsArr}
+              expanded={expanded}
+              setExpanded={setExpanded}
+              showDots={showDots}
+              setShowDots={setShowDots}
+              scrollWidth={scrollWidth}
+              iconStyle={Workorderstyles.iconHorizontal}
+              onLongPressTag={handlerLongClick}
+              leadingComponent={addTagButton}
+            />
           )}
             <View style={styles.equipmentImageContainer}>
               <FlashList
@@ -1113,12 +1118,13 @@ export default React.memo(EquipmentCard)
 const styles = StyleSheet.create({
   equipmentImageContainer: {
     flexDirection: FlexProps.DIRECTIONROW,
-    gap: 3,
+    gap: scale(4),
+    marginTop:scale(2)
   },
     containerStyle: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 2,
+    gap: scale(2),
   },
       excelandText: iconSize => ({
       height: increaseIconSize(IconSizes.SIZE44, iconSize),
@@ -1131,8 +1137,8 @@ const styles = StyleSheet.create({
   gap: 3,
 },
   touchWrapper: {
-    paddingHorizontal:scale(2),
-    margin:scale(2),
+    paddingHorizontal:scale(4),
+    // margin:scale(2),
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1141,5 +1147,22 @@ const styles = StyleSheet.create({
     color: Colors.red,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  })
+  }),
+  addTagView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    borderRadius: scale(20),
+    backgroundColor: Colors.TXTINPT,
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(4),
+    margin: scale(2),
+  },
+  tagText: (fontSize) => ({
+    color: 'black',
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPRO,
+    textAlign: 'center',
+    marginLeft: 4,
+  }),
 });

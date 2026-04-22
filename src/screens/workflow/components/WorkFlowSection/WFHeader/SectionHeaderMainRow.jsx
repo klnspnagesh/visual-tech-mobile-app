@@ -407,11 +407,11 @@ const safePressIn = useCallback((action) => {
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                             <Pressable
-                                  onPressIn={() =>
-    safePressIn(() =>
-      isReadOnly ? onReadOnlyPress?.() : handleOpenRequiredStepsModal(section)
-    )
-  }
+                                onPressIn={() =>
+                                    safePressIn(() =>
+                                        isReadOnly ? onReadOnlyPress?.() : handleOpenRequiredStepsModal(section)
+                                    )
+                                }
                                 activeOpacity={0.8}
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 

@@ -30,6 +30,8 @@ import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataVi
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
+import { scale } from "../../utils/Responsive";
+import { FontsFamily, FontsValues } from "../../utils/Values";
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 
@@ -412,13 +414,18 @@ export default memo(LabourStatusFilter);
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    columnGap: 6,
+    // columnGap: 6,
     width: "100%",
-    paddingHorizontal: 3,
+    // padding:scale(4),
+    margin:scale(4),
+    // justifyContent:'center',
+    // alignItems:'center',
+    gap: scale(4),
+    paddingHorizontal: scale(2),
     flexWrap: "wrap",
-    backgroundColor: "white",
+    // backgroundColor: "red",
     rowGap: 5,
-    paddingBottom: 5
+    // paddingBottom: scale(6)
   },
     tab: {
         flexDirection: "row",
@@ -439,8 +446,8 @@ const styles = StyleSheet.create({
     },
     tabText: {
         color: "#555",
-        fontSize: 13,
-        fontWeight: "600",
+        fontSize:FontsValues.SMALLSEMI,
+        fontFamily:FontsFamily.SOFIAPROMEDIUM
     },
     activeTabText: {
         color: "#fff",

@@ -20,6 +20,7 @@ import {
   WINDOWHEIGHT,
   WINDOWWIDTH,
 } from '../../../../utils/constants';
+import { scale } from '../../../../utils/Responsive';
 
 const windowWidth = WINDOWWIDTH;
 const windowHeight = WINDOWHEIGHT;
@@ -88,7 +89,10 @@ const CreateWoUiStyles = StyleSheet.create({
   },
   mainView: {
     flexDirection: 'row',
-    paddingHorizontal: 6,
+    justifyContent:'center',
+    alignItems:'center',
+    gap:scale(4),
+    paddingHorizontal: scale(4),
   },
   custEditmainView: {
     flexDirection: 'row',

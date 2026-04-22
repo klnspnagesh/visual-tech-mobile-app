@@ -27,7 +27,7 @@ import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import { SubNavigation } from '../navigation/SubNavigation';
 import useLabourStore from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
-import { isTablet } from '../utils/Responsive';
+import { isTablet, scale } from '../utils/Responsive';
 
 
 // --------------------------------------------------
@@ -63,7 +63,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const layout = useWindowDimensions();
 
 
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
   const tabIconDimensions = {
     width: iconSizeValue,
@@ -349,8 +349,8 @@ const styles = StyleSheet.create({
   statusBox: {
     width: '100%',
     backgroundColor: Colors.white,
-    marginTop: 5,
-    paddingHorizontal: 5,
+    // marginTop: 5,
+    // paddingHorizontal: 5,
     borderColor: '#e3e3e3',
     alignItems: 'center',
     elevation: 4,
