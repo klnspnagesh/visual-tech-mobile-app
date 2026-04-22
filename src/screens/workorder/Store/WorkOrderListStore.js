@@ -20,6 +20,13 @@ export const useWorkOrderListStore = create(
     techniciansById: {},
     tagsById: {},
     woStatRenderFlagsById: {},
+    // maps offline UUID assignment_id string → real server assignment_id number after sync
+    forwardedAssignmentIds: {},
+
+    setAssignmentIdForward: (oldId, newId) =>
+      set((state) => {
+        state.forwardedAssignmentIds[String(oldId)] = newId;
+      }),
 
     /**
      * Insert or replace multiple work orders
@@ -442,6 +449,7 @@ console.log(assignmentEntry,'assignmentEntry')
         state.allWoAssignAndWoIds = [];
         state.allWoAssignAndWoIdsMaster = [];
         state.woStatRenderFlagsById = {};
+        state.forwardedAssignmentIds = {};
       });
     },
   }))

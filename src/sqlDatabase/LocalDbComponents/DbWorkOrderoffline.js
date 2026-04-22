@@ -936,7 +936,9 @@ console.log(woObject,'ygyhgvhyfvycdyhgbujb')
 console.log(fetchedWorkOrder,'fetchedWorkOrder')
     if (fetchedWorkOrder) {
       addAssignmentWithDetails(fetchedWorkOrder);
+      return MathTruncStringHandler(woObject?.assignment_id);
     }
+    return null;
   } catch (error) {
     console.error(error, 'rightiejqtert>>>>>');
     throw error;

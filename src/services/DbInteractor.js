@@ -46,8 +46,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
 //       // Capture offline UUID assignment_ids BEFORE DB updates erase them
-//       const oldAssignmentIds = await getAssignIdsViaOnWoId(clientId);
-// console.log(oldAssignmentIds,'oldAssignmentIds')
+      const oldAssignmentIds = await getAssignIdsViaOnWoId(clientId);
       await UpdateTransactionFun(
         transID,
         data?.workOrderResponse?.data?.work_order_id,
@@ -100,18 +99,16 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       // Insert new server-ID entry first, then forward old UUID keys to it, then clean up
-      // console.log(data,oldAssignmentIds,'ugbfcuhbsfbgfujgbs')
-      // const newAssignmentId = await insertSingleAssignmentWithDetails(data);
-      // const { removeAssignmentById, setAssignmentIdForward } = useWorkOrderListStore.getState();
-      // console.log(newAssignmentId,'newAssignmentId')
-      // if (newAssignmentId) {
-      //   oldAssignmentIds.forEach(aid => {
-      //     setAssignmentIdForward(MathTruncStringHandler(aid), newAssignmentId);
-      //     removeAssignmentById(MathTruncStringHandler(aid));
-      //   });
-      // } else {
-      //   oldAssignmentIds.forEach(aid => removeAssignmentById(MathTruncStringHandler(aid)));
-      // }
+      const newAssignmentId = await insertSingleAssignmentWithDetails(data);
+      const { removeAssignmentById, setAssignmentIdForward } = useWorkOrderListStore.getState();
+      if (newAssignmentId) {
+        oldAssignmentIds.forEach(aid => {
+          setAssignmentIdForward(MathTruncStringHandler(aid), newAssignmentId);
+          removeAssignmentById(MathTruncStringHandler(aid));
+        });
+      } else {
+        oldAssignmentIds.forEach(aid => removeAssignmentById(MathTruncStringHandler(aid)));
+      }
 
       break;
 
