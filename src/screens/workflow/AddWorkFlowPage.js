@@ -100,7 +100,7 @@ import Environment from '../../config/Environment';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
@@ -450,7 +450,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
       const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(Number(sono), {
+        getWoStatsBasedOnId(MathTruncStringHandler(sono), {
         workflow: true,
         ...(removeIds.length > 0 && { attachment: true }),
       });

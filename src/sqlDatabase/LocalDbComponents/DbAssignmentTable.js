@@ -260,13 +260,11 @@ export const insertWOinAssignmentTableOffline = async (
         },
       );
     });
+    console.log(techAssignments,'techAssignments')
     assignmentsData.push(...techAssignments);
   }
 
-  return {
-    data: { workOrderResponse: { data: assignmentsData } },
-    success: true,
-  };
+  return assignmentsData;
 };
 
 export const deleteWoAssignment = async (technician, woId) => {

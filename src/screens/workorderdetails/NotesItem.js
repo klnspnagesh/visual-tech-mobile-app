@@ -139,6 +139,7 @@ useEffect(() => {
   const fetchUser = async () => {
     try {
       const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID]
+      console.log(userDetailsObj,techCode,'techCode')
       if (userDetailsObj?.technician_code === techCode) {
         setNotesTechEdit(true);
       } else {
@@ -171,6 +172,7 @@ useEffect(() => {
           delayLongPress={1000}
           onPressOut={handlePressOut}
           onPress={() => {
+            console.log('hiiiiiiiiii')
             const { date_created, ...newItem } = item;
             setNoteModalVisible(!isNoteModalVisible);
             setselectedNoteItem(item);

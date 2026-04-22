@@ -21,6 +21,7 @@ import {
 } from './uuidOperations';
 import {
   getTransactionIdFun,
+  insertTransactionAndInsertUuid,
   insertTransactionFun,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -37,50 +38,74 @@ export const createWorkOrderasync = async (
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    await addTransactionInUUID(
-      createWorkOrderData,
-      route.params.uuid_id ? route.params.uuid_id : uuid,
-    );
+    const activeUuid = route?.params?.uuid_id || uuid;
+    // await addTransactionInUUID(
+    //   createWorkOrderData,
+    //   route.params.uuid_id ? route.params.uuid_id : uuid,
+    // );
 
     const requestUrl =
       Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
 
-    await insertTransactionFun(
-      tableName?.work_order,
-      (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
-        ? transactionType?.TYPE_ADD
-        : transactionType?.TYPE_EDIT,
-      (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
-        ? 0
-        : createWorkOrderData.work_order_id, // Zero
-      isConnected,
-      route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
-      requestUrl,
-      createWorkOrderData,
-      isConnected,
-    );
+    // await insertTransactionFun(
+    //   tableName?.work_order,
+    //   (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
+    //     ? transactionType?.TYPE_ADD
+    //     : transactionType?.TYPE_EDIT,
+    //   (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
+    //     ? 0
+    //     : createWorkOrderData.work_order_id, // Zero
+    //   isConnected,
+    //   route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
+    //   requestUrl,
+    //   createWorkOrderData,
+    //   isConnected,
+    // );
+    const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
+    let transactionResult;
+    // if(isConnected || actionTypeAdd){
+      transactionResult = await insertTransactionAndInsertUuid(
+        // UUID params
+        createWorkOrderData,
+        activeUuid,
+        // Transaction params
+        tableName?.work_order,
+        actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT,
+        actionTypeAdd ? 0 : createWorkOrderData.work_order_id,
+        isConnected,
+        activeUuid,
+        requestUrl,
+        createWorkOrderData,
+        isConnected,
+      );
+    // }else if(!actionTypeAdd){
+    //   console.log()
+    // }
 
-    const transId = await getTransactionIdFun(
-      route.params.uuid_id ? route.params.uuid_id : uuid,
-    );
+
+
+
+    // const transId = await getTransactionIdFun(
+    //   route.params.uuid_id ? route.params.uuid_id : uuid,
+    // );
 
     const obj = {
-      device_local_db_id: transId[0]?.transaction_id, //client side transaction id
+      device_local_db_id: transactionResult?.transactionId, //client side transaction id
       device_id: referenceType.device_id,
       action: action?.POST,
-      uuid: route.params.uuid_id ? route.params.uuid_id : uuid,
+      uuid: activeUuid,
       reference_type: referenceType.WORK_ORDER,
       data: createWorkOrderData,
     };
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      route.params.uuid_id ? route.params.uuid_id : uuid,
-    );
+    // await UpdateTransactionIdInUUID(
+    //   transId[0].transaction_id, // Client-TransactionId
+    //   route.params.uuid_id ? route.params.uuid_id : uuid,
+    // );
 
     if (!isConnected) {
       const res = await insertWorkOrderOfflineDb(
         createWorkOrderData,
-        transId[0].transaction_id,
+        transactionResult?.transactionId,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
         createWorkOrderData?.technician_code,
@@ -120,14 +145,14 @@ export const createWorkOrderasync = async (
             responseData?.data?.workOrderResponse?.data?.work_order_id != null
             ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id)
             : 0,
-          route.params.uuid_id ? route.params.uuid_id : uuid, // Client-TransactionId
+          activeUuid,
           responseData?.data ? JSON.stringify(responseData?.data) : null,
         );
 
         await UpdateTransactionInUUID(
           responseData?.data,
-          transId[0].transaction_id, // Client-TransactionId
-          route.params.uuid_id ? route.params.uuid_id : uuid,
+          transactionResult?.transactionId,
+          activeUuid,
         );
       } else {
       }

@@ -343,7 +343,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncHandler(work_order_step_id), notesTagsTypes.work_order_step ],
+          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

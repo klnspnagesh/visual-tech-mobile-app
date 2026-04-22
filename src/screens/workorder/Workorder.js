@@ -416,7 +416,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   try {
     setLoading(true);
     await fetchOpenWoList();
-
+    getWorkoOrderPreferences();
     const res = await initialworkorderListAsync();
     
     /* -------- workorder critical part -------- */
@@ -426,7 +426,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     woIds.map(async (workorderId) => {
       await localdbTimeSheet(workorderId);
     })
-    getWorkoOrderPreferences();
     runCriticalBackgroundTasks(res, woIds); 
     startBackgroundTask(res);
 

@@ -1,7 +1,9 @@
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
-import { getToken, setIsOfflineSyncing } from '../store/globalStore';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getToken, setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore';
 import {
   ACCEPT,
   action,
@@ -12,6 +14,7 @@ import {
   tableName,
   transactionType,
 } from '../utils/constants';
+import Strings from '../utils/Strings';
 import {
   checkAttachmentInLocalDb,
   checkEquipmentInLocalDb,
@@ -30,6 +33,7 @@ import { EventRegister } from 'react-native-event-listeners';
 // Set to keep track of processed transaction IDs
 const processedTransactionIds = new Set();
 const inProgressTransactionIds = new Set();
+const {resetAllWorkOrdersFromStore} = useWorkOrderListStore.getState();
 
 // export const uploadTransactions = async transactionProcessFunctionComplete => {
 //   const token = await getUserFromStorageAsync(TOKEN);
@@ -479,7 +483,7 @@ const inProgressTransactionIds = new Set();
 
 export const uploadTransactions = async (
 ) => {
-  // console.log('hiiiiiiiiii')
+  console.log('hiiiiiiiiii')
 
   
   try {
@@ -492,18 +496,18 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
-    // console.log('hiiiiiiiiii')
+    console.log('hiiiiiiiiii')
     while (true) {
       let transaction = await getTransactions();
       transaction = transaction[0] ? transaction[0] : null;
-      // console.log(transaction, 'urdujbdvujdujbdujb')
+      console.log(transaction, 'urdujbdvujdujbdujb')
       if (!transaction) {
-        // console.log('All transactions synced');
+        console.log('All transactions synced');
         break;
       }
 
       try {
-        // console.log('Processing:1', transaction.transaction_id);
+        console.log('Processing:1', transaction.transaction_id);
 
         const {
           bodyData,
@@ -511,13 +515,16 @@ export const uploadTransactions = async (
           clientUuid,
           fetchOptions,
         } = await buildPayload(transaction, getToken());
-        // console.log('Processing:2', transaction.transaction_id);
+        console.log(transType,
+          clientUuid,
+          fetchOptions,'uhbducjbgdbchjubdc')
+        console.log('Processing:2', transaction.transaction_id);
         
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        // console.log('Processing:3', response, transaction.transaction_id);
+        console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
@@ -528,9 +535,9 @@ export const uploadTransactions = async (
         // if (!isValid) {
         //   continue; // Skip safely
         // }
-// console.log('Processing:4', transaction.transaction_id);
+console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
-        // console.log('Processing:5', result, transaction.transaction_id);
+        console.log('Processing:5', result, transaction.transaction_id);
         try{
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
@@ -541,9 +548,9 @@ export const uploadTransactions = async (
           transaction.table_name,
         );
       }catch(err){
-        // console.log(err,'ytefgefugueguegu')
+        console.log(err,'ytefgefugueguegu')
       }
-        // console.log('ProcessingCompleted:6', transaction.transaction_id);
+        console.log('ProcessingCompleted:6', transaction.transaction_id);
 
       } catch (err) {
         GconsoleLog(
@@ -559,7 +566,12 @@ export const uploadTransactions = async (
   } catch (error) {
     GconsoleLog('Sync error:', error);
   } finally {
-    // console.log('Processing:finally')
+    console.log('Processing:finally')
+
+    // resetAllWorkOrdersFromStore();
+    // await fetchOpenWoList()
+
+    
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');

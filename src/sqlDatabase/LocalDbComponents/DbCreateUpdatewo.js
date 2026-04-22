@@ -364,14 +364,6 @@ export const insertWorkOrderOfflineDb = (
                       'SELECT * FROM work_order WHERE work_order_id = ?',
                       [woitem.work_order_id],
                       async (_tx, tes) => {
-                        const dataObj = {
-                          data: {
-                            workOrderResponse: {
-                              data: tes.rows.item(0),
-                            },
-                          },
-                          success: true,
-                        };
                         const reswo = await insertWOinAssignmentTableOffline(
                           woitem,
                           scheduled,
@@ -379,6 +371,14 @@ export const insertWorkOrderOfflineDb = (
                           technician_code,
                           assignment_id
                         );
+                        const dataObj = {
+                          data: {
+                            workOrderResponse: {
+                              data:{...tes.rows.item(0), assignmentData: reswo}
+                            },
+                          },
+                          success: true,
+                        };
                         resolve(dataObj);
                       },
                     );
@@ -457,14 +457,6 @@ export const insertWorkOrderOfflineDb = (
                         'SELECT * FROM work_order WHERE work_order_id = ?',
                         [woitem.work_order_id],
                         async (_tx, tes) => {
-                          const dataObj = {
-                            data: {
-                              workOrderResponse: {
-                                data: tes.rows.item(0),
-                              },
-                            },
-                            success: true,
-                          };
                           const reswo = await insertWOinAssignmentTableOffline(
                             woitem,
                             scheduled,
@@ -473,6 +465,14 @@ export const insertWorkOrderOfflineDb = (
                             assignment_id
                             
                           );
+                          const dataObj = {
+                            data: {
+                              workOrderResponse: {
+                                data: {...tes.rows.item(0), assignmentData: reswo}
+                              },
+                            },
+                            success: true,
+                          };
                           resolve(dataObj);
                         },
                         error => {

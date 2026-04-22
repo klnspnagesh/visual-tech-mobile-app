@@ -863,10 +863,11 @@ export async function fetchOpenWoList() {
     const woList = await fetchOpenWoListBasedOnTech();
     const network = await InternetConnectionCheck();
     // Only fetch work orders not already stored
+    console.log(woList,'hefuefeg')
     const workOrdersToFetch = woList.filter(
       (wo) => !assignments[wo.assignment_id]
     );
-
+console.log(workOrdersToFetch,'workOrdersToFetch')
     if (!workOrdersToFetch.length) return;
 
     const fetchedWorkOrders = await Promise.all(
@@ -886,11 +887,12 @@ export async function fetchOpenWoList() {
         }
       })
     );
-
+console.log(fetchedWorkOrders,network,'fetchedWorkOrders')
     // Insert one by one (normalized)
     fetchedWorkOrders
       .filter(Boolean)
       .forEach((wo) => {
+        console.log(wo,network,'uhrfnvuhduvbdvdv')
         addAssignmentWithDetails(wo);
       });
     transformWorkOrders({ network });
@@ -903,11 +905,12 @@ export async function fetchOpenWoList() {
 
 
 export async function insertSingleAssignmentWithDetails(wo) {
-
+console.log(wo,'ujhrdnfvjudrvdvrdr')
   const Tech_Id = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
     tech => tech.technician_code == Tech_Id
   );
+  console.log(assignment,'ygwadxygwsygdyhgxd')
 if (!assignment) {
     console.warn('No matching assignment found for technician_code:', Tech_Id);
     return;
@@ -916,21 +919,21 @@ if (!assignment) {
     ...assignment,
     customer_id: wo?.workOrderResponse?.data?.customer_id || 0
   };
-
+console.log(woObject,'ygyhgvhyfvycdyhgbujb')
   const {
     addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
 
   try {
     const fetchedWorkOrder = await fetchDetails(
-      MathTruncHandler(woObject?.work_order_id),
+      MathTruncStringHandler(woObject?.work_order_id),
       woObject?.customer_id,
       woObject?.interface_number,
       woObject?.status || '',
       woObject?.assignment_id,
       woObject?.reference_type
     );
-
+console.log(fetchedWorkOrder,'fetchedWorkOrder')
     if (fetchedWorkOrder) {
       addAssignmentWithDetails(fetchedWorkOrder);
     }

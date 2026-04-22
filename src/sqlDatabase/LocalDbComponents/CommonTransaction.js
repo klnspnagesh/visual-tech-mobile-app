@@ -216,3 +216,136 @@ export const UpdateReqBodyInTransactionBasedOnClientId = (client_id, transData) 
     );
   });
 };
+
+export const insertTransactionAndInsertUuid = async (
+  // UUID params
+  uuidItems,
+  uuid,
+  // Transaction params
+  tablename,
+  type,
+  indexId,
+  serversync,
+  clientId,
+  requestUri,
+  transaction_data,
+  exchangeId,
+) => {
+  const priorityValc = typeData => {
+    switch (typeData) {
+      case 'Add':
+        return transactionTypePriority.Add;
+      case 'Edit':
+        return transactionTypePriority.Edit;
+      case 'Delete':
+        return transactionTypePriority.Delete;
+      case 'Put':
+        return transactionTypePriority.Put;
+      default:
+        return null;
+    }
+  };
+
+  const uuidItem = {
+    ...uuidItems,
+    created_date: new Date().toISOString(),
+  };
+
+  return new Promise((resolve, reject) => {
+    db.transaction(
+      tx => {
+        // ── Step 1: Insert into Transactions ──────────────────────────────
+        tx.executeSql(
+          `INSERT INTO Transactions (
+            table_name, transaction_type, index_id, server_sync,
+            client_id, request_uri, transaction_data, priority, exchangeId
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            tablename,
+            type,
+            indexId,
+            serversync,
+            clientId,
+            requestUri,
+            JSON.stringify(transaction_data),
+            priorityValc(type),
+            exchangeId,
+          ],
+          (_, transactionResult) => {
+            const transactionId = transactionResult.insertId;
+
+            if (!transactionId) {
+              reject(new Error('Transaction insert failed — no insertId returned'));
+              return;
+            }
+
+            // ── Step 2: Insert into UUID with real transaction_id ─────────
+            tx.executeSql(
+              `INSERT INTO uuid (
+                sponsor_id,
+                uuid_id,
+                created_date,
+                modified_date,
+                created_by,
+                modified_by,
+                reference_id,
+                reference_type,
+                interface_number,
+                interface_sub_number,
+                transaction_id,
+                uuid_uuid
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              [
+                uuidItem?.sponsor_id || 0,
+                uuid || '0',
+                uuidItem?.created_date || '',
+                uuidItem?.modified_date || '',
+                uuidItem?.created_by || '',
+                uuidItem?.modified_by || '',
+                uuidItem?.reference_id || 0,
+                uuidItem?.reference_type || 0,
+                uuidItem?.interface_number || 0,
+                uuidItem?.interface_sub_number || 0,
+                transactionId, // ✅ real transaction_id directly — no update needed
+                '0',
+              ],
+              (_, uuidResult) => {
+                // ── Step 3: Fetch the inserted Transaction row ────────────
+                tx.executeSql(
+                  'SELECT * FROM Transactions WHERE transaction_id = ?',
+                  [transactionId],
+                  (_, selectResult) => {
+                    if (selectResult.rows.length > 0) {
+                      const row = selectResult.rows.item(0);
+
+                      // Fix double-stringified data if needed
+                      try {
+                        let parsed = JSON.parse(row.transaction_data);
+                        if (typeof parsed === 'string') {
+                          parsed = JSON.parse(parsed);
+                        }
+                        row.transaction_data = parsed;
+                      } catch (_) {}
+
+                      resolve({
+                        transaction: row,         // full transaction row
+                        uuidInsertId: uuidResult.insertId, // uuid insert result
+                        transactionId,            // the transaction_id used
+                      });
+                    } else {
+                      reject(new Error('Inserted transaction row not found'));
+                    }
+                  },
+                  (_, error) => reject(error),
+                );
+              },
+              (_, error) => reject(error),
+            );
+          },
+          (_, error) => reject(error),
+        );
+      },
+      error => reject(error),
+    );
+  });
+};

@@ -250,7 +250,7 @@ const AddEditNoteNewModal = React.memo(({
   const userdetails = {
               fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
               user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
-              technician_id: offlineData?.data?.notesResponse?.technician_id,
+              technician_code: offlineData?.data?.notesResponse?.userDetails?.technician_code || offlineData?.data?.notesResponse?.technician_id,
             }
               res = {
                 data: {
