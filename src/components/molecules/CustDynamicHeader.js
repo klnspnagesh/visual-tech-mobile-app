@@ -695,23 +695,22 @@ const renderNameView = useCallback(
  
     return (
       <View style={[styles.nameView, { width: containerWidth}]}>
-        <View style={styles.nameSubView}>
-          {/* NAME */}
-          <Text
-            numberOfLines={orientation === Varaitions.LANDSCAPE ? undefined : 1}
-            ellipsizeMode="tail"
-            style={styles.title1(fontSize, orientation)}
-          >
-            {item?.name}
-          </Text>
+     <View style={styles.nameSubView}>
+  <Text
+    numberOfLines={orientation === Varaitions.LANDSCAPE ? undefined : 1}
+    ellipsizeMode="tail"
+    style={styles.title1(fontSize, orientation)}
+  >
+    {item?.name}
+  </Text>
 
-          {item?.interface_number ? (
-            <Text numberOfLines={1} style={styles.title2(fontSize)}>
-              {'  '}#{item?.interface_number}
-            </Text>
-          ) : null}
-        </View>
-      </View>
+  {item?.interface_number && (
+    <Text style={styles.title2(fontSize)}>
+      {' '}#{item?.interface_number}
+    </Text>
+  )}
+</View>
+</View>
     );
   },
   [orientation, fontSize, isTablet]
@@ -916,34 +915,32 @@ export default CustDynamicHeader;
  
 const styles = StyleSheet.create({
 nameView: {
-  flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '100%',                // ✅ fill center container
-  height: 30,
 },
+
 nameSubView: {
   flexDirection: 'row',
   alignItems: 'center',
-  width: '100%',
+  justifyContent: 'center',   // ✅ center both together
+  alignSelf: 'center',        // ✅ prevent stretching
 },
 title1: (fontSize, orientation) => ({
-  color: Colors.black3,
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
-  flexShrink: orientation === Varaitions.LANDSCAPE ? 0 : 1, 
-  flexGrow: orientation === Varaitions.LANDSCAPE ? 1 : 0, 
+  color: Colors.black3,
+
+  flexShrink: orientation === Varaitions.LANDSCAPE ? 0 : 1,
   minWidth: 0,
 }),
- 
-  title2: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    flexShrink: 1,
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-     flexShrink: 0, 
-  }),
+
+title2: (fontSize) => ({
+  fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+  fontFamily: FontsFamily.SOFIAPROBOLD,
+  color: Colors.black3,
+
+  flexShrink: 0,   // ✅ always visible
+}),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
@@ -963,14 +960,9 @@ title1: (fontSize, orientation) => ({
     justifyContent:'center',
     // paddingHorizontal:scale(4),
   },
-  iconsView: {
-    width: '30%',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    // paddingHorizontal:scale(2)
-  },
+
 centerContainer: {
-  flex: 1,  
+  flex: 1,
   alignItems: 'center',
   justifyContent: 'center',
   height: 30,
@@ -982,18 +974,23 @@ custSettingsView: {
   titleView:{
     // marginRight: 10,
   },
-  leftSection: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-    width: '30%',
-  },
-  centerContainer: {
-    width: '40%',
-    left: 5,
-    alignItems: alignProps.ITEMSCENTER,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    height: 30,
-  },
+leftSection: {
+  flex: 1,
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+centerContainer: {
+  flex: 2,
+  alignItems: 'center',
+  justifyContent: 'center',
+},
+
+iconsView: {
+  flex: 1,
+  alignItems: 'flex-end',
+  justifyContent: 'center',
+},
    mainNameView: {
   maxWidth: '70%',
   alignItems: 'center',
