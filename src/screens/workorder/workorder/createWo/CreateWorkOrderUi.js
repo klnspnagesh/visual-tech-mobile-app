@@ -79,7 +79,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import Colors from '../../../../utils/Colors';
 import BrowseDropdownTemp from '../../../../utils/BrowseDropdownTemp';
 import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
-import { getImageUri, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
+import { getImageUri, getReadOnlyParams, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
 import { GoogleGenAI } from '@google/genai';
@@ -115,6 +115,7 @@ import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../.
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
+import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 
 
 let previousDate = new Date();
@@ -166,6 +167,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [CityTypeObj, setCityTypeObj] = useState({});
 
   const ContextData = WorkOrderUseContext();
+  const { subscribedPackages } = UseAppContext();
  
   const IsConnected = useIsConnected();
   const { saveFlagForTabRender } = useTabData();
@@ -1506,10 +1508,12 @@ scrollToOriginal();
               route?.params?.assignmentId ||
               0,
           }
+          const readOnlyParams = await getReadOnlyParams(subscribedPackages, obj?.assignmentId, obj?.sono);
+
           SubNavigation({
             to: TOP_TABS_NAVIGATION,
             screen: Strings.DETAILS,
-            params: obj,
+            params: { ...obj, ...readOnlyParams },
             navigation: navigation,
           });
        
@@ -3760,6 +3764,7 @@ const personIcon = () => {
       {timePickerStatus && (
         <DateTimePickerModal
           isVisible={timePickerStatus}
+   key={orientation}
           mode={Strings.TIME}
            modalPropsIOS={styles.modalPropsIOS}
           backdropStyleIOS={styles.backdropStyleIOS}

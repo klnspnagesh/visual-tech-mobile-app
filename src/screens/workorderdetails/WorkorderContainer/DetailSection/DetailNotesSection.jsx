@@ -7,6 +7,7 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import BlackIcon from '../../../../assets/Images/EditPencil.svg';
+import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../WoDetailsStyles';
 import { IconSizes, increaseIconSize } from '../../../../utils/Values';
@@ -38,7 +39,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
 
 
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(20, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
@@ -140,7 +141,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
               onPress={() => toggleCollapse(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
-                    <View style={WoDetailsStyles.Notes}>
+                    <View style={WoDetailsStyles.iconTxtView}>
                       <Pressable 
                         testID='woDetailsNotes'
                         onPress={navigateToNotes}
@@ -169,12 +170,17 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                           <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
                             onPress={handleNotesModal}   
                             style={WoDetailsStyles.touchWrapper}>
-                            <Icon
+
+                          <AddIconSvg
+                            width={iconSizeValue}
+                            height={iconSizeValue}
+                          />
+                            {/* <Icon
                               name={Strings.ADDPLUS}
                               size={increaseIconSize(IconSizes.LARGE, iconSize)}
                               color={Colors.shadow}
-                              style={WoDetailsStyles.iconStyle}
-                            />
+                              style={WoDetailsStyles.iconView}
+                            /> */}
                           </Pressable>
                         </View>
                       </>

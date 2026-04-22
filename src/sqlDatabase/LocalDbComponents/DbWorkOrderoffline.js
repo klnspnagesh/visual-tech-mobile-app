@@ -752,7 +752,7 @@ const formatDate = date => {
   return `${year}-${month}-${day}`;
 };
 
-const getDateRange = view_limit_name => {
+export const getDateRange = view_limit_name => {
   let startDate = null;
   let endDate = null;
 

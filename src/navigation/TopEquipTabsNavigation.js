@@ -30,6 +30,7 @@ import ClipboardIcon from '../assets/Images/clipboard.svg';
 import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
+import { scale } from '../utils/Responsive';
 
 
 // --------------------------------------------------
@@ -103,7 +104,7 @@ const MyTabBar = ({ navigationState, jumpTo, fontSize, iconSize }) => {
                 { marginLeft: IS_LARGE_SCREEN ? 6 : 0 },
               ]}
             >
-              {route.title}
+              {route?.title}
             </Text>
           </Pressable>
         );
@@ -216,14 +217,15 @@ const styles = StyleSheet.create({
   },
   tabContainer: {
     flex: 1,
-    marginTop: 8,
-    paddingBottom: 2,
+    paddingVertical:scale(4),
+    // marginTop: 8,
+    // paddingBottom: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   detailsText: (focused, fontSize) => ({
     fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: focused ? Colors.black : Colors.grey35,
     marginTop: 2,
   }),

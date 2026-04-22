@@ -19,7 +19,7 @@ import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContain
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 
-const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interfaceNumber, status, openShareModal, item }) => {
+const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
 
   const customerData = useAssignmentCustomer(assignId);
@@ -37,7 +37,7 @@ const WoCardSchedule = ({ id, assignId, openModal, runWithTimesheetGuard, interf
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.CONTACT);
 
   const { fontSize, iconSize } = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
 
   const fullAddress = [
@@ -133,10 +133,10 @@ const openMapWithDestination = async () => {
   return (
       
             <View style={Workorderstyles.statusMainView}>
-              <View style={Workorderstyles.subView}>
+              <View style={{flexDirection:'row',alignItems:'center'}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
-                <View style={Workorderstyles.reqDate}>
+                <>
                   <View style={{flexDirection: 'row'}}>
                     <CustomText
                       txtStyle={Workorderstyles.reqDate(fontSize)}
@@ -156,7 +156,7 @@ const openMapWithDestination = async () => {
                       text={formatViewDate(scheduledDate)}
                     />
                   </View>
-                </View>
+                </>
               )}
               </View>
 
@@ -166,16 +166,14 @@ const openMapWithDestination = async () => {
                   <Pressable
                   style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    onPress={runWithTimesheetGuard(async () => {
-                      openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId});
-                    })}>
-                    <View style={styles.touchWrapper}>
+                    onPress={() => openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId})}>
+                
                       <UserIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                         style={{color: Colors.black}}
                       />
-                    </View>
+                  
                   </Pressable>
                 ) : (
                   <View style={Workorderstyles.personIconFigmablur(iconSize)}>
@@ -191,9 +189,7 @@ const openMapWithDestination = async () => {
         {/* <Pressable
                   style={styles.touchWrapper}
                  hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                  onPress={runWithTimesheetGuard(async () => {
-                    await Linking.openURL(mapUrl);
-                  })}
+                  onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
                 > */}
         <Pressable
@@ -212,7 +208,8 @@ const openMapWithDestination = async () => {
         </Pressable>
 
                 <Pressable 
-                style={{marginLeft: scale(6)}}
+                // style={{marginLeft: scale(6)}}
+                 style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                 onPress={() => shareOptionModalFun(id, assignId, customerData?.id)}
                 >

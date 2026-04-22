@@ -163,7 +163,7 @@ export const EquipmentStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.TXTINPT,
     borderRadius: 5,
-    marginBottom: 5,
+    // marginBottom: 5,
     justifyContent: 'center',
     // paddingHorizontal: 5,
     // width: orientation === Varaitions.LANDSCAPE ? '98%' : '100%',

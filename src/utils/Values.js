@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import {WINDOWWIDTH, WINDOWHEIGHT} from './constants';
 import * as Keychain from 'react-native-keychain';
 import { v4 as uuidv4 } from 'uuid';
+import { scale } from './Responsive';
 
 export let FontsValues = {
   VERYSMALL: 10,

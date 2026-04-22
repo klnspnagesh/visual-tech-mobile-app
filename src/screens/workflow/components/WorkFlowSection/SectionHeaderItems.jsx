@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
-import { equipmentDeleteProp, FlexProps } from '../../../../utils/Values';
+import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../../utils/Values';
 import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
@@ -24,6 +24,10 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
 import { fetchIsStartedbyRefId } from '../../../../services/StatusChangeService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { scale } from '../../../../utils/Responsive';
+import Colors from '../../../../utils/Colors';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Strings from '../../../../utils/Strings';
 
 
 const SectionHeaderItems = ({
@@ -33,12 +37,14 @@ const SectionHeaderItems = ({
     navigation,
     assignmentId,
     isScrollingRef,
-  pressTimeoutRef
+    pressTimeoutRef,
+    isReadOnly,
+    onReadOnlyPress
 }) => {
     const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
     ) : null;
-    const { fontSize } = useFontSize();
+    const { fontSize,iconSize } = useFontSize();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
         state => state.collapsedSections[sectionWfId]
@@ -199,6 +205,22 @@ const [showDots, setShowDots] = React.useState(false);
         );
     }, []);
 
+      const addTagButton = (
+        <Pressable
+         testID={WorkflowsTestIds.wfTagAddButton}
+         onPressIn={() => tagHandler(section?.work_order_workflow_id)}>
+          <View style={styles.addTagView}      
+          pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
+            <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+            <Icon
+              name={Strings.ADDPLUS}
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              color={'black'}
+            />
+          </View>
+        </Pressable>
+      );
+
 
     /* <-------- TagModal SECTION END -------------------------->*/
     return (
@@ -216,55 +238,35 @@ const [showDots, setShowDots] = React.useState(false);
                 sono={sono}
                 statusData={statusData}
                 assignmentId={assignmentId}
-               isScrollingRef={isScrollingRef}
-  pressTimeoutRef={pressTimeoutRef}
+                isScrollingRef={isScrollingRef}
+                pressTimeoutRef={pressTimeoutRef}
+                isReadOnly={isReadOnly}
+                onReadOnlyPress={onReadOnlyPress}
             />
 
-            <View style={WorkFlowStyles.workorderLabelView}>
-                <View>
-                    <Text style={WorkFlowStyles.labelText(fontSize)}>
-                        {section?.workflow_note}
-                    </Text>
-                </View>
-                <View
-                    pointerEvents={
-                        statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
-                    }
-                    style={WorkFlowStyles.addTagView}>
-                    <View style={WorkFlowStyles.addTagsecondView}>
-                        <Pressable
-                            testID={WorkflowsTestIds.wfTagAddButton}
-                            onPressIn={() => tagHandler(section?.work_order_workflow_id)}>
-                            <View style={WorkFlowStyles.descTag}>
-                                <Text style={WorkFlowStyles.descTagTxt(fontSize)}>Tag</Text>
-
-                                <EditPlusIcon
-                                    width={15}
-                                    height={15}
-                                    style={styles.editPlusIcon}
-                                />
-                            </View>
-                        </Pressable>
+            {section?.workflow_note &&
+                <View style={WorkFlowStyles.workorderLabelView}>
+                    <View>
+                        <Text style={WorkFlowStyles.labelText(fontSize)}>
+                            {section?.workflow_note}
+                        </Text>
                     </View>
+
                 </View>
-            </View>
-            <View
-                pointerEvents={
-                    statusData?.complete_status == 1 ? Status.NONE : Status.AUTO
-                }>
-                <View style={WorkFlowStyles.tagsView}>
-                    <DynamicTagRow
-  tags={section?.tags}
-  expanded={expanded}
-  setExpanded={setExpanded}
-  showDots={showDots}
-  setShowDots={setShowDots}
-  scrollWidth={scrollWidth}
-  iconStyle={Workorderstyles.iconHorizontal}
-  onLongPressTag={handlerLongClick}
-/>
-                </View>
-            </View>
+            }
+
+              <DynamicTagRow
+              tags={section?.tags}
+              expanded={expanded}
+              setExpanded={setExpanded}
+              showDots={showDots}
+              setShowDots={setShowDots}
+              scrollWidth={scrollWidth}
+              iconStyle={Workorderstyles.iconHorizontal}
+              onLongPressTag={handlerLongClick}
+              leadingComponent={addTagButton}
+            />
+
             <View style={styles.paddingH8}>
                 {section?.Equipments?.length > 0 && section?.Equipments[0]?.equipment_id && (
                     <EquipmentCard
@@ -354,5 +356,22 @@ const styles = StyleSheet.create({
         padding: 3,
     },
     flexRow: { flexDirection: FlexProps.DIRECTIONROW },
+        addTagView: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      borderRadius: scale(20),
+      backgroundColor: Colors.TXTINPT,
+      paddingHorizontal: scale(10),
+      paddingVertical: scale(4),
+      margin: scale(2),
+        },
+        tagText: (fontSize) => ({
+        color: 'black',
+        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+        fontFamily: FontsFamily.SOFIAPRO,
+        textAlign: 'center',
+        marginLeft: 4,
+      }),
 
 });

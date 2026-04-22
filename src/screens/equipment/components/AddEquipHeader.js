@@ -18,11 +18,13 @@ import {Status} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import SaveIcon from '../../../assets/Images/save.svg';
+import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../../components/organisms/DataSyncModal';
+import { scale } from '../../../utils/Responsive';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -32,7 +34,7 @@ const AddEquipHeader = ({
   creation_type,
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
    const isConnected = useIsConnected();
    const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
    const handleSyncPress = () => {
@@ -72,6 +74,18 @@ const closeSyncErrorModal = () => {
                 <ActivityIndicator size="small" color={Colors.blue7} />
               </View>
             ) : ((pageName === 'workorder' || pageName === 'equipment') &&
+            <View style={{flexDirection:'row',gap:scale(10)}}>
+
+               {/* <Pressable
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+                testID='AddEqptIcon'
+                // onPress={() => {
+                //   handleAddEquipmentSave();
+                // }}
+                >
+                <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
+              </Pressable> */}
+
               <Pressable
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 testID='saveEqptIcon'
@@ -80,6 +94,7 @@ const closeSyncErrorModal = () => {
                 }}>
                 <SaveIcon width={iconSizeValue} height={iconSizeValue} />
               </Pressable>
+              </View>
             )}
           </View>
         ) : (

@@ -11,6 +11,7 @@ import {
 import Colors, {getContrastTextColor} from '../../../../utils/Colors';
 import {EMPTY} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { scale } from '../../../../utils/Responsive';
 
 const TagItems = ({it, handlerLongClick}) => {
   const {fontSize} = useFontSize();
@@ -57,6 +58,7 @@ const styles = StyleSheet.create({
     color: textColor,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
+    paddingVertical:scale(2)
   }),
   iconView: {
     marginLeft: 2,

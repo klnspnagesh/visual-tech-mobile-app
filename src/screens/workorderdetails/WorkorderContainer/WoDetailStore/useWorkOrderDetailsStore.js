@@ -28,6 +28,15 @@ const useWorkOrderDetailsStore = create((set, get) => ({
       },
     })),
   setShowHideFields: (fields) => set({ showHideFields: fields }),
+  setAllCollapsesFalse: () => set({ collapseStates: {
+        [Strings.WODETAILSDETAILS]: false,
+        [Strings.WODETAILSCONTACTS]: false,
+        [Strings.WODETAILSNOTES]: false,
+        [Strings.WODETAILSEQUIPMENTS]: false,
+        [Strings.WODETAILSCOMMUNICATIONS]: false,
+        [Strings.WODETAILSTECHNICIANS]: false,
+        [Strings.WODETAILSADDITIONALFIELDS]: false,
+      } }),
 
   clearDetailsData: () =>
     set({

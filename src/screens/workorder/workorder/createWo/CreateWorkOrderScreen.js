@@ -242,11 +242,11 @@ const closeSyncErrorModal = () => {
 
           <View style={styles.woCustNameandstatusView}><View style={styles.wocustNameView}>
               <Text style={styles.customerTextHeading(fontSize)}>
-                Description:
+                Description: 
                 <Text
                   style={styles.customerText(fontSize)}
                   numberOfLines={2}>
-                  {item?.description}
+                  {' '}{item?.description}
                 </Text>
               </Text>
             </View>

@@ -1,11 +1,14 @@
-import React, {useRef} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   View,
   StatusBar,
   Alert,
   ActivityIndicator,
   Platform,
-  Pressable
+  Pressable,
+  Linking,
+  Image,
+  Text
 } from 'react-native';
 import LoginStyles from './LoginStyles';
 import CustomTextInput from '../../components/molecules/CustomTextInput';
@@ -20,7 +23,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
-import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions} from '../../utils/constants';
+import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import {Buffer} from 'buffer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
@@ -32,6 +35,10 @@ import PasswordSyncModal from './PasswordSyncModal';
 import RNFS from 'react-native-fs';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import PasswordIcon from '../../assets/Images/Password.svg'; 
+import { scale } from '../../utils/Responsive';
+import { alignProps, FontsFamily } from '../../utils/Values';
+import { VERSION } from '@env';
 
 const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const state = UseAppContext();
@@ -56,6 +63,16 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
   const [showMessage, setShowMessage] = React.useState('');
   const [messageModalVisible, setMessageModalVisible] = React.useState(false);
   const [isSyncing, setIsSyncing] = React.useState(false);
+  const [currentMode, setCurrentMode] = React.useState('');
+
+
+
+    useEffect(() => {
+    AsyncStorage.getItem('APP_MODE').then(mode => {
+      setCurrentMode(mode || 'production');
+    });
+  }, []);
+  
 
   const validateInputs = (newName, newEmail, newPassword, confirmPassword) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -334,10 +351,12 @@ const isWeakPassword = (password) => {
             });
           } catch (error) {}
         }}>
+          <View style={{flex:1,padding:scale(30),justifyContent:'center',alignItems:'center'}}>
         <CustomText
           txtStyle={LoginStyles.cancelButton(orientation, fontSize)}
           text={Strings.CANCEL}
         />
+        </View>
       </Pressable>
     );
   };
@@ -345,8 +364,8 @@ const isWeakPassword = (password) => {
   const renderSubmitContent = () => {
     return (
       <>
-        <View style={{width: '90%', alignSelf: 'center'}}>
-          <View>
+        <View style={{width: '95%', alignSelf: 'center'}}>
+          <>
             <View style={LoginStyles.loginInputBox}>
               <CustomTextInput
                 style={LoginStyles.customTIResetstyle(fontSize)}
@@ -359,27 +378,28 @@ const isWeakPassword = (password) => {
                   }
                   setisValid(false);
                 }}
-                imageurl={require('../../assets/Images/lock_main.png')}
+                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                pwdSize={20}
+                pwdSize={24}
                 pwdIconColor={Colors.gray3}
                 handlePwdSecure={handlePwdEyeIcon}
               />
             </View>
-          </View>
+          </>
         </View>
 
-        <View style={{width: '100%', position: 'relative'}}>
+        <View>
           {loading && (
-            <View style={{position: 'absolute', left: 0, top: 0}}>
+            <View>
               {renderCancel()}
             </View>
           )}
 
+<View style={{justifyContent:'center',alignItems:'center'}}>
           <View
             style={{
-              width: '100%',
+              width: '95%',
               justifyContent: 'center',
               alignItems: 'center',
             }}>
@@ -400,6 +420,7 @@ const isWeakPassword = (password) => {
               />
             )}
           </View>
+          </View>
         </View>
         <ShowMessageModal
           handleMessageModal={justCloseMessageModal}
@@ -416,12 +437,13 @@ const isWeakPassword = (password) => {
     return (
       <>
         <View
-          style={{
+          style={{justifyContent:'center',
+            alignItems:'center',
             width: orientation === Varaitions.LANDSCAPE ? '98%' : '98%',
           }}>
           <View
             style={{
-              paddingHorizontal: 20,
+              // paddingHorizontal: 20,
             }}>
             <View style={Loginstyles.resetPasswordInput}>
               <CustomTextInput
@@ -430,10 +452,10 @@ const isWeakPassword = (password) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={newPassword}
                 onChangeText={handlePasswordChange}
-                imageurl={require('../../assets/Images/lock_main.png')}
+                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
-                pwdSize={20}
+                pwdSize={24}
                 handlePwdSecure={handlePwdEyeIcon}
               />
             </View>
@@ -445,12 +467,12 @@ const isWeakPassword = (password) => {
                 inputStyle={LoginStyles.inputStyle(fontSize)}
                 value={confirmPassword}
                 onChangeText={handleConfirmPasswordChange}
-                imageurl={require('../../assets/Images/lock_main.png')}
+                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
                 secureText={pwdEyeConfirm}
                 pwdIcon={
                   pwdEyeConfirm === false ? Strings.EYE : Strings.EYE_OFF
                 }
-                pwdSize={20}
+                pwdSize={24}
                 handlePwdSecure={handlePwdEyeIconConfirm}
               />
             </View>
@@ -499,21 +521,25 @@ const isWeakPassword = (password) => {
         backgroundColor={Colors.blue7}
         barStyle={Strings.DARKCONTENT}
       />
-      <KeyboardAwareScrollView style={{flex:1}}
-        contentContainerStyle={{flexGrow: 1}}
-        scrollEnabled={orientation === Varaitions.LANDSCAPE || emailError.length > 0}
-        keyboardShouldPersistTaps="always">
+      <KeyboardAwareScrollView style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0 }}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid
+        enableResetScrollToCoords={false}
+        extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
+        extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
         <LoginHeader />
 
         <View>
+          <View>
           <View style={LoginStyles.bodyfogetContainer}>
             <CustomText
               txtStyle={LoginStyles.forgotText(fontSize)}
               text={Strings.CHANGEPSWD}
             />
           </View>
-          <View />
-          <View />
+       
+         
           <View style={LoginStyles.errorTextView}>
             {emailError ? (
               <CustomText
@@ -533,11 +559,46 @@ const isWeakPassword = (password) => {
 
           <View>
             {!loading && <>{renderCancel()}</>}
-            <CustomText
-              txtStyle={LoginStyles.resetcopyRight(orientation, fontSize)}
-              text={Strings.COPYRIGHT}
-            />
           </View>
+          </View>
+                      <View style={{paddingVertical:scale(10)}}>
+              <Text style={{ textAlign: 'center' }}>Powered By</Text>
+              <View style={LoginStyles.imageStyles}>
+                <Pressable
+                  onPress={() => Linking.openURL('https://www.9packsoftware.com')}
+                >
+                  <Image
+                    source={require('../../assets/Images/nlogo.png')}
+                    size={10}
+                    style={{ height: 80, width: 100 }}
+                    resizeMode="contain"
+                  />
+                </Pressable>
+              </View>
+            </View>
+
+              <View style={{ padding: 10, alignItems: alignProps.ITEMSCENTER, }}>
+                      <Text
+                        style={{
+                          textAlign: alignProps.ITEMSCENTER,
+                          fontFamily: FontsFamily.SOFIAPROREGULAR,
+                          color: Colors.grey12,
+                        }}>
+                        V{VERSION}{currentMode !== 'production' && ` - ${currentMode}`}
+                      </Text>
+                    </View>
+
+                            <View>
+                              <Text
+                                style={{
+                                  textAlign: alignProps.ITEMSCENTER,
+                                  alignItems: alignProps.ITEMSCENTER,
+                                  fontFamily: FontsFamily.SOFIAPROREGULAR,
+                                  color: Colors.grey12,
+                                }}>
+                                {Strings.COPYRIGHT}
+                              </Text>
+                            </View>
         </View>
       </KeyboardAwareScrollView>
     </View>

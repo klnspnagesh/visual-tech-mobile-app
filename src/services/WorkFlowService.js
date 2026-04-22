@@ -520,10 +520,10 @@ export const deleteWorkFlowAsync = async (
 ) => {
   try {
     const requestUrl =
-      Environment.ninePackUrl +
-      `/workorder_workflow/workflow/${MathTruncHandler(workflow_id)}/workorder_workflow/${MathTruncHandler(
+      Environment.middleWareUrl +
+      `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
-      )}/workorder_id/${MathTruncHandler(sono)}/${uuidNo}`;
+      )}&work_order_id=${MathTruncHandler(sono)}`;
     await addTransactionInUUID('', uuidNo);
     await insertTransactionFun(
       'workorder_workflow Delete',
