@@ -363,6 +363,20 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
   const selectedStartTimeFun = date => {
       const formattedTime = moment(date).format('hh:mm A');
+
+      if (item?.numeric_unit === 'Timeframe' && localDateAndTime.selectedEndTime) {
+        const endTimeStr = localDateAndTime.selectedEndTime.join(' ');
+        const startMoment = moment(formattedTime, 'hh:mm A');
+        const endMoment = moment(endTimeStr, 'hh:mm A');
+
+        if (startMoment.isSameOrAfter(endMoment)) {
+          setShowMessage('Start time must be earlier than end time');
+          setMessageModalVisible(true);
+          setStartTimeModalIsVisible(false);
+          return;
+        }
+      }
+
       setLocalDateAndTime({
         ...localDateAndTime,
         selectedStartTime: formattedTime.split(' '),
