@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -41,6 +41,7 @@ import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../c
 import { getDateRelativeToToday } from '../../services/AuthService';
 import { getDateRange } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { useWebSocket } from '../WebSocket/WebSocketContext';
 import { moderateScale, scale } from '../../utils/Responsive';
 
 const usePagination = (items, step = 10) => {
@@ -199,6 +200,28 @@ useFocusEffect(
     getAllAttachments();
   }, [getMemoryInfo, getAllAttachments])
 );
+
+  const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
+
+  useEffect(() => {
+    const { fetchFlag, workOrderData } = getFlagForSocketRender();
+    if (!fetchFlag || !workOrderData) return;
+
+    try {
+      const record = Array.isArray(workOrderData) ? workOrderData?.[0] : workOrderData;
+      const first = Array.isArray(record) ? record?.[0] : record;
+      const table = first?.tableName;
+      const operation = first?.operation;
+
+      if (table === 'attachment' && (operation === 'INSERT' || operation === 'DELETE')) {
+        getAllAttachments();
+      }
+    } catch (error) {
+      console.error('Error processing socket update in Mediacenter:', error);
+    } finally {
+      resetFlagForSocketRender();
+    }
+  }, [getFlagForSocketRender, getAllAttachments, resetFlagForSocketRender]);
 
   const onMediaCenterRefresh = async () => {
     setRefreshing(true);
