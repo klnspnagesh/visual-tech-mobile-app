@@ -13,7 +13,6 @@ const StepNameIconsHeader = ({
   handleCheckbox,
   onOpenAttachPicker,
 }) => {
-  console.log(item, "12345675432")
   const statusData = useLabourStore((state) => state.statusData);
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>

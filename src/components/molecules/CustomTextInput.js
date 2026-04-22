@@ -14,6 +14,44 @@ import Strings from '../../utils/Strings';
 import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
 import { scale } from '../../utils/Responsive';
 
+
+const RenderIcon = ({
+  imageurl,
+  iconSize,
+}) => {
+  if (!imageurl) return null;
+
+  const iconSizeValue = increaseIconSize(IconSizes.LARGE, iconSize);
+
+  const containerStyle = {
+    height: 30,
+    // marginRight: isCompanyIcon ? 4 : 6,
+  };
+
+  if (React.isValidElement(imageurl)) {
+    return (
+      <View style={containerStyle}>
+        {React.cloneElement(imageurl, {color: Colors.black2})}
+      </View>
+    );
+  }
+
+  return (
+    <View style={containerStyle}>
+      <Image
+        source={imageurl}
+        style={{
+          height: iconSizeValue,
+          width: iconSizeValue,
+          tintColor: Colors.black2,
+        }}
+        resizeMode={AttachmentDimensions.RESIZEMODE}
+      />
+    </View>
+  );
+};
+
+
 const CustomTextInput = ({
   placeholder,
   style,
@@ -38,50 +76,15 @@ const CustomTextInput = ({
 }) => {
   const {iconSize} = useFontSize();
 
-  const iconSizeValue = isUserIcon
-    ? increaseIconSize(IconSizes.LARGE, iconSize)
-    : isCompanyIcon
-    ? increaseIconSize(IconSizes.LARGE, iconSize)
-    : increaseIconSize(IconSizes.LARGE, iconSize);
-
-const renderIcon = () => {
-    if (!imageurl) return null;
-
-    if (React.isValidElement(imageurl)) {
-      return (
-        <View
-          style={{
-            width: iconSizeValue,
-            height: iconSizeValue,
-            marginTop: isCompanyIcon ? 5 : 3,
-            marginRight: isCompanyIcon ? 4 : 0,
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-          {React.cloneElement(imageurl, { color: Colors.black2 })}
-        </View>
-      );
-    }
-
-    return (
-      <Image
-        source={imageurl}
-        style={[
-          isUserIcon
-            ? styles.imagestyleUserIcon(iconSize)
-            : isCompanyIcon
-            ? styles.imagestyleCompanyIcon(iconSize)
-            : styles.imagestyle(iconSize),
-          { tintColor: Colors.black2 },
-        ]}
-        resizeMode={AttachmentDimensions.RESIZEMODE}
-      />
-    );
-  };
   return (
     <View style={style}>
       <View style={styles.iconandTextView}>
-        {renderIcon()}
+
+        <RenderIcon
+          imageurl={imageurl}
+          iconSize={iconSize}
+        />
+
         <View style={styles.inputanderror(pwdIcon)}>
           {isError === true && <Text style={errorStyle}>{errorText}</Text>}
           <TextInput
@@ -111,6 +114,7 @@ const renderIcon = () => {
           style={styles.iconStyle(placeholder)}
           color={pwdIconColor}
           onPress={handlePwdSecure}
+            
         />
       )}
     </View>
@@ -130,13 +134,8 @@ const styles = StyleSheet.create({
   imagestyle: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
-    // marginTop: CustomTextInput_Values.imagestyle_marginTop,
   }),
-  iconStyle: placeholder => ({
-    // marginTop: CustomTextInput_Values.iconStyle_marginTop,
-    marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD && 20,
-    color: Colors.black2,
-  }),
+
   imagestyleUserIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
@@ -145,23 +144,23 @@ const styles = StyleSheet.create({
   imagestyleCompanyIcon: iconSize => ({
     height: increaseIconSize(IconSizes.LARGE, iconSize),
     width: increaseIconSize(IconSizes.LARGE, iconSize),
-    // marginTop: 5,
-    marginRight: 4,
+  }),
+
+  iconStyle: placeholder => ({
+    // marginTop: CustomTextInput_Values.iconStyle_marginTop,
+    marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD ? 20 : 0,
+    color: Colors.black2,
+    justifyContent:'center',
+    alignItems:'center',
+    
   }),
   iconandTextView: {
     flexDirection: 'row',
+    alignItems: 'center', // ✅ keeps icon vertically centered
   },
-  // textInput: {
-  //   height: 40,
-  //   paddingVertical: 0,
-  //   textAlignVertical: 'center',
-  //   includeFontPadding: false,   
-  // },
+
   textInput: {
-   minHeight: scale(30),
-  // paddingVertical: scale(6),
-  // lineHeight: scale(20),
-  // textAlignVertical: 'center',
-  includeFontPadding: false,
-}
+    minHeight: scale(30),
+    includeFontPadding: false,
+  },
 });
