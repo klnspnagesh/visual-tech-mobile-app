@@ -50,6 +50,7 @@ const DynamicTagRow = ({
       >
         <ScrollView
           horizontal={!expanded}
+          bounces={false}
           showsHorizontalScrollIndicator={false}
           style={expanded ? styles.scrollExpanded : styles.scrollCollapsed}
         >
