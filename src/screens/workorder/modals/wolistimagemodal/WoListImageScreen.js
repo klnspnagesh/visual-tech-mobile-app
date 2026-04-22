@@ -342,7 +342,7 @@ Customer: {
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
     setToastVisible(true);
-    setTimeout(() => setToastVisible(false), 2200);
+    setTimeout(() => setToastVisible(false), 4000);
   }, []);
 
   const getValidUri = (path) => {
@@ -389,7 +389,7 @@ Customer: {
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
       }
-      showToast("File saved");
+      showToast(`File saved to:\n${finalPath}`);
     } catch (err) {
       showToast(err?.message || "Error saving file");
     }
