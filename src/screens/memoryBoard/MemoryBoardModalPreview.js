@@ -59,6 +59,8 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -89,7 +91,8 @@ const MemoryBoardModalPreview = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
-  
+  const { subscribedPackages } = UseAppContext();
+
 
   const IsConnected = useIsConnected();
   const memoryPreviewNoteRef = useRef(null);
@@ -279,7 +282,12 @@ useEffect(() => {
     memoryPreviewNoteRef.current?.blur();
     setDescription('');
     ModalVisible();
+  };
 
+  const handleNavigateTo = async ({ to, screen, params }) => {
+    const readOnlyParams = await getReadOnlyParams(subscribedPackages, params?.assignmentId, params?.sono);
+    handleCancelButton();
+    SubNavigation({ to, screen, params: { ...params, ...readOnlyParams }, navigation });
   };
 
 
@@ -497,37 +505,19 @@ useEffect(() => {
                           </Pressable>
                         ) : (
                           <Pressable
-                            onPress={() => {
-                              handleCancelButton();
-                              SubNavigation({
-                                to: TOP_TABS_NAVIGATION,
-                                screen: Strings.DETAILS,
-                                params: {
-                                  sono: preview?.work_order_id
-                                    ? preview?.work_order_id
-                                    : preview.id,
-                                  interfacenumber: preview.interface_number
-                                    ? preview.interface_number
-                                    : preview?.interfacenumber,
-                                  custNo: preview.customer_id
-                                    ? preview?.customer_id
-                                    : preview?.Customer?.id,
-                                  // customerName: preview.customer_name
-                                  //   ? preview.customer_name
-                                  //   : preview.Customer?.name,
-                                  customerName:
-                                    preview?.customer_name ||
-                                    preview?.Customer?.name ||
-                                    custName,
-                                  customerDesc: preview?.note
-                                    ? preview?.note
-                                    : preview?.description,
-                                  woName: preview?.name,
-                                  assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
-                                },
-                                navigation: navigation,
-                              });
-                            }}
+                            onPress={() => handleNavigateTo({
+                              to: TOP_TABS_NAVIGATION,
+                              screen: Strings.DETAILS,
+                              params: {
+                                sono: preview?.work_order_id ?? preview.id,
+                                interfacenumber: preview.interface_number ?? preview?.interfacenumber,
+                                custNo: preview.customer_id ?? preview?.Customer?.id,
+                                customerName: preview?.customer_name || preview?.Customer?.name || custName,
+                                customerDesc: preview?.note ?? preview?.description,
+                                woName: preview?.name,
+                                assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
+                              },
+                            })}
                             disabled={isRemoveProgress}
                             style={styles.secondbtn}>
                             <View style={{flexDirection: 'row'}}>
@@ -694,26 +684,21 @@ useEffect(() => {
                         ) : (
                           <Pressable
                             style={styles.secondbtn}
-                            onPress={() => {
-                              handleCancelButton();
-                              SubNavigation({
-                                to: TOP_TABS_NAVIGATION,
-                                params: {
-                                  sono: preview?.work_order_id,
-                                  assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
-                                  interfacenumber: preview?.interface_number,
-                                  custNo: preview?.customer_id,
-                                  customerName: preview?.customer_name,
-                                  customerDesc: preview?.desc,
-                                  cookies: '',
-                                  attachment: '',
-                                  woObject: '',
-                                  screen: WORK_FLOW,
-                                },
-
-                                navigation: navigation,
-                              });
-                            }}>
+                            onPress={() => handleNavigateTo({
+                              to: TOP_TABS_NAVIGATION,
+                              params: {
+                                sono: preview?.work_order_id,
+                                assignmentId: MathTruncHandler(preview?.assignment_id) ?? MathTruncHandler(preview?.assignmentId),
+                                interfacenumber: preview?.interface_number,
+                                custNo: preview?.customer_id,
+                                customerName: preview?.customer_name,
+                                customerDesc: preview?.desc,
+                                cookies: '',
+                                attachment: '',
+                                woObject: '',
+                                screen: WORK_FLOW,
+                              },
+                            })}>
                             <View style={{flexDirection: 'row'}}>
                               <Text style={styles.nameView(fontSize)}>
                                 {'Open WorkFlow'}

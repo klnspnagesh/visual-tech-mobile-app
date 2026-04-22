@@ -37,7 +37,9 @@ const SectionHeaderItems = ({
     navigation,
     assignmentId,
     isScrollingRef,
-  pressTimeoutRef
+    pressTimeoutRef,
+    isReadOnly,
+    onReadOnlyPress
 }) => {
     const section = sectionWfId ? useWorkflowDataStore(
         state => state.workflowsById[sectionWfId]
@@ -236,8 +238,10 @@ const [showDots, setShowDots] = React.useState(false);
                 sono={sono}
                 statusData={statusData}
                 assignmentId={assignmentId}
-               isScrollingRef={isScrollingRef}
-  pressTimeoutRef={pressTimeoutRef}
+                isScrollingRef={isScrollingRef}
+                pressTimeoutRef={pressTimeoutRef}
+                isReadOnly={isReadOnly}
+                onReadOnlyPress={onReadOnlyPress}
             />
 
             {section?.workflow_note &&

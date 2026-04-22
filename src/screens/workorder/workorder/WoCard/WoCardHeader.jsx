@@ -22,7 +22,6 @@ const WoCardHeader = ({
   assignId,
   navigation,
   item,
-  runWithTimesheetGuard
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const statusData = useLabourStore(state => state.statusData);
@@ -75,12 +74,11 @@ const WoCardHeader = ({
           {isRecentViewExist ? (
             <Pressable
               hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}
-              testID='woMBoard'
-              // style={{padding:scale(4)}}
-              onPress={runWithTimesheetGuard(async () => {
+              testID='woMBoard'              
+              onPress={() => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
-              })}
+              }}
               >
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
@@ -91,11 +89,8 @@ const WoCardHeader = ({
             <Pressable
                 hitSlop={{top: 5, bottom: 5, left: 10,right:5}}
               testID='woBlueMBoard'
-
                style={{padding:scale(4)}}
-              onPress={runWithTimesheetGuard(async () => {
-                setAddMemoryBoardModalVisible(true);
-              })}
+              onPress={() => setAddMemoryBoardModalVisible(true)}
             >
               <MemoryBoardIcon
                 width={iconSizeValue}
