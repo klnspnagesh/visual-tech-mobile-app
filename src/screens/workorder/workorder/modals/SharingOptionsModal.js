@@ -102,8 +102,9 @@ const handleQuickShare = async () => {
       visible={visible}
       hardwareAccelerated={true}
       statusBarTranslucent={true}
-      onRequestClose={close}>
-      <Pressable style={styles.maindateView} onPress={close}>
+      // onRequestClose={close}
+      >
+      <Pressable style={styles.maindateView} >
         <TouchableWithoutFeedback>
           <View style={[styles.modalWrapper, { width: modalWidth }]}>
             <View style={[styles.modalView, { width: modalWidth }]}>

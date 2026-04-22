@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   },
 
   tabLabel: {
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: FontsValues.SMALLSEMI,
     fontFamily:FontsFamily.SOFIAPROBOLD,
     marginTop:scale(2),
     paddingHorizontal:4

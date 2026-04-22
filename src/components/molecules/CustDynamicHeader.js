@@ -51,7 +51,7 @@ import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
-import AddIcon from '../../assets/Images/plus.svg';
+import AddIcon from '../../assets/Images/AddIcon.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
@@ -689,23 +689,25 @@ const renderNameView = useCallback(
   (item) => {
     const containerWidth =
       orientation === Varaitions.LANDSCAPE
-        ? WINDOWHEIGHT * 0.9 - 100
-        : WINDOWWIDTH - 60;
+        ? WINDOWWIDTH
+        : WINDOWWIDTH *80/100;
+        
  
     return (
-      <View style={[styles.nameView, { width: containerWidth }]}>
+      <View style={[styles.nameView, { width: containerWidth}]}>
         <View style={styles.nameSubView}>
           {/* NAME */}
           <Text
-            numberOfLines={1}
-            style={[styles.title1(fontSize), { maxWidth: containerWidth - 80 }]}
+            numberOfLines={orientation === Varaitions.LANDSCAPE ? undefined : 1}
+            ellipsizeMode="tail"
+            style={styles.title1(fontSize, orientation)}
           >
             {item?.name}
           </Text>
 
           {item?.interface_number ? (
             <Text numberOfLines={1} style={styles.title2(fontSize)}>
-              {' '}#{item?.interface_number}
+              {'  '}#{item?.interface_number}
             </Text>
           ) : null}
         </View>
@@ -772,14 +774,14 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTINFO:
         return (
           <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
-            <EditPencilIcon width={24} height={24} />
+            <EditPencilIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
       case 'Library':
         return (
           <Pressable testID="CustLibAdd" onPress={getActionOnHeader}>
-            <GalleryAddIcon width={24} height={24} style={{marginRight:10}}/>
+            <GalleryAddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
@@ -791,7 +793,7 @@ const renderNameView = useCallback(
       case Strings.TITLECUSTEQUIPMENTS:
         return (
           <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
-            <AddIcon width={24} height={24} style={{marginRight:10}} />
+            <AddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
@@ -915,23 +917,24 @@ export default CustDynamicHeader;
 const styles = StyleSheet.create({
 nameView: {
   flexDirection: 'row',
-  justifyContent: 'center',
   alignItems: 'center',
- alignSelf:'center',
+  justifyContent: 'center',
+  width: '100%',                // ✅ fill center container
   height: 30,
 },
 nameSubView: {
   flexDirection: 'row',
   alignItems: 'center',
+  width: '100%',
 },
-title1: (fontSize, containerWidth) => ({
+title1: (fontSize, orientation) => ({
   color: Colors.black3,
   fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
   fontFamily: FontsFamily.SOFIAPROBOLD,
-  flexShrink: 1,
-  maxWidth: containerWidth - 80,
+  flexShrink: orientation === Varaitions.LANDSCAPE ? 0 : 1, 
+  flexGrow: orientation === Varaitions.LANDSCAPE ? 1 : 0, 
+  minWidth: 0,
 }),
-
  
   title2: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -939,6 +942,7 @@ title1: (fontSize, containerWidth) => ({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
+     flexShrink: 0, 
   }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -957,15 +961,18 @@ title1: (fontSize, containerWidth) => ({
   backButtonView: {
     alignSelf:'center',
     justifyContent:'center',
-    paddingHorizontal:scale(4),
+    // paddingHorizontal:scale(4),
   },
   iconsView: {
     width: '30%',
     alignItems: 'flex-end',
     justifyContent: 'center',
-    paddingHorizontal:scale(2)
+    // paddingHorizontal:scale(2)
   },
-  centerContainer: {
+centerContainer: {
+  flex: 1,  
+  alignItems: 'center',
+  justifyContent: 'center',
   height: 30,
 },
 custSettingsView: {
@@ -987,6 +994,10 @@ custSettingsView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     height: 30,
   },
+   mainNameView: {
+  maxWidth: '70%',
+  alignItems: 'center',
+},
 
   
 });
