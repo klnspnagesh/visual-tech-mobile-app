@@ -923,9 +923,10 @@ const closeSyncErrorModal = () => {
         style={[
           styles.titleColor(fontSize, orientation),
           { flexShrink: 1 }
+          
         ]}
       >
-        {config.labelSuffix}
+         {' '}{config.labelSuffix}
       </Text>
     </View>
   </Pressable>
@@ -1109,6 +1110,7 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
+
   }),
   direction: {
     flexDirection: FlexProps.DIRECTIONROW,
