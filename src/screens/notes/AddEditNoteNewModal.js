@@ -52,6 +52,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
+import { notes_test_ids } from '../../utils/AutomationTestId';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -667,7 +668,7 @@ const AddEditNoteNewModal = React.memo(({
 
                 <View style={styles.buttons}>
                   <DynamicButton
-                    testID='cancelNote'
+                    testID={notes_test_ids.note_cancel_button}
                     title={Strings.CANCEL}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}

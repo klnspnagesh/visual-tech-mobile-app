@@ -19,6 +19,7 @@ import {
 } from '../../../utils/constants';
 import {increaseIconSize} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../utils/AutomationTestId';
 
 const Videoroom = ({route, navigation}) => {
   const {iconSize} = useFontSize();
@@ -112,7 +113,8 @@ const Videoroom = ({route, navigation}) => {
       {(status === VC_ROOM_CONNECT || status === VC_ROOM_CONNECTING) && (
         <View style={VideoroomStyle.callContainer}>
           {status === VC_ROOM_CONNECT && (
-            <Pressable
+            <Pressable 
+            testID={communication_test_ids.video_room_grid}
               style={VideoroomStyle.remoteGrid}
               onPress={showButtonsFun}>
               {/* {Array.from(videoTracks, ([trackSid, trackIdentifier]) => {
@@ -129,7 +131,8 @@ const Videoroom = ({route, navigation}) => {
           )}
           {showBtn && (
             <View style={VideoroomStyle.optionsContainer}>
-              <Pressable
+              <Pressable 
+              testID={communication_test_ids.video_room_mute}
                 style={VideoroomStyle.optionButton}
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onMuteButtonPress}>
@@ -139,7 +142,8 @@ const Videoroom = ({route, navigation}) => {
                   color={Colors.white}
                 />
               </Pressable>
-              <Pressable
+              <Pressable 
+              testID={communication_test_ids.video_room_end_call}
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 style={VideoroomStyle.optionEndButton}
                 onPress={_onEndButtonPress}>
@@ -150,7 +154,8 @@ const Videoroom = ({route, navigation}) => {
                   style={VideoroomStyle.callIconStyle}
                 />
               </Pressable>
-              <Pressable
+              <Pressable 
+               testID={communication_test_ids.video_room_flip_camera}
                 style={VideoroomStyle.optionButton}
                 hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
                 onPress={_onFlipButtonPress}>

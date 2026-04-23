@@ -40,6 +40,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { useAssignmentNotes } from '../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { notes_test_ids } from '../../utils/AutomationTestId';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -411,7 +412,7 @@ const Notes = ({route, navigation}) => {
               <ArrowIcon width={28} height={28} />
             </Pressable>
           ) : (
-            <Pressable testID='notesPage' onPress={handleBackNavigation}
+            <Pressable testID={notes_test_ids.notes_page} onPress={handleBackNavigation}
                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <ArrowIcon width={28} height={28} />
             </Pressable>
@@ -422,8 +423,8 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
 
-          <Pressable
-            testID='noteAdd'
+          <Pressable 
+            testID={notes_test_ids.note_add_button}
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal

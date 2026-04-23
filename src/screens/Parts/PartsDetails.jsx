@@ -19,6 +19,7 @@ import {
  
 import Colors from '../../utils/Colors';
 import ArrowIcon from '../../assets/Images/arrow.svg';
+import { parts_test_ids } from '../../utils/AutomationTestId';
  
 const PartsDetails = ({ navigation, route }) => {
   const partDetails = route?.params || {};
@@ -36,6 +37,7 @@ const PartsDetails = ({ navigation, route }) => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable
+        testID={parts_test_ids.parts_details_back}
           onPress={handleBackPress}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [

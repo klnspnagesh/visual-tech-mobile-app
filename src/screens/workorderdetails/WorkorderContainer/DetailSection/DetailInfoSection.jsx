@@ -25,7 +25,7 @@ import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTER
 import Strings from '../../../../utils/Strings';
 import { mapsNavigation } from '../../../../config/Environment';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { deleteWoAssignment } from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
@@ -392,7 +392,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   const addTagButton = (
     <Pressable
-     testID={WorkOrderTestIds.woTagAddButton}
+     testID={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
       <View style={styles.addTagView}>
@@ -497,7 +497,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     )}
                     {isRecentViewExist ? (
                       <Pressable
-                        testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
+                        testID={work_order_test_ids.work_order_details_blue_memory_board}
                         onPress={memoryBoardToggleHandler}
                           style={WoDetailsStyles.touchWrapperIcons}>
                         <BlueMemoryBoardIcon
@@ -507,7 +507,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       </Pressable>
                     ) : (
                       <Pressable
-                        testID={WorkOrderTestIds.WoDetailsMemBoard}
+                        testID={work_order_test_ids.work_order_details_memory_board}
                         onPress={addMemoryBoardHandler}
                            style={WoDetailsStyles.touchWrapperIcons}>
                         <MemoryBoardIcon

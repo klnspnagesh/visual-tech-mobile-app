@@ -57,7 +57,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
-import { EquipmentTestIds } from '../../utils/AutomationTestId';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import Strings from '../../utils/Strings';
@@ -761,7 +761,7 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <Pressable testID={EquipmentTestIds.equipmentEdit}
+                  <Pressable testID={equipment_test_ids.equipment_edit}
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
@@ -771,7 +771,7 @@ const handleimgChange = async (
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <Pressable testID={EquipmentTestIds.equipHeaderAttachAddIcon} onPress={handleAttachModal}>
+                <Pressable testID={equipment_test_ids.equipment_header_attachment_add_icon} onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               )}
@@ -781,7 +781,7 @@ const handleimgChange = async (
 
         <View style={styles.eqinfoDetails}>
           <Pressable
-            testId={EquipmentTestIds.equipHeaderCustName}
+            testId={equipment_test_ids.equipment_header_customer_name}
             onPress={() => {
               let params = route.params ? route?.params : route;
               // params = params.custNo ? params : params?.params;

@@ -55,7 +55,7 @@ import AddIcon from '../../assets/Images/AddIcon.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
-import { CustomerTestIds } from '../../utils/AutomationTestId';
+import { customer_test_ids } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -772,14 +772,14 @@ const renderNameView = useCallback(
     switch (title) {
       case Strings.TITLECUSTINFO:
         return (
-          <Pressable testID={CustomerTestIds.custInfoEdit} onPress={handleIconPress}>
+          <Pressable testID={customer_test_ids.customer_info_edit} onPress={handleIconPress}>
             <EditPencilIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
       case 'Library':
         return (
-          <Pressable testID="CustLibAdd" onPress={getActionOnHeader}>
+          <Pressable testID={customer_test_ids.customer_library_add} onPress={getActionOnHeader}>
             <GalleryAddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
@@ -791,7 +791,7 @@ const renderNameView = useCallback(
  
       case Strings.TITLECUSTEQUIPMENTS:
         return (
-          <Pressable testID="CustEqptAdd" onPress={handleAddEquipmentPress}>
+          <Pressable testID={customer_test_ids.customer_equipment_add} onPress={handleAddEquipmentPress}>
             <AddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );

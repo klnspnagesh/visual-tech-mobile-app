@@ -2,6 +2,7 @@ import {View, Text, FlatList, Image,Pressable} from 'react-native';
 import React from 'react';
 import {TechnicianListStyles} from './TechnicianListStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../../utils/AutomationTestId';
 
 const ADD_BUTTON = require('../../../../assets/Images/minus_main.png');
 const AVATAR = require('../../../../assets/Images/UserCircle.png');
@@ -25,7 +26,7 @@ const SelectedTechList = ({techList, removeParticipant}) => {
                 <Text style={TechnicianListStyles.nameStyle(fontSize)}>
                   {item.name}
                 </Text>
-                <Pressable onPress={() => removeParticipant(item)}>
+                <Pressable testID={communication_test_ids.chat_remove_participant} onPress={() => removeParticipant(item)}>
                   <Image
                     source={ADD_BUTTON}
                     style={TechnicianListStyles.addButton(iconSize)}

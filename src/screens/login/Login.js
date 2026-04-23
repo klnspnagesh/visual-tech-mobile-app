@@ -65,7 +65,7 @@ import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
-import { LoginTestIds } from '../../utils/AutomationTestId';
+import { login_test_ids } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
@@ -413,6 +413,7 @@ const Login = ({ navigation, EsLintIssues }) => {
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText
+            
             txtStyle={LoginStyles.welcomeText(fontSize)}
             text={Strings.WELCOME}
           />
@@ -441,6 +442,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           <View style={LoginStyles.inputContainer}>
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
+              testID={login_test_ids.user_name_input}
                 style={LoginStyles.customTIstyle(fontSize)}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
@@ -449,9 +451,11 @@ const Login = ({ navigation, EsLintIssues }) => {
                 onChangeText={onChangeUserName}
                 imageurl={<UserIcon width={24} height={24} color={Colors.gray3} />}
                 editable={!isLoading}
+
               />
 
               <CustomTextInput
+              testID={login_test_ids.password_input_1}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.PASSWORD}
                 value={password}
@@ -533,7 +537,7 @@ const Login = ({ navigation, EsLintIssues }) => {
           <Text style={{textAlign: 'center'}}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <Pressable
-            testID={LoginTestIds.ninePackLogo}
+            testID={login_test_ids.nine_pack_logo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds

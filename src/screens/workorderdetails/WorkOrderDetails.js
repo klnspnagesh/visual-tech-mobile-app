@@ -63,7 +63,8 @@ import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkO
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../utils/AutomationTestId';
+
 
 const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
   const {
@@ -270,7 +271,7 @@ style={{flex:1}}
                       {statusData?.complete_status != 1 && (
             
                         <View>
-                          <Pressable testID={WorkOrderTestIds.woNotesAddIcon}
+                          <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
                             onPress={handleCommuncationTypeModal}
                             style={WoDetailsStyles.touchWrapper}>
                             <Icon

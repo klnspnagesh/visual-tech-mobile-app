@@ -18,6 +18,7 @@ import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -132,7 +133,7 @@ const openMapWithDestination = async () => {
 
   return (
       
-            <View style={Workorderstyles.statusMainView}>
+            <View testID={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
               <View style={{flexDirection:'row',alignItems:'center'}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
@@ -163,7 +164,8 @@ const openMapWithDestination = async () => {
               <View style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
                 ((Object.keys(customerData || {})?.length) ? (
-                  <Pressable
+                  <Pressable 
+                  testID={work_order_test_ids.work_order_card_contact_icon}
                   style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId})}>
@@ -192,7 +194,8 @@ const openMapWithDestination = async () => {
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
                 > */}
-        <Pressable
+        <Pressable 
+        testID={work_order_test_ids.work_order_card_location_icon}
           style={styles.touchWrapper}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={openMapWithDestination}   // ← no runWithTimesheetGuard wrapper
@@ -208,6 +211,7 @@ const openMapWithDestination = async () => {
         </Pressable>
 
                 <Pressable 
+                 testID={work_order_test_ids.work_order_card_share_icon}
                 // style={{marginLeft: scale(6)}}
                  style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
