@@ -23,6 +23,72 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
+
+const signatureWebStyle = `
+  .m-signature-pad {
+    box-shadow: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .m-signature-pad--body {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  body,html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #b7b6b6ff;
+    overflow: hidden;
+  }
+</style><script>
+(function () {
+  function cropToContent(canvas) {
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width; var h = canvas.height;
+    var data;
+    try { data = ctx.getImageData(0, 0, w, h).data; } catch(e) { return canvas.toDataURL('image/png'); }
+    var minX = w, maxX = 0, minY = h, maxY = 0, found = false;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var idx = (y * w + x) * 4;
+        if (data[idx + 3] > 20) {
+          found = true;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (!found) return canvas.toDataURL('image/png');
+    var pad = 15;
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    var cw = maxX - minX + 1; var ch = maxY - minY + 1;
+    var out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    var octx = out.getContext('2d');
+    octx.fillStyle = 'white'; octx.fillRect(0, 0, cw, ch);
+    octx.drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+    return out.toDataURL('image/png');
+  }
+  var attempts = 0;
+  var poll = setInterval(function () {
+    if (++attempts > 150) { clearInterval(poll); return; }
+    if (typeof window.readSignature === 'function') {
+      clearInterval(poll);
+      window.readSignature = function () {
+        var canvas = document.querySelector('canvas');
+        if (!canvas) return;
+        try { window.ReactNativeWebView.postMessage(cropToContent(canvas)); } catch(e) {}
+      };
+    }
+  }, 50);
+})();
+</script><style>`;
+
 const SignatureScreen = ({
     isVisible,
     onClose,
@@ -61,13 +127,9 @@ const SignatureScreen = ({
             console.error("Save failed", e);
         }
     };
-    const handleEmpty = () => {
-        console.log('Empty');
-    };
+    const handleEmpty = () => {};
 
-    const handleClear = () => {
-        console.log('Clear success!');
-    };
+    const handleClear = () => {};
 
     const handleEnd = () => {
         ref.current.readSignature();
@@ -97,8 +159,8 @@ const SignatureScreen = ({
             transparent={true}
             propagateSwipe={true}
             visible={isVisible}>
-            <View style={styles.modalContainer}>
-                <View style={styles.modalMain(orientation)}>
+            <View style={styles.modalContainer(isLandscape)}>
+                <View style={styles.modalMain(orientation, isLandscape)}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>
                         {signatureType.workflow
@@ -136,8 +198,8 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: isLandscape ? width * 0.4 : width * 0.9,
-                                height: isLandscape ? height * 0.35 : height * 0.3,
+                                width: isLandscape ? width * 0.95 : width * 0.9,
+                                height: isLandscape ? height * 0.5 : height * 0.3,
                                 alignSelf: 'center',
                                 justifyContent: 'space-between',
                                 borderWidth: 1,
@@ -146,8 +208,8 @@ const SignatureScreen = ({
                             }} pointerEvents={isLoading ? 'none' : 'auto'}
                         >
                             <SignatureCanvas
+                                key={isLandscape ? 'landscape' : 'portrait'}
                                 ref={ref}
-                                // onEnd={handleEnd}
                                 onOK={handleSignature}
                                 onEmpty={handleEmpty}
                                 onClear={handleClear}
@@ -155,28 +217,7 @@ const SignatureScreen = ({
                                 descriptionText="Sign here"
                                 clearText="Clear"
                                 confirmText="Save"
-                              //  backgroundColor='#BFBDBD'
-                                webStyle={`
-                     .m-signature-pad {
-                       box-shadow: none;
-                       border: none;
-                       margin: 0;
-                       padding: 0;
-                     }
-                     .m-signature-pad--body {
-                       border: none;
-                       margin: 0;
-                       padding: 0;
-                     }
-                     body,html {
-                       width: 100%;
-                       height: 100%;
-                       margin: 0;
-                       padding: 0;
-                       background-color: #b7b6b6ff;
-                       overflow: hidden;
-                     }
-                   `}
+                                webStyle={signatureWebStyle}
                                 penColor="black"
                             />
                            
@@ -184,7 +225,7 @@ const SignatureScreen = ({
                         </View>
 
 
-                        <View style={styles.footer}>
+                        <View style={styles.footer(isLandscape)}>
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
@@ -229,26 +270,25 @@ const styles = StyleSheet.create({
         width: increaseIconSize(IconSizes.MEDIUM, iconSize),
         marginLeft: 5,
     }),
-    modalContainer: {
-        backgroundColor: '#f0efef',
+    modalContainer: isLandscape => ({
         flex: 1,
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
+        justifyContent: isLandscape ? JustifyContentProps.CONTENTCENTER : JustifyContentProps.CONTENTCENTER,
+        alignItems: isLandscape ? alignProps.ITEMSCENTER : alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
-        borderRadius: 5,
-        borderWidth: 1,
+        borderRadius: isLandscape ? 0 : 5,
+        borderWidth: isLandscape ? 0 : 1,
         borderColor: '#cfcece',
-        paddingVertical: 20,
-    },
-    modalMain:orientation =>( {
-        borderRadius: 5,
-        borderWidth: 1,
+        paddingVertical: isLandscape ? 0 : 20,
+    }),
+    modalMain: (orientation, isLandscape) => ({
+        borderRadius: isLandscape ? 0 : 5,
+        borderWidth: isLandscape ? 0 : 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        height: orientation === Varaitions.LANDSCAPE ? '95%' :'60%',
-        width: (WINDOWWIDTH * 95) / 100,
+        height: isLandscape ? '100%' : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape ? '100%' : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -270,12 +310,13 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         // fontWeight:"bold"
     },
-    footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: scale(10),
-    paddingBottom: scale(15),
-  },
+    footer: isLandscape => ({
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: scale(10),
+        paddingBottom: isLandscape ? scale(8) : scale(15),
+        paddingTop: isLandscape ? scale(8) : 0,
+    }),
 
 });
 

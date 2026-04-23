@@ -27,9 +27,17 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 
 
 
+// Persists loading state across parent-triggered remounts
+const _viewFormLoading = new Map();
+
 const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
   const {setWorkorderAttachments} = useTabData();
-    const [loading, setLoading] = useState(false);
+    const _stepKey = item?.workorder_step_id;
+    const [loading, _setLoading] = useState(() => _viewFormLoading.get(_stepKey) ?? false);
+    const setLoading = (value) => {
+      if (value) { _viewFormLoading.set(_stepKey, true); } else { _viewFormLoading.delete(_stepKey); }
+      _setLoading(value);
+    };
     const [showMessage, setShowMessage] = useState('');
     const [messageModalVisible, setMessageModalVisible] = useState(false);
       const [signatureModalVisible, setSignatureModalVisible] = useState(false);
@@ -37,8 +45,17 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
       const isConnected = useIsConnected();
     const statusData = useLabourStore((state) => state.statusData);
+
+
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
+    // Captured for deferred execution after modal closes
+    let pendingStepUpdate = null;
+    let pendingDataFlag = false;
+    let pendingSignatureAttachment = null;
+    let pendingSignatureIndex = -1;
+    let pendingFileType = 'Signature';
+    let pendingStepId = null;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -94,16 +111,11 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         // Add new signature
         updatedAttachments = [...currentAttachments, signatureAttachment];
       }
-      // Sync both state and item.attachment_list
-      // if (item) {
-      //   item.attachment_list = updatedAttachments;
-      // }
       const stepUpdate = {
         ...selectedSignatureStep,
         resallowAttachment: true,
         attachment_list: updatedAttachments,
       };
-
 
       // Check and complete step if needed
       const dataFlag = checkStepRules({
@@ -111,41 +123,15 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         autoCheck: selectedSignatureStep?.type === ContentTypes.CHECKBOX ? false : true,
       });
 
-
-      if (dataFlag) {
-        // selectedSignatureStep.step_complete = 1;
-        await updateStepComplete(selectedSignatureStep?.workorder_step_id, false);
-        await completeStepLevel({
-          ...stepUpdate,
-          step_complete: 1,
-        });
-      } else {
-        await completeStepLevel(stepUpdate);
-      }
-      // Save to API
-      try {
-        PostAttachMediaAsync({...signatureAttachment, signatureExists: signatureIndex !== -1});
-        setWorkorderAttachments(prev => {
-        const index = prev?.findIndex(
-          attachment =>
-            (attachment?.file_type || attachment?.filetype) === fileType &&
-             (attachment?.filename || attachment?.attachment_name)?.includes(MathTruncStringHandler(selectedSignatureStep?.workorder_step_id))
-        );
-
-        if (index !== -1) {
-          const updated = [...prev];
-          updated[index] = signatureAttachment;
-          return updated;
-        } else {
-          return [...prev, signatureAttachment];
-        }
-      })
-      } catch (apiError) {
-        console.error('API call failed (will retry later):', apiError);
-      }
-
-      // Mark step as allowing attachments and complete level
-      // selectedSignatureStep.resallowAttachment = true;
+      // Defer completeStepLevel, PostAttachMediaAsync, and setWorkorderAttachments to after
+      // modal closes so the sign attachment does not appear in the step list while the
+      // modal is still open.
+      pendingStepUpdate = stepUpdate;
+      pendingDataFlag = dataFlag;
+      pendingSignatureAttachment = signatureAttachment;
+      pendingSignatureIndex = signatureIndex;
+      pendingFileType = fileType;
+      pendingStepId = MathTruncStringHandler(selectedSignatureStep?.workorder_step_id);
 
       item = { ...stepUpdate };
 
@@ -240,9 +226,44 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
     } catch (error) {
       console.error('Error saving signature:', error);
     } finally {
+      // Close the modal first so nothing appears in the step list while still open
       setIsSignatureSaving(false);
       setSignatureModalVisible(false);
       setSelectedSignatureStep(null);
+
+      // After modal closes, apply the step completion and attachment updates so the
+      // sign attachment only becomes visible once the entire process is finished.
+
+      if (pendingDataFlag) {
+        await updateStepComplete(pendingStepUpdate?.workorder_step_id, false);
+        await completeStepLevel({ ...pendingStepUpdate, step_complete: 1 });
+      } else {
+        await completeStepLevel(pendingStepUpdate);
+      }
+      if (pendingStepUpdate && pendingSignatureAttachment) {
+        try {
+          PostAttachMediaAsync({...pendingSignatureAttachment, signatureExists: pendingSignatureIndex !== -1});
+          setWorkorderAttachments(prev => {
+            const index = prev?.findIndex(
+              attachment =>
+                (attachment?.file_type || attachment?.filetype) === pendingFileType &&
+                (attachment?.filename || attachment?.attachment_name)?.includes(pendingStepId)
+            );
+            if (index !== -1) {
+              const updated = [...prev];
+              updated[index] = pendingSignatureAttachment;
+              return updated;
+            } else {
+              return [...prev, pendingSignatureAttachment];
+            }
+          });
+        } catch (apiError) {
+          console.error('API call failed (will retry later):', apiError);
+        }
+
+        
+      }
+
       if (item?.signature_attribute?.master_form) {
         matchedWorkflowSteps?.length > 0
           ? onFormSubmit(matchedWorkflowSteps)
@@ -365,7 +386,6 @@ const getCachedSplitFields = async () => {
           matchedItem?.workorder_step_id ||
           matchedItem?.work_order_workflow_step_id
         ];
-
     if (!matchedWorkflowStep) {
       setShowMessage(
         'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.',
@@ -394,7 +414,6 @@ const getCachedSplitFields = async () => {
           calculationFields.map(f => [`[${f?.field_name}]`.toLowerCase(), `[${f?.field_name}]`])
         ).values(),
       ].join(', ');
-
     const caliculation_data = isConnected
       ? await getWoCaliculations(
           Number(interfacenumber),
@@ -449,12 +468,10 @@ const getCachedSplitFields = async () => {
         original_file_path: `file://${filedPath}`,
         file_type: attachmentPayload?.file_type,
       };
-
       const attachResponse = await PostAttachMediaAsync({
         ...attachmentPayload,
         ...mediaPayload,
       }).catch(err => console.error("Error posting media attachment:", err));
-
     const resp = attachResponse?.data?.attachment?.attachResponses;
     if ((resp && attachResponse.success) || attachResponse) {
       // resp is SINGLE OBJECT → merge it with mediaPayload
@@ -498,7 +515,6 @@ const getCachedSplitFields = async () => {
       //   await completeStepLevel({ ...woItem, step_complete: 1 }, false);
       // }
   } catch (error) {
-    console.error('Error in onFormSubmit:', error);
   } finally {
     setLoading(false);
   }
