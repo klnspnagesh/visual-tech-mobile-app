@@ -9,6 +9,7 @@ import { alignProps, FontsFamily, FontsValues, FontWeight, increaseFontSize, Jus
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { scale } from '../../../../utils/Responsive';
 
 const WoCardAddress = ({assignId, address, statusData }) => {
   const customerName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignId]?.customerId]?.name);
@@ -23,25 +24,23 @@ const WoCardAddress = ({assignId, address, statusData }) => {
     <View>
       <View style={Workorderstyles.woCustNameandstatusView}>
         {customerName && (
-          <View style={Workorderstyles.custNameView}>
-            <CustomText 
-            testID={work_order_test_ids.work_order_card_customer_name}
-              txtStyle={Workorderstyles.customerText(fontSize)}
-              text={customerName}
-              numberOfLines={2}
-            />
-          </View>
+          <CustomText 
+          testID={work_order_test_ids.work_order_card_customer_name}
+            txtStyle={Workorderstyles.customerText(fontSize)}
+            text={customerName}
+            numberOfLines={2}
+          />
         )}
 
-        <View>
+        <>
 
           <View 
           testID={work_order_test_ids.work_order_card_status_badge}
             style={{
               backgroundColor: bgColor?.length > 0 ? bgColor : Colors.STATUS_DEFAULT_COLOR,
-              marginLeft: 3,
+              // marginLeft: 3,
               height: 20,
-              paddingHorizontal: 10,
+              paddingHorizontal: scale(10),
               justifyContent: JustifyContentProps.CONTENTCENTER,
               alignItems: alignProps.ITEMSCENTER,
               borderRadius: 5,
@@ -62,7 +61,7 @@ const WoCardAddress = ({assignId, address, statusData }) => {
               text={assignStatus || statusData?.status || ''}
             />
           </View>
-        </View>
+        </>
       </View>
 
       {(
@@ -74,7 +73,7 @@ const WoCardAddress = ({assignId, address, statusData }) => {
       ) && (
           <View style={Workorderstyles.addressView(orientation)}>
             <CustomText 
-            testID={work_order_test_ids.work_order_card_address}
+              testID={work_order_test_ids.work_order_card_address}
               txtStyle={Workorderstyles.reqDate(fontSize)}
               text={[
                 address?.street_1,

@@ -1,5 +1,5 @@
 import {FlatList, Pressable, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import AddEquipHeader from './AddEquipHeader';
 import {
   FontWeight,
@@ -40,23 +40,29 @@ import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+  import { useWindowDimensions } from 'react-native';
+import { scale } from '../../../utils/Responsive';
 
 const AddEquipment = ({route, navigation}) => {
   const {sono, assignmentId} = route?.params;
   const {fontSize, iconSize} = useFontSize();
-  const [equipList, setEquipList] = React.useState([]);
-  const [filteredEquipments, setFilteredEquipments] = React.useState([]);
-  const [woEquipList, setWoEquipList] = React.useState([]);
-  const [wfEquipment, setWfEquipment] = React.useState([]);
-  const [pageName, setPageName] = React.useState('');
-  const [removedEquip, setRemovedEquip] = React.useState([]);
-  const [bulkSave, setBulkSave] = React.useState(false);
-  const [searchText, setSearchText] = React.useState('');
-  const [showMessage, setShowMessage] = React.useState('');
-  const [messageModalVisible, setMessageModalVisible] = React.useState(false);
-  const [globalProcessing, setGlobalProcessing] = React.useState(false); // Shared processing state
+  const [equipList, setEquipList] = useState([]);
+  const [filteredEquipments, setFilteredEquipments] = useState([]);
+  const [woEquipList, setWoEquipList] = useState([]);
+  const [wfEquipment, setWfEquipment] = useState([]);
+  const [pageName, setPageName] = useState('');
+  const [removedEquip, setRemovedEquip] = useState([]);
+  const [bulkSave, setBulkSave] = useState(false);
+  const [searchText, setSearchText] = useState('');
+  const [showMessage, setShowMessage] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [globalProcessing, setGlobalProcessing] = useState(false);
   let orientation = HandleModeChange();
   const isConnected = useIsConnected();
+
+
+const { width, height } = useWindowDimensions();
+const isLandscape = width > height;
 
   const { saveFlagForTabRender} = useTabData();
   const upsertEquipmentById = useWorkOrderListStore(state => state.upsertEquipmentById);
@@ -552,6 +558,20 @@ const AddEquipment = ({route, navigation}) => {
     });
   };
 
+
+    const currentData =
+  pageName === 'workflows' ? wfEquipment : woEquipList;
+
+const currentCount = currentData?.length || 0;
+const customerCount = filteredEquipments?.length || 0;
+
+// 🔥 dynamic flex calculation
+const total = currentCount + customerCount || 1;
+
+// const currentFlex = currentCount === 0 ? 0.1 : currentCount / total;
+const currentFlex = currentCount === 0 ? 0.3 : Math.min(currentCount / total, 0.45);
+const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
+
   const handleEqipCard = item => {
     SubNavigation({
       to: CREATEEQUIPMENT,
@@ -644,6 +664,125 @@ const AddEquipment = ({route, navigation}) => {
     setSearchText(text);
   };
 
+
+
+const hasCurrentEquipment =
+  (pageName === 'workflows' ? wfEquipment : woEquipList)?.length > 0;
+
+const renderCurrentEquipment = () => {
+  const currentData = pageName === 'workflows' ? wfEquipment : woEquipList;
+
+  if (route?.params.creation_type === 'Duplicate') {
+    return null;
+  }
+
+  return (
+    <>
+      <View>
+        <Text style={styles.equipListHeading(fontSize)}>
+          Current Equipment:
+        </Text>
+      </View>
+
+  <View
+  style={{
+    marginBottom: 10,
+    width: '100%',
+    alignSelf: 'center',
+  }}
+>
+  <FlatList
+    data={pageName === 'workflows' ? wfEquipment : woEquipList}
+    keyExtractor={item => String(item.equipment_id)}
+    renderItem={renderWoEquipItem}
+    contentContainerStyle={{
+      flexGrow: 1,
+    }}
+    scrollEnabled={currentCount > 2} // only scroll when multiple items
+    ListEmptyComponent={() => (
+      <Text style={styles.noListHeading(fontSize)}>
+        No Current Equipment found
+      </Text>
+    )}
+    ListFooterComponent={() => (
+      <View style={{ marginBottom: 20 }} />
+    )}
+  />
+</View>
+    </>
+  );
+};
+
+
+const renderCustomerEquipment = () => {
+  if (route?.params.creation_type === 'Duplicate') {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Heading */}
+      <View>
+        <Text style={styles.equipListHeading(fontSize)}>
+          Customer Equipment:
+        </Text>
+      </View>
+
+      {/* Search */}
+      {equipList?.length > 3 && (
+        <View style={{ width: '99%', marginTop: 8 }}>
+          <Search
+            onChangeText={text => searchFilterFunction(text)}
+            placeholder={Strings.SEARCH}
+            value={searchText}
+            width={'98%'}
+            height={SearchDimensions.HEIGHT}
+            borderWidth={1}
+            borderColor={Colors.gray4}
+            elevation={5}
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+              marginTop: 2,
+            }}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+      )}
+
+      {/* List */}
+      <View
+        style={{
+          flex: 1,
+           width:  '100%',
+          justifyContent: 'center',
+          alignSelf: 'center',
+        }}>
+        <FlatList
+          data={filteredEquipments}
+          keyExtractor={item =>
+            item?.equipment_id
+              ? String(item.equipment_id)
+              : Math.random().toString()
+          }
+          renderItem={renderEquipItem}
+          contentContainerStyle={{ paddingBottom: 50 }}
+          keyboardShouldPersistTaps="handled"
+          ListEmptyComponent={() => (
+            <Text style={styles.noListHeading(fontSize)}>
+              No Customer Equipment found
+            </Text>
+          )}
+        />
+      </View>
+    </>
+  );
+};
+
   return (
     <View style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
@@ -689,96 +828,66 @@ const AddEquipment = ({route, navigation}) => {
       )}
       
 
-      {/* woequipment */}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View>
-            <Text style={styles.equipListHeading(fontSize)}>
-              Current Equipment:
-            </Text>
-          </View>
-        )}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View
-            style={{
-              maxHeight: '30%',
-              marginBottom: 10,
-              // alignItems: 'center',
-              width: '97%',
-              alignSelf: 'center',
-              justifyContent: 'center',
-            }}>
-              <FlatList
-                data={pageName === 'workflows' ? wfEquipment : woEquipList}
-                keyExtractor={item => {
-                  Number(item.equipment_id);
-                }}
-                renderItem={renderWoEquipItem}
-                ListEmptyComponent={() => (
-                  
-                <Text style={styles.noListHeading(fontSize)}>
-                  No Current Equipment found
-                </Text>
-                )}
-              />
-          </View>
-        )}
-      {route?.params.creation_type !== 'Duplicate' && (
-          <View>
-            <Text style={styles.equipListHeading(fontSize)}>
-              Customer Equipment:
-            </Text>
-          </View>
-        )}
+<View
+  style={{
+    flex: 1,
+    flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
+    paddingHorizontal: scale(8),
+    gap:scale(2)
+  }}
+>
+  {/* CURRENT EQUIPMENT */}
+  {/* <View
+  style={{
+    maxHeight: height * 0.30, // ✅ cap at 30% of screen height
+    minHeight: currentCount > 0 ? 60 : 50, // ✅ always visible
+    flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
+  }}
+  > */}
 
-      {equipList?.length > 3 && (
-        <View style={{ width: '99%', marginTop: 8 }}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={searchText}
-            width={'98%'}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            backgroundColor={Colors.white}
-            inputStyle={{
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-              fontSize: 15,
-              height: 42,
-              marginTop: 2,
-            }}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
-        </View>
-      )}
+  {/* <View
+  style={{
+    // maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
+    // minHeight:
+    //   orientation === Strings.LANDSCAPE
+    //     ? undefined
+    //     : currentCount > 0
+    //     ? 60
+    //     : 50,
+    flex:1,
+    // flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
+    backgroundColor:'red',
+  }}
+>
+    {renderCurrentEquipment()}
+  </View> */}
 
-      <View
-        style={{
-          flex:1,
-          width: '97%',
-          marginBottom:16,
-          // alignItems: 'center',
-          justifyContent: 'center',
-          alignSelf: 'center',
-        }}>
-          <FlatList
-            data={filteredEquipments}
-            keyExtractor={item => {
-              Number(item.equipment_id) ?? Math.random().toString();
-            }}
-            renderItem={renderEquipItem}
-            contentContainerStyle={{paddingBottom: 50}}
-            keyboardShouldPersistTaps={'handled'}
-            ListEmptyComponent={() => (
-            <Text style={styles.noListHeading(fontSize)}>
-              No Customer Equipment found
-            </Text>
-            )}
-          />
-      </View>
+
+  <View
+  style={{
+    maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
+    minHeight:
+      orientation === Strings.LANDSCAPE
+        ? undefined
+        : currentCount > 0
+        ? 60
+        : 50,
+    width:  orientation === Strings.LANDSCAPE ?  '50%' : '100%', //  FORCE WIDTH
+    flex:  orientation === Strings.LANDSCAPE  ? undefined : 1,
+  }}
+>
+  {renderCurrentEquipment()}
+</View>
+
+  {/* CUSTOMER EQUIPMENT */}
+  <View
+      style={{
+        flex:1,
+  }}
+  >
+    {renderCustomerEquipment()}
+  </View>
+</View>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
@@ -830,12 +939,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {height: '100%', width: '100%', backgroundColor: 'white'},
-  bodyTextStyle: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    letterSpacing: 0.14,
-    textAlign: 'center',
-  }),
   createView: orientation => ({
     marginLeft: 10,
     height: 'auto',
@@ -871,6 +974,7 @@ color:Colors.black
     paddingHorizontal: 5,
     textDecorationLine: 'underline',
     letterSpacing: 0.5,
+    backgroundColor:'white'
   }),
   noListHeading: fontSize => ({
     color: Colors.black,

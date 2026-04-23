@@ -702,11 +702,10 @@ const renderNameView = useCallback(
           >
             {item?.name}
           </Text>
- 
-          {/* INTERFACE NUMBER */}
+
           {item?.interface_number ? (
             <Text numberOfLines={1} style={styles.title2(fontSize)}>
-              ({item?.interface_number})
+              {' '}#{item?.interface_number}
             </Text>
           ) : null}
         </View>
@@ -934,12 +933,13 @@ title1: (fontSize, containerWidth) => ({
 }),
 
  
-title2: fontSize => ({
-  fontFamily: FontsFamily.SOFIAPROBOLD,
-  fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-  marginTop: 2,
-  flexShrink: 1,
-}),
+  title2: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 1,
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
   subView: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,

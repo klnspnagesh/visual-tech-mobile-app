@@ -679,25 +679,21 @@ const handleimgChange = async (
             <View
               style={{
                 flexDirection: 'row',
-                width: '80%',
+                 width: '50%',
                 justifyContent: 'center',
                 alignItems: 'center',
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>
                    {route?.params?.equipObj?.note || Strings.EQUIPMENTINFO}
-
                 </Text>
               </View>
               <View style={{marginTop: 1}}>
                 {route?.params?.equipObj?.unit_reference !== null && (
                   <Text
                     numberOfLines={1}
-                    style={{
-                      fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-                      fontWeight: 'bold',
-                    }}>
-                    ({String(route?.params?.equipObj?.unit_reference)})
+                    style={styles.unitReferenceText(fontSize)}>
+                    {' '} #{String(route?.params?.equipObj?.unit_reference)}
                   </Text>
                 )}
               </View>
@@ -962,4 +958,10 @@ const styles = StyleSheet.create({
   rightIcon: {
     marginBottom: 5,
   },
+  unitReferenceText: (fontSize) => ({
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 1,
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.LARGEMEDIUM, fontSize),
+  }),
 });

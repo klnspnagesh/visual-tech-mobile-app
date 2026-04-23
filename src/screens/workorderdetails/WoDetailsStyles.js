@@ -65,17 +65,20 @@ export const WoDetailsStyles = StyleSheet.create({
     width: '100%',
     borderRadius: 3,
   },
-  iconView: { marginTop: 2 },
+  iconView: { marginTop: 2 ,padding:scale(4)},
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
-    marginLeft: scale(2),
+    // marginLeft: scale(2),
+    padding:scale(4),
     alignItems: 'center',
+    // backgroundColor:'red'
   },
   collapseHeaderView: { alignItems: 'center'},
   collapseHeaderIconTxtView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: 'center',
+    //  borderWidth:1
   },
   eventStyle: { justifyContent: JustifyContentProps.CONTENTCENTER },
   chevronUpIcon: { marginLeft: 5, marginTop: 8 },
@@ -157,7 +160,7 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   searchTop: { marginTop: 4 },
   detailsMainView: {
-    paddingHorizontal: isTablet ? scale(4) : scale(8),
+    // padding: isTablet ? scale(4) : scale(8),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   
@@ -173,12 +176,16 @@ export const WoDetailsStyles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: 'center',
     gap:moderateScale(2),
+    // borderWidth:1
   },
 
   servicedateView: {
     flexDirection: FlexProps.DIRECTIONROW,
+     paddingHorizontal:scale(2),
+    //  backgroundColor:'red',
     // borderWidth:1,
-    paddingVertical:2
+     marginHorizontal:scale(4),
+    //  paddingVertical:scale(0)
   },
 
   servicetagView: {
@@ -188,9 +195,10 @@ export const WoDetailsStyles = StyleSheet.create({
   },
   servicetypeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
+    // borderWidth:1,
     // marginLeft: scale(4),
     // marginTop: 1,
   }),
@@ -214,7 +222,7 @@ export const WoDetailsStyles = StyleSheet.create({
   }),
     servicetypeReasonText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
     // marginLeft: 5,
@@ -250,10 +258,12 @@ export const WoDetailsStyles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   descView: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
-    // paddingHorizontal: scale(2),
+    // borderWidth:1,
+    // // padding:scale(6)
+    // paddingHorizontal: scale(6),
   }),
     descriptionMainView: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -392,7 +402,7 @@ export const WoDetailsStyles = StyleSheet.create({
 descriptionText: {
   flexDirection: FlexProps.DIRECTIONROW,
   flexWrap: JustifyContentProps.WRAP,
-  paddingHorizontal: scale(4),
+  // paddingHorizontal: scale(4),
 },
   descriptiontechview: {
     flex: 1,
@@ -917,8 +927,9 @@ descriptionTxt: fontSize => ({
   iconsViewchat: { marginTop: 8, marginRight: 4 },
   locationIcon: { marginTop: 2, marginRight: 7 },
   techsView: {
-    // paddingVertical: scale(4),
+    paddingVertical: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
+    paddingHorizontal:scale(4)
   },
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -940,17 +951,21 @@ descriptionTxt: fontSize => ({
     alignSelf: alignProps.ITEMSCENTER,
     // marginRight: 7,
     flexDirection: FlexProps.DIRECTIONROW,
+    // backgroundColor:'red'
   },
     touchWrapper: {
     // paddingHorizontal:scale(4),
+    padding:scale(4),
     justifyContent: 'center',
     alignItems: 'center',
+    // backgroundColor:'red'
   },
-      touchWrapperIcons: {
-    paddingHorizontal:scale(6),
+  touchWrapperIcons: {
+    paddingHorizontal: scale(6),
     justifyContent: 'center',
     alignItems: 'center',
-   paddingVertical:scale(4),
+    paddingVertical: scale(2),
+    //  backgroundColor: 'red'
   },
   eqptbordermainView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,

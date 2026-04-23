@@ -29,6 +29,10 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import { modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import Orientation from 'react-native-orientation-locker';
+import DynamicButton from '../../../../components/DynamicButton';
+import ShareIcon from '../../../../assets/Images/share.svg';
+import QrIcon from '../../../../assets/Images/QrCode.svg';
+
 
 const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   const { width, height } = useWindowDimensions();
@@ -67,7 +71,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
     setQRModal(false);
   };
 
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
 
 
 
@@ -135,27 +139,19 @@ const handleQuickShare = async () => {
                 </Pressable>
               </View>
               <View style={styles.buttonsView}>
-                <Pressable
-                  style={styles.btnView}
-                  // onPress={() => shareFun(item)}
-                  onPress={handleQuickShare}>
-                  <Image
-                    source={require('../../../../assets/Images/Shareimg.png')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle(fontSize)}>Quick Share</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.btnView}
-                  onPress={generateQRFun}>
-                  <Image
-                    source={require('../../../../assets/Images/qrimage.jpeg')}
-                    style={Workorderstyles.unCollapseIconshareFigma(iconSize)}
-                  />
-                  <Text style={styles.textStyle(fontSize)}>
-                    Generate QR Code
-                  </Text>
-                </Pressable>
+                 <DynamicButton
+                  title={'Quick Share'}
+                  Icon={ShareIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleQuickShare}
+                />
+                <DynamicButton
+                  title="QR Code"
+                  Icon={QrIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={generateQRFun}
+                 
+                />
               </View>
             </View>
           </View>
@@ -236,28 +232,11 @@ const styles = StyleSheet.create({
   },
   buttonsView: {
     flexDirection: 'row',
-    width: '97%',
-    alignSelf: 'center',
-    justifyContent: 'space-between',
-    marginTop: scale(6),
-  },
-  btnView: {
-    flexDirection: 'row',
-    width: '49%',
-    // height:  scale(34),
-    paddingVertical:scale(4),
-    borderWidth: 1,
-    borderBottomWidth: 3,
-    borderColor: Colors.gray4,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: moderateScale(8),
+     gap: scale(20),
+    padding: scale(10),
+
   },
-  textStyle: fontSize => ({
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: 'black',
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
-  }),
 
   textStyleHeading: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

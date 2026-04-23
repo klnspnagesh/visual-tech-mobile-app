@@ -1,5 +1,5 @@
 import React, {useRef, useEffect} from 'react';
-import {Text, Animated, StyleSheet} from 'react-native';
+import {Text, Animated, StyleSheet, Dimensions} from 'react-native';
 
 const Toast = ({visible, message, duration = 2000}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -24,9 +24,12 @@ const Toast = ({visible, message, duration = 2000}) => {
 
   if (!visible) return null;
 
+  const {width} = Dimensions.get('window');
+  const fontSize = Math.max(10, Math.min(15, width * 0.032));
+
   return (
     <Animated.View style={[styles.toastContainer, {opacity: fadeAnim}]}>
-      <Text style={styles.toastText}>{message}</Text>
+      <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
     </Animated.View>
   );
 };
@@ -35,8 +38,8 @@ const styles = StyleSheet.create({
   toastContainer: {
     position: 'absolute',
     bottom: 50,
-    left: '20%',
-    right: '20%',
+    left: '15%',
+    right: '15%',
     backgroundColor: 'black',
     padding: 10,
     borderRadius: 5,
@@ -44,7 +47,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: 'white',
-    fontSize: 16,
+    textAlign: 'center',
   },
 });
 

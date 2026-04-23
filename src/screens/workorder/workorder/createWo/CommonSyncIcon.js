@@ -16,6 +16,7 @@ const CommonSyncIcon = ({
 export default React.memo(CommonSyncIcon);
 const styles = StyleSheet.create({
  containerStyle: {
- paddingHorizontal: 5, width: 30
+ paddingHorizontal: 5, width: 30,
+//  backgroundColor:'green'
   }
 })

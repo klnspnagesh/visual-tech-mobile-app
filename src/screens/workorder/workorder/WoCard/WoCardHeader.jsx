@@ -1,15 +1,17 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Workorderstyles from '../WorkorderStyles';
 import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
-import { increaseIconSize } from '../../../../utils/Values';
+import { FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize, JustifyContentProps, LettersSpacing } from '../../../../utils/Values';
 import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { scale } from '../../../../utils/Responsive';
+import Colors from '../../../../utils/Colors';
 
 
 
@@ -21,12 +23,11 @@ const WoCardHeader = ({
   assignId,
   navigation,
   item,
-  runWithTimesheetGuard
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const statusData = useLabourStore(state => state.statusData);
-  const iconSizeValue = increaseIconSize(22, iconSize);
-  const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
+  const iconSizeValue = increaseIconSize(24, iconSize);
+    const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
   const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
   const [selectedItem, setSelectedItem] = React.useState(null);
@@ -50,18 +51,21 @@ const WoCardHeader = ({
     <View>
       <Pressable 
       testID={work_order_test_ids.work_order_card_header_toggle}
-        style={Workorderstyles.woCustNameMainView}
+        style={styles.woNameMainView}
         onPress={() => handleExpandCollapse(assignId)}>
-        <View style={Workorderstyles.namenumView}>
-          <Text 
-          testID={work_order_test_ids.work_order_card_name}
+        <View style={styles.namenumView}>
+          <Text
             numberOfLines={1}
-            style={Workorderstyles.woNameText2(fontSize)}>
+            style={[
+              styles.woNameText2(fontSize),
+              { flexShrink: 1 }
+            ]}
+          >
             {name}
           </Text>
           <Text 
           testID={work_order_test_ids.work_order_card_interface_number}
-            style={Workorderstyles.woNameTextname(fontSize)}
+            style={styles.woNameTextname(fontSize)}
             numberOfLines={1}>
             #{headerNumber}
           </Text>
@@ -71,14 +75,13 @@ const WoCardHeader = ({
           style={Workorderstyles.mBordView}
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
           {isRecentViewExist ? (
-            <Pressable
-              hitSlop={Workorderstyles.hitSlopAvatar}
-              testID={work_order_test_ids.work_order_memory_board_preview}
-              
-              onPress={runWithTimesheetGuard(async () => {
+            <Pressable 
+            testID={work_order_test_ids.work_order_memory_board_preview}
+              hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}              
+              onPress={() => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
-              })}
+              }}
               >
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
@@ -87,11 +90,10 @@ const WoCardHeader = ({
             </Pressable>
           ) : (
             <Pressable
-              hitSlop={Workorderstyles.hitSlopAvatar}
+                hitSlop={{top: 5, bottom: 5, left: 10,right:5}}
               testID={work_order_test_ids.work_order_memory_board_add}
-              onPress={runWithTimesheetGuard(async () => {
-                setAddMemoryBoardModalVisible(true);
-              })}
+               style={{padding:scale(4)}}
+              onPress={() => setAddMemoryBoardModalVisible(true)}
             >
               <MemoryBoardIcon
                 width={iconSizeValue}
@@ -131,3 +133,42 @@ const WoCardHeader = ({
 };
 
 export default React.memo(WoCardHeader);
+
+const styles = StyleSheet.create({
+woNameMainView: {
+  paddingHorizontal: scale(4),
+  flexDirection: 'row',
+  alignItems: 'center',
+},
+
+namenumView: {
+  flexDirection: 'row',
+  flex: 1,              // ✅ dynamic width
+  alignItems: 'center',
+  marginRight: scale(8),
+},
+
+  woNameText2: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  woNameTextname: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 4,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+mBordView: {
+  flexDirection: 'row',
+  marginLeft: 'auto',
+  alignItems: 'center',
+},
+hitSlopAvatar:{
+  top:5,
+  left:5,
+  right:5
+}
+});

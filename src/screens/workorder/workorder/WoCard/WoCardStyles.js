@@ -34,10 +34,10 @@ const styles = StyleSheet.create({
   },
     touchWrapper: {
       paddingHorizontal: scale(4),
-      borderRadius: moderateScale(8),
       justifyContent: 'center',
       alignItems: 'center',
-      // paddingVertical:scale(2)
+      
+      // paddingVertical:scale(1)
     },
 });
 

@@ -31,7 +31,9 @@ const SectionHeaderMainRow = ({
     sono,
     assignmentId,
     isScrollingRef,
-    pressTimeoutRef
+    pressTimeoutRef,
+    isReadOnly,
+    onReadOnlyPress,
 }) => {
     const [MemoryBoardPreview, setMemoryBoardPreview] = useState(false);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -407,11 +409,11 @@ const safePressIn = useCallback((action) => {
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                             <Pressable 
                             testID={workflows_test_ids.workflow_status_checkbox}
-                                  onPressIn={() =>
-    safePressIn(() =>
-      handleOpenRequiredStepsModal(section)
-    )
-  }
+                                onPressIn={() =>
+                                    safePressIn(() =>
+                                        isReadOnly ? onReadOnlyPress?.() : handleOpenRequiredStepsModal(section)
+                                    )
+                                }
                                 activeOpacity={0.8}
                                 pressRetentionOffset={{ top: 40, bottom: 40, left: 40, right: 40 }}
 
@@ -466,19 +468,24 @@ const safePressIn = useCallback((action) => {
                     </View>
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
-                    <EquipMemoryHeaderAction
-                        section={section}
-                        iconSize={iconSize}
-                        analyzedData={analyzedData}
-                        pendingFormSteps={pendingFormSteps}
-                        navigation={navigation}
-                        sono={sono}
-                        completeStepLevel={completeStepLevel}
-                        workflowHeaderRouteParams={workflowHeaderRouteParams}
-                        blueMemoryBoardHandler={blueMemoryBoardHandler}
-                        memoryBoardHandler={memoryBoardHandler}
-                        assignmentId={assignmentId}
-                    />
+                    <View style={{ position: 'relative' }}>
+                        <EquipMemoryHeaderAction
+                            section={section}
+                            iconSize={iconSize}
+                            analyzedData={analyzedData}
+                            pendingFormSteps={pendingFormSteps}
+                            navigation={navigation}
+                            sono={sono}
+                            completeStepLevel={completeStepLevel}
+                            workflowHeaderRouteParams={workflowHeaderRouteParams}
+                            blueMemoryBoardHandler={blueMemoryBoardHandler}
+                            memoryBoardHandler={memoryBoardHandler}
+                            assignmentId={assignmentId}
+                        />
+                        {isReadOnly && (
+                            <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+                        )}
+                    </View>
 
                 </View>
             </Pressable>

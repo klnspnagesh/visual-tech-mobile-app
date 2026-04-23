@@ -11,6 +11,7 @@ import {
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { scale } from '../../../utils/Responsive';
 
 const Field = ({field}) => {
   const {fontSize} = useFontSize();
@@ -68,6 +69,8 @@ const styles = StyleSheet.create({
   flexDirection: 'row',
   flexWrap: 'wrap',
   width: '100%',
+  // padding:scale(4),
+  paddingVertical:scale(2),
   paddingHorizontal:
     orientation === Varaitions.LANDSCAPE
       ? (WINDOWHEIGHT * 2) / 100
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
 }),
 label: fontSize => ({
   fontFamily: FontsFamily.SOFIAPRO,
-  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   color: Colors.black,
   marginRight: 5,
 
@@ -86,7 +89,7 @@ label: fontSize => ({
 value: (orientation, fontSize) => ({
   fontFamily: FontsFamily.SOFIAPRO,
   fontWeight: FontWeight.WEIGHT_500,
-  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
   color: Colors.black,
   // allow wrapping
   flexShrink: 1,

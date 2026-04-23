@@ -1,6 +1,8 @@
 import {Buffer} from 'buffer';
 import {Platform} from 'react-native';
 import { AUDIO_TYPES, DOCUMENT_TYPES, IMAGE_TYPES, PDF_TYPES, PICK_MEDIA, TEXT_TYPES, VIDEO_TYPES, XML_TYPES } from '../../../../utils/constants';
+import { getCurrentStartedTimesheetWoAndAssignment } from '../../../../services/StatusChangeService';
+import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 
 
 export const convertToBase64 = hexString => {
@@ -129,4 +131,34 @@ export const getFormattedDate = () => {
   const day = pad(now.getDate());
 
   return `${year}-${month}-${day}`;
+};
+
+
+export const getReadOnlyParams = async (subscribedPackages, assignmentId, workOrderId) => {
+  if (!subscribedPackages?.hasVisualTechLabor) return {};
+
+  const truncatedAssignmentId = MathTruncHandler(assignmentId);
+  const latest = await getCurrentStartedTimesheetWoAndAssignment(
+    truncatedAssignmentId,
+    workOrderId,
+  );
+
+  if (
+    latest?.work_order_id &&
+    latest?.assignment_id &&
+    latest.assignment_id != truncatedAssignmentId
+  ) {
+    return {
+      isReadOnly: true,
+      prevAssignment: {
+        work_order_id: latest.work_order_id,
+        assignment_id: latest.assignment_id,
+        interfaceNumber: latest.interface_number,
+        customerId: latest.customer_id,
+        currentWoId: workOrderId,
+      },
+    };
+  }
+
+  return {};
 };

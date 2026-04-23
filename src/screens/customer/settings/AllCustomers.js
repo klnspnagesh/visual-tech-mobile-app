@@ -692,3 +692,4 @@ custCardTextView:(orientation)=>({
 marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
 })
 });
+ 

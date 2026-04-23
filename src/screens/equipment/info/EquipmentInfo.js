@@ -20,6 +20,7 @@ import {
   FlexProps,
   FontsFamily,
   FontsValues,
+  IconSizes,
   JustifyContentProps,
   alignProps,
   increaseFontSize,
@@ -63,6 +64,8 @@ import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../../store/globalStore';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { scale } from '../../../utils/Responsive';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -118,7 +121,7 @@ const EquipmentInfo = ({route, navigation}) => {
         
 
   const equiObject = CommonEquipObj(data);
-  const iconSizeValue = increaseIconSize(22, iconSize);
+  const iconSizeValue = increaseIconSize(24, iconSize);
   useEffect(() => {
     const gettagDetails = async () => {
       return new Promise((resolve, reject) => {
@@ -283,7 +286,7 @@ const EquipmentInfo = ({route, navigation}) => {
               <Text
                 style={{
                   fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
                   color: Colors.black3,
                 }}>
                 {item?.name} : {' '}
@@ -291,7 +294,7 @@ const EquipmentInfo = ({route, navigation}) => {
               <Text
                 style={{
                   fontFamily: FontsFamily.SOFIAPRO,
-                  fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+                  fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
                   color: Colors.black2,
                 }}>
                 {item?.control_type === 'Date'
@@ -387,6 +390,29 @@ const EquipmentInfo = ({route, navigation}) => {
   const sortedFilteredFields = useMemo(() => {
   return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
 }, [filteredAdditionalFields]);
+
+  const addTagButton = (
+    <Pressable
+      testID={equipment_test_ids.equipment_info_tag_add}
+      onPress={() => {
+        setColorModalVisible(true);
+        setServiceId(sono);
+      }}
+    >
+      <View style={styles.addTagView} pointerEvents={
+        statusData?.complete_status == 1 ? 'none' : 'auto'
+      }>
+        <Text style={styles.tagText(fontSize)}>Add Tag</Text>
+        <Icon
+          name={Strings.ADDPLUS}
+          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+          color={'black'}
+        />
+      </View>
+    </Pressable>
+  );
+
+
   return (
     <View style={EquipmentInfoStyles.topMainView}>
       <View style={EquipmentInfoStyles.container}>
@@ -535,31 +561,8 @@ const EquipmentInfo = ({route, navigation}) => {
                       } 
 </View>
                    
-                    <View
-                      style={{ alignItems: 'flex-end' }}
-                      pointerEvents={
-                        statusData?.complete_status == 1 ? 'none' : 'auto'
-                      }>
-                      <Pressable
-                        testID={equipment_test_ids.equipment_info_tag_add}
-                        onPress={() => {
-                          setColorModalVisible(true);
-                          setServiceId(sono);
-                        }}>
-                        <View style={WoDetailsStyles.DetailsRighttagView}>
-                          <Text
-                            style={WoDetailsStyles.DetailsRightTagTxt(fontSize)}>
-                            Tag
-                          </Text>
-                          <EditPlusIcon
-                            width={15}
-                            height={15}
-                            style={{ color: 'black', marginLeft: 3 }}
-                          />
-                        </View>
-                      </Pressable>
-                    </View>
-                  </View>
+               
+                  </View>                  
                           
                 </View>
                 <DynamicTagRow
@@ -571,6 +574,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   scrollWidth={scrollWidth}
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
+                  leadingComponent={addTagButton}
                 />
                 <View
                   style={{
@@ -710,7 +714,7 @@ const styles = StyleSheet.create({
   },
   labelText: fontSize => ({
     minWidth: 80,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     textAlign: 'right',
     paddingRight: 10,
     color: Colors.black3,
@@ -749,5 +753,22 @@ const styles = StyleSheet.create({
     // padding: 3,
   },
   addFieldsUi:{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  viewFlexEnd:{justifyContent:'flex-end',alignItems:'flex-end'}
+  viewFlexEnd:{justifyContent:'flex-end',alignItems:'flex-end'},
+    addTagView: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      borderRadius: scale(20),
+      backgroundColor: Colors.TXTINPT,
+      paddingHorizontal: scale(10),
+      paddingVertical: scale(4),
+      margin: scale(2),
+    },
+    tagText: (fontSize) => ({
+      color: 'black',
+      fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+      fontFamily: FontsFamily.SOFIAPRO,
+      textAlign: 'center',
+      marginLeft: 4,
+    }),
 });

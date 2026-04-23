@@ -40,6 +40,7 @@ export default {
   WELCOME: 'Welcome,',
   FILEROOM: 'File Room',
   SIGININTOCONTINUE: 'Sign in to continue!',
+  FORGOTTEXT:'Please enter registered Email/Phone, You’d like your password reset information sent to',
   REMEMBERME: 'Remember Me',
   FORGOTPASSWORD: 'Forgot Password?',
   COPYRIGHT: '© 2026 9 Pack Software - All Rights Reserved.',
