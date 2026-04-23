@@ -1155,7 +1155,7 @@ titileView: {
 },
   buttonContainerStyle: {
     flexDirection: 'row',
-    marginRight: 10,
+    marginRight: scale(4),
     // backgroundColor:'orange'
   },
   prefixView: {

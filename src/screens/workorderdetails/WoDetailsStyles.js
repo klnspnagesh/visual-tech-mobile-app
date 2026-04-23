@@ -659,6 +659,8 @@ descriptionTxt: fontSize => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
+    justifyContent:'center',
+    alignItems:'center'
   },
   StepIconNoteView: {
     flex: 1,
@@ -768,7 +770,7 @@ descriptionTxt: fontSize => ({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  oneView: { flexDirection: FlexProps.DIRECTIONROW },
+  oneView: { flexDirection: FlexProps.DIRECTIONROW,justifyContent:'center',alignItems:'center'},
   stepNoteView: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,

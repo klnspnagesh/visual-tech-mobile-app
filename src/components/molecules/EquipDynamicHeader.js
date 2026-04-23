@@ -679,9 +679,10 @@ const handleimgChange = async (
             <View
               style={{
                 flexDirection: 'row',
-                 width: '50%',
+                 width: '60%',
                 justifyContent: 'center',
                 alignItems: 'center',
+                flexShrink:1
               }}>
               <View>
                 <Text style={styles.titleColor(fontSize)} numberOfLines={1}>

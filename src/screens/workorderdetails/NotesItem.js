@@ -218,7 +218,7 @@ useEffect(() => {
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}
-                      size={increaseIconSize(IconSizes.VERYSMALL, iconSize)}
+                      size={increaseIconSize(IconSizes.MEDIUM, iconSize)}
                       color={Colors.shadow}
                       style={{ marginTop: 4 }}
                     />
