@@ -565,7 +565,7 @@ const isLandscape = width > height;
 const currentCount = currentData?.length || 0;
 const customerCount = filteredEquipments?.length || 0;
 
-// 🔥 dynamic flex calculation
+//  dynamic flex calculation
 const total = currentCount + customerCount || 1;
 
 // const currentFlex = currentCount === 0 ? 0.1 : currentCount / total;
@@ -665,70 +665,57 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
   };
 
 
-
-const hasCurrentEquipment =
-  (pageName === 'workflows' ? wfEquipment : woEquipList)?.length > 0;
-
-const renderCurrentEquipment = () => {
+const RenderCurrentEquipment = () => {
   const currentData = pageName === 'workflows' ? wfEquipment : woEquipList;
 
   if (route?.params.creation_type === 'Duplicate') {
     return null;
   }
 
-  return (
-    <>
+  return <>
       <View>
         <Text style={styles.equipListHeading(fontSize)}>
           Current Equipment:
         </Text>
       </View>
 
-  <View
-  style={{
-    marginBottom: 10,
-    width: '100%',
-    alignSelf: 'center',
-  }}
->
-  <FlatList
-    data={pageName === 'workflows' ? wfEquipment : woEquipList}
-    keyExtractor={item => String(item.equipment_id)}
-    renderItem={renderWoEquipItem}
-    contentContainerStyle={{
-      flexGrow: 1,
-    }}
-    scrollEnabled={currentCount > 2} // only scroll when multiple items
-    ListEmptyComponent={() => (
-      <Text style={styles.noListHeading(fontSize)}>
-        No Current Equipment found
-      </Text>
-    )}
-    ListFooterComponent={() => (
-      <View style={{ marginBottom: 20 }} />
-    )}
-  />
-</View>
-    </>
-  );
+      <View
+        style={{
+          marginBottom: 10,
+          width: '100%',
+          alignSelf: 'center',
+        }}
+      >
+        <FlatList
+          data={currentData}
+          keyExtractor={item => String(item.equipment_id)}
+          renderItem={renderWoEquipItem}
+          contentContainerStyle={{
+            flexGrow: 1,
+          }}
+          scrollEnabled={currentCount > 2}
+          ListEmptyComponent={() => (
+            <Text style={styles.noListHeading(fontSize)}>
+              No Current Equipment found
+            </Text>
+          )}
+        />
+      </View>
+    </>;
 };
 
 
-const renderCustomerEquipment = () => {
+const RenderCustomerEquipment = () => {
   if (route?.params.creation_type === 'Duplicate') {
     return null;
   }
-
-  return (
-    <>
-      {/* Heading */}
+  return <>
       <View>
         <Text style={styles.equipListHeading(fontSize)}>
           Customer Equipment:
         </Text>
       </View>
 
-      {/* Search */}
       {equipList?.length > 3 && (
         <View style={{ width: '99%', marginTop: 8 }}>
           <Search
@@ -754,11 +741,10 @@ const renderCustomerEquipment = () => {
         </View>
       )}
 
-      {/* List */}
       <View
         style={{
           flex: 1,
-           width:  '100%',
+          width: '100%',
           justifyContent: 'center',
           alignSelf: 'center',
         }}>
@@ -779,10 +765,8 @@ const renderCustomerEquipment = () => {
           )}
         />
       </View>
-    </>
-  );
+    </>;
 };
-
   return (
     <View style={styles.container} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <AddEquipHeader
@@ -828,66 +812,14 @@ const renderCustomerEquipment = () => {
       )}
       
 
-<View
-  style={{
-    flex: 1,
-    flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
-    paddingHorizontal: scale(8),
-    gap:scale(2)
-  }}
->
-  {/* CURRENT EQUIPMENT */}
-  {/* <View
-  style={{
-    maxHeight: height * 0.30, // ✅ cap at 30% of screen height
-    minHeight: currentCount > 0 ? 60 : 50, // ✅ always visible
-    flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
-  }}
-  > */}
-
-  {/* <View
-  style={{
-    // maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
-    // minHeight:
-    //   orientation === Strings.LANDSCAPE
-    //     ? undefined
-    //     : currentCount > 0
-    //     ? 60
-    //     : 50,
-    flex:1,
-    // flex: orientation === Strings.LANDSCAPE ? 1 : undefined,
-    backgroundColor:'red',
-  }}
->
-    {renderCurrentEquipment()}
-  </View> */}
-
-
-  <View
-  style={{
-    maxHeight: orientation === Strings.LANDSCAPE ? undefined : height * 0.30,
-    minHeight:
-      orientation === Strings.LANDSCAPE
-        ? undefined
-        : currentCount > 0
-        ? 60
-        : 50,
-    width:  orientation === Strings.LANDSCAPE ?  '50%' : '100%', //  FORCE WIDTH
-    flex:  orientation === Strings.LANDSCAPE  ? undefined : 1,
-  }}
->
-  {renderCurrentEquipment()}
-</View>
-
-  {/* CUSTOMER EQUIPMENT */}
-  <View
-      style={{
-        flex:1,
-  }}
-  >
-    {renderCustomerEquipment()}
-  </View>
-</View>
+      <View style={styles.currentCustomerView(orientation)}>
+        <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
+          <RenderCurrentEquipment />
+        </View>
+        <View style={styles.flexContainer(orientation)}>
+          <RenderCustomerEquipment />
+        </View>
+      </View>
       {messageModalVisible && (<ShowMessageModal
         handleMessageModal={() => {
           setMessageModalVisible(false);
@@ -916,28 +848,6 @@ const renderCustomerEquipment = () => {
 export default AddEquipment;
 
 const styles = StyleSheet.create({
-  iconStyles: iconSize => ({
-    width: increaseIconSize(IconSizes.SMALL, iconSize),
-    height: increaseIconSize(IconSizes.SMALL, iconSize),
-    resizeMode: 'contain',
-  }),
-  createEquipStyle: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    width: 190,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    borderRadius: 10,
-    marginLeft: 5,
-    marginTop: 5,
-  },
-  equipmentView: {
-    maxHeight: '30%',
-    marginBottom: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   container: {height: '100%', width: '100%', backgroundColor: 'white'},
   createView: orientation => ({
     marginLeft: 10,
@@ -989,5 +899,20 @@ color:Colors.black
     marginBottom: 10,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  }),
+  currentEqptStyle: (orientation, height, currentCount) => ({
+    maxHeight: orientation !== Strings.LANDSCAPE ? height * 0.30 : undefined,
+    minHeight: currentCount > 0 ? 60 : 50,
+    width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
+  }),
+   flexContainer: (orientation) => ({
+    flex: 1,
+    width: orientation === Strings.LANDSCAPE ? '50%' : '100%',
+  }),
+  currentCustomerView: (orientation) => ({
+    flex: 1,
+    flexDirection: orientation === Strings.LANDSCAPE ? 'row' : 'column',
+    paddingHorizontal: scale(8),
+    gap: scale(2),
   })
 });
