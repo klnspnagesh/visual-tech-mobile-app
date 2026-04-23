@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   detailsText: (focused, fontSize) => ({
-    fontFamily: focused ? FontsFamily.SOFIAPROBOLD : FontsFamily.SOFIAPRO,
+    fontFamily:FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: focused ? Colors.black : Colors.grey35,
     marginTop: 2,
