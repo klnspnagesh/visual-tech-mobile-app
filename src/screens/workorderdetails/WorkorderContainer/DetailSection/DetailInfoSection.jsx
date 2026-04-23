@@ -44,6 +44,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
+import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -77,7 +78,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const avatariconSizeValue = increaseIconSize(28, iconSize);
     const iconSizeValue = increaseIconSize(24, iconSize);
     const orientation = HandleModeChange();
-    const iconColor = mapUrl ? Colors.black : '#f0eeed';
     const rightViewRef = useRef(null);
     const tagsViewRef = useRef(null);
     const reasonViewRef = useRef(null);
@@ -135,7 +135,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         .filter(Boolean)
         .join(", ");
 
-    const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
+    const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : null;
+    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
+    const handleOpenMap = () => {
+      openMapWithDestination(fullAddress);
+    };
 
 
   const visibleFields = useMemo(() => {
@@ -451,8 +456,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </View>
                   )}
                     <Pressable
-                      onPress={mapUrlHandler}
-                      disabled={!mapUrl}
+                      onPress={handleOpenMap}
+                      disabled={!fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                     >
