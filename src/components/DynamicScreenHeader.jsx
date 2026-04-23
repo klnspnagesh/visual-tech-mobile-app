@@ -17,6 +17,7 @@ import { useRoute } from '@react-navigation/native';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
+import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 
 const { width } = Dimensions.get('window');
 
@@ -134,6 +135,13 @@ const handleSerialPartdata = (partNumber, item) => {
   }
 };
 
+  const handleDiscard = () => {
+    setMessageModalVisible(false);
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
+    navigation.goBack();
+  };
+
+
 
   const handleCartNavigation = () => {
      navigation.goBack();
@@ -222,7 +230,7 @@ const handleSerialPartdata = (partNumber, item) => {
 
           
         </View>
-          {messageModalVisible && <ShowMessageModal
+          {/* {messageModalVisible && <ShowMessageModal
           handleMessageModal={closeMessageModal}
           messageModalVisible={messageModalVisible}
           showMessage={Strings.LEAVETHESCREEN}
@@ -230,7 +238,14 @@ const handleSerialPartdata = (partNumber, item) => {
           primaryResponseButton={"Yes"}
           secondaryResponseButton={"Cancel"}
           closeModal={handleCancel}
-        />}
+        />} */}
+        {messageModalVisible &&
+             <PartsCancelDiscardModal
+            visible={messageModalVisible}
+            onDiscard={handleDiscard}
+            onCancel={handleCancel}
+          />
+}
       </View> 
       
     </View>
