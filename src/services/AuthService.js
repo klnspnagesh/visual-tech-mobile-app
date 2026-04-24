@@ -1446,14 +1446,12 @@ export const DecryptLicenseKeys = async (key) => {
 // Decrypt all + store
 export const decryptAllKeys = async () => {
   const keys = await GetLicenseKeysFromAPI();
-console.log(keys,'keyskeys1234')
   const result = {};
 
   for (const keyName of Object.keys(keys)) {
     result[keyName] = await DecryptLicenseKeys(keys[keyName]);
   }
   await setAllLicenseKeys(result);
-console.log(result,'keyskeys1234result')
 
   return result;
 };
