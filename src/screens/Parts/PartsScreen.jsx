@@ -70,7 +70,7 @@ const [hasSearched, setHasSearched] = useState(false);
       return acc;
     }
     }, {});
-    handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
+    // handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
 
   const getPartsList = async (searchText = '') => {
