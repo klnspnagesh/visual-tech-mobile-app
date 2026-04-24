@@ -3,7 +3,7 @@ import { View, ActivityIndicator, Pressable } from 'react-native';
 import MoleculeIcon from '../../assets/Images/Molecule.svg';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import Colors from '../../utils/Colors';
-import { ModalTestIds } from '../../utils/AutomationTestId';
+import { modal_test_ids } from '../../utils/AutomationTestId';
 import { UseAppContext } from '../../screens/AppContextLogin/LoginAppContext';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { scale } from '../../utils/Responsive';
@@ -27,7 +27,7 @@ const AiEnableDisableHandler = ({
             <ActivityIndicator size="small" color={Colors.blue7} />
           ) : (
             <Pressable 
-            testID={ModalTestIds.multiModalAiIcon} 
+            testID={modal_test_ids.multi_modal_ai_icon} 
             onPress={aiHandler} disabled={disabled}
              style={WoDetailsStyles.touchWrapper}>
                 {subscribedPackages?.hasAI &&
@@ -40,7 +40,7 @@ const AiEnableDisableHandler = ({
       {showCloseButton && (
         <Pressable 
          hitSlop={{ top: 25, bottom: 25, left: 10, right: 25}} 
-        testID={ModalTestIds.multiModalCloseIcon} 
+        testID={modal_test_ids.multi_modal_close_icon} 
         style={WoDetailsStyles.touchWrapper}
         onPress={handleCancelButton}>
           <CloseIcon width={iconSizeValue} height={iconSizeValue} />

@@ -60,7 +60,7 @@ import { disableBackButton, enableBackButton } from '../../../utils/BackButtonHa
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { CustomerTestIds } from '../../../utils/AutomationTestId';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 import AddIcon from '../../../assets/Images/plus.svg'
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { updateCustomerContactId } from '../../../sqlDatabase/LocalDbComponents/DbContactSave';
@@ -964,7 +964,7 @@ const fetchFormattedPhone = async (contactList) => {
       }}>
          <View style={CreateWoUiStyles.custEditmainView}>
         <Pressable
-          testID={CustomerTestIds.custEditBackButton}
+          testID={customer_test_ids.customer_edit_back_button}
           disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={handleBackNavigation}
           style={{opacity: spinnerSave ? 0.1 : 1 }}>

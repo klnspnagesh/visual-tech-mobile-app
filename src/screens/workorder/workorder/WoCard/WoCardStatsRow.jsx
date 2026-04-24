@@ -15,6 +15,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../../utils/Values';
 import { shallow, useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { fetchWorkOrderWorkflowDetails, getwoAttachmentDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 
 const WoCardStatsRow = ({
@@ -86,7 +87,8 @@ useEffect(() => {
   return (
     <View style={styles.statsRow}>
       <View style={Workorderstyles.woEquipLibMainView}>
-        <Pressable
+        <Pressable 
+        testID={work_order_test_ids.work_order_card_workflows}
          style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 0 }}
           onPress={async () => {
@@ -109,7 +111,8 @@ useEffect(() => {
             />
           </View>
         </Pressable>
-        <Pressable
+        <Pressable 
+        testID={work_order_test_ids.work_order_card_equipment}
            style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
@@ -130,7 +133,8 @@ useEffect(() => {
           </View>
         </Pressable>
 
-        <Pressable
+        <Pressable 
+        testID={work_order_test_ids.work_order_card_media}
            style={styles.touchWrapper}
           hitSlop={{ top: 0, bottom: 10, left: 0, right: 0 }}
           onPress={async () => {
@@ -153,7 +157,8 @@ useEffect(() => {
       </View>
       {description ? (
         <View style={Workorderstyles.descriptionView}>
-          <CustomText
+          <CustomText 
+          testID={work_order_test_ids.work_order_card_description}
             txtStyle={Workorderstyles.reqDate(fontSize)}
             text={description}
           />

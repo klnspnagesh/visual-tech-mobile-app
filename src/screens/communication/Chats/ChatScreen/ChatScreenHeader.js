@@ -5,6 +5,7 @@ import Strings from '../../../../utils/Strings';
 import {getContactsAsync} from '../../../../services/AuthService';
 import {Telephone_Link, WO} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../../utils/AutomationTestId';
 
 const BACK_ARROW = require('../../../../assets/Images/Backimg.png');
 const CALL_ICON = require('../../../../assets/Images/Call.png');
@@ -36,6 +37,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
     <View style={ChatScreenHeaderStyle.mainRow}>
       <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
         <Pressable
+        testID={communication_test_ids.chat_header_back}
           onPress={() => {
             navigation.goBack();
           }}
@@ -56,7 +58,8 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
         </View>
       </View>
       <View style={{flexDirection: 'row'}}>
-        <Pressable
+        <Pressable 
+        testID={communication_test_ids.chat_header_call}
           onPress={() => {
             Linking.openURL(Telephone_Link);
           }}>
@@ -67,7 +70,7 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
             />
           </View>
         </Pressable>
-        <Pressable style={ChatScreenHeaderStyle.ellipseView}>
+        <Pressable testID={communication_test_ids.chat_header_options} style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
             style={ChatScreenHeaderStyle.ellipseImageStyle(iconSize)}

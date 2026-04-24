@@ -875,7 +875,7 @@ useEffect(() => {
                                   equipObj: preview,
                                   editable: false,
                                   route: route,
-                                  custnum: preview?.customer_id,
+                                  custNo: preview?.customer_id,
                                   sono: mBoardProps?.sono,
                                   mBoardProps,
                                   status: 'To Do',

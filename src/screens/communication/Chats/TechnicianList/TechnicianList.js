@@ -2,6 +2,7 @@ import {View, Text, FlatList, Image, Pressable} from 'react-native';
 import React from 'react';
 import {TechnicianListStyles} from './TechnicianListStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../../utils/AutomationTestId';
 
 const ADD_BUTTON = require('../../../../assets/Images/AddMain.png');
 const AVATAR = require('../../../../assets/Images/UserCircle.png');
@@ -25,6 +26,7 @@ const TechnicianList = ({
           Contacts
         </Text>
         <Text
+        testID={communication_test_ids.chat_groups_tab}
           style={TechnicianListStyles.groupsTextStyle(groups, fontSize)}
           onPress={onClickGroups}>
           Groups

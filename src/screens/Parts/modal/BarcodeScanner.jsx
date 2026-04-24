@@ -24,6 +24,7 @@ import {
   ModalPositions,
 } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
+import { parts_test_ids } from '../../../utils/AutomationTestId';
 
 const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
   const { fontSize } = useFontSize();
@@ -92,6 +93,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           </Text>
 
           <TouchableOpacity
+          testID={parts_test_ids.barcode_scanner_sim_close}
             onPress={onClose}
             style={{ marginTop: 20 }}>
             <Text style={styles.secondaryButtonText(fontSize)}>
@@ -115,6 +117,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           </Text>
 
           <TouchableOpacity
+          testID={parts_test_ids.barcode_scanner_open_settings}
             style={styles.actionButton}
             onPress={() => Linking.openSettings()}>
             <Text style={styles.actionButtonText(fontSize)}>
@@ -122,7 +125,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={onClose}>
+          <TouchableOpacity testID={parts_test_ids.barcode_scanner_cancel} onPress={onClose}>
             <Text style={styles.secondaryButtonText(fontSize)}>
               Cancel
             </Text>
@@ -164,7 +167,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           codeScanner={scannedCode ? undefined : codeScanner} // disable after first scan
         />
 
-        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+        <TouchableOpacity testID={parts_test_ids.barcode_scanner_close} style={styles.closeButton} onPress={onClose}>
           <Icon name="close" size={28} color={Colors.white} />
         </TouchableOpacity>
 

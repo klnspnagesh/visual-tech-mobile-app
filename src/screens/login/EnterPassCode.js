@@ -37,7 +37,7 @@ import DeviceInfo from 'react-native-device-info';
 import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
-import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
@@ -355,7 +355,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             >
               <View>
                 {!isFromPinManager ? (
-                  <Pressable testID={ReusalbeComponentTestIds.usePassLogin1} onPress={handleLogout} zIndex={1}>
+                  <Pressable testID={reusable_component_test_ids.use_password_login_1} onPress={handleLogout} zIndex={1}>
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (

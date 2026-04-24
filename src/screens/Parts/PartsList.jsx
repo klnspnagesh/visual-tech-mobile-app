@@ -30,7 +30,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData } = useTabData();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData,handleBulkDataCartCounter } = useTabData();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -41,6 +41,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }
     useEffect(() => {
         getInitialData();
+        ()=>{
+                handleBulkDataCartCounter({ type: 'RESET_CART'});
+        }
     }, [])
 
 

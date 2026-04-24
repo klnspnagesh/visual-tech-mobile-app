@@ -105,7 +105,7 @@ import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
@@ -2640,7 +2640,7 @@ const personIcon = () => {
 
     const renderDate = () => (
       <Pressable
-        testID="addFieldsWoDate"
+        testID={work_order_test_ids.add_fields_work_order_date}
         onPress={() =>
           showDatePicker(index, item.field_id, item)
         }
@@ -2696,7 +2696,7 @@ const personIcon = () => {
         >
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
-            testID='createWoBackArrow'
+            testID={work_order_test_ids.create_work_order_back_arrow}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
@@ -2733,7 +2733,7 @@ const personIcon = () => {
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
               <Pressable
-                testID={WorkOrderTestIds.createWoSave}
+                testID={work_order_test_ids.create_work_order_save}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
@@ -2792,7 +2792,7 @@ const personIcon = () => {
                             )
                           ] = event.nativeEvent.layout;
                         }}
-                        testID={WorkOrderTestIds.WoCustomer}
+                        testID={work_order_test_ids.work_order_customer}
                         placeholder={
                           createworkorderUI_keys.Select_Placeholder
                         }
@@ -2837,7 +2837,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID={WorkOrderTestIds.WoNameInput}
+                      testID={work_order_test_ids.work_order_name_input}
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
@@ -3080,7 +3080,7 @@ const personIcon = () => {
                   <Pressable
                     onPress={datePickerFun}
                     disabled={Boolean(activeDropdownId)}
-                    testID='createWoDateInput'
+                    testID={work_order_test_ids.create_work_order_date_input}
                   >
                     <CustomTextInputField
                       onLayout={event => {
@@ -3091,7 +3091,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoDateInput'
+                      testID={work_order_test_ids.create_work_order_date_input}
                       placeholder={createworkorderUI_keys.customer_Placeholder}
                       value={
                         (workOrderData?.scheduled &&
@@ -3134,7 +3134,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoTimeInput'
+                      testID={work_order_test_ids.create_work_order_time_input}
                       placeholder={createworkorderUI_keys.Time_Placeholder}
                       value={
                         workOrderData?.scheduled_time
@@ -3434,7 +3434,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoDescription}
+                    testID={work_order_test_ids.work_order_description}
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
@@ -3465,7 +3465,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoWorkComment}
+                    testID={work_order_test_ids.work_order_work_comment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
                     maxLength={8000}
@@ -3497,7 +3497,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoBillComment}
+                    testID={work_order_test_ids.work_order_bill_comment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
                     maxLength={8000}
@@ -3534,7 +3534,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoTechnicianInput'
+                      testID={work_order_test_ids.create_work_order_technician_input}
                       placeholder={
                         createworkorderUI_keys.Technician_Placeholder
                       }
@@ -3606,7 +3606,7 @@ const personIcon = () => {
                                   <View>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-                                      testID="ACC"
+                                      testID={work_order_test_ids.create_work_order_accounting}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon

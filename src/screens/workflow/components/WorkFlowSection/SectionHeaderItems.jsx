@@ -7,7 +7,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { getUserFromStorageAsync, saveUserInLocalStorageAsync } from '../../../../services/LocalStorage';
 import EditPlusIcon from '../../../../assets/Images/EditPlus.svg';
-import { WorkflowsTestIds } from '../../../../utils/AutomationTestId';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
@@ -207,7 +207,7 @@ const [showDots, setShowDots] = React.useState(false);
 
       const addTagButton = (
         <Pressable
-         testID={WorkflowsTestIds.wfTagAddButton}
+         testID={workflows_test_ids.workflow_add_tag}
          onPressIn={() => tagHandler(section?.work_order_workflow_id)}>
           <View style={styles.addTagView}      
           pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>

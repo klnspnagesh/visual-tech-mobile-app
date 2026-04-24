@@ -50,7 +50,7 @@ import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerSer
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -554,7 +554,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
-              automationTestId={WorkOrderTestIds.WolListSearchInput}
+              automationTestId={work_order_test_ids.work_order_list_search_input}
             />
           </View>}
           // ListHeaderComponentStyle={{borderWidth:1}}

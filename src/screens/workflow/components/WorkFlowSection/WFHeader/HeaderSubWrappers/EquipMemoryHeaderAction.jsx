@@ -19,6 +19,7 @@ import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
 import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { moderateScale, scale } from '../../../../../../utils/Responsive';
+import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
 
 
 const EquipMemoryHeaderAction = ({
@@ -159,9 +160,9 @@ const EquipMemoryHeaderAction = ({
                 <View style={{borderRadius:moderateScale(4),paddingHorizontal: scale(4)}}>
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
-                            testID="WorkFlowEqptEdit"
+                           testID={workflows_test_ids.workflow_edit_equipment}
                             accessible={true}
-                            accessibilityLabel={"workflowEquipmentEdit"}
+                            accessibilityLabel={"workflow_edit_equipment"}
                             onPressIn={() => addWorkflowEquipment(section)}
                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -176,9 +177,9 @@ const EquipMemoryHeaderAction = ({
                         </Pressable>
                     ) : (
                         <Pressable
-                            testID="wflEqptCreation"
+                            testID={workflows_test_ids.workflow_add_equipment}
                             accessible={true}
-                            accessibilityLabel={"workflowEquipmentCreation"}
+                            accessibilityLabel={"workflow_add_equipment"}
                             onPressIn={() => workflowEquipCreateHandler(section)}
                              hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -203,9 +204,9 @@ const EquipMemoryHeaderAction = ({
             {/* MEMORY BOARD */}
             {section?.isInMemoryBoard ? (
                 <Pressable
-                    testID="mBoardBlue"
+                   testID={workflows_test_ids.workflow_memory_board_preview}
                     accessible={true}
-                    accessibilityLabel={"memoryBoardBlue"}
+                    accessibilityLabel={"workflow_memory_board_preview"}
                     onPressIn={() => blueMemoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                    >
@@ -218,9 +219,9 @@ const EquipMemoryHeaderAction = ({
                 </Pressable>
             ) : (
                 <Pressable
-                    testID="mBoard"
+                     testID={workflows_test_ids.workflow_memory_board_add}
                     accessible={true}
-                    accessibilityLabel={"memoryBoard"}
+                    accessibilityLabel={"workflow_memory_board_add"}
                     onPressIn={() => memoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                 >
