@@ -615,31 +615,31 @@ const master_form = matchedViewFormStep?.choice_attribute['master_form']
 
                   const page = pages[0];
 
-                  // Calculate signature dimensions and position
+                  // Fit signature within the PDF field while preserving aspect ratio
                   const imgW = pngImage.width;
                   const imgH = pngImage.height;
-                  const scaleByHeight = rect.height / imgH; // scale so image height == field height
+                  const scale = Math.min(rect.width / imgW, rect.height / imgH);
+                  const drawWidth = imgW * scale;
+                  const drawHeight = imgH * scale;
 
+                  // Center within the field
+                  const xOffset = (rect.width - drawWidth) / 2;
+                  const yOffset = (rect.height - drawHeight) / 2;
 
-                  const drawWidth = (imgW * scaleByHeight) + 4;
-                  const drawHeight = rect.height;
-                  const drawY = rect.height; // Convert PDF coordinates
-
-                  // Validate coordinates
-                  if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && drawY >= 0) {
-                    // Draw the signature image on the PDF
+                  if (drawWidth > 0 && drawHeight > 0 && rect.x >= 0 && rect.y >= 0) {
+                    // White background to clear the "SIGN HERE" label
                     page.drawRectangle({
-                      x: rect.x + 50,
-                      y: rect.y - 5,
-                      width: drawWidth * 2,
-                      height: drawY * 1.2,
+                      x: rect.x,
+                      y: rect.y,
+                      width: rect.width,
+                      height: rect.height,
                       color: rgb(1, 1, 1),
                     });
                     page.drawImage(pngImage, {
-                      x: rect.x + 50,
-                      y: rect.y - 5,
-                      width: drawWidth * 2,
-                      height: drawY * 1.2,
+                      x: rect.x + xOffset,
+                      y: rect.y + yOffset,
+                      width: drawWidth,
+                      height: drawHeight,
                     });
                   }
                 }

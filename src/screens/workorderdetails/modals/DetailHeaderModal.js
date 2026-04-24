@@ -38,7 +38,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import Environment, { secretKeys } from '../../../config/Environment';
+import Environment from '../../../config/Environment';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import StatusIcon from '../../../assets/Images/Status.svg';
@@ -47,6 +47,7 @@ import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
+import { getLicense } from '../../login/pinStore';
 
 
 const DetailHeaderModal = ({
@@ -400,7 +401,8 @@ const DetailHeaderModal = ({
     const Company = await getUserFromStorageAsync('companyId')
     const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
-    const secretKeyforPin = secretKeys.secretPin;
+   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
    const encryptedPin = CryptoJS.AES.encrypt(
     Password,
     secretKeyforPin

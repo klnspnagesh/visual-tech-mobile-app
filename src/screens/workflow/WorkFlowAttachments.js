@@ -241,6 +241,8 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     }
   };
 
+
+
   const getImageSource = thumbnail => {
     if (thumbnail?.includes('application/pdf'))
       return require('../../assets/Images/pdfimg.jpg');
@@ -322,6 +324,7 @@ const handleCloseImageModal = () => {
                   <Image
                     source={getImageSource(it?.thumbnail)}
                     style={styles.imgStyle(iconSize)}
+                    resizeMode={isSignatureAttachment(it) ? 'contain' : 'stretch'}
                   />
                 </Pressable>
               ))}
