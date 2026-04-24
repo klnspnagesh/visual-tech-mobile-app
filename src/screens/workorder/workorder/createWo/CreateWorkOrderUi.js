@@ -2091,7 +2091,6 @@ const getCountryFromSponsor = async(key) =>{
           if (pref.master_field === 'customer_name' && pref.default_value) {
             try {
               const defaultCustomer = JSON.parse(pref?.default_value);
-              console.log(defaultCustomer,'defaultCustomerdefaultCustomer')
               setCustomerDefaultValue(defaultCustomer);
               setcustomerName(defaultCustomer?.name);
               setCustomerId(defaultCustomer?.customer_id);
@@ -3675,7 +3674,6 @@ const personIcon = () => {
                                 )}
                               </View>
                             </View>
-{console.log(customerContact,'customerContact')}
                             <View style={CreateWoUiStyles.marginView}>
                         {customerContact ? (
                           <ContactCard
