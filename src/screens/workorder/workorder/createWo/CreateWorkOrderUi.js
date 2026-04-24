@@ -103,7 +103,6 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
@@ -116,6 +115,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { getLicense } from '../../../login/pinStore';
 
 
 let previousDate = new Date();
@@ -1751,9 +1751,9 @@ const scheduledTimeFun = () => {
      
     try {
       setaiLoading(true); // Show loader before API call
-
+const apiKey = getLicense('googleaI_LICENSE');
     const ai = new GoogleGenAI({
-      apiKey: secretKeys.aiKey,
+      apiKey,
     });
 
     const aiObject = {
