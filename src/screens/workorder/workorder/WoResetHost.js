@@ -93,7 +93,10 @@ const setSocketUpdate = useCallback(
         // ✅ WORKFLOW
         case 'work_order_workflow': {
           if (operation === 'INSERT' || operation === 'DELETE') {
-            store.getWoStatsBasedOnId(sono, { workflow: true });
+            store.getWoStatsBasedOnId(sono, {
+              workflow: true,
+              ...(operation === 'DELETE' && { attachment: true }),
+            });
           }
           break;
         }

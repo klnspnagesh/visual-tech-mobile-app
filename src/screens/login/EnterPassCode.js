@@ -55,7 +55,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleIsFromPinManager,
     handleEnabledTraining,
     setUserDetails,
-    handleSubscribedPackages
+    handleSubscribedPackages,
+    handleResetAppContext,
   } = UseAppContext();
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
@@ -112,17 +113,17 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   const handleLogout = async () => {
     await clearAllTableData();
     await clearAsyncStorageExceptMode();
+    handleResetAppContext();
+    resetAllWorkOrdersFromStore();
+    // handleUsePasswordLoginHide();
     await handleEnabledTraining(false);
-    await LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
+    LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
     try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
     try {
       if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
       else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
-    handleUsePasswordLoginHide();
     await routeCallBack(false, undefined);
-    await handleIsFromPinManager(false);
-    resetAllWorkOrdersFromStore();
   };
 
   const getbackgroundDBdata=async ()=>{
