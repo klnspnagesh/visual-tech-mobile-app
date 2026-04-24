@@ -241,11 +241,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     }
   };
 
-  const isSignatureAttachment = item =>
-    item?.file_type === 'Signature' ||
-    (item?.filename ?? item?.attachment_name ?? '')
-      .toLowerCase()
-      .includes('signature');
+
 
   const getImageSource = thumbnail => {
     if (thumbnail?.includes('application/pdf'))
@@ -289,7 +285,6 @@ const handleCloseImageModal = () => {
             <Image
               source={getImageSource(it?.thumbnail)}
               style={styles.imgStyle(iconSize)}
-              resizeMode={isSignatureAttachment(it) ? 'contain' : 'stretch'}
             />
           </Pressable>
         ))}
