@@ -198,6 +198,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               openShareModal={openShareModal}
               status={item?.status}
               interfaceNumber={item?.interfacenumber}
+              item={item}
             />
 
             {woViewExpanded && (
