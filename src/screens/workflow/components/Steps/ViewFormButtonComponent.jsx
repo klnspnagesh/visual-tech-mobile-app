@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet,Pressable, ActivityIndicator, Keyboard, Modal } from 'react-native'
+import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
@@ -400,7 +400,6 @@ const getCachedSplitFields = async () => {
       workorder_step_id: wostepid,
     } = matchedWorkflowStep;
 
-    const woItem = matchedWorkflowStep;
     const {
       localFields,
       calculationFields,
@@ -437,6 +436,10 @@ const getCachedSplitFields = async () => {
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
     }
+    // Navigation to PdfComView has already happened inside getPdfmapping_fields.
+    // Release the loading state immediately so iOS can fully dismiss the modal
+    // before we start any heavy JS work (JSON.stringify / SQLite bridge calls).
+    setLoading(false);
     const pdfData = pdfResponse.data?.[0];
     const {
       name: fileName,
@@ -444,71 +447,69 @@ const getCachedSplitFields = async () => {
       pdf: pdfContent = '',
     } = pdfData || {};
 
-
-    const uuid = await generateUuiduuidv4();
-      const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
-      const attachmentPayload = {
-        file_type: 'application/pdf',
-        filename: fileName,
-        content: pdfContent,
-        work_order_id: sono,
-        reference_id: MathTruncHandler(wostepid),
-        reference_type: notesTagsTypes.work_order_step,
-        content_original: pdfContent,
-        uuid_uuid: uuid,
-        id: uuid,
-        isConnected,
-        pdfExists,
-      };
-      const mediaPayload = {
-        thumbnail: `data:${attachmentPayload?.file_type};base64,${attachmentPayload?.content}`,
-        'thumbnail-name': fileName,
-        filename: fileName,
-        file_path: `file://${filedPath}`,
-        original_file_path: `file://${filedPath}`,
-        file_type: attachmentPayload?.file_type,
-      };
-      const attachResponse = await PostAttachMediaAsync({
-        ...attachmentPayload,
-        ...mediaPayload,
-      }).catch(err => console.error("Error posting media attachment:", err));
-    const resp = attachResponse?.data?.attachment?.attachResponses;
-    if ((resp && attachResponse.success) || attachResponse) {
-      // resp is SINGLE OBJECT → merge it with mediaPayload
-      const mergedAttachment = {
-        ...resp,
-        ...mediaPayload,
-      };
-      setWorkorderAttachments(prev => {
-        const index = prev?.findIndex(
-          attachment =>
-            (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
-        );
-
-        if (index !== -1) {
-          // Replace item immutably
-          const updated = [...prev];
-          updated[index] = mergedAttachment;
-          return updated;
-        } else {
-          // Add new item
-          return [...prev, mergedAttachment];
-        }
-      })
-      if (formSteps?.length > 0) {
-        for (const woItem of formSteps) {
-          if (woItem.step_complete === 0) {
-            await updateStepComplete(woItem?.workorder_step_id, false);
-            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+    // Defer all post-navigation work until every pending animation (modal dismiss,
+    // screen transition) has finished. This keeps PdfComView immediately interactive.
+    InteractionManager.runAfterInteractions(async () => {
+      try {
+        const uuid = await generateUuiduuidv4();
+        const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
+        const attachmentPayload = {
+          file_type: 'application/pdf',
+          filename: fileName,
+          content: pdfContent,
+          work_order_id: sono,
+          reference_id: MathTruncHandler(wostepid),
+          reference_type: notesTagsTypes.work_order_step,
+          content_original: pdfContent,
+          uuid_uuid: uuid,
+          id: uuid,
+          isConnected,
+          pdfExists,
+        };
+        const mediaPayload = {
+          thumbnail: `data:${attachmentPayload?.file_type};base64,${attachmentPayload?.content}`,
+          'thumbnail-name': fileName,
+          filename: fileName,
+          file_path: `file://${filedPath}`,
+          original_file_path: `file://${filedPath}`,
+          file_type: attachmentPayload?.file_type,
+        };
+        const attachResponse = await PostAttachMediaAsync({
+          ...attachmentPayload,
+          ...mediaPayload,
+        }).catch(err => console.error('Error posting media attachment:', err));
+        const resp = attachResponse?.data?.attachment?.attachResponses;
+        if ((resp && attachResponse.success) || attachResponse) {
+          const mergedAttachment = { ...resp, ...mediaPayload };
+          setWorkorderAttachments(prev => {
+            const index = prev?.findIndex(
+              attachment =>
+                (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
+            );
+            if (index !== -1) {
+              const updated = [...prev];
+              updated[index] = mergedAttachment;
+              return updated;
+            } else {
+              return [...prev, mergedAttachment];
+            }
+          });
+          if (formSteps?.length > 0) {
+            for (const woItem of formSteps) {
+              if (woItem.step_complete === 0) {
+                await updateStepComplete(woItem?.workorder_step_id, false);
+                await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+              }
+            }
+          } else {
+            if (matchedWorkflowStep.step_complete === 0) {
+              await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
+              await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...matchedWorkflowStep.attachment_list, mergedAttachment] });
+            }
           }
         }
-      } else {
-        if (woItem.step_complete === 0) {
-          await updateStepComplete(woItem?.workorder_step_id, false);
-          await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
-        }
-      } 
-    }
+      } catch (err) {}
+    });
 
 
       // if (dataFlag && woItem.step_complete === 0 && woItem?.series_number) {
@@ -694,12 +695,6 @@ const getCachedSplitFields = async () => {
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
           />)}
-      {loading && (<Modal
-        visible={loading}
-        transparent
-      >
- 
-      </Modal>)}
       </>
   )
 }

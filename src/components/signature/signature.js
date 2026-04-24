@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Image, useWindowDimensions, Text, Modal, ActivityIndicator,Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View, Image, Text, Modal, Pressable } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -9,14 +10,11 @@ import {
     alignProps,
     increaseIconSize,
     FontsFamily,
-    FontsValues,
     FlexProps,
-    signTypes,
 } from '../../utils/Values';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
-import { addUserSignature } from '../../services/TechnicianService';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DynamicButton from '../DynamicButton';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
@@ -93,24 +91,20 @@ const SignatureScreen = ({
     isVisible,
     onClose,
     signatureData,
-    onDiscard,
     onSave,
     isLoading = false,
     signatureType,
 }) => {
-    const { fontSize, iconSize } = useFontSize();
+    const { iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
     const ref = useRef();
+    const insets = useSafeAreaInsets();
 
-    const { width, height } = useWindowDimensions();
-    const isLandscape = width > height;
-
+    // useWindowDimensions does NOT update inside a Modal on iOS when the device
+    // rotates. HandleModeChange uses react-native-orientation-locker which fires
+    // correctly in every context, so derive isLandscape from it instead.
     const orientation = HandleModeChange();
-
-    const padWidth = isLandscape ? width * 0.4 : width * 0.9;
-    const padHeight = isLandscape ? height * 0.4 : height * 0.4;
-    const guideLineTop = padHeight * 0.001; // 0.9% height
-    const guideTextTop = padHeight * 0.5; // 50% height
+    const isLandscape = orientation === Varaitions.LANDSCAPE;
 
 
     const btnSizeValue = increaseIconSize(22, iconSize);
@@ -130,14 +124,6 @@ const SignatureScreen = ({
     const handleEmpty = () => {};
 
     const handleClear = () => {};
-
-    const handleEnd = () => {
-        ref.current.readSignature();
-    };
-
-    const handleDiscardChanges = () => {
-        onDiscard();
-    };
 
     const handleGoBack = () => {
         ref.current.clearSignature();
@@ -160,7 +146,14 @@ const SignatureScreen = ({
             propagateSwipe={true}
             visible={isVisible}>
             <View style={styles.modalContainer(isLandscape)}>
-                <View style={styles.modalMain(orientation, isLandscape)}>
+                <View style={[
+                    styles.modalMain(orientation, isLandscape),
+                    isLandscape && {
+                        paddingLeft:  insets.left  + 7,
+                        paddingRight: insets.right + 7,
+                        paddingTop:   insets.top   + 7,
+                    },
+                ]}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>
                         {signatureType.workflow
@@ -198,10 +191,9 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: isLandscape ? width * 0.95 : width * 0.9,
-                                height: isLandscape ? height * 0.5 : height * 0.3,
+                                flex: 1,
+                                width: isLandscape ? '95%' : '90%',
                                 alignSelf: 'center',
-                                justifyContent: 'space-between',
                                 borderWidth: 1,
                                 borderStyle: 'dashed',
                                 marginTop: 10,
@@ -251,19 +243,14 @@ const SignatureScreen = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: JustifyContentProps.SPACEBETWEEN,
-         paddingVertical: 5,
+        paddingVertical: 5,
     },
     preview: {
-        // flex:0.2,
         width: '90%',
         height: '10%',
         backgroundColor: '#F8F8F8',
         justifyContent: 'center',
-        alignContent: 'center',
-        // marginTop: 15,
-        /* marginRight:55, */
-        marginLeft: 30
+        alignSelf: 'center',
     },
     closeImgStyle: iconSize => ({
         height: increaseIconSize(IconSizes.MEDIUM, iconSize),
@@ -272,8 +259,10 @@ const styles = StyleSheet.create({
     }),
     modalContainer: isLandscape => ({
         flex: 1,
-        justifyContent: isLandscape ? JustifyContentProps.CONTENTCENTER : JustifyContentProps.CONTENTCENTER,
-        alignItems: isLandscape ? alignProps.ITEMSCENTER : alignProps.ITEMSCENTER,
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+        // 'stretch' fills the full width on iOS in landscape; 'center' keeps
+        // the card centred in portrait.
+        alignItems: isLandscape ? 'stretch' : alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
         borderRadius: isLandscape ? 0 : 5,
         borderWidth: isLandscape ? 0 : 1,
@@ -287,8 +276,11 @@ const styles = StyleSheet.create({
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        height: isLandscape ? '100%' : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
-        width: isLandscape ? '100%' : (WINDOWWIDTH * 95) / 100,
+        // flex:1 is more reliable than '100%' inside a Modal on iOS;
+        // explicit dimensions are only needed in portrait.
+        flex: isLandscape ? 1 : undefined,
+        height: isLandscape ? undefined : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape ? undefined : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -315,7 +307,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: scale(10),
         paddingBottom: isLandscape ? scale(8) : scale(15),
-        paddingTop: isLandscape ? scale(8) : 0,
+        paddingTop: isLandscape ? scale(8) : scale(12),
     }),
 
 });
