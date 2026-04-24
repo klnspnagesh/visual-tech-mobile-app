@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
-    padding: scale(6),
-    marginLeft:5,
+    paddingVertical: scale(6),
+    // marginLeft:5,
     marginBottom:5,
     borderBottomWidth: isCostMethod ? 1.5 :   0,
     borderBottomStartRadius:  isCostMethod ?  8 : 0,
@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
   /* ✅ CAMERA ICON STYLE */
   cameraIconWrapper: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: 4,
+    right: 0,
     zIndex: 20,
-    padding: scale(2),
+    // padding: scale(2),
   },
 
   imageContainer: {

@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     // columnGap: 6,
     width: "100%",
-    // padding:scale(4),
+    padding:scale(2),
     margin:scale(4),
     // justifyContent:'center',
     // alignItems:'center',
