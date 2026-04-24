@@ -86,6 +86,7 @@ import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderCo
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -130,8 +131,11 @@ const DynamicHeader = ({
   const [uploadSpeed, setUploadSpeed] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const { RegistrycartCounter,handleBulkDataCartCounter} = useTabData();
+
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -863,15 +867,43 @@ const navigateToCustomerScreen = () => {
   };
 
 
- const backNavigationHandler = () => {
-   navigation.dispatch(StackActions.popToTop());
+//  const backNavigationHandler = () => {
+//    navigation.dispatch(StackActions.popToTop());
+//   }
+// const backNavigationHandler = () => {
+//   console.log('Current Screen:', route?.name);
+
+//   navigation.dispatch(StackActions.popToTop());
+// };
+const backNavigationHandler = () => {
+  const hasChange = Object.values(RegistrycartCounter || {}).some(
+    item => item?.isChange === true
+  );
+
+  if (hasChange) {
+ setMessageModalVisible(true);
+  } else {
+    navigation.dispatch(StackActions.popToTop());
   }
+};
   const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
 const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
+
+
+  const handleDiscard = () => {
+    setMessageModalVisible(false);
+     handleBulkDataCartCounter({ type: 'RESET_CART' });
+    navigation.goBack();
+  };
+
+    const handleCancel = () =>{
+    setMessageModalVisible(false);
+  }
+
 
   return (
     <>
@@ -888,8 +920,10 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-            <ArrowIcon width={28} height={28} />
-          </Pressable>
+              {/* {title !== Strings.REGISTRY && ( */}
+                <ArrowIcon width={28} height={28} />
+              {/* )} */}
+            </Pressable>
             {!isConnected && <CommonSyncIcon
               SyncErrorMsgModal={handleSyncPress}
             />}   
@@ -1076,6 +1110,12 @@ const closeSyncErrorModal = () => {
   progress={uploadProgress}
   speed={uploadSpeed}
 />
+ {messageModalVisible &&
+             <PartsCancelDiscardModal
+            visible={messageModalVisible}
+            onDiscard={handleDiscard}
+            onCancel={handleCancel}
+          />}
     </>
   );
 }

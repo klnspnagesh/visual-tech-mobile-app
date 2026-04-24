@@ -8,7 +8,7 @@ import {
 import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
-
+import { scale } from '../utils/Responsive';
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable,setEditingPartNumber,editingPartNumber   }) => {
   return (
     <View style={styles.container}>
@@ -19,55 +19,56 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
               disabled={disable}
               onPress={()=>handleAddPress(item)} 
                 style={styles.animatedWrapper}>
-              <Icon name="add" size={35} color={Colors.white}  />
+              <Icon name="add" size={24} color={Colors.white}  />
             </Pressable>
           ) : (
-          <View
-            style={styles.qtyInner}
-          >
-              <Pressable
-                // disabled={disable}
-                onPress={() => onDeletePress(item)}
-                style={styles.qtyButtonFull}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-              >
-              <Icon name="trash-outline" size={18} color={Colors.blue7}  />
-            </Pressable>
-            <Pressable
-              disabled={disable}
-              onPress={()=>handleDecrement(item)}
-              style={styles.qtyButtonFull}
-               hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
-            >
-              <Icon name="remove" size={22} color={Colors.blue7} />
-            </Pressable>
-            <TextInput
-               style={[styles.qtyInput,{ width: Math.max(32, value?.toString().length * 12)}]}
-              value={value?.toString()}
-              onChangeText={(text)=>handleManualChange(item, text)}
-              keyboardType="number-pad"
-              maxLength={4}
-              returnKeyType='done'
-              editable={!disable}
-                onFocus={() => setEditingPartNumber(item.part_number)}
-                onBlur={() => {
-                  setEditingPartNumber(null);
-
-                  if (!value) {
-                    handleManualChange(item, '0');
-                  }
-                }}
-            />
-            <Pressable
-              onPress={()=>handleIncrement(item)}
-              style={styles.qtyButtonFull}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              disabled={disable}
-            >
-              <Icon name="add" size={22} color={Colors.blue7} />
-            </Pressable>
-          </View>
-
+            <View style={{flexDirection:'row'}}>
+              <View style={styles.deleteContainer}>
+                <Pressable
+                  onPress={() => onDeletePress(item)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+                >
+                  <Icon name="trash-outline" size={20} color={Colors.black} />
+                </Pressable>
+              </View>
+              <View
+                style={styles.qtyInner}
+              >        
+                <Pressable
+                  disabled={disable}
+                  onPress={() => handleDecrement(item)}
+                  style={styles.qtyButtonFull}
+                  hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+                >
+                  <Icon name="remove" size={22} color={Colors.blue7} />
+                </Pressable>
+                <TextInput
+                  style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
+                  value={value?.toString()}
+                  onChangeText={(text) => handleManualChange(item, text)}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  returnKeyType='done'
+                  editable={!disable}
+                  onFocus={() => setEditingPartNumber(item.part_number)}
+                  onBlur={() => {
+                    setEditingPartNumber(null);
+ 
+                    if (!value) {
+                      handleManualChange(item, '0');
+                    }
+                  }}
+                />
+                <Pressable
+                  onPress={() => handleIncrement(item)}
+                  style={styles.qtyButtonFull}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  disabled={disable}
+                >
+                  <Icon name="add" size={22} color={Colors.blue7} />
+                </Pressable>
+              </View>
+            </View>
           )}
       </View>
     </View>
@@ -89,12 +90,12 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: 'center',
-    width: 42,
-    height: 42,
-    borderRadius: 24,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     backgroundColor: Colors.blue7,
     borderColor: "transparent",
-    borderWidth: 1.5,
+    // borderWidth: 1.5,
   },
   qtyInner: {
     flex: 1,
@@ -124,5 +125,13 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal:2,
   },
-
+   deleteContainer: {
+    borderWidth: 1.5,
+    marginRight: scale(8),
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: scale(4),
+    borderRadius: 10,
+    borderColor: Colors.blue7,
+  },
 });

@@ -950,39 +950,35 @@ const goToEquipLink = async () => {
               )}
             </View>
           </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                flexWrap: 'nowrap', // prevent wrapping to next line
-                marginLeft:7
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  flexShrink: 1, // allow shrinking if needed
-                }}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                Model: {item?.model_number}
-              </Text>
+<View
+  style={{
+    flexDirection: 'column',
+    marginLeft: 7,
+    // flex: 1,
+  }}
+>
+  {/* Model */}
+  <Text
+    style={{
+      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      flexWrap: 'wrap', 
+      flexShrink: 1  
+    }}
+  >
+    Model: {item?.model_number}
+  </Text>
 
-              <View style={{ width: 15 }} /> 
-
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  textAlign: 'right',
-                  flexShrink: 1,
-                }}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
-                Serial No: {item?.serial_number}
-              </Text>
-            </View>
+  {/* Serial */}
+  <Text
+    style={{
+      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      flexWrap: 'wrap',
+      flexShrink: 1
+    }}
+  >
+    Serial No: {item?.serial_number}
+  </Text>
+</View>
 
 
           {cardViewExpanded === true && (
