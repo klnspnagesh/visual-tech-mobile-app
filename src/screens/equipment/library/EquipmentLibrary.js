@@ -108,6 +108,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
             manual?.model_code,
             manual?.manual_link
           );
+         
         const localFilePath = await storeLocalDeviceAttachments(
           finalFileName,
           manualBase64,
@@ -123,7 +124,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
         });
         setManualPressed(false);
       } else {
-        Linking.openURL(manual?.manual_url)
+        const url = manual?.manual_url;
+        if (!url) {
+          Alert.alert('Error', 'No manual URL available.');
+          return;
+        }
+        const supported = await Linking.canOpenURL(url);
+        if (supported) {
+          await Linking.openURL(url);
+        } else {
+          Alert.alert('Error', 'Unable to open this manual URL.');
+        }
       }
     } catch (error) {
       Alert.alert('Error', 'Failed to fetch manual.');

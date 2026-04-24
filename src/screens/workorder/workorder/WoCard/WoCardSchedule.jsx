@@ -12,7 +12,7 @@ import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
 import { increaseIconSize } from '../../../../utils/Values';
-import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
+import Environment, { mapsNavigation } from '../../../../config/Environment';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -20,6 +20,7 @@ import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workor
 import { scale } from '../../../../utils/Responsive';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
+import { getLicense } from '../../../login/pinStore';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -105,7 +106,8 @@ const handleOpenMap = () => {
       const company = await getUserFromStorageAsync('companyId')
       const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
-      const secretKeyforPin = secretKeys.secretPin;
+      const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,

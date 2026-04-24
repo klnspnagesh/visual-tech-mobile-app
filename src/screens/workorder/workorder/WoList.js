@@ -60,7 +60,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment, { mapsNavigation, secretKeys } from '../../../config/Environment';
+import Environment, { mapsNavigation} from '../../../config/Environment';
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
@@ -80,6 +80,7 @@ import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/Sta
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { useAuthStore,useLoginDetailsStore } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
+import { getLicense } from '../../login/pinStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -276,7 +277,8 @@ const HeaderName = () => {
       const company = await getUserFromStorageAsync('companyId')
       const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
-      const secretKeyforPin = secretKeys.secretPin;
+  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
