@@ -429,7 +429,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 
                 <View style={styles.buttons}>
                     <DynamicButton
-                      testID='tagCancel'
+                      testID={modal_test_ids.tag_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}

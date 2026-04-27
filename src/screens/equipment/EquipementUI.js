@@ -883,7 +883,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         disabled={Boolean(activeDropdownId)}
       >
         <CustomTextInputField
-          testID="addFieldsEqpDate"
+          testID={equipment_test_ids.add_fields_equipment_date}
           placeholder="Select Date"
           value={formatViewDate(item?.value)}
           editable={false}
@@ -2160,7 +2160,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       )
                     ] = event.nativeEvent.layout;
                   }}
-                  testID='WarrentyDate'
+                  testID={equipment_test_ids.equipment_warranty_date}
                   placeholder={'Select Warranty Date'}
                   value={convertToDateFormat(String(warrantyDate))}
                   editable={false}
@@ -2197,7 +2197,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       )
                     ] = event.nativeEvent.layout;
                   }}
-                  testID='InstallDate'
+                  testID={equipment_test_ids.equipment_install_date}
                   placeholder={'Select Install Date'}
                   value={convertToDateFormat(String(installDate))}
                   editable={false}

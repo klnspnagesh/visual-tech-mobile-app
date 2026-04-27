@@ -43,6 +43,7 @@ export const work_order_test_ids = {
   work_order_card_equipment: 'work_order_card_equipment',
   work_order_card_media: 'work_order_card_media',
   work_order_card_description: 'work_order_card_description',
+  work_order_creation : 'work_order_creation',
 }
  
 export const equipment_test_ids = {
@@ -69,6 +70,8 @@ export const equipment_test_ids = {
   equipment_add_to_memory_board: 'equipment_add_to_memory_board',
   equipment_back_icon: 'equipment_back_icon',
   equipment_info_overlay: 'equipment_info_overlay',
+  equipment_icon: 'equipment_icon',
+  equipment_create:'equipment_create',
 }
  
  
