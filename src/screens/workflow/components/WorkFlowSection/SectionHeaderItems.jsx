@@ -362,8 +362,7 @@ const styles = StyleSheet.create({
       alignSelf: 'flex-start',
       borderRadius: scale(20),
       backgroundColor: Colors.TXTINPT,
-      paddingHorizontal: scale(10),
-      paddingVertical: scale(4),
+      padding:scale(2),
       margin: scale(2),
         },
         tagText: (fontSize) => ({
