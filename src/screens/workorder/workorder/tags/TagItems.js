@@ -47,18 +47,17 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     paddingHorizontal: 5,
-    paddingVertical: 2,
+    // paddingVertical: 2,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     borderRadius: 4,
     flexWrap: 'wrap',
     backgroundColor: Colors.TXTINPT,
   },
   itemText: (fontSize, textColor) => ({
-    // marginLeft: 3,
     color: textColor,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    paddingVertical:scale(2)
+    padding:scale(2)
   }),
   iconView: {
     marginLeft: 2,
