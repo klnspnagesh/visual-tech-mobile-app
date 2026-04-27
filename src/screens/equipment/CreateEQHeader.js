@@ -24,6 +24,7 @@ import CameraIcon from '../../assets/Images/Camera.svg';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 const CreateEQHeader = ({
   route,
   title,
@@ -76,7 +77,7 @@ const closeSyncErrorModal = () => {
               style={{ opacity: spinnerSave ? 0.5 : 1,flexDirection:'row' }} 
             >
               <Pressable
-                testID='createEqpt'
+                testID={equipment_test_ids.equipment_create}
                 onPress={handleBackFun}
                 disabled={eqptScanLoading}
                 style={({ pressed }) => ({
@@ -132,7 +133,7 @@ const closeSyncErrorModal = () => {
             <View style={styles.rightSideButton}>
               { !spinnerSave ? (
                 <Pressable
-                 testID='EquipSave'
+                 testID={equipment_test_ids.equipment_save}
                   onPress={handleSaveFun}
                    disabled={eqptScanLoading}
                     hitSlop={{ top:10, bottom: 10, left: 0, right: 10 }}>

@@ -437,7 +437,7 @@ const EquipmentInfo = ({route, navigation}) => {
                   }>
                   {isInMemoryBoard ? (
                     <Pressable
-                      testID='memoryBoardPreview'
+                      testID={equipment_test_ids.equipment_memory_board_preview}
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
@@ -450,7 +450,7 @@ const EquipmentInfo = ({route, navigation}) => {
                     </Pressable>
                   ) : (
                     <Pressable
-                      testID='addToMemoryBoard'
+                      testID={equipment_test_ids.equipment_add_to_memory_board}
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}

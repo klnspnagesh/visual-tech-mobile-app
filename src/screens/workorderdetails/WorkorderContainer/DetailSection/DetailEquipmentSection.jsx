@@ -208,7 +208,7 @@ useEffect(() => {
             <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
               <View style={WoDetailsStyles.iconTxtView}>
                 <Pressable
-                  testID="EqptList"
+                  testID={equipment_test_ids.equipment_list}
                   onPress={navigateToEquipmentScreen}
                  >
                   <View  style={WoDetailsStyles.mainSub}>
