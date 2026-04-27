@@ -256,9 +256,8 @@ const Login = ({ navigation, EsLintIssues }) => {
     }
 
     const responseData = res?.data;
-  const isFirstLogin = true;  
   // 🔹 update context
-  handleSetInitialLogin(isFirstLogin);
+  handleSetInitialLogin(true);
   handleEnabledTraining(responseData?.enabled_training === '1');
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',

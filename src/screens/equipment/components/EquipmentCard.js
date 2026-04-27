@@ -224,14 +224,22 @@ const EquipmentCard = ({
 
   useEffect(() => {
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
-    if(fetchFlag && workOrderData) {
-        const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-     
-        if(socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
-               getWoEquipmentAttachments()
+    if (fetchFlag && workOrderData) {
+      const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
+      const currentWoId = Number(woId ?? route?.params?.sono);
+      const socketWoId = Number(socketData?.objects?.[0]?.work_order_id);
+
+      const currentEqId = Number(item?.equipment_id ?? route?.params?.equipment_id);
+      const socketEqId = Number(socketData?.objects?.[0]?.reference_id);
+      if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
+      if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
+        getWoEquipmentAttachments(item);
       }
-      if(socketData?.tableName === "tag" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
-               getEquipmentTags();
+      if (socketData?.tableName === "tag" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
+        getEquipmentTags();
+      }
+      if (socketData?.tableName === "recent_view" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
+        checkMemoryBoard();
       }
     }
   }, [getFlagForSocketRender]);
