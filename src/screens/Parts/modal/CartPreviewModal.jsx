@@ -18,7 +18,6 @@ const CartPreviewModal = ({ visible, onClose }) => {
   const RegistrycartCounter = tabData?.RegistrycartCounter || {};
 
   const cartData = Object.values(RegistrycartCounter);
-  console.log(cartData,'adasdsa', RegistrycartCounter)
 
   const renderItem = ({ item }) => {
     return (
