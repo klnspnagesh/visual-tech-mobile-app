@@ -1466,3 +1466,34 @@ export const initializeLicenses = async () => {
     return false;
   }
 };
+
+
+
+export const getAiNotesApiHandler = async (text) => {
+  try {
+    const response = await fetch(
+      Environment.ninePackUrl+'/AI/paraphrase/text',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify({
+          text: text,
+        }),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Login failed');
+    }
+
+    const resJson = await response.json();
+    return resJson?.data || "";
+  } catch (error) {
+   
+    throw error;
+  }
+};

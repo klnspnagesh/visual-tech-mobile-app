@@ -2,11 +2,12 @@ import { Alert } from 'react-native';
 import { GoogleGenAI } from '@google/genai';
 import { getLicense, initLicenseCache } from '../../screens/login/pinStore';
 import Strings from '../../utils/Strings';
+import { getAiNotesApiHandler} from '../../services/AuthService';
 
 export const aiFunction = async (aiNote, setMessageModalVisible, setShowMessage) => {
-  await initLicenseCache();
-  const apiKey = getLicense('googleaI_LICENSE');
-  if (!apiKey) {
+  const  aiResponseNote = await getAiNotesApiHandler(aiNote)
+  return aiResponseNote || ""
+  if (!secretKeys?.aiKey) {
     Alert.alert(`Something went wrong`
     );
     return null;

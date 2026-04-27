@@ -63,15 +63,7 @@ export const requestPickerPermission = async (type) => {
         return false;
     } else {
         if (Platform.Version >= 33) {
-        const results = await requestMultiple([
-            PERMISSIONS.ANDROID.READ_MEDIA_IMAGES,
-            PERMISSIONS.ANDROID.READ_MEDIA_VIDEO,
-        ]);
-        const allGranted = Object.values(results).every(r => r === RESULTS.GRANTED);
-        if (!allGranted) {
-            showPermissionAlert('Media access is required to pick files.');
-            return false;
-        }
+        // System photo picker handles access on Android 13+ — no runtime permission needed
         return true;
         } else {
         const storagePermission = await request(PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE);
