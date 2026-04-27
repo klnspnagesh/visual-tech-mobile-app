@@ -950,36 +950,12 @@ const goToEquipLink = async () => {
               )}
             </View>
           </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                flexWrap: 'nowrap', // prevent wrapping to next line
-                marginLeft:7
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  flexShrink: 1, // allow shrinking if needed
-                }}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
+            <View style={styles.mainContainter}>
+              <Text style={styles.modalSerialText}>
                 Model: {item?.model_number}
               </Text>
 
-              <View style={{ width: 15 }} /> 
-
-              <Text
-                style={{
-                  fontFamily: FontsFamily.SOFIAPROMEDIUM,
-                  textAlign: 'right',
-                  flexShrink: 1,
-                }}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-              >
+              <Text style={styles.modalSerialText}>
                 Serial No: {item?.serial_number}
               </Text>
             </View>
@@ -1156,8 +1132,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     borderRadius: scale(20),
     backgroundColor: Colors.TXTINPT,
-    paddingHorizontal: scale(10),
-    paddingVertical: scale(4),
+    padding:scale(2),
     margin: scale(2),
   },
   tagText: (fontSize) => ({
@@ -1167,4 +1142,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginLeft: 4,
   }),
+  mainContainter:{
+    flexDirection: 'column',
+    marginLeft: 7,
+  },
+  modalSerialText:{
+      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      flexWrap: 'wrap',
+      flexShrink: 1
+    }
 });

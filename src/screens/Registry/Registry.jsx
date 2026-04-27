@@ -25,6 +25,7 @@ import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { scale } from '../../utils/Responsive';
 
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter } = useTabData()
@@ -42,7 +43,8 @@ const Registry = ({ navigation, route }) => {
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [isRefresh, setIsRefresh] = useState(false)
   const [saveLoading, setSaveLoading] = useState(false)
-  const [disableSave, setDisableSave] = useState(false)
+  const [disableSave, setDisableSave] = useState(false);
+  const [hideSaveIcon, setHideSaveIcon] = useState(false)
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -117,15 +119,12 @@ const prepopulateCart = (apiData) => {
   const getPartsinCartList = async (isLoad) => {
     setLoading(isLoad);
     const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];;     
-    const PartsObj = {
-      whsCode: wareHouseCode,
-      wono: route?.params?.sono,
-      reference_id: route?.params?.sono,
-      reference_type: '100',
-    };
+    const interface_number = 
+      route?.params?.interfacenumber
+    ;
 
     try {
-      const res = await getRegistryDataAync(PartsObj);
+      const res = await getRegistryDataAync(interface_number);
       await handleCartResponse(res)
     } catch (error) {
     }
@@ -211,7 +210,8 @@ const prepopulateCart = (apiData) => {
     // return
     if (payload.length > 0) {
      const response = await addPartToCartApi(payload);
-     if(response?.length > 0){
+     if(response?.data?.length > 0 || response?.length > 0){
+setHideSaveIcon(false)
        getPartsinCartList(false);
      }
     }
@@ -250,15 +250,20 @@ const handleSerialPartdata = (lineItemId, item) => {
 }
 
 
-      const onRefresh = async () => {
+      const onRefresh =  () => {
   setIsRefresh(true);
   try {
-    await getPartsinCartList(false);
+     getPartsinCartList(false);
   } finally {
     setIsRefresh(false);
   }
 };
-
+useEffect(()=>{
+  const hasChanges = Object.values(RegistrycartCounter || {}).some(
+    item => item?.isChange === true
+  );
+  setHideSaveIcon(hasChanges)
+}, [RegistrycartCounter, hideSaveIcon])
 
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
@@ -276,13 +281,18 @@ const handleSerialPartdata = (lineItemId, item) => {
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 16 }}>
-          <Pressable
+        {hideSaveIcon && (
+  <Pressable onPress={handleSave}>
+    {saveLoading ? (
+      <ActivityIndicator size="small" color={Colors.blue7} />
+    ) : (
+      <SaveIcon width={26} height={26} />
+    )}
+  </Pressable>
+)}
+            <Pressable
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
-          </Pressable>
-          <Pressable
-            onPress={handleSave}>
-            {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
           </Pressable>
         </View>
       </Pressable>
@@ -322,7 +332,7 @@ export default Registry;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 10,
+    // padding: 10,
     backgroundColor: Colors.INWHITE,
     // marginTop:32
   },
@@ -330,6 +340,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
+    paddingHorizontal:scale(8),
+    marginTop:scale(4),
   },
   headerLeft: {
     flexDirection: FlexProps.DIRECTIONROW,

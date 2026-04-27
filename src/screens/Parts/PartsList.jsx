@@ -16,7 +16,8 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
 
-const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,  }) => {
+const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
+  loadingMore }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -338,61 +339,108 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     return (
         <>
             <SectionList
-                sections={data}
-                renderSectionHeader={({ section }) => (
-                    <PartsCatalogCard
-                        product={section}
-                        handleAddPress={handleAddPress}
-                        handleDecrement={handleDecrement}
-                        handleIncrement={handleIncrement}
-                        handleManualChange={handleManualChange}
-                        value={cartCounter[section.part_number]?.['count'] || 0}
-                        partDelLoader={partDelLoader}
-                        setPartDelLoader={setPartDelLoader}
-                        partslogo={partslogo}
-                        onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-                        wareHouseCode={wareHouseCode}
-                        handleBarcodeScan={handleBarcodeScan}
-                        onDeletePress={onDeletePress}
-                        navigateToPartsDetails={navigateToPartsDetails}
-                        onToggleSerialParts={()=>onToggleSerialParts({partNumber: section?.part_number, isSerialExist:section?.data.length > 0})}
-                        toggleSerialsParts={toggleSerialsParts[section?.part_number]}
-                        disbleToggleSerialParts={section?.data.length < 1}
-                        screenName={screenName}
-                        editingPartNumber={editingPartNumber}
-                        setEditingPartNumber={setEditingPartNumber}
-                    />
-                )}
-                renderItem={({ item, section, index }) => {
-                    if (partsCostMethod.includes(section.cost_method) && toggleSerialsParts[section?.part_number]) {
-                        return (
-                            <View
-                                style={styles.renderItemContainer(index === section?.data?.length - 1)}>
-                                <SerialCatalogCard
-                                    serialNo={item?.serialNo}
-                                    isLastItem={index === section?.data?.length - 1}
-                                    checked={item.matched} //ref:  || item?.edit_cost
-                                    cost={item?.cost}
-                                    editCost={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.cost  ?? item?.edit_cost ?? ""}
-                                    defaultEditCost={item?.edit_cost}
-                                    onPress={() => handleSerialCheck(item, section?.part_number, section?.cost_method)}
-                                    onChangeText={(cost)=>handleEditCost(cost, item, section)}
-                                    costMethod={section?.cost_method}
-                                    costErrorMsg={partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.errorMsg}
-                                />
-                            </View>
-                        );
-                    }
-                }}
-                stickySectionHeadersEnabled={false}
-                automaticallyAdjustKeyboardInsets={true}
-                keyboardShouldPersistTaps="handled"
-                keyExtractor={(_, index) => index.toString()}
-                refreshing={isRefresh}
-                onRefresh={onRefresh}
-                contentContainerStyle={styles.contantStyle}
-              ListEmptyComponent={() => {
-  const isEmpty = !data || data.length === 0;
+                 sections={data}
+              renderSectionHeader={({ section }) => (
+    <PartsCatalogCard
+      product={section}
+      handleAddPress={handleAddPress}
+      handleDecrement={handleDecrement}
+      handleIncrement={handleIncrement}
+      handleManualChange={handleManualChange}
+      value={cartCounter[section.part_number]?.['count'] || 0}
+      partDelLoader={partDelLoader}
+      setPartDelLoader={setPartDelLoader}
+      partslogo={partslogo}
+      onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
+      wareHouseCode={wareHouseCode}
+      handleBarcodeScan={handleBarcodeScan}
+      onDeletePress={onDeletePress}
+      navigateToPartsDetails={navigateToPartsDetails}
+      onToggleSerialParts={() =>
+        onToggleSerialParts({
+          partNumber: section?.part_number,
+          isSerialExist: section?.data.length > 0,
+        })
+      }
+      toggleSerialsParts={toggleSerialsParts[section?.part_number]}
+      disbleToggleSerialParts={section?.data.length < 1}
+      screenName={screenName}
+      editingPartNumber={editingPartNumber}
+      setEditingPartNumber={setEditingPartNumber}
+    />
+  )}
+
+  renderItem={({ item, section, index }) => {
+    if (
+      partsCostMethod.includes(section.cost_method) &&
+      toggleSerialsParts[section?.part_number]
+    ) {
+      return (
+        <View
+          style={styles.renderItemContainer(
+            index === section?.data?.length - 1
+          )}>
+          <SerialCatalogCard
+            serialNo={item?.serialNo}
+            isLastItem={index === section?.data?.length - 1}
+            checked={item.matched}
+            cost={item?.cost}
+            editCost={
+              partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.cost ??
+              item?.edit_cost ??
+              ""
+            }
+            defaultEditCost={item?.edit_cost}
+            onPress={() =>
+              handleSerialCheck(
+                item,
+                section?.part_number,
+                section?.cost_method
+              )
+            }
+            onChangeText={(cost) =>
+              handleEditCost(cost, item, section)
+            }
+            costMethod={section?.cost_method}
+            costErrorMsg={
+              partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.errorMsg
+            }
+          />
+        </View>
+      );
+    }
+  }}
+
+  stickySectionHeadersEnabled={false}
+  automaticallyAdjustKeyboardInsets={true}
+  keyboardShouldPersistTaps="handled"
+  keyExtractor={(_, index) => index.toString()}
+  refreshing={isRefresh}
+  onRefresh={onRefresh}
+  
+  // ✅ IMPORTANT FIX (scroll issue)
+  contentContainerStyle={{
+    ...styles.contantStyle,
+    flexGrow: 1
+  }}
+
+  // ✅ MAIN PAGINATION FIX
+  onEndReached={() => {
+    if (!isSearching && hasSearched && loadMore) {
+      loadMore();
+    }
+  }}
+  onEndReachedThreshold={0.7}
+
+  // ✅ FOOTER LOADER
+  ListFooterComponent={
+    loadingMore ? (
+      <Text style={styles.emptyText}>Loading more...</Text>
+    ) : null
+  }
+
+  ListEmptyComponent={() => {
+    const isEmpty = !data || data.length === 0;
 
   if (!isEmpty) return null;
 

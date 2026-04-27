@@ -237,14 +237,7 @@ const AddMemoryBoardNote = ({
       <View style={styles.fullScreenOverlay}>
         <KeyboardAvoidingView
           style={{flex:1}}
-          behavior={keyboardVisible ? 'padding' : undefined}
-          keyboardVerticalOffset={
-            keyboardVisible
-              ? Platform.OS === 'ios'
-                ? (orientation === Varaitions.LANDSCAPE ? 0 : 0)
-                : (orientation === Varaitions.LANDSCAPE ? 40 : 0)
-              : 0
-          }
+          behavior={keyboardVisible && 'padding'}
         >
  
           <View style={styles.modalBackground}>
@@ -347,8 +340,8 @@ const styles = StyleSheet.create({
     width:'100%',
     alignItems:'center',
     justifyContent:'center',
-    paddingVertical:
-      orientation===Varaitions.LANDSCAPE?10:20,
+    // paddingVertical:
+    //   orientation===Varaitions.LANDSCAPE?10:20,
   }),
  
   settingsmodalView:orientation=>({
