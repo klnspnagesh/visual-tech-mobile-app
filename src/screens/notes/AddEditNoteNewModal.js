@@ -50,6 +50,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
+import { notes_test_ids } from '../../utils/AutomationTestId';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -611,25 +612,23 @@ const AddEditNoteNewModal = React.memo(({
       style={{ flex: 1 }}>
       <KeyboardAvoidingView
         style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)" }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
       >
         <View style={styles.modalOverlay}>
-          <View style={styles.modalfirst}>
-            <View style={styles.centeredView}>
-              <View
-                style={styles.settingsmodalView(
-                  orientation,
-                  inputHeight,
-                  keyboardVisible,
-                  width,
-                  height
-                )}
-                pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
-                <View style={styles.settingstxtView}>
-                  <CustomText
-                    txtStyle={styles.headertext(fontSize)}
-                    text={isEdited ? `Edit Note` : `Add Note`}
-                  />
+          <View
+            style={styles.settingsmodalView(
+              orientation,
+              inputHeight,
+              keyboardVisible,
+              width,
+              height
+            )}
+            pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
+            <View style={styles.settingstxtView}>
+              <CustomText
+                txtStyle={styles.headertext(fontSize)}
+                text={isEdited ? `Edit Note` : `Add Note`}
+              />
 
                   <AiEnableDisableHandler
                     isConnected={isConnected}
@@ -663,32 +662,29 @@ const AddEditNoteNewModal = React.memo(({
                 </View>
 
 
-                <View style={styles.buttons}>
-                  <DynamicButton
-                    testID='cancelNote'
-                    title={Strings.CANCEL}
-                    Icon={CloseMainIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleCancelButton}
-                    disabled={aiLoading || noteLoading}
-                    
-                  />
-                  <DynamicButton
-                    title={Strings.SAVE}
-                    Icon={SaveIcon}
-                    btnSizeValue={iconSizeValue}
-                    disabled={aiLoading}
-                    loading={noteLoading}
-                    onPress={
-                      isWorkflowsAdd && isWorkflows
-                        ? forWorkflowAddNote
-                        : isWorkflows
-                          ? forWorkflowEditNote
-                          : addEditNoteFun
-                    }
-                  />
-                </View>
-              </View>
+            <View style={styles.buttons}>
+              <DynamicButton
+                testID={notes_test_ids.note_cancel_button}
+                title={Strings.CANCEL}
+                Icon={CloseMainIcon}
+                btnSizeValue={iconSizeValue}
+                onPress={handleCancelButton}
+                disabled={aiLoading || noteLoading}
+              />
+              <DynamicButton
+                title={Strings.SAVE}
+                Icon={SaveIcon}
+                btnSizeValue={iconSizeValue}
+                disabled={aiLoading}
+                loading={noteLoading}
+                onPress={
+                  isWorkflowsAdd && isWorkflows
+                    ? forWorkflowAddNote
+                    : isWorkflows
+                      ? forWorkflowEditNote
+                      : addEditNoteFun
+                }
+              />
             </View>
           </View>
         </View>
@@ -717,7 +713,7 @@ const AddEditNoteNewModal = React.memo(({
 export default AddEditNoteNewModal;
 const styles = StyleSheet.create({
   modalfirst: {
-    height: '100%',
+    flex: 1,
     width: '100%',
     backgroundColor: 'rgba(0, 0, 0, 0.2)',
   },
@@ -742,18 +738,26 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
   },
-  settingsmodalView: (orientation, inputHeight, keyboardVisible,screenWidth,screenHeight) => {
-    // const {width: screenWidth, height: screenHeight} = Dimensions.get('window');
-    const MAX_MODAL_HEIGHT = screenHeight * 0.8;
-    const BASE_MODAL_PADDING = 165;
-    const modalWidth =
-      orientation === Varaitions.LANDSCAPE
-        ? screenWidth * 0.6
-        : screenWidth * 0.95;
+  settingsmodalView: (orientation, inputHeight, keyboardVisible, screenWidth, screenHeight) => {
+    const isLandscape = orientation === Varaitions.LANDSCAPE;
+    // Modal on iOS can report swapped dimensions in landscape — derive correct values from orientation
+    const actualHeight = isLandscape ? Math.min(screenWidth, screenHeight) : Math.max(screenWidth, screenHeight);
+    const actualWidth = isLandscape ? Math.max(screenWidth, screenHeight) : Math.min(screenWidth, screenHeight);
 
-    const dynamicHeight = keyboardVisible
-      ? screenHeight * 0.32 // Fixed height when keyboard is open
-      : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
+    const MAX_MODAL_HEIGHT = actualHeight * 0.8;
+    const BASE_MODAL_PADDING = 165;
+    const modalWidth = isLandscape ? actualWidth * 0.80 : actualWidth * 0.95;
+
+    let dynamicHeight;
+    if (keyboardVisible) {
+      dynamicHeight = isLandscape && Platform.OS === 'ios'
+        ? actualHeight * 0.55
+        : actualHeight * 0.32;
+    } else {
+      dynamicHeight = isLandscape
+        ? Math.min(inputHeight + BASE_MODAL_PADDING, actualHeight * 0.65)
+        : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
+    }
 
     return {
       backgroundColor: Colors.white,
@@ -767,7 +771,7 @@ const styles = StyleSheet.create({
     };
   },
   centeredView: {
-    height: '100%',
+    flex: 1,
     width: '100%',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
@@ -780,6 +784,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
-    height: '70%',
   },
 });

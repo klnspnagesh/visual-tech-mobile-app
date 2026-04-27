@@ -18,6 +18,7 @@ import {
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {YEARMONTHDATE} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../utils/AutomationTestId';
 
 
 const CommunicationRenderItem = ({navigation, item, page}) => {
@@ -91,6 +92,7 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
     <View>
       {item?.from !== undefined ? (
         <Pressable
+        testID={communication_test_ids.communication_list_email_item}
           style={CommunicationRenderItemStyle.coversationCardView(page)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
@@ -142,7 +144,8 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
           </View>
         </Pressable>
       ) : (
-        <Pressable
+        <Pressable 
+        testID={communication_test_ids.communication_list_chat_item}
           style={CommunicationRenderItemStyle.coversationCardView(page)}
           onPress={() => navigateToChatScreen(item.sid)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>

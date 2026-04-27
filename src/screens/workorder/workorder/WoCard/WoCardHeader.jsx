@@ -9,6 +9,7 @@ import { FlexProps, FontsFamily, FontsValues, increaseFontSize, increaseIconSize
 import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 
@@ -48,7 +49,8 @@ const WoCardHeader = ({
 
   return (
     <View>
-      <Pressable
+      <Pressable 
+      testID={work_order_test_ids.work_order_card_header_toggle}
         style={styles.woNameMainView}
         onPress={() => handleExpandCollapse(assignId)}>
         <View style={styles.namenumView}>
@@ -61,7 +63,8 @@ const WoCardHeader = ({
           >
             {name}
           </Text>
-          <Text
+          <Text 
+          testID={work_order_test_ids.work_order_card_interface_number}
             style={styles.woNameTextname(fontSize)}
             numberOfLines={1}>
             #{headerNumber}
@@ -72,9 +75,9 @@ const WoCardHeader = ({
           style={Workorderstyles.mBordView}
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
           {isRecentViewExist ? (
-            <Pressable
-              hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}
-              testID='woMBoard'              
+            <Pressable 
+            testID={work_order_test_ids.work_order_memory_board_preview}
+              hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}              
               onPress={() => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
                 setSelectedItem({ ...item, type: 'WORKORDER' });
@@ -88,7 +91,7 @@ const WoCardHeader = ({
           ) : (
             <Pressable
                 hitSlop={{top: 5, bottom: 5, left: 10,right:5}}
-              testID='woBlueMBoard'
+              testID={work_order_test_ids.work_order_memory_board_add}
                style={{padding:scale(4)}}
               onPress={() => setAddMemoryBoardModalVisible(true)}
             >

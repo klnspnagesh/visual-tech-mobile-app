@@ -44,7 +44,7 @@ import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import { ReusalbeComponentTestIds } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
@@ -296,7 +296,7 @@ handleIsFromPinManager(true)
             </Pressable>
           )}
 
-          <Pressable testID={ReusalbeComponentTestIds.logoutButton} onPress={handleLogoutModal}>
+          <Pressable testID={reusable_component_test_ids.logout_button} onPress={handleLogoutModal}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}

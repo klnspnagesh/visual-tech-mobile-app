@@ -33,7 +33,10 @@ const PartsScreen = ({ navigation, route }) => {
   const [disableSave, setDisableSave] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
 const [hasSearched, setHasSearched] = useState(false);
-  
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
 
@@ -70,12 +73,13 @@ const [hasSearched, setHasSearched] = useState(false);
       return acc;
     }
     }, {});
-    handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
+    // handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
 
-  const getPartsList = async (searchText = '') => {
-    
-    if(searchText && searchText?.trim()?.length > 0){
+  // ✅ updated with pagination
+  const getPartsList = async (searchText = '', pageNo = 1) => {
+    if (!searchText || searchText.trim().length === 0) return;
+
     const PartsObj = {
       itemNo: searchText,
       wono: route?.params?.sono,
@@ -84,10 +88,10 @@ const [hasSearched, setHasSearched] = useState(false);
     };
 
     try {
-      setLoading(true);
-      startRotation();
+      pageNo === 1 ? setLoading(true) : setLoadingMore(true);
+      if (pageNo === 1) startRotation();
 
-      const res = await getPartsDataAync(PartsObj);
+      const res = await getPartsDataAync(PartsObj, pageNo, 20);
 
       const filteredArray = res?.filter(
         (item) =>
@@ -95,15 +99,27 @@ const [hasSearched, setHasSearched] = useState(false);
           item.manufacturer_description?.trim() !== '',
       );
 
-      handleCartResponse(filteredArray);
+      // ✅ check if more data exists
+      if (filteredArray.length < 20) {
+        setHasMore(false);
+      }
+
+      setFilteredData((prev) =>
+        pageNo === 1 ? filteredArray : [...prev, ...filteredArray],
+      );
+
+      if (pageNo === 1) {
+        prepopulateCart(filteredArray);
+      }
+
     } catch (error) {
       console.error('Error:', error);
     } finally {
       setLoading(false);
+      setLoadingMore(false);
       stopRotation();
     }
-  }
-  }
+  };
 
   const handleCartResponse = (res) => {
     if (res?.length > 0) {
@@ -136,25 +152,34 @@ const searchFilterFunction = useCallback((text) => {
   // ✅ typing started
   setIsSearching(true);
 
-  debounceRef.current = setTimeout(async () => {
-    await getPartsList(text);
+    debounceRef.current = setTimeout(async () => {
+      // ✅ reset pagination
+      setPage(1);
+      setHasMore(true);
 
-    // ✅ search completed
-    setIsSearching(false);
-    setHasSearched(true);
+      await getPartsList(text, 1);
 
-  }, 1000);
+      setIsSearching(false);
+      setHasSearched(true);
+    }, 1000);
 
-}, []);
-
+  }, []);
 
   const handleBarcodeScanned = async (barcode) => {
-    getPartsList(barcode);
+    setPage(1);
+    setHasMore(true);
+    getPartsList(barcode, 1);
     setSearch(barcode);
   };
 
+  // ✅ load more
+const loadMore = () => {
+  if (Loading || loadingMore || !hasMore) return;
 
-
+  const nextPage = page + 1;
+  setPage(nextPage);
+  getPartsList(search, nextPage);
+};
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -203,6 +228,8 @@ const searchFilterFunction = useCallback((text) => {
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
+          loadMore={loadMore}        
+          loadingMore={loadingMore} 
         />
       )}
 

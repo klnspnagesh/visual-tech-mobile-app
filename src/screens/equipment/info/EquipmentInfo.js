@@ -51,7 +51,7 @@ import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { isTablet } from 'react-native-device-info';
-import { EquipmentTestIds } from '../../../utils/AutomationTestId';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { getEquipmentAddPreferencesBasedOnEquipType } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
@@ -393,7 +393,7 @@ const EquipmentInfo = ({route, navigation}) => {
 
   const addTagButton = (
     <Pressable
-      testID={EquipmentTestIds.equipInfoTagAdd}
+      testID={equipment_test_ids.equipment_info_tag_add}
       onPress={() => {
         setColorModalVisible(true);
         setServiceId(sono);
@@ -760,8 +760,7 @@ const styles = StyleSheet.create({
       alignSelf: 'flex-start',
       borderRadius: scale(20),
       backgroundColor: Colors.TXTINPT,
-      paddingHorizontal: scale(10),
-      paddingVertical: scale(4),
+      padding:scale(2),
       margin: scale(2),
     },
     tagText: (fontSize) => ({

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet, View, Image, useWindowDimensions, Text, Modal, ActivityIndicator,Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View, Image, Text, Modal, Pressable } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -9,42 +10,101 @@ import {
     alignProps,
     increaseIconSize,
     FontsFamily,
-    FontsValues,
     FlexProps,
-    signTypes,
 } from '../../utils/Values';
 import { Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import CustomIcon from '../../components/atoms/CustomIcon';
 import { useFontSize } from '../FontSizeContext';
-import { addUserSignature } from '../../services/TechnicianService';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DynamicButton from '../DynamicButton';
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
+
+const signatureWebStyle = `
+  .m-signature-pad {
+    box-shadow: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .m-signature-pad--body {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  body,html {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #b7b6b6ff;
+    overflow: hidden;
+  }
+</style><script>
+(function () {
+  function cropToContent(canvas) {
+    var ctx = canvas.getContext('2d');
+    var w = canvas.width; var h = canvas.height;
+    var data;
+    try { data = ctx.getImageData(0, 0, w, h).data; } catch(e) { return canvas.toDataURL('image/png'); }
+    var minX = w, maxX = 0, minY = h, maxY = 0, found = false;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var idx = (y * w + x) * 4;
+        if (data[idx + 3] > 20) {
+          found = true;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (!found) return canvas.toDataURL('image/png');
+    var pad = 15;
+    minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+    maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+    var cw = maxX - minX + 1; var ch = maxY - minY + 1;
+    var out = document.createElement('canvas');
+    out.width = cw; out.height = ch;
+    var octx = out.getContext('2d');
+    octx.fillStyle = 'white'; octx.fillRect(0, 0, cw, ch);
+    octx.drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
+    return out.toDataURL('image/png');
+  }
+  var attempts = 0;
+  var poll = setInterval(function () {
+    if (++attempts > 150) { clearInterval(poll); return; }
+    if (typeof window.readSignature === 'function') {
+      clearInterval(poll);
+      window.readSignature = function () {
+        var canvas = document.querySelector('canvas');
+        if (!canvas) return;
+        try { window.ReactNativeWebView.postMessage(cropToContent(canvas)); } catch(e) {}
+      };
+    }
+  }, 50);
+})();
+</script><style>`;
+
 const SignatureScreen = ({
     isVisible,
     onClose,
     signatureData,
-    onDiscard,
     onSave,
     isLoading = false,
     signatureType,
 }) => {
-    const { fontSize, iconSize } = useFontSize();
+    const { iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
     const ref = useRef();
+    const insets = useSafeAreaInsets();
 
-    const { width, height } = useWindowDimensions();
-    const isLandscape = width > height;
-
+    // useWindowDimensions does NOT update inside a Modal on iOS when the device
+    // rotates. HandleModeChange uses react-native-orientation-locker which fires
+    // correctly in every context, so derive isLandscape from it instead.
     const orientation = HandleModeChange();
-
-    const padWidth = isLandscape ? width * 0.4 : width * 0.9;
-    const padHeight = isLandscape ? height * 0.4 : height * 0.4;
-    const guideLineTop = padHeight * 0.001; // 0.9% height
-    const guideTextTop = padHeight * 0.5; // 50% height
+    const isLandscape = orientation === Varaitions.LANDSCAPE;
 
 
     const btnSizeValue = increaseIconSize(22, iconSize);
@@ -61,21 +121,9 @@ const SignatureScreen = ({
             console.error("Save failed", e);
         }
     };
-    const handleEmpty = () => {
-        console.log('Empty');
-    };
+    const handleEmpty = () => {};
 
-    const handleClear = () => {
-        console.log('Clear success!');
-    };
-
-    const handleEnd = () => {
-        ref.current.readSignature();
-    };
-
-    const handleDiscardChanges = () => {
-        onDiscard();
-    };
+    const handleClear = () => {};
 
     const handleGoBack = () => {
         ref.current.clearSignature();
@@ -97,8 +145,15 @@ const SignatureScreen = ({
             transparent={true}
             propagateSwipe={true}
             visible={isVisible}>
-            <View style={styles.modalContainer}>
-                <View style={styles.modalMain(orientation)}>
+            <View style={styles.modalContainer(isLandscape)}>
+                <View style={[
+                    styles.modalMain(orientation, isLandscape),
+                    isLandscape && {
+                        paddingLeft:  insets.left  + 7,
+                        paddingRight: insets.right + 7,
+                        paddingTop:   insets.top   + 7,
+                    },
+                ]}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>
                         {signatureType.workflow
@@ -136,18 +191,17 @@ const SignatureScreen = ({
                         </View>
                         <View
                             style={{
-                                width: isLandscape ? width * 0.4 : width * 0.9,
-                                height: isLandscape ? height * 0.35 : height * 0.3,
+                                flex: 1,
+                                width: isLandscape ? '95%' : '90%',
                                 alignSelf: 'center',
-                                justifyContent: 'space-between',
                                 borderWidth: 1,
                                 borderStyle: 'dashed',
                                 marginTop: 10,
                             }} pointerEvents={isLoading ? 'none' : 'auto'}
                         >
                             <SignatureCanvas
+                                key={isLandscape ? 'landscape' : 'portrait'}
                                 ref={ref}
-                                // onEnd={handleEnd}
                                 onOK={handleSignature}
                                 onEmpty={handleEmpty}
                                 onClear={handleClear}
@@ -155,28 +209,7 @@ const SignatureScreen = ({
                                 descriptionText="Sign here"
                                 clearText="Clear"
                                 confirmText="Save"
-                              //  backgroundColor='#BFBDBD'
-                                webStyle={`
-                     .m-signature-pad {
-                       box-shadow: none;
-                       border: none;
-                       margin: 0;
-                       padding: 0;
-                     }
-                     .m-signature-pad--body {
-                       border: none;
-                       margin: 0;
-                       padding: 0;
-                     }
-                     body,html {
-                       width: 100%;
-                       height: 100%;
-                       margin: 0;
-                       padding: 0;
-                       background-color: #b7b6b6ff;
-                       overflow: hidden;
-                     }
-                   `}
+                                webStyle={signatureWebStyle}
                                 penColor="black"
                             />
                            
@@ -184,7 +217,7 @@ const SignatureScreen = ({
                         </View>
 
 
-                        <View style={styles.footer}>
+                        <View style={styles.footer(isLandscape)}>
                             <DynamicButton
                                 title={'Clear'}
                                 Icon={CloseMainIcon}
@@ -210,45 +243,44 @@ const SignatureScreen = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: JustifyContentProps.SPACEBETWEEN,
-         paddingVertical: 5,
+        paddingVertical: 5,
     },
     preview: {
-        // flex:0.2,
         width: '90%',
         height: '10%',
         backgroundColor: '#F8F8F8',
         justifyContent: 'center',
-        alignContent: 'center',
-        // marginTop: 15,
-        /* marginRight:55, */
-        marginLeft: 30
+        alignSelf: 'center',
     },
     closeImgStyle: iconSize => ({
         height: increaseIconSize(IconSizes.MEDIUM, iconSize),
         width: increaseIconSize(IconSizes.MEDIUM, iconSize),
         marginLeft: 5,
     }),
-    modalContainer: {
-        backgroundColor: '#f0efef',
+    modalContainer: isLandscape => ({
         flex: 1,
         justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
+        // 'stretch' fills the full width on iOS in landscape; 'center' keeps
+        // the card centred in portrait.
+        alignItems: isLandscape ? 'stretch' : alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
-        borderRadius: 5,
-        borderWidth: 1,
+        borderRadius: isLandscape ? 0 : 5,
+        borderWidth: isLandscape ? 0 : 1,
         borderColor: '#cfcece',
-        paddingVertical: 20,
-    },
-    modalMain:orientation =>( {
-        borderRadius: 5,
-        borderWidth: 1,
+        paddingVertical: isLandscape ? 0 : 20,
+    }),
+    modalMain: (orientation, isLandscape) => ({
+        borderRadius: isLandscape ? 0 : 5,
+        borderWidth: isLandscape ? 0 : 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        height: orientation === Varaitions.LANDSCAPE ? '95%' :'60%',
-        width: (WINDOWWIDTH * 95) / 100,
+        // flex:1 is more reliable than '100%' inside a Modal on iOS;
+        // explicit dimensions are only needed in portrait.
+        flex: isLandscape ? 1 : undefined,
+        height: isLandscape ? undefined : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape ? undefined : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -270,12 +302,13 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         // fontWeight:"bold"
     },
-    footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: scale(10),
-    paddingBottom: scale(15),
-  },
+    footer: isLandscape => ({
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: scale(10),
+        paddingBottom: isLandscape ? scale(8) : scale(15),
+        paddingTop: isLandscape ? scale(8) : scale(12),
+    }),
 
 });
 

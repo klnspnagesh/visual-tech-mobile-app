@@ -23,7 +23,6 @@ import {EventRegister} from 'react-native-event-listeners';
 
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { shallow } from 'zustand/shallow';
@@ -35,6 +34,7 @@ import { useAssignmentCustomer, useAssignmentTags } from '../../../workorderdeta
 import { useAuthStore } from '../../../../store/globalStore';
 import SharingOptionsModal from '../modals/SharingOptionsModal';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
@@ -145,8 +145,12 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
         navigation,
       });
     }
-
-    const readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
+    let readOnlyParams = {};
+    try {
+      readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
+    } catch (e) {
+      console.error('getReadOnlyParams failed, navigating without readOnly check:', e);
+    }
 
     SubNavigation({
       to: TOP_TABS_NAVIGATION,
@@ -168,7 +172,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   return (
     <View style={styles.listPageMainView}>
       <TouchableHighlight
-        testID={WorkOrderTestIds.woCardClick}
+        testID={work_order_test_ids.work_order_card_click}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={navigateTo(Strings.DETAILS)}>
@@ -198,6 +202,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
               openShareModal={openShareModal}
               status={item?.status}
               interfaceNumber={item?.interfacenumber}
+              item={item}
             />
 
             {woViewExpanded && (

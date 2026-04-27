@@ -50,7 +50,7 @@ import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerSer
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { notesTagsTypes, PREFERENCES } from '../../utils/constants';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { localdbTimeSheet } from '../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
@@ -161,6 +161,40 @@ const searchFilterFunction = (text = '') => {
   },
 });
 };
+
+const filterWorkOrdersByDateRange = useCallback(async () => {
+  let res;
+  let woIds = [];
+  try {
+    setLoading(true);
+    await fetchOpenWoList();
+
+    if (isInitialLogin) {
+      res = await initialworkorderListAsync();
+      woIds = Array.from(
+        new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
+      );
+      woIds.map(async (workorderId) => {
+      await localdbTimeSheet(workorderId);
+    })
+    }
+
+    getWorkoOrderPreferences();
+
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+
+  // Only on first login: defer heavy API sync + DB writes until after UI is interactive
+  if (isInitialLogin) {
+    setTimeout(() => {
+      runCriticalBackgroundTasks(res, woIds);
+      startBackgroundTask(res);
+    }, 0);
+  }
+  handleSetInitialLogin(false);
+}, [isInitialLogin]);
 
  
   const getWorkOrdersList = useCallback(async () => {
@@ -286,7 +320,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
               await insertOrReplaceBulkObjects(res.data);
             }
           }
-          handleSetInitialLogin(false);
 
           /* -------- non‑critical workorder stuff -------- */
           const woIds = Array.from(
@@ -413,30 +446,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
     );
   };
 
-const filterWorkOrdersByDateRange = useCallback(async () => {
-  try {
-    setLoading(true);
-    await fetchOpenWoList();
-
-    const res = await initialworkorderListAsync();
-    
-    /* -------- workorder critical part -------- */
-    const woIds = Array.from(
-      new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
-    );
-    woIds.map(async (workorderId) => {
-      await localdbTimeSheet(workorderId);
-    })
-    getWorkoOrderPreferences();
-    runCriticalBackgroundTasks(res, woIds); 
-    startBackgroundTask(res);
-
-  } finally {
-    setLoading(false);
-    isFirstLoad.current = false;
-  }
-}, []);
-
 
 
   const onRefresh = async () => {
@@ -555,7 +564,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               borderBottomWidth={4}
               borderBottomColor={Colors.shadowColor}
               isIconVisible={true}
-              automationTestId={WorkOrderTestIds.WolListSearchInput}
+              automationTestId={work_order_test_ids.work_order_list_search_input}
             />
           </View>}
           // ListHeaderComponentStyle={{borderWidth:1}}

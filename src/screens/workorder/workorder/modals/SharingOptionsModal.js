@@ -26,7 +26,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import Toast from '../../../../utils/Toast';
 import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
-import { ModalTestIds } from '../../../../utils/AutomationTestId';
+import { modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import Orientation from 'react-native-orientation-locker';
 import DynamicButton from '../../../../components/DynamicButton';
@@ -102,8 +102,9 @@ const handleQuickShare = async () => {
       visible={visible}
       hardwareAccelerated={true}
       statusBarTranslucent={true}
-      onRequestClose={close}>
-      <Pressable style={styles.maindateView} onPress={close}>
+      // onRequestClose={close}
+      >
+      <Pressable style={styles.maindateView} >
         <TouchableWithoutFeedback>
           <View style={[styles.modalWrapper, { width: modalWidth }]}>
             <View style={[styles.modalView, { width: modalWidth }]}>
@@ -111,7 +112,7 @@ const handleQuickShare = async () => {
                 <Text style={styles.textStyleHeading(fontSize)}>Share
                 </Text>
 
-                <Pressable testID={ModalTestIds.shareModalClose}
+                <Pressable testID={modal_test_ids.share_modal_close}
                   onPress={close}
                   hitSlop={styles.hitSlop}
                   style={styles.touchWrapper}>

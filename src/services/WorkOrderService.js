@@ -18,7 +18,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
-import Environment, { secretKeys } from '../config/Environment';
+import Environment from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
@@ -27,6 +27,7 @@ import { getToken, setPrefrences, useLoginDetailsStore } from '../store/globalSt
 import { safeParse } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { generateUuiduuidv4 } from './Uuid';
 import Strings from '../utils/Strings';
+import { getLicense } from '../screens/login/pinStore';
 
 export const getWorkorderDetailsasync = async (
   sono,
@@ -83,7 +84,8 @@ export const shareFun = async (item,custId) => {
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
-  const secretKeyforPin = secretKeys.secretPin;
+  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 

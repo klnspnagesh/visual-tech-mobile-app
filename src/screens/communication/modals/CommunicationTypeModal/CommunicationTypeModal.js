@@ -18,6 +18,7 @@ import {IconSizes, increaseIconSize} from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import { communication_test_ids } from '../../../../utils/AutomationTestId';
 const FilterImg = '../../../../assets/Images/FilterNewIcon.png';
 
 const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
@@ -82,6 +83,7 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
       visible={Visible}
       onRequestClose={closeModal}>
       <Pressable
+      testID={communication_test_ids.communication_type_modal_backdrop}
         style={CommunicationTypeModalStyle.container}
         onPress={closeModal}>
         <View style={CommunicationTypeModalStyle.mainView}>

@@ -306,6 +306,19 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       }else{
         formattedDate = moment(date).format('M/D/Y');
       }
+
+      let newEndDate = localDateAndTime?.selectedEndDate || '';
+      if (newEndDate) {
+        const startMoment = moment(formattedDate, 'M/D/Y');
+        const endMoment = moment(newEndDate, 'M/D/Y');
+        if (startMoment.isValid() && endMoment.isValid() && startMoment.isAfter(endMoment)) {
+          setShowMessage('Start date must be before end date');
+          setStartDateModalIsVisible(false);
+            setMessageModalVisible(true);
+            return;
+        }
+      }
+
       setLocalDateAndTime({
         ...localDateAndTime,
         selectedStartDate: formattedDate,
@@ -363,6 +376,20 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
   const selectedStartTimeFun = date => {
       const formattedTime = moment(date).format('hh:mm A');
+
+      if (item?.numeric_unit === 'Timeframe' && localDateAndTime.selectedEndTime) {
+        const endTimeStr = localDateAndTime.selectedEndTime.join(' ');
+        const startMoment = moment(formattedTime, 'hh:mm A');
+        const endMoment = moment(endTimeStr, 'hh:mm A');
+
+        if (startMoment.isSameOrAfter(endMoment)) {
+          setShowMessage('Start time must be earlier than end time');
+          setMessageModalVisible(true);
+          setStartTimeModalIsVisible(false);
+          return;
+        }
+      }
+
       setLocalDateAndTime({
         ...localDateAndTime,
         selectedStartTime: formattedTime.split(' '),
@@ -396,6 +423,17 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
     const selectedEndDateFun = date => {
         const formattedDate = moment(date).format('M/D/Y');
+
+        if (localDateAndTime?.selectedStartDate) {
+          const startMoment = moment(localDateAndTime.selectedStartDate, 'M/D/Y');
+          const endMoment = moment(formattedDate, 'M/D/Y');
+          if (startMoment.isValid() && endMoment.isValid() && endMoment.isBefore(startMoment)) {
+            setShowMessage('End date must be after start date');
+            setMessageModalVisible(true);
+            setEndDateModalIsVisible(false);
+            return;
+          }
+        }
         setLocalDateAndTime({
           ...localDateAndTime,
           selectedEndDate: formattedDate,
@@ -601,9 +639,9 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
       const selectedSeperateTimeFun = date => {
     const formattedTime = moment(date).format('hh:mm A');
 
-    item.content_note = formattedTime;
+    // item.content_note = formattedTime;
     setSelectedSepTime(date);
-    addinputFunction(item, formattedTime, '');
+    addinputFunction({...item, content_note: formattedTime}, formattedTime, '');
     setSeperateTimeModalIsVisible(false);
   };
   
@@ -1867,11 +1905,6 @@ const isGeneralTextInput =
                         onCancel={() => {
                           setStartDateModalIsVisible(false);
                         }}
-                        maximumDate={
-                          localDateAndTime?.selectedEndDate
-                            ? moment(localDateAndTime?.selectedEndDate, 'M/D/YYYY').toDate()
-                            : undefined
-                        }
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
@@ -1905,11 +1938,6 @@ const isGeneralTextInput =
                                   // removeLocalDateAndTimeKey('selectedEndDate');
                                   setEndDateModalIsVisible(false);
                                 }}
-                                minimumDate={
-                                  localDateAndTime?.selectedStartDate
-                                    ? moment(localDateAndTime?.selectedStartDate, 'M/D/YYYY').toDate()
-                                    : undefined
-                                }
                                 // onReset={() => {
                                 //   setLocalDateAndTime({
                                 //     ...localDateAndTime,

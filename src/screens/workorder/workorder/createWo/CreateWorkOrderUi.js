@@ -100,12 +100,11 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { workorderListAsync } from '../../../../services/AuthService';
+import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import CommonSyncIcon from './CommonSyncIcon';
@@ -116,6 +115,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { getLicense } from '../../../login/pinStore';
 
 
 let previousDate = new Date();
@@ -165,6 +165,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [StateTypeObj, setStateTypeObj] = useState({});
   const [cityArry, setCityArry] =  useState([]);
   const [CityTypeObj, setCityTypeObj] = useState({});
+  const [customerDefaultValue, setCustomerDefaultValue] = useState({});
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
@@ -1009,7 +1010,7 @@ const fetchFormattedPhone = async (contactList) => {
     setcustomerContact({ ...item, telephone: formattedPhone });
     setWorkOrderData(prev => ({
       ...prev,
-      contact_id: item.contact_id,
+      contact_id: item?.contact_id,
     }));
     setiscontactEmpty(false);
     setdataChanged(true);
@@ -1752,37 +1753,68 @@ const scheduledTimeFun = () => {
     try {
       setaiLoading(true); // Show loader before API call
 
-    const ai = new GoogleGenAI({
-      apiKey: secretKeys.aiKey,
-    });
+    // const ai = new GoogleGenAI({
+    //   apiKey: secretKeys.aiKey,
+    // });
 
-    const aiObject = {
-      name: workOrderData?.name,
-      reason: workOrderData?.reason,
-      description: workOrderData?.description,
-    };
-    const response = await ai.models.generateContent({
-      model: GENAI_MODEL,
-      contents: `
-          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
-          The response needs to be only a JSON. 
-          This is the JSON: ${JSON.stringify(aiObject)}
-          `,
-    });
+    // const aiObject = {
+    //   name: workOrderData?.name,
+    //   reason: workOrderData?.reason,
+    //   description: workOrderData?.description,
+    // };
+    // const aiWorkOrderName = await getAiNotesApiHandler(workOrderData?.name);
+    // const workComment = await getAiNotesApiHandler(workOrderData?.work_comment);
+    // const billComment = await getAiNotesApiHandler(workOrderData?.bill_comment);
+    // const aiDescription = await getAiNotesApiHandler(workOrderData?.description);
+   const safeCall = async(val) => {
+  if (typeof val === 'string' && val.trim()) {
+    const response = await getAiNotesApiHandler(val);
+    return response;
+  }
+  return Promise.resolve("");
+};
 
-    let raw = response.text.trim();
-    const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
-    const jsonString = fencedMatch
-      ? fencedMatch[1]
-      : raw.replace(/(^`|`$)/g, '');
-      const data = JSON.parse(jsonString);
-     
-      setWorkOrderData(prev => ({
+const [
+  aiWorkOrderName,
+  workComment,
+  billComment,
+  aiDescription
+] = await Promise.all([
+  safeCall(workOrderData?.name),
+  safeCall(workOrderData?.work_comment),
+  safeCall(workOrderData?.bill_comment),
+  safeCall(workOrderData?.description),
+]);
+        setWorkOrderData(prev => ({
         ...prev,
-        name: aiEditMap.name ? data.name : prev.name,
-        reason: data['reason'],
-        description: aiEditMap.description ? data.description : prev.description,
+        name: aiWorkOrderName,
+        work_comment:workComment,
+        bill_comment: billComment,
+        description: aiDescription
       }));
+
+    // const response = await ai.models.generateContent({
+    //   model: GENAI_MODEL,
+    //   contents: `
+    //       I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
+    //       The response needs to be only a JSON. 
+    //       This is the JSON: ${JSON.stringify(aiObject)}
+    //       `,
+    // });
+
+    // let raw = response.text.trim();
+    // const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+    // const jsonString = fencedMatch
+    //   ? fencedMatch[1]
+    //   : raw.replace(/(^`|`$)/g, '');
+    //   const data = JSON.parse(jsonString);
+     
+    //   setWorkOrderData(prev => ({
+    //     ...prev,
+    //     name: aiEditMap.name ? data.name : prev.name,
+    //     reason: data['reason'],
+    //     description: aiEditMap.description ? data.description : prev.description,
+    //   }));
     } catch (errorMessage) {
       Alert.alert('AI Error', JSON.stringify(errorMessage));
     } finally {
@@ -2087,6 +2119,28 @@ const getCountryFromSponsor = async(key) =>{
               value: pref.default_value ?? '',
             });
         } else {
+          if (pref.master_field === 'customer_name' && pref.default_value) {
+            try {
+              const defaultCustomer = JSON.parse(pref?.default_value);
+              setCustomerDefaultValue(defaultCustomer);
+              setcustomerName(defaultCustomer?.name);
+              setCustomerId(defaultCustomer?.customer_id);
+              if(defaultCustomer?.contact_id){
+                const primaryContact = await getDbContactdata(defaultCustomer?.contact_id);
+                if(primaryContact[0]){
+                  const formattedPhone = await fetchFormattedPhone(primaryContact[0]);
+                  setcustomerContact({ ...primaryContact[0], telephone: formattedPhone });
+                  setWorkOrderData(prev => ({
+                    ...prev,
+                    contact_id: defaultCustomer?.contact_id,
+                  }));
+                  setiscontactEmpty(false);
+                }
+              }
+            } catch (e) {
+              console.warn('Failed to parse default_value for customer_name:', e);
+            }
+          }
           original_fields.push(pref);
         }
       }
@@ -2636,7 +2690,7 @@ const personIcon = () => {
 
     const renderDate = () => (
       <Pressable
-        testID="addFieldsWoDate"
+        testID={work_order_test_ids.add_fields_work_order_date}
         onPress={() =>
           showDatePicker(index, item.field_id, item)
         }
@@ -2692,7 +2746,7 @@ const personIcon = () => {
         >
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
-            testID='createWoBackArrow'
+            testID={work_order_test_ids.create_work_order_back_arrow}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
@@ -2729,7 +2783,7 @@ const personIcon = () => {
           <View style={CreateWoUiStyles.savebtn}>
             {!spinnerSave ? (
               <Pressable
-                testID={WorkOrderTestIds.createWoSave}
+                testID={work_order_test_ids.create_work_order_save}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
@@ -2788,7 +2842,7 @@ const personIcon = () => {
                             )
                           ] = event.nativeEvent.layout;
                         }}
-                        testID={WorkOrderTestIds.WoCustomer}
+                        testID={work_order_test_ids.work_order_customer}
                         placeholder={
                           createworkorderUI_keys.Select_Placeholder
                         }
@@ -2833,7 +2887,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID={WorkOrderTestIds.WoNameInput}
+                      testID={work_order_test_ids.work_order_name_input}
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
@@ -2864,7 +2918,9 @@ const personIcon = () => {
                         ] = event.nativeEvent.layout;
                       }}
                       placeholder={createworkorderUI_keys.Address_Placeholder}
-                      value={String(workOrderData.address)}
+                    value={String(workOrderData.address) ? String(workOrderData.address) : customerDefaultValue?.
+                      address
+                    }
                       editable={!Boolean(activeDropdownId)}
                       label={
                         getFieldLabel(
@@ -2945,7 +3001,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
                     )}
-                    value={CityTypeObj?.city_name || workOrderData?.city}
+                    value={CityTypeObj?.city_name || workOrderData?.city || customerDefaultValue?.city}
                     placeholder={
                       'Search for cities to display'
                     }
@@ -2994,7 +3050,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                     )}
-                    value={StateTypeObj?.state_name || workOrderData?.state}
+                    value={StateTypeObj?.state_name || workOrderData?.state || customerDefaultValue?.state}
                     placeholder={
                       'Search for states to display'
                     }
@@ -3042,7 +3098,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       'zip_code',
                     )}
-                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code)?.toString()}
+                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code || customerDefaultValue?.zip_code)?.toString()}
                     placeholder={
                       'Search for zip to display'
                     }
@@ -3076,7 +3132,7 @@ const personIcon = () => {
                   <Pressable
                     onPress={datePickerFun}
                     disabled={Boolean(activeDropdownId)}
-                    testID='createWoDateInput'
+                    testID={work_order_test_ids.create_work_order_date_input}
                   >
                     <CustomTextInputField
                       onLayout={event => {
@@ -3087,7 +3143,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoDateInput'
+                      testID={work_order_test_ids.create_work_order_date_input}
                       placeholder={createworkorderUI_keys.customer_Placeholder}
                       value={
                         (workOrderData?.scheduled &&
@@ -3130,7 +3186,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoTimeInput'
+                      testID={work_order_test_ids.create_work_order_time_input}
                       placeholder={createworkorderUI_keys.Time_Placeholder}
                       value={
                         workOrderData?.scheduled_time
@@ -3430,7 +3486,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoDescription}
+                    testID={work_order_test_ids.work_order_description}
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
@@ -3461,7 +3517,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoWorkComment}
+                    testID={work_order_test_ids.work_order_work_comment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
                     maxLength={8000}
@@ -3493,7 +3549,7 @@ const personIcon = () => {
                         )
                       ] = event.nativeEvent.layout;
                     }}
-                    testID={WorkOrderTestIds.WoBillComment}
+                    testID={work_order_test_ids.work_order_bill_comment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
                     maxLength={8000}
@@ -3530,7 +3586,7 @@ const personIcon = () => {
                           )
                         ] = event.nativeEvent.layout;
                       }}
-                      testID='createWoTechnicianInput'
+                      testID={work_order_test_ids.create_work_order_technician_input}
                       placeholder={
                         createworkorderUI_keys.Technician_Placeholder
                       }
@@ -3596,13 +3652,14 @@ const personIcon = () => {
                                 </View>
                               </View>
                             </Pressable>
+                            
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
                                   <View>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-                                      testID="ACC"
+                                      testID={work_order_test_ids.create_work_order_accounting}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon
@@ -3648,7 +3705,6 @@ const personIcon = () => {
                                 )}
                               </View>
                             </View>
-
                             <View style={CreateWoUiStyles.marginView}>
                         {customerContact ? (
                           <ContactCard

@@ -25,7 +25,7 @@ import { BOTTOM_TAB_NAVIGATION, LABORTIMESHEET, notesTagsTypes, ORIGINALWOMASTER
 import Strings from '../../../../utils/Strings';
 import { mapsNavigation } from '../../../../config/Environment';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
-import { WorkOrderTestIds } from '../../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { deleteWoAssignment } from '../../../../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import MemoryBoardModalPreview from '../../../memoryBoard/MemoryBoardModalPreview';
@@ -44,6 +44,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
+import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -77,7 +78,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const avatariconSizeValue = increaseIconSize(28, iconSize);
     const iconSizeValue = increaseIconSize(24, iconSize);
     const orientation = HandleModeChange();
-    const iconColor = mapUrl ? Colors.black : '#f0eeed';
     const rightViewRef = useRef(null);
     const tagsViewRef = useRef(null);
     const reasonViewRef = useRef(null);
@@ -135,7 +135,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         .filter(Boolean)
         .join(", ");
 
-    const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : 'null';
+    const mapUrl = fullAddress ? `${mapsNavigation?.locationUrl}${encodeURIComponent(fullAddress)}` : null;
+    const iconColor = mapUrl ? Colors.black : '#f0eeed';
+
+    const handleOpenMap = () => {
+      openMapWithDestination(fullAddress);
+    };
 
 
   const visibleFields = useMemo(() => {
@@ -392,7 +397,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   const addTagButton = (
     <Pressable
-     testID={WorkOrderTestIds.woTagAddButton}
+     testID={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
       <View style={styles.addTagView}>
@@ -451,8 +456,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </View>
                   )}
                     <Pressable
-                      onPress={mapUrlHandler}
-                      disabled={!mapUrl}
+                      onPress={handleOpenMap}
+                      disabled={!fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                     >
@@ -497,7 +502,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     )}
                     {isRecentViewExist ? (
                       <Pressable
-                        testID={WorkOrderTestIds.WoDetailsBlueMemBoard}
+                        testID={work_order_test_ids.work_order_details_blue_memory_board}
                         onPress={memoryBoardToggleHandler}
                           style={WoDetailsStyles.touchWrapperIcons}>
                         <BlueMemoryBoardIcon
@@ -507,7 +512,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       </Pressable>
                     ) : (
                       <Pressable
-                        testID={WorkOrderTestIds.WoDetailsMemBoard}
+                        testID={work_order_test_ids.work_order_details_memory_board}
                         onPress={addMemoryBoardHandler}
                            style={WoDetailsStyles.touchWrapperIcons}>
                         <MemoryBoardIcon
@@ -903,9 +908,7 @@ const styles = StyleSheet.create({
   alignSelf: 'flex-start',
   borderRadius: scale(20),
   backgroundColor: Colors.TXTINPT,
-  paddingHorizontal: scale(8),
-  paddingVertical: scale(4),
-  // margin: scale(4),
+  padding:scale(2)
   },
   tagText: (fontSize) => ({
   color: 'black',

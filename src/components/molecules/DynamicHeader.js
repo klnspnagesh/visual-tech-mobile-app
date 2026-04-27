@@ -69,7 +69,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
-import { WorkflowsTestIds, WorkOrderTestIds } from '../../utils/AutomationTestId';
+import { workflows_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
@@ -84,6 +84,7 @@ import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderCo
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -128,8 +129,11 @@ const DynamicHeader = ({
   const [uploadSpeed, setUploadSpeed] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [workOrderName, setWorkOrderName] = useState('');
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
+  const { RegistrycartCounter,handleBulkDataCartCounter} = useTabData();
+
   const HeaderName = () => {
     
   if (!customerNameField?.view) { 
@@ -812,7 +816,7 @@ const navigateToCustomerScreen = () => {
           <View style={styles.buttonContainerStyle}>
             <Pressable      
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-            testID={WorkOrderTestIds.WoEdit}
+            testID={work_order_test_ids.work_order_edit}
              onPress={navigateToEditWorkOrderHandler}
              >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -826,7 +830,7 @@ const navigateToCustomerScreen = () => {
           <View style={styles.buttonContainerStyle}>
             <Pressable
              hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-             testID={WorkOrderTestIds.woHeaderAttachmentAddIcon}
+             testID={work_order_test_ids.work_order_header_attachment_add_icon}
               onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
             </Pressable>
@@ -839,7 +843,7 @@ const navigateToCustomerScreen = () => {
               pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
               <Pressable
-                testID={WorkflowsTestIds.addWorkflowsButton}
+                testID={workflows_test_ids.add_workflows_button}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
                 <AddIcon
@@ -860,10 +864,17 @@ const navigateToCustomerScreen = () => {
     }
   };
 
+const backNavigationHandler = () => {
+  const hasChange = Object.values(RegistrycartCounter || {}).some(
+    item => item?.isChange === true
+  );
 
- const backNavigationHandler = () => {
-   navigation.dispatch(StackActions.popToTop());
+  if (hasChange) {
+ setMessageModalVisible(true);
+  } else {
+    navigation.dispatch(StackActions.popToTop());
   }
+};
   const handleSyncPress = () => {
   setDataSyncModalVisible(true);
 };
@@ -871,13 +882,25 @@ const closeSyncErrorModal = () => {
   setDataSyncModalVisible(false)
 }
 
+
+  const handleDiscard = () => {
+    setMessageModalVisible(false);
+     handleBulkDataCartCounter({ type: 'RESET_CART' });
+    navigation.goBack();
+  };
+
+    const handleCancel = () =>{
+    setMessageModalVisible(false);
+  }
+
+
   return (
     <>
     <View>
       <View style={styles.threeViews(orientation)}>
         <View style={styles.backButtonView}>
             <Pressable
-              testID='WoDetails'
+              testID={work_order_test_ids.work_order_details}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={backNavigationHandler}
               style={({ pressed }) => [
@@ -886,8 +909,10 @@ const closeSyncErrorModal = () => {
                 }
               ]}
             >
-            <ArrowIcon width={28} height={28} />
-          </Pressable>
+              {/* {title !== Strings.REGISTRY && ( */}
+                <ArrowIcon width={28} height={28} />
+              {/* )} */}
+            </Pressable>
             {!isConnected && <CommonSyncIcon
               SyncErrorMsgModal={handleSyncPress}
             />}   
@@ -897,7 +922,7 @@ const closeSyncErrorModal = () => {
          
    {config && (
   <Pressable
-    testID={WorkOrderTestIds.woNameOnHeader}
+    testID={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
     style={styles.mainNameView}   // 🔥 prevents overflow
   >
@@ -937,7 +962,7 @@ const closeSyncErrorModal = () => {
           <Pressable 
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader} 
-          testID={WorkflowsTestIds.wfActionHeaderDots}>
+          testID={workflows_test_ids.workflow_action_header_dots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -951,7 +976,7 @@ const closeSyncErrorModal = () => {
         <View style={styles.direction}>
           <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
-          testID={WorkOrderTestIds.woHeaderCustName}
+          testID={work_order_test_ids.work_order_header_customer_name}
           onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}
@@ -1074,6 +1099,12 @@ const closeSyncErrorModal = () => {
   progress={uploadProgress}
   speed={uploadSpeed}
 />
+ {messageModalVisible &&
+             <PartsCancelDiscardModal
+            visible={messageModalVisible}
+            onDiscard={handleDiscard}
+            onCancel={handleCancel}
+          />}
     </>
   );
 }
@@ -1153,7 +1184,7 @@ titileView: {
 },
   buttonContainerStyle: {
     flexDirection: 'row',
-    marginRight: 10,
+    marginRight: scale(4),
     // backgroundColor:'orange'
   },
   prefixView: {

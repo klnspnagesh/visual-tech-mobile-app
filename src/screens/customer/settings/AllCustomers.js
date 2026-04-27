@@ -47,7 +47,7 @@ import {ActivityIndicator, Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
@@ -481,7 +481,7 @@ const loadMoreCustomers = async () => {
       backgroundColor={Colors.white}
       borderColor={Colors.gray4}
       iconColor={Colors.iconColor}
-      automationTestId={WorkOrderTestIds.allCustSearchInput}
+      automationTestId={work_order_test_ids.all_customer_search_input}
       onSubmitEditing = {handleSearchSubmit}
     />
   </View>

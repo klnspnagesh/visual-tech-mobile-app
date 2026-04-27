@@ -16,6 +16,7 @@ import LaborIcon from '../../assets/Images/Technician.svg';
 import MiscIcon from '../../assets/Images/miscoutline.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import DynamicButton from '../../components/DynamicButton';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
 
@@ -127,6 +128,7 @@ const LaborDetails = ({ navigation }) => {
         </Text>
        <View style={styles.buttons}>
   <DynamicButton
+  testID={labor_test_ids.labor_details_add_parts}
     title={Strings.ADDPARTS}
     Icon={LaborIcon}  // or PartIcon if you have a specific icon
     btnSizeValue={btnSizeValue}
@@ -139,6 +141,7 @@ const LaborDetails = ({ navigation }) => {
   />
 
   <DynamicButton
+   testID={labor_test_ids.labor_details_miscellaneous}
     title={Strings.MISCELLANEOUS}
     Icon={MiscIcon}
     btnSizeValue={btnSizeValue}

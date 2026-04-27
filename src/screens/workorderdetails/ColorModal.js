@@ -45,7 +45,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { ModalTestIds } from '../../utils/AutomationTestId';
+import { modal_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
 
@@ -316,17 +316,10 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       <View style={styles.fullScreenOverlay}>
         <KeyboardAvoidingView
           style={styles.keyboardAvoidingView}
-          behavior={keyboardVisible ? 'padding' : undefined}
-          keyboardVerticalOffset={
-            keyboardVisible
-              ? Platform.OS === 'ios'
-                ? (orientation === Varaitions.LANDSCAPE ? 80 : 0)
-                : (orientation === Varaitions.LANDSCAPE ? 40 : 0)
-              : 0
-          }>
+          behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}>
 
           <View style={styles.modalBackground}>
-       <View style={styles.centeredView(orientation)}>
+       <View style={styles.centeredView(orientation, keyboardVisible)}>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{ flexDirection: 'row' }}>
@@ -337,7 +330,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 </View>
                 <Pressable 
                 hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
-                testID={ModalTestIds.tagModalCloseIcon} 
+                testID={modal_test_ids.tag_modal_close_icon} 
                 onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -501,12 +494,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  centeredView: orientation => ({
+  centeredView: (orientation, keyboardVisible) => ({
     alignSelf: 'stretch',
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: orientation === Varaitions.LANDSCAPE ? 10 : 20,
+    paddingVertical: orientation === Varaitions.LANDSCAPE ? (keyboardVisible ? 2 : 10) : 20,
   }),
   modalContent: orientation => ({
     backgroundColor: Colors.white,

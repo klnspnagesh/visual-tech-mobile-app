@@ -1,4 +1,4 @@
-import React, {useRef} from 'react';
+import React, {useRef, useState, useEffect} from 'react';
 import {View, Modal, StyleSheet, Pressable, Alert, ActivityIndicator, Text} from 'react-native';
 import {
   Camera,
@@ -14,6 +14,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const VideoModal = ({
   handleVideoModal,
@@ -27,6 +28,24 @@ const VideoModal = ({
 }) => {
   const cameraRef = useRef(null);
   const {iconSize} = useFontSize();
+  const [recordSeconds, setRecordSeconds] = useState(0);
+
+  useEffect(() => {
+    let interval;
+    if (RecVideo) {
+      setRecordSeconds(0);
+      interval = setInterval(() => setRecordSeconds(s => s + 1), 1000);
+    } else {
+      setRecordSeconds(0);
+    }
+    return () => clearInterval(interval);
+  }, [RecVideo]);
+
+  const formatTime = (secs) => {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
 
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
@@ -80,6 +99,13 @@ const VideoModal = ({
               }}
             />
           </View>
+          {/* Recording Timer */}
+          {RecVideo && (
+            <View style={styles.timerContainer}>
+              <View style={styles.recDot} />
+              <Text style={styles.timerText}>{formatTime(recordSeconds)}</Text>
+            </View>
+          )}
          {/* Close Button */}
          <Pressable
             style={[styles.closeButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]}
@@ -90,7 +116,7 @@ const VideoModal = ({
           </Pressable>
           {/* Record Button */}
           <Pressable
-            testID='Record'
+            testID={workflows_test_ids.workflow_video_record}
             style={[styles.recordButton, RecVideo && styles.recordingButton]}
             disabled={isSaving}
             onPress={() =>
@@ -182,6 +208,31 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.6)',
     borderRadius: 30,
     padding: 10,
+  },
+  timerContainer: {
+    position: 'absolute',
+    top: 40,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    zIndex: 10,
+  },
+  recDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: 'red',
+    marginRight: 6,
+  },
+  timerText: {
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 16,
+    letterSpacing: 1,
   },
    loaderContainer: {
     position: 'absolute',

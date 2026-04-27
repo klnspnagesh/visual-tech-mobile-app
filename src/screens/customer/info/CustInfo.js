@@ -71,7 +71,7 @@ import EditPlusIcon from '../../../assets/Images/EditPlus.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { CustomerTestIds } from '../../../utils/AutomationTestId';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../services/CustomerService';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
@@ -703,7 +703,7 @@ const navigateToCommuncation = () => {
 
     const addTagButton = (
       <Pressable
-        testID={CustomerTestIds.custTagAddButton}
+        testID={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
         <View style={styles.addTagView}>
@@ -781,10 +781,10 @@ const navigateToCommuncation = () => {
             onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
             {isInMemoryBoard ? (
               <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={CustomerTestIds.custBlueMemBoard} />
+                testID={customer_test_ids.customer_blue_memory_board} />
             ) : (
               <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={CustomerTestIds.custMemBoard}
+                testID={customer_test_ids.customer_memory_board}
               />
             )}
           </Pressable>
@@ -1299,9 +1299,7 @@ iconBtn: {
   alignSelf: 'flex-start',
   borderRadius: scale(20),
   backgroundColor: Colors.TXTINPT,
-  paddingHorizontal: scale(8),
-  paddingVertical: scale(4),
-  // margin: scale(4),
+  padding:scale(2)
   },
   tagText: (fontSize) => ({
   color: 'black',

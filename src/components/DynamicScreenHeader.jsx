@@ -14,9 +14,10 @@ import { addPartToCartApi } from '../services/PartsService';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
-import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
+import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
+import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 
 const { width } = Dimensions.get('window');
 
@@ -31,19 +32,22 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
+  const [cartModalVisible, setCartModalVisible] = useState(false);
   
 
 
 
 
    const handleBackPress = () => {
-    const hasChange = Object.values(cartCounter || {}).some(
+     navigation.goBack();
+    return // later will implment card modal for time being holding this 
+    
+     const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
     );
     if(hasChange){
      setMessageModalVisible(true);
     } else {
-       navigation.goBack();
     }
   };
 
@@ -102,6 +106,7 @@ const handleSerialPartdata = (partNumber, item) => {
         reference_type: referenceType,
         userid: userId,
         wono: String(route?.params?.sono),
+        // interface_number:"",
         interface_number: route?.params?.interfacenumber
         ? String(route?.params?.interfacenumber)
         : "",
@@ -134,9 +139,17 @@ const handleSerialPartdata = (partNumber, item) => {
   }
 };
 
+  const handleDiscard = () => {
+    setMessageModalVisible(false);
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
+    navigation.goBack();
+  };
+
+
 
   const handleCartNavigation = () => {
      navigation.goBack();
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
   }
 
   const closeMessageModal = () => {
@@ -222,15 +235,19 @@ const handleSerialPartdata = (partNumber, item) => {
 
           
         </View>
-          {messageModalVisible && <ShowMessageModal
-          handleMessageModal={closeMessageModal}
-          messageModalVisible={messageModalVisible}
-          showMessage={Strings.LEAVETHESCREEN}
-          multipleActions={true}
-          primaryResponseButton={"Yes"}
-          secondaryResponseButton={"Cancel"}
-          closeModal={handleCancel}
-        />}
+        {messageModalVisible &&
+             <PartsCancelDiscardModal
+            visible={messageModalVisible}
+            onDiscard={handleDiscard}
+            onCancel={handleCancel}
+          />
+}
+          {cartModalVisible &&
+            <CartPreviewModal
+              visible={cartModalVisible}
+              onClose={() => setCartModalVisible(false)}
+            />
+          }
       </View> 
       
     </View>

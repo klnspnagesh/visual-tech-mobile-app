@@ -13,6 +13,7 @@ import BarCodeIcon from '../../assets/Images/Qr_code.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
+import { parts_test_ids } from '../../utils/AutomationTestId';
 
 
 const PartsCatalogCard = ({
@@ -51,6 +52,7 @@ const PartsCatalogCard = ({
 
   return (
     <Pressable
+    testID={parts_test_ids.parts_catalog_card}
        onPress={onToggleSerialParts}
        disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}
@@ -58,14 +60,14 @@ const PartsCatalogCard = ({
     >
    
 
-        {/* ✅ CAMERA ICON TOP RIGHT */}
+        {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row' }}>
-          <Pressable onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: 10}}>
+          <Pressable testID={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
             <Icon name="information-circle-outline" size={30} color={"#222"} />
           </Pressable>
           {product?.cost_method === "4" &&
-            <Pressable onPress={() => handleBarcodeScan(product)}>
+            <Pressable testID={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
               <BarCodeIcon
                 width={28}
                 height={28}
@@ -171,20 +173,20 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     backgroundColor: "#fff",
-    padding: scale(6),
-    marginLeft:5,
+    paddingVertical: scale(6),
+    // marginLeft:5,
     marginBottom:5,
     borderBottomWidth: isCostMethod ? 1.5 :   0,
     borderBottomStartRadius:  isCostMethod ?  8 : 0,
     borderBottomEndRadius: isCostMethod ?  8 : 0,
     }),
-  /* ✅ CAMERA ICON STYLE */
+
   cameraIconWrapper: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: 0,
+    right: 0,
     zIndex: 20,
-    padding: scale(2),
+    // padding: scale(2),
   },
 
   imageContainer: {
@@ -219,9 +221,8 @@ const styles = StyleSheet.create({
     right: 5,
   },
   stockContainer: {
-  justifyContent: 'center',   // ✅ vertical center
-  // alignItems: 'center',       // ✅ horizontal center (optional)
-  height: '100%',             // important if parent has height
+  justifyContent: 'center',   
+  height: '100%',
 },
   valueText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,

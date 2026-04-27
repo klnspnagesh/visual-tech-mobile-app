@@ -59,7 +59,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment, { mapsNavigation, secretKeys } from '../../../config/Environment';
+import Environment, { mapsNavigation} from '../../../config/Environment';
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
@@ -69,7 +69,7 @@ import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
 import { isTablet } from 'react-native-device-info';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import { WorkOrderTestIds } from '../../../utils/AutomationTestId';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
@@ -79,6 +79,7 @@ import { getCurrentStartedTimesheetWoAndAssignment } from '../../../services/Sta
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { useAuthStore,useLoginDetailsStore } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
+import { getLicense } from '../../login/pinStore';
 
 const WoList = ({item, params, navigation, isFocused}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -275,7 +276,8 @@ const HeaderName = () => {
       const company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
       const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-      const secretKeyforPin = secretKeys.secretPin;
+  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
@@ -458,8 +460,8 @@ const HeaderName = () => {
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   return (
     <View style={Workorderstyles.listPageMainView}>
-      <TouchableHighlight
-        testID={WorkOrderTestIds.woCardClick}
+      <TouchableHighlight 
+      testID={work_order_test_ids.work_order_card_click}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={async () => {
@@ -489,7 +491,7 @@ const HeaderName = () => {
                 {isInMemoryBoard ? (
                   <Pressable
                     hitSlop={Workorderstyles.hitSlopAvatar}
-                    testID='woMBoard'
+                    testID={work_order_test_ids.work_order_memory_board_preview}
                     onPress={runWithTimesheetGuard(async () => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
@@ -504,7 +506,7 @@ const HeaderName = () => {
                 ) : (
                   <Pressable
            
-                  testID='woBlueMBoard'
+                  testID={work_order_test_ids.work_order_memory_board_add}
                    style={styles.touchWrapper}
                     // style={Workorderstyles.statusTouchableOpacity}
                     onPress={runWithTimesheetGuard(async () => {
@@ -620,7 +622,8 @@ const HeaderName = () => {
               <View style={Workorderstyles.threeIconsRow}>
                 {contactPreference?.view &&
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
-                  <Pressable
+                  <Pressable 
+                  testID={work_order_test_ids.work_order_card_contact_icon}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={
@@ -647,7 +650,8 @@ const HeaderName = () => {
                 ))
                 }
 
-                <Pressable
+                <Pressable 
+                testID={work_order_test_ids.work_order_card_location_icon}
                  style={styles.touchWrapper}
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
@@ -662,7 +666,8 @@ const HeaderName = () => {
                 </Pressable>
 
 
-                <Pressable 
+                <Pressable  
+                testID={work_order_test_ids.work_order_card_share_icon}
                  style={styles.touchWrapper}
                 onPress={() => shareOptionModalFun(item)}
                 >
@@ -685,7 +690,8 @@ const HeaderName = () => {
                 />
 
                 <View style={Workorderstyles.woEquipLibMainView}>
-                  <Pressable
+                  <Pressable 
+                  testID={work_order_test_ids.work_order_card_workflows}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={async () => {
@@ -732,7 +738,8 @@ const HeaderName = () => {
                       />
                     </View>
                   </Pressable>
-                  <Pressable
+                  <Pressable 
+                  testID={work_order_test_ids.work_order_card_equipment}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={
@@ -775,7 +782,8 @@ const HeaderName = () => {
                     </View>
                   </Pressable>
 
-                  <Pressable
+                  <Pressable 
+                  testID={work_order_test_ids.work_order_card_media}
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     style={styles.touchWrapper}
                     onPress={async () => {
