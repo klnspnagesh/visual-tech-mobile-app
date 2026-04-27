@@ -12,13 +12,15 @@ import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
 import { increaseIconSize } from '../../../../utils/Values';
-import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
+import Environment, { mapsNavigation } from '../../../../config/Environment';
 import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { scale } from '../../../../utils/Responsive';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
+import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
+import { getLicense } from '../../../login/pinStore';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -56,29 +58,33 @@ const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openS
 
 
 // usage
-const openMapWithDestination = async () => {
-  if (!fullAddress) return;
+// const openMapWithDestination = async () => {
+//   if (!fullAddress) return;
 
-  const destination = encodeURIComponent(fullAddress);
+//   const destination = encodeURIComponent(fullAddress);
 
-  try {
-    if (Platform.OS === 'ios') {
-      const googleMapsUrl = `${mapsNavigation.ios.googleMaps}${destination}&directionsmode=driving`;
-      const appleMapsUrl  = `${mapsNavigation.ios.appleMaps}${destination}&dirflg=d`;
+//   try {
+//     if (Platform.OS === 'ios') {
+//       const googleMapsUrl = `${mapsNavigation.ios.googleMaps}${destination}&directionsmode=driving`;
+//       const appleMapsUrl  = `${mapsNavigation.ios.appleMaps}${destination}&dirflg=d`;
 
-      const canOpenGoogle = await Linking.canOpenURL(googleMapsUrl);
-      await Linking.openURL(canOpenGoogle ? googleMapsUrl : appleMapsUrl);
-    } else {
-      const geoUrl     = `${mapsNavigation.android.geoApp}${destination}`;
-      const webFallback = `${mapsNavigation.android.webFallback}${destination}&travelmode=driving`;
+//       const canOpenGoogle = await Linking.canOpenURL(googleMapsUrl);
+//       await Linking.openURL(canOpenGoogle ? googleMapsUrl : appleMapsUrl);
+//     } else {
+//       const geoUrl     = `${mapsNavigation.android.geoApp}${destination}`;
+//       const webFallback = `${mapsNavigation.android.webFallback}${destination}&travelmode=driving`;
 
-      const supported = await Linking.canOpenURL(geoUrl);
-      await Linking.openURL(supported ? geoUrl : webFallback);
-    }
-  } catch (error) {
-    console.log('Map open error:', error);
-    Linking.openURL(`${mapsNavigation.locationUrl}${destination}`);
-  }
+//       const supported = await Linking.canOpenURL(geoUrl);
+//       await Linking.openURL(supported ? geoUrl : webFallback);
+//     }
+//   } catch (error) {
+//     console.log('Map open error:', error);
+//     Linking.openURL(`${mapsNavigation.locationUrl}${destination}`);
+//   }
+// };
+
+const handleOpenMap = () => {
+  openMapWithDestination(fullAddress);
 };
     const formatViewDate = dateStr => {
       if (!dateStr) return 'Select Date';
@@ -100,7 +106,8 @@ const openMapWithDestination = async () => {
       const company = await getUserFromStorageAsync('companyId')
       const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
 
-      const secretKeyforPin = secretKeys.secretPin;
+      const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+    const secretKeyforPin = pdfSecretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
@@ -198,7 +205,7 @@ const openMapWithDestination = async () => {
         testID={work_order_test_ids.work_order_card_location_icon}
           style={styles.touchWrapper}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          onPress={openMapWithDestination}   // ← no runWithTimesheetGuard wrapper
+          onPress={handleOpenMap}   // ← no runWithTimesheetGuard wrapper
           disabled={!fullAddress}
         >
           <View style={Workorderstyles.locationIconFigma(iconSize)}>

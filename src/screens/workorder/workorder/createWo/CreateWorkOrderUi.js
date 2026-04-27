@@ -103,7 +103,6 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import { workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { secretKeys } from '../../../../config/Environment';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import ContactDeleteModal from '../../../workorderdetails/modals/ContactDeleteModal';
@@ -116,6 +115,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
+import { getLicense } from '../../../login/pinStore';
 
 
 let previousDate = new Date();
@@ -165,6 +165,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [StateTypeObj, setStateTypeObj] = useState({});
   const [cityArry, setCityArry] =  useState([]);
   const [CityTypeObj, setCityTypeObj] = useState({});
+  const [customerDefaultValue, setCustomerDefaultValue] = useState({});
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
@@ -1011,7 +1012,7 @@ const fetchFormattedPhone = async (contactList) => {
     setcustomerContact({ ...item, telephone: formattedPhone });
     setWorkOrderData(prev => ({
       ...prev,
-      contact_id: item.contact_id,
+      contact_id: item?.contact_id,
     }));
     setiscontactEmpty(false);
     setdataChanged(true);
@@ -1755,9 +1756,9 @@ const scheduledTimeFun = () => {
      
     try {
       setaiLoading(true); // Show loader before API call
-
+const apiKey = getLicense('googleaI_LICENSE');
     const ai = new GoogleGenAI({
-      apiKey: secretKeys.aiKey,
+      apiKey,
     });
 
     const aiObject = {
@@ -2091,6 +2092,28 @@ const getCountryFromSponsor = async(key) =>{
               value: pref.default_value ?? '',
             });
         } else {
+          if (pref.master_field === 'customer_name' && pref.default_value) {
+            try {
+              const defaultCustomer = JSON.parse(pref?.default_value);
+              setCustomerDefaultValue(defaultCustomer);
+              setcustomerName(defaultCustomer?.name);
+              setCustomerId(defaultCustomer?.customer_id);
+              if(defaultCustomer?.contact_id){
+                const primaryContact = await getDbContactdata(defaultCustomer?.contact_id);
+                if(primaryContact[0]){
+                  const formattedPhone = await fetchFormattedPhone(primaryContact[0]);
+                  setcustomerContact({ ...primaryContact[0], telephone: formattedPhone });
+                  setWorkOrderData(prev => ({
+                    ...prev,
+                    contact_id: defaultCustomer?.contact_id,
+                  }));
+                  setiscontactEmpty(false);
+                }
+              }
+            } catch (e) {
+              console.warn('Failed to parse default_value for customer_name:', e);
+            }
+          }
           original_fields.push(pref);
         }
       }
@@ -2868,7 +2891,9 @@ const personIcon = () => {
                         ] = event.nativeEvent.layout;
                       }}
                       placeholder={createworkorderUI_keys.Address_Placeholder}
-                      value={String(workOrderData.address)}
+                    value={String(workOrderData.address) ? String(workOrderData.address) : customerDefaultValue?.
+                      address
+                    }
                       editable={!Boolean(activeDropdownId)}
                       label={
                         getFieldLabel(
@@ -2949,7 +2974,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CUSTOMERCITY,
                     )}
-                    value={CityTypeObj?.city_name || workOrderData?.city}
+                    value={CityTypeObj?.city_name || workOrderData?.city || customerDefaultValue?.city}
                     placeholder={
                       'Search for cities to display'
                     }
@@ -2998,7 +3023,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CUSTOMERSTATE,
                     )}
-                    value={StateTypeObj?.state_name || workOrderData?.state}
+                    value={StateTypeObj?.state_name || workOrderData?.state || customerDefaultValue?.state}
                     placeholder={
                       'Search for states to display'
                     }
@@ -3046,7 +3071,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       'zip_code',
                     )}
-                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code)?.toString()}
+                    value={(CityTypeObj?.zip_code || workOrderData?.zip_code || customerDefaultValue?.zip_code)?.toString()}
                     placeholder={
                       'Search for zip to display'
                     }
@@ -3600,6 +3625,7 @@ const personIcon = () => {
                                 </View>
                               </View>
                             </Pressable>
+                            
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
@@ -3652,7 +3678,6 @@ const personIcon = () => {
                                 )}
                               </View>
                             </View>
-
                             <View style={CreateWoUiStyles.marginView}>
                         {customerContact ? (
                           <ContactCard

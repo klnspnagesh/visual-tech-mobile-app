@@ -1,17 +1,19 @@
 import { Alert } from 'react-native';
 import { GoogleGenAI } from '@google/genai';
-import { secretKeys } from '../../config/Environment';
+import { getLicense, initLicenseCache } from '../../screens/login/pinStore';
 import Strings from '../../utils/Strings';
 
 export const aiFunction = async (aiNote, setMessageModalVisible, setShowMessage) => {
-  if (!secretKeys?.aiKey) {
+  await initLicenseCache();
+  const apiKey = getLicense('googleaI_LICENSE');
+  if (!apiKey) {
     Alert.alert(`Something went wrong`
     );
     return null;
   }
 
   const ai = new GoogleGenAI({
-    apiKey: secretKeys.aiKey,
+    apiKey,
   });
 
   let prompt = '';
