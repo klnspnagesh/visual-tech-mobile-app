@@ -22,7 +22,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import PasswordResetModal from './PasswordResetModal';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import UserIcon from '../../assets/Images/user.svg';
-import { LoginTestIds } from '../../utils/AutomationTestId';
+import { login_test_ids } from '../../utils/AutomationTestId';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { VERSION } from '@env';
@@ -250,7 +250,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
           <Text style={{ textAlign: 'center' }}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
             <Pressable
-              testID={LoginTestIds.ninePackLogo}
+              testID={login_test_ids.nine_pack_logo}
               onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             >
               <Image
