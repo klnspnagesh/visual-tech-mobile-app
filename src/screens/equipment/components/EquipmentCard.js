@@ -950,35 +950,15 @@ const goToEquipLink = async () => {
               )}
             </View>
           </View>
-<View
-  style={{
-    flexDirection: 'column',
-    marginLeft: 7,
-    // flex: 1,
-  }}
->
-  {/* Model */}
-  <Text
-    style={{
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-      flexWrap: 'wrap', 
-      flexShrink: 1  
-    }}
-  >
-    Model: {item?.model_number}
-  </Text>
+            <View style={styles.mainContainter}>
+              <Text style={styles.modalSerialText}>
+                Model: {item?.model_number}
+              </Text>
 
-  {/* Serial */}
-  <Text
-    style={{
-      fontFamily: FontsFamily.SOFIAPROMEDIUM,
-      flexWrap: 'wrap',
-      flexShrink: 1
-    }}
-  >
-    Serial No: {item?.serial_number}
-  </Text>
-</View>
+              <Text style={styles.modalSerialText}>
+                Serial No: {item?.serial_number}
+              </Text>
+            </View>
 
 
           {cardViewExpanded === true && (
@@ -1163,4 +1143,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginLeft: 4,
   }),
+  mainContainter:{
+    flexDirection: 'column',
+    marginLeft: 7,
+  },
+  modalSerialText:{
+      fontFamily: FontsFamily.SOFIAPROMEDIUM,
+      flexWrap: 'wrap',
+      flexShrink: 1
+    }
 });

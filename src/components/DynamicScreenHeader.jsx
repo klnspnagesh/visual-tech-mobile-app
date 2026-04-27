@@ -14,7 +14,6 @@ import { addPartToCartApi } from '../services/PartsService';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
-import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
@@ -236,15 +235,6 @@ const handleSerialPartdata = (partNumber, item) => {
 
           
         </View>
-          {/* {messageModalVisible && <ShowMessageModal
-          handleMessageModal={closeMessageModal}
-          messageModalVisible={messageModalVisible}
-          showMessage={Strings.LEAVETHESCREEN}
-          multipleActions={true}
-          primaryResponseButton={"Yes"}
-          secondaryResponseButton={"Cancel"}
-          closeModal={handleCancel}
-        />} */}
         {messageModalVisible &&
              <PartsCancelDiscardModal
             visible={messageModalVisible}

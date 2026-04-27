@@ -866,15 +866,6 @@ const navigateToCustomerScreen = () => {
     }
   };
 
-
-//  const backNavigationHandler = () => {
-//    navigation.dispatch(StackActions.popToTop());
-//   }
-// const backNavigationHandler = () => {
-//   console.log('Current Screen:', route?.name);
-
-//   navigation.dispatch(StackActions.popToTop());
-// };
 const backNavigationHandler = () => {
   const hasChange = Object.values(RegistrycartCounter || {}).some(
     item => item?.isChange === true

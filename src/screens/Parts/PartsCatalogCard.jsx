@@ -60,7 +60,7 @@ const PartsCatalogCard = ({
     >
    
 
-        {/* ✅ CAMERA ICON TOP RIGHT */}
+        {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row' }}>
           <Pressable testID={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     borderBottomStartRadius:  isCostMethod ?  8 : 0,
     borderBottomEndRadius: isCostMethod ?  8 : 0,
     }),
-  /* ✅ CAMERA ICON STYLE */
+
   cameraIconWrapper: {
     position: 'absolute',
     top: 0,
@@ -221,9 +221,8 @@ const styles = StyleSheet.create({
     right: 5,
   },
   stockContainer: {
-  justifyContent: 'center',   // ✅ vertical center
-  // alignItems: 'center',       // ✅ horizontal center (optional)
-  height: '100%',             // important if parent has height
+  justifyContent: 'center',   
+  height: '100%',
 },
   valueText: {
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
