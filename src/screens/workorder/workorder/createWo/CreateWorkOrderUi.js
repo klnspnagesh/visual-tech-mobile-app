@@ -3665,7 +3665,7 @@ const personIcon = () => {
                                   <View>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-                                      testID={work_order_test_ids.create_work_order_accounting}
+                                      testID={work_order_test_ids.add_work_order_contact}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon
