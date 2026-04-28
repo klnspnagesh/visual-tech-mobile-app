@@ -1074,7 +1074,7 @@ const navigateToCommuncation = () => {
                   <View style={styles.headerRow}>
                     <View style={styles.leftHeader}>
                       <Pressable
-                        testID='custNotesList'
+                        testID={customer_test_ids.customer_notes_list}
                         onPress={handleCustomerNotesPress}>
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
@@ -1082,7 +1082,7 @@ const navigateToCommuncation = () => {
                     </View>
 
                     <Pressable onPress={() => setNoteModalVisible(true)}
-                     testID='CustNotes'
+                     testID={customer_test_ids.customer_notes}
                       hitSlop={styles.hitSlopRight}>
                       <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>

@@ -238,6 +238,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
           setIsInMemoryBoardState={() =>
             setIsInMemoryBoard(false)
           }
+          assignmentId={item?.assignment_id}
           mBoardProps={{
             sono: item.id ? item?.id : item?.work_order_id,
             custNo: item?.Customer?.id,

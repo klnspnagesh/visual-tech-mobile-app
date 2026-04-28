@@ -671,7 +671,7 @@ const handleimgChange = async (
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <Pressable testID='EquipIcon' onPress={handleBackButton}>
+            <Pressable testID= {equipment_test_ids.equipment_icon} onPress={handleBackButton}>
               <ArrowIcon width={28} height={28} />
             </Pressable>
           </View>
