@@ -316,17 +316,10 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       <View style={styles.fullScreenOverlay}>
         <KeyboardAvoidingView
           style={styles.keyboardAvoidingView}
-          behavior={keyboardVisible ? 'padding' : undefined}
-          keyboardVerticalOffset={
-            keyboardVisible
-              ? Platform.OS === 'ios'
-                ? (orientation === Varaitions.LANDSCAPE ? 80 : 0)
-                : (orientation === Varaitions.LANDSCAPE ? 40 : 0)
-              : 0
-          }>
+          behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}>
 
           <View style={styles.modalBackground}>
-       <View style={styles.centeredView(orientation)}>
+       <View style={styles.centeredView(orientation, keyboardVisible)}>
             <View style={styles.modalContent(orientation)}>
               <View style={styles.headerContainer}>
                 <View style={{ flexDirection: 'row' }}>
@@ -436,7 +429,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 
                 <View style={styles.buttons}>
                     <DynamicButton
-                      testID='tagCancel'
+                      testID={modal_test_ids.tag_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
@@ -501,12 +494,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  centeredView: orientation => ({
+  centeredView: (orientation, keyboardVisible) => ({
     alignSelf: 'stretch',
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: orientation === Varaitions.LANDSCAPE ? 10 : 20,
+    paddingVertical: orientation === Varaitions.LANDSCAPE ? (keyboardVisible ? 2 : 10) : 20,
   }),
   modalContent: orientation => ({
     backgroundColor: Colors.white,

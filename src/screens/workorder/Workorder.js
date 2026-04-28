@@ -162,6 +162,40 @@ const searchFilterFunction = (text = '') => {
 });
 };
 
+const filterWorkOrdersByDateRange = useCallback(async () => {
+  let res;
+  let woIds = [];
+  try {
+    setLoading(true);
+    await fetchOpenWoList();
+
+    if (isInitialLogin) {
+      res = await initialworkorderListAsync();
+      woIds = Array.from(
+        new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
+      );
+      woIds.map(async (workorderId) => {
+      await localdbTimeSheet(workorderId);
+    })
+    }
+
+    getWorkoOrderPreferences();
+
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+
+  // Only on first login: defer heavy API sync + DB writes until after UI is interactive
+  if (isInitialLogin) {
+    setTimeout(() => {
+      runCriticalBackgroundTasks(res, woIds);
+      startBackgroundTask(res);
+    }, 0);
+  }
+  handleSetInitialLogin(false);
+}, [isInitialLogin]);
+
  
   const getWorkOrdersList = useCallback(async () => {
     // Call immediately
@@ -286,7 +320,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
               await insertOrReplaceBulkObjects(res.data);
             }
           }
-          handleSetInitialLogin(false);
 
           /* -------- non‑critical workorder stuff -------- */
           const woIds = Array.from(
@@ -412,29 +445,6 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         self.findIndex(obj => obj.Customer?.id === item.Customer?.id) === index,
     );
   };
-
-const filterWorkOrdersByDateRange = useCallback(async () => {
-  try {
-    setLoading(true);
-    await fetchOpenWoList();
-    getWorkoOrderPreferences();
-    const res = await initialworkorderListAsync();
-    
-    /* -------- workorder critical part -------- */
-    const woIds = Array.from(
-      new Set(res?.data?.map(o => o?.id).filter(Boolean) || [])
-    );
-    woIds.map(async (workorderId) => {
-      await localdbTimeSheet(workorderId);
-    })
-    runCriticalBackgroundTasks(res, woIds); 
-    startBackgroundTask(res);
-
-  } finally {
-    setLoading(false);
-    isFirstLoad.current = false;
-  }
-}, []);
 
 
 

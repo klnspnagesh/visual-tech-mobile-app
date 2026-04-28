@@ -32,6 +32,7 @@ import {
 } from '../../../../services/CustomerService';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
+import { launchImageLibrary } from 'react-native-image-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
 import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
@@ -420,12 +421,11 @@ const CreateContactModal = ({
   };
 
   const handleGalary = () => {
-    ImagePicker.openPicker({
-      multiple: false,
+    launchImageLibrary({
       mediaType: 'photo',
-    })
-      .then(images => { })
-      .catch(error => { });
+      selectionLimit: 1,
+      quality: 1,
+    });
   };
 
   const setContactInfoHandler = async () => {

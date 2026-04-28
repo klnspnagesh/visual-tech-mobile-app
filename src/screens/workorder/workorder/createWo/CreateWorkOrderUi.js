@@ -100,7 +100,7 @@ import { getTransactionIdFun } from '../../../../sqlDatabase/LocalDbComponents/C
 import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
-import { workorderListAsync } from '../../../../services/AuthService';
+import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
@@ -1756,38 +1756,69 @@ const scheduledTimeFun = () => {
      
     try {
       setaiLoading(true); // Show loader before API call
-const apiKey = getLicense('googleaI_LICENSE');
-    const ai = new GoogleGenAI({
-      apiKey,
-    });
 
-    const aiObject = {
-      name: workOrderData?.name,
-      reason: workOrderData?.reason,
-      description: workOrderData?.description,
-    };
-    const response = await ai.models.generateContent({
-      model: GENAI_MODEL,
-      contents: `
-          I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
-          The response needs to be only a JSON. 
-          This is the JSON: ${JSON.stringify(aiObject)}
-          `,
-    });
+    // const ai = new GoogleGenAI({
+    //   apiKey: secretKeys.aiKey,
+    // });
 
-    let raw = response.text.trim();
-    const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
-    const jsonString = fencedMatch
-      ? fencedMatch[1]
-      : raw.replace(/(^`|`$)/g, '');
-      const data = JSON.parse(jsonString);
-     
-      setWorkOrderData(prev => ({
+    // const aiObject = {
+    //   name: workOrderData?.name,
+    //   reason: workOrderData?.reason,
+    //   description: workOrderData?.description,
+    // };
+    // const aiWorkOrderName = await getAiNotesApiHandler(workOrderData?.name);
+    // const workComment = await getAiNotesApiHandler(workOrderData?.work_comment);
+    // const billComment = await getAiNotesApiHandler(workOrderData?.bill_comment);
+    // const aiDescription = await getAiNotesApiHandler(workOrderData?.description);
+   const safeCall = async(val) => {
+  if (typeof val === 'string' && val.trim()) {
+    const response = await getAiNotesApiHandler(val);
+    return response;
+  }
+  return Promise.resolve("");
+};
+
+const [
+  aiWorkOrderName,
+  workComment,
+  billComment,
+  aiDescription
+] = await Promise.all([
+  safeCall(workOrderData?.name),
+  safeCall(workOrderData?.work_comment),
+  safeCall(workOrderData?.bill_comment),
+  safeCall(workOrderData?.description),
+]);
+        setWorkOrderData(prev => ({
         ...prev,
-        name: aiEditMap.name ? data.name : prev.name,
-        reason: data['reason'],
-        description: aiEditMap.description ? data.description : prev.description,
+        name: aiWorkOrderName,
+        work_comment:workComment,
+        bill_comment: billComment,
+        description: aiDescription
       }));
+
+    // const response = await ai.models.generateContent({
+    //   model: GENAI_MODEL,
+    //   contents: `
+    //       I will give you a JSON and I need that you paraphrase each field avoiding bad words. 
+    //       The response needs to be only a JSON. 
+    //       This is the JSON: ${JSON.stringify(aiObject)}
+    //       `,
+    // });
+
+    // let raw = response.text.trim();
+    // const fencedMatch = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+    // const jsonString = fencedMatch
+    //   ? fencedMatch[1]
+    //   : raw.replace(/(^`|`$)/g, '');
+    //   const data = JSON.parse(jsonString);
+     
+    //   setWorkOrderData(prev => ({
+    //     ...prev,
+    //     name: aiEditMap.name ? data.name : prev.name,
+    //     reason: data['reason'],
+    //     description: aiEditMap.description ? data.description : prev.description,
+    //   }));
     } catch (errorMessage) {
       Alert.alert('AI Error', JSON.stringify(errorMessage));
     } finally {

@@ -47,7 +47,7 @@ import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
-import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -296,7 +296,7 @@ const Header = ({
 
         {createWOEnable === true && (
           <Pressable      style={styles.touchWrapper}
-          testID = 'woCreation' 
+          testID = {work_order_test_ids.work_order_creation}
           onPress={handlePress}>
               <AddIcon
                 width={avatariconSizeValue}

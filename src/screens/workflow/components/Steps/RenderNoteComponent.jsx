@@ -46,7 +46,7 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
 
   useEffect(() => {
     const notes = item?.notes?.workorder_workflow_step_notes ?? [];
-    if (notes?.length > 0) {
+    if (notes?.length > 0 || notes.length !== localdbnotes.length) {
       noteDataSetHandler(notes);
     }
   }, [item?.notes?.workorder_workflow_step_notes]);

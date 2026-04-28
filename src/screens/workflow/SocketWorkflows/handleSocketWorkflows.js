@@ -33,10 +33,12 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
 
     if (workOrderData.length > 0) {
       const firstItem = workOrderData[0][0];
-      if (
-        Array.isArray(workOrderData[0]) &&
-        firstItem?.tableName === 'work_order_workflow' && firstItem?.operation === 'INSERT'
-      ) {
+      const hasAnyWorkflowInsert = workOrderData.some(batch =>
+        Array.isArray(batch) && batch.some(record =>
+          record.tableName === 'work_order_workflow' && record.operation === 'INSERT'
+        )
+      );
+      if (hasAnyWorkflowInsert) {
         const workflowStepRecords = [];
         const workflowOnlyRecords = [];
 
@@ -178,17 +180,17 @@ const handleWorkflowSocket = async (
 
     // 2) Extract NEW workflowIds from workflowData
     const newWorkflowIds = new Set();
-    workflowData?.forEach(batch => {
-      batch?.forEach(record => {
-        if (record.tableName !== "work_order_workflow") return;
+    const collectNewIds = (records) => {
+      records?.forEach(record => {
+        if (record.tableName !== 'work_order_workflow') return;
         record.objects?.forEach(obj => {
           const id = normalizeId(obj?.work_order_workflow_id);
-          if (id !== null && !existingIds.has(id)) {
-            newWorkflowIds.add(id);
-          }
+          if (id !== null && !existingIds.has(id)) newWorkflowIds.add(id);
         });
       });
-    });
+    };
+    workflowData?.forEach(batch => collectNewIds(batch));
+    collectNewIds(workflowOnlyRecords);
 
     // 3) Fetch new workflows (direct passthrough, no merging needed)
     const fetchedList = await Promise.all(
@@ -544,11 +546,21 @@ async function handleSingleWorkOrderObject(record, sono, setworkodrDetailsTags) 
     const refType = obj?.reference_type;
     const refId = obj?.reference_id;
     if (refType === notesTagsTypes.work_order_workflow_step) {
-      updateStepArray(refId, 'workorder_workflow_step_notes', currentNotes => {
-        return currentNotes.filter(
-          note => Number(note.note_id) !== Number(noteId),
-        );
-      });
+      const updateStep = useWorkflowDataStore.getState().updateStep;
+      updateStep(refId, step => ({
+        ...step,
+        notes: {
+          ...step.notes,
+          workorder_workflow_step_notes: Array.isArray(step.notes?.workorder_workflow_step_notes)
+            ? step.notes.workorder_workflow_step_notes.filter(
+              note => {
+                const id = note.id ? note.id.toString() : note.note_id?.toString();
+                return id !== noteId?.toString();
+              },
+            )
+            : [],
+        },
+      }));
     } 
     // else if (refType === notesTagsTypes.work_order) {
     //   setServiceOrderNotes(prevNotes => {

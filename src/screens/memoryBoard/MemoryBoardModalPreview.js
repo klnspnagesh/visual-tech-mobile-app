@@ -363,7 +363,7 @@ useEffect(() => {
       <KeyboardAvoidingView
         //  style={{flex: 1}}
         contentContainerStyle={{ flexGrow: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
       <View

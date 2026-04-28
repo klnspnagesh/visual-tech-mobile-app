@@ -145,8 +145,12 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
         navigation,
       });
     }
-
-    const readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
+    let readOnlyParams = {};
+    try {
+      readOnlyParams = await getReadOnlyParams(subscribedPackages, assignmentId, id);
+    } catch (e) {
+      console.error('getReadOnlyParams failed, navigating without readOnly check:', e);
+    }
 
     SubNavigation({
       to: TOP_TABS_NAVIGATION,

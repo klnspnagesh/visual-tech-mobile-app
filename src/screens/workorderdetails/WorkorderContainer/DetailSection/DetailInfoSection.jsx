@@ -908,9 +908,7 @@ const styles = StyleSheet.create({
   alignSelf: 'flex-start',
   borderRadius: scale(20),
   backgroundColor: Colors.TXTINPT,
-  paddingHorizontal: scale(8),
-  paddingVertical: scale(4),
-  // margin: scale(4),
+  padding:scale(2)
   },
   tagText: (fontSize) => ({
   color: 'black',

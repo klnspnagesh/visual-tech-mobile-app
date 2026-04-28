@@ -1074,7 +1074,7 @@ const navigateToCommuncation = () => {
                   <View style={styles.headerRow}>
                     <View style={styles.leftHeader}>
                       <Pressable
-                        testID='custNotesList'
+                        testID={customer_test_ids.customer_notes_list}
                         onPress={handleCustomerNotesPress}>
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
@@ -1082,7 +1082,7 @@ const navigateToCommuncation = () => {
                     </View>
 
                     <Pressable onPress={() => setNoteModalVisible(true)}
-                     testID='CustNotes'
+                     testID={customer_test_ids.customer_notes}
                       hitSlop={styles.hitSlopRight}>
                       <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
@@ -1298,9 +1298,7 @@ iconBtn: {
   alignSelf: 'flex-start',
   borderRadius: scale(20),
   backgroundColor: Colors.TXTINPT,
-  paddingHorizontal: scale(8),
-  paddingVertical: scale(4),
-  // margin: scale(4),
+  padding:scale(2)
   },
   tagText: (fontSize) => ({
   color: 'black',
