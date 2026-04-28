@@ -187,3 +187,7 @@ android.applicationVariants.all { variant ->
         outputFileName = newApkName
     }
 }
+
+configurations.all {
+    exclude group: "com.caverock", module: "androidsvg"
+}
