@@ -203,6 +203,10 @@ const AddEquipmentCard = ({
     }
   }
 
+  const handleSelectedEquipmentInAddWorkflowScreen = () => {
+    route?.params?.handleEquipSelectionInAddWorkflow(item);
+    navigation.goBack();
+  }
 
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
@@ -218,7 +222,7 @@ const AddEquipmentCard = ({
               await handlewfEqpt(item,'add');
               removeFromCurrentEquipments(item); 
             } else if (pageName === ADD_WORKFLOW_PAGE) {
-              handleEquipSelectionInAddWorkflow(item);
+              handleSelectedEquipmentInAddWorkflowScreen();
             }
         }}>
         <View
@@ -233,8 +237,7 @@ const AddEquipmentCard = ({
 
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
-            {pageName !== ADD_WORKFLOW_PAGE &&
-              (<Pressable
+            <Pressable
               onPress={() => {
                 handleEqipCard(item);
               }}
@@ -247,7 +250,7 @@ const AddEquipmentCard = ({
                 color={'black'}
               />
             </Pressable>
-            )}
+            
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <Pressable
