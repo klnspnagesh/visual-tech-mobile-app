@@ -18,7 +18,9 @@ import InternetConnectionCheck from '../components/molecules/InternetConnectionC
 import {addTransactionInUUID, UpdateTransactionInUUID} from './uuidOperations';
 import {
   getTransactionIdFun,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
@@ -66,7 +68,7 @@ export const addWorkFlowNotesAsync = async (
   user_details
 ) => {
   try {
-   addTransactionInUUID(inpObj, uuid);
+  //  addTransactionInUUID(inpObj, uuid);
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -77,21 +79,33 @@ export const addWorkFlowNotesAsync = async (
       )}&id=${MathTruncHandler(noteID_exit)}&referenceId=${MathTruncHandler(
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuid}`;
-     insertTransactionFun(
-      'Notes',
-      noteID_exit ? 'Edit' : 'Add',
-      id, // Zero
-      false,
-      uuid, // Client-UUID
-      requestUrl,
-      inpObj,
-      0,
-    );
+    const actionType = noteID_exit ? 'Edit' : 'Add'
+      const transaction_object = {
+              table_name: 'Notes',
+              transaction_type: actionType,
+              index_id: id,
+              server_sync: false,
+              // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
+              client_id: uuid,
+              request_uri: requestUrl,
+              transaction_data: JSON.stringify(inpObj),
+              priority: priorityValc(actionType),
+              // exchangeId: '',
+            }
+    //  insertTransactionFun(
+    //   'Notes',
+    //   noteID_exit ? 'Edit' : 'Add',
+    //   id, // Zero
+    //   false,
+    //   uuid, // Client-UUID
+    //   requestUrl,
+    //   inpObj,
+    //   0,
+    // );
 
     // Check internet connection
-    const transId = await getTransactionIdFun(uuid);
     const obj = {
-      device_local_db_id: transId[0]?.transaction_id, //client side transaction id
+      device_local_db_id: 0, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
       uuid: uuid,
@@ -109,8 +123,14 @@ export const addWorkFlowNotesAsync = async (
         body: JSON.stringify(obj),
       });
       const resJson = await response.json();
-      if (resJson.success && isConnected === true) {
+      if (resJson.success) {
         // Execute other methods in background
+        const transactionId = await insertTransactionFromObject({
+          ...transaction_object,
+          server_transaction_id: resJson?.data?.mobileTranslog?.transaction_id,
+          server_sync: true,
+          server_id: resJson?.data?.notesResponse?.note_id
+        }, resJson?.data?.uuidResponse, isConnected);
         const InputNoteitem = [
           {
             id: resJson?.data?.notesResponse?.note_id,
@@ -126,38 +146,42 @@ export const addWorkFlowNotesAsync = async (
             created_date: resJson?.data?.notesResponse?.created_date,
             modified_by: resJson?.data?.notesResponse?.modified_by,
             modified_date: resJson?.data?.notesResponse?.modified_date,
-            transId: transId[0]?.transaction_id,
+            transId: transactionId,
             note_id: resJson?.data?.notesResponse?.note_id,
             userDetails: JSON.stringify(resJson?.data?.notesResponse?.userDetails),
           },
         ];
 
         insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
-        UpdateTransactionFun(
-          isConnected,
-          resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
-            ? Number(resJson.data?.notesResponse?.note_id)
-            : null, // zero
-          uuid, // uuid, // Client-TransactionId
-          resJson.data?.notesResponse
-            ? JSON.stringify(resJson.data?.notesResponse)
-            : null,
-        );
+        
+        // UpdateTransactionFun(
+        //   isConnected,
+        //   resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
+        //     ? Number(resJson.data?.notesResponse?.note_id)
+        //     : null, // zero
+        //   uuid, // uuid, // Client-TransactionId
+        //   resJson.data?.notesResponse
+        //     ? JSON.stringify(resJson.data?.notesResponse)
+        //     : null,
+        // );
 
-        UpdateTransactionInUUID(
-          resJson?.data,
-          transId[0].transaction_id, // Client-TransactionId
-          uuid, // uuid,
-        );
+        // UpdateTransactionInUUID(
+        //   resJson?.data,
+        //   transId[0].transaction_id, // Client-TransactionId
+        //   uuid, // uuid,
+        // );
+      }else{
+         await insertTransactionFromObject(transaction_object, null, isConnected);
       }
 
       return resJson;
     } else {
       // Offline mode
+      const transactionResultId = await insertTransactionFromObject(transaction_object, null, isConnected);
       const res = await offlinenote(
         MathTruncHandler(sono),
         inpObj,
-        MathTruncHandler(transId[0].transaction_id),
+        MathTruncHandler(transactionResultId),
         identifier,
         customerId,
         uuid,

@@ -5,6 +5,8 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   referenceType,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import {
   addTransactionInUUID,
@@ -14,7 +16,9 @@ import {
 import NetInfo from '@react-native-community/netinfo';
 import {
   getTransactionIdFun,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
@@ -47,30 +51,42 @@ export const postTagsAsync = async (inputObj, uuid) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    await addTransactionInUUID(inputObj, uuid);
+    // await addTransactionInUUID(inputObj, uuid);
 
     const requestUrl = Environment.ninePackUrl + '/tag/addTagUuid';
 
-    await insertTransactionFun(
-      'tags',
-      'Add',
-      0, // Zero
-      isConnected,
-      uuid, // Client-UUID
-      requestUrl,
-      inputObj,
-      isConnected,
-    );
+    const transaction_object = {
+      table_name: tableName?.tags,
+      transaction_type: transactionType?.TYPE_ADD,
+      index_id: 0,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(inputObj),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+      // exchangeId: '',
+    }
 
-    const transId = await getTransactionIdFun(uuid);
+    // await insertTransactionFun(
+    //   'tags',
+    //   'Add',
+    //   0, // Zero
+    //   isConnected,
+    //   uuid, // Client-UUID
+    //   requestUrl,
+    //   inputObj,
+    //   isConnected,
+    // );
 
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuid,
-    );
+    // const transId = await getTransactionIdFun(uuid);
+
+    // await UpdateTransactionIdInUUID(
+    //   transId[0].transaction_id, // Client-TransactionId
+    //   uuid,
+    // );
 
     const obj = {
-      device_local_db_id: transId[0].transaction_id,
+      device_local_db_id: 0,
       device_id: referenceType?.device_id,
       action: action?.POST,
       uuid: uuid,
@@ -85,6 +101,7 @@ export const postTagsAsync = async (inputObj, uuid) => {
     };
 
     if (!isConnected) {
+      await insertTransactionFromObject(transaction_object, null, isConnected);
       const res = await createandUpdateTagFn(inputObj, uuid);
       return res;
     } else {
@@ -105,25 +122,32 @@ export const postTagsAsync = async (inputObj, uuid) => {
           responseData?.data?.tag?.tagsResponse,
           uuid,
         );
+        await insertTransactionFromObject({
+          client_id: uuid,
+          server_transaction_id: responseData?.data?.tag?.mobileTranslog?.transaction_id,
+          server_sync: true,
+          server_id: responseData?.data?.tag?.tagsResponse?.tag_id
+        }, responseData?.data?.tag?.uuidResponse, isConnected);
 
-        await UpdateTransactionFun(
-          isConnected ? true : false,
-          responseData?.data?.tag?.tagsResponse != null &&
-            responseData?.data?.tag?.tagsResponse?.tag_id != null
-            ? Number(responseData?.data?.tag?.tagsResponse?.tag_id)
-            : 0, // zero
-          uuid, // Client-TransactionId
-          responseData?.data ? JSON.stringify(responseData?.data) : null,
-        );
+        // await UpdateTransactionFun(
+        //   isConnected ? true : false,
+        //   responseData?.data?.tag?.tagsResponse != null &&
+        //     responseData?.data?.tag?.tagsResponse?.tag_id != null
+        //     ? Number(responseData?.data?.tag?.tagsResponse?.tag_id)
+        //     : 0, // zero
+        //   uuid, // Client-TransactionId
+        //   responseData?.data ? JSON.stringify(responseData?.data) : null,
+        // );
 
-        await UpdateTransactionInUUID(
-          responseData?.data?.tag,
-          transId[0].transaction_id, // Client-TransactionId
-          uuid,
-        );
+        // await UpdateTransactionInUUID(
+        //   responseData?.data?.tag,
+        //   transId[0].transaction_id, // Client-TransactionId
+        //   uuid,
+        // );
 
         return res;
       } else {
+        await insertTransactionFromObject(transaction_object, null, isConnected);
       }
     }
   } catch (error) {

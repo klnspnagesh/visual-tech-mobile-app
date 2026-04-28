@@ -258,11 +258,11 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
-  if (Array.isArray(res?.data?.attachment?.attachment_link)) {
-         for (const attachLink of res?.data?.attachment?.attachment_link) {
-           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
-         }
-       }
+      if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+        for (const attachLink of res?.data?.attachment?.attachment_link) {
+          await updateAttachmentLink(attachLink, inpObj?.uuid_uuid);
+        }
+      }
       if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
         getWoStatsBasedOnId(MathTruncStringHandler(attachmentData?.work_order_id), { attachment: true });

@@ -23,7 +23,9 @@ import {
   checkForExistedTransaction,
   getTransactionIdFun,
   insertTransactionAndInsertUuid,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -38,100 +40,43 @@ export const createWorkOrderasync = async (
   route,
 ) => {
   try {
+    console.log(createWorkOrderData,route,uuid,'ugehfubeubfefe')
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    const activeUuid = route?.params?.uuid_id || uuid;
-    // await addTransactionInUUID(
-    //   createWorkOrderData,
-    //   route.params.uuid_id ? route.params.uuid_id : uuid,
-    // );
 
     const requestUrl =
       Environment.ninePackUrl + '/workorder/add/workorderwithuuid';
 
-    // await insertTransactionFun(
-    //   tableName?.work_order,
-    //   (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
-    //     ? transactionType?.TYPE_ADD
-    //     : transactionType?.TYPE_EDIT,
-    //   (route.params.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate')
-    //     ? 0
-    //     : createWorkOrderData.work_order_id, // Zero
-    //   isConnected,
-    //   route.params.uuid_id ? route.params.uuid_id : uuid, // Client-UUID
-    //   requestUrl,
-    //   createWorkOrderData,
-    //   isConnected,
-    // );
-
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
-    const insertNewTransaction = async () => {
-      return await insertTransactionAndInsertUuid(
-        createWorkOrderData,
-        activeUuid,
-        tableName?.work_order,
-        actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT,
-        actionTypeAdd ? 0 : createWorkOrderData.work_order_id,
-        isConnected,
-        activeUuid,
-        requestUrl,
-        createWorkOrderData,
-        isConnected,
-      );
-    };
-    let transactionResult;
-    if(isConnected || actionTypeAdd){
-      console.log(createWorkOrderData,route,activeUuid,'uyhedbgdjfvjdujgefedf')
-      transactionResult = await insertNewTransaction();
-    }else if(!actionTypeAdd){
-      console.log(createWorkOrderData,route,activeUuid,'createWorkOrderData')
-      const work_order_id = createWorkOrderData?.work_order_id
-      const woNum = Number(work_order_id);
-  
-      console.log(Number.isNaN(woNum),'rufhuehfuhgfeuhrub')
-
-      if (Number.isNaN(woNum)) { 
-        // for the WOs which were created in offline itself
-        const transaction_data = { ...createWorkOrderData, uuid_id: work_order_id }
-        const updatedTransaction = await UpdateReqBodyInTransactionBasedOnClientId(work_order_id, JSON.stringify(transaction_data));
-        transactionResult = {...updatedTransaction, transactionId: updatedTransaction?.transaction_id}
-        console.log(transactionResult,'jhefnubdcufubgfujed')
-      } else{
-        // for the WOs which were created in online and now editing in offline
-        const existedTRansaction = await checkForExistedTransaction(work_order_id);
-        if(existedTRansaction){
-          const updatedTransaction = await UpdateReqBodyInTransactionBasedOnClientId(work_order_id, JSON.stringify(createWorkOrderData));
-          transactionResult = {...updatedTransaction, transactionId: updatedTransaction?.transaction_id}
-        }else{
-          transactionResult = await insertNewTransaction();
-        }
+    const actionType = actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT
+    const activeUuid = route?.params?.uuid_id || uuid;
+    const transaction_object = {
+        table_name: tableName?.work_order,
+        transaction_type: actionType,
+        index_id: actionTypeAdd ? 0 : createWorkOrderData.work_order_id,
+        server_sync: false,
+        client_id: activeUuid,
+        request_uri: requestUrl,
+        transaction_data: JSON.stringify(createWorkOrderData),
+        priority: priorityValc(actionType),
+        // exchangeId: '',
       }
-    }
-
-
-
-
-    // const transId = await getTransactionIdFun(
-    //   route.params.uuid_id ? route.params.uuid_id : uuid,
-    // );
+    let transactionResultId = 0;
 
     const obj = {
-      device_local_db_id: transactionResult?.transactionId, //client side transaction id
+      device_local_db_id: transactionResultId,
       device_id: referenceType.device_id,
       action: action?.POST,
-      uuid: activeUuid,
+      uuid: uuid,
       reference_type: referenceType.WORK_ORDER,
       data: createWorkOrderData,
     };
-    // await UpdateTransactionIdInUUID(
-    //   transId[0].transaction_id, // Client-TransactionId
-    //   route.params.uuid_id ? route.params.uuid_id : uuid,
-    // );
 
     if (!isConnected) {
+      transactionResultId = await insertTransactionFromObject(transaction_object, null, isConnected);
       const res = await insertWorkOrderOfflineDb(
         createWorkOrderData,
-        transactionResult?.transactionId,
+        transactionResultId,
         createWorkOrderData?.scheduled,
         createWorkOrderData?.scheduled_time,
         createWorkOrderData?.technician_code,
@@ -165,22 +110,15 @@ export const createWorkOrderasync = async (
           responseData?.data?.workOrderResponse?.data?.assignmentData
         );
 
-        await UpdateTransactionFun(
-          responseData?.data?.workOrderResponse?.data != null ? true : false,
-          responseData?.data?.workOrderResponse != null &&
-            responseData?.data?.workOrderResponse?.data?.work_order_id != null
-            ? Number(responseData?.data?.workOrderResponse?.data?.work_order_id)
-            : 0,
-          activeUuid,
-          responseData?.data ? JSON.stringify(responseData?.data) : null,
-        );
-
-        await UpdateTransactionInUUID(
-          responseData?.data,
-          transactionResult?.transactionId,
-          activeUuid,
-        );
+        await insertTransactionFromObject({
+          ...transaction_object,
+          server_transaction_id: responseData?.data?.mobileTranslog?.transaction_id,
+          server_sync: true,
+          server_id: responseData?.data?.workOrderResponse?.data?.work_order_id
+        }, responseData?.data?.uuidResponse, isConnected);
       } else {
+        // failed transaction
+        await insertTransactionFromObject(transaction_object, null, isConnected);
       }
 
       return responseData;

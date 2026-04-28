@@ -52,6 +52,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
         JSON.stringify(data?.workOrderResponse?.data),
         data?.workOrderResponse?.data?.work_order_id,
+        data?.mobileTranslog?.transaction_id
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateWorkOrderDb(data?.workOrderResponse?.data, clientId);
@@ -118,6 +119,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
         JSON.stringify(data?.workOrderResponse?.data),
         data?.workOrderResponse?.data?.work_order_id,
+        data?.mobileTranslog?.transaction_id
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateWorkOrderDb(data?.workOrderResponse?.data, data?.workOrderResponse?.data?.work_order_id);
@@ -229,6 +231,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.notesResponse?.note_id,
         JSON.stringify(data),
+        data?.notesResponse?.note_id,
+        data?.mobileTranslog?.transaction_id
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await upDateNotesAfterAsyn(transID, data?.notesResponse, clientId, type);
@@ -244,6 +248,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.notesResponse?.note_id,
         JSON.stringify(data),
+        data?.notesResponse?.note_id,
+        data?.mobileTranslog?.transaction_id
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await insertOrUpdateNotesToDbTransactionUploader(data?.notesResponse);
@@ -276,6 +282,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.tag?.tagsResponse?.tag_id,
         JSON.stringify(data),
+        data?.tag?.tagsResponse?.tag_id,
+        data?.tag?.mobileTranslog?.transaction_id,
       );
       await UpdateTransactionInUUID(data?.tag, transID, clientId);
       await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
@@ -440,13 +448,13 @@ export const getTransactions = () => {
   });
 };
 
-export const UpdateTransactionFun = (transId, indexID, data, serverId) => {
+export const UpdateTransactionFun = (transId, indexID, data, serverId, serverTransactionId = 0) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? WHERE transaction_id = ?',
-          [true, indexID, data, serverId, transId],
+          'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? , server_transaction_id = ? WHERE transaction_id = ?',
+          [true, indexID, data, serverId, serverTransactionId, transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);

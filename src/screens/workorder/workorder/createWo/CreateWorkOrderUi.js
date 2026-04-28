@@ -498,8 +498,10 @@ const roundUpToNextHalfHour = timeString => {
           }
         }
       }
-      const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
-      let result = null;
+      const automation_workflows = res?.data?.workOrderResponse?.data?.autoworkflows
+      const autoWkflwData = Array.isArray(automation_workflows)
+        ? automation_workflows : [];
+      
 
       autoWkflwData?.flatMap(async innerArray => {
         await insertWorkflowData(innerArray);

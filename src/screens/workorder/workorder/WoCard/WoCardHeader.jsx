@@ -58,14 +58,14 @@ const WoCardHeader = ({
             numberOfLines={1}
             style={[
               styles.woNameText2(fontSize),
-              { flexShrink: 1 }
+              // { flexShrink: 1 }
             ]}
           >
             {name}
           </Text>
           <Text 
           testID={work_order_test_ids.work_order_card_interface_number}
-            style={styles.woNameTextname(fontSize)}
+            style={[styles.woNameTextname(fontSize),{ flexShrink: 1 }]}
             numberOfLines={1}>
             #{headerNumber}
           </Text>
