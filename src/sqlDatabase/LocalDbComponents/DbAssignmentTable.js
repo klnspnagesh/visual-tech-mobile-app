@@ -261,7 +261,6 @@ export const insertWOinAssignmentTableOffline = async (
         },
       );
     });
-    console.log(techAssignments,'techAssignments')
     assignmentsData.push(...techAssignments);
   }
 

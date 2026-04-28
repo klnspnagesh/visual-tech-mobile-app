@@ -33,14 +33,11 @@ export const useWorkOrderListStore = create(
      */
     addAssignmentWithDetails: (wo) =>
       set((state) => {
-        console.log(wo,'uhdcubecujbgefcedfce')
         // ✅ normalize ids (handles assignment_id vs assignmentId)
         const assignmentIdRaw = wo?.assignmentId ?? wo?.assignment_id;
         const woIdRaw = wo?.id ?? wo?.work_order_id;
-console.log(assignmentIdRaw,woIdRaw,'assignmentIdRaw')
         const assignmentId = MathTruncStringHandler(assignmentIdRaw);
         const woId = MathTruncStringHandler(woIdRaw);
-console.log()
         if (!assignmentId) return;
 
         const {
@@ -62,12 +59,10 @@ console.log()
           scheduled_time:
             normalizeTime(wo?.Technician?.[0]?.scheduled_time) || '00:00:00Z',
         };
-console.log(listItem,'uhwsdusfcusc')
         // ✅ UPSERT in main list
         const idx = state.allWoAssignAndWoIds.findIndex(
           (item) => MathTruncStringHandler(item.assignmentId) === assignmentId
         );
-console.log(idx,'iesfihnefchniknhfsecefs')
         if (idx === -1) {
           state.allWoAssignAndWoIds.push(listItem);
         } else {
@@ -82,7 +77,6 @@ console.log(idx,'iesfihnefchniknhfsecefs')
         const midx = state.allWoAssignAndWoIdsMaster.findIndex(
           (item) => MathTruncStringHandler(item.assignmentId) === assignmentId
         );
-console.log(midx,'irjnfihnedgvikedv')
         if (midx === -1) {
           state.allWoAssignAndWoIdsMaster.push({ ...listItem }); // clone so not same ref
         } else {
@@ -93,7 +87,6 @@ console.log(midx,'irjnfihnedgvikedv')
         }
         // ✅ Upsert normalized entities (this part was already fine)
         state.workOrdersById[assignmentId] = metaFields;
-console.log(Customer,contact,equipments,notes,attachments,Technician,tags,'dbdhrdtghbsfbdnhtrdhrtdg')
         state.assignments[assignmentId] = {
           woId,
           customerId: Customer?.id,
@@ -202,29 +195,23 @@ console.log(Customer,contact,equipments,notes,attachments,Technician,tags,'dbdhr
 
     upsertNotesById: (notesArray, woId) =>
       set((state) => {
-        console.log(notesArray,'notesArray')
         notesArray.forEach(note => {
           if (!note || note.note_id == null) return;
           const id = MathTruncStringHandler(note.note_id);
           state.notesById[id] = note;
         });
         // After upserting notes, ensure the assignment's noteIds are in sync
-        console.log(woId,'ihedfuhbegfbujbehfuje')
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
-          console.log(assignment,'uhdbujbefhbur')
           return String(assignment.woId) === String(woId);
         });
-console.log(assignmentEntry,'assignmentEntry')
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          console.log(assignment,'assignment')
           const existingNoteIds = new Set(assignment.noteIds);
           notesArray.forEach(note => {
             if (note && note.note_id != null) {
               existingNoteIds.add(MathTruncStringHandler(note.note_id));
             }
           });
-          console.log(existingNoteIds,'existingNoteIds')
           state.assignments[assignmentId] = {
             ...assignment,
             noteIds: Array.from(existingNoteIds),
@@ -435,7 +422,6 @@ console.log(assignmentEntry,'assignmentEntry')
      * Reset everything
      */
     resetAllWorkOrdersFromStore: () => {
-      console.log('deleteeeeeeeeeeeeeee')
       useWorkOrderDetailsStore.getState().clearDetailsData(); 
       set((state) => {
         state.assignments = {};

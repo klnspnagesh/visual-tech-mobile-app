@@ -393,9 +393,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      console.log(sanitizedInpObj,'sanitizedInpObj')
       const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);   
-      console.log(res,'rguhbrguvbhgerg')   
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -1478,7 +1476,6 @@ const handleChangeText = (value, item) => {
       const res = await CreateWoFun();
       await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
-      console.log(res,route,'ujfhvujhbrdihvidhrivdr')
       if (res.success) {
         enableBackButton(navigation)
 scrollToOriginal();
@@ -1491,7 +1488,6 @@ scrollToOriginal();
       const response_assignment = res?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
         item?.technician_code == Tech_Id
       )
-      console.log(response_assignment,'response_assignment')
       const woName = getWorkOrderName();
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,

@@ -1075,7 +1075,6 @@ export const getWorkordersByEquipment = async (
         `Failed to fetch customers: ${response.status} ${errorText}`,
       );
     }
-console.log(resJson,'resJsonresJson')
     const resJson = await response.json();
     return resJson;
   } catch (error) {
