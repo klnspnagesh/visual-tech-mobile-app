@@ -25,6 +25,7 @@ import CustomIcon from '../../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../../components/organisms/DataSyncModal';
 import { scale } from '../../../utils/Responsive';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
