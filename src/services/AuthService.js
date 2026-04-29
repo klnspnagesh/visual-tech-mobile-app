@@ -25,7 +25,6 @@ import {
 } from '../utils/constants';
 import {
   getCurrentTimeWithOffset,
-  getLoginTimeStampStorageAsync,
   saveUserInLocalStorageAsync,
 } from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -34,15 +33,12 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import Environment, { jiraURL } from '../config/Environment';
-import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
-import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from './AttachServices';
+export { getWoThumbnails, getWoOriginalImages, getWoAttachmentLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -1038,129 +1034,6 @@ export const downloadAttachmentsAsync = async requestData => {
   }
 };
 
-export const getWoThumbnails = async woNo => {
-  try {
-         const TechncianDate = await getLoginTimeStampStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
-    let modifiedDate = ''
-    if(TechncianDate) {
-      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
-    } else {
-      modifiedDate = ""
-    }
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getWoOriginalImages = async woNo => {
-  try {
-         const TechncianDate = await getLoginTimeStampStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
-    let modifiedDate = null
-    if(TechncianDate) {
-      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
-    } else {
-      modifiedDate = ""
-    }
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl +
-      `/attachment/getoriginalattachment/${Number(woNo)}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getWoAttachmentLinks = async woNo => {
-  try {
-
-
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    const url =
-      Environment.middleWareUrl +
-      `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers,
-    });
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-
-    throw error;
-  }
-};
-export const getMediaOriginalImg = async id => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
@@ -1290,83 +1163,6 @@ export const getSpecificUserDetails = id => {
   });
 };
 
-// export const originalWoDownLoadAttachments = async (inputList, woId) => {
-//   try {
-//     for (const attachment of inputList) {
-//       const localFileThumbnail = await storeLocalDeviceAttachments(
-//         attachment.filename,
-//         attachment.thumbnail_content,
-//       );
-
-//       const localFileOriginal = await storeLocalDeviceAttachments(
-//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
-//         attachment.content,
-//       );
-
-//       const attachmentsUpload = await insertAttachment(
-//         attachment,
-//         localFileThumbnail,
-//         localFileOriginal,
-//       );
-//     }
-//   } catch (error) {
-//   }
-// };
-
-
-
-export const originalWoDownLoadAttachments = async (inputList, woId) => {
-  try {
-    const updatedList = [];
-    for (const attachment of inputList) {
-      if (isVideo(attachment?.file_type)) {
-        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
-        if(!sasUrl) continue;
-        await insertAttachment(
-          attachment,
-          attachment?.path_url,
-          sasUrl,
-        );
-        // ✅ Push video attachment to updatedList before continuing
-        const updatedAttachObj = {
-          ...attachment,
-          path_url: attachment?.path_url,
-          original_path_url: sasUrl,
-        };
-        updatedList.push(updatedAttachObj);
-        continue;
-      }
-
-      const localFileThumbnail = await storeLocalDeviceAttachments(
-        attachment.filename,
-        attachment.thumbnail_content,
-      );
-
-      const localFileOriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original')
-          ? attachment?.filename
-          : 'original_' + attachment.filename,
-        attachment.content,
-      );
-
-      const attachmentsUpload = await insertAttachment(
-        attachment,
-        localFileThumbnail,
-        localFileOriginal,
-      );
-
-      const updatedAttachObj = {
-        ...attachment,
-        path_url: localFileThumbnail,
-        original_path_url: localFileOriginal,
-      };
-      updatedList.push(updatedAttachObj);
-    }
-    return updatedList;
-  } catch (error) {
-    throw error;
-  }
-};
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {

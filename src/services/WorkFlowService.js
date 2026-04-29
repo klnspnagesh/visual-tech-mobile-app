@@ -33,6 +33,7 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { postAttachmentUUID } from './AttachServices';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
@@ -222,17 +223,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     let res = null;
     if (netState.isConnected) {
       try {
-        const response = await fetch(requestUrl, {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          body: JSON.stringify(newObj),
-        });
-        const resJson = await response.json();
-        res = resJson;
+        res = await postAttachmentUUID(newObj);
       } catch (fetchError) {
         console.error(
           'Error during ReactNativeBlobUtil fetch:',
@@ -1535,32 +1526,6 @@ export const InsertWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
-export const getworkFlowsAttachments = async (
-  sono,
-  workorder_workflow_id,
-  work_order_step_id,
-) => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(
-            sono,
-          )}/${MathTruncHandler(workorder_workflow_id)}/${work_order_step_id}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
-};
-
 export const getEquipmentWorkFlows = async equipmentId => {
   try {
     const res = await ReactNativeBlobUtil.fetch(
@@ -1583,27 +1548,6 @@ export const getEquipmentWorkFlows = async equipmentId => {
   }
 };
 
-export const getEquipmentLibrary = async equipmentId => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const workflowUpDateStep = async (
   woWorkflowid,

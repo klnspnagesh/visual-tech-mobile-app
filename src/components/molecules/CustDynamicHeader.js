@@ -60,10 +60,9 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -228,18 +227,7 @@ const handleMediaCaptured = async (video, type) => {
         ? uploadUri.replace('file://', '')
         : uploadUri;
     
-      const task = ReactNativeBlobUtil.fetch(
-        'PUT',
-        upload_url,
-        {
-          'Content-Type': 'application/octet-stream',
-          'x-ms-blob-type': 'BlockBlob',
-        },
-        ReactNativeBlobUtil.wrap(filePath),
-      );
-    
-      // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
-      task.uploadProgress((written, total) => {
+      await uploadVideoToAzureBlob(filePath, upload_url, (written, total) => {
         const now     = Date.now();
         const elapsed = (now - speedLastTime) / 1000;
         const delta   = written - speedLastWritten;
@@ -253,16 +241,7 @@ const handleMediaCaptured = async (video, type) => {
           up.target = percent;
         }
       });
-    
-      const resp = await task;
-    
-      if (resp?.respInfo?.status !== 201) {
-        const text = typeof resp?.text === 'function'
-          ? await resp.text()
-          : '';
-        throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
-      }
-    
+
       // ensure progress reaches 90 smoothly
       up.target = 90;
     

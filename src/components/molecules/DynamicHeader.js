@@ -79,13 +79,12 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 
 const formatSpeed = (bps) => {
@@ -416,18 +415,7 @@ try {
     ? uploadUri.replace('file://', '')
     : uploadUri;
 
-  const task = ReactNativeBlobUtil.fetch(
-    'PUT',
-    upload_url,
-    {
-      'Content-Type': 'application/octet-stream',
-      'x-ms-blob-type': 'BlockBlob',
-    },
-    ReactNativeBlobUtil.wrap(filePath),
-  );
-
-  // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
-  task.uploadProgress((written, total) => {
+  await uploadVideoToAzureBlob(filePath, upload_url, (written, total) => {
     const now     = Date.now();
     const elapsed = (now - speedLastTime) / 1000;
     const delta   = written - speedLastWritten;
@@ -441,15 +429,6 @@ try {
       up.target = percent;
     }
   });
-
-  const resp = await task;
-
-  if (resp?.respInfo?.status !== 201) {
-    const text = typeof resp?.text === 'function'
-      ? await resp.text()
-      : '';
-    throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
-  }
 
   // ensure progress reaches 90 smoothly
   up.target = 90;

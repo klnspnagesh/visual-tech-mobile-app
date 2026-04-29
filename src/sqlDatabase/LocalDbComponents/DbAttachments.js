@@ -1,14 +1,10 @@
 import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
-  ACCEPT,
-  APIMETHODS,
-  CONTENT_TYPE,
   ContentTypes,
   notesTagsTypes,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
@@ -17,8 +13,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
-import { getToken } from '../../store/globalStore';
+import { deleteAttachmentRecord, getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -778,29 +773,11 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       isConnected,
     );
     if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              attachId,
-              uuidNo,
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {
-          throw new Error('Failed to delete Attachment online');
-        });
-
-      return res;
+      const resJson = await deleteAttachmentRecord(attachId, uuidNo);
+      if (resJson.success) {
+        await UpdateTransactionFun(isConnected, attachId, uuidNo, JSON.stringify(resJson));
+      }
+      return resJson;
     }
   } catch (error) {
     return {success: false, error: error.message};

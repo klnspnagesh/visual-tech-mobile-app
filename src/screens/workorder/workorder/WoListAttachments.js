@@ -22,7 +22,7 @@ import {
   getWoOriginalImages,
   getWoThumbnails,
   originalWoDownLoadAttachments,
-} from '../../../services/AuthService';
+} from '../../../services/AttachServices';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';

@@ -1,14 +1,99 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE} from "../utils/constants";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE, Req_Failed_Status } from "../utils/constants";
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from './AuthService';
-import { insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+export const getWoThumbnails = async woNo => {
+  try {
+    const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
+    const modifiedDate = TechncianDate ? `?modified_date=${encodeURIComponent(TechncianDate)}` : '';
+    const url = Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}${modifiedDate}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
+    });
+    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoOriginalImages = async woNo => {
+  try {
+    const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
+    const modifiedDate = TechncianDate ? `?modified_date=${encodeURIComponent(TechncianDate)}` : '';
+    const url = Environment.ninePackUrl + `/attachment/getoriginalattachment/${Number(woNo)}${modifiedDate}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
+    });
+    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWoAttachmentLinks = async woNo => {
+  try {
+    const url = Environment.middleWareUrl + `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
+    });
+    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getMediaOriginalImg = async id => {
+  try {
+    const url = Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
+    });
+    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
+    return await response.json();
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const originalWoDownLoadAttachments = async (inputList, woId) => {
+  try {
+    const updatedList = [];
+    for (const attachment of inputList) {
+      if (isVideo(attachment?.file_type)) {
+        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
+        if (!sasUrl) continue;
+        await insertAttachment(attachment, attachment?.path_url, sasUrl);
+        updatedList.push({ ...attachment, path_url: attachment?.path_url, original_path_url: sasUrl });
+        continue;
+      }
+      const localFileThumbnail = await storeLocalDeviceAttachments(attachment.filename, attachment.thumbnail_content);
+      const localFileOriginal = await storeLocalDeviceAttachments(
+        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
+        attachment.content,
+      );
+      await insertAttachment(attachment, localFileThumbnail, localFileOriginal);
+      updatedList.push({ ...attachment, path_url: localFileThumbnail, original_path_url: localFileOriginal });
+    }
+    return updatedList;
+  } catch (error) {
+    throw error;
+  }
+};
+import { insertAttachment, insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
-import { saveLoginTimeStampAsync } from './LocalStorage';
+import { getLoginTimeStampStorageAsync, saveLoginTimeStampAsync } from './LocalStorage';
+import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
@@ -225,6 +310,36 @@ export async function uploadLargeVideoToAzure({
 }
 
 /**
+ * Single-PUT upload to Azure Blob Storage with progress callback.
+ * `onProgress(written, total)` is called as bytes are sent.
+ */
+export const uploadVideoToAzureBlob = async (filePath, uploadUrl, onProgress) => {
+  const cleanPath = filePath.startsWith('file://') ? filePath.slice(7) : filePath;
+
+  const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
+    'PUT',
+    uploadUrl,
+    {
+      'Content-Type': 'application/octet-stream',
+      'x-ms-blob-type': 'BlockBlob',
+    },
+    ReactNativeBlobUtil.wrap(cleanPath),
+  );
+
+  task.uploadProgress((written, total) => {
+    onProgress?.(written, total);
+  });
+
+  const resp = await task;
+  const status = resp?.respInfo?.status;
+
+  if (status !== 201) {
+    const text = typeof resp?.text === 'function' ? await resp.text() : '';
+    throw new Error(`Upload failed [${status}]: ${text}`);
+  }
+};
+
+/**
  * Request a SAS upload URL from the backend.
  * Pass the same `idempotencyKey` (uuid) on retry so the server returns the
  * same URL rather than creating a duplicate entry.
@@ -280,6 +395,82 @@ export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => 
   }
 };
 
+
+/**
+ * POST image/document attachment record to the backend.
+ * Used by PostAttachMediaAsync for images (ninePackUrl).
+ */
+export const postAttachmentUUID = async (newObj) => {
+  const response = await fetch(
+    Environment.ninePackUrl + '/attachment/AddAttachmentUUID',
+    {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(newObj),
+    },
+  );
+  return await response.json();
+};
+
+/**
+ * DELETE an attachment record via the transactional ninePackUrl endpoint.
+ * Used by DeleteAttachmnetById (DbAttachments).
+ */
+export const deleteAttachmentRecord = async (attachId, uuidNo) => {
+  const requestUrl =
+    Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+  return await ReactNativeBlobUtil.fetch(
+    APIMETHODS.DELETE,
+    requestUrl,
+    {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${getToken()}`,
+    },
+  ).then(resp => resp.json());
+};
+
+export const getWorkFlowsAttachments = async (sono, workorder_workflow_id, work_order_step_id) => {
+  try {
+    const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.GET,
+      Environment.ninePackUrl +
+        `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(sono)}/${MathTruncHandler(workorder_workflow_id)}/${work_order_step_id}`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+    )
+      .then(resp => resp.json())
+      .then(resJson => resJson);
+    return res;
+  } catch (error) {}
+};
+
+export const getEquipmentLibrary = async equipmentId => {
+  try {
+    const res = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.GET,
+      Environment.ninePackUrl +
+        `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
+      {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+    )
+      .then(resp => resp.json())
+      .then(resJson => resJson);
+    return res;
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 

@@ -4,19 +4,21 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
-  getMediaOriginalImg,
   getRefAllMedia,
   getCustOriginalEquip,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
-  originalWoDownLoadAttachments,
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
-  getWoThumbnails,
-  getWoOriginalImages,
-  getWoAttachmentLinks,
 } from '../../services/AuthService';
+import {
+  getMediaOriginalImg,
+  getWoAttachmentLinks,
+  getWoOriginalImages,
+  getWoThumbnails,
+  originalWoDownLoadAttachments,
+} from '../../services/AttachServices';
 
 import {
   getLoginTimeStampStorageAsync,
