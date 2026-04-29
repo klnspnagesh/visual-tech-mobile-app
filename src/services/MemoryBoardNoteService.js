@@ -1,11 +1,13 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, TOKEN} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
 import {
   getTransactionIdFun,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
@@ -81,28 +83,30 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();
+  const action_type = InpObj?.recent_view_id === 0 ? 'Add' : 'Edit';
+  const hasRecentViewId = Boolean(InpObj?.recent_view_id);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     let response = {};
     InpObj = {
       ...InpObj,
-      uuid: uuidNo,
+      uuid: hasRecentViewId ? InpObj?.recent_view_id : uuidNo,
       device_local_db_id : 2,
       action : APIMETHODS.POST,
       };
     const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
-    await addTransactionInUUID('', uuidNo);
-
-    await insertTransactionFun(
-      'Memory Board Note',
-      InpObj?.recent_view_id === 0 ? 'Add' : 'Edit',
-      InpObj?.recent_view_id !== 0 ? InpObj?.recent_view_id : uuidNo,
-      false,
-      uuidNo,
-      requestUrl,
-      InpObj,
-      network,
-    );
+    const transaction_object = {
+      table_name: tableName?.memory_board_note,
+      transaction_type: action_type,
+      index_id: hasRecentViewId ? InpObj?.recent_view_id : 0,
+      server_sync: false,
+      // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
+      client_id: hasRecentViewId ? InpObj?.recent_view_id : uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(InpObj),
+      priority: priorityValc(action_type),
+      // exchangeId: '',
+    }
     const transId = await getTransactionIdFun(uuidNo);
     if (network) {
       try {
@@ -119,17 +123,21 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
 
         const resJson = await apiResponse.json();
         if (resJson?.success) {
-          await UpdateTransactionFun(
-            transId?.[0]?.transaction_id,
-            '', // zero''
-            JSON.stringify(resJson?.data),
-            resJson?.data?.recentview?.recent_view_id,
-          );
+          await insertTransactionFromObject({
+            ...transaction_object,
+            server_transaction_id: resJson?.data?.mobileTranslog?.transaction_id,
+            server_sync: true,
+            server_id: resJson?.data?.recentview?.recent_view_id
+          }, resJson?.data?.uuidResponse, network);
+        } else {
+          await insertTransactionFromObject(transaction_object, null, network);
         }
         response = resJson;
       } catch (error) {
         throw new Error('Error fetching data');
       }
+    } else {
+      await insertTransactionFromObject(transaction_object, null, network);
     }
 
     return new Promise(async (resolve, reject) => {

@@ -66,7 +66,7 @@ export const createWorkOrderasync = async (
       device_local_db_id: transactionResultId,
       device_id: referenceType.device_id,
       action: action?.POST,
-      uuid: uuid,
+      uuid: activeUuid,
       reference_type: referenceType.WORK_ORDER,
       data: createWorkOrderData,
     };
@@ -113,7 +113,8 @@ export const createWorkOrderasync = async (
           ...transaction_object,
           server_transaction_id: responseData?.data?.mobileTranslog?.transaction_id,
           server_sync: true,
-          server_id: responseData?.data?.workOrderResponse?.data?.work_order_id
+          server_id: responseData?.data?.workOrderResponse?.data?.work_order_id,
+          interface_number: responseData?.data?.workOrderResponse?.data?.interface_number,
         }, responseData?.data?.uuidResponse, isConnected);
       } else {
         // failed transaction

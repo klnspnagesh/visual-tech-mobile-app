@@ -80,35 +80,25 @@ export const addWorkFlowNotesAsync = async (
         referenceId,
       )}&referenceType=${ReferenceType}&Uuid=${uuid}`;
     const actionType = noteID_exit ? 'Edit' : 'Add'
-      const transaction_object = {
-              table_name: 'Notes',
-              transaction_type: actionType,
-              index_id: id,
-              server_sync: false,
-              // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
-              client_id: uuid,
-              request_uri: requestUrl,
-              transaction_data: JSON.stringify(inpObj),
-              priority: priorityValc(actionType),
-              // exchangeId: '',
-            }
-    //  insertTransactionFun(
-    //   'Notes',
-    //   noteID_exit ? 'Edit' : 'Add',
-    //   id, // Zero
-    //   false,
-    //   uuid, // Client-UUID
-    //   requestUrl,
-    //   inpObj,
-    //   0,
-    // );
+    const transaction_object = {
+      table_name: 'Notes',
+      transaction_type: actionType,
+      index_id: id,
+      server_sync: false,
+      // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
+      client_id: noteID_exit ? noteID_exit : uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(inpObj),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
 
     // Check internet connection
     const obj = {
       device_local_db_id: 0, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: uuid,
+      uuid: noteID_exit ? noteID_exit : uuid,
       reference_type: refType ? refType : type,
       data: inpObj,
     };
@@ -154,22 +144,6 @@ export const addWorkFlowNotesAsync = async (
 
         insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
         
-        // UpdateTransactionFun(
-        //   isConnected,
-        //   resJson.data !== null && resJson.data?.notesResponse?.note_id !== null
-        //     ? Number(resJson.data?.notesResponse?.note_id)
-        //     : null, // zero
-        //   uuid, // uuid, // Client-TransactionId
-        //   resJson.data?.notesResponse
-        //     ? JSON.stringify(resJson.data?.notesResponse)
-        //     : null,
-        // );
-
-        // UpdateTransactionInUUID(
-        //   resJson?.data,
-        //   transId[0].transaction_id, // Client-TransactionId
-        //   uuid, // uuid,
-        // );
       }else{
          await insertTransactionFromObject(transaction_object, null, isConnected);
       }

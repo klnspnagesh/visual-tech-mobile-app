@@ -569,7 +569,7 @@ console.log('Processing:4', transaction.transaction_id);
     console.log('Processing:finally')
 
     // resetAllWorkOrdersFromStore();
-    await fetchOpenWoList()
+    // await fetchOpenWoList()
 
     
     setIsOfflineSyncing(false);

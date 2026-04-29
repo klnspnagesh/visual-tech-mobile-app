@@ -246,7 +246,7 @@ export const useWorkOrderListStore = create(
       set((state) => {
         if (!tag || tag.id == null) return;
 
-        const tagId = Number(tag.id);
+        const tagId = MathTruncStringHandler(tag.id);
         state.tagsById[tagId] = tag;
 
         // After upserting tag, ensure the assignment's tagIds are in sync
@@ -270,7 +270,7 @@ export const useWorkOrderListStore = create(
 
     deleteTagById: (tagId, woId) =>
       set((state) => {
-        const id = Number(tagId);
+        const id = MathTruncStringHandler(tagId);
         delete state.tagsById[id];
 
         const woIdStr = String(woId);
@@ -280,7 +280,7 @@ export const useWorkOrderListStore = create(
             if (String(assignment.woId) === woIdStr) {
               state.assignments[assignmentId] = {
                 ...assignment,
-                tagIds: assignment.tagIds.filter(tid => Number(tid) !== id),
+                tagIds: assignment.tagIds.filter(tid => MathTruncStringHandler(tid) !== MathTruncStringHandler(id)),
               };
             }
           }
