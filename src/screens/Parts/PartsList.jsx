@@ -115,12 +115,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod) => {
+    const handleSerialCheck = async (item, partNumber, costMethod, description) => {
         const isEnterTotalCost = costMethod === "7" && !item.matched;
 
         if(costMethod !== "7" ) {
         await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod)
+        await cartHandler(item, partNumber, costMethod, description)
         await serialCheck(item, partNumber)
     }
     if(costMethod === "7" && !item.matched) {
@@ -146,7 +146,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     }
 
-    const cartHandler = (item, partNumber, costMethod) => {
+    const cartHandler = (item, partNumber, costMethod, description = "") => {
         if(cartCounter[partNumber]?.count === 1 && !item.matched){
             deleteApiCallHandler({ part_number: partNumber });
         }
@@ -155,6 +155,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             operation: item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
+             description,
         });
     }
 
@@ -213,7 +214,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
-            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method);
+            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description);
         }
     }
 
@@ -262,7 +263,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }
 
    const handleEditCost = (cost, item, section) => {
-        
+        if(!/^\d{0,2}\.?\d{0,2}$/.test(cost)) return
+
         const totalCost = Number(item?.cost) + Number(item?.old_edit_cost)
         let errorMessage = "";
         if(Number(cost) > totalCost) {
@@ -395,7 +397,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
               handleSerialCheck(
                 item,
                 section?.part_number,
-                section?.cost_method
+                section?.cost_method,
+                section?.description
               )
             }
             onChangeText={(cost) =>

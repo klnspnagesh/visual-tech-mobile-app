@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@compdfkit_pdf_sdk/react_native": "^2.6.2",
+    "@d11/react-native-fast-image": "^8.13.0",
     "@google/genai": "^1.0.1",
     "@google/generative-ai": "^0.22.0",
     "@kesha-antonov/react-native-background-downloader": "^3.2.6",

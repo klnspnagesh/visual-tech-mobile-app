@@ -14,10 +14,10 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { scale } from '../../../utils/Responsive';
 
 const CartPreviewModal = ({ visible, onClose }) => {
-  const tabData = useTabData();
-  const RegistrycartCounter = tabData?.RegistrycartCounter || {};
+  const {cartCounter} = useTabData();
 
-  const cartData = Object.values(RegistrycartCounter);
+  const cartData = Object.entries(cartCounter)
+  .map(([key, value]) => ({ part_number:key, ...value }));
 
   const renderItem = ({ item }) => {
     return (

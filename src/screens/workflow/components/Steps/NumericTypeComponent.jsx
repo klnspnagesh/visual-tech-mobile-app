@@ -1106,7 +1106,7 @@ const isGeneralTextInput =
                               style={styles.contentCenterWithML10}>
                               <Text
                                 style={styles.selectStartTimeMedium}>
-                                Between
+                                To
                               </Text>
                             </View>
                           </View>
@@ -1201,8 +1201,8 @@ const isGeneralTextInput =
                           <View
                             style={styles.selectStartTime}>
                             <Text
-                              style={styles.selectStartTimeMedium}>
-                              Between
+                              style={[styles.selectStartTimeMedium, { paddingHorizontal: 10 }]}>
+                              To
                             </Text>
                           </View>
                           <Pressable
@@ -1360,7 +1360,7 @@ const isGeneralTextInput =
                             )}
                           </View>
                           <View style={styles.alignJustifyCenters}>
-                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>Between</Text>
+                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>To</Text>
                           </View>
                           <Pressable
                             onPress={openEndTimeModal}>
@@ -1535,8 +1535,8 @@ const isGeneralTextInput =
                                     )}
                                   </View>
                                 </View>
-                                <View>
-                                  <Text style={styles.betweenTextStyle}>Between</Text>
+                                <View style={[styles.alignJustifyCenters, styles.timeFrameToLabel]}>
+                                  <Text style={styles.betweenTextStyle}>To</Text>
                                 </View>
                                 <View style={styles.flexRowAlignCenter}>
                                   <Pressable disabled={statusData?.complete_status == 1} onPress={openEndTimeModal}>
@@ -2145,10 +2145,11 @@ const styles = StyleSheet.create({
   dateDisplay: (numeric_type) => ({
     display: numeric_type === 'Date' || numeric_type === 'Date/Time' ? 'none' : 'flex',
   }),
-  timeFrameInnerView: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  timeFrameInnerView: { flexDirection: 'row', alignItems: 'center' },
+  timeFrameToLabel: { marginVertical: 6 },
   timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
   timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
-  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, textAlign: 'center' },
   rowGap: { flexDirection: 'row', gap: 12 },
   ml4: { marginLeft: 4 },
   width58p: { width: "57%" },
