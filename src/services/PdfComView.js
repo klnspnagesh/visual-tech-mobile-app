@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+﻿import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -19,10 +19,10 @@ import {ContentTypes, notesTagsTypes} from '../utils/constants';
 import CommonHeader from '../utils/CommonHeader';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
-  PostAttachMediaAsync,
   updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
+import { PostAttachMediaAsync } from '../services/AttachmentServices';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
 import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';

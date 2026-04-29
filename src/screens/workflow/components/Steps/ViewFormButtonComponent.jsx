@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
+﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
@@ -10,7 +10,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
+import { PostAttachMediaAsync } from '../../../../services/AttachmentServices';
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';

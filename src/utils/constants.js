@@ -479,7 +479,7 @@ export const ChatScreen_Values = {
 
 export const Job = 'Job #000234';
 export const Telephone_Link = 'tel:1234567890';
-
+export const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
 export const Communications_Values = {
   neutralButton_label: 'Clear',
   neutralButton_textColor: 'green',

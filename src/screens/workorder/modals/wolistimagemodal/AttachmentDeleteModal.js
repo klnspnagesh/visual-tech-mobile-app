@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Text,
@@ -29,7 +29,7 @@ import {HandleModeChange} from '../../../../utils/OrientationChange';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { getImageUri, isVideo } from '../../workorder/workOrderUtils/WorkOrderUtils';
-import { deleteVideoAttachmentById } from '../../../../services/AttachServices';
+import { deleteVideoAttachmentById } from '../../../../services/AttachmentServices';
 import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';

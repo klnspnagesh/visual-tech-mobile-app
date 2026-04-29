@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Modal,
@@ -23,7 +23,7 @@ import {
 import RNFS from 'react-native-fs';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import Colors from '../../../utils/Colors';
-import {PostAttachMediaAsync} from '../../../services/WorkFlowService';
+import {PostAttachMediaAsync} from '../../../services/AttachmentServices';
 import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';

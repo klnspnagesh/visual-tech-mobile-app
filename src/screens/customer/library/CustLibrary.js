@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -23,7 +23,7 @@ import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';

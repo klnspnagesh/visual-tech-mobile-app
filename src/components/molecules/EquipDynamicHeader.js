@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+﻿import React, { useRef } from 'react';
 import {
   View,
   Text,
@@ -36,7 +36,7 @@ import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {PostAttachMediaAsync, insertAttachmentLinks} from '../../services/AttachmentServices';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import {
@@ -49,7 +49,7 @@ import useIsConnected from '../atoms/useIsConnected';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {Video} from 'react-native-compressor';
 import RNFS from 'react-native-fs';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
@@ -59,7 +59,7 @@ import AddIcon from '../../assets/Images/plus.svg';
 import {MathTruncHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachmentServices';
 import Strings from '../../utils/Strings';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
@@ -365,11 +365,7 @@ const handleMediaCaptured = async (video, type) => {
         sasUrl,
       );
 
-      if (Array.isArray(attachmentlinkRecords)) {
-        for (const attachLink of attachmentlinkRecords) {
-          await insertAttachmentLink(attachLink);
-        }
-      }
+      await insertAttachmentLinks(attachmentlinkRecords);
 
       useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
         ...attachmentRecord,

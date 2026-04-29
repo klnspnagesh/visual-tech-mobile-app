@@ -1,4 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
+﻿import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import {
   CONTENT_TYPE,
@@ -38,7 +38,7 @@ import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from 
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
-export { getWoThumbnails, getWoOriginalImages, getWoAttachmentLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachServices';
+export { getWoThumbnails, getWoOriginalImages, getWoAttachmentLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   View,
   Image,
@@ -21,8 +21,9 @@ import {
   getWoAttachmentLinks,
   getWoOriginalImages,
   getWoThumbnails,
+  insertAttachmentLinks,
   originalWoDownLoadAttachments,
-} from '../../../services/AttachServices';
+} from '../../../services/AttachmentServices';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -33,9 +34,9 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { getAttachmentByWoId, insertAttachmentLink } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 
 const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigation }) => {
@@ -115,11 +116,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
 
         const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
         try {
-          if (Array.isArray(WoAttachmentLinks?.data)) {
-            for (const attachLink of WoAttachmentLinks.data) {
-              await insertAttachmentLink(attachLink);
-            }
-          }
+          await insertAttachmentLinks(WoAttachmentLinks?.data);
         } catch (error) {
           console.error(error, 'insertAttachmentLink error');
         }

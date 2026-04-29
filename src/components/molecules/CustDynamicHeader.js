@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, {useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -36,7 +36,7 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
+import {PostAttachMediaAsync, insertAttachmentLinks} from '../../services/AttachmentServices';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
@@ -46,7 +46,7 @@ import {
 } from '../organisms/CompressFunction';
 import {Video} from 'react-native-compressor';
 import {getUserFromStorageAsync} from '../../services/LocalStorage';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
@@ -60,7 +60,7 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachmentServices';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
@@ -302,11 +302,7 @@ const handleMediaCaptured = async (video, type) => {
 
     await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl);
 
-    if (Array.isArray(attachmentlinkRecords)) {
-      for (const attachLink of attachmentlinkRecords) {
-        await insertAttachmentLink(attachLink);
-      }
-    }
+    await insertAttachmentLinks(attachmentlinkRecords);
 
     EventRegister.emit('EventListener for Customer Library add', {
       ...attachmentRecord,

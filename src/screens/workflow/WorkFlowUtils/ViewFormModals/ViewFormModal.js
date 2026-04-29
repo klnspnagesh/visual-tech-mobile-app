@@ -1,4 +1,4 @@
-import React, {useState, useCallback, useRef, useEffect } from 'react';
+﻿import React, {useState, useCallback, useRef, useEffect } from 'react';
 import {
   View,
   StyleSheet,
@@ -23,7 +23,7 @@ import { getPdfmapping_fields } from '../viewFormUtils';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
+import { PostAttachMediaAsync } from '../../../../services/AttachmentServices';
 import Colors from '../../../../utils/Colors';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import Strings from '../../../../utils/Strings';

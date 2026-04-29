@@ -1,4 +1,4 @@
-import React, {useState,useEffect, useMemo, useRef} from 'react';
+﻿import React, {useState,useEffect, useMemo, useRef} from 'react';
 import {
   View,
   Text,
@@ -62,8 +62,8 @@ import {
 } from '../organisms/CompressFunction';
 import VideoModal from '../../screens/workflow/VideoModal';
 import {Video} from 'react-native-compressor';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {PostAttachMediaAsync, insertAttachmentLinks} from '../../services/AttachmentServices';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -79,7 +79,7 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachmentServices';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -526,14 +526,10 @@ try {
           console.error('[Step 9] insertAttachment failed:', e);
         }
 
-        if (Array.isArray(attachmentlinkRecords)) {
-          for (const attachLink of attachmentlinkRecords) {
-            try {
-              await insertAttachmentLink(attachLink);
-            } catch (e) {
-              console.error('[Step 9] insertAttachmentLink failed:', e);
-            }
-          }
+        try {
+          await insertAttachmentLinks(attachmentlinkRecords);
+        } catch (e) {
+          console.error('[Step 9] insertAttachmentLink failed:', e);
         }
 
         if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {

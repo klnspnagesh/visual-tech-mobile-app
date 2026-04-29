@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, View } from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
@@ -24,9 +24,9 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import {
-  PostAttachMediaAsync,
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
+import { PostAttachMediaAsync } from '../../services/AttachmentServices';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';

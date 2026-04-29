@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+﻿import React, { useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -43,7 +43,7 @@ import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from
 import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';

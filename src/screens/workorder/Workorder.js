@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
@@ -17,8 +17,10 @@ import {
   getWoAttachmentLinks,
   getWoOriginalImages,
   getWoThumbnails,
+  insertAttachmentLinks,
   originalWoDownLoadAttachments,
-} from '../../services/AttachServices';
+  processEquipmentAttachments,
+} from '../../services/AttachmentServices';
 
 import {
   getLoginTimeStampStorageAsync,
@@ -44,7 +46,6 @@ import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
 import {FlatList, Platform, StatusBar,StyleSheet,View,useWindowDimensions} from 'react-native';
@@ -228,53 +229,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     );
   }
 
-const processEquipmentAttachments = async (equipmentList, workorderId) => {
-  if (!equipmentList?.length) return;
-
-  await Promise.all(
-    equipmentList.map(async item => {
-      const equipment_id = MathTruncStringHandler(item?.equipment_id);
-
-      try {
-        const [Woattachments, originalImagesOfWo, WoAttachmentLinks] =
-          await Promise.all([
-            getWoThumbnails(equipment_id),
-            getWoOriginalImages(equipment_id),
-            getWoAttachmentLinks(equipment_id),
-          ]);
-
-        const updatedAttachments = (Woattachments?.data || []).map(att => {
-          const originalImage = (originalImagesOfWo?.data || []).find(
-            img => img.attachment_id === att.attachment_id,
-          );
-
-          if (!originalImage) return att;
-
-          return {
-            ...att,
-            content: originalImage?.content,
-            work_order_id: 0,
-          };
-        });
-
-
-        // insert links
-        if (Array.isArray(WoAttachmentLinks?.data)) {
-          await Promise.all(
-            WoAttachmentLinks.data.map(link => insertAttachmentLink(link)),
-          );
-        }
-
-        // download originals
-        await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
-
-      } catch (err) {
-        console.error('equipment error:', equipment_id, err);
-      }
-    }),
-  );
-
-};
 
   const runCriticalBackgroundTasks = async (resList, woIds) => {
     const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
@@ -426,11 +380,7 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
         };
         }),
       );
-      if (Array.isArray(CustomerAttachmentLinks?.data)) {
-        for (const attachLink of CustomerAttachmentLinks.data) {
-          await insertAttachmentLink(attachLink);
-        }
-      }
+      await insertAttachmentLinks(CustomerAttachmentLinks?.data);
       await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
       console.error(bgError,'bgError in fetchMediaapi');

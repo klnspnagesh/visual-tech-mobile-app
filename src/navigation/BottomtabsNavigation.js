@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+﻿import React, {useEffect, useRef} from 'react';
 import {
   StatusBar,
   StyleSheet,
@@ -52,7 +52,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers } from '../services/AttachServices';
+import { syncAttachmentsForCustomers } from '../services/AttachmentServices';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 
 const Tab = createBottomTabNavigator();

@@ -1,4 +1,4 @@
-import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
+﻿import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import {
   ContentTypes,
@@ -13,7 +13,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { deleteAttachmentRecord, getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { deleteAttachmentRecord, getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
@@ -253,7 +253,7 @@ export const updateAttachmentLink = async (
               serverAttachmentId?.created_by,
               serverAttachmentId?.created_date,
               serverAttachmentId?.attachment_link_id,
-              Number(serverAttachmentId?.primary) || 0,
+              Number(serverAttachmentId?.is_primary ?? serverAttachmentId?.primary) || 0,
               uuid_id,            // old uuid
               serverAttachmentId?.reference_id,
               serverAttachmentId?.reference_type,
@@ -688,7 +688,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
 
               const updateValues = [
                 attachmentLinkData.sponsor_id,
-                Number(attachmentLinkData.primary ?? 0),
+                Number(attachmentLinkData.is_primary ?? attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
                 attachmentLinkData.attachment_id,
@@ -726,7 +726,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 attachmentLinkData.reference_id,
                 attachmentLinkData.reference_type,
                 attachmentLinkData.attachment_id,
-                Number(attachmentLinkData.primary ?? 0),
+                Number(attachmentLinkData.is_primary ?? attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
                 attachmentLinkData?.attachment_link_id

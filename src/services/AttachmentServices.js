@@ -1,9 +1,31 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, Req_Failed_Status } from "../utils/constants";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, notesTagsTypes, Req_Failed_Status } from "../utils/constants";
+import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import db from '../sqlDatabase/SqliteMainDb';
+import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
+import NetInfo from '@react-native-community/netinfo';
+import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import moment from 'moment';
+import { getLoginTimeStampStorageAsync, saveLoginTimeStampAsync } from './LocalStorage';
+import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import Strings from '../utils/Strings';
+import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
+export const insertAttachmentLinks = async (links) => {
+  if (!Array.isArray(links)) return;
+  for (const link of links) {
+    await insertAttachmentLink(link);
+  }
+};
+
 export const getWoThumbnails = async woNo => {
   try {
     const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
@@ -88,14 +110,7 @@ export const originalWoDownLoadAttachments = async (inputList, woId) => {
     throw error;
   }
 };
-import { insertAttachment, insertAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import moment from 'moment';
-import { getLoginTimeStampStorageAsync, saveLoginTimeStampAsync } from './LocalStorage';
-import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import Strings from '../utils/Strings';
-import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+
 
 export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
   try {
@@ -134,180 +149,10 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
 // (binary, no encoding overhead). After all blocks succeed we commit the list.
 // For smaller files we fall back to a single PUT (fewer round trips).
 //
-const SINGLE_PUT_THRESHOLD = 20 * 1024 * 1024;  // 20 MB
-const BLOCK_SIZE            =  4 * 1024 * 1024;  //  4 MB per block
-const UPLOAD_CONCURRENCY    = 4;                  // parallel block uploads
-const BLOCK_TIMEOUT_MS      = 90_000;             // 90 s per block
-const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
-const MAX_BLOCK_RETRIES     = 3;
 
-/** Upload one block with retry. Reads `size` bytes at `offset` from `filePath`. */
-async function uploadOneBlock(filePath, blockId, blockUrl, offset, size) {
-  const cleanPath = filePath.startsWith('file://')
-    ? filePath.replace('file://', '')
-    : filePath;
 
-  const start = Number(offset);
-  const end = start + Number(size) - 1;
 
-  if (!Number.isFinite(start) || !Number.isFinite(end)) {
-    throw new Error(`Invalid range: ${start} - ${end}`);
-  }
 
-  let lastErr;
-
-  for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
-    try {
-      const resp = await ReactNativeBlobUtil.fetch(
-        'PUT',
-        blockUrl,
-        {
-          'Content-Type': 'application/octet-stream',
-          'Content-Range': `bytes ${start}-${end}/*`,
-        },
-        ReactNativeBlobUtil.wrap(cleanPath),
-      );
-
-      const status = resp?.respInfo?.status;
-
-      if (status !== 201) {
-        const text = typeof resp?.text === 'function'
-          ? await resp.text()
-          : '';
-        throw new Error(`Block upload failed [${status}]: ${text}`);
-      }
-
-      return;
-    } catch (err) {
-      lastErr = err;
-
-      console.warn(
-        `[Azure Upload] Block ${blockId} attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`,
-        err.message
-      );
-
-      if (attempt < MAX_BLOCK_RETRIES - 1) {
-        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-      }
-    }
-  }
-
-  throw lastErr;
-}
-
-export async function uploadLargeVideoToAzure({
-  videoUri,
-  sasBlobUrl,
-  chunkSize = BLOCK_SIZE,
-  concurrency = UPLOAD_CONCURRENCY,
-  onProgress,
-}) {
-  const filePath = videoUri.startsWith('file://') ? videoUri.slice(7) : videoUri;
-
-  // ── 1. Stat the file ────────────────────────────────────────────────────────
-  let fileSize;
-  try {
-    const stat = await RNFS.stat(filePath);
-    fileSize = Number(stat.size);
-  } catch (e) {
-    throw new Error(`Cannot access video file: ${e.message}`);
-  }
-
-  onProgress?.(0, 0, fileSize);
-
-  // ── 2. Small-file fast path: single PUT (with retry) ───────────────────────
-  if (fileSize <= SINGLE_PUT_THRESHOLD) {
-    let lastErr;
-    for (let attempt = 0; attempt < MAX_BLOCK_RETRIES; attempt++) {
-      try {
-        const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
-          'PUT',
-          sasBlobUrl,
-          {
-            'Content-Type':   'application/octet-stream',
-            'x-ms-blob-type': 'BlockBlob',
-          },
-          ReactNativeBlobUtil.wrap(filePath),
-        );
-
-        task.uploadProgress((written, total) => {
-          onProgress?.(Math.round((written / total) * 100), written, total);
-        });
-
-        const resp   = await task;
-        const status = resp?.respInfo?.status;
-        if (status !== 201) {
-          const body = typeof resp?.text === 'function' ? await resp.text() : 'no body';
-          throw new Error(`Upload failed [${status}]: ${body}`);
-        }
-
-        onProgress?.(100, fileSize, fileSize);
-        return true;
-      } catch (err) {
-        lastErr = err;
-        console.warn(`[Azure Upload] Single PUT attempt ${attempt + 1}/${MAX_BLOCK_RETRIES} failed:`, err.message);
-        if (attempt < MAX_BLOCK_RETRIES - 1) {
-          onProgress?.(0, 0, fileSize); // reset progress for retry
-          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-        }
-      }
-    }
-    throw lastErr;
-  }
-
-  // ── 3. Large-file path: parallel block upload ───────────────────────────────
-  const totalBlocks = Math.ceil(fileSize / chunkSize);
-  // Block IDs must be base64-encoded and all the same length
-  const toBlockId = (i) => btoa(String(i).padStart(8, '0'));
-  const blockIds  = Array.from({ length: totalBlocks }, (_, i) => toBlockId(i));
-
-  // Split the SAS URL into base + query so we can append block params
-  const qIdx      = sasBlobUrl.indexOf('?');
-  const blobBase  = qIdx >= 0 ? sasBlobUrl.slice(0, qIdx) : sasBlobUrl;
-  const sasQuery  = qIdx >= 0 ? sasBlobUrl.slice(qIdx + 1) : '';
-  const blockUrl  = (id) =>
-    `${blobBase}?comp=block&blockid=${encodeURIComponent(id)}&${sasQuery}`;
-
-  let uploadedBytes = 0;
-
-  for (let batchStart = 0; batchStart < totalBlocks; batchStart += concurrency) {
-    const batchEnd = Math.min(batchStart + concurrency, totalBlocks);
-    await Promise.all(
-      Array.from({ length: batchEnd - batchStart }, async (_, j) => {
-        const i         = batchStart + j;
-        const offset    = i * chunkSize;
-        const blockSize = Math.min(chunkSize, fileSize - offset);
-        await uploadOneBlock(filePath, blockIds[i], blockUrl(blockIds[i]), offset, blockSize);
-        uploadedBytes += blockSize;
-        onProgress?.(Math.round((uploadedBytes / fileSize) * 100), uploadedBytes, fileSize);
-      }),
-    );
-  }
-
-  // ── 4. Commit the block list ─────────────────────────────────────────────────
-  const commitUrl = `${blobBase}?comp=blocklist&${sasQuery}`;
-  const blockListXml =
-    '<?xml version="1.0" encoding="utf-8"?>\n<BlockList>\n' +
-    blockIds.map(id => `  <Latest>${id}</Latest>`).join('\n') +
-    '\n</BlockList>';
-
-  const commitResp = await fetch(commitUrl, {
-    method: 'PUT',
-    headers: {
-      'Content-Type':           'application/xml',
-      'x-ms-blob-content-type': 'video/mp4',
-    },
-    body: blockListXml,
-  });
-
-  if (!commitResp.ok) {
-    const errBody = await commitResp.text().catch(() => '');
-    throw new Error(`Block-list commit failed [${commitResp.status}]: ${errBody}`);
-  }
-
-  onProgress?.(100, fileSize, fileSize);
-  return true;
-}
 
 /**
  * Single-PUT upload to Azure Blob Storage with progress callback.
@@ -434,43 +279,6 @@ export const deleteAttachmentRecord = async (attachId, uuidNo) => {
   ).then(resp => resp.json());
 };
 
-export const getWorkFlowsAttachments = async (sono, workorder_workflow_id, work_order_step_id) => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.GET,
-      Environment.ninePackUrl +
-        `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(sono)}/${MathTruncHandler(workorder_workflow_id)}/${work_order_step_id}`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-    )
-      .then(resp => resp.json())
-      .then(resJson => resJson);
-    return res;
-  } catch (error) {}
-};
-
-export const getEquipmentLibrary = async equipmentId => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.GET,
-      Environment.ninePackUrl +
-        `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-    )
-      .then(resp => resp.json())
-      .then(resJson => resJson);
-    return res;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
 
@@ -612,11 +420,7 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
             : attachment;
         });
 
-        if (Array.isArray(CustomerAttachmentLinks?.data)) {
-          for (const link of CustomerAttachmentLinks.data) {
-            await insertAttachmentLink(link);
-          }
-        }
+        await insertAttachmentLinks(CustomerAttachmentLinks?.data);
 
         await originalWoDownLoadAttachments(updatedAttachments);
 
@@ -632,5 +436,239 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
   } catch (error) {
     console.error('Error in syncAttachmentsForCustomers:', error);
   }
+};
+
+const selectUUID = async () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM Transactions',
+        [],
+        (_, {rows}) => {
+          resolve(rows.raw());
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
+};
+
+const insertAttachmentLinksfirsttime = async inpObj => {
+  try {
+    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+      return;
+    }
+    const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id);
+
+    const baseObj = {
+      sponsor_id: inpObj?.sponsor_id,
+      attachment_id: inpObj?.uuid_uuid, // temporary UUID
+      primary: 0,
+      created_by: inpObj?.created_by,
+      created_date: inpObj?.created_date,
+    };
+
+    let refs = [];
+
+    switch (inpObj?.reference_type) {
+      case notesTagsTypes?.work_order_workflow_step:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step, primary: 1 },
+          { id: MathTruncStringHandler(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.work_order:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order, primary: 1 },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.equipment:
+        refs = [
+          { id: MathTruncStringHandler(inpObj?.reference_id), type: notesTagsTypes?.equipment, primary: 1 },
+          { id: customer_id, type: notesTagsTypes?.customer },
+        ];
+        break;
+
+      case notesTagsTypes?.customer:
+        refs = [
+          { id: inpObj?.reference_id, type: notesTagsTypes?.customer, primary: 1 },
+        ];
+        break;
+
+      default:
+        return;
+    }
+
+    const localattachmentLinks = refs.map(r => ({
+      ...baseObj,
+      reference_id: r.id,
+      reference_type: r.type,
+      primary: r.primary ?? 0,
+    }));
+    // Sequential to avoid race condition: parallel SELECTs all see 0 rows → all INSERT → duplicates
+    await insertAttachmentLinks(localattachmentLinks);
+  } catch (err) {
+    console.error('insertAttachmentLinksfirsttime error', err);
+  }
+};
+
+export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
+  const netState = await NetInfo.fetch();
+  try {
+    let UpdatedDBStatus;
+    const newObj = {
+      file_type: inpObj.file_type,
+      filename: inpObj.filename,
+      content: inpObj?.content,
+      work_order_id: inpObj.reference_type === notesTagsTypes.equipment ? 0 : isNaN(Number(inpObj.work_order_id))
+        ? String(inpObj.work_order_id)
+        : Number(inpObj.work_order_id),
+      reference_id: isNaN(Number(inpObj.reference_id))
+        ? String(inpObj.reference_id)
+        : Number(inpObj.reference_id),
+      reference_type: inpObj.reference_type,
+      uuid_uuid: inpObj.uuid_uuid,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
+    };
+    const requestUrl =
+      Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
+
+    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
+    const results = await insertTransactionFun(
+      'attachment',
+      'Add',
+      0,
+      inpObj?.isConnected,
+      inpObj?.uuid_uuid,
+      requestUrl,
+      newObj,
+      inpObj?.isConnected,
+    );
+    const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
+    await UpdateTransactionIdInUUID(
+      transId[0]?.transaction_id,
+      inpObj?.uuid_uuid,
+    );
+    UpdatedDBStatus = await insertOrUpdateAttachment(
+      inpObj,
+      handleAttachmentTable,
+      inpObj?.isConnected,
+    );
+    await insertAttachmentLinksfirsttime(inpObj);
+    if (results.rowsAffected > 0) {
+      await selectUUID();
+    }
+
+    let res = null;
+    if (netState.isConnected) {
+      try {
+        res = await postAttachmentUUID(newObj);
+      } catch (fetchError) {
+        console.error(
+          'Error during ReactNativeBlobUtil fetch:',
+          fetchError.message || fetchError,
+        );
+        return false;
+      }
+    }
+    if (res?.success) {
+      const attachmentData = res?.data?.attachment?.attachResponses;
+      if (inpObj?.file_type?.toLowerCase() === 'signature') {
+        const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
+        const _bgList = _sBg[attachmentData?.reference_id]?.attachment_list ?? [];
+        _updateBg(attachmentData?.reference_id, {
+          attachment_list: _bgList.map(att =>
+            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+              ? { ...att, id: attachmentData?.attachment_id } : att
+          ),
+        });
+      }
+      await updateAttachment(
+        attachmentData,
+        inpObj?.uuid_uuid,
+        handleAttachmentTable,
+      );
+      if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+        for (const attachLink of res?.data?.attachment?.attachment_link) {
+          await updateAttachmentLink(attachLink, inpObj?.uuid_uuid);
+        }
+      }
+      if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
+        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+        getWoStatsBasedOnId(MathTruncStringHandler(attachmentData?.work_order_id), { attachment: true });
+      }
+      await UpdateTransactionFun(
+        inpObj?.isConnected,
+        attachmentData?.attachment_id != null
+          ? Number(attachmentData?.attachment_id)
+          : 0,
+        inpObj?.uuid_uuid,
+        res?.data ? JSON.stringify(res?.data) : null,
+      );
+
+      await UpdateTransactionInUUID(
+        res?.data?.attachment,
+        transId[0]?.transaction_id,
+        inpObj?.uuid_uuid,
+      );
+
+      return res;
+    } else if (
+      UpdatedDBStatus === 'inserted' ||
+      UpdatedDBStatus === 'updated'
+    ) {
+      return true;
+    } else {
+      return false;
+    }
+  } catch (error) {
+    return false;
+  }
+};
+
+export const processEquipmentAttachments = async (equipmentList) => {
+  if (!equipmentList?.length) return;
+
+  await Promise.all(
+    equipmentList.map(async item => {
+      const equipment_id = MathTruncStringHandler(item?.equipment_id);
+
+      try {
+        const [Woattachments, originalImagesOfWo, WoAttachmentLinks] =
+          await Promise.all([
+            getWoThumbnails(equipment_id),
+            getWoOriginalImages(equipment_id),
+            getWoAttachmentLinks(equipment_id),
+          ]);
+
+        const updatedAttachments = (Woattachments?.data || []).map(att => {
+          const originalImage = (originalImagesOfWo?.data || []).find(
+            img => img.attachment_id === att.attachment_id,
+          );
+
+          if (!originalImage) return att;
+
+          return {
+            ...att,
+            content: originalImage?.content,
+            work_order_id: 0,
+          };
+        });
+
+        await insertAttachmentLinks(WoAttachmentLinks?.data);
+
+        await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
+      } catch (err) {
+        console.error('equipment error:', equipment_id, err);
+      }
+    }),
+  );
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,7 @@ import {
 } from '../../../components/organisms/CompressFunction';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
-import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
+import { PostAttachMediaAsync } from '../../../services/AttachmentServices';
 
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';

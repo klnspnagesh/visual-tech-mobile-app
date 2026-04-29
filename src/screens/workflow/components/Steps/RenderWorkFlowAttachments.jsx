@@ -1,4 +1,4 @@
-import { View, Platform, Alert } from 'react-native'
+﻿import { View, Platform, Alert } from 'react-native'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
@@ -6,7 +6,7 @@ import { checkStepRules } from '../../CheckStepRules';
 import { APIMETHODS, ContentTypes, DocumentPickerTabs, notesTagsTypes } from '../../../../utils/constants';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
+import { PostAttachMediaAsync, insertAttachmentLinks } from '../../../../services/AttachmentServices';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
@@ -14,7 +14,6 @@ import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import {
   checkWorkOrderAttachmentExists,
   insertAttachment,
-  insertAttachmentLink,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
@@ -24,7 +23,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -618,11 +617,7 @@ try {
         sasUrl,
       );
 
-      if (Array.isArray(attachmentlinkRecords)) {
-        for (const attachLink of attachmentlinkRecords) {
-          await insertAttachmentLink(attachLink);
-        }
-      }
+      await insertAttachmentLinks(attachmentlinkRecords);
       
  if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
             const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
