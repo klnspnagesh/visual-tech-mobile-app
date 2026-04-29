@@ -13,6 +13,7 @@ import {
   getModifiedWoByDate,
 } from '../../services/AuthService';
 import {
+  formattedDateHandler,
   getMediaOriginalImg,
   getWoAttachmentLinks,
   getWoOriginalImages,
@@ -218,16 +219,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     }, 10000);
   }, [ filterWorkOrdersByDateRange]);
 
-  const formattedDateHandler = async () => {
-
-    const formattedLoginDate = moment()
-      .local()
-      .format('YYYY-MM-DD HH:mm:ssZ');
-    await saveLoginTimeStampAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-  }
 
 
   const runCriticalBackgroundTasks = async (resList, woIds) => {
