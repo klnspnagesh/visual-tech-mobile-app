@@ -34,6 +34,7 @@ export const createWorkOrderasync = async (
   uuid,
   route,
 ) => {
+  console.log(createWorkOrderData,'createWorkOrderDatacreateWorkOrderData')
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
