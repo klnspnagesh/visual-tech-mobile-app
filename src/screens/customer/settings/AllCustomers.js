@@ -547,56 +547,51 @@ const loadMoreCustomers = async () => {
     </View>
   </Pressable> */}
 </View>
+ <Text style={styles.defaultCustomerTitle}>Default Customer</Text>
+<View style={{justifyContent:'center',alignItems:'center'}}>
+     
+        <Pressable
+          activeOpacity={0.6}
+          onPress={() => handleCustomerPress(defaultCustomer, 'default')}
+          delayPressIn={0}
+          delayPressOut={0} style={{ width: '95%', }}>
+          <View style={styles.defaultCustomerView}>
+            <View style={styles.mainView}>
+              <View style={styles.mainView2}>
+                <Avatar.Text
+                  size={avatariconSizeValue}
+                  label={getNameInitials(defaultCustomer?.name)}
+                  style={styles.avatar}
+                  labelStyle={{
+                    color: Colors.black,
+                  }}
+                />
+              </View>
+            </View>
 
-{defaultCustomer && (
-  <>
-    <Text style={styles.defaultCustomerTitle}>
-      Default Customer
-    </Text>
+            <View style={styles.custCardTextView(orientation)}>
+              {defaultCustomer?.name &&
+                <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                  {defaultCustomer?.name}
+                </Text>
+              }
 
-    <View style={styles.defaultCustomerContainer}>
-      <Pressable
-        onPress={() => handleCustomerPress(defaultCustomer, 'default')}
-        style={styles.defaultCustomerPressable}
-      >
-        <View style={styles.defaultCustomerView}>
-          
-          <View style={styles.mainView}>
-            <View style={styles.mainView2}>
-              <Avatar.Text
-                size={avatariconSizeValue}
-                label={getNameInitials(defaultCustomer?.name)}
-                style={styles.avatar}
-                labelStyle={{ color: Colors.black }}
-              />
+              {defaultCustomer?.telephone &&
+                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                  {defaultCustomer?.telephone}
+                </Text>
+              }
+
+              {defaultCustomer?.email &&
+                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                  {defaultCustomer?.email}
+                </Text>
+              }
             </View>
           </View>
+        </Pressable>
 
-          <View style={styles.custCardTextView(orientation)}>
-            {!!defaultCustomer?.name && (
-              <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                {defaultCustomer.name}
-              </Text>
-            )}
-
-            {!!defaultCustomer?.telephone && (
-              <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                {defaultCustomer.telephone}
-              </Text>
-            )}
-
-            {!!defaultCustomer?.email && (
-              <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                {defaultCustomer.email}
-              </Text>
-            )}
-          </View>
-
-        </View>
-      </Pressable>
-    </View>
-  </>
-)}
+  </View>
 
       {custSearchLoad ? (
         <WorkOrderSkeleton />
