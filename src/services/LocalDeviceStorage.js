@@ -39,6 +39,18 @@ export const storeLocalDeviceAttachments = async (
 };
  
 
+export const downloadAttachmentToCache = async (sasUrl, fileName) => {
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+  const folderPath = `${baseDir}/ninepack`;
+  await RNFS.mkdir(folderPath);
+  const filePath = `${folderPath}/${fileName}`;
+  await RNFS.downloadFile({ fromUrl: sasUrl, toFile: filePath }).promise;
+  return filePath;
+};
+
 export const ReadFilesFromLocalStorage = async filepath => {
   try {
     // Remove file:// prefix if present

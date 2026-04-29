@@ -3,16 +3,17 @@ import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtil
 import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
 
 export const getThumbnailSource = (item, fileType) => {
-  if (fileType !== PICK_MEDIA.PDF){
+  if (fileType !== PICK_MEDIA.PDF) {
     if (item?.thumbnail) {
-      if (item.thumbnail.startsWith("data:")) {
-        return { uri: item?.thumbnail };
+      const t = item.thumbnail;
+      if (t.startsWith('data:') || t.startsWith('http://') || t.startsWith('https://') || t.startsWith('file://')) {
+        return { uri: t };
       }
-      return {
-        uri: `data:${item?.file_type};base64,${item?.thumbnail}`,
-      };
+      return { uri: `data:${item?.file_type};base64,${t}` };
     }
-    return { uri: `file://${item?.file_path ? item?.file_path : item?.path_url}` };
+    const fp = item?.file_path || item?.path_url;
+    if (!fp) return undefined;
+    return { uri: fp.startsWith('file://') ? fp : `file://${fp}` };
   }
 };
 
@@ -60,23 +61,25 @@ export const filterAttachmentsByType = (attachments, type) => {
 };
 
 
-export const  resolveImageSource = (item, fileType) => {
+export const resolveImageSource = (item, fileType) => {
   if (item?.file_type === PICK_MEDIA.OCTETSTREAM) {
     return fileTypeMapping[item?.file_type];
   }
 
   if (fileType?.includes(PICK_MEDIA.IMAGE)) {
-    const thumbnailContent = item?.thumbnail?.includes('base64')
-      ? item?.thumbnail
-      : `data:${item?.file_type};base64,${item?.thumbnail}`;
-
-    return item?.thumbnail
-      ? { uri: thumbnailContent }
-      : { uri: `file://${item?.file_path ? item?.file_path : item?.path_url}` };
+    if (item?.thumbnail) {
+      const t = item.thumbnail;
+      if (t.startsWith('data:') || t.startsWith('http://') || t.startsWith('https://') || t.startsWith('file://')) {
+        return { uri: t };
+      }
+      return { uri: `data:${item?.file_type};base64,${t}` };
+    }
+    const fp = item?.file_path || item?.path_url;
+    return { uri: fp?.startsWith('file://') ? fp : `file://${fp}` };
   }
 
-    return fileTypeMapping[fileType] || fileTypeMapping.default;
-}
+  return fileTypeMapping[fileType] || fileTypeMapping.default;
+};
 
 
 

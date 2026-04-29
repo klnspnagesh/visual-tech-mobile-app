@@ -30,7 +30,6 @@ import {
   Status,
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
-  DocumentPickerTabs,
   WORK_ORDER_DETAILS,
   TOKEN,
   APIMETHODS,
@@ -50,22 +49,15 @@ import CustomerModal from '../../screens/workorder/modals/customermodal/Customer
 import {EventRegister} from 'react-native-event-listeners';
 import {useFontSize} from '../FontSizeContext';
 import {
-  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../organisms/CompressFunction';
 import VideoModal from '../../screens/workflow/VideoModal';
 import {Video} from 'react-native-compressor';
-import {PostAttachMediaAsync, insertAttachmentLinks} from '../../services/AttachmentServices';
+import {insertAttachmentLinks, uploadMediaToBlob} from '../../services/AttachmentServices';
 import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -79,7 +71,7 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachmentServices';
+import { getAttachmentSasUrlByPathUrl, postMediaAttachByUrl, postMediaAttachForBlob, uploadFileToAzureBlob } from '../../services/AttachmentServices';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
@@ -103,7 +95,6 @@ const DynamicHeader = ({
   isReadOnly,
   onReadOnlyPress,
 }) => {
-  const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const woStatus = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]?.status,
@@ -253,23 +244,41 @@ const DynamicHeader = ({
   };
 
   const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
-        setcameraModalVisible(false);
-      } catch (error) {}
+    if (!photo) return;
+    setcameraModalVisible(false);
+    try {
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      const woOrRefId = route.sono || route?.wonum || route?.custItem;
+      const result = await uploadMediaToBlob(
+        photo.path,
+        {
+          reference_id: woOrRefId,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: woOrRefId,
+        },
+        p => setUploadProgress(p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+        });
+        if (
+          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+          attachmentRecord?.reference_type === notesTagsTypes.work_order
+        ) {
+          useWorkOrderListStore.getState().getWoStatsBasedOnId(
+            attachmentRecord?.work_order_id, { attachment: true });
+        }
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      resetLoadingStates();
     }
   };
 
@@ -385,7 +394,7 @@ const DynamicHeader = ({
       // ── 4. Get SAS upload URL ────────────────────────────────────────────
       let upload_url, blob_url, filename;
       try {
-        const responseData = await postVideoAttachByUrl(fileName, uuid);
+        const responseData = await postMediaAttachByUrl(fileName, uuid);
         ({ upload_url, blob_url, filename } = responseData);
         if (!upload_url) throw new Error('No upload URL returned from server');
       } catch (e) {
@@ -415,7 +424,7 @@ try {
     ? uploadUri.replace('file://', '')
     : uploadUri;
 
-  await uploadVideoToAzureBlob(filePath, upload_url, (written, total) => {
+  await uploadFileToAzureBlob(filePath, upload_url, (written, total) => {
     const now     = Date.now();
     const elapsed = (now - speedLastTime) / 1000;
     const delta   = written - speedLastWritten;
@@ -465,7 +474,7 @@ try {
 
       let res;
       try {
-        res = await postVideoAttachForBlob(attachmentData, uuid);
+        res = await postMediaAttachForBlob(attachmentData, uuid);
       } catch (e) {
         console.error('[Step 6] Failed to register attachment in backend:', e);
         throw new Error(`Failed to save attachment record: ${e.message}`);
@@ -560,161 +569,57 @@ try {
     stopRecordingHandler()
   };
 
-  const handlenoteImageFun = async (
-    img,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    executeInBackground(
-      {},
-      img,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-  };
-
-  const executeInBackground = async (
-    {},
-    inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
-      setcameraLoading(false);
-      setVideoSwitch(false);
-      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
-
-      // Emit immediately so UI updates fast
-      setTimeout(() => {
-        EventRegister.emit('EventListener for Library add', tempInpObj);
-      }, 0);
-
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
-      // Build final object with real attachment_id
-      const finalInpObj = {
-        ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
-        local_id: tempInpObj.local_id,
-      };
-
-      // Emit again so UI can update that item
-      EventRegister.emit('EventListener for Library add', finalInpObj);
-
-      // handleWorkFlowHeaderModal();
-      if (res.success) {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data?.uri) {
-      return;
-    }
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const uuid_id = await generateUuidGlobal();
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename:
-        (route.sono ? route.sono : route?.custItem) + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: route.sono ? route.sono : route?.wonum,
-      reference_id: route.sono ? route.sono : route?.custItem,
-      reference_type: route?.custItem ? 10 : 100,
-      uuid_uuid: uuid_id,
-      isConnected: isConnected,
-      id: uuid_id,
-      created_date:`${new Date()}`
-    };
-    const ifFileExists = await checkWorkOrderAttachmentExists(
-      inpObj.reference_id,
-      inpObj.filename,
-    );
-    if (ifFileExists) {
-      Alert.alert('File Already Exsits!');
-      return;
-    } else {
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        inpObj.filename,
-        data.base64Compressed,
-      );
-      let attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-      };
-
-      handlenoteImageFun(
-        attachmentData,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    }
-    // Execute in background
-  };
-
   const handleimgChange = async (
-    img,
+    _img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-     await handleMediaCaptured(inpObj, 'video');
+      handleMediaCaptured(inpObj, 'video');
       return true;
     }
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
-    const tempInpObj = { ...inpObj, local_id: Date.now().toString() };
-    EventRegister.emit('EventListener for Library add', tempInpObj);
-
-    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-    if (res.success) {
-      const serverImgObj = res?.data?.attachment?.attachResponses;
-      const serverObj = {
-        ...inpObj,
-        id: serverImgObj?.attachment_id,
-        local_id: tempInpObj.local_id,  // replace UUID id with real server attachment_id
-      };
-      EventRegister.emit('EventListener for Library add', serverObj);
+    const local_id = Date.now().toString();
+    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
+    try {
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      const result = await uploadMediaToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id: inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id: inpObj.work_order_id,
+          uuid_uuid: inpObj.uuid_uuid,
+        },
+        p => setUploadProgress(p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+        if (
+          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+          attachmentRecord?.reference_type === notesTagsTypes.work_order
+        ) {
+          useWorkOrderListStore.getState().getWoStatsBasedOnId(
+            attachmentRecord?.work_order_id, { attachment: true });
+        }
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      resetLoadingStates();
     }
-    setSelectedDocPickerModalVisible(false);
-    setCustAttachmentsModal(false);
     return true;
-    // handleWorkFlowHeaderModal();
   };
 
 

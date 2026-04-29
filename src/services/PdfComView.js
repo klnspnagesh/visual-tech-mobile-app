@@ -22,7 +22,7 @@ import {
   updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
-import { PostAttachMediaAsync } from '../services/AttachmentServices';
+import { uploadMediaToBlob } from '../services/AttachmentServices';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
 import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
@@ -913,35 +913,15 @@ const PdfComView = ({route, navigation}) => {
       } else {
         const pdfData = pdfMapping?.data?.[0];
         const fileName = `${pdfData?.name}`;
-        const pdfContent = pdfData?.pdf || '';
+        const _pdfContent = pdfData?.pdf || '';
 
-        const attachmentPayload = {
-          file_type: 'application/pdf',
-          filename: fileName,
-          content: pdfContent,
-          work_order_id: MathTruncHandler(workorder),
-          reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
+        const meta = {
+          work_order_id:  MathTruncHandler(workorder),
+          reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
-          content_original: pdfContent,
-          uuid_uuid: uuid,
-          id: uuid,
-          isConnected,
-          pdfExists: selectedStep?.attachment_list?.some(item =>
-            item.file_path.includes(filedPath),
-          ),
+          uuid_uuid:      uuid,
         };
-
-        const mediaPayload = {
-          thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
-          // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
-          'thumbnail-name': attachmentPayload.filename,
-          filename: `${attachmentPayload.filename}`,
-          file_path: `file://${filedPath}`,
-          original_file_path: `file://${filedPath}`,
-          file_type: attachmentPayload.file_type,
-        };
-
-        await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
+        await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
         allowNavigationRef.current = true;
         readerRef.current = null;

@@ -23,7 +23,7 @@ import { getPdfmapping_fields } from '../viewFormUtils';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { PostAttachMediaAsync } from '../../../../services/AttachmentServices';
+import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import Colors from '../../../../utils/Colors';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import Strings from '../../../../utils/Strings';
@@ -142,60 +142,40 @@ const getCachedSplitFields = async () => {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
-          const pdfContent = pdfData.pdf || '';
+          const _pdfContent = pdfData.pdf || '';
  
           const uuid = await generateUuiduuidv4();
-          const hasExistingPdf = item.attachment_list?.some((att) =>
-            att?.file_path?.includes(filedPath)
-          );
- 
-          const attachmentPayload = {
-            file_type: 'application/pdf',
-            filename: fileName,
-            content: pdfContent,
-            work_order_id: sono,
-            reference_id: MathTruncHandler(wostepid),
+          const meta = {
+            work_order_id:  sono,
+            reference_id:   MathTruncHandler(wostepid),
             reference_type: notesTagsTypes.work_order_step,
-            content_original: pdfContent,
-            uuid_uuid: uuid,
-            id: uuid,
-            isConnected,
-            pdfExists: hasExistingPdf,
+            uuid_uuid:      uuid,
           };
- 
-          const mediaPayload = {
-            thumbnail: `data:${attachmentPayload.file_type};base64,${pdfContent}`,
-            'thumbnail-name': fileName,
-            filename: fileName,
-            file_path: `file://${filedPath}`,
-            original_file_path: `file://${filedPath}`,
-            file_type: attachmentPayload.file_type,
-          };
- 
-          const attachResponse = await PostAttachMediaAsync({ ...attachmentPayload, ...mediaPayload });
-          const resp = attachResponse?.data?.attachment?.attachResponses;
- 
-          if ((resp && attachResponse.success) || attachResponse) {
-            const mergedAttachment = {
-              ...resp,
-              ...mediaPayload,
-            };
+          const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
+          if (result) {
+            const { attachmentRecord, sasUrl } = result;
+            const mergedAttachment = Object.assign({}, attachmentRecord, {
+              id:                 attachmentRecord?.attachment_id,
+              file_path:          `file://${filedPath}`,
+              original_file_path: sasUrl,
+              thumbnail:          sasUrl || `file://${filedPath}`,
+              'thumbnail-name':   fileName,
+              filename:           fileName,
+              file_type:          'application/pdf',
+            });
             setWorkorderAttachments(prev => {
               const index = prev?.findIndex(
                 attachment =>
                   (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
               );
-
               if (index !== -1) {
-                // Replace item immutably
                 const updated = [...prev];
                 updated[index] = mergedAttachment;
                 return updated;
               } else {
-                // Add new item
                 return [...prev, mergedAttachment];
               }
-            })
+            });
             if (item.step_complete === 0) {
               await completeStepLevel({ ...item, step_complete: 1, attachment_list: [...item.attachment_list, mergedAttachment] }, false);
             }

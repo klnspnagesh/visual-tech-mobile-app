@@ -1,6 +1,8 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, notesTagsTypes, Req_Failed_Status } from "../utils/constants";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status } from "../utils/constants";
+import { Image } from 'react-native-compressor';
+import { generateUuidGlobal } from './Uuid';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import db from '../sqlDatabase/SqliteMainDb';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
@@ -14,8 +16,7 @@ import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updat
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { getLoginTimeStampStorageAsync, saveLoginTimeStampAsync } from './LocalStorage';
-import { storeLocalDeviceAttachments } from './LocalDeviceStorage';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { downloadAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
@@ -86,24 +87,22 @@ export const getMediaOriginalImg = async id => {
   }
 };
 
-export const originalWoDownLoadAttachments = async (inputList, woId) => {
+export const originalWoDownLoadAttachments = async (inputList, _woId) => {
   try {
     const updatedList = [];
     for (const attachment of inputList) {
-      if (isVideo(attachment?.file_type)) {
-        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
-        if (!sasUrl) continue;
-        await insertAttachment(attachment, attachment?.path_url, sasUrl);
-        updatedList.push({ ...attachment, path_url: attachment?.path_url, original_path_url: sasUrl });
-        continue;
+      if (!attachment?.path_url) continue;
+      const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachment.attachment_id);
+      if (!sasUrl) continue;
+      let localFilePath;
+      try {
+        localFilePath = await downloadAttachmentToCache(sasUrl, attachment.filename);
+      } catch (e) {
+        console.warn('[originalWoDownLoadAttachments] cache download failed, using SAS URL:', e);
+        localFilePath = sasUrl;
       }
-      const localFileThumbnail = await storeLocalDeviceAttachments(attachment.filename, attachment.thumbnail_content);
-      const localFileOriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
-        attachment.content,
-      );
-      await insertAttachment(attachment, localFileThumbnail, localFileOriginal);
-      updatedList.push({ ...attachment, path_url: localFileThumbnail, original_path_url: localFileOriginal });
+      await insertAttachment(attachment, localFilePath, sasUrl);
+      updatedList.push({ ...attachment, path_url: localFilePath, original_path_url: sasUrl });
     }
     return updatedList;
   } catch (error) {
@@ -158,7 +157,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
  * Single-PUT upload to Azure Blob Storage with progress callback.
  * `onProgress(written, total)` is called as bytes are sent.
  */
-export const uploadVideoToAzureBlob = async (filePath, uploadUrl, onProgress) => {
+export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => {
   const cleanPath = filePath.startsWith('file://') ? filePath.slice(7) : filePath;
 
   const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
@@ -189,7 +188,7 @@ export const uploadVideoToAzureBlob = async (filePath, uploadUrl, onProgress) =>
  * Pass the same `idempotencyKey` (uuid) on retry so the server returns the
  * same URL rather than creating a duplicate entry.
  */
-export const postVideoAttachByUrl = async (fileName, idempotencyKey) => {
+export const postMediaAttachByUrl = async (fileName, idempotencyKey) => {
   try {
     const sasResponse = await fetch(
       Environment.middleWareUrl + `/Attachment/Upload/Url`,
@@ -209,7 +208,7 @@ export const postVideoAttachByUrl = async (fileName, idempotencyKey) => {
     if (!sasResponse.ok) throw new Error('Failed to get upload URL');
     return responseData;
   } catch (error) {
-    console.error('Error in postVideoAttachByUrl:', error);
+    console.error('Error in postMediaAttachByUrl:', error);
     throw error;
   }
 };
@@ -218,7 +217,7 @@ export const postVideoAttachByUrl = async (fileName, idempotencyKey) => {
  * Register the uploaded blob as an attachment record in the backend.
  * The idempotency key prevents a duplicate record if the request is retried.
  */
-export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => {
+export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => {
   const requestUrl = Environment.middleWareUrl + '/attachment/AddAttachmentUUID';
   try {
     const response = await fetch(requestUrl, {
@@ -237,6 +236,108 @@ export const postVideoAttachForBlob = async (attachmentData, idempotencyKey) => 
       'Error during ReactNativeBlobUtil fetch:',
       fetchError.message || fetchError,
     );
+  }
+};
+
+/**
+ * Upload any media file (image, document) to Azure Blob Storage and register
+ * it as an attachment in the backend.
+ *
+ * @param {string} localUri  - Local file path (file:// prefix is handled)
+ * @param {{ reference_id, reference_type, work_order_id, uuid_uuid? }} meta
+ * @param {(percent: number) => void} [onProgress] - Called 0 → 100
+ * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
+ */
+export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
+  let compressedUri;
+  try {
+    // ── 1. Compress (images only; skip for non-image types) ───────────────
+    const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
+    if (isImage) {
+      compressedUri = await Image.compress(localUri, {
+        compressionMethod: 'manual',
+        quality: imagequality.CompressQuality,
+      });
+    } else {
+      compressedUri = localUri;
+    }
+
+    // ── 2. UUID + filename ─────────────────────────────────────────────────
+    const uuid   = meta.uuid_uuid ?? await generateUuidGlobal();
+    const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
+    const mimeByExt = {
+      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+      heic: 'image/heic', webp: 'image/webp',
+      pdf: 'application/pdf',
+      mp4: 'video/mp4', mov: 'video/quicktime',
+      mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac', m4a: 'audio/mp4',
+      txt: 'text/plain',
+      doc: 'application/msword',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xls: 'application/vnd.ms-excel',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    };
+    const ext  = mimeByExt[rawExt] ? rawExt : 'bin';
+    const mime = mimeByExt[rawExt] ?? 'application/octet-stream';
+    const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
+
+    // ── 3. SAS upload URL ──────────────────────────────────────────────────
+    const sasData = await postMediaAttachByUrl(fileName, uuid);
+    const { upload_url, blob_url, filename } = sasData;
+    if (!upload_url) throw new Error('No upload URL returned from server');
+
+    // ── 4. Upload to Azure (0 → 90%) ──────────────────────────────────────
+    const filePath = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
+    await uploadFileToAzureBlob(filePath, upload_url, (written, total) => {
+      if (total > 0) onProgress?.(Math.round((written / total) * 90));
+    });
+    onProgress?.(90);
+
+    // ── 5. Register in backend (90 → 100%) ────────────────────────────────
+    const regData = {
+      file_type: mime,
+      filename,
+      work_order_id: Number(meta.work_order_id || meta.reference_id),
+      reference_id:  Number(meta.reference_id),
+      reference_type: meta.reference_type,
+      uuid_uuid: uuid,
+      created_date: `${new Date()}`,
+      attachment_id: 0,
+      path_url: blob_url,
+      device_local_db_id: '2',
+      action: APIMETHODS.POST,
+    };
+    const res = await postMediaAttachForBlob(regData, uuid);
+    if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
+
+    onProgress?.(95);
+
+    const attachmentRecord      = res?.data?.attachment;
+    const attachmentlinkRecords = res?.data?.attachment_link;
+
+    // ── 6. SAS read URL ────────────────────────────────────────────────────
+    let sasUrl = null;
+    try {
+      sasUrl = await getAttachmentSasUrlByPathUrl(
+        attachmentRecord?.path_url,
+        attachmentRecord?.attachment_id,
+      );
+    } catch (e) {
+      console.warn('[uploadMediaToBlob] SAS read URL failed:', e);
+    }
+
+    // ── 7. Save to local DB ────────────────────────────────────────────────
+    await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl)
+      .catch(e => console.error('[uploadMediaToBlob] insertAttachment:', e));
+    await insertAttachmentLinks(attachmentlinkRecords)
+      .catch(e => console.error('[uploadMediaToBlob] insertAttachmentLinks:', e));
+
+    onProgress?.(100);
+    return { attachmentRecord, sasUrl, attachmentlinkRecords };
+  } finally {
+    if (compressedUri && compressedUri !== localUri) {
+      await RNFS.unlink(compressedUri).catch(() => {});
+    }
   }
 };
 

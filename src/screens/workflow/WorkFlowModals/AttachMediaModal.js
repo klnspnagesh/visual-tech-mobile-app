@@ -20,17 +20,15 @@ import {
   increaseIconSize,
   IconNames
 } from '../../../utils/Values';
-import RNFS from 'react-native-fs';
 import {addWorkFlowNotesAsync} from '../../../services/NotesService';
 import Colors from '../../../utils/Colors';
-import {PostAttachMediaAsync} from '../../../services/AttachmentServices';
+import { uploadMediaToBlob } from '../../../services/AttachmentServices';
 import Loader from '../../../utils/Loader';
 import Icon from 'react-native-vector-icons/Ionicons';
 import AttachPickerModal from './AttachPickerModal';
 import {WoListImageModal} from '../../workorder/modals/wolistimagemodal/WoListImageModal';
 import {notesTagsTypes} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 
@@ -101,40 +99,25 @@ const AttachMediaModal = ({
 
   const PostAttachmentMedia = async () => {
     setLoading(true);
-
-    let indexNo = 0;
-    base64Data.map(async (item, index) => {
-      const inpObj = {
-        file_type: item.fileType,
-        filename: workordStepId + '_' + item.fileName,
-        content: item.base64,
-        work_order_id: sono,
-        reference_id: workordStepId,
-        reference_type: notesTagsTypes.work_order_step,
-        uuid: '',
-              created_date:`${new Date()}`
-      };
-      const ifFileExists = await checkWorkOrderAttachmentExists(
-        inpObj.reference_id,
-        inpObj.filename,
-      );
-      if (ifFileExists) {
-        Alert.alert('File Already Exsits!');
-        return;
-      } else {
-        const res = await PostAttachMediaAsync(inpObj);
-
-        if (res.success) {
-          handlenoteimg(res?.data?.attachment);
-          indexNo++;
+    try {
+      for (const item of base64Data) {
+        const meta = {
+          work_order_id:  sono,
+          reference_id:   workordStepId,
+          reference_type: notesTagsTypes.work_order_step,
+        };
+        const result = await uploadMediaToBlob(item.uri, meta, null);
+        if (result) {
+          handlenoteimg(result.attachmentRecord);
           handleAttachMediaModal();
           setBase64Data([]);
-          setLoading(false);
-          if (base64Data.length === indexNo) {
-          }
         }
       }
-    });
+    } catch (error) {
+      console.error('[AttachMediaModal] upload error:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const convertToBase64 = React.useCallback(async () => {
@@ -142,29 +125,12 @@ const AttachMediaModal = ({
       if (photoObj?.image) {
         const fileUri = photoObj.image;
         const fileName = fileUri.split('/').pop();
-        const base64 = await RNFS.readFile(fileUri, 'base64');
-        const mimeType = base64.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-        const imageObj = {
-          base64: base64,
-          fileType: mimeType,
-          fileName: fileName,
-        };
-        setBase64Data(prevData => [...prevData, imageObj]);
+        const mimeType = fileUri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+        setBase64Data(prevData => [...prevData, { uri: fileUri, fileType: mimeType, fileName }]);
       } else if (photoObj?.video) {
         const fileUri = photoObj.video;
         const fileName = fileUri.split('/').pop();
-        // Check if the file exists before reading
-        const fileExists = await RNFS.exists(fileUri);
-        if (!fileExists) {
-          return;
-        }
-        const base64 = await RNFS.readFile(fileUri, 'base64');
-        const imageObj = {
-          base64: base64,
-          fileType: 'video/mp4',
-          fileName: fileName,
-        };
-        setBase64Data(prevData => [...prevData, imageObj]);
+        setBase64Data(prevData => [...prevData, { uri: fileUri, fileType: 'video/mp4', fileName }]);
       }
     } catch (error) {}
   }, [photoObj]);
@@ -174,18 +140,8 @@ const AttachMediaModal = ({
   };
 
   const combinedImages = [
-    ...base64Data.map(item => ({
-      uri:
-        item.fileType !== 'video/mp4'
-          ? `data:image/jpeg;base64,${item.base64}`
-          : `data:video/mp4;base64,${item.base64}`,
-      type: item.fileType,
-    })),
-
-    ...mediathumbnail.map(item => ({
-      uri: item,
-      type: 'image/jpeg',
-    })),
+    ...base64Data.map(item => ({ uri: item.uri, type: item.fileType })),
+    ...mediathumbnail.map(item => ({ uri: item, type: 'image/jpeg' })),
   ];
 
   React.useEffect(() => {

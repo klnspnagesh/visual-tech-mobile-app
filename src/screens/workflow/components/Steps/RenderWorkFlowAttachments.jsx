@@ -3,19 +3,23 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
 import { checkStepRules } from '../../CheckStepRules';
-import { APIMETHODS, ContentTypes, DocumentPickerTabs, notesTagsTypes } from '../../../../utils/constants';
+import { APIMETHODS, ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { PostAttachMediaAsync, insertAttachmentLinks } from '../../../../services/AttachmentServices';
+import {
+  PostAttachMediaAsync,
+  insertAttachmentLinks,
+  uploadMediaToBlob,
+  getAttachmentSasUrlByPathUrl,
+  postMediaAttachByUrl,
+  postMediaAttachForBlob,
+} from '../../../../services/AttachmentServices';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import {
   checkWorkOrderAttachmentExists,
   insertAttachment,
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
@@ -23,7 +27,6 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -159,32 +162,71 @@ const RenderWorkFlowAttachments = ({route,
 
     handleCloseModal();
 
-    const res = item?.type === 'Signature'
-      ? await PostAttachMediaAsync({ ...inpObj, ...img })
-      : await PostAttachMediaAsync(inpObj);
-
-    if (res?.data) {
-      const serverImgObj = res?.data?.attachment?.attachResponses;
-      const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
-      const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
-      const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
-      _updateStep(item.workorder_step_id, {
-        attachment_list: _curList.map(att =>
-          att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
-            ? serverObj : att
-        ),
-      });
-      setWorkorderAttachments(prev =>
-        prev.map(att =>
-          att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-            ? {
-                ...serverObj,
-                reference_type: notesTagsTypes?.work_order,
-                reference_id:   inpObj?.work_order_id,
-              }
-            : att
-        )
-      );
+    if (item?.type === 'Signature') {
+      const res = await PostAttachMediaAsync({ ...inpObj, ...img });
+      if (res?.data) {
+        const serverImgObj = res?.data?.attachment?.attachResponses;
+        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
+        const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+        const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
+        _updateStep(item.workorder_step_id, {
+          attachment_list: _curList.map(att =>
+            att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
+              ? serverObj : att
+          ),
+        });
+        setWorkorderAttachments(prev =>
+          prev.map(att =>
+            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+              ? {
+                  ...serverObj,
+                  reference_type: notesTagsTypes?.work_order,
+                  reference_id:   inpObj?.work_order_id,
+                }
+              : att
+          )
+        );
+      }
+    } else {
+      const localUri = inpObj.file_path || inpObj.uri;
+      if (localUri) {
+        const meta = {
+          work_order_id:  sonoRef.current,
+          reference_id:   MathTruncHandler(item?.workorder_step_id),
+          reference_type: notesTagsTypes.work_order_step,
+          uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
+        };
+        uploadMediaToBlob(localUri, meta, null).then(result => {
+          if (!result) return;
+          const { attachmentRecord, sasUrl } = result;
+          const serverObj = Object.assign({}, attachmentRecord, {
+            id:                 attachmentRecord?.attachment_id,
+            file_path:          attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            thumbnail:          sasUrl || attachmentRecord?.path_url,
+            attachment_name:    attachmentRecord?.file_name,
+          });
+          const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+          const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
+          _updateStep(item.workorder_step_id, {
+            attachment_list: _curList.map(att =>
+              att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
+                ? serverObj : att
+            ),
+          });
+          setWorkorderAttachments(prev =>
+            prev.map(att =>
+              att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+                ? {
+                    ...serverObj,
+                    reference_type: notesTagsTypes?.work_order,
+                    reference_id:   sonoRef.current,
+                  }
+                : att
+            )
+          );
+        }).catch(e => console.error('[handleimgChange] blob upload error:', e));
+      }
     }
   }, []);  // ← no deps, uses refs
 
@@ -222,99 +264,80 @@ const RenderWorkFlowAttachments = ({route,
   }, []);  // ← empty deps — registers once, uses refs internally
   // ─────────────────────────────────────────────────────────────────────────
 
-const PostAttachmentMedia = async (data, type) => {
+const PostAttachmentMedia = async (data, _type) => {
   const item        = itemRef.current;
   const sono        = sonoRef.current;
   const isConnected = isConnectedRef.current;
 
   if (!data || Object.keys(data).length === 0) return;
   try {
-    const uuidNo    = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
-
-    // Camera gives path, gallery gives uri — handle both
     const resolvedUri = data.path || data.uri;
     if (!resolvedUri) return;
 
+    const uuid     = await generateUuidGlobal();
     const fileName = resolvedUri.split('/').pop();
-    const mimeType = resolvedUri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
 
-    // Compress once here — camera photos arrive raw (no base64)
-    // gallery photos already have base64 from AttachPickerModal
-    let base64Content           = data.base64 || '';
-    let base64CompressedContent = data.base64Compressed || '';
-
-    if (!base64Content) {
-      const [compressed, original] = await Promise.all([
-        compressImagefun(resolvedUri),
-        originalImageCompressFun(resolvedUri),
-      ]);
-      base64Content           = original?.base64_original || '';
-      base64CompressedContent = compressed?.base64 || '';
-    }
-
-    if (!base64Content) return;
-
-    const imageObj = {
-      base64:   base64Content,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
+    const tempImg = {
+      id:              uuid,
+      uuid_uuid:       uuid,
+      attachment_name: `${MathTruncHandler(item.workorder_step_id)}_${fileName}`,
+      filename:        `${MathTruncHandler(item.workorder_step_id)}_${fileName}`,
+      file_type:       'image/jpeg',
+      file_path:       resolvedUri,
+      thumbnail:       resolvedUri,
+      work_order_id:   sono,
+      reference_id:    MathTruncHandler(item?.workorder_step_id),
+      reference_type:  notesTagsTypes.work_order_step,
+      isConnected,
+      created_date:    `${new Date()}`,
     };
 
-    const inpObj = {
-      file_type:      imageObj.fileType,
-      filename:       MathTruncHandler(item.workorder_step_id) + '_' + imageObj.fileName,
-      content:        imageObj.base64,
+    handlenoteImageFun(tempImg, item);
+
+    const meta = {
       work_order_id:  sono,
       reference_id:   MathTruncHandler(item?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
-      uuid_uuid:      uuidNo,
-      id:             uuidNo,
-      isConnected:    isConnected,
-      created_date:   `${new Date()}`,
+      uuid_uuid:      uuid,
     };
 
-    const ifFileExists = await checkWorkOrderAttachmentExists(
-      inpObj.reference_id,
-      inpObj.filename,
-    );
-    if (ifFileExists) return;
-
-    const localfileattachmentsoriginal   = await storeLocalDeviceAttachments(
-      'original_' + inpObj.filename,
-      inpObj.content,
-    );
-    const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-      inpObj.filename,
-      base64CompressedContent,
-    );
-
-    const attachmentData = {
-      ...inpObj,
-      thumbnail:          `data:${inpObj.file_type};base64,${base64CompressedContent}`,
-      'thumbnail-name':   inpObj.filename,
-      attachment_name:    inpObj.filename,
-      file_path:          localfileattachmentscompressed,
-      original_file_path: localfileattachmentsoriginal,
-    };
-
-    handlenoteImageFun(
-      attachmentData,
-      item,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-  } catch (error) {}
+    uploadMediaToBlob(resolvedUri, meta, null).then(result => {
+      if (!result) return;
+      const { attachmentRecord, sasUrl } = result;
+      const serverObj = Object.assign({}, attachmentRecord, {
+        id:                 attachmentRecord?.attachment_id,
+        file_path:          attachmentRecord?.path_url,
+        original_file_path: sasUrl,
+        thumbnail:          sasUrl || attachmentRecord?.path_url,
+        attachment_name:    attachmentRecord?.file_name,
+      });
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+      updateStep(item.workorder_step_id, {
+        attachment_list: curList.map(att =>
+          att?.id === uuid || att?.attachment_name === tempImg.attachment_name
+            ? serverObj : att
+        ),
+      });
+      setWorkorderAttachments(prev =>
+        prev.map(att =>
+          att?.id === uuid || att?.attachment_name === tempImg.attachment_name
+            ? { ...serverObj, reference_type: notesTagsTypes?.work_order }
+            : att
+        )
+      );
+      EventRegister.emit('EventListener for Library add', {
+        ...serverObj,
+        reference_type: notesTagsTypes?.work_order,
+        reference_id:   sono,
+      });
+    }).catch(e => console.error('[PostAttachmentMedia] blob upload error:', e));
+  } catch (error) {
+    console.error('[PostAttachmentMedia] error:', error);
+  }
 };
 
-const handlePostUpdate = async (
-  stepUpdate,
-  img,
-  localfileattachmentscompressed,
-  localfileattachmentsoriginal,
-  conpanyId
-) => {
+const handlePostUpdate = async (stepUpdate) => {
   const completeStepLevel = completeStepRef.current;
 
   const checkFlag = await checkStepRules({
@@ -342,24 +365,9 @@ const handlePostUpdate = async (
     await completeStepLevel(stepUpdate);
   }
 
-  if (localfileattachmentsoriginal) {
-    executeInBackground(
-      stepUpdate,
-      img,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId
-    );
-  }
 };
 
-const handlenoteImageFun = (
-  img,
-  item,
-  localfileattachmentscompressed,
-  localfileattachmentsoriginal,
-  conpanyId,
-) => {
+const handlenoteImageFun = (img, item) => {
   const current = attachmentsRef.current;
 
   const alreadyExists = current.some(att => {
@@ -391,53 +399,9 @@ const handlenoteImageFun = (
     reference_type: notesTagsTypes?.work_order,
   }]);
 
-  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+  handlePostUpdate(stepUpdate);
 };
 
-  const executeInBackground = async (
-    item,
-    inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    try {
-      const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
-        const serverImgObj = res?.data?.attachment?.attachResponses;
-        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
-        const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
-        const _bgList = _sBg[item.workorder_step_id]?.attachment_list ?? [];
-        _updateBg(item.workorder_step_id, {
-          attachment_list: _bgList.map(att =>
-            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-              ? serverObj : att
-          ),
-        });
-        setWorkorderAttachments(prev =>
-          prev.map(att =>
-            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-              ? {
-                  ...serverObj,
-                  reference_type: notesTagsTypes?.work_order,
-                  reference_id:   inpObj?.work_order_id,
-                }
-              : att
-          )
-        );
-        EventRegister.emit('EventListener for Library add', {
-          ...serverObj,
-          reference_type: notesTagsTypes?.work_order,
-          reference_id:   inpObj?.work_order_id,
-        });
-        return true;
-      }
-      return false;
-    } catch (error) {
-      return false;
-    }
-  };
-  
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
@@ -477,7 +441,7 @@ const handleMediaCaptured = async (video, type) => {
     const fileName = `${woOrRefId}_${uuid}_video.mp4`;
 
     // ── 4. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postVideoAttachByUrl(fileName, uuid);
+    const responseData = await postMediaAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = responseData;
 
     if (!upload_url) throw new Error('No upload URL returned from server');
@@ -573,7 +537,7 @@ try {
 
     let res;
     try {
-      res = await postVideoAttachForBlob(attachmentData, uuid);
+      res = await postMediaAttachForBlob(attachmentData, uuid);
     } finally {
       clearInterval(registerTicker);
     }
@@ -632,10 +596,7 @@ try {
           thumbnail:          'video',
           attachment_name:    attachmentRecord?.file_name,
         }),
-        itemRef.current,  // ← always current, not stale initial-render value
-        null,
-        null,
-        null,
+        itemRef.current,
       );
 
       // ── 11. Close video modal after successful upload ─────────────────

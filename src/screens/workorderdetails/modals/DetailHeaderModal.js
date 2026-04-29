@@ -21,13 +21,9 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../../../components/organisms/CompressFunction';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
-import { PostAttachMediaAsync } from '../../../services/AttachmentServices';
+import { PostAttachMediaAsync, uploadMediaToBlob } from '../../../services/AttachmentServices';
 
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
@@ -330,25 +326,31 @@ const DetailHeaderModal = ({
     // Execute in background
   };
   const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
-        // setcameraModalVisible(false);
-        // setSelectedDocPickerModalVisible(false);
-      } catch (error) { }
+    if (!photo) return;
+    setcameraModalVisible(false);
+    try {
+      const result = await uploadMediaToBlob(
+        photo.path,
+        {
+          reference_id: route.sono ?? route?.custItem,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: route.sono ?? route?.wonum,
+        },
+        () => {},
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        const local_id = Date.now().toString();
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
     }
   };
 
@@ -359,35 +361,57 @@ const DetailHeaderModal = ({
     setVideoSwitch(!videoSwitch);
   };
   const handleimgChange = async (
-    img,
+    _img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
   ) => {
-  const local_id = Date.now().toString();
-  const tempObj = { ...inpObj, local_id };
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
-    EventRegister.emit('EventListener for Library add', tempObj);
-    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-        if(res.success){
+    const local_id = Date.now().toString();
+    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
+
+    if (inpObj?.type?.includes('video/')) {
+      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+      if (res?.success) {
         const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = {
-      ...inpObj,
-      local_id,                          
-      id: serverImgObj?.attachment_id,      
-    };
-        EventRegister.emit('EventListener for Library add', serverObj);
-        }  
-    setSelectedDocPickerModalVisible(false);
-    setCustAttachmentsModal(false);
-    handleWorkFlowHeaderModal();
+        EventRegister.emit('EventListener for Library add', {
+          ...inpObj, local_id, id: serverImgObj?.attachment_id,
+        });
+      }
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      handleWorkFlowHeaderModal();
+      return;
+    }
+
+    try {
+      const result = await uploadMediaToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id: inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id: inpObj.work_order_id,
+          uuid_uuid: inpObj.uuid_uuid,
+        },
+        () => {},
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      handleWorkFlowHeaderModal();
+    }
   };
   //
   React.useEffect(() => {

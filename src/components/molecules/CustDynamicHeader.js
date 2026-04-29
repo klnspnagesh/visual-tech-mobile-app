@@ -21,7 +21,6 @@ import {
   CREATEEQUIPMENT,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
-  DocumentPickerTabs,
   ADDEQUIPMENT,
   NOTES,
   Varaitions,
@@ -36,18 +35,12 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
-import {PostAttachMediaAsync, insertAttachmentLinks} from '../../services/AttachmentServices';
+import {insertAttachmentLinks, uploadMediaToBlob} from '../../services/AttachmentServices';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../organisms/CompressFunction';
 import {Video} from 'react-native-compressor';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -60,7 +53,7 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachmentServices';
+import { getAttachmentSasUrlByPathUrl, postMediaAttachByUrl, postMediaAttachForBlob, uploadFileToAzureBlob } from '../../services/AttachmentServices';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
@@ -200,7 +193,7 @@ const handleMediaCaptured = async (video, type) => {
     }
 
     // ── 5. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postVideoAttachByUrl(fileName, uuid);
+    const responseData = await postMediaAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = responseData;
 
     if (!upload_url) throw new Error('No upload URL returned from server');
@@ -227,7 +220,7 @@ const handleMediaCaptured = async (video, type) => {
         ? uploadUri.replace('file://', '')
         : uploadUri;
     
-      await uploadVideoToAzureBlob(filePath, upload_url, (written, total) => {
+      await uploadFileToAzureBlob(filePath, upload_url, (written, total) => {
         const now     = Date.now();
         const elapsed = (now - speedLastTime) / 1000;
         const delta   = written - speedLastWritten;
@@ -276,7 +269,7 @@ const handleMediaCaptured = async (video, type) => {
 
     let res;
     try {
-      res = await postVideoAttachForBlob(attachmentData, uuid);
+      res = await postMediaAttachForBlob(attachmentData, uuid);
     } finally {
       clearInterval(registerTicker);
     }
@@ -374,158 +367,79 @@ const handleMediaCaptured = async (video, type) => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
  
-  const handlenoteImageFun = async (
-    img,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    executeInBackground(
-      {},
-      img,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-  };
- 
-  const executeInBackground = async (
-    {},
-    inpObj,
-    _localfileattachmentscompressed,
-    _localfileattachmentsoriginal,
-    _conpanyId,
-  ) => {
+  const takePicture = async photo => {
+    if (!photo) return;
+    setcameraModalVisible(false);
     try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
-      setcameraSwitch(false);
-      setcameraLoading(false);
-      setVideoSwitch(false);
-      EventRegister.emit('EventListener for Customer Library add', inpObj);
- 
-      const res = await PostAttachMediaAsync(inpObj);
-     
-      if (res.success) {
-         const serverImgObj = res?.data?.attachment?.attachResponses;
-       const serverObj = { 
-        ...inpObj, 
-        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-      };
- EventRegister.emit('EventListener for Customer Library add', serverObj);
-        return true;
-      } else {
-        return false;
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      const result = await uploadMediaToBlob(
+        photo.path,
+        {
+          reference_id: route?.custItem,
+          reference_type: notesTagsTypes.customer,
+          work_order_id: 0,
+        },
+        p => setUploadProgress(p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Customer Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+        });
       }
     } catch (error) {
-      return false;
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      resetLoadingStates();
     }
   };
- 
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data?.uri) {
-      return;
-    }
- 
-    const conpanyId = await getUserFromStorageAsync('companyId');
-    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const uuid_id = await generateUuidGlobal();
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
- 
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: route?.custItem + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: 0,
-      reference_id: route?.custItem,
-      reference_type: notesTagsTypes.customer,
-      uuid_uuid: uuid_id,
-      isConnected: isConnected,
-      id: uuid_id,
-      created_date:`${new Date()}`
-    };
- 
-    const ifFileExists = await checkWorkOrderAttachmentExists(
-      inpObj.reference_id,
-      inpObj.filename,
-    );
-    if (ifFileExists) {
-      Alert.alert('File Already Exsits!');
-      return;
-    } else {
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        inpObj.filename,
-        data.base64Compressed,
-      );
- 
-      const attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-        attachment_type: inpObj?.file_type,
-      };
- 
-      handlenoteImageFun(
-        attachmentData,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    }
-  };
- 
-  const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-        await PostAttachmentMedia(reqBody, DocumentPickerTabs.IMAGE);
- 
-        setcameraModalVisible(false);
-      } catch (error) {}
-    }
-  };
- 
+
   const handleimgChange = async (
-    img,
+    _img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-      await handleMediaCaptured(inpObj, 'video');
+      handleMediaCaptured(inpObj, 'video');
       return;
     }
-    EventRegister.emit('EventListener for Customer Library add', inpObj);
+    const local_id = Date.now().toString();
+    EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
     setDetailsHeaderModalVisable(false);
-    const res = await PostAttachMediaAsync({...inpObj, work_order_id: 0});
-    const serverImgObj = res?.data?.attachment?.attachResponses;
-       const serverObj = { 
-        ...inpObj, 
-        id: serverImgObj?.attachment_id  // replace UUID id with real server attachment_id
-      };
- EventRegister.emit('EventListener for Customer Library add', serverObj);
+    try {
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      const result = await uploadMediaToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id: inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id: inpObj.work_order_id ?? 0,
+          uuid_uuid: inpObj.uuid_uuid,
+        },
+        p => setUploadProgress(p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Customer Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      resetLoadingStates();
+    }
   };
  
   const handleTakeaPhoto = () => {
