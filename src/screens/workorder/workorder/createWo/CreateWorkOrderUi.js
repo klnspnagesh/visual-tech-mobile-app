@@ -116,6 +116,9 @@ import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/Local
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
+import {openMapsWithPriority } from '../../../../components/molecules/MapUtil';
+import MapModal from '../../../../components/molecules/MapModal';
+import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 
 let previousDate = new Date();
@@ -166,6 +169,9 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [cityArry, setCityArry] =  useState([]);
   const [CityTypeObj, setCityTypeObj] = useState({});
   const [customerDefaultValue, setCustomerDefaultValue] = useState({});
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [mapLocation, setMapLocation] = useState(null);
+  const [mapUrl, setMapUrl] = useState('');
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
@@ -2575,6 +2581,53 @@ const personIcon = () => {
       />
     )
   }
+const handleMaps = async () => {
+  const location = await openMapsWithPriority({
+    workOrderData,
+    customerDefaultValue,
+  });
+
+  if (location) {
+    setMapLocation(location);
+    setMapModalVisible(true);
+  }
+};
+
+const handleMapSave = ({ city, state, zip, address }) => {
+  setWorkOrderData(prev => ({
+    ...prev,
+    ...(city && { city }),
+    ...(state && { state }),
+    ...(zip && { zip_code: zip }),
+    ...(address && {address: address} )
+  }));
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    zip_code_Err: false,
+    address_Err: false
+  }));
+  setdataChanged(true);
+  setMapModalVisible(false);
+};
+
+
+  const locationIcon = () => {
+    return (
+      <Pressable onPress={handleMaps}>
+      <Icon
+        name={'location-outline'}
+        size={increaseIconSize(
+          IconSizes.LITTLESMALL,
+          iconSize,
+        )}
+        color={'black'}
+        style={{}}
+      />
+      </Pressable>
+    )
+  }
 
   const dateIcon = () => {
     return (
@@ -2737,6 +2790,12 @@ const personIcon = () => {
 
   return (
     <>
+      <MapModal
+        visible={mapModalVisible}
+        location={mapLocation}
+        onMapSave={handleMapSave}
+        onClose={() => setMapModalVisible(false)}
+      />
       <View
         style={{
           flex: 1,
@@ -2872,7 +2931,7 @@ const personIcon = () => {
                         preferancesVisibilty={isCustNameFieldVisible}
                         isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
                         rightIconRequire={true}
-                        LogoComponent={personIcon}
+                      
                       />
                     </View>
                   </Pressable>
@@ -2935,6 +2994,8 @@ const personIcon = () => {
                       onChangeText={text => handleFieldChange('address', text, 'address_Err')}
                       preferancesVisibilty={isAddressFieldVisible}
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS)}
+                      LogoComponent={locationIcon}
+                       rightIconRequire={true}
                     />
 
                 {/* {isCustCountryFieldVisible && (
@@ -3659,7 +3720,7 @@ const personIcon = () => {
                                   <View>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-                                      testID={work_order_test_ids.add_work_order_contact}
+                                      testID={work_order_test_ids.create_work_order_accounting}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon

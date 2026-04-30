@@ -1,514 +1,267 @@
-
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   Pressable,
+  Dimensions,
+  SafeAreaView,
+  Alert,
 } from 'react-native';
-import LibraryStyles from './LibraryStyles';
-import Strings from '../../utils/Strings';
-import { FlexProps, FontsFamily, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
-import Loader from '../../utils/Loader';
-import {
-  PDF,
-  SMALLIMAGE,
-  SMALLVIDEO,
-  SMALLAUDIO,
-  PDFCOMVIEW,
-  SIGNATURE,
-} from '../../utils/constants';
-import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import ImageFilled from '../../assets/Images/Galleryimg.png';
-import DocFilled from '../../assets/Images/docImg.png';
-import { useFontSize } from '../../components/FontSizeContext';
-import { EventRegister } from 'react-native-event-listeners';
-import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { SubNavigation } from '../../navigation/SubNavigation';
+import MapView, { Marker } from 'react-native-maps';
 
-import {
-  getFileCategory,
-  isDoc,
-  isPdf,
-  isText,
-  isXml,
-} from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import FileViewer from 'react-native-file-viewer';
-import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
-import { FlashList } from '@shopify/flash-list';
-import { useWindowDimensions } from "react-native";
-import { scale } from '../../utils/Responsive';
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+const { width, height } = Dimensions.get('window');
 
-const Library = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const { workorderAttachments, setWorkorderAttachments } = useTabData();
-  const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
-  const [dExpanded, setdExpanded] = React.useState(true);
-  const [loading, setLoading] = React.useState(true);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [imageindex, setImageindex] = React.useState(0);
-  const [deleteModal, setDeleteModal] = React.useState(false);
-  const [isItLongPress, setisItLongPress] = React.useState(false);
-  const [attachmentItem, setAttachmentItem] = React.useState({});
-  const { width } = useWindowDimensions();
-  const iconSizeValue = increaseIconSize(22, iconSize);
-  const labourStatus = useLabourStore(state => state.labourStatus);
-  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
+const GOOGLE_API_KEY = 'AIzaSyCKrncwzc23WJa5P2zmhO6-bUOIGOhdeF0';
 
+const Library = () => {
+  const [showMap, setShowMap] = useState(false);
 
-  const ITEM_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize) + 7;
+  const [region, setRegion] = useState({
+    latitude: 17.385044,
+    longitude: 78.486671,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+  });
 
-  const numColumns = Math.max(1, Math.floor(width / ITEM_SIZE));
+  const [addressData, setAddressData] = useState({
+    city: '',
+    state: '',
+    zip: '',
+    latitude: '',
+    longitude: '',
+  });
 
+  // 🔹 Extract city/state/zip safely
+  const extractAddress = (components) => {
+    let city = '';
+    let state = '';
+    let zip = '';
 
-  const showWorkOrderMediaHandle = useCallback(() => {
-    const shouldExpandAll = !(GalleryExpanded && dExpanded);
-    setGalleryExpanded(shouldExpandAll);
-    setdExpanded(shouldExpandAll);
-  }, [GalleryExpanded, dExpanded]);
-
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'EXPANDED_ALL_MEDIA',
-      _newStatus => {
-        showWorkOrderMediaHandle();
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(showInst);
-    };
-  }, [showWorkOrderMediaHandle]);
-
-  const showPdfFun = async data => {
-    try {
-      if (data.file_type.includes(PDF)) {
-        // FileViewer.open(data.original_file_path)
-        //   .then(() => {})
-        //   .catch(error => {});
-        const fileName = data?.attachment_name || data?.filename || '';
-        SubNavigation({
-          to: PDFCOMVIEW,
-          navigation: navigation,
-          params: {
-            fileName: fileName,
-            filePath: data?.original_file_path,
-            workorder: route?.params?.sono,
-            action: 'view',
-          },
-        });
+    components.forEach(c => {
+      if (
+        c.types.includes('locality') ||
+        c.types.includes('sublocality') ||
+        c.types.includes('administrative_area_level_2')
+      ) {
+        city = c.long_name;
       }
-    } catch (err) { }
-  };
-
-  const getPreviousWorkorders = React.useCallback(async () => {
-    // Clear stale data from the previous workorder before fetching the new one
-    setWorkorderAttachments([]);
-    setLoading(true);
-    try {
-      const attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-      setWorkorderAttachments(prev => {
-        // Build a lookup of names already returned by the DB query
-        const dbNames = new Set(
-          attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
-        );
-        // Keep any in-memory items that are not yet in the DB (pending upload)
-        const pending = (prev ?? []).filter(item => {
-          const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
-          return name && !dbNames.has(name);
-        });
-        return [...attachmentList, ...pending];
-      });
-      hasLoadedRef.current = true;
-    } catch (err) { }
-    finally {
-      setLoading(false);
-    }
-  }, [route?.params?.sono]);
-  React.useEffect(() => {
-    getPreviousWorkorders();
-  }, [getPreviousWorkorders]);
-
-  useEffect(() => {
-    const listener = EventRegister.addEventListener(
-      'EventListener for Library add',
-      newAttachment => {
-        setWorkorderAttachments(prev => {
-          if (!newAttachment) return prev;
-          const existsIndex = prev.findIndex(item =>
-            (item?.id && item.id === newAttachment.id) ||
-            (item?.local_id && item.local_id === newAttachment.local_id) ||
-            (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
-          );
-          if (existsIndex !== -1) {
-            const updated = [...prev];
-            updated[existsIndex] = newAttachment;
-            return updated;
-          }
-          return [...prev, newAttachment];
-        });
+      if (c.types.includes('administrative_area_level_1')) {
+        state = c.long_name;
       }
-    );
-    return () => {
-      EventRegister.removeEventListener(listener);
-    };
-  }, []);
-
-
-
-  const mediaAttachments = useMemo(() => {
-    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    return filterAttachmentsByType(validAttachments, "media");
-  }, [workorderAttachments]);
-  const documentAttachments = useMemo(() => {
-    const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    return filterAttachmentsByType(validAttachments, "document");
-  }, [workorderAttachments]);
-
-  const NavigateToImage = useCallback((it, index) => {
-    if (isPdf(it.file_type)) {
-      showPdfFun(it);
-    } else if (
-      isText(it.file_type) ||
-      isDoc(it?.file_type) ||
-      isXml(it?.file_type)
-    ) {
-      FileViewer.open(it?.original_file_path).catch(() => { });
-    } else {
-      navigation.navigate("WoListImageScreen", {
-        activeObject: it,
-        workOrderAttachments: mediaAttachments,
-        Index: index,
-        handleImageIndex,
-        deleteAttachment: removeAttachment,
-        TotalAttachmentsFilter: name =>
-          removeAttachment(name, { updateIndex: false }),
-        screenName: "WorkOrderList",
-        specificStepItem: attachmentItem.reference_id,
-        FromLibrary : true
-      });
-    }
-  }, [
-    mediaAttachments,
-    deleteModal,
-    attachmentItem,
-    removeAttachment
-  ]);
-
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    SetWoImage(mediaAttachments[activeIndex]);
-  };
-
-  const HandleAttachmentDeleteModal = useCallback((item, value) => {
-    setisItLongPress(value);
-    setDeleteModal(true);
-    setAttachmentItem(item);
-  }, []);
-
-  const AttachmentCloseModal = () => setDeleteModal(false);
-
-  const removeAttachment = (attachName, options = {}) => {
-  const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
-  const { updateIndex } = options;
-  if (!attachName) return;
-  setDeleteModal(false);
-
-  const normalizedId = attachName.toString();
-
-  let currentIndex = -1;
-
-  // single loop instead of multiple filters
-  const updatedMaster = [];
-  for (let i = 0; i < workorderAttachments.length; i++) {
-    const item = workorderAttachments[i];
-      const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
-
-    const match = String(libAttachName) === normalizedId
-    if (!match) {
-      updatedMaster.push(item);
-    } else {
-      currentIndex = i;
-    }
-  }
-  //  update state once
-  setWorkorderAttachments(updatedMaster);
-
-  //  use existing util (faster than manual filter)
-  const updatedMedia = filterAttachmentsByType(
-    updatedMaster,
-    "media"
-  );
-
-  const refId = Number(attachmentItem?.reference_id);
-
-  //  move zustand update to next frame (prevents lag)
-  if (refId) {
-    requestAnimationFrame(() => {
-      updateStepArray(refId, "attachment_list", current =>
-        current.filter(
-          att =>
-            !(
-              String(att?.attachment_name ?? att?.file_name ?? att?.filename) === normalizedId
-            )
-        )
-      );
+      if (c.types.includes('postal_code')) {
+        zip = c.long_name;
+      }
     });
-  }
 
-  if (updatedMedia.length === 0) {
-    // navigation.goBack();
-    return;
-  }
+    return { city, state, zip };
+  };
 
-  const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-
-  //  delay navigation to avoid UI freeze
-  if (!isItLongPress) {
-    setTimeout(() => {
-      navigation.navigate("WoListImageScreen", {
-        activeObject: updatedMedia[newIndex],
-        workOrderAttachments: updatedMedia,
-        Index: newIndex,
-        handleImageIndex,
-        deleteAttachment: removeAttachment,
-        TotalAttachmentsFilter: name =>
-          removeAttachment(name, { updateIndex: false }),
-        screenName: "WorkOrderList",
-        specificStepItem: attachmentItem.reference_id,
-        FromLibrary : true
-      });
-    }, 0);
-  }
-};
-
-  const listData = useMemo(() => {
-    const buildSection = (type, title, items, expanded) => [
-      {
-        type: "header",
-        key: type + "_header",
-        title,
-        count: items?.length,
-      },
-
-      ...(expanded
-        ? items.map((item, index) => ({
-          type,
-          key: item?.attachment_id ?? type + "_" + index,
-          item: item || {},
-          index,
-        }))
-        : []),
-    ];
-
-    return [
-      ...buildSection(
-        "media",
-        Strings.GALLERY,
-        mediaAttachments,
-        GalleryExpanded
-      ),
-
-      ...buildSection(
-        "doc",
-        Strings.DOCUMENTS,
-        documentAttachments,
-        dExpanded
-      ),
-    ];
-
-  }, [
-    mediaAttachments,
-    documentAttachments,
-    GalleryExpanded,
-    dExpanded,
-  ]);
-
-
-const overrideItemLayout = useCallback(
-  (layout, item, index, maxColumns) => {
-    if (item.type === "header") {
-      layout.span = maxColumns;
-      layout.size = 40;   // ✅ IMPORTANT (header height)
-    } else {
-      layout.span = 1;
-      layout.size = ITEM_SIZE; // ✅ IMPORTANT (item height)
-    }
-  },
-  [ITEM_SIZE]
-);
-
-  const renderItem = useCallback(({ item }) => {
-    if (item.type === "header") {
-      const isGallery = item?.key === "media_header";
-      return (
-        <Pressable
-          onPress={() => {
-            if (isGallery) {
-              setGalleryExpanded(prev => !prev);
-            } else {
-              setdExpanded(prev => !prev);
-            }
-          }}
-        >
-          <View style={LibraryStyles.iconTxt}>
-            <View style={styles.funLnline}>
-              {/* {isGallery ? */}
-
-              <Image
-                source={isGallery ? ImageFilled : DocFilled}
-                resizeMode="contain"
-                style={
-                  isGallery
-                    ? LibraryStyles.forwardIcon(iconSize)
-                    : LibraryStyles.forwardIconDocs(iconSize)
-                }
-              />
-              <View style={styles.headerContainer}>
-        <Text style={styles.headerText}>
-          {item?.title} ({item?.count})
-        </Text>
-      </View>
-
-            </View>
-          </View>
-        </Pressable>
+  // 🔹 Fetch address
+  const getAddress = async (lat, lng) => {
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${GOOGLE_API_KEY}`
       );
+      const data = await res.json();
+
+      if (data.results.length > 0) {
+        const components = data.results[0].address_components;
+
+        const { city, state, zip } = extractAddress(components);
+
+        setAddressData({
+          city,
+          state,
+          zip,
+          latitude: lat,
+          longitude: lng,
+        });
+      }
+    } catch (e) {
+      console.log('Geocode Error:', e);
+    }
+  };
+
+  // 🔹 Open map
+  const handleOpenMap = useCallback(() => {
+    setShowMap(true);
+    getAddress(region.latitude, region.longitude);
+  }, [region]);
+
+  // 🔹 Close map
+  const handleCloseMap = useCallback(() => {
+    setShowMap(false);
+  }, []);
+
+  // 🔹 Drag marker
+  const handleDragEnd = async (e) => {
+    const { latitude, longitude } = e.nativeEvent.coordinate;
+
+    setRegion(prev => ({
+      ...prev,
+      latitude,
+      longitude,
+    }));
+
+    await getAddress(latitude, longitude);
+  };
+
+  // 🔹 Save button (guaranteed data)
+  const handleSave = async () => {
+    let { city, state, zip } = addressData;
+    let lat = region.latitude;
+    let lng = region.longitude;
+
+    // fallback if empty
+    if (!city || !state || !zip) {
+      try {
+        const res = await fetch(
+          `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${GOOGLE_API_KEY}`
+        );
+        const data = await res.json();
+
+        if (data.results.length > 0) {
+          const components = data.results[0].address_components;
+          const extracted = extractAddress(components);
+
+          city = extracted.city;
+          state = extracted.state;
+          zip = extracted.zip;
+
+          setAddressData({
+            city,
+            state,
+            zip,
+            latitude: lat,
+            longitude: lng,
+          });
+        }
+      } catch (e) {
+        console.log('Save fallback error:', e);
+      }
     }
 
-    // ---------- ITEM ----------
-    const fileType = getFileCategory(item?.item?.file_type);
-    if (!fileType) return null;
-
-    const imageSource = resolveImageSource(
-      item?.item,
-      fileType
+    Alert.alert(
+      'Saved Location',
+      `City: ${city || 'N/A'}
+State: ${state || 'N/A'}
+Zip: ${zip || 'N/A'}
+Lat: ${lat}
+Lng: ${lng}`
     );
-
-return (
-  <View
-    style={[
-      Workorderstyles.mediaimageLeft,
-      { overflow: "visible", alignItems: "center", justifyContent: "center" }
-    ]}
-  >
-    <Pressable
-      onPress={() =>
-        NavigateToImage(item.item, item.index)
-      }
-      onLongPress={() =>
-        HandleAttachmentDeleteModal(item.item, true)
-      }
-    >
-      <View
-        style={{
-          height: ITEM_SIZE - 7,
-          width: ITEM_SIZE - 7,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Image
-          source={imageSource}
-          resizeMode="cover"
-          style={{
-            height: "100%",
-            width: "100%",
-            borderRadius:5
-          }}
-        />
-      </View>
-    </Pressable>
-  </View>
-);
-
-  }, [
-    iconSize,
-    fontSize,
-    NavigateToImage,
-    HandleAttachmentDeleteModal,
-  ]);
-
-  const getItemType = (item) => {
-  return item?.type === "header" ? "header" : "item";
-};
+  };
 
   return (
-    <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+    <SafeAreaView style={styles.container}>
 
-      {!loading ? (
-       <FlashList
-  data={listData}
-  renderItem={renderItem}
-  keyExtractor={(item) => item.key}
-  estimatedItemSize={ITEM_SIZE}
-  numColumns={numColumns}
-  overrideItemLayout={overrideItemLayout}
-  getItemType={getItemType}
-  extraData={listData}
-  contentContainerStyle={{ paddingLeft: 5 }}
-/>
+      {!showMap && (
+        <View style={styles.centerContent}>
+          <Pressable style={styles.button} onPress={handleOpenMap}>
+            <Text style={styles.buttonText}>Open Map</Text>
+          </Pressable>
+        </View>
+      )}
 
-      ) : (
-        <Loader />
+      {showMap && (
+        <View style={styles.mapWrapper}>
+
+          <MapView
+            style={styles.map}
+            region={region}
+            onRegionChangeComplete={setRegion}
+          >
+            <Marker
+              coordinate={region}
+              draggable
+              onDragEnd={handleDragEnd}
+            />
+          </MapView>
+
+          <Pressable style={styles.closeBtn} onPress={handleCloseMap}>
+            <Text style={styles.closeText}>Close</Text>
+          </Pressable>
+
+          <View style={styles.infoBox}>
+            <Text>City: {addressData.city || '-'}</Text>
+            <Text>State: {addressData.state || '-'}</Text>
+            <Text>Zip: {addressData.zip || '-'}</Text>
+          </View>
+
+          <Pressable style={styles.saveBtn} onPress={handleSave}>
+            <Text style={styles.saveText}>Save Location</Text>
+          </Pressable>
+
+        </View>
       )}
-      {deleteModal && (
-        <AttachmentDeleteModal
-          AttachmentCloseModal={AttachmentCloseModal}
-          deleteModal={deleteModal}
-          attachmentItem={attachmentItem}
-          TotalAttachmentsFilter={name =>
-            removeAttachment(name, { updateIndex: true })
-          }
-          specificStepItem={attachmentItem?.reference_id}
-          FromLibrary = {true}
-        />
-      )}
-      <View style={LibraryStyles.bottomLine} />
-    </View>
+    </SafeAreaView>
   );
 };
+
 export default Library;
+
 const styles = StyleSheet.create({
-  funLnline: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent:'center',
-    alignItems:'center',
-    // marginBottom:3
-  },
-  containerStyle: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 2,
-  },
-  pdfwordIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    borderRadius: 2,
-  }),
-   headerContainer: {
-    height: scale(20),
-    justifyContent: "center",
-    paddingHorizontal: scale(2),
-    // borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    alignItems:'center'
+  container: { flex: 1 },
+
+  centerContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
-  headerText: {
-    // fontSize: 16,
-    // fontWeight: "600",
-    fontFamily:FontsFamily.SOFIAPROSEMIBOLD,
-    color: "#000",
-    letterSpacing:0.2,
-    paddingHorizontal: scale(2),
+  button: {
+    backgroundColor: '#007AFF',
+    padding: 14,
+    borderRadius: 10,
+  },
+
+  buttonText: { color: '#fff' },
+
+  mapWrapper: {
+    ...StyleSheet.absoluteFillObject,
+  },
+
+  map: {
+    width,
+    height,
+  },
+
+  closeBtn: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    backgroundColor: '#000',
+    padding: 8,
+    borderRadius: 6,
+  },
+
+  closeText: { color: '#fff' },
+
+  infoBox: {
+    position: 'absolute',
+    bottom: 100,
+    left: 20,
+    right: 20,
+    backgroundColor: '#fff',
+    padding: 12,
+    borderRadius: 10,
+    elevation: 5,
+  },
+
+  saveBtn: {
+    position: 'absolute',
+    bottom: 30,
+    left: 20,
+    right: 20,
+    backgroundColor: '#007AFF',
+    padding: 14,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+
+  saveText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
