@@ -1450,7 +1450,7 @@ const isGeneralTextInput =
 
                 <View style={[WorkFlowStyles.textInptStyle, styles.dateDisplay(item?.numeric_type)]}>
                   <View style={WorkFlowStyles.searchandtextView}>
-                    <View style={{width:'100%'}}>
+                    <View>
                       {item?.numeric_type === 'Time' ? (
                           item?.numeric_unit === 'Hours' ||
                             item?.numeric_unit === 'Minutes' ||
