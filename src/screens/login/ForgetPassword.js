@@ -251,6 +251,8 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
           <View style={LoginStyles.imageStyles}>
             <Pressable
               testID={login_test_ids.nine_pack_logo}
+              accessible={true}
+              accessibilityLabel={login_test_ids.nine_pack_logo}
               onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             >
               <Image

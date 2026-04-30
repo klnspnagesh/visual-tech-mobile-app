@@ -27,6 +27,8 @@ const TechnicianList = ({
         </Text>
         <Text
         testID={communication_test_ids.chat_groups_tab}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.chat_groups_tab}
           style={TechnicianListStyles.groupsTextStyle(groups, fontSize)}
           onPress={onClickGroups}>
           Groups

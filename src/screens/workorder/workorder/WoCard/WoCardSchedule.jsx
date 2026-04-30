@@ -140,7 +140,7 @@ const handleOpenMap = () => {
 
   return (
       
-            <View testID={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
+            <View testID={work_order_test_ids.work_order_card_schedule} accessible={true} accessibilityLabel={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
               <View style={{flexDirection:'row',alignItems:'center'}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
@@ -171,8 +171,10 @@ const handleOpenMap = () => {
               <View style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
                 ((Object.keys(customerData || {})?.length) ? (
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_contact_icon}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_contact_icon}
                   style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId})}>
@@ -201,8 +203,10 @@ const handleOpenMap = () => {
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
                 > */}
-        <Pressable 
+        <Pressable
         testID={work_order_test_ids.work_order_card_location_icon}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_card_location_icon}
           style={styles.touchWrapper}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={handleOpenMap}   // ← no runWithTimesheetGuard wrapper
@@ -217,8 +221,10 @@ const handleOpenMap = () => {
           </View>
         </Pressable>
 
-                <Pressable 
+                <Pressable
                  testID={work_order_test_ids.work_order_card_share_icon}
+                 accessible={true}
+                 accessibilityLabel={work_order_test_ids.work_order_card_share_icon}
                 // style={{marginLeft: scale(6)}}
                  style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}

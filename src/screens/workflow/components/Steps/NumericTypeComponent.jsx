@@ -1460,6 +1460,8 @@ const isGeneralTextInput =
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
                                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                      accessible={true}
+                                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
@@ -1566,6 +1568,8 @@ const isGeneralTextInput =
                             <Pressable onPress={KeyboradCloseForTimeOrDate} activeOpacity={0.8}>
                               <TextInput
                                 testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                accessible={true}
+                                accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
                                 pointerEvents="none"
@@ -1583,6 +1587,8 @@ const isGeneralTextInput =
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
                               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessible={true}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1622,6 +1628,8 @@ const isGeneralTextInput =
                             <Text style={styles.mr2}>Max:</Text>
                             <TextInput
                               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessible={true}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1762,6 +1770,8 @@ const isGeneralTextInput =
   <>
     <CustomTextInputField
       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+      accessible={true}
+      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
       value={textInputValue}                  // ← state, not getDisplayValue
       onChangeText={onChangeInputText}
       onFocus={onFocusTextInput}
@@ -1780,6 +1790,8 @@ const isGeneralTextInput =
   //  KEEP OLD INPUT FOR EVERYTHING ELSE
   <TextInput
     testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+    accessible={true}
+    accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
     style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
     onFocus={onFocusInput}
     editable={statusData?.complete_status != 1}
@@ -1877,6 +1889,8 @@ const isGeneralTextInput =
 
               {startDateModalIsVisible && (<DateTimePickerModal
               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+              accessible={true}
+              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
                          modalPropsIOS={styles.modalPropsIOS}
@@ -1908,6 +1922,8 @@ const isGeneralTextInput =
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                      accessible={true}
+                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
                                  modalPropsIOS={styles.modalPropsIOS}
@@ -2020,6 +2036,8 @@ const isGeneralTextInput =
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
                             testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            accessible={true}
+                            accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
           isVisible={seperateTimeModalIsVisible}
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}

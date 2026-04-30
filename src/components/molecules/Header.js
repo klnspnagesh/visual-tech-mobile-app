@@ -295,8 +295,11 @@ const Header = ({
         )}
 
         {createWOEnable === true && (
-          <Pressable      style={styles.touchWrapper}
-          testID = {work_order_test_ids.work_order_creation}
+          <Pressable
+          style={styles.touchWrapper}
+          testID={work_order_test_ids.work_order_creation}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_creation}
           onPress={handlePress}>
               <AddIcon
                 width={avatariconSizeValue}
@@ -381,7 +384,9 @@ const closeSyncErrorModal = () => {
             <View style={styles.mainView}>
               <Pressable
                hitSlop={styles.hitSlopAvatar}
-               testID={reusable_component_test_ids.home_technician_icon} 
+               testID={reusable_component_test_ids.home_technician_icon}
+               accessible={true}
+               accessibilityLabel={reusable_component_test_ids.home_technician_icon}
                 //  style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (

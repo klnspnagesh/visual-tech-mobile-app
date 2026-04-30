@@ -394,6 +394,8 @@ const EquipmentInfo = ({route, navigation}) => {
   const addTagButton = (
     <Pressable
       testID={equipment_test_ids.equipment_info_tag_add}
+      accessible={true}
+      accessibilityLabel={equipment_test_ids.equipment_info_tag_add}
       onPress={() => {
         setColorModalVisible(true);
         setServiceId(sono);
@@ -438,6 +440,8 @@ const EquipmentInfo = ({route, navigation}) => {
                   {isInMemoryBoard ? (
                     <Pressable
                       testID={equipment_test_ids.equipment_memory_board_preview}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_memory_board_preview}
                       onPress={() => {
                         setMemoryBoardPreview(!MemoryBoardPreview);
                         setSelectedItem({...equiObject, type: 'EQUIPMENT'});
@@ -451,6 +455,8 @@ const EquipmentInfo = ({route, navigation}) => {
                   ) : (
                     <Pressable
                       testID={equipment_test_ids.equipment_add_to_memory_board}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board}
                       onPress={() => {
                         setAddMemoryBoardModalVisible(true);
                       }}

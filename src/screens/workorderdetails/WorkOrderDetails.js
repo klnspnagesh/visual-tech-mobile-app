@@ -272,6 +272,8 @@ style={{flex:1}}
             
                         <View>
                           <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.work_order_notes_add_icon}
                             onPress={handleCommuncationTypeModal}
                             style={WoDetailsStyles.touchWrapper}>
                             <Icon

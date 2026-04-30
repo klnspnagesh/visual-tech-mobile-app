@@ -142,8 +142,10 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
                     <View style={WoDetailsStyles.iconTxtView}>
-                      <Pressable 
+                      <Pressable
                         testID={work_order_test_ids.work_order_details_notes}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_notes}
                         onPress={navigateToNotes}
                         >
                             <View style={WoDetailsStyles.mainSub}>
@@ -168,7 +170,9 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                       <>
                         <View>
                           <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
-                            onPress={handleNotesModal}   
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.work_order_notes_add_icon}
+                            onPress={handleNotesModal}
                             style={WoDetailsStyles.touchWrapper}>
 
                           <AddIconSvg

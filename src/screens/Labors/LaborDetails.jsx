@@ -129,6 +129,8 @@ const LaborDetails = ({ navigation }) => {
        <View style={styles.buttons}>
   <DynamicButton
   testID={labor_test_ids.labor_details_add_parts}
+  accessible={true}
+  accessibilityLabel={labor_test_ids.labor_details_add_parts}
     title={Strings.ADDPARTS}
     Icon={LaborIcon}  // or PartIcon if you have a specific icon
     btnSizeValue={btnSizeValue}
@@ -142,6 +144,8 @@ const LaborDetails = ({ navigation }) => {
 
   <DynamicButton
    testID={labor_test_ids.labor_details_miscellaneous}
+   accessible={true}
+   accessibilityLabel={labor_test_ids.labor_details_miscellaneous}
     title={Strings.MISCELLANEOUS}
     Icon={MiscIcon}
     btnSizeValue={btnSizeValue}
