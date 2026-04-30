@@ -4,7 +4,6 @@ import Header from '../../components/molecules/Header';
 import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
-  getRefAllMedia,
   getCustOriginalEquip,
   getUpdatedWorkOrdersData,
   initialworkorderListAsync,
@@ -14,9 +13,7 @@ import {
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
-  getMediaOriginalImg,
   getWoAttachmentLinks,
-  getWoOriginalImages,
   getWoThumbnails,
   insertAttachmentLinks,
   originalWoDownLoadAttachments,
@@ -341,40 +338,16 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;
     try {
-      const Woattachments = await getRefAllMedia(Id);
       const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
-      if (!Woattachments?.attachments) {
-        return;
-      }
+      if (!CustomerAttachmentLinks?.data?.length) return;
+      await insertAttachmentLinks(CustomerAttachmentLinks.data);
 
-      const updatedAttachments = await Promise.all(
-        Woattachments.attachments.map(async attachment => {
-          if( isVideo(attachment?.file_type)){
-             return {
-            ...attachment,
-            file_type: attachment?.file_type || 'video/mp4',  // ← ensure file_type exists
-          };
-          }
-              else{
-          const originalImagesOfWo = await getMediaOriginalImg(
-            attachment?.attachment_id,
-          );
-          if (!originalImagesOfWo?.data) {
-            return attachment;
-          }
-
-          return {
-            ...attachment,
-            content: originalImagesOfWo?.data?.content || attachment?.content,
-            filename: originalImagesOfWo?.data?.filename || attachment.file_name,
-          };
-        };
-        }),
-      );
-      await insertAttachmentLinks(CustomerAttachmentLinks?.data);
-      await originalWoDownLoadAttachments(updatedAttachments);
+      const WoThumbnails = await getWoThumbnails(Id);
+      const attachments = (WoThumbnails?.data ?? []).filter(a => a?.path_url);
+      if (!attachments.length) return;
+      await originalWoDownLoadAttachments(attachments);
     } catch (bgError) {
-      console.error(bgError,'bgError in fetchMediaapi');
+      console.error(bgError, 'bgError in fetchMediaapi');
     }
   };
 

@@ -112,7 +112,7 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
               : attachment;
           });
         }
-
+        console.log(Woattachments,'WoAttachmentLinks',WoAttachmentLinks,'originalImagesOfWo',originalImagesOfWo,'updatedAttachments',updatedAttachments)
 
         const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
         try {

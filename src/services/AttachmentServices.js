@@ -12,7 +12,8 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentLink, updateAttachmentPaths } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { enqueueUpload, getUploadQueue, removeFromQueue } from './UploadQueue';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { getLoginTimeStampStorageAsync, saveLoginTimeStampAsync } from './LocalStorage';
@@ -90,20 +91,35 @@ export const getMediaOriginalImg = async id => {
 export const originalWoDownLoadAttachments = async (inputList, _woId) => {
   try {
     const updatedList = [];
+    console.log('[DOWNLOAD] originalWoDownLoadAttachments input count:', inputList?.length);
     for (const attachment of inputList) {
-      if (!attachment?.path_url) continue;
+      if (!attachment?.path_url) {
+        console.log('[DOWNLOAD] skipped — no path_url:', attachment?.filename || attachment?.file_name);
+        continue;
+      }
+      console.log('[DOWNLOAD] processing:', JSON.stringify({
+        attachment_id: attachment?.attachment_id,
+        filename: attachment?.filename,
+        file_name: attachment?.file_name,
+        path_url: attachment?.path_url,
+        reference_type: attachment?.reference_type,
+        reference_id: attachment?.reference_id,
+      }));
       const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachment.attachment_id);
+      console.log('[DOWNLOAD] SAS URL result:', sasUrl ? 'GOT SAS URL' : 'EMPTY — will skip');
       if (!sasUrl) continue;
       let localFilePath;
       try {
         localFilePath = await downloadAttachmentToCache(sasUrl, attachment.filename);
+        console.log('[DOWNLOAD] cached to:', localFilePath);
       } catch (e) {
-        console.warn('[originalWoDownLoadAttachments] cache download failed, using SAS URL:', e);
+        console.warn('[DOWNLOAD] cache download failed, using SAS URL:', e);
         localFilePath = sasUrl;
       }
       await insertAttachment(attachment, localFilePath, sasUrl);
       updatedList.push({ ...attachment, path_url: localFilePath, original_path_url: sasUrl });
     }
+    console.log('[DOWNLOAD] originalWoDownLoadAttachments output count:', updatedList?.length);
     return updatedList;
   } catch (error) {
     throw error;
@@ -248,37 +264,64 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
  * @param {(percent: number) => void} [onProgress] - Called 0 → 100
  * @returns {{ attachmentRecord, sasUrl, attachmentlinkRecords }}
  */
-export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
+const MIME_BY_EXT = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+  heic: 'image/heic', webp: 'image/webp',
+  pdf: 'application/pdf',
+  mp4: 'video/mp4', mov: 'video/quicktime',
+  mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac', m4a: 'audio/mp4',
+  txt: 'text/plain',
+  doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
+
+// Saves a local-only attachment record and adds the upload to the offline queue.
+// Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
+const _buildPendingRecord = async (localUri, meta) => {
+  const uuid     = meta.uuid_uuid ?? await generateUuidGlobal();
+  const rawExt   = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
+  const ext      = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
+  const mime     = MIME_BY_EXT[rawExt] ?? 'application/octet-stream';
+  const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
+
+  const pendingRecord = {
+    attachment_id: null,
+    uuid_uuid:     uuid,
+    filename:      fileName,
+    file_name:     fileName,
+    file_type:     mime,
+    path_url:      localUri,
+    original_path_url: localUri,
+    work_order_id:  Number(meta.work_order_id || meta.reference_id),
+    reference_id:   Number(meta.reference_id),
+    reference_type: meta.reference_type,
+    created_date:  `${new Date()}`,
+  };
+
+  await insertAttachment(pendingRecord, localUri, localUri).catch(() => {});
+  await enqueueUpload(localUri, { ...meta, uuid_uuid: uuid });
+
+  return { attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true };
+};
+
+// Core upload — no connectivity check. Used by uploadMediaToBlob (online path)
+// and processUploadQueue (retry path).
+const _uploadToBlobDirect = async (localUri, meta, onProgress) => {
   let compressedUri;
   try {
-    // ── 1. Compress (images only; skip for non-image types) ───────────────
+    // ── 1. Compress (images only) ──────────────────────────────────────────
     const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
-    if (isImage) {
-      compressedUri = await Image.compress(localUri, {
-        compressionMethod: 'manual',
-        quality: imagequality.CompressQuality,
-      });
-    } else {
-      compressedUri = localUri;
-    }
+    compressedUri = isImage
+      ? await Image.compress(localUri, { compressionMethod: 'manual', quality: imagequality.CompressQuality })
+      : localUri;
 
     // ── 2. UUID + filename ─────────────────────────────────────────────────
-    const uuid   = meta.uuid_uuid ?? await generateUuidGlobal();
-    const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
-    const mimeByExt = {
-      jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-      heic: 'image/heic', webp: 'image/webp',
-      pdf: 'application/pdf',
-      mp4: 'video/mp4', mov: 'video/quicktime',
-      mp3: 'audio/mpeg', wav: 'audio/wav', aac: 'audio/aac', m4a: 'audio/mp4',
-      txt: 'text/plain',
-      doc: 'application/msword',
-      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      xls: 'application/vnd.ms-excel',
-      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    };
-    const ext  = mimeByExt[rawExt] ? rawExt : 'bin';
-    const mime = mimeByExt[rawExt] ?? 'application/octet-stream';
+    const uuid     = meta.uuid_uuid ?? await generateUuidGlobal();
+    const rawExt   = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
+    const ext      = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
+    const mime     = MIME_BY_EXT[rawExt] ?? 'application/octet-stream';
     const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
 
     // ── 3. SAS upload URL ──────────────────────────────────────────────────
@@ -293,23 +336,21 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
     });
     onProgress?.(90);
 
-    // ── 5. Register in backend (90 → 100%) ────────────────────────────────
+    // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
-      file_type: mime,
-      filename,
-      work_order_id: Number(meta.work_order_id || meta.reference_id),
-      reference_id:  Number(meta.reference_id),
+      file_type: mime, filename,
+      work_order_id:  Number(meta.work_order_id || meta.reference_id),
+      reference_id:   Number(meta.reference_id),
       reference_type: meta.reference_type,
-      uuid_uuid: uuid,
-      created_date: `${new Date()}`,
-      attachment_id: 0,
-      path_url: blob_url,
+      uuid_uuid:      uuid,
+      created_date:   `${new Date()}`,
+      attachment_id:  0,
+      path_url:       blob_url,
       device_local_db_id: '2',
       action: APIMETHODS.POST,
     };
     const res = await postMediaAttachForBlob(regData, uuid);
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
-
     onProgress?.(95);
 
     const attachmentRecord      = res?.data?.attachment;
@@ -327,9 +368,32 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
     }
 
     // ── 7. Save to local DB ────────────────────────────────────────────────
-    await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl)
+    // Ensure reference_id / reference_type use the values we sent — the server
+    // may normalize or omit them in the response.
+    const recordToSave = {
+      ...attachmentRecord,
+      reference_id:   attachmentRecord?.reference_id   ?? Number(meta.reference_id),
+      reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
+    };
+    await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl)
       .catch(e => console.error('[uploadMediaToBlob] insertAttachment:', e));
-    await insertAttachmentLinks(attachmentlinkRecords)
+
+    // If the server returned no attachment_link records, build a minimal one so the
+    // getAttachmentByWoId JOIN query can find this record after reload.
+    const linksToSave =
+      Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
+        ? attachmentlinkRecords
+        : [{
+            attachment_id:      attachmentRecord?.attachment_id,
+            reference_id:       Number(meta.reference_id),
+            reference_type:     meta.reference_type,
+            is_primary:         1,
+            sponsor_id:         attachmentRecord?.sponsor_id,
+            created_by:         attachmentRecord?.created_by,
+            created_date:       attachmentRecord?.created_date ?? `${new Date()}`,
+            attachment_link_id: null,
+          }];
+    await insertAttachmentLinks(linksToSave)
       .catch(e => console.error('[uploadMediaToBlob] insertAttachmentLinks:', e));
 
     onProgress?.(100);
@@ -337,6 +401,43 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
   } finally {
     if (compressedUri && compressedUri !== localUri) {
       await RNFS.unlink(compressedUri).catch(() => {});
+    }
+  }
+};
+
+export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
+  const { isConnected } = await NetInfo.fetch();
+  if (!isConnected) return _buildPendingRecord(localUri, meta);
+  return _uploadToBlobDirect(localUri, meta, onProgress);
+};
+
+/**
+ * Retry all queued uploads. Safe to call any time — exits immediately if
+ * offline or the queue is empty. Called on network reconnect and app resume.
+ */
+export const processUploadQueue = async () => {
+  const { isConnected } = await NetInfo.fetch();
+  if (!isConnected) return;
+  const queue = await getUploadQueue();
+  if (!queue.length) return;
+
+  for (const item of [...queue]) {
+    try {
+      const result = await _uploadToBlobDirect(item.localUri, item.meta, null);
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        const name = attachmentRecord?.filename || attachmentRecord?.file_name;
+        await updateAttachmentPaths(
+          name,
+          attachmentRecord?.attachment_id,
+          attachmentRecord?.path_url,
+          sasUrl || attachmentRecord?.path_url,
+        ).catch(() => {});
+        await insertAttachmentLinks(result.attachmentlinkRecords).catch(() => {});
+        await removeFromQueue(item.meta?.uuid_uuid);
+      }
+    } catch (e) {
+      console.warn('[processUploadQueue] retry failed for', item.meta?.uuid_uuid, ':', e?.message);
     }
   }
 };

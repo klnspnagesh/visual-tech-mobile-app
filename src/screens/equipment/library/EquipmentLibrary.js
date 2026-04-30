@@ -215,12 +215,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
               let rowItem = results.rows.item(i);
 
               const isVideoFile = isVideo(rowItem?.file_type);
+              const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
               let sasUrl = null;
               let content_type_compressed = null;
               if (isVideoFile) {
                 sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
                 if(!sasUrl) continue;
-              } else {
+              } else if (isLocalPath) {
                 content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
               }
               woEqptAttachments.push({
@@ -234,8 +235,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 reference_type: rowItem?.reference_type,
                 reference_id: rowItem?.reference_id,
                 technician_id: rowItem?.technician_id,
-                thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
-                file_path: rowItem?.path_url,
+                thumbnail: isLocalPath && content_type_compressed
+                  ? `data:${rowItem.file_type};base64,${content_type_compressed}`
+                  : rowItem?.original_path_url || rowItem?.path_url,
+                file_path: isLocalPath ? rowItem?.path_url : null,
                 original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
                 workorder_id: rowItem?.work_order_id,
                 workorder_step_id: rowItem?.workorder_step_id,

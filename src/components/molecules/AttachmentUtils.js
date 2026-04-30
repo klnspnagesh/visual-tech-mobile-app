@@ -2,6 +2,20 @@
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
 
+const _resolveUri = (item) => {
+  // 1. Local file path — works offline
+  const rawLocal = item?.file_path || item?.path_url;
+  if (rawLocal && !rawLocal.startsWith('http')) {
+    return rawLocal.startsWith('file://') ? rawLocal : `file://${rawLocal}`;
+  }
+  // 2. SAS URL — has auth token, works online
+  const sasUrl = item?.original_path_url || item?.original_file_path;
+  if (sasUrl) return sasUrl;
+  // 3. Blob URL — last resort (may 403, but better than nothing)
+  if (rawLocal) return rawLocal;
+  return null;
+};
+
 export const getThumbnailSource = (item, fileType) => {
   if (fileType !== PICK_MEDIA.PDF) {
     if (item?.thumbnail) {
@@ -11,9 +25,8 @@ export const getThumbnailSource = (item, fileType) => {
       }
       return { uri: `data:${item?.file_type};base64,${t}` };
     }
-    const fp = item?.file_path || item?.path_url;
-    if (!fp) return undefined;
-    return { uri: fp.startsWith('file://') ? fp : `file://${fp}` };
+    const uri = _resolveUri(item);
+    return uri ? { uri } : undefined;
   }
 };
 
@@ -74,8 +87,8 @@ export const resolveImageSource = (item, fileType) => {
       }
       return { uri: `data:${item?.file_type};base64,${t}` };
     }
-    const fp = item?.file_path || item?.path_url;
-    return { uri: fp?.startsWith('file://') ? fp : `file://${fp}` };
+    const uri = _resolveUri(item);
+    return uri ? { uri } : fileTypeMapping.default;
   }
 
   return fileTypeMapping[fileType] || fileTypeMapping.default;

@@ -189,6 +189,13 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
     setRecVideo(false)
   }
 
+    const resetLoadingStates = () => {
+    setcameraLoading(false);
+    setIsVideoUploading(false);
+    setUploadProgress(0);
+    setUploadSpeed(0);
+  };
+  
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
@@ -196,12 +203,7 @@ const handleMediaCaptured = async (video, type) => {
   setIsVideoUploading(true);
   setUploadProgress(0);
 
-  const resetLoadingStates = () => {
-    setcameraLoading(false);
-    setIsVideoUploading(false);
-    setUploadProgress(0);
-    setUploadSpeed(0);
-  };
+
 
   // Declared outside try so finally can delete them even on failure
   let originalUri;

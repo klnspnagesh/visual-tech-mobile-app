@@ -18,6 +18,7 @@ import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWo
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getAttachmentByWoId, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
@@ -116,6 +117,41 @@ tx.executeSql(getAttachmentByWoId,
                   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
                   if(!sasUrl) continue;
                 }
+      // LEFT JOIN with the customer filter inside ON so al.* is NULL when no
+      // matching link exists. WHERE keeps:
+      //   1. Attachments found via attachment_link (work-order → customer)
+      //   2. Attachments uploaded directly to customer that may not have a link yet
+      tx.executeSql(
+        `SELECT
+           a.id, a.path_url, a.original_path_url, a.file_name, a.file_type,
+           COALESCE(al.reference_type, a.reference_type) AS reference_type,
+           COALESCE(al.reference_id,   a.reference_id)   AS reference_id,
+           a.created_date, a.work_order_id,
+           MAX(al.is_primary) AS is_primary
+         FROM attachment a
+         LEFT JOIN attachment_link al
+           ON CAST(a.id AS INTEGER) = al.attachment_id
+           AND al.reference_id   = ?
+           AND al.reference_type = ?
+         WHERE al.attachment_id IS NOT NULL
+            OR (a.reference_id = ? AND a.reference_type = ?)
+         GROUP BY a.id
+         ORDER BY a.created_date ASC`,
+        [route?.params?.custItem, notesTagsTypes.customer,
+         route?.params?.custItem, notesTagsTypes.customer],
+        async (_, resultSet) => {
+          const custAttachments = [];
+
+          for (let i = 0; i < resultSet.rows.length; i++) {
+            const rowItem = resultSet.rows.item(i);
+            const isVideoFile = isVideo(rowItem?.file_type);
+            const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
+
+            let sasUrl = null;
+            if (!isLocalPath && rowItem?.path_url) {
+              sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
+              if (isVideoFile && !sasUrl) continue;
+            }
 
                 custAttachments.push({
                   attachment_name: rowItem?.file_name,
@@ -143,12 +179,35 @@ tx.executeSql(getAttachmentByWoId,
               setLoading(false);
             },
           );
+            const resolvedUrl = sasUrl || rowItem?.original_path_url;
+
+            custAttachments.push({
+              attachment_name: rowItem?.file_name,
+              attachment_type: rowItem?.file_type,
+              file_type: rowItem?.file_type,
+              id: rowItem?.id,
+              reference_type: rowItem?.reference_type,
+              reference_id: rowItem?.reference_id,
+              file_path: isLocalPath ? rowItem?.path_url : null,
+              original_file_path: resolvedUrl,
+              thumbnail: resolvedUrl,
+              workorder_id: rowItem?.work_order_id,
+              created_date: rowItem?.created_date,
+            });
+          }
+          setGalleryAttachments(custAttachments);
+          setLoading(false);
         },
         (tx, error) => {
+        (_, error) => {
           setLoading(false);
         },
       );
     // });
+    },
+    (_, error) => {
+      setLoading(false);
+    });
   }, [
     route?.params?.custItem,
     route?.params?.wonum,

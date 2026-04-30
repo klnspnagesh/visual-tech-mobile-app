@@ -138,6 +138,14 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const stopRecordingHandler = () => {
     setRecVideo(false)
   }
+
+    // ── helper to reset ALL loading states in one place ──────────────────────
+  const resetLoadingStates = () => {
+    setcameraLoading(false);
+    setIsVideoUploading(false);
+    setUploadProgress(0);
+    setUploadSpeed(0);
+  };
  
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
@@ -146,13 +154,7 @@ const handleMediaCaptured = async (video, type) => {
   setIsVideoUploading(true);
   setUploadProgress(0);
 
-  // ── helper to reset ALL loading states in one place ──────────────────────
-  const resetLoadingStates = () => {
-    setcameraLoading(false);
-    setIsVideoUploading(false);
-    setUploadProgress(0);
-    setUploadSpeed(0);
-  };
+
 
   // Declared outside try so finally can delete them even on failure
   let originalUri;
@@ -432,6 +434,7 @@ const handleMediaCaptured = async (video, type) => {
           file_path: attachmentRecord?.path_url,
           original_file_path: sasUrl,
           id: attachmentRecord?.attachment_id,
+          uuid_uuid: attachmentRecord?.uuid_uuid || attachmentRecord?.uuid_id || inpObj?.uuid_uuid,
           local_id,
         });
       }

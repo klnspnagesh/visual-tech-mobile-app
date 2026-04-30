@@ -1,20 +1,29 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import NetInfo from '@react-native-community/netinfo';
+import { processUploadQueue } from '../../services/AttachmentServices';
 
 const NetworkContext = createContext(false);
 
 export const NetworkProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
+  const prevConnected = useRef(false);
 
   useEffect(() => {
     const fetchInitial = async () => {
       const state = await NetInfo.fetch();
-      setIsConnected(!!state.isConnected && !!state.isInternetReachable);
+      const connected = !!state.isConnected && !!state.isInternetReachable;
+      prevConnected.current = connected;
+      setIsConnected(connected);
     };
     fetchInitial();
 
     const unsubscribe = NetInfo.addEventListener(state => {
-      setIsConnected(!!state.isConnected && !!state.isInternetReachable);
+      const connected = !!state.isConnected && !!state.isInternetReachable;
+      if (connected && !prevConnected.current) {
+        processUploadQueue().catch(() => {});
+      }
+      prevConnected.current = connected;
+      setIsConnected(connected);
     });
 
     return unsubscribe;

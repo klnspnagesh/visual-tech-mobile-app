@@ -53,7 +53,8 @@
 
 
   "CREATE TABLE IF NOT EXISTS time_sheet(work_order_timesheet_id INTEGER PRIMARY KEY,assignment_id INTEGER,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, is_started_workflow BOOLEAN, uuid_id character varying(200), is_departed VARCHAR(10))",
-  "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);"
- 
+  "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);",
+  "CREATE TABLE IF NOT EXISTS pending_uploads(id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT NOT NULL UNIQUE, local_uri TEXT NOT NULL, meta_json TEXT NOT NULL, queued_at TEXT NOT NULL);"
+
   ]
 }
