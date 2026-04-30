@@ -1,7 +1,7 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status } from "../utils/constants";
-import { Image } from 'react-native-compressor';
+import { Image, Video } from 'react-native-compressor';
 import { generateUuidGlobal } from './Uuid';
 import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -350,6 +350,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress) => {
       action: APIMETHODS.POST,
     };
     const res = await postMediaAttachForBlob(regData, uuid);
+    console.log('[_uploadToBlobDirect] postMediaAttachForBlob response:', JSON.stringify(res));
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
     onProgress?.(95);
 
@@ -409,6 +410,109 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
   const { isConnected } = await NetInfo.fetch();
   if (!isConnected) return _buildPendingRecord(localUri, meta);
   return _uploadToBlobDirect(localUri, meta, onProgress);
+};
+
+export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, maxSizeMB = 1500 } = {}) => {
+  const cleanOriginal = videoPath.startsWith('file://') ? videoPath.slice(7) : videoPath;
+
+  const stat = await RNFS.stat(cleanOriginal);
+  const fileSizeMB = stat.size / (1024 * 1024);
+  if (fileSizeMB > maxSizeMB) {
+    throw new Error(`Video too large (max ${maxSizeMB} MB)`);
+  }
+
+  let compressedUri = null;
+  try {
+    if (fileSizeMB > 80) {
+      compressedUri = await Video.compress(videoPath, { compressionMethod: 'auto' });
+    }
+    const uploadUri = compressedUri ?? videoPath;
+    const cleanUpload = uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri;
+
+    const uuid = meta.uuid_uuid ?? await generateUuidGlobal();
+    const fileName = `${meta.reference_id}_${uuid}_video.mp4`;
+
+    const { upload_url, blob_url, filename } = await postMediaAttachByUrl(fileName, uuid);
+    if (!upload_url) throw new Error('No upload URL returned from server');
+
+    let speedLastWritten = 0;
+    let speedLastTime = Date.now();
+    await uploadFileToAzureBlob(cleanUpload, upload_url, (written, total) => {
+      const now = Date.now();
+      const elapsed = (now - speedLastTime) / 1000;
+      const delta = written - speedLastWritten;
+      if (elapsed >= 1 && delta > 0) {
+        onSpeed?.(delta / elapsed);
+        speedLastWritten = written;
+        speedLastTime = now;
+      }
+      if (total > 0) onProgress?.(Math.round((written / total) * 90));
+    });
+    onProgress?.(90);
+
+    const regData = {
+      file_type: 'video/mp4',
+      filename,
+      work_order_id: Number(meta.work_order_id ?? meta.reference_id),
+      reference_id:  Number(meta.reference_id),
+      reference_type: meta.reference_type,
+      uuid_uuid: uuid,
+      created_date: `${new Date()}`,
+      attachment_id: 0,
+      path_url: blob_url,
+      device_local_db_id: '2',
+      action: APIMETHODS.POST,
+    };
+    const res = await postMediaAttachForBlob(regData, uuid);
+    console.log('[uploadVideoToBlob] postMediaAttachForBlob response:', JSON.stringify(res));
+    if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
+    onProgress?.(95);
+
+    const attachmentRecord      = res?.data?.attachment;
+    const attachmentlinkRecords = res?.data?.attachment_link;
+
+    let sasUrl = null;
+    try {
+      sasUrl = await getAttachmentSasUrlByPathUrl(
+        attachmentRecord?.path_url,
+        attachmentRecord?.attachment_id,
+      );
+    } catch (e) {
+      console.warn('[uploadVideoToBlob] SAS read URL failed:', e);
+    }
+
+    const recordToSave = {
+      ...attachmentRecord,
+      reference_id:   attachmentRecord?.reference_id   ?? Number(meta.reference_id),
+      reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
+    };
+    await insertAttachment(recordToSave, recordToSave.path_url, sasUrl)
+      .catch(e => console.error('[uploadVideoToBlob] insertAttachment:', e));
+
+    const linksToSave =
+      Array.isArray(attachmentlinkRecords) && attachmentlinkRecords.length > 0
+        ? attachmentlinkRecords
+        : [{
+            attachment_id:      attachmentRecord?.attachment_id,
+            reference_id:       Number(meta.reference_id),
+            reference_type:     meta.reference_type,
+            is_primary:         1,
+            sponsor_id:         attachmentRecord?.sponsor_id,
+            created_by:         attachmentRecord?.created_by,
+            created_date:       attachmentRecord?.created_date ?? `${new Date()}`,
+            attachment_link_id: null,
+          }];
+    await insertAttachmentLinks(linksToSave)
+      .catch(e => console.error('[uploadVideoToBlob] insertAttachmentLinks:', e));
+
+    onProgress?.(100);
+    return { attachmentRecord, sasUrl, attachmentlinkRecords };
+  } finally {
+    if (compressedUri) {
+      const p = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
+      await RNFS.unlink(p).catch(() => {});
+    }
+  }
 };
 
 /**

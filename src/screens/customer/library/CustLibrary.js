@@ -17,7 +17,6 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentByWoId, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
@@ -101,22 +100,6 @@ const numColumns = Math.max(
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
-tx.executeSql(getAttachmentByWoId,
-            [
-    route?.params?.custItem,
-    notesTagsTypes.customer,
-  ],
-            async(_, resultSet) => {
-              const custAttachments = [];
-
-              for (let i = 0; i < resultSet.rows.length; i++) {
-                const rowItem = resultSet.rows.item(i);
-                const isVideoFile = isVideo(rowItem?.file_type);
-                let sasUrl = null;
-                if (isVideoFile) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                  if(!sasUrl) continue;
-                }
       // LEFT JOIN with the customer filter inside ON so al.* is NULL when no
       // matching link exists. WHERE keeps:
       //   1. Attachments found via attachment_link (work-order → customer)
@@ -153,32 +136,6 @@ tx.executeSql(getAttachmentByWoId,
               if (isVideoFile && !sasUrl) continue;
             }
 
-                custAttachments.push({
-                  attachment_name: rowItem?.file_name,
-                  attachment_type: rowItem?.file_type,
-                  company_id: rowItem?.sponsor_id,
-                  customer_id: rowItem?.reference_id,
-                  equipment_id: rowItem?.equipment_id,
-                  file_type: rowItem?.file_type,
-                  id: rowItem?.id,
-                  reference_type: rowItem?.reference_type,
-                  reference_id: rowItem?.reference_id,
-                  technician_id: rowItem?.technician_id,
-                  file_path: rowItem?.path_url,
-                  original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
-                  workorder_id: rowItem?.work_order_id,
-                  workorder_step_id: rowItem?.workorder_step_id,
-                  workorder_workflow_id: rowItem?.workorder_workflow_id,
-                  created_date: rowItem?.created_date,
-                });
-              }
-              setGalleryAttachments(custAttachments);
-              setLoading(false);
-            },
-            (tx, error) => {
-              setLoading(false);
-            },
-          );
             const resolvedUrl = sasUrl || rowItem?.original_path_url;
 
             custAttachments.push({
@@ -198,12 +155,10 @@ tx.executeSql(getAttachmentByWoId,
           setGalleryAttachments(custAttachments);
           setLoading(false);
         },
-        (tx, error) => {
         (_, error) => {
           setLoading(false);
         },
       );
-    // });
     },
     (_, error) => {
       setLoading(false);
@@ -219,6 +174,16 @@ tx.executeSql(getAttachmentByWoId,
       'EventListener for Customer Library add',
       newStatus => {
         setGalleryAttachments(prevState => {
+          // Replace the optimistic entry by local_id (first emit → final emit)
+          if (newStatus?.local_id != null) {
+            const idx = prevState.findIndex(item => item?.local_id === newStatus.local_id);
+            if (idx >= 0) {
+              const updated = [...prevState];
+              updated[idx] = newStatus;
+              return updated;
+            }
+          }
+          // Deduplicate by uuid_uuid
           if (newStatus?.uuid_uuid != null) {
             const exists = prevState.some(item => item?.uuid_uuid === newStatus?.uuid_uuid);
             if (exists) {

@@ -35,11 +35,10 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
-import {insertAttachmentLinks, uploadMediaToBlob} from '../../services/AttachmentServices';
+import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {Video} from 'react-native-compressor';
 import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
@@ -53,7 +52,6 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postMediaAttachByUrl, postMediaAttachForBlob, uploadFileToAzureBlob } from '../../services/AttachmentServices';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
@@ -154,171 +152,51 @@ const handleMediaCaptured = async (video, type) => {
   setIsVideoUploading(true);
   setUploadProgress(0);
 
+  const originalUri = decodeURIComponent(video.path);
 
-
-  // Declared outside try so finally can delete them even on failure
-  let originalUri;
-  let uploadUri;
+  const up = { current: 0, target: 0 };
+  let currentSpeed = 0;
+  const smoother = setInterval(() => {
+    if (up.current < up.target) {
+      const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+      up.current = Math.min(up.current + step, up.target);
+      setUploadProgress(Math.min(99, Math.round(up.current)));
+      setUploadSpeed(currentSpeed);
+    }
+  }, 80);
 
   try {
-    originalUri = decodeURIComponent(video.path);
+    const result = await uploadVideoToBlob(
+      originalUri,
+      {
+        reference_id:   route?.custItem,
+        reference_type: notesTagsTypes.customer,
+        work_order_id:  0,
+      },
+      {
+        onProgress: p => { up.target = p; },
+        onSpeed:    s => { currentSpeed = s; },
+      },
+    );
 
-    // ── 1. Size check ────────────────────────────────────────────────────
-    const stat = await RNFS.stat(originalUri);
-    const fileSizeMB = stat.size / (1024 * 1024);
-
-    if (fileSizeMB > 1500) {
-      Alert.alert('Video too large', 'Please record a shorter video (max ~1.5 GB).');
-      resetLoadingStates();
-      return;
-    }
-
-    // ── 2. Optional compression ──────────────────────────────────────────
-    uploadUri = originalUri;
-    if (fileSizeMB > 80) {
-      uploadUri = await Video.compress(originalUri, {
-        compressionMethod: 'auto',
-      });
-    }
-
-    // ── 3. Generate filename ─────────────────────────────────────────────
-    const uuid = await generateUuidGlobal();
-    const woOrRefId = route?.custItem;
-    const fileName = `${woOrRefId}_${uuid}_video.mp4`;
-
-    // ── 4. Duplicate check ───────────────────────────────────────────────
-    const alreadyExists = await checkWorkOrderAttachmentExists(woOrRefId, fileName);
-    if (alreadyExists) {
-      Alert.alert('File Already Exists!');
-      resetLoadingStates(); // ✅ explicit reset
-      return;
-    }
-
-    // ── 5. Get SAS upload URL ────────────────────────────────────────────
-    const responseData = await postMediaAttachByUrl(fileName, uuid);
-    const { upload_url, blob_url, filename } = responseData;
-
-    if (!upload_url) throw new Error('No upload URL returned from server');
-
-     // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
-    const up = { current: 0, target: 0 };
-    let speedLastWritten = 0;
-    let speedLastTime    = Date.now();
-    let currentSpeed     = 0;
-
-    const uploadSmoother = setInterval(() => {
-      if (up.current < up.target) {
-        const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
-        up.current = Math.min(up.current + step, up.target);
-
-        // prevent early 100
-        setUploadProgress(Math.min(99, Math.round(up.current)));
-        setUploadSpeed(currentSpeed);
-      }
-    }, 80);
-    
-    try {
-      const filePath = uploadUri.startsWith('file://')
-        ? uploadUri.replace('file://', '')
-        : uploadUri;
-    
-      await uploadFileToAzureBlob(filePath, upload_url, (written, total) => {
-        const now     = Date.now();
-        const elapsed = (now - speedLastTime) / 1000;
-        const delta   = written - speedLastWritten;
-        if (elapsed >= 1 && delta > 0) {
-          currentSpeed     = delta / elapsed;
-          speedLastWritten = written;
-          speedLastTime    = now;
-        }
-        if (total > 0) {
-          const percent = (written / total) * 90;
-          up.target = percent;
-        }
-      });
-
-      // ensure progress reaches 90 smoothly
-      up.target = 90;
-    
-    } catch (e) {
-      console.error('[Step 5] Upload failed:', e);
-      throw new Error(`Video upload to storage failed: ${e.message}`);
-    } finally {
-      clearInterval(uploadSmoother);
-    }
-    // ── 7. Register in backend (90 → 96%) ───────────────────────────────
-    setUploadProgress(90);
-    const attachmentData = {
-      file_type: 'video/mp4',
-      filename: filename,
-      work_order_id: 0,
-      reference_id: route?.custItem,
-      reference_type: notesTagsTypes.customer,
-      uuid_uuid: uuid,
-      created_date: `${new Date()}`,
-      attachment_id: 0,
-      path_url: blob_url,
-      device_local_db_id: '2',
-      action: APIMETHODS.POST,
-    };
-
-    // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
-    let fakeP = 90;
-    const registerTicker = setInterval(() => {
-      fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
-      setUploadProgress(Math.round(fakeP));
-    }, 500);
-
-    let res;
-    try {
-      res = await postMediaAttachForBlob(attachmentData, uuid);
-    } finally {
-      clearInterval(registerTicker);
-    }
-
-    if (!res?.success) {
-      throw new Error(`Failed to register attachment: ${JSON.stringify(res)}`);
-    }
-    setUploadProgress(100);
-
-    // ── 8. Get SAS read URL & save locally (96 → 100%) ──────────────────
-    const attachmentRecord = res?.data?.attachment;
-    const attachmentlinkRecords = res?.data?.attachment_link;
-
-    let sasUrl = null;
-    try {
-      sasUrl = await getAttachmentSasUrlByPathUrl(
-        attachmentRecord?.path_url,
-        attachmentRecord?.attachment_id,
-      );
-    } catch (e) {
-      console.warn('Failed to get SAS read URL:', e);
-    }
-
-    await insertAttachment(attachmentRecord, attachmentRecord?.path_url, sasUrl);
-
-    await insertAttachmentLinks(attachmentlinkRecords);
-
+    const { attachmentRecord, sasUrl } = result;
     EventRegister.emit('EventListener for Customer Library add', {
       ...attachmentRecord,
-      file_path: attachmentRecord?.path_url,
+      file_path:          attachmentRecord?.path_url,
       original_file_path: sasUrl,
-      attachment_type: attachmentRecord?.file_type,
-      id: attachmentRecord.attachment_id,
-      uuid_uuid: attachmentRecord?.uuid_uuid ?? uuid,
+      attachment_type:    attachmentRecord?.file_type,
+      id:                 attachmentRecord.attachment_id,
+      uuid_uuid:          attachmentRecord?.uuid_uuid,
     });
 
-    // ── 9. Success cleanup ───────────────────────────────────────────────
     setvideoModalVisible(false);
     setVideoSwitch(false);
-
   } catch (error) {
     console.error('❌ Video upload failed:', error.message, error);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    // Always clean up local temp files — even on failure
-    if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
-    if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+    clearInterval(smoother);
+    await RNFS.unlink(originalUri).catch(() => {});
     resetLoadingStates();
   }
 };
