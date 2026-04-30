@@ -525,73 +525,61 @@ const loadMoreCustomers = async () => {
     />
   </View>
 
-  {/* Filter icon */}
-  {/* <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
-    <Icon name="options-outline" size={26} color={Colors.black} />
-  
-  </Pressable> */}
-
-  {/* Search button */}
-  {/* <Pressable
-    testID={WorkOrderTestIds.allCustSearchButton}
-    onPress={() => getCustomerOnSearch(searchTerm)}
-    disabled={custSearchLoad}
-    style={styles.searchBtnWrapper}
-  >
-    <View style={styles.searchButton}>
-      {!custSearchLoad ? (
-        <Text style={styles.searchButtonText}>Search</Text>
-      ) : (
-        <ActivityIndicator size="small" color={Colors.white} />
-      )}
-    </View>
-  </Pressable> */}
+ 
 </View>
- <Text style={styles.defaultCustomerTitle}>Default Customer</Text>
-<View style={{justifyContent:'center',alignItems:'center'}}>
-     
-        <Pressable
-          activeOpacity={0.6}
-          onPress={() => handleCustomerPress(defaultCustomer, 'default')}
-          delayPressIn={0}
-          delayPressOut={0} style={{ width: '95%', }}>
+      <Pressable
+        activeOpacity={0.6}
+        onPress={() => handleCustomerPress(defaultCustomer, 'default')}
+        delayPressIn={0}
+        delayPressOut={0}>
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <View style={styles.defaultCustomerView}>
-            <View style={styles.mainView}>
-              <View style={styles.mainView2}>
-                <Avatar.Text
-                  size={avatariconSizeValue}
-                  label={getNameInitials(defaultCustomer?.name)}
-                  style={styles.avatar}
-                  labelStyle={{
-                    color: Colors.black,
-                  }}
-                />
+
+            {/* LEFT CONTENT */}
+            <View style={styles.leftSection}>
+              <View style={styles.mainView}>
+                <View style={styles.mainView2}>
+                  <Avatar.Text
+                    size={avatariconSizeValue}
+                    label={getNameInitials(defaultCustomer?.name)}
+                    style={styles.avatar}
+                    labelStyle={{ color: Colors.black }}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.custCardTextView(orientation)}>
+                {defaultCustomer?.name && (
+                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                    {defaultCustomer?.name}
+                  </Text>
+                )}
+
+                {defaultCustomer?.telephone && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {defaultCustomer?.telephone}
+                  </Text>
+                )}
+
+                {defaultCustomer?.email && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {defaultCustomer?.email}
+                  </Text>
+                )}
               </View>
             </View>
 
-            <View style={styles.custCardTextView(orientation)}>
-              {defaultCustomer?.name &&
-                <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                  {defaultCustomer?.name}
-                </Text>
-              }
-
-              {defaultCustomer?.telephone &&
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {defaultCustomer?.telephone}
-                </Text>
-              }
-
-              {defaultCustomer?.email &&
-                <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                  {defaultCustomer?.email}
-                </Text>
-              }
+            {/* RIBBON */}
+            <View style={styles.ribbon}>
+              <View style={styles.ribbonTip} />
+              <View style={styles.ribbonBody}>
+                <Text style={styles.ribbonText}>Default</Text>
+              </View>
             </View>
-          </View>
-        </Pressable>
 
-  </View>
+          </View>
+        </View>
+      </Pressable>
 
       {custSearchLoad ? (
         <WorkOrderSkeleton />
@@ -726,12 +714,6 @@ searchInputWrapper: {
     backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
-  // nameText: {
-  //   fontWeight: '600',
-  //   color: '#222',
-  //   marginLeft: 5,
-  //   flexShrink: 1,
-  // },
   avatarView: {
     flex: 1,
     padding: 3,
@@ -778,19 +760,36 @@ marginTop:scale(4),
 flexDirection:'row',
 borderColor:Colors.blue7,
 padding:scale(2),
-borderRadius:8
+//  paddingTop: scale(20),
+borderRadius:8,
+width:'95%',
+overflow:'hidden',
+},
+ribbon: {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  backgroundColor: Colors.blue7,
+  paddingHorizontal: 8,
+  height: 20,
+  justifyContent: 'center',
+  borderBottomLeftRadius: 4,
+},
+ribbonText: {
+  color: Colors.white,
+  fontSize: FontsValues.FONTSIZE13,
+  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  letterSpacing: 1,
+  paddingRight: 4,
 },
 custCardTextView:(orientation)=>({
 marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
 }),
-defaultCustomerTitle: {
-  fontSize: FontsValues.SMALLSEMI,
-  color: Colors.blue7,
-  fontFamily: FontsFamily.SOFIAPROBOLD,
-  textDecorationLine: 'underline',
-  paddingHorizontal: scale(10),
-  marginTop: scale(4),
-  letterSpacing: 0.5,
+leftSection: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  flex: 1, 
 },
+
 });
  
