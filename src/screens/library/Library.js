@@ -1,11 +1,13 @@
 
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   Image,
   StyleSheet,
   Pressable,
+  ScrollView,
+  RefreshControl,
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
@@ -19,7 +21,7 @@ import {
   PDFCOMVIEW,
   SIGNATURE,
 } from '../../utils/constants';
-import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getWorkOrderAttachments, insertAttachmentLink } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
@@ -43,6 +45,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
 import { scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
+import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from '../../services/AuthService';
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -55,6 +58,7 @@ const Library = ({ route, navigation }) => {
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
+  const [refreshing, setRefreshing] = useState(false);
   const { width } = useWindowDimensions();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const labourStatus = useLabourStore(state => state.labourStatus);
@@ -342,6 +346,40 @@ const overrideItemLayout = useCallback(
   [ITEM_SIZE]
 );
 
+  const onRefreshAttachments = useCallback(async () => {
+    const woId = route?.params?.sono;
+    setRefreshing(true);
+    try {
+      const [Woattachments, originalImagesOfWo, WoAttachmentLinks] = await Promise.all([
+        getWoThumbnails(woId),
+        getWoOriginalImages(woId),
+        getWoAttachmentLinks(woId),
+      ]);
+
+      const updatedAttachments = Woattachments?.data?.map(attachment => {
+        const originalImage = originalImagesOfWo.data.find(
+          img => img.attachment_id === attachment.attachment_id,
+        );
+        return originalImage
+          ? { ...attachment, content: originalImage.content, work_order_id: Number(woId) }
+          : attachment;
+      });
+
+      const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
+
+      if (Array.isArray(WoAttachmentLinks?.data)) {
+        for (const attachLink of WoAttachmentLinks.data) {
+          await insertAttachmentLink(attachLink);
+        }
+      }
+      setWorkorderAttachments(newUpdatedAttachments);
+    } catch (error) {
+      console.error('onRefreshAttachments error', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [route?.params?.sono]);
+
   const renderItem = useCallback(({ item }) => {
     if (item.type === "header") {
       const isGallery = item?.key === "media_header";
@@ -438,7 +476,7 @@ return (
 };
 
   return (
-    <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+    <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}  >
 
       {!loading ? (
        <FlashList
@@ -451,6 +489,9 @@ return (
   getItemType={getItemType}
   extraData={listData}
   contentContainerStyle={{ paddingLeft: 5 }}
+  refreshControl={
+      <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+    }
 />
 
       ) : (
