@@ -1065,7 +1065,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             }
           }
 
-          const recognized = await TextRecognition.recognize(ocrSourcePath, TextRecognitionScript.LATIN);
+          const mlKitPath = ocrSourcePath.startsWith('file://') ? ocrSourcePath : `file://${ocrSourcePath}`;
+          const recognized = await TextRecognition.recognize(mlKitPath, TextRecognitionScript.LATIN);
           if (preprocessedPath) {
             await RNFS.unlink(preprocessedPath).catch(() => {});
           }

@@ -177,6 +177,7 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
     implementation project(':react-native-vector-icons')
     implementation project(':rn-qr-generator')
+    implementation project(':react-native-ml-kit-text-recognition')
     if (enableHermes) {
         implementation("com.facebook.react:hermes-android")
     } else {
