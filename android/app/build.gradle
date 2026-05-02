@@ -3,6 +3,7 @@ import java.text.SimpleDateFormat
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "com.chaquo.python"
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 apply plugin: 'com.google.gms.google-services'
@@ -99,6 +100,12 @@ android {
         ndk {
       abiFilters "arm64-v8a"
     }
+        python {
+            buildPython "python3"
+            pip {
+                install "Pillow"
+            }
+        }
     }
 
     packagingOptions {

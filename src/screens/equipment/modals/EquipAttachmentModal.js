@@ -16,8 +16,11 @@ const EquipAttachmentModal = ({
   onClose,
   onCameraPress,
   onGalleryPress,
+  onTesseractPress,
+  onNativeScanPress,
+  isConnected,
 }) => {
-    
+
   const { fontSize, iconSize } = useFontSize();
 
   return (
@@ -32,7 +35,9 @@ const EquipAttachmentModal = ({
         onPress={onClose}>
         <View style={styles.modalContent}>
           <View style={styles.optionContainer}>
-            <Pressable onPress={onCameraPress} style={styles.option}>
+            <Pressable
+              onPress={isConnected ? onCameraPress : undefined}
+              style={[styles.option, !isConnected && styles.optionDisabled]}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.CAMERA}
@@ -43,7 +48,9 @@ const EquipAttachmentModal = ({
                <Text style={styles.optionText(fontSize)}>Camera</Text>
             </Pressable>
 
-            <Pressable onPress={onGalleryPress} style={styles.option}>
+            <Pressable
+              onPress={isConnected ? onGalleryPress : undefined}
+              style={[styles.option, !isConnected && styles.optionDisabled]}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.DOCUMENT}
@@ -52,6 +59,28 @@ const EquipAttachmentModal = ({
                 />
               </View>
               <Text style={styles.optionText(fontSize)}>Gallery</Text>
+            </Pressable>
+
+            <Pressable onPress={onTesseractPress} style={styles.option}>
+              <View style={styles.iconWrapper}>
+                <Icon
+                  name="document-text-outline"
+                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                  color={Colors.white}
+                />
+              </View>
+              <Text style={styles.optionText(fontSize)}>Tesseract OCR</Text>
+            </Pressable>
+
+            <Pressable onPress={onNativeScanPress} style={styles.option}>
+              <View style={styles.iconWrapper}>
+                <Icon
+                  name="scan-outline"
+                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
+                  color={Colors.white}
+                />
+              </View>
+              <Text style={styles.optionText(fontSize)}>Android OCR</Text>
             </Pressable>
           </View>
         </View>
@@ -68,7 +97,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: Colors.PickerbgColor,
-    height: 150, // 100–200 as requested
+    height: 150,
     width: '100%',
     borderTopLeftRadius: 50,
     borderTopRightRadius: 50,
@@ -83,6 +112,9 @@ const styles = StyleSheet.create({
   },
   option: {
     alignItems: 'center',
+  },
+  optionDisabled: {
+    opacity: 0.35,
   },
   iconWrapper: {
     backgroundColor: Colors.black3,

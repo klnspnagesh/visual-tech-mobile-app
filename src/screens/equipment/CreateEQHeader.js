@@ -119,11 +119,7 @@ const closeSyncErrorModal = () => {
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
                 <Pressable onPress={() => {
-                  if (!isConnected) {
-                    Alert.alert('Network unavailable');
-                  } else {
-                    handleScanDataFun();
-                  }
+                  handleScanDataFun();
                 }}
                    hitSlop={{ top:10, bottom: 10, left: 10, right: 0 }}
                   style={styles.rightSideViewStyle}>

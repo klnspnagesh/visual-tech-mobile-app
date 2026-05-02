@@ -83,6 +83,33 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
   }
 };
 
+export const uploadDataplateOcr = async (ocrText) => {
+  try {
+    const response = await axios.post(
+      `${Environment.middleWareUrl}/Equipment/upload/dataplate/ocr`,
+      { text: ocrText },
+      {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+      },
+    );
+
+    if (response?.data?.success) {
+      return { success: true, data: response?.data?.data };
+    }
+    return { success: false, error: 'Failed to process dataplate OCR text' };
+  } catch (err) {
+    console.error('uploadDataplateOcr API error:', err);
+    const errorMessage = err?.response?.data?.message
+      || err?.message
+      || 'An unexpected error occurred while processing the dataplate';
+    return { success: false, error: errorMessage };
+  }
+};
+
 export const getEquipmentManuals = async (manufacturer, model) => {
   try {
     const response = await axios.get(

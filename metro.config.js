@@ -32,6 +32,9 @@ const config = {
     babelTransformerPath: require.resolve('react-native-svg-transformer'),
   },
   resolver: {
+    extraNodeModules: {
+      'rn-fetch-blob': path.resolve(__dirname, 'node_modules/react-native-blob-util'),
+    },
     assetExts: [
       ...defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
       'ttf',
