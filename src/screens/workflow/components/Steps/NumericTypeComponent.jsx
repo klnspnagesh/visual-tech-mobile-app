@@ -377,7 +377,12 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   const selectedStartTimeFun = date => {
       const formattedTime = moment(date).format('hh:mm A');
 
-      if (item?.numeric_unit === 'Timeframe' && localDateAndTime.selectedEndTime) {
+      const hasStartEndTimePicker =
+        item?.numeric_unit === 'Timeframe' ||
+        item?.numeric_unit === 'Time' ||
+        item?.numeric_unit === 'Date Range';
+
+      if (hasStartEndTimePicker && localDateAndTime.selectedEndTime) {
         const endTimeStr = localDateAndTime.selectedEndTime.join(' ');
         const startMoment = moment(formattedTime, 'hh:mm A');
         const endMoment = moment(endTimeStr, 'hh:mm A');
@@ -464,28 +469,34 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
      const selectedEndTimeFun = date => {
         const formattedTime = moment(date).format('hh:mm A').split(' ');
+        const endTimeStr = formattedTime.join(' ');
+        const endMoment = moment(endTimeStr, 'hh:mm A');
+
         if (item?.numeric_unit === 'Timeframe') {
           const maxMoment = moment('11:59 PM', 'hh:mm A');
-          const endTimeStr = formattedTime.join(' ');
-          const endMoment = moment(endTimeStr, 'hh:mm A')
-    
+
           if (endMoment.isAfter(maxMoment)) {
             setShowMessage('End time cannot go past 11:59 PM');
             setMessageModalVisible(true);
             setEndTimeModalIsVisible(false);
             return;
           }
-    
-          if (localDateAndTime.selectedStartTime) {
-            const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
-            const startMoment = moment(startTimeStr, 'hh:mm A');
-    
-            if (endMoment.isSameOrBefore(startMoment)) {
-              setShowMessage('End time must be later than start time');
-              setMessageModalVisible(true);
-              setEndTimeModalIsVisible(false);
-              return;
-            }
+        }
+
+        const hasStartEndTimePicker =
+          item?.numeric_unit === 'Timeframe' ||
+          item?.numeric_unit === 'Time' ||
+          item?.numeric_unit === 'Date Range';
+
+        if (hasStartEndTimePicker && localDateAndTime.selectedStartTime) {
+          const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
+          const startMoment = moment(startTimeStr, 'hh:mm A');
+
+          if (endMoment.isSameOrBefore(startMoment)) {
+            setShowMessage('End time must be later than start time');
+            setMessageModalVisible(true);
+            setEndTimeModalIsVisible(false);
+            return;
           }
         }
         setLocalDateAndTime({
@@ -1450,7 +1461,7 @@ const isGeneralTextInput =
 
                 <View style={[WorkFlowStyles.textInptStyle, styles.dateDisplay(item?.numeric_type)]}>
                   <View style={WorkFlowStyles.searchandtextView}>
-                    <View style={{width:'100%'}}>
+                    <View>
                       {item?.numeric_type === 'Time' ? (
                           item?.numeric_unit === 'Hours' ||
                             item?.numeric_unit === 'Minutes' ||

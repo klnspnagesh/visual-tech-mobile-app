@@ -59,7 +59,9 @@ const counterText =
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
     )}
-                <View style={styles.textContainer}>
+                <View   style={[
+        WorkFlowCustomTextInput ?  styles.fullWidthContainer : styles.textContainer,
+      ]}>
                     <TextInput
                         ref={ref}
                         multiline={multiline}
@@ -132,8 +134,10 @@ const styles = StyleSheet.create({
       paddingLeft: 8
     },
     textContainer: {
-        flex: 1,
-       
+        flex: 1,       
+    },
+    fullWidthContainer:{
+        width:'100%'
     },
     prefixText: {
     fontSize: 14,
