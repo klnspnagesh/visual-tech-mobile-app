@@ -967,6 +967,70 @@ export const getRequiredNonCompletedWorkflowStepsCount = (
 //     });
 //   });
 // };
+export const getWorkflowNamesWithIncompleteSteps = (sono, stepRequired) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT wows.work_order_workflow_id, wows.attribute, wows.step_complete, wow.label_workflow
+         FROM work_order_workflow_step wows
+         INNER JOIN work_order_workflow wow ON wow.work_order_workflow_id = wows.work_order_workflow_id
+         WHERE wows.work_order_id = ?`,
+        [MathTruncStringHandler(sono)],
+        (_tx, res) => {
+          const stepRequiredBool = !!stepRequired;
+          const seen = new Set();
+          const workflows = [];
+
+          for (let i = 0; i < res.rows.length; i++) {
+            const row = res.rows.item(i);
+
+            const stepCompleteVal = row.step_complete;
+            let isIncomplete;
+            if (stepCompleteVal === null || stepCompleteVal === undefined) {
+              isIncomplete = true;
+            } else if (typeof stepCompleteVal === 'number') {
+              isIncomplete = stepCompleteVal !== 1;
+            } else if (typeof stepCompleteVal === 'string') {
+              isIncomplete =
+                stepCompleteVal.toLowerCase() !== 'true' &&
+                stepCompleteVal !== '1';
+            } else {
+              isIncomplete = !Boolean(stepCompleteVal);
+            }
+
+            if (!isIncomplete) continue;
+            if (seen.has(row.work_order_workflow_id)) continue;
+
+            try {
+              const attrArray = JSON.parse(row.attribute || '[]');
+              if (
+                Array.isArray(attrArray) &&
+                attrArray.some(
+                  obj =>
+                    obj.step_required === stepRequiredBool ||
+                    obj.note_required === stepRequiredBool ||
+                    obj.image_required === stepRequiredBool,
+                )
+              ) {
+                seen.add(row.work_order_workflow_id);
+                workflows.push({
+                  work_order_workflow_id: row.work_order_workflow_id,
+                  label: row.label_workflow,
+                });
+              }
+            } catch {
+              // invalid JSON — skip row
+            }
+          }
+
+          resolve(workflows);
+        },
+        (_tx, err) => reject(err),
+      );
+    });
+  });
+};
+
 export const getRequiredNonCompletedWorkflowSteps = (
   sono,
   work_order_workflow_id,

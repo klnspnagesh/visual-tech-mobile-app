@@ -8,7 +8,7 @@ import YesOrNoModal from "../../../WorkFlowModals/YesOrNoModal";
 import RemoveYesNoWorkFlows from "../../../WorkFlowModals/RemoveYesNoWorkFlows";
 // Utils
 import { completeworkflowLevel } from "../../utils/CompletionUtils/wfCompleteEvaluation";
-import { getRequiredCompletedWorkflowStepsCount } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
+import { getRequiredCompletedWorkflowStepsCount, getWorkflowNamesWithIncompleteSteps } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { wostatusasync } from "../../../../../services/WorkOrderService";
 import { updateOfflineStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkOrderRepository";
 import { saveUserInLocalStorageAsync } from "../../../../../services/LocalStorage";
@@ -51,6 +51,7 @@ export default function WorkflowModalHost({
 
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
+  const [incompleteWorkflowNames, setIncompleteWorkflowNames] = useState([]);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
     useState(false);
   const [workFlowStatus, setWorkFlowStatus] = useState(null);
@@ -96,22 +97,33 @@ export default function WorkflowModalHost({
             false,
             true,
         );
+
         setRequiredCount(getRequiredCount);
-        if (getRequiredCount === 0) {
+
+        if (getRequiredCount > 0) {
+            const requiredNames = await getWorkflowNamesWithIncompleteSteps(sono, true);
+            setIncompleteWorkflowNames(requiredNames);
+        } else {
             const getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
                 sono,
                 false,
                 false,
             );
-
             setNonRequiredCount(getNonRequiredCount);
+
+          if (getNonRequiredCount > 0) {
+            const nonRequiredNames = await getWorkflowNamesWithIncompleteSteps(sono, false);
+            setIncompleteWorkflowNames(nonRequiredNames);
+          } else {
+            setIncompleteWorkflowNames([]);
+          }
         }
+
         setIsAllStepsChecked(getRequiredCount === 0);
         setRequiredStepExistAllModalVisible(true);
     }, [sono]);
 
-  const viewRemainingOpenSteps = useCallback(async (val, id, type, wflows) => {
-    if (type === 'all') {
+  const viewRemainingOpenSteps = useCallback(async (val, id, wflows) => {
       const setData = useWorkflowDataStore.getState();
 
       const results = await Promise.all(
@@ -136,7 +148,6 @@ export default function WorkflowModalHost({
       });
       setRequiredStepExistAllModalVisible(false); 
       
-    }
   }, [sono]);
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
@@ -396,6 +407,7 @@ const handleLunchStatusPush = async (status) => {
             status={workFlowStatus}
             navigation={navigation}
             assignmentId={assignmentId}
+            incompleteWorkflowNames={incompleteWorkflowNames}
           />
         )}
 
@@ -435,6 +447,7 @@ const handleLunchStatusPush = async (status) => {
     requiredCount,
     nonRequiredCount,
     isAllStepsChecked,
+    incompleteWorkflowNames,
     workFlowStatus,
     statusUpdateVisible,
     lunchUpdate,
