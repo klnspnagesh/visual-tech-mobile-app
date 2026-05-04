@@ -1,15 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
-import { getMapsFromLatitudeLongitude } from './MapUtil';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import Geolocation from 'react-native-geolocation-service';
+import { getMapsFromLatitudeLongitude, getMapsFromAddress } from './MapUtil';
+import { scale } from '../../utils/Responsive';
+import { FontsFamily, FontsValues } from '../../utils/Values';
+
+const MAP_TYPES = [
+  { label: 'Standard', value: 'standard' },
+  { label: 'Satellite', value: 'satellite' },
+  { label: 'Terrain', value: 'terrain' },
+];
+
 
 const MapModal = ({ visible, onClose, location, onMapSave }) => {
   const [saving, setSaving] = useState(false);
   const [markerPos, setMarkerPos] = useState(null);
   const [initialRegion, setInitialRegion] = useState(null);
+  const [searchText, setSearchText] = useState('');
+  const [searching, setSearching] = useState(false);
+  const [mapType, setMapType] = useState('standard');
+  const [streetViewVisible, setStreetViewVisible] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [showMarker, setShowMarker] = useState(true);
+  const [showUserLocation, setShowUserLocation] = useState(false);
 
-  // ref always holds latest marker position — avoids stale closure in handleSave
   const markerPosRef = useRef(null);
+  const mapRef = useRef(null);
 
   useEffect(() => {
     if (location?.lat && location?.lng) {
@@ -22,6 +40,9 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
       });
+      if (location.address) {
+        setSearchText(location.address);
+      }
     }
   }, [location]);
 
@@ -30,50 +51,154 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
     setMarkerPos(coordinate);
   };
 
-  const handleMapPress = (e) => {
-    updateMarkerPos(e.nativeEvent.coordinate);
+const handleMapPress = (e) => {
+  setShowMarker(true);
+  updateMarkerPos(e.nativeEvent.coordinate);
+};
+  const handleMarkerDragEnd = (e) => updateMarkerPos(e.nativeEvent.coordinate);
+
+  const handleSearch = async () => {
+    if (!searchText.trim()) return;
+    Keyboard.dismiss();
+    setSearching(true);
+    try {
+      const geoData = await getMapsFromAddress(searchText.trim());
+      const lat = geoData?.results?.[0]?.geometry?.location?.lat ?? geoData?.latitude;
+      const lng = geoData?.results?.[0]?.geometry?.location?.lng ?? geoData?.longitude;
+
+      if (!lat || !lng) { Alert.alert('Not Found', 'Could not find that address.'); return; }
+
+      const newPos = { latitude: lat, longitude: lng };
+      setShowMarker(true);
+      updateMarkerPos(newPos);
+      mapRef.current?.animateToRegion({ ...newPos, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 600);
+    } catch {
+      Alert.alert('Error', 'Failed to search for address.');
+    } finally {
+      setSearching(false);
+    }
   };
 
-  const handleMarkerDragEnd = (e) => {
-    updateMarkerPos(e.nativeEvent.coordinate);
-  };
 
+
+
+
+const handleCurrentLocation = async () => {
+  if (locating) return;
+  setLocating(true);
+    setShowMarker(false);
+
+  try {
+    let hasPermission = false;
+
+    if (Platform.OS === 'android') {
+      const granted = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+      ]);
+
+      hasPermission =
+        granted['android.permission.ACCESS_FINE_LOCATION'] === 'granted' ||
+        granted['android.permission.ACCESS_COARSE_LOCATION'] === 'granted';
+    } else {
+      const auth = await Geolocation.requestAuthorization('whenInUse');
+      hasPermission = auth === 'granted';
+    }
+
+    if (!hasPermission) {
+      Alert.alert('Permission Denied');
+      setLocating(false);
+      return;
+    }
+
+    if (!Geolocation) {
+      Alert.alert('Geolocation not available');
+      setLocating(false);
+      return;
+    }
+
+    Geolocation.getCurrentPosition(
+      (position) => {
+        if (!position || !position.coords) {
+          setLocating(false);
+          Alert.alert('Failed to get location');
+          return;
+        }
+
+        const { latitude, longitude } = position.coords;
+
+        if (!latitude || !longitude) {
+          setLocating(false);
+          Alert.alert('Invalid coordinates');
+          return;
+        }
+
+        const newPos = { latitude, longitude };
+
+        if (
+          markerPosRef.current?.latitude === latitude &&
+          markerPosRef.current?.longitude === longitude
+        ) {
+          setLocating(false);
+          return;
+        }
+
+        updateMarkerPos(newPos);
+
+        const region = {
+          ...newPos,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        };
+
+        if (
+          mapRef.current &&
+          typeof mapRef.current.animateToRegion === 'function'
+        ) {
+          mapRef.current.animateToRegion(region, 500);
+        }
+
+        setLocating(false);
+      },
+      (error) => {
+        setLocating(false);
+        Alert.alert('Error', error.message || 'Location error');
+      },
+      {
+        enableHighAccuracy: Platform.OS === 'ios', // 🔥 important fix
+        timeout: 15000,
+        maximumAge: 10000,
+      }
+    );
+  } catch (e) {
+    console.log(e,'askdhakjshdkasjh')
+    setLocating(false);
+    Alert.alert('Error', 'Something went wrong');
+  }
+};
   const handleSave = async () => {
     const pos = markerPosRef.current;
     if (!pos) return;
-
     setSaving(true);
     try {
       const geoData = await getMapsFromLatitudeLongitude(pos.latitude, pos.longitude);
-
-      let city = '';
-      let state = '';
-      let zip = '';
-      let address = ''
-
-      // Google Maps address_components format
+      let city = '', state = '', zip = '', address = '', country = '';
       const components = geoData?.results?.[0]?.address_components;
       if (components?.length) {
-        const get = (type) =>
-          components.find(c => c.types?.includes(type))?.long_name || '';
+        const get = (type) => components.find(c => c.types?.includes(type))?.long_name || '';
         city = get('locality') || get('sublocality') || get('administrative_area_level_2');
         state = get('administrative_area_level_1');
         zip = get('postal_code');
-        address =get('address')
+        country = get('country');
+        address = `${get('street_number')} ${get('route')}`.trim() || geoData?.results?.[0]?.formatted_address || '';
       } else {
-        // Flat object format
         city = geoData?.city || geoData?.municipality || '';
         state = geoData?.state || geoData?.region || '';
         zip = geoData?.zip_code || geoData?.postal_code || geoData?.zip || '';
+        country = geoData?.country || '';
         address = geoData?.address || '';
       }
-
-      const message = `City: ${city || 'N/A'}\nState: ${state || 'N/A'}\nZip: ${zip || 'N/A'}\n address: ${address}`;
-      // Alert.alert('Location Details', message, [{ text: 'OK' }]);
-
-      if (onMapSave) {
-        onMapSave({ city, state, zip, address });
-      }
+      if (onMapSave) onMapSave({ city, state, zip, address, country });
     } catch (err) {
       console.error('Save error:', err);
       Alert.alert('Error', 'Failed to retrieve location details.');
@@ -83,81 +208,147 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={() => streetViewVisible ? setStreetViewVisible(false) : onClose()}
+    >
       <View style={{ flex: 1 }}>
-        {initialRegion && markerPos ? (
-          <MapView
-            key={`${initialRegion.latitude}-${initialRegion.longitude}`}
-            style={{ flex: 1 }}
-            initialRegion={initialRegion}
-            onPress={handleMapPress}
-          >
-            <Marker
-              coordinate={markerPos}
-              draggable
-              onDragEnd={handleMarkerDragEnd}
-            />
-          </MapView>
-        ) : null}
 
-        <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-          <Text style={styles.closeTxt}>✕ Close</Text>
-        </TouchableOpacity>
 
-        <View style={styles.saveContainer}>
-          <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
-            {saving ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <Text style={styles.saveTxt}>Save</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+          <>
+            {initialRegion && markerPos ? (
+   <MapView
+  ref={mapRef}
+  key={`${initialRegion.latitude}-${initialRegion.longitude}`}
+  style={{ flex: 1 }}
+  initialRegion={initialRegion}
+  mapType={mapType}
+  onPress={handleMapPress}
+  showsUserLocation={true}    
+  showsMyLocationButton={false}
+>
+            {showMarker && (
+  <Marker
+    coordinate={markerPos}
+    draggable
+    onDragEnd={handleMarkerDragEnd}
+  />
+)}
+              </MapView>
+            ) : null}
+
+            <View style={styles.searchContainer}>
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search address..."
+                placeholderTextColor="#999"
+                value={searchText}
+                onChangeText={setSearchText}
+                onSubmitEditing={handleSearch}
+                returnKeyType="search"
+              />
+              <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
+                {searching
+                  ? <ActivityIndicator color="#fff" size="small" />
+                  : <Text style={styles.searchBtnTxt}>Go</Text>}
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+              <Text style={styles.closeTxt}>✕</Text>
+            </TouchableOpacity>
+
+            <View style={styles.mapTypeContainer}>
+              {MAP_TYPES.map((type) => (
+                <TouchableOpacity
+                  key={type.value}
+                  style={[styles.mapTypeBtn, mapType === type.value && styles.mapTypeBtnActive]}
+                  onPress={() => setMapType(type.value)}
+                >
+                  <Text style={[styles.mapTypeTxt, mapType === type.value && styles.mapTypeTxtActive]}>
+                    {type.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <TouchableOpacity style={styles.currentLocationBtn} onPress={handleCurrentLocation} disabled={locating}>
+              {locating
+                ? <ActivityIndicator color="#fff" size="small" />
+                : <Icon name="my-location" size={22} color="#fff" />}
+            </TouchableOpacity>
+
+            <View style={styles.saveContainer}>
+              <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
+                {saving
+                  ? <ActivityIndicator color="#fff" size="small" />
+                  : <Text style={styles.saveTxt}>save</Text>}
+              </TouchableOpacity>
+            </View>
+          </>
+
+
       </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
+  searchContainer: {
+    position: 'absolute', top: 60, left: 16, right: 16,
+    flexDirection: 'row', backgroundColor: '#fff', borderRadius: 10,
+    overflow: 'hidden', shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
+  },
+  searchInput: { flex: 1, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#000' },
+  searchBtn: {
+    backgroundColor: '#007AFF', paddingHorizontal: 16,
+    justifyContent: 'center', alignItems: 'center', minWidth: 48,
+  },
+  searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
   closeBtn: {
-    position: 'absolute',
-    top: 44,
-    right: 16,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    position: 'absolute', top: 8, right: 16,
+    backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
   },
-  closeTxt: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  saveContainer: {
-    position: 'absolute',
-    bottom: 32,
-    left: 0,
-    right: 0,
-    alignItems: 'center',
-  },
+  closeTxt: { color: '#fff', fontSize: 14, fontWeight: '600' },
+  saveContainer: { position: 'absolute', bottom: 36, right: 16, alignItems: 'center' },
   saveBtn: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 48,
-    paddingVertical: 14,
-    borderRadius: 28,
-    minWidth: 140,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    backgroundColor: '#007AFF',paddingVertical:scale(6),
+    borderRadius: 28, minWidth: scale(100), alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
   },
-  saveTxt: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '700',
+  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM,fontFamily:FontsFamily.SOFIAPROMEDIUM,letterSpacing:0.5 },
+  mapTypeContainer: {
+    position: 'absolute', top: 8, left: 16, flexDirection: 'row',
+    backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.25, shadowRadius: 4, elevation: 5,
   },
+  mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
+  mapTypeBtnActive: { backgroundColor: '#007AFF' },
+  mapTypeTxt: { fontSize: 12, fontWeight: '600', color: '#333' },
+  mapTypeTxtActive: { color: '#fff' },
+  currentLocationBtn: {
+    position: 'absolute', bottom: 100, right: 16,
+    backgroundColor: '#007AFF', width: 48, height: 48, borderRadius: 24,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.35, shadowRadius: 4, elevation: 6,
+  },
+  pegmanBtn: {
+    position: 'absolute', bottom: 100, right: 16,
+    backgroundColor: '#FFC107', width: 52, height: 52, borderRadius: 26,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.35, shadowRadius: 4, elevation: 6,
+  },
+  svLoader: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)',
+  },
+  svBackBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.85)', paddingVertical: 14, gap: 6,
+  },
+  svBackTxt: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });
 
 export default MapModal;

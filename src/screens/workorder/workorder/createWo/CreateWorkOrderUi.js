@@ -2593,20 +2593,27 @@ const handleMaps = async () => {
   }
 };
 
-const handleMapSave = ({ city, state, zip, address }) => {
+const handleMapSave = ({ city, state, zip, address, country }) => {
   setWorkOrderData(prev => ({
     ...prev,
     ...(city && { city }),
     ...(state && { state }),
     ...(zip && { zip_code: zip }),
-    ...(address && {address: address} )
+    ...(address && { address }),
+    ...(country && { country }),
   }));
+  const matchedCountry = country
+    ? countryArry?.find(c => c.country_name?.toLowerCase() === country.toLowerCase())
+    : null;
+  setCountryTypeObj(matchedCountry || {});
+  setStateTypeObj({});
   setvalidationErrors(prev => ({
     ...prev,
     city_Err: false,
     state_Err: false,
     zip_code_Err: false,
-    address_Err: false
+    address_Err: false,
+    country_Err: false,
   }));
   setdataChanged(true);
   setMapModalVisible(false);
@@ -2790,12 +2797,14 @@ const handleMapSave = ({ city, state, zip, address }) => {
 
   return (
     <>
-      <MapModal
-        visible={mapModalVisible}
-        location={mapLocation}
-        onMapSave={handleMapSave}
-        onClose={() => setMapModalVisible(false)}
-      />
+      {mapModalVisible && (
+        <MapModal
+          visible={mapModalVisible}
+          location={mapLocation}
+          onMapSave={handleMapSave}
+          onClose={() => setMapModalVisible(false)}
+        />
+      )}
       <View
         style={{
           flex: 1,
@@ -2977,8 +2986,13 @@ const handleMapSave = ({ city, state, zip, address }) => {
                         ] = event.nativeEvent.layout;
                       }}
                       placeholder={createworkorderUI_keys.Address_Placeholder}
-                    value={String(workOrderData.address) ? String(workOrderData.address) : customerDefaultValue?.
-                      address
+                    value={[
+                        workOrderData.address || customerDefaultValue?.address,
+                        CityTypeObj?.city_name || workOrderData?.city || customerDefaultValue?.city,
+                        StateTypeObj?.state_name || workOrderData?.state || customerDefaultValue?.state,
+                        (CityTypeObj?.zip_code || workOrderData?.zip_code || customerDefaultValue?.zip_code)?.toString(),
+                        CountryTypeObj?.country_name || workOrderData?.country || customerDefaultValue?.country,
+                      ].filter(Boolean).join(', ')
                     }
                       editable={!Boolean(activeDropdownId)}
                       label={

@@ -233,7 +233,7 @@ export const openMapsWithPriority = async ({
       const lng = geoData?.longitude;
 
       if (lat && lng) {
-        return { lat, lng };
+        return { lat, lng, address };
       }
     } catch (e) {
       console.log('Geo failed:', e);
