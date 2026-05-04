@@ -886,7 +886,6 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then( resJson => {
         if (resJson.success) {
-          console.log(resJson,'iurhfugbeufefef')
           resJson?.workflow?.workflowData?.map(async (data, index) => {
             await insertTransactionFromObject({
               ...transaction_object,
