@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Geolocation from 'react-native-geolocation-service';
@@ -15,6 +16,7 @@ const MAP_TYPES = [
 
 
 const MapModal = ({ visible, onClose, location, onMapSave }) => {
+  const insets = useSafeAreaInsets();
   const [saving, setSaving] = useState(false);
   const [markerPos, setMarkerPos] = useState(null);
   const [initialRegion, setInitialRegion] = useState(null);
@@ -238,7 +240,7 @@ const handleCurrentLocation = async () => {
               </MapView>
             ) : null}
 
-            <View style={styles.searchContainer}>
+            <View style={[styles.searchContainer, { top: insets.top + 56 }]}>
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search address..."
@@ -255,11 +257,11 @@ const handleCurrentLocation = async () => {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+            <TouchableOpacity style={[styles.closeBtn, { top: insets.top + 8 }]} onPress={onClose}>
               <Text style={styles.closeTxt}>✕</Text>
             </TouchableOpacity>
 
-            <View style={styles.mapTypeContainer}>
+            <View style={[styles.mapTypeContainer, { top: insets.top + 8 }]}>
               {MAP_TYPES.map((type) => (
                 <TouchableOpacity
                   key={type.value}
