@@ -84,6 +84,8 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
       onRequestClose={closeModal}>
       <Pressable
       testID={communication_test_ids.communication_type_modal_backdrop}
+      accessible={true}
+      accessibilityLabel={communication_test_ids.communication_type_modal_backdrop}
         style={CommunicationTypeModalStyle.container}
         onPress={closeModal}>
         <View style={CommunicationTypeModalStyle.mainView}>
