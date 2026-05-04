@@ -3680,12 +3680,12 @@ const personIcon = () => {
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
-                                  <View>
+                                  <View  
+                              testID={work_order_test_ids.add_work_order_contact}
+                              accessible={true}
+                              accessibilityLabel={work_order_test_ids.add_work_order_contact}>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-                                      testID={work_order_test_ids.add_work_order_contact}
-                                      accessible={true}
-                                      accessibilityLabel={work_order_test_ids.add_work_order_contact}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon
