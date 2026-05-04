@@ -41,7 +41,9 @@ import Strings from '../../utils/Strings';
 import {
   checkForExistedTransaction,
   getTransactionIdFun,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
   UpdateReqBodyInTransaction,
   UpdateReqBodyInTransactionBasedOnClientId,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -53,6 +55,8 @@ import {
   action,
   notesTagsTypes,
   referenceType,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import { WorkFlowModalStyles } from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
@@ -529,28 +533,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           let hasErrors = false;
           let response
         if (request_body?.data?.workflows.length > 0) {
-           addTransactionInUUID(request_body, request_body?.uuid);
-           insertTransactionFun(
-            'work_order_workflow',
-            'Add',
-            0,
-            false,
-            request_body?.uuid,
-            requestUrl,
-            request_body,
-            isConnected,
-          );
-
-          const transId = await getTransactionIdFun(request_body?.uuid);
-          request_body.device_local_db_id = transId[0]?.transaction_id;
-           UpdateTransactionIdInUUID(
-            transId[0].transaction_id, // Client-TransactionId
-            request_body?.uuid,
-          );
-           UpdateReqBodyInTransaction(
-            transId[0].transaction_id,
-            JSON.stringify(request_body),
-          );
+          request_body.device_local_db_id = 0;
           let newWorkflowIds = [];
           
           if (isConnected) {
@@ -558,7 +541,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               request_body,
               request_body?.uuid,
               isConnected,
-              transId,
             );
             hasErrors = response?.workflow?.workflowErrors?.length > 0;
             newWorkflowIds = response?.workflow?.workflowData.map(
@@ -699,21 +681,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           request_body.data.workflows.push(workflow_object);
           let transData;
 
-          transData = await insertTransactionFun(
-            'work_order_workflow',
-            'Add',
-            0,
-            false,
-            data?.uuid_id,
-            requestUrl,
-            request_body,
-            isConnected,
-          );
+          const transaction_object = {
+            table_name: tableName?.work_order_workflow,
+            transaction_type: transactionType.TYPE_ADD,
+            index_id: 0,
+            server_sync: false,
+            client_id: data?.uuid_id,
+            request_uri: requestUrl,
+            transaction_data: JSON.stringify(request_body),
+            priority: priorityValc(transactionType.TYPE_ADD),
+          }
+          const transactionResultId = await insertTransactionFromObject(transaction_object, null);
           request_body = {
             ...request_body,
-            transaction_id: transData.transaction_id,
+            transaction_id: transactionResultId,
           };
-          await addTransactionInUUID(request_body, data?.uuid_id);
           
           try {
             const result = await addWorkflowSummaryFromUuid(
@@ -764,8 +746,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           return;
         }
 
-        const workflow_id = MathTruncHandler(rawWorkflowId);
-        const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
+        const workflow_id = MathTruncStringHandler(rawWorkflowId);
+        const work_order_workflow_id = MathTruncStringHandler(rawWorkOrderWorkflowId);
 
         deleteWorkFlowAsync(
           workflow_id,

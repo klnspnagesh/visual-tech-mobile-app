@@ -120,7 +120,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
         JSON.stringify(data?.workOrderResponse?.data),
         data?.workOrderResponse?.data?.work_order_id,
-        data?.mobileTranslog?.transaction_id
+        data?.mobileTranslog?.transaction_id,
+        data?.workOrderResponse?.data?.interface_number,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateWorkOrderDb(data?.workOrderResponse?.data, data?.workOrderResponse?.data?.work_order_id);
@@ -136,7 +137,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.data?.equipmentResponse?.equipment_id,
         JSON.stringify(data),
-        data?.server_id,
+        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.mobileTranslog?.transaction_id,
+        data?.data?.equipmentResponse?.interface_number,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await updateEquipmentAfterSync(data?.data?.equipmentResponse, clientId);
@@ -192,7 +195,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.data?.equipmentResponse?.equipment_id,
         JSON.stringify(data),
-        data?.server_id,
+        data?.data?.equipmentResponse?.equipment_id,
+        data?.data?.mobileTranslog?.transaction_id,
+        data?.data?.equipmentResponse?.interface_number,
       );
       await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
       await UpdateTransactionInUUID(data, transID, clientId);
@@ -328,6 +333,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
         JSON.stringify(data),
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
       await UpdateTransactionInUUID(data, transID, clientId);
       await UpdateWorkFlowAfterServerDataSync(data?.workflow?.workflowData);
@@ -356,6 +362,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await UpdateStepCompleteForStepsInOffline();
       await UpdateStepCompleteForStepsInOfflineForContent();
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
+      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+      getWoStatsBasedOnId(MathTruncStringHandler(data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
       break;
 
     case transactionType.TYPE_ADD_ATTACHMENT:
@@ -364,6 +372,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
           transID,
           data?.attachment?.attachResponses?.attachment_id,
           JSON.stringify(data),
+          data?.attachment?.attachResponses?.attachment_id,
+          data?.attachment?.mobileTranslog?.transaction_id || data?.attachment?.uuidResponse?.transaction_id,
         );
         await UpdateTransactionInUUID(data?.attachment, transID, clientId);
         await updateAttachment(data?.attachment?.attachResponses, clientId);
@@ -372,11 +382,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
             await updateAttachmentLink(attachLink, clientId);
           }
         }
+        if (data?.attachment?.attachResponses?.reference_type === notesTagsTypes.work_order_step || data?.attachment?.attachResponses?.reference_type === notesTagsTypes.work_order) {
+          const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+          getWoStatsBasedOnId(MathTruncStringHandler(data?.attachment?.attachResponses?.work_order_id), { attachment: true });
+        }
       } catch (err) { }
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:
-      await UpdateTransactionFun(transID, clientId, JSON.stringify(data));
+      await UpdateTransactionFun(transID, data?.work_order_workflow_step_id || clientId, JSON.stringify(data), data?.work_order_workflow_step_id);
       await updateStepCompleteOffline(data);
       break;
 
@@ -765,11 +779,12 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
 
               if (requestUrl) {
                 updatePromises.push(
-                  updatedTransactionListForDependentEndPoint(
+                  updateRemaningTransactionsWithWorkOrderId(
                     requestUrl,
                     clientId,
                     transaction_data,
-                  ),
+                    transData?.transaction_id
+                  )
                 );
               }
             } catch (err) {}

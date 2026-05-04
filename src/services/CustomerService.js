@@ -17,6 +17,7 @@ import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -368,7 +369,7 @@ export const updateWoPrimaryContact= async (woId,contactId) => {
       Accept: 'application/json',
       Authorization: `Bearer ${getToken()}`,
     };
-    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${Number(woId)}/${Number(contactId)}`;
+    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
     const response = await fetch(url, {
       method: 'PUT',
       headers: headers,

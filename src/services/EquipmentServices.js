@@ -12,6 +12,7 @@ import {
   manufacture_type,
   referenceType,
   notesTagsTypes,
+  tableName,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
@@ -31,7 +32,9 @@ import {
 import {
   UpdateTransactionFun,
   getTransactionIdFun,
+  insertTransactionFromObject,
   insertTransactionFun,
+  priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 import Strings from '../utils/Strings';
@@ -54,10 +57,6 @@ export const addEquipmentFun = async (
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
 
-    await addTransactionInUUID(
-      inpObj,
-      isConnected ? inpObj?.uuid_id : inpObj?.equipment_id,
-    );
 
     let onlineInpObj = {...inpObj};
     const {equipmentAdditionalField, ...rest} = onlineInpObj;
@@ -72,7 +71,7 @@ export const addEquipmentFun = async (
     const updatedRest = {...rest, ...additionalFieldsObj};
 
     let obj = {
-      device_local_db_id: 2, //client side transaction id
+      device_local_db_id: 0, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
       uuid: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
@@ -86,21 +85,22 @@ export const addEquipmentFun = async (
       workorder,
     )}/${workOrderWorkflowid}`;
 
-    await insertTransactionFun(
-      'equipment',
-      inpObj.type === 'Add' ? 'Add' : 'Edit',
-      0, //TODO: index id must  decide based on future requirement
-      false,
-      isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id, // Client-UUID
-      requestUrl,
-      obj,
-      isConnected,
-    );
+    const actionType = inpObj.type === 'Add' ? 'Add' : 'Edit'
+    const transaction_object = {
+      table_name: tableName?.equipment,
+      transaction_type: actionType,
+      index_id: 0,
+      server_sync: false,
+      client_id: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(obj),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
 
     // Fetch TransactionId from DB
     const transId = await getTransactionIdFun(obj.uuid);
-
-    obj.device_local_db_id = transId[0].transaction_id;
+    let transactionResultId;
     if (isConnected) {
       try {
         const response = await fetch(requestUrl, {
@@ -116,28 +116,18 @@ export const addEquipmentFun = async (
         const isSuccess = resJson?.data?.success;
 
         if (isSuccess) {
-          await UpdateTransactionFun(
-            resJson?.data?.data != null,
-            resJson?.data?.data?.equipmentResponse?.equipment_id ?? 0,
-            obj.uuid,
-            resJson?.data?.data?.equipmentResponse
-              ? JSON.stringify(resJson?.data?.data?.equipmentResponse)
-              : null,
-          );
-
-          // Update Server UUID details based on Client UUID
-          await UpdateTransactionInUUID(
-            resJson?.data?.data,
-            transId[0].transaction_id,
-            obj.uuid,
-          );
+          transactionResultId = await insertTransactionFromObject(
+            {
+              ...transaction_object,
+              server_transaction_id: resJson?.data?.data?.mobileTranslog?.transaction_id,
+              server_sync: true,
+              server_id: resJson?.data?.data?.equipmentResponse?.equipment_id,
+              interface_number: resJson?.data?.data?.equipmentResponse?.interface_number,
+            },
+            resJson?.data?.data?.uuidResponse
+          )
         } else if (isSuccess === false) {
-          await UpdateTransactionFun(
-            resJson?.data != null,
-            typeof resJson?.data?.reason === 'string' ? 1 : 0,
-            obj.uuid,
-            resJson?.data ? JSON.stringify(resJson?.data) : null,
-          );
+          transactionResultId = await insertTransactionFromObject(transaction_object, null)
         } else {
           Alert.alert('addEquipmentFun API call failed');
         }
@@ -146,11 +136,7 @@ export const addEquipmentFun = async (
         Alert.alert('Network Error', err.message || 'Unexpected end of stream');
       }
     } else {
-      // Update Client TransactionId based on Client UUID
-      await UpdateTransactionIdInUUID(
-        transId[0].transaction_id, // Client-TransactionId
-        obj.uuid,
-      );
+      transactionResultId = await insertTransactionFromObject(transaction_object, null)
     }
     const getEquipType = key => {
       return equipement_type.find(item => item.equipment_code === key);
@@ -225,7 +211,7 @@ export const addEquipmentFun = async (
     if (!existingEquipment || inpObj?.type === 'Add') {
       const resp = await insertEquipment(
         offlineinpObj,
-        transId,
+        transactionResultId,
         technician,
         workorder,
         workOrderWorkflowid,

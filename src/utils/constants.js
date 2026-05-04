@@ -1042,6 +1042,7 @@ export const tableName = {
   Notes: 'Notes',
   work_order: 'work_order',
   tags: 'tags',
+  contact: 'contact',
   work_order_workflow: 'work_order_workflow',
   work_order_workflow_steps: 'work_order_workflow_steps',
   attachment: 'attachment',

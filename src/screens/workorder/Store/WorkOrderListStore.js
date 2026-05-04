@@ -349,7 +349,7 @@ export const useWorkOrderListStore = create(
     upsertContactById: (contact, work_order_id) =>
       set((state) => {
         if (!contact || contact.contact_id == null) return;
-        const id = Number(contact.contact_id);
+        const id = MathTruncStringHandler(contact.contact_id);
 
         state.contactsById[id] = contact;
 
@@ -371,7 +371,7 @@ export const useWorkOrderListStore = create(
 
     deleteContactById: (contactId, custId) =>
       set((state) => {
-        const id = Number(contactId);
+        const id = MathTruncStringHandler(contactId);
         delete state.contactsById[id];
 
         const woIdStr = String(custId);
