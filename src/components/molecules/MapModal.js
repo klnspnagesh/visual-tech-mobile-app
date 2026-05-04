@@ -285,7 +285,7 @@ const handleCurrentLocation = async () => {
               <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
                 {saving
                   ? <ActivityIndicator color="#fff" size="small" />
-                  : <Text style={styles.saveTxt}>save</Text>}
+                  : <View style={{flexDirection:'row',gap:scale(4)}}><Icon name="save" size={22} style={{marginTop:3}} color="#fff" /><Text style={styles.saveTxt}>save</Text></View>}
               </TouchableOpacity>
             </View>
           </>
