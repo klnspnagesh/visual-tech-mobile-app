@@ -26,7 +26,7 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
   const [streetViewVisible, setStreetViewVisible] = useState(false);
   const [locating, setLocating] = useState(false);
   const [showMarker, setShowMarker] = useState(true);
-  const [showUserLocation, setShowUserLocation] = useState(false);
+  const [isCurrentLocation, setIsCurrentLocation] = useState(false);
 
   const markerPosRef = useRef(null);
   const mapRef = useRef(null);
@@ -55,6 +55,7 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
 
 const handleMapPress = (e) => {
   setShowMarker(true);
+  setIsCurrentLocation(false);
   updateMarkerPos(e.nativeEvent.coordinate);
 };
   const handleMarkerDragEnd = (e) => updateMarkerPos(e.nativeEvent.coordinate);
@@ -72,6 +73,7 @@ const handleMapPress = (e) => {
 
       const newPos = { latitude: lat, longitude: lng };
       setShowMarker(true);
+      setIsCurrentLocation(false);
       updateMarkerPos(newPos);
       mapRef.current?.animateToRegion({ ...newPos, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 600);
     } catch {
@@ -119,61 +121,61 @@ const handleCurrentLocation = async () => {
       return;
     }
 
-    Geolocation.getCurrentPosition(
-      (position) => {
-        if (!position || !position.coords) {
-          setLocating(false);
-          Alert.alert('Failed to get location');
-          return;
-        }
+    const onSuccess = (position) => {
+      if (!position?.coords) {
+        setLocating(false);
+        Alert.alert('Failed to get location');
+        return;
+      }
 
-        const { latitude, longitude } = position.coords;
+      const { latitude, longitude } = position.coords;
 
-        if (!latitude || !longitude) {
-          setLocating(false);
-          Alert.alert('Invalid coordinates');
-          return;
-        }
+      if (!latitude || !longitude) {
+        setLocating(false);
+        Alert.alert('Invalid coordinates');
+        return;
+      }
 
         const newPos = { latitude, longitude };
 
-        if (
-          markerPosRef.current?.latitude === latitude &&
-          markerPosRef.current?.longitude === longitude
-        ) {
-          setLocating(false);
-          return;
-        }
-
         updateMarkerPos(newPos);
+      setShowMarker(true);
+      setIsCurrentLocation(true);
 
-        const region = {
-          ...newPos,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01,
-        };
+      if (mapRef.current && typeof mapRef.current.animateToRegion === 'function') {
+        mapRef.current.animateToRegion({ ...newPos, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
+      }
 
-        if (
-          mapRef.current &&
-          typeof mapRef.current.animateToRegion === 'function'
-        ) {
-          mapRef.current.animateToRegion(region, 500);
-        }
+      setLocating(false);
+    };
 
-        setLocating(false);
-      },
-      (error) => {
+    const onError = (error) => {
+      // TIMEOUT error code is 3 — retry once with low accuracy as fallback
+      if (error.code === 3) {
+        Geolocation.getCurrentPosition(
+          onSuccess,
+          () => {
+            setLocating(false);
+            Alert.alert('Location Unavailable', 'Could not determine your location. Please check GPS/network and try again.');
+          },
+          { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
+        );
+      } else {
         setLocating(false);
         Alert.alert('Error', error.message || 'Location error');
-      },
+      }
+    };
+
+    Geolocation.getCurrentPosition(
+      onSuccess,
+      onError,
       {
-        enableHighAccuracy: Platform.OS === 'ios', // 🔥 important fix
-        timeout: 15000,
-        maximumAge: 10000,
+        enableHighAccuracy: true,
+        timeout: 20000,
+        maximumAge: 30000,
       }
     );
   } catch (e) {
-    console.log(e,'askdhakjshdkasjh')
     setLocating(false);
     Alert.alert('Error', 'Something went wrong');
   }
@@ -227,7 +229,7 @@ const handleCurrentLocation = async () => {
   initialRegion={initialRegion}
   mapType={mapType}
   onPress={handleMapPress}
-  showsUserLocation={true}    
+  showsUserLocation={false}
   showsMyLocationButton={false}
 >
             {showMarker && (
@@ -235,7 +237,14 @@ const handleCurrentLocation = async () => {
     coordinate={markerPos}
     draggable
     onDragEnd={handleMarkerDragEnd}
-  />
+    anchor={isCurrentLocation ? { x: 0.5, y: 0.5 } : { x: 0.5, y: 1 }}
+  >
+    {isCurrentLocation && (
+      <View style={styles.blueDotOuter}>
+        <View style={styles.blueDotInner} />
+      </View>
+    )}
+  </Marker>
 )}
               </MapView>
             ) : null}
@@ -257,11 +266,11 @@ const handleCurrentLocation = async () => {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={[styles.closeBtn, { top: insets.top + 8 }]} onPress={onClose}>
+            <TouchableOpacity style={[styles.closeBtn, { top: insets.top + 0 }]} onPress={onClose}>
               <Text style={styles.closeTxt}>✕</Text>
             </TouchableOpacity>
 
-            <View style={[styles.mapTypeContainer, { top: insets.top + 8 }]}>
+            <View style={[styles.mapTypeContainer, { top: insets.top + 5 }]}>
               {MAP_TYPES.map((type) => (
                 <TouchableOpacity
                   key={type.value}
@@ -277,8 +286,8 @@ const handleCurrentLocation = async () => {
 
             <TouchableOpacity style={styles.currentLocationBtn} onPress={handleCurrentLocation} disabled={locating}>
               {locating
-                ? <ActivityIndicator color="#fff" size="small" />
-                : <Icon name="my-location" size={22} color="#fff" />}
+                ? <ActivityIndicator color="#007AFF" size="small" />
+                : <Icon name="my-location" size={22} color="#007AFF" />}
             </TouchableOpacity>
 
             <View style={styles.saveContainer}>
@@ -311,7 +320,7 @@ const styles = StyleSheet.create({
   searchBtnTxt: { color: '#fff', fontWeight: '700', fontSize: 14 },
   closeBtn: {
     position: 'absolute', top: 8, right: 16,
-    backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20,
   },
   closeTxt: { color: '#fff', fontSize: 14, fontWeight: '600' },
   saveContainer: { position: 'absolute', bottom: 36, right: 16, alignItems: 'center' },
@@ -328,11 +337,21 @@ const styles = StyleSheet.create({
   },
   mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
   mapTypeBtnActive: { backgroundColor: '#007AFF' },
-  mapTypeTxt: { fontSize: 12, fontWeight: '600', color: '#333' },
+  mapTypeTxt: { fontSize: FontsValues.SMALLSEMI, fontFamily:FontsFamily.SOFIAPROMEDIUM, color: '#333',letterSpacing:0.5 },
   mapTypeTxtActive: { color: '#fff' },
+  blueDotOuter: {
+    width: 24, height: 24, borderRadius: 12,
+    backgroundColor: 'rgba(0,122,255,0.2)',
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1.5, borderColor: '#fff',
+  },
+  blueDotInner: {
+    width: 14, height: 14, borderRadius: 7,
+    backgroundColor: '#007AFF',
+  },
   currentLocationBtn: {
     position: 'absolute', bottom: 100, right: 16,
-    backgroundColor: '#007AFF', width: 48, height: 48, borderRadius: 24,
+    backgroundColor: '#fff', width: 48, height: 48, borderRadius: 24,
     justifyContent: 'center', alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.35, shadowRadius: 4, elevation: 6,
   },
