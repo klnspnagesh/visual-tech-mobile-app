@@ -47,6 +47,8 @@ import {
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
+  ADDEQUIPMENT,
+  ADD_WORKFLOW_PAGE,
   WINDOWHEIGHT,
   action,
   notesTagsTypes,
@@ -120,6 +122,7 @@ import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorde
 import Notepad from '../../assets/Images/notepad_wf_fill.svg'
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { SubNavigation } from '../../navigation/SubNavigation';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkorderAttachments
@@ -161,8 +164,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [openNoteModal, setOpenNoteModal] = useState(false);
   const [equipSelectModal, setEquipSelectModal] = useState(false);
   const [equipmentSelected, setEquipmentSelected] = useState(false);
-  const [specificEquipWorkflow, setSpecificEquipWorkflow] = useState({});
   const [specificNoteWorkflow, setSpecificNoteWorkflow] = useState({});
+  const specificEquipWorkflowRef = useRef({});
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -1095,8 +1098,22 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     };
 
     const equipDropdownPress = () => {
-      setSpecificEquipWorkflow(item || {});
-      setEquipSelectModal(true);
+      specificEquipWorkflowRef.current = item || {};
+      SubNavigation({
+        to: ADDEQUIPMENT,
+        navigation: navigation,
+        params: {
+          sono: 0,
+          custNo: route?.params?.custNo,
+          customerName: route?.params?.customerName,
+          work_order_workflow_id: 0,
+          workorder_step_id: 0,
+          pageName: ADD_WORKFLOW_PAGE,
+          type: 'Add',
+          assignmentId: 0,
+          handleEquipSelectionInAddWorkflow: handleEquipSelection
+        },
+      });
     }
 
     const openAddEditNoteModal = () => {
@@ -1350,13 +1367,12 @@ const HandleWrkflwErrClose = () => {
 }
 
   const handleEquipSelection = (item) => {
-    closeEquipSelectionModal();
     const existedWorkflows = combinedWorkflowsRef.current;
     const updated = existedWorkflows?.map(wf => {
       const isMatch = wf?.uuid_id
-        ? wf.uuid_id === specificEquipWorkflow?.uuid_id
+        ? wf.uuid_id === specificEquipWorkflowRef?.current?.uuid_id
         : wf?.work_order_workflow_id ===
-        specificEquipWorkflow?.work_order_workflow_id;
+        specificEquipWorkflowRef?.current?.work_order_workflow_id;
       return isMatch
         ? {
           ...wf,
@@ -1365,13 +1381,14 @@ const HandleWrkflwErrClose = () => {
         : wf
     });
     // setselectedWorkFlow(updated)
-    setEquipmentSelected(true);
+    specificEquipWorkflowRef.current = {};
     combinedWorkflowsRef.current = updated;
+    setEquipmentSelected(false);
+    setTimeout(() => setEquipmentSelected(true), 0);
   };
 
   const closeEquipSelectionModal = () => {
     setEquipSelectModal(false);
-    setSpecificEquipWorkflow({});
   };
 
   const closeAddEditNoteModal = () => {
@@ -1397,8 +1414,10 @@ const HandleWrkflwErrClose = () => {
               <View style={styles.subView}>
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
-                  <Pressable 
+                  <Pressable
                     testID={workflows_test_ids.add_workflows_button}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.add_workflows_button}
                     disabled={spinnerSave}
                     onPress={handleBackButton}
                   >
@@ -1419,7 +1438,7 @@ const HandleWrkflwErrClose = () => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <Pressable testID={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
+                  <Pressable testID={workflows_test_ids.workflow_save} accessible={true} accessibilityLabel={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
                     <SaveIcon width={26} height={26} />
                   </Pressable>
                 )}

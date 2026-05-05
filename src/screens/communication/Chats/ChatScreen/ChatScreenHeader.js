@@ -38,6 +38,8 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
       <View style={{flexDirection: 'row', paddingHorizontal: 10}}>
         <Pressable
         testID={communication_test_ids.chat_header_back}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.chat_header_back}
           onPress={() => {
             navigation.goBack();
           }}
@@ -58,8 +60,10 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
         </View>
       </View>
       <View style={{flexDirection: 'row'}}>
-        <Pressable 
+        <Pressable
         testID={communication_test_ids.chat_header_call}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.chat_header_call}
           onPress={() => {
             Linking.openURL(Telephone_Link);
           }}>
@@ -70,7 +74,11 @@ const ChatScreenHeader = ({userId, conversation, navigation, wono}) => {
             />
           </View>
         </Pressable>
-        <Pressable testID={communication_test_ids.chat_header_options} style={ChatScreenHeaderStyle.ellipseView}>
+        <Pressable
+          testID={communication_test_ids.chat_header_options}
+          accessible={true}
+          accessibilityLabel={communication_test_ids.chat_header_options}
+          style={ChatScreenHeaderStyle.ellipseView}>
           <Image
             source={ELLIPSE}
             style={ChatScreenHeaderStyle.ellipseImageStyle(iconSize)}

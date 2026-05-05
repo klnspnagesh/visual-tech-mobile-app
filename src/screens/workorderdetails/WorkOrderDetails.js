@@ -62,11 +62,12 @@ import useWorkflowUIStore from '../workflow/WorkflowStore/stores/WorkflowUIStore
 import useWorkOrderDetailsStore from './WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { fetchDetails, getadditionalFields } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import DetailContactsSection from './WorkorderContainer/DetailSection/DetailContactsSection';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 
 
 const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -100,12 +101,21 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const [messageModalVisible, setMessageModalVisible] = useState(false);
 
   const onRefresh = async () => {
+    const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
     setRefreshing(true);
     try {
       const woRes = await workorderListAsync(sono);
-      await insertOrReplaceBulkObjects(woRes);
-      await getWorkOrdersDetails();
+      await insertOrReplaceBulkObjects(woRes?.data);
+      const workorder = await fetchDetails(
+        MathTruncHandler(sono),
+        custNo,
+        interfacenumber,
+        '',
+        assignmentId,
+      );
+      addAssignmentWithDetails(workorder);
     } catch (error) {
+      console.error('Error refreshing work order details:', error);
     } finally {
       setRefreshing(false);
     }
@@ -275,6 +285,8 @@ style={{flex:1}}
             
                         <View>
                           <Pressable testID={work_order_test_ids.work_order_notes_add_icon}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.work_order_notes_add_icon}
                             onPress={handleCommuncationTypeModal}
                             style={WoDetailsStyles.touchWrapper}>
                             <Icon

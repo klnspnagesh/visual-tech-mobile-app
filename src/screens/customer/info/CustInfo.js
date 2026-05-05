@@ -704,6 +704,8 @@ const navigateToCommuncation = () => {
     const addTagButton = (
       <Pressable
         testID={customer_test_ids.customer_tag_add_button}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
         <View style={styles.addTagView}>
@@ -781,10 +783,14 @@ const navigateToCommuncation = () => {
             onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
             {isInMemoryBoard ? (
               <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={customer_test_ids.customer_blue_memory_board} />
+                testID={customer_test_ids.customer_blue_memory_board}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_blue_memory_board} />
             ) : (
               <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
                 testID={customer_test_ids.customer_memory_board}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_memory_board}
               />
             )}
           </Pressable>
@@ -1075,15 +1081,20 @@ const navigateToCommuncation = () => {
                   <View style={styles.headerRow}>
                     <View style={styles.leftHeader}>
                       <Pressable
-                        testID='custNotesList'
+                        testID={customer_test_ids.customer_notes_list}
+                        accessible={true}
+                        accessibilityLabel={customer_test_ids.customer_notes_list}
                         onPress={handleCustomerNotesPress}>
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
                       <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
                     </View>
 
-                    <Pressable onPress={() => setNoteModalVisible(true)}
-                     testID='CustNotes'
+                    <Pressable
+                      onPress={() => setNoteModalVisible(true)}
+                      testID={customer_test_ids.customer_notes_add}
+                      accessible={true}
+                      accessibilityLabel={customer_test_ids.customer_notes_add}
                       hitSlop={styles.hitSlopRight}>
                       <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>

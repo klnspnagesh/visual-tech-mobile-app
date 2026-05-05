@@ -69,6 +69,8 @@ const Search = ({
       )}
       <TextInput
         testID={automationTestId}
+        accessible={true}
+        accessibilityLabel={automationTestId}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

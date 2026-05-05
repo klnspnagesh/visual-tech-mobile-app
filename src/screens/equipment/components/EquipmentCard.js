@@ -82,6 +82,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentCard = ({ 
   item,
@@ -865,7 +866,10 @@ const goToEquipLink = async () => {
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
-      <Pressable testID='EqprCard'
+      <Pressable
+        testID={equipment_test_ids.equipment_card}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {

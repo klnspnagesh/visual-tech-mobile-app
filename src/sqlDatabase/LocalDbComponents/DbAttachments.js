@@ -965,14 +965,14 @@ export const updateSignatureAttachment = (
   }
 };
 
-export const getAttachmentReferenceTypeById = async (attachmentId) => {
+export const getAttachmentReferenceTypeById = async (attachmentId, referenceType, referenceId) => {
    return new Promise((resolve, reject) => {
        db.transaction(tx => {
          tx.executeSql(
-           'SELECT reference_type FROM attachment WHERE id = ?',
-           [MathTruncStringHandler(attachmentId)],
-           async (_, {rows}) => {
-            resolve(rows?.item(0)?.reference_type);
+           'SELECT is_primary FROM attachment_link WHERE attachment_id = ? AND reference_type = ? AND reference_id = ?',
+           [MathTruncStringHandler(attachmentId), referenceType, referenceId],
+           (_, {rows}) => {
+            resolve(rows?.item(0)?.is_primary);
            },
            (_, error) => {
              reject(error);

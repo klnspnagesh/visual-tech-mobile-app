@@ -73,9 +73,9 @@ const AttachmentDeleteModal = ({
       const referenceId = reference_id;
       const attachName = attachment_name ?? file_name ?? filename;
 
-      const deleteReferenceType = await getAttachmentReferenceTypeById(attachId);
+      const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
 if(FromLibrary){
-    if (deleteReferenceType !== referenceType ) {
+    if (!isPrimary) {
         showingMessage = true;
         setMessageModalVisible(true);
         // Alert.alert("This file can only be deleted from its original location.");

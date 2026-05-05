@@ -672,7 +672,11 @@ const handleimgChange = async (
       <View style={{width: '100%'}}>
         <View style={styles.threeViews(orientation)}>
           <View style={styles.backButtonView}>
-            <Pressable testID='EquipIcon' onPress={handleBackButton}>
+            <Pressable
+              testID={equipment_test_ids.equipment_icon}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_icon}
+              onPress={handleBackButton}>
               <ArrowIcon width={28} height={28} />
             </Pressable>
           </View>
@@ -762,7 +766,10 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <Pressable testID={equipment_test_ids.equipment_edit}
+                  <Pressable
+                    testID={equipment_test_ids.equipment_edit}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_edit}
                     onPress={handleCreateButton}
                     style={styles.rightIcon}>
                     <BlackIcon width={iconSizeValue} height={iconSizeValue} />
@@ -772,7 +779,11 @@ const handleimgChange = async (
             </View>
             <View style={{justifyContent: 'center', alignItems: 'center'}}>
               {libraryProp && (
-                <Pressable testID={equipment_test_ids.equipment_header_attachment_add_icon} onPress={handleAttachModal}>
+                <Pressable
+                  testID={equipment_test_ids.equipment_header_attachment_add_icon}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_header_attachment_add_icon}
+                  onPress={handleAttachModal}>
                   <GalleryAddIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               )}
@@ -782,7 +793,9 @@ const handleimgChange = async (
 
         <View style={styles.eqinfoDetails}>
           <Pressable
-            testId={equipment_test_ids.equipment_header_customer_name}
+            testID={equipment_test_ids.equipment_header_customer_name}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
             onPress={() => {
               let params = route.params ? route?.params : route;
               // params = params.custNo ? params : params?.params;

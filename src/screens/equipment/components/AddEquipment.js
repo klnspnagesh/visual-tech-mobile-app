@@ -14,7 +14,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
+import {ADD_WORKFLOW_PAGE, ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -554,6 +554,7 @@ const isLandscape = width > height;
           : '',
         getWoEquipmentList:getWoEquipmentList,
         getCustomerEquipmentList:getCustomerEquipmentList,
+        handleEquipSelectionInAddWorkflow: route?.params?.handleEquipSelectionInAddWorkflow
       },
     });
   };
@@ -596,6 +597,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
           : '',
         getWoEquipmentList:getWoEquipmentList,
         getCustomerEquipmentList:getCustomerEquipmentList,
+        handleEquipSelectionInAddWorkflow: route?.params?.handleEquipSelectionInAddWorkflow
       },
     });
   };
@@ -781,6 +783,8 @@ const RenderCustomerEquipment = () => {
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.create_new_equipment_button}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>
@@ -795,7 +799,7 @@ const RenderCustomerEquipment = () => {
           </View>
         </Pressable>
       </View>
-      {pageName === 'workflows' && route?.params.creation_type !== 'Duplicate' && (
+      {(pageName === 'workflows' || pageName === ADD_WORKFLOW_PAGE) && route?.params.creation_type !== 'Duplicate' && (
         <View>
           <Text style={styles.descTextView(fontSize)}>
             Select a piece of equipment from below to use on this Workflow.
@@ -813,9 +817,11 @@ const RenderCustomerEquipment = () => {
       
 
       <View style={styles.currentCustomerView(orientation)}>
+       {pageName !== ADD_WORKFLOW_PAGE && (
         <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
           <RenderCurrentEquipment />
         </View>
+        )}
         <View style={styles.flexContainer(orientation)}>
           <RenderCustomerEquipment />
         </View>

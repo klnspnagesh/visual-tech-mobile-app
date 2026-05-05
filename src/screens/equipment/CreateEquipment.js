@@ -6,6 +6,7 @@ import EquipementUI from './EquipementUI';
 import { addEquipmentFun } from '../../services/EquipmentServices';
 import {
   ADD_EQUIPMENT,
+  ADD_WORKFLOW_PAGE,
   CREATE_EQUIPMENT_HEADER,
   CreateEquipPage_values,
   PREFERENCES,
@@ -334,7 +335,9 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             await PostAttachMediaAsync(EqImageInpObj);
           }
 
-
+          if(route?.params?.pageName === ADD_WORKFLOW_PAGE){
+            route?.params?.handleEquipSelectionInAddWorkflow(item);
+          }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
           if (route.params.pageName = 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }

@@ -27,7 +27,7 @@ export const work_order_test_ids = {
   create_work_order_date_input: 'create_work_order_date_input',
   create_work_order_time_input: 'create_work_order_time_input',
   create_work_order_technician_input: 'create_work_order_technician_input',
-  create_work_order_accounting: 'create_work_order_accounting',
+  add_work_order_contact: 'add_work_order_contact',
   // WoCard list item elements
   work_order_card_header_toggle: 'work_order_card_header_toggle',
   work_order_card_name: 'work_order_card_name',
@@ -43,6 +43,7 @@ export const work_order_test_ids = {
   work_order_card_equipment: 'work_order_card_equipment',
   work_order_card_media: 'work_order_card_media',
   work_order_card_description: 'work_order_card_description',
+  work_order_creation : 'work_order_creation',
 }
  
 export const equipment_test_ids = {
@@ -69,6 +70,8 @@ export const equipment_test_ids = {
   equipment_add_to_memory_board: 'equipment_add_to_memory_board',
   equipment_back_icon: 'equipment_back_icon',
   equipment_info_overlay: 'equipment_info_overlay',
+  equipment_icon: 'equipment_icon',
+  equipment_create:'equipment_create',
 }
  
  
@@ -79,10 +82,10 @@ export const customer_test_ids = {
   customer_memory_board: 'customer_memory_board_button',
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
-  customer_library_add: 'customer_library_add',
-  customer_equipment_add: 'customer_equipment_add',
+  customer_library_add: 'customer_library_add_icon',
+  customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
-  customer_notes: 'customer_notes',
+  customer_notes_add: 'customer_notes_add_icon',
 }
  
  

@@ -460,8 +460,10 @@ const HeaderName = () => {
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   return (
     <View style={Workorderstyles.listPageMainView}>
-      <TouchableHighlight 
+      <TouchableHighlight
       testID={work_order_test_ids.work_order_card_click}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.work_order_card_click}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={async () => {
@@ -492,6 +494,8 @@ const HeaderName = () => {
                   <Pressable
                     hitSlop={Workorderstyles.hitSlopAvatar}
                     testID={work_order_test_ids.work_order_memory_board_preview}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_memory_board_preview}
                     onPress={runWithTimesheetGuard(async () => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({...item, type: 'WORKORDER'});
@@ -505,8 +509,9 @@ const HeaderName = () => {
                   </Pressable>
                 ) : (
                   <Pressable
-           
                   testID={work_order_test_ids.work_order_memory_board_add}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_memory_board_add}
                    style={styles.touchWrapper}
                     // style={Workorderstyles.statusTouchableOpacity}
                     onPress={runWithTimesheetGuard(async () => {
@@ -622,8 +627,10 @@ const HeaderName = () => {
               <View style={Workorderstyles.threeIconsRow}>
                 {contactPreference?.view &&
                 ((Object.keys(item?.contact || {})?.length || item?.primaryContact?.length) ? (
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_contact_icon}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_contact_icon}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={
@@ -650,8 +657,10 @@ const HeaderName = () => {
                 ))
                 }
 
-                <Pressable 
+                <Pressable
                 testID={work_order_test_ids.work_order_card_location_icon}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.work_order_card_location_icon}
                  style={styles.touchWrapper}
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
@@ -666,8 +675,10 @@ const HeaderName = () => {
                 </Pressable>
 
 
-                <Pressable  
+                <Pressable
                 testID={work_order_test_ids.work_order_card_share_icon}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.work_order_card_share_icon}
                  style={styles.touchWrapper}
                 onPress={() => shareOptionModalFun(item)}
                 >
@@ -690,8 +701,10 @@ const HeaderName = () => {
                 />
 
                 <View style={Workorderstyles.woEquipLibMainView}>
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_workflows}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_workflows}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={async () => {
@@ -738,8 +751,10 @@ const HeaderName = () => {
                       />
                     </View>
                   </Pressable>
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_equipment}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_equipment}
                     hitSlop={styles.hitSlop}
                     style={styles.touchWrapper}
                     onPress={
@@ -782,8 +797,10 @@ const HeaderName = () => {
                     </View>
                   </Pressable>
 
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_media}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_media}
                     hitSlop={{top: 0, bottom: 10, left: 0, right: 0}}
                     style={styles.touchWrapper}
                     onPress={async () => {

@@ -38,12 +38,7 @@ export const createWorkflowEquipFun = async (
     upsertEquipmentById(item, sono);
       return;
     }
-    const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;
-    updateWorkflowArray(
-      woWfId,
-      "Equipments",
-      () => [item]
-    );
+    const workorder_step_id = workflowSteps?.[0]?.work_order_workflow_step_id;  
     let specificStep = {...stepsById[workorder_step_id], step_complete: 1};
    
     updateStep(workorder_step_id, specificStep);
@@ -53,7 +48,11 @@ export const createWorkflowEquipFun = async (
       sono,
       assignmentId,
     });
-
+    updateWorkflowArray(
+      woWfId,
+      "Equipments",
+      () => [item]
+    );
     upsertEquipmentById(item, sono);
     // setWorkOrderList(prevList => {
     //   const index = prevList.findIndex(

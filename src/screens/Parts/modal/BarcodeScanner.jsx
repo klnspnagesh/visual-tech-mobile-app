@@ -94,6 +94,8 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
 
           <TouchableOpacity
           testID={parts_test_ids.barcode_scanner_sim_close}
+          accessible={true}
+          accessibilityLabel={parts_test_ids.barcode_scanner_sim_close}
             onPress={onClose}
             style={{ marginTop: 20 }}>
             <Text style={styles.secondaryButtonText(fontSize)}>
@@ -118,6 +120,8 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
 
           <TouchableOpacity
           testID={parts_test_ids.barcode_scanner_open_settings}
+          accessible={true}
+          accessibilityLabel={parts_test_ids.barcode_scanner_open_settings}
             style={styles.actionButton}
             onPress={() => Linking.openSettings()}>
             <Text style={styles.actionButtonText(fontSize)}>
@@ -125,7 +129,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity testID={parts_test_ids.barcode_scanner_cancel} onPress={onClose}>
+          <TouchableOpacity testID={parts_test_ids.barcode_scanner_cancel} accessible={true} accessibilityLabel={parts_test_ids.barcode_scanner_cancel} onPress={onClose}>
             <Text style={styles.secondaryButtonText(fontSize)}>
               Cancel
             </Text>
@@ -167,7 +171,7 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
           codeScanner={scannedCode ? undefined : codeScanner} // disable after first scan
         />
 
-        <TouchableOpacity testID={parts_test_ids.barcode_scanner_close} style={styles.closeButton} onPress={onClose}>
+        <TouchableOpacity testID={parts_test_ids.barcode_scanner_close} accessible={true} accessibilityLabel={parts_test_ids.barcode_scanner_close} style={styles.closeButton} onPress={onClose}>
           <Icon name="close" size={28} color={Colors.white} />
         </TouchableOpacity>
 

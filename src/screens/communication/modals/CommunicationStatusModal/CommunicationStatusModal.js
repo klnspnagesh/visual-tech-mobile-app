@@ -93,6 +93,8 @@ const CommunicationStatusModal = ({
         onRequestClose={closeModal}>
         <Pressable
           testID={communication_test_ids.communication_status_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={communication_test_ids.communication_status_modal_backdrop}
           style={CommunicationStatusModalStyle.container}
           onPress={closeModal}>
           <View style={CommunicationStatusModalStyle.mainView}>
@@ -100,7 +102,11 @@ const CommunicationStatusModal = ({
               <View
                 style={CommunicationStatusModalStyle.modalView(orientation)}>
                 <View style={CommunicationStatusModalStyle.modalParent}>
-                  <Pressable testID={communication_test_ids.communication_status_modal_cancel} onPress={closeModal}>
+                  <Pressable
+                    testID={communication_test_ids.communication_status_modal_cancel}
+                    accessible={true}
+                    accessibilityLabel={communication_test_ids.communication_status_modal_cancel}
+                    onPress={closeModal}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
                         style={CommunicationStatusModalStyle.statusText(
@@ -118,6 +124,8 @@ const CommunicationStatusModal = ({
                   </Pressable>
                   <Pressable
                     testID={communication_test_ids.communication_status_read_filter}
+                    accessible={true}
+                    accessibilityLabel={communication_test_ids.communication_status_read_filter}
                     onPress={() => statusSelectFun(ComStatus.READ)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -140,6 +148,8 @@ const CommunicationStatusModal = ({
                   </Pressable>
                   <Pressable
                   testID={communication_test_ids.communication_status_unread_filter}
+                  accessible={true}
+                  accessibilityLabel={communication_test_ids.communication_status_unread_filter}
                     onPress={() => statusSelectFun(ComStatus.UNREAD)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -160,8 +170,10 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </Pressable>
-                  <Pressable 
+                  <Pressable
                   testID={communication_test_ids.communication_status_voicemail_filter}
+                  accessible={true}
+                  accessibilityLabel={communication_test_ids.communication_status_voicemail_filter}
                     onPress={() => statusSelectFun(ComStatus.VOICEMAILS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text
@@ -182,8 +194,10 @@ const CommunicationStatusModal = ({
                       />
                     </View>
                   </Pressable>
-                  <Pressable 
+                  <Pressable
                   testID={communication_test_ids.communication_status_missed_call_filter}
+                  accessible={true}
+                  accessibilityLabel={communication_test_ids.communication_status_missed_call_filter}
                     onPress={() => statusSelectFun(ComStatus.MISSEDCALLS)}>
                     <View style={CommunicationStatusModalStyle.statusView}>
                       <Text

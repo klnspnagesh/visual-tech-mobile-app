@@ -965,6 +965,8 @@ const fetchFormattedPhone = async (contactList) => {
          <View style={CreateWoUiStyles.custEditmainView}>
         <Pressable
           testID={customer_test_ids.customer_edit_back_button}
+          accessible={true}
+          accessibilityLabel={customer_test_ids.customer_edit_back_button}
           disabled={Boolean(activeDropdownId) || spinnerSave}
           onPress={handleBackNavigation}
           style={{opacity: spinnerSave ? 0.1 : 1 }}>

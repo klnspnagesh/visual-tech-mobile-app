@@ -357,7 +357,12 @@ const EnterPassCode = ({ navigation }) => {
             >
               <View>
                 {!isFromPinManager ? (
-                  <Pressable testID={reusable_component_test_ids.use_password_login_1} onPress={handleLogout} zIndex={1}>
+                  <Pressable
+                    testID={reusable_component_test_ids.use_password_login_1}
+                    accessible={true}
+                    accessibilityLabel={reusable_component_test_ids.use_password_login_1}
+                    onPress={handleLogout}
+                    zIndex={1}>
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (

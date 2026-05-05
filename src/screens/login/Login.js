@@ -435,6 +435,8 @@ const Login = ({ navigation }) => {
             <View style={LoginStyles.inputContainerShadow}>
               <CustomTextInput
               testID={login_test_ids.user_name_input}
+                accessibilityLabel={login_test_ids.user_name_input}
+                accessible={true}
                 style={LoginStyles.customTIstyle(fontSize)}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
@@ -448,6 +450,8 @@ const Login = ({ navigation }) => {
 
               <CustomTextInput
               testID={login_test_ids.password_input_1}
+               accessibilityLabel={login_test_ids.password_input_1}
+                accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.PASSWORD}
                 value={password}
@@ -530,6 +534,8 @@ const Login = ({ navigation }) => {
           <View style={LoginStyles.imageStyles}>
           <Pressable
             testID={login_test_ids.nine_pack_logo}
+            accessible={true}
+            accessibilityLabel={login_test_ids.nine_pack_logo}
             onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             onLongPress={() => setShowModal(true)}
             delayLongPress={2000} // 10 seconds

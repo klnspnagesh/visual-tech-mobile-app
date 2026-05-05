@@ -25,6 +25,7 @@ import CustomIcon from '../../../components/atoms/CustomIcon';
 import CommonSyncIcon from '../../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../../components/organisms/DataSyncModal';
 import { scale } from '../../../utils/Responsive';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 const AddEquipHeader = ({
   uiBackHandler,
   route,
@@ -48,7 +49,9 @@ const closeSyncErrorModal = () => {
       <View style={[styles.threeViews,{ flexDirection: 'row', alignItems: 'center' }]}>
         <View style={styles.leftView(pageName)}>
           <Pressable
-            testID='addEqptHeader'
+            testID={equipment_test_ids.equipment_add_header}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_add_header}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={!bulkSave ? uiBackHandler : undefined}
             activeOpacity={bulkSave ? 1 : 0.7}
@@ -88,7 +91,9 @@ const closeSyncErrorModal = () => {
 
               <Pressable
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
-                testID='saveEqptIcon'
+                testID={equipment_test_ids.equipment_save}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_save}
                 onPress={() => {
                   handleAddEquipmentSave();
                 }}>

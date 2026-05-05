@@ -145,7 +145,7 @@ const device = cameraFlip ? frontCamera : backCamera;
   </Pressable>
  
 
-  <Pressable testID={workflows_test_ids.workflow_camera_capture} style={styles.captureButton} onPress={capturePhoto}>
+  <Pressable testID={workflows_test_ids.workflow_camera_capture} accessible={true} accessibilityLabel={workflows_test_ids.workflow_camera_capture} style={styles.captureButton} onPress={capturePhoto}>
     <View style={styles.innerCircle} />
   </Pressable>
  

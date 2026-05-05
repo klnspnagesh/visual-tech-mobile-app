@@ -36,6 +36,8 @@ function WorkflowFooterSection({
         <View style={WorkFlowStyles.cmpltBtnSubView}>
           <Pressable
             testID={workflows_test_ids.workflow_update_work_order_status}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_update_work_order_status}
             onPress={() =>
               setWorkFlowStatusModalVisible(!workFlowStatusModalVisible)
             }

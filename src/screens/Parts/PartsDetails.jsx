@@ -38,6 +38,8 @@ const PartsDetails = ({ navigation, route }) => {
       <View style={styles.header}>
         <Pressable
         testID={parts_test_ids.parts_details_back}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_details_back}
           onPress={handleBackPress}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [

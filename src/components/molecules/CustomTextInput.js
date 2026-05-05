@@ -67,6 +67,9 @@ const CustomTextInput = ({
   isUserIcon,
   isCompanyIcon,
   inputRef,
+  testID,
+  accessibilityLabel,
+  accessible
 }) => {
   const {iconSize} = useFontSize();
   const finalIconSize = increaseIconSize(IconSizes.LARGE, iconSize);
@@ -83,7 +86,9 @@ const CustomTextInput = ({
         <View style={styles.inputanderror(pwdIcon)}>
           {isError === true && <Text style={errorStyle}>{errorText}</Text>}
           <TextInput
-            tesID={reusable_component_test_ids.custom_input}
+            testID={testID}
+            accessibilityLabel={accessibilityLabel}
+            accessible={accessible}
             ref={inputRef}
             placeholder={placeholder}
             placeholderTextColor={

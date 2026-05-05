@@ -176,7 +176,7 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                       pointerEvents={
                         (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
                       }>
-                      <Pressable testID={workflows_test_ids.workflow_update_status} onPress={handleUpdateStatus}
+                      <Pressable testID={workflows_test_ids.workflow_update_status} accessible={true} accessibilityLabel={workflows_test_ids.workflow_update_status} onPress={handleUpdateStatus}
                         style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
                       >
                         <View style={ToggleSwitchStyles.headerModal}>
@@ -203,6 +203,8 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   }>
                   <Pressable
                   testID={workflows_test_ids.workflow_menu_icon}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_menu_icon}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
@@ -223,8 +225,10 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
-                  <Pressable 
+                  <Pressable
                     testID={workflows_test_ids.workflow_step_mode}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.workflow_step_mode}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
 
@@ -262,8 +266,10 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   </Pressable>
                 </View>
 
-                <Pressable 
+                <Pressable
                 testID={workflows_test_ids.workflow_share}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_share}
                   onPress={() => {
                     shareOptionModalFun(item);
                     handleWorkFlowHeaderModal();

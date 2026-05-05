@@ -95,7 +95,7 @@ const WorkFlowTimer = ({ woWorkflowId, handleClick, TimerObj }) => {
 
   return (
     <View style={{ justifyContent: "center", alignItems: "center",paddingHorizontal:scale(2) }}>
-      <Pressable testID={workflows_test_ids.workflow_timer_button} onPress={() => handleClick(woWorkflowId)}>
+      <Pressable testID={workflows_test_ids.workflow_timer_button} accessible={true} accessibilityLabel={workflows_test_ids.workflow_timer_button} onPress={() => handleClick(woWorkflowId)}>
         <View style={wrapperStyle}>
           {TimerObj === "running" ? (
           <Icon name="access-time" size={26} color={Colors.black2} />

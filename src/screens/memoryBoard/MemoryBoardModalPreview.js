@@ -81,6 +81,7 @@ const MemoryBoardModalPreview = ({
   assignmentId
 }) => {
   const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
+  const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
   const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
@@ -236,6 +237,7 @@ useEffect(() => {
           removeInMemoryBoard(preview?.work_order_workflow_id);
         } else {
           removeItem(woId, recentViewId);
+          preview?.reference_type === notesTagsTypes.work_order && updateWorkOrderField(MathTruncHandler(assignmentId), 'isRecentViewExist', false);
         }
         ModalVisible();
       } else {
