@@ -37,7 +37,11 @@ const LaborsCatalogCard = ({ product, navigation }) => {
     });
   }
   return (
-    <Pressable testID={labor_test_ids.labor_catalog_card} onPress={handleLaborDetails}>
+    <Pressable
+      testID={labor_test_ids.labor_catalog_card}
+      accessible={true}
+      accessibilityLabel={labor_test_ids.labor_catalog_card}
+      onPress={handleLaborDetails}>
       <View style={styles.card}>
 
         <View style={styles.content}>

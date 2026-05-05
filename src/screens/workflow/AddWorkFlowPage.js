@@ -1414,8 +1414,10 @@ const HandleWrkflwErrClose = () => {
               <View style={styles.subView}>
                 {/* LEFT ICONS */}
                 <View style={styles.leftIcons}>
-                  <Pressable 
+                  <Pressable
                     testID={workflows_test_ids.add_workflows_button}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.add_workflows_button}
                     disabled={spinnerSave}
                     onPress={handleBackButton}
                   >
@@ -1436,7 +1438,7 @@ const HandleWrkflwErrClose = () => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  <Pressable testID={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
+                  <Pressable testID={workflows_test_ids.workflow_save} accessible={true} accessibilityLabel={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
                     <SaveIcon width={26} height={26} />
                   </Pressable>
                 )}

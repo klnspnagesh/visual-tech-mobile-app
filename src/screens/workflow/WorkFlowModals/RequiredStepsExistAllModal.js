@@ -6,6 +6,7 @@ import {
   TouchableWithoutFeedback,
   StyleSheet,
   Pressable,
+  ScrollView,
 } from 'react-native';
 import {CustomerModalStyles} from '../../workorder/modals/customermodal/CustomerModalStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -34,7 +35,7 @@ import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/Lo
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, nonRequiredCount, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, navigation, assignmentId }) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
@@ -130,26 +131,45 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                     </View>
                   </View>
 
+                  {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
+                    <View style={styles.workflowSection}>
+                      <ScrollView
+                        style={styles.workflowList}
+                        nestedScrollEnabled>
+                        {incompleteWorkflowNames.map(item => (
+                          <View
+                            key={item.work_order_workflow_id}
+                            style={styles.workflowNameRow}>
+                            <Icon
+                              name="ellipse"
+                              size={7}
+                              color={Colors.INBLACK}
+                              style={styles.workflowDot}
+                            />
+                            <Text
+                              style={styles.workflowItemTxt(fontSize)}
+                              numberOfLines={1}>
+                              {item.label || 'Unnamed Workflow'}
+                            </Text>
+                          </View>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  )}
+
                   <View>
                     <View style={styles.remainSteps}>
-                      {requiredCount === 0 &&
-                      nonRequiredCount === 0 ? (
-                        <View style={styles.remainStepsSub}>
-                          <Text style={styles.cancelTxt(fontSize)}>
-                            View Remaining Open Steps
-                          </Text>
-                        </View>
-                      ) : (
+                      {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
                         <Pressable
                           onPress={() => {
                             !isAllStepsChecked
-                              ? viewRemaingOpenStepsFun(true, 0, 'all', wflows)
-                              : viewRemaingOpenStepsFun(false, 0, 'all', wflows);
+                              ? viewRemaingOpenStepsFun(true, 0, wflows)
+                              : viewRemaingOpenStepsFun(false, 0, wflows);
                             onClose(assignmentId);
                           }}>
                           <View style={styles.remainStepsSub}>
                             <Text style={styles.cancelTxt(fontSize)}>
-                              View Remaining Open Steps
+                              View Remaining Workflows
                             </Text>
                           </View>
                         </Pressable>
@@ -308,6 +328,7 @@ const styles = StyleSheet.create({
   remainSteps: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+
   },
   titleOfModal: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -315,5 +336,28 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black,
     paddingHorizontal: 5,
+  }),
+  workflowSection: {
+    paddingHorizontal: 10,
+    marginBottom: 6,
+  },
+  workflowList: {
+    maxHeight: 160,
+  },
+  workflowNameRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+  },
+  workflowDot: {
+    marginRight: 8,
+  },
+  workflowItemTxt: fontSize => ({
+    flex: 1,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.INBLACK,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
 });

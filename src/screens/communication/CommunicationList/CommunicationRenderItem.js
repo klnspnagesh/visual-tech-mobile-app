@@ -93,6 +93,8 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
       {item?.from !== undefined ? (
         <Pressable
         testID={communication_test_ids.communication_list_email_item}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.communication_list_email_item}
           style={CommunicationRenderItemStyle.coversationCardView(page)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>
             <View style={CommunicationRenderItemStyle.conversationInnerView}>
@@ -144,8 +146,10 @@ const CommunicationRenderItem = ({navigation, item, page}) => {
           </View>
         </Pressable>
       ) : (
-        <Pressable 
+        <Pressable
         testID={communication_test_ids.communication_list_chat_item}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.communication_list_chat_item}
           style={CommunicationRenderItemStyle.coversationCardView(page)}
           onPress={() => navigateToChatScreen(item.sid)}>
           <View style={CommunicationRenderItemStyle.conversationMainView}>

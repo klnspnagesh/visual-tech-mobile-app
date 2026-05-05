@@ -50,6 +50,8 @@ const EnterPinLeftComponent = ({
   ) : (
     <Pressable
       testID={reusable_component_test_ids.use_password_login_2}
+      accessible={true}
+      accessibilityLabel={reusable_component_test_ids.use_password_login_2}
       onPress={() => {
         handleUsePasswordLogin();
         handleClearPassword();

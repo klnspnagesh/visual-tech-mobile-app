@@ -53,6 +53,8 @@ const PartsCatalogCard = ({
   return (
     <Pressable
     testID={parts_test_ids.parts_catalog_card}
+    accessible={true}
+    accessibilityLabel={parts_test_ids.parts_catalog_card}
        onPress={onToggleSerialParts}
        disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}
@@ -63,11 +65,11 @@ const PartsCatalogCard = ({
         {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row' }}>
-          <Pressable testID={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
+          <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
             <Icon name="information-circle-outline" size={30} color={"#222"} />
           </Pressable>
           {product?.cost_method === "4" &&
-            <Pressable testID={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
+            <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
               <BarCodeIcon
                 width={28}
                 height={28}
