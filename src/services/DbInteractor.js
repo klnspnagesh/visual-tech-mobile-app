@@ -390,9 +390,9 @@ export const getTransactions = () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM transactions 
-         WHERE server_sync = 0 
-         ORDER BY 
+        `SELECT * FROM transactions
+         WHERE server_sync = 0 OR server_sync IS NULL
+         ORDER BY
           CASE 
             WHEN table_name = 'work_order' THEN 1 
             WHEN table_name = 'work_order_workflow' THEN 2 

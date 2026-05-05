@@ -74,6 +74,7 @@ export const getAttachmentByWoId = `
   FROM attachment a
   LEFT JOIN attachment_link al
     ON CAST(a.id AS INTEGER) = al.attachment_id
+    OR a.id = al.attachment_id
   WHERE al.reference_id = ?
    AND al.reference_type = ?
   GROUP BY a.id
@@ -641,6 +642,32 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
       tx.executeSql(
         'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ? WHERE file_name = ?',
         [attachmentId, pathUrl, originalPathUrl, fileName],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+};
+
+export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, uuid_id = ? WHERE id = ?',
+        [String(serverId), pathUrl, originalPathUrl, String(uuid), String(uuid)],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+};
+
+export const updateAttachmentLinkByAttachmentId = async (oldAttachmentId, newAttachmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment_link SET attachment_id = ? WHERE attachment_id = ?',
+        [String(newAttachmentId), String(oldAttachmentId)],
         (_, result) => resolve(result),
         (_, error) => { reject(error); return true; },
       );

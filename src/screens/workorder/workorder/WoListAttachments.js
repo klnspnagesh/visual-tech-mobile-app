@@ -38,10 +38,13 @@ import { getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAt
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 
-const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigation }) => {
+const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
+  // Get the real work_order_id — woId prop may be assignment_id in some callers
+  const storedWoId = useWorkOrderListStore(state => state.assignments[assignId]?.woId);
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -63,14 +66,15 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected || hadAttachmentsFromParams.current) {
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    }  else {
-      if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
-      InteractionManager.runAfterInteractions(() => {
-        fetchImagesapi(TechData[0]?.work_order_id);
-      });
+    } else {
+      const fetchId = storedWoId || woId || TechData[0]?.work_order_id;
+      if (fetchId && fetchId !== 0) {
+        InteractionManager.runAfterInteractions(() => {
+          fetchImagesapi(fetchId);
+        });
       }
     }
-  }, [attachmentList, assignId, isConnected]);
+  }, [attachmentList, assignId, woId, storedWoId, isConnected]);
  
 
   React.useEffect(() => {
@@ -79,50 +83,68 @@ const WoListAttachments = ({assignId, attachmentList, HandleAttachCount, navigat
 
   const fetchImagesapi = async woId => {
     try {
-      const Woattachments = await getWoThumbnails(woId);
-      try {
-        const originalImagesOfWo = await getWoOriginalImages(woId);
-        const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-        let updatedAttachments;
-        if (galleryAttachments?.length > 0) {
-          updatedAttachments = galleryAttachments.data.map(attachment => {
-            const originalImage = originalImagesOfWo.data.find(
-              img => img.attachment_id === attachment.attachment_id,
-            );
-            return originalImage
-              ? {
-                ...attachment,
-                content: originalImage.content,
-                work_order_id: Number(woId),
-              }
-              : attachment;
-          });
-        } else {
-          updatedAttachments = Woattachments?.data?.map(attachment => {
-            const originalImage = originalImagesOfWo.data.find(
-              img => img.attachment_id === attachment.attachment_id,
-            );
-            HandleAttachCount(Woattachments?.data?.length);
-            return originalImage
-              ? {
-                ...attachment,
-                content: originalImage.content,
-                work_order_id: Number(woId),
-              }
-              : attachment;
-          });
-        }
+      // Step 1: get ALL attachment IDs via attachment_link (comprehensive source)
+      const WoAttachmentLinks = await getWoAttachmentLinks(woId);
+      const links = WoAttachmentLinks?.data ?? [];
 
-        const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
-        try {
-          await insertAttachmentLinks(WoAttachmentLinks?.data);
-        } catch (error) {
-          console.error(error, 'insertAttachmentLink error');
-        }
-        setwolistImages({ ...Woattachments, data: newUpdatedAttachments });
-        setGalleryAttachments(newUpdatedAttachments);
-      } catch (bgError) { }
-    } catch (error) { }
+      // Step 2: get thumbnails (only returns direct work_order_id matches — may be partial)
+      const Woattachments = await getWoThumbnails(woId, true);
+      const thumbnailData = Woattachments?.data ?? [];
+      const thumbnailById = new Map(
+        thumbnailData
+          .filter(a => a?.attachment_id != null)
+          .map(a => [String(a.attachment_id), a]),
+      );
+
+      // Step 3: fetch full data for attachment IDs missing from thumbnails
+      const missingIds = links
+        .map(l => l?.attachment_id)
+        .filter(id => id != null && !thumbnailById.has(String(id)));
+
+      let extraAttachments = [];
+      if (missingIds.length) {
+        const results = await Promise.allSettled(
+          missingIds.map(id => getMediaOriginalImg(id)),
+        );
+        extraAttachments = results
+          .filter(r => r.status === 'fulfilled' && r.value?.data)
+          .map(r => {
+            const { content, ...rest } = r.value.data || {};
+            return { ...rest, thumbnail_content: content, work_order_id: Number(woId) };
+          });
+      }
+
+      // Step 4: merge thumbnails + extras
+      const allAttachments = [
+        ...thumbnailData.map(a => ({ ...a, work_order_id: Number(woId) })),
+        ...extraAttachments,
+      ];
+
+      HandleAttachCount(allAttachments.length);
+
+      // Step 5: download and cache (best-effort)
+      let cached = [];
+      try {
+        cached = await originalWoDownLoadAttachments(allAttachments, woId);
+      } catch (e) {
+        cached = [];
+      }
+      // Fall back to raw server data if download/SAS failed for all items
+      if (!cached?.length && allAttachments?.length) {
+        cached = allAttachments;
+      }
+
+      try {
+        await insertAttachmentLinks(links);
+      } catch (error) {
+        console.error(error, 'insertAttachmentLink error');
+      }
+
+      setwolistImages({ success: true, data: cached, reason: '' });
+      setGalleryAttachments(cached);
+    } catch (error) {
+      console.error('[fetchImagesapi] error:', error);
+    }
   };
 
   const getAttachementsFromLocalDB = work_order_id => {

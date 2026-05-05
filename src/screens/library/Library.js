@@ -351,8 +351,8 @@ const overrideItemLayout = useCallback(
     setRefreshing(true);
     try {
       const [Woattachments, originalImagesOfWo, WoAttachmentLinks] = await Promise.all([
-        getWoThumbnails(woId),
-        getWoOriginalImages(woId),
+        getWoThumbnails(woId, true),
+        getWoOriginalImages(woId, true),
         getWoAttachmentLinks(woId),
       ]);
 

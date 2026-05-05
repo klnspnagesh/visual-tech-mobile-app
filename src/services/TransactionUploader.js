@@ -519,6 +519,16 @@ export const uploadTransactions = async (
         );
         // console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
+          if (transaction.table_name === tableName?.attachment) {
+            // Server rejected the attachment (e.g. 500 duplicate UUID).
+            // Remove it from the queue so it doesn't block other syncs.
+            GconsoleLog(
+              'Attachment upload rejected by server, removing from sync queue:',
+              transaction.transaction_id,
+            );
+            await DeleteTransactionTransactionUploader(transaction.client_id);
+            continue;
+          }
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
           );

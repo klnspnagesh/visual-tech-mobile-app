@@ -12,7 +12,7 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentLink, updateAttachmentPaths } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { enqueueUpload, getUploadQueue, removeFromQueue } from './UploadQueue';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
@@ -28,10 +28,16 @@ export const insertAttachmentLinks = async (links) => {
   }
 };
 
-export const getWoThumbnails = async woNo => {
+export const getWoThumbnails = async (woNo, skipDateFilter = false) => {
   try {
-    const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
-    const modifiedDate = TechncianDate ? `?modified_date=${encodeURIComponent(TechncianDate)}` : '';
+    let dateParam;
+    if (skipDateFilter) {
+      dateParam = encodeURIComponent('1970-01-01T00:00:00.000Z');
+    } else {
+      const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
+      dateParam = TechncianDate ? encodeURIComponent(TechncianDate) : null;
+    }
+    const modifiedDate = dateParam ? `?modified_date=${dateParam}` : '';
     const url = Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}${modifiedDate}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -44,10 +50,16 @@ export const getWoThumbnails = async woNo => {
   }
 };
 
-export const getWoOriginalImages = async woNo => {
+export const getWoOriginalImages = async (woNo, skipDateFilter = false) => {
   try {
-    const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
-    const modifiedDate = TechncianDate ? `?modified_date=${encodeURIComponent(TechncianDate)}` : '';
+    let dateParam;
+    if (skipDateFilter) {
+      dateParam = encodeURIComponent('1970-01-01T00:00:00.000Z');
+    } else {
+      const TechncianDate = await getLoginTimeStampStorageAsync(Strings.FORMATTEDLOGINDATE);
+      dateParam = TechncianDate ? encodeURIComponent(TechncianDate) : null;
+    }
+    const modifiedDate = dateParam ? `?modified_date=${dateParam}` : '';
     const url = Environment.ninePackUrl + `/attachment/getoriginalattachment/${Number(woNo)}${modifiedDate}`;
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -91,35 +103,24 @@ export const getMediaOriginalImg = async id => {
 export const originalWoDownLoadAttachments = async (inputList, _woId) => {
   try {
     const updatedList = [];
-    console.log('[DOWNLOAD] originalWoDownLoadAttachments input count:', inputList?.length);
     for (const attachment of inputList) {
       if (!attachment?.path_url) {
-        console.log('[DOWNLOAD] skipped — no path_url:', attachment?.filename || attachment?.file_name);
+        // No blob path — insert as-is so it still appears (thumbnail_content may display it)
+        await insertAttachment(attachment, null, null).catch(() => {});
+        updatedList.push(attachment);
         continue;
       }
-      console.log('[DOWNLOAD] processing:', JSON.stringify({
-        attachment_id: attachment?.attachment_id,
-        filename: attachment?.filename,
-        file_name: attachment?.file_name,
-        path_url: attachment?.path_url,
-        reference_type: attachment?.reference_type,
-        reference_id: attachment?.reference_id,
-      }));
       const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachment.attachment_id);
-      console.log('[DOWNLOAD] SAS URL result:', sasUrl ? 'GOT SAS URL' : 'EMPTY — will skip');
       if (!sasUrl) continue;
       let localFilePath;
       try {
         localFilePath = await downloadAttachmentToCache(sasUrl, attachment.filename);
-        console.log('[DOWNLOAD] cached to:', localFilePath);
       } catch (e) {
-        console.warn('[DOWNLOAD] cache download failed, using SAS URL:', e);
         localFilePath = sasUrl;
       }
       await insertAttachment(attachment, localFilePath, sasUrl);
       updatedList.push({ ...attachment, path_url: localFilePath, original_path_url: sasUrl });
     }
-    console.log('[DOWNLOAD] originalWoDownLoadAttachments output count:', updatedList?.length);
     return updatedList;
   } catch (error) {
     throw error;
@@ -287,7 +288,7 @@ const _buildPendingRecord = async (localUri, meta) => {
   const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
 
   const pendingRecord = {
-    attachment_id: null,
+    attachment_id: uuid,
     uuid_uuid:     uuid,
     filename:      fileName,
     file_name:     fileName,
@@ -301,6 +302,16 @@ const _buildPendingRecord = async (localUri, meta) => {
   };
 
   await insertAttachment(pendingRecord, localUri, localUri).catch(() => {});
+  await insertAttachmentLinks([{
+    attachment_id:      uuid,
+    reference_id:       Number(meta.reference_id),
+    reference_type:     meta.reference_type,
+    is_primary:         1,
+    sponsor_id:         null,
+    created_by:         null,
+    created_date:       `${new Date()}`,
+    attachment_link_id: null,
+  }]).catch(() => {});
   await enqueueUpload(localUri, { ...meta, uuid_uuid: uuid });
 
   return { attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true };
@@ -308,7 +319,7 @@ const _buildPendingRecord = async (localUri, meta) => {
 
 // Core upload — no connectivity check. Used by uploadMediaToBlob (online path)
 // and processUploadQueue (retry path).
-const _uploadToBlobDirect = async (localUri, meta, onProgress) => {
+const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = null) => {
   let compressedUri;
   try {
     // ── 1. Compress (images only) ──────────────────────────────────────────
@@ -376,8 +387,23 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress) => {
       reference_id:   attachmentRecord?.reference_id   ?? Number(meta.reference_id),
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
-    await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl)
-      .catch(e => console.error('[uploadMediaToBlob] insertAttachment:', e));
+
+    if (pendingUuid) {
+      // Retry path: UPDATE the existing offline record in-place — no duplicate row.
+      await updateAttachmentByUuid(
+        pendingUuid,
+        attachmentRecord?.attachment_id,
+        recordToSave?.path_url,
+        sasUrl,
+      ).catch(e => console.error('[uploadToBlobDirect] updateAttachmentByUuid:', e));
+      // Swing the pending attachment_link row to the real server ID.
+      await updateAttachmentLinkByAttachmentId(pendingUuid, attachmentRecord?.attachment_id)
+        .catch(e => console.error('[uploadToBlobDirect] updateAttachmentLinkByAttachmentId:', e));
+    } else {
+      // Direct online path: insert fresh record.
+      await insertAttachment(recordToSave, recordToSave?.path_url, sasUrl)
+        .catch(e => console.error('[uploadMediaToBlob] insertAttachment:', e));
+    }
 
     // If the server returned no attachment_link records, build a minimal one so the
     // getAttachmentByWoId JOIN query can find this record after reload.
@@ -527,18 +553,10 @@ export const processUploadQueue = async () => {
 
   for (const item of [...queue]) {
     try {
-      const result = await _uploadToBlobDirect(item.localUri, item.meta, null);
+      const pendingUuid = item.meta?.uuid_uuid;
+      const result = await _uploadToBlobDirect(item.localUri, item.meta, null, pendingUuid);
       if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        const name = attachmentRecord?.filename || attachmentRecord?.file_name;
-        await updateAttachmentPaths(
-          name,
-          attachmentRecord?.attachment_id,
-          attachmentRecord?.path_url,
-          sasUrl || attachmentRecord?.path_url,
-        ).catch(() => {});
-        await insertAttachmentLinks(result.attachmentlinkRecords).catch(() => {});
-        await removeFromQueue(item.meta?.uuid_uuid);
+        await removeFromQueue(pendingUuid);
       }
     } catch (e) {
       console.warn('[processUploadQueue] retry failed for', item.meta?.uuid_uuid, ':', e?.message);
@@ -706,15 +724,16 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
       if (!workOrderId) continue;
 
       try {
-        const Woattachments = await getWoThumbnails(workOrderId);
+        const Woattachments = await getWoThumbnails(workOrderId, true);
 
-        if (!Woattachments?.data) continue;
+        if (!Woattachments?.data?.length) continue;
 
-        const originalImagesOfWo = await getWoOriginalImages(workOrderId);
+        const originalImagesOfWo = await getWoOriginalImages(workOrderId, true);
         const CustomerAttachmentLinks = await getWoAttachmentLinks(workOrderId);
+        const originalData = originalImagesOfWo?.data ?? [];
 
         const updatedAttachments = Woattachments.data.map(attachment => {
-          const originalImage = originalImagesOfWo.data.find(
+          const originalImage = originalData.find(
             img => img.attachment_id === attachment.attachment_id,
           );
           return originalImage
