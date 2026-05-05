@@ -1,4 +1,4 @@
-import React,{useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -6,41 +6,32 @@ import {
   StyleSheet,
   TextInput,
   Alert,
-  Platform,
   Keyboard,
-  ActivityIndicator,
-  Pressable,
 } from 'react-native';
-import { notesTagsTypes, Varaitions, ViewType } from '../../utils/constants';
+import {notesTagsTypes, Varaitions, ViewType} from '../../utils/constants';
 import {
   FontsFamily,
-  LettersSpacing,
-  JustifyContentProps,
-  alignProps,
-  FlexProps,
-  FontsValues,
   increaseFontSize,
   increaseIconSize,
 } from '../../utils/Values';
-import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import {KeyboardAvoidingView} from 'react-native-keyboard-controller';
 import Colors from '../../utils/Colors';
 import CustomText from '../../components/atoms/CustomText';
 import Strings from '../../utils/Strings';
-import { HandleModeChange } from '../../utils/OrientationChange';
-import { addMemoryBoardNoteAsync } from '../../services/MemoryBoardNoteService';
-import { findByRecordeRcentViewExists } from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
-import { useFontSize } from '../../components/FontSizeContext';
-import { generateUuidGlobal } from '../../services/Uuid';
+import {HandleModeChange} from '../../utils/OrientationChange';
+import {addMemoryBoardNoteAsync} from '../../services/MemoryBoardNoteService';
+import {findByRecordeRcentViewExists} from '../../sqlDatabase/LocalDbComponents/MemoryBoardRepository';
+import {useFontSize} from '../../components/FontSizeContext';
+import {generateUuidGlobal} from '../../services/Uuid';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
-import { aiFunction } from '../../components/AIModal/AiHandlers';
-import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import {MathTruncHandler} from '../../components/MathTruncHandler';
+import {aiFunction} from '../../components/AIModal/AiHandlers';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import DynamicButton from '../../components/DynamicButton';
-import { isTablet } from '../../utils/Responsive';
- 
+import {isTablet} from '../../utils/Responsive';
+
 const AddMemoryBoardNote = ({
   ModalVisible,
   handleModal,
@@ -52,41 +43,34 @@ const AddMemoryBoardNote = ({
   setIsInMemoryBoardState,
   savePushInMemoryBoard,
 }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const {fontSize, iconSize} = useFontSize();
   const [description, setDescription] = useState('');
   const [descriptionError, setDescriptionError] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showMessage, setShowMessage] = useState('');
-  const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
- 
+
   const isConnected = useIsConnected();
   const memoryNoteRef = useRef(null);
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
- 
+
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
- 
+
   useEffect(() => {
-    const show = Keyboard.addListener(
-      'keyboardDidShow',
-      () => setKeyboardVisible(true)
+    const show = Keyboard.addListener('keyboardDidShow', () =>
+      setKeyboardVisible(true),
     );
- 
-    const hide = Keyboard.addListener(
-      'keyboardDidHide',
-      () => setKeyboardVisible(false)
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardVisible(false),
     );
- 
     return () => {
       show.remove();
       hide.remove();
     };
   }, []);
- 
- 
+
   useEffect(() => {
     if (handleModal) {
       setTimeout(() => {
@@ -94,8 +78,7 @@ const AddMemoryBoardNote = ({
       }, 100);
     }
   }, [handleModal]);
- 
- 
+
   const handleChange = text => {
     if (text.length > 200) {
       text = text.slice(0, 200);
@@ -110,142 +93,132 @@ const AddMemoryBoardNote = ({
       setDescriptionError(false);
     }
   };
- 
- 
- 
+
+  const buildInputObject = () => {
+    if (EQUIPMENTINFO) {
+      return {
+        view_type: ViewType.MEMORY_BOARD,
+        reference_type: notesTagsTypes.equipment,
+        reference_id: MathTruncHandler(EQUIPMENTID),
+        resolve: 1,
+        note: description,
+        work_order_id: MathTruncHandler(mBoardProps.sono),
+        recent_view_id: 0,
+      };
+    }
+    if (workflow) {
+      return {
+        view_type: ViewType.MEMORY_BOARD,
+        reference_type: notesTagsTypes.work_order_work_flow,
+        reference_id: MathTruncHandler(mBoardProps.workflowId),
+        resolve: 1,
+        note: description,
+        work_order_id: MathTruncHandler(mBoardProps.sono),
+        recent_view_id: 0,
+      };
+    }
+    if (customer) {
+      return {
+        view_type: ViewType.MEMORY_BOARD,
+        reference_type: notesTagsTypes.customer,
+        reference_id: MathTruncHandler(mBoardProps.sono),
+        resolve: 1,
+        note: description,
+        work_order_id: 0,
+        recent_view_id: 0,
+      };
+    }
+    return {
+      view_type: ViewType.MEMORY_BOARD,
+      reference_type: notesTagsTypes.work_order,
+      reference_id: MathTruncHandler(mBoardProps.sono),
+      resolve: 1,
+      note: description,
+      work_order_id: MathTruncHandler(mBoardProps.sono),
+      recent_view_id: 0,
+    };
+  };
+
+  const syncStateAndClose = referenceId => {
+    setDescription('');
+    if (!workflow) {
+      setIsInMemoryBoardState?.();
+    } else {
+      savePushInMemoryBoard?.(referenceId);
+    }
+    ModalVisible(false);
+  };
+
   const saveMemoryBoardNote = async uuidNo => {
+    if (description.trim() === '') {
+      setDescriptionError(true);
+      Alert.alert('Error', 'Please enter a description.');
+      return;
+    }
+
+    const InpObj = buildInputObject();
+    setLoading(true);
     try {
-      if (description.trim() !== '') {
-        setLoading(true);
-        let InpObj = {};
- 
-        if (EQUIPMENTINFO) {
-          InpObj = {
-            view_type: ViewType.MEMORY_BOARD,
-            reference_type: notesTagsTypes.equipment,
-            reference_id: MathTruncHandler(EQUIPMENTID),
-            resolve: 1,
-            note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
-            recent_view_id: 0,
-          };
-        } else if (workflow) {
-          InpObj = {
-            view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes?.work_order_work_flow,
-            reference_id: MathTruncHandler(mBoardProps.workflowId),
-            resolve: 1,
-            note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
-            recent_view_id: 0,
-          };
-        } else if (customer) {
-          InpObj = {
-            view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes?.customer,
-            reference_id: MathTruncHandler(mBoardProps.sono),
-            resolve: 1,
-            note: description,
-            work_order_id: 0,
-            recent_view_id: 0,
-          };
-        } else {
-          InpObj = {
-            view_type: ViewType?.MEMORY_BOARD,
-            reference_type: notesTagsTypes.work_order,
-            reference_id: MathTruncHandler(mBoardProps.sono),
-            resolve: 1,
-            note: description,
-            work_order_id: MathTruncHandler(mBoardProps.sono),
-            recent_view_id: 0,
-          };
-        }
- 
-        const flag = await findByRecordeRcentViewExists(
-          InpObj?.view_type,
-          InpObj?.reference_id,
-          InpObj?.reference_type,
-          InpObj?.work_order_id,
-        );
-        if (!flag) {
-          const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
- 
-          if (result?.success) {
-            !workflow && setIsInMemoryBoardState();
-            workflow && savePushInMemoryBoard(InpObj?.reference_id);
-            setDescription('');
-            setLoading(false);
-            ModalVisible(false);
-          } else {
-            Alert.alert(
-              'Error',
-              'Failed to add memory board note. Backend server return false.',
-            );
-          }
-        } else {
-          Alert.alert('Warning', 'This memory board note already exists.');
-        }
+      const exists = await findByRecordeRcentViewExists(
+        InpObj.view_type,
+        InpObj.reference_id,
+        InpObj.reference_type,
+        InpObj.work_order_id,
+      );
+
+      if (exists) {
+        // Record already in DB but parent UI state was out of sync — re-sync and close
+        syncStateAndClose(InpObj.reference_id);
+        return;
+      }
+
+      const result = await addMemoryBoardNoteAsync(InpObj, uuidNo);
+      if (result?.success) {
+        syncStateAndClose(InpObj.reference_id);
       } else {
-        setDescriptionError(true);
-        Alert.alert('Error', 'Please enter a description.');
+        Alert.alert('Error', 'Failed to add memory board note.');
       }
     } catch (error) {
+      // handled silently
+    } finally {
       setLoading(false);
     }
   };
- 
-  const clearDescription = () => {
-    memoryNoteRef?.current?.blur();
-    setDescription('');
-  };
- 
- 
- 
+
   const aiHandler = async () => {
     const trimmedDescription = description.slice(0, 200);
     try {
       Keyboard.dismiss();
       setAiLoading(true);
-      const response = await aiFunction(
-        trimmedDescription,
-        setMessageModalVisible,
-        setShowMessage
-      );
+      const response = await aiFunction(trimmedDescription);
       setDescription(response.slice(0, 200));
     } catch (error) {
       console.error(error);
     } finally {
-      setAiLoading(false); // ✅ stop loader
+      setAiLoading(false);
     }
   };
- 
- 
+
   const handleCancelButton = () => {
     memoryNoteRef?.current.blur();
     setDescription('');
     ModalVisible();
   };
- 
- 
- 
+
   return (
     <Modal
       transparent
-      supportedOrientations={['portrait','landscape']}
-      visible={handleModal}
-    >
+      supportedOrientations={['portrait', 'landscape']}
+      visible={handleModal}>
       <View style={styles.fullScreenOverlay}>
         <KeyboardAvoidingView
-          style={{flex:1}}
-          behavior={keyboardVisible && 'padding'}
-        >
- 
+          style={{flex: 1}}
+          behavior={keyboardVisible && 'padding'}>
           <View style={styles.modalBackground}>
             <View style={styles.centeredView(orientation)}>
-              <View style={styles.settingsmodalView(orientation)}
-                pointerEvents={ loading || aiLoading ? 'none' : 'auto'}>
-                {/* HEADER */}
- 
+              <View
+                style={styles.settingsmodalView(orientation)}
+                pointerEvents={loading || aiLoading ? 'none' : 'auto'}>
                 <View style={styles.settingstxtView}>
                   <CustomText
                     txtStyle={styles.headertext(fontSize)}
@@ -259,12 +232,9 @@ const AddMemoryBoardNote = ({
                     iconSizeValue={22}
                   />
                 </View>
- 
-                <Text style={styles.label}>
-                  Note :
-                </Text>
- 
- 
+
+                <Text style={styles.label}>Note :</Text>
+
                 <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
@@ -278,156 +248,95 @@ const AddMemoryBoardNote = ({
                     {remainingChars}/{maxChars}
                   </Text>
                 </View>
- 
+
                 <View style={styles.buttons}>
-                 
                   <DynamicButton
-                  title={Strings.CANCEL}
-                  Icon={CloseMainIcon}
-                  btnSizeValue={iconSizeValue}
-                  onPress={handleCancelButton}
-                  disabled={loading}
-               
-                />
-                <DynamicButton
-                  title={Strings.SAVE}
-                  Icon={SaveIcon}
-                  btnSizeValue={iconSizeValue}
-                 onPress={async () => {
+                    title={Strings.CANCEL}
+                    Icon={CloseMainIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleCancelButton}
+                    disabled={loading}
+                  />
+                  <DynamicButton
+                    title={Strings.SAVE}
+                    Icon={SaveIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={async () => {
                       const uuidNo = await generateUuidGlobal();
                       saveMemoryBoardNote(uuidNo);
                     }}
-                     disabled={loading}
-                     loading={loading}
-               
-                />
+                    disabled={loading}
+                    loading={loading}
+                  />
                 </View>
               </View>
             </View>
           </View>
         </KeyboardAvoidingView>
- 
       </View>
- 
     </Modal>
- 
   );
- 
 };
- 
+
 export default AddMemoryBoardNote;
- 
- 
- 
+
 const styles = StyleSheet.create({
- 
   fullScreenOverlay: {
-    position:'absolute',
-    top:0,
-    left:0,
-    right:0,
-    bottom:0,
-    backgroundColor:Colors.modalbgColor,
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Colors.modalbgColor,
   },
- 
-  modalBackground:{
-    flex:1,
-    justifyContent:'center',
-    alignItems:'center',
+  modalBackground: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
- 
-  centeredView:orientation=>({
-    width:'100%',
-    alignItems:'center',
-    justifyContent:'center',
-    // paddingVertical:
-    //   orientation===Varaitions.LANDSCAPE?10:20,
+  centeredView: () => ({
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   }),
- 
-  settingsmodalView:orientation=>({
-    width:
-      orientation===Varaitions.LANDSCAPE
-        ?'60%'
-        :'90%',
-    backgroundColor:Colors.white,
-    borderRadius:10,
-    padding:10,
+  settingsmodalView: orientation => ({
+    width: orientation === Varaitions.LANDSCAPE ? '60%' : '90%',
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    padding: 10,
   }),
-
-  
-
-  settingstxtView:{
-    flexDirection:'row',
-    justifyContent:'space-between',
+  settingstxtView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
- 
-  headertext:fontSize=>({
-    fontSize:increaseFontSize(14,fontSize),
-    fontFamily:FontsFamily.SOFIAPROBOLD,
+  headertext: fontSize => ({
+    fontSize: increaseFontSize(14, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
- 
-  label:{
-    marginTop:5,
-    fontFamily:FontsFamily.SOFIAPROMEDIUM,
+  label: {
+    marginTop: 5,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
- 
-  memorycontainer:{
-    borderWidth:1,
-    borderRadius:8,
-    marginTop:5,
-    borderColor:'gray',
-    minHeight:isTablet() ? 140 : 96,
+  memorycontainer: {
+    borderWidth: 1,
+    borderRadius: 8,
+    marginTop: 5,
+    borderColor: 'gray',
+    minHeight: isTablet() ? 140 : 96,
   },
- 
-input: {
-  flex: 1,
-  padding: 5,
-  textAlignVertical: 'top', // 👈 important
-},
-  remaining:{
-    position:'absolute',
-    right:5,
-    bottom:5,
+  input: {
+    flex: 1,
+    padding: 5,
+    textAlignVertical: 'top',
   },
- 
-  buttons:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    paddingVertical:10,
+  remaining: {
+    position: 'absolute',
+    right: 5,
+    bottom: 5,
   },
- 
-  saveButton:{
-    flex:1,
-    marginLeft:4,
-    height:37,
-    borderWidth:1,
-    borderBottomWidth:3,
-    borderRadius:8,
-    flexDirection:'row',
-    justifyContent:'center',
-    alignItems:'center',
+  buttons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
   },
-  cancelButton:{
-    flex:1,
-    marginRight:4,
-    height:37,
-    borderBottomWidth:3,
-    borderWidth:1,
-    borderRadius:8,
-    flexDirection:'row',
-    justifyContent:'center',
-    alignItems:'center',
-  },
-  buttonText: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-  buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    color: Colors.black3,
-    letterSpacing: LettersSpacing.EMWIDER,
-  }),
-}); 
+});
