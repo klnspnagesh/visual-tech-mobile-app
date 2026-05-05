@@ -50,6 +50,8 @@ const closeSyncErrorModal = () => {
         <View style={styles.leftView(pageName)}>
           <Pressable
             testID={equipment_test_ids.equipment_add_header}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_add_header}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
             onPress={!bulkSave ? uiBackHandler : undefined}
             activeOpacity={bulkSave ? 1 : 0.7}
@@ -90,6 +92,8 @@ const closeSyncErrorModal = () => {
               <Pressable
                 hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 testID={equipment_test_ids.equipment_save}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_save}
                 onPress={() => {
                   handleAddEquipmentSave();
                 }}>

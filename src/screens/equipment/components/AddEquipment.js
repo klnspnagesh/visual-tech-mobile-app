@@ -783,6 +783,8 @@ const RenderCustomerEquipment = () => {
         <Pressable
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           testID={equipment_test_ids.create_new_equipment_button}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.create_new_equipment_button}
           onPress={handleCreateButton}
           style={{flexDirection: 'row'}}>
           <View style={styles.createView(orientation)}>

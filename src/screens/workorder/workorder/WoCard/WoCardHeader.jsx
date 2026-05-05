@@ -49,8 +49,10 @@ const WoCardHeader = ({
 
   return (
     <View>
-      <Pressable 
+      <Pressable
       testID={work_order_test_ids.work_order_card_header_toggle}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.work_order_card_header_toggle}
         style={styles.woNameMainView}
         onPress={() => handleExpandCollapse(assignId)}>
         <View style={styles.namenumView}>
@@ -63,9 +65,11 @@ const WoCardHeader = ({
           >
             {name}
           </Text>
-          <Text 
-          testID={work_order_test_ids.work_order_card_interface_number}
-            style={[styles.woNameTextname(fontSize),{ flexShrink: 1 }]}
+          <Text
+            testID={work_order_test_ids.work_order_card_interface_number}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_card_interface_number}
+            style={[styles.woNameTextname(fontSize), { flexShrink: 1 }]}
             numberOfLines={1}>
             #{headerNumber}
           </Text>
@@ -75,8 +79,10 @@ const WoCardHeader = ({
           style={Workorderstyles.mBordView}
           pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}>
           {isRecentViewExist ? (
-            <Pressable 
+            <Pressable
             testID={work_order_test_ids.work_order_memory_board_preview}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_memory_board_preview}
               hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}              
               onPress={() => {
                 setMemoryBoardPreview(!MemoryBoardPreview);
@@ -92,6 +98,8 @@ const WoCardHeader = ({
             <Pressable
                 hitSlop={{top: 5, bottom: 5, left: 10,right:5}}
               testID={work_order_test_ids.work_order_memory_board_add}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_memory_board_add}
                style={{padding:scale(4)}}
               onPress={() => setAddMemoryBoardModalVisible(true)}
             >

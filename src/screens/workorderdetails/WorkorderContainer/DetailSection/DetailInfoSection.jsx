@@ -398,6 +398,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   const addTagButton = (
     <Pressable
      testID={work_order_test_ids.work_order_tag_add_button}
+     accessible={true}
+     accessibilityLabel={work_order_test_ids.work_order_tag_add_button}
       onPress={addTagHandler}
     >
       <View style={styles.addTagView}>
@@ -503,6 +505,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     {isRecentViewExist ? (
                       <Pressable
                         testID={work_order_test_ids.work_order_details_blue_memory_board}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_blue_memory_board}
                         onPress={memoryBoardToggleHandler}
                           style={WoDetailsStyles.touchWrapperIcons}>
                         <BlueMemoryBoardIcon
@@ -513,6 +517,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     ) : (
                       <Pressable
                         testID={work_order_test_ids.work_order_details_memory_board}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_memory_board}
                         onPress={addMemoryBoardHandler}
                            style={WoDetailsStyles.touchWrapperIcons}>
                         <MemoryBoardIcon

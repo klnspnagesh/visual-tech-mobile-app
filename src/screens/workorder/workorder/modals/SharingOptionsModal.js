@@ -113,6 +113,8 @@ const handleQuickShare = async () => {
                 </Text>
 
                 <Pressable testID={modal_test_ids.share_modal_close}
+                  accessible={true}
+                  accessibilityLabel={modal_test_ids.share_modal_close}
                   onPress={close}
                   hitSlop={styles.hitSlop}
                   style={styles.touchWrapper}>

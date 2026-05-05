@@ -117,6 +117,8 @@ const VideoModal = ({
           {/* Record Button */}
           <Pressable
             testID={workflows_test_ids.workflow_video_record}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_video_record}
             style={[styles.recordButton, RecVideo && styles.recordingButton]}
             disabled={isSaving}
             onPress={() =>
