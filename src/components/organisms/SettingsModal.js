@@ -296,7 +296,11 @@ handleIsFromPinManager(true)
             </Pressable>
           )}
 
-          <Pressable testID={reusable_component_test_ids.logout_button} onPress={handleLogoutModal}>
+          <Pressable
+            testID={reusable_component_test_ids.logout_button}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.logout_button}
+            onPress={handleLogoutModal}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}

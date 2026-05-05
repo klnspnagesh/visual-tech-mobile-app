@@ -287,7 +287,9 @@ const WoStatusUpdateModal2 = ({
 
           {/* Close Button */}
           <View>
-            <Pressable testID={modal_test_ids.update_work_order_2_status_modal_close} 
+            <Pressable testID={modal_test_ids.update_work_order_2_status_modal_close}
+              accessible={true}
+              accessibilityLabel={modal_test_ids.update_work_order_2_status_modal_close}
               hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
              onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -305,6 +307,8 @@ const WoStatusUpdateModal2 = ({
       <Animated.View style={styles.fixedBottomButtons}>
      <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_cancel}
+          accessible={true}
+          accessibilityLabel={modal_test_ids.update_work_order_2_status_modal_cancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -315,6 +319,8 @@ const WoStatusUpdateModal2 = ({
 
          <DynamicButton
           testID={modal_test_ids.update_work_order_2_status_modal_save}
+          accessible={true}
+          accessibilityLabel={modal_test_ids.update_work_order_2_status_modal_save}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}

@@ -328,9 +328,11 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                     text={'Add Tag'}
                   />
                 </View>
-                <Pressable 
-                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
-                testID={modal_test_ids.tag_modal_close_icon} 
+                <Pressable
+                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}}
+                testID={modal_test_ids.tag_modal_close_icon}
+                accessible={true}
+                accessibilityLabel={modal_test_ids.tag_modal_close_icon}
                 onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -430,6 +432,8 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 <View style={styles.buttons}>
                     <DynamicButton
                       testID={modal_test_ids.tag_cancel}
+                      accessible={true}
+                      accessibilityLabel={modal_test_ids.tag_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}

@@ -305,7 +305,9 @@ useEffect(() => {
 
           {/* Close Button */}
           <View>
-            <Pressable testID={modal_test_ids.update_work_order_status_modal_close} 
+            <Pressable testID={modal_test_ids.update_work_order_status_modal_close}
+              accessible={true}
+              accessibilityLabel={modal_test_ids.update_work_order_status_modal_close}
               hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
               onPress={onClose}>
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -365,6 +367,8 @@ useEffect(() => {
        
         <DynamicButton
           testID={modal_test_ids.update_work_order_status_modal_cancel}
+          accessible={true}
+          accessibilityLabel={modal_test_ids.update_work_order_status_modal_cancel}
           title={'Cancel'}
           Icon={CloseRoundIcon}
           btnSizeValue={iconSizeValue}
@@ -374,6 +378,8 @@ useEffect(() => {
 
          <DynamicButton
           testID={modal_test_ids.update_work_order_status_modal_save}
+          accessible={true}
+          accessibilityLabel={modal_test_ids.update_work_order_status_modal_save}
           title={'Change Status'}
           Icon={StatusIcon}
           btnSizeValue={iconSizeValue}
