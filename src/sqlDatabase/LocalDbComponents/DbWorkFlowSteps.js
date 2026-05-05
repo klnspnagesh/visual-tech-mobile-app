@@ -87,7 +87,7 @@ export const localdbStepSummary = async (stepsSummary) => {
     integration_field: item.integration_field ?? '',
     notification_contacts: item.notification_contacts ?? '',
     template: item.template ?? '',
-    master_form_field: Array.isArray(item.master_form_field) ? JSON.stringify(item.master_form_field) : '',
+    master_form_field: item?.master_form_field || '',
     master_form: Array.isArray(item.master_form) ? JSON.stringify(item.master_form) : '',
     line_number: item.line_number ?? null,
     series_number: item.series_number ?? null,

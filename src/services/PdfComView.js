@@ -648,7 +648,7 @@ const PdfComView = ({route, navigation}) => {
                   } catch (error) {}
                 }
               } else {
-                if (!check && !checkBoxStep) {
+                if (!check && !checkBoxStep && matched_item?.step_complete != 0) {
                   try {
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
