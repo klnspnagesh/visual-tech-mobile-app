@@ -463,54 +463,6 @@ export const updateLocalDbWorkOrderStep = async (
   });
 };
 
-export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
-  try {
-    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Tag Delete',
-      'Delete',
-      tagId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Tag: `Delete${tagId}`},
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
-    if (isConnected) {
-      // Online mode
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              tagId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {
-          throw new Error('Failed to delete tag online');
-        });
-
-      return res;
-    } else {
-      // Assuming you have a function to handle offline delete operations
-      return {success: true, offline: true};
-    }
-  } catch (error) {
-    return {success: false, error: error.message};
-  }
-};
 
 export const deleteWorkFlowAsync = async (
   workflow_id,
@@ -965,27 +917,20 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    await addTransactionInUUID(inpObj, uuid);
-
     const requestUrl = Environment.ninePackUrl + '/workorder_workflow/updateLineNumberforWorkflow';
 
-    await insertTransactionFun(
-      'workflow_order',
-      'Edit',
-      0, // Zero
-      isConnected,
-      uuid, // Client-UUID
-      requestUrl,
-      inpObj,
-      isConnected,
-    );
+    const transaction_object = {
+      table_name: tableName?.workflow_order,
+      transaction_type: transactionType.TYPE_EDIT,
+      index_id: 0,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(inpObj),
+      priority: priorityValc(transactionType.TYPE_EDIT),
+      // exchangeId: '',
+    }
 
-    const transId = await getTransactionIdFun(uuid);
-
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuid,
-    );
     let res;
     if (isConnected) {
       res = await ReactNativeBlobUtil.fetch(
@@ -1001,22 +946,17 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson?.success === true) {
-
-            await UpdateTransactionFun(
-              isConnected ? true : false,
-              null, // zero
-              uuid, // Client-TransactionId
-              resJson ? JSON.stringify(resJson) : null,
-            );
-
-            // await UpdateTransactionInUUID(
-            //   responseData?.data?.tag,
-            //   transId[0].transaction_id,
-            //   uuid,
-            // );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+            }, null);
+          } else {
+            insertTransactionFromObject(transaction_object, null);
           }
           return resJson;
         });
+    } else {
+      insertTransactionFromObject(transaction_object, null);
     }
     return res;
   } catch (error) {}
@@ -1676,17 +1616,18 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
     };
-
-    await insertTransactionFun(
-      'workflow_complete',
-      'Add',
-      woWorkflowid, // Zero
-      false,
-      uuidNo, // Client-UUID
-      requestUrl,
-      updateStepobj,
-      0,
-    );
+    const actionType = transactionType.TYPE_ADD
+    const transaction_object = {
+      table_name: tableName?.workflow_complete,
+      transaction_type: actionType,
+      index_id: woWorkflowid,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(updateStepobj),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
 
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
@@ -1702,18 +1643,19 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success === true) {
-            await UpdateTransactionFun(
-              resJson.data !== null ? true : false,
-              woWorkflowid,
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+          ...transaction_object,
+          server_sync: true,
+          transaction_data: JSON.stringify(resJson),
+        }, null, isConnected);
           } else {
+            insertTransactionFromObject(transaction_object, null);
           }
           return resJson;
         });
       return res;
     } else {
+      insertTransactionFromObject(transaction_object, null);
       return {};
     }
   } catch (error) {}

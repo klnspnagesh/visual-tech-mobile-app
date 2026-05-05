@@ -6,7 +6,6 @@ import {addTransactionInUUID} from './uuidOperations';
 import {
   getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionFun} from './DbInteractor';
@@ -15,71 +14,6 @@ import Environment from '../config/Environment';
 import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
-
-export const deleteNoteAsync = async (noteId, uuidNo) => {
-  try {
-    // Check for internet connection
-    const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
-    const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
-
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Notes Delete',
-      'Delete',
-      noteId,
-      false,
-      uuidNo,
-      requestUrl,
-      JSON.stringify({Notes: `Delete${noteId}`}),
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
-
-    if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-
-      await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              noteId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {});
-    }
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM note WHERE note_id = ?',
-          [noteId],
-
-          async (innertx, results) => {
-            if (results && results.rowsAffected > 0) {
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
   const network = await InternetConnectionCheck();

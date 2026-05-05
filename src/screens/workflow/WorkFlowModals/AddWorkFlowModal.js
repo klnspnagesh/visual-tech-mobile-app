@@ -153,13 +153,13 @@ const AddWorkFlowModal = ({
 
             if (wostep.rowsAffected > 0) {
               if (internetConnection) {
-                insertTransactionFun(
-                  'work_order_workflow_step',
-                  'add',
-                  workorder_step_id,
-                  true,
-                  workorder_step_id,
-                );
+                // insertTransactionFun(
+                //   'work_order_workflow_step',
+                //   'add',
+                //   workorder_step_id,
+                //   true,
+                //   workorder_step_id,
+                // );
               }
             }
           },
@@ -230,13 +230,13 @@ const AddWorkFlowModal = ({
               (_tx, woworkflow) => {
                 if (woworkflow.rowsAffected > 0) {
                   if (internetConnection) {
-                    insertTransactionFun(
-                      'work_order_workflow',
-                      'add',
-                      workorder_workflow_id,
-                      true,
-                      workorder_workflow_id,
-                    );
+                    // insertTransactionFun(
+                    //   'work_order_workflow',
+                    //   'add',
+                    //   workorder_workflow_id,
+                    //   true,
+                    //   workorder_workflow_id,
+                    // );
                   }
                 }
                 tx.executeSql(

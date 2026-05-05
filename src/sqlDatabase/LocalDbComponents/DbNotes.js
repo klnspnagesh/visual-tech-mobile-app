@@ -2,7 +2,6 @@ import {MathTruncHandler} from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../SqliteMainDb';
-import {insertTransactionFun} from './CommonTransaction';
 
 export const insertnotestoDb = async (item, identifier, customerId) => {
   const insertionPromises = item.map(it => {
@@ -216,45 +215,6 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
           },
           error => {
             reject(error);
-          },
-        );
-      });
-    } catch (error) {
-      reject(error);
-    }
-  });
-};
-
-export const upDateNotes = async item => {
-  const network = await InternetConnectionCheck();
-
-  return new Promise((resolve, reject) => {
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          'UPDATE note SET note=? WHERE note_id=?',
-          [item[0].note, item[0].id],
-          async (_, results) => {
-            if (results.rowsAffected > 0) {
-              // Rows were updated
-              await insertTransactionFun(
-                'note',
-                'update',
-                item[0].id,
-                network ? true : false,
-                item[0].id,
-                item[0],
-              );
-
-              resolve(item);
-            } else {
-              // No rows were updated
-              reject(new Error('No rows were updated'));
-            }
-          },
-          (_, error) => {
-            reject(error);
-            return true; // Returning true here to rollback the transaction
           },
         );
       });

@@ -34,7 +34,6 @@ import {
   UpdateTransactionFun,
   getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 

@@ -22,6 +22,8 @@ import {
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
   BottomTabValues,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import {
   getCurrentTimeWithOffset,
@@ -37,7 +39,7 @@ import Environment, { jiraURL } from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
-import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
@@ -55,23 +57,20 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
     deviceId: inpObj?.device_id
   };
   try {
-      await addTransactionInUUID(loginData, uuidNo);
 
       const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`;
 
-     const insertTran =  await insertTransactionFun(
-        'Login',
-        'Add',
-        0,
-        network,
-        uuidNo,
-        requestUrl,
-        loginData,
-        network
-      );
-   const getTran = await getTransactionIdFun(uuidNo);
-   const updateTran = await UpdateTransactionIdInUUID(
-        getTran[0].transaction_id, uuidNo);
+    const transaction_object = {
+      table_name: tableName?.login,
+      transaction_type: transactionType.TYPE_ADD,
+      index_id: 0,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(loginData),
+      priority: priorityValc(transactionType.TYPE_ADD),
+      // exchangeId: '',
+    }
     if (network) {
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.GET,
@@ -85,17 +84,13 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson?.success) {
-            await UpdateTransactionFun(
-              true,
-              resJson.data?.user_id,
-              uuidNo,
-              resJson?.data ? JSON.stringify(resJson?.data) : null
-            );
-
-            await UpdateTransactionInUUID(resJson?.data,
-              resJson?.data?.transLog?.transaction_id,
-              uuidNo
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_transaction_id: resJson?.data?.transLog?.transaction_id,
+              server_sync: true,
+              server_id: resJson.data?.user_id,
+              transaction_data: JSON.stringify(resJson?.data)
+            }, null);
             await saveUserInLocalStorageAsync(
               resJson?.data?.technician_name,
               EMP_NAME,

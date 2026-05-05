@@ -13,7 +13,6 @@ import {
 import Strings from '../utils/Strings';
 import {
   insertOrUpdateNotesToDb,
-  upDateNotes,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
@@ -235,64 +234,6 @@ export const offlinenote = async (
       reject(error);
     }
   });
-};
-
-export const editWONotesAsync = async (noteId, sono, wo, type, inpObj) => {
-  try {
-    // Online call
-    const network = await InternetConnectionCheck();
-
-    if (network) {
-      const response = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl +
-          `/notes?woId=${sono}&id=${noteId}&referenceId=${wo}&referenceType=${type}&Uuid=test`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      );
-
-      const resJson = await response.json();
-
-      // Assuming you need to handle something with resJson, you can add logic here
-    }
-
-    // Offline call
-    const InputNoteitem = [
-      {
-        id: noteId,
-        type: type,
-        note: inpObj.content,
-        title: inpObj.title,
-        reference_type: type,
-        reference_id: wo,
-      },
-    ];
-
-    const res = await upDateNotes(InputNoteitem);
-
-    const response = {
-      data: {
-        note: res[0]?.note,
-        modified_date: res[0]?.created_date,
-        note_id: res[0]?.id,
-        created_by: Number(res[0]?.technician_id),
-        title: res[0]?.title,
-        owner_avatar: null,
-        workorder_id: res[0]?.reference_id,
-        equipment_id: 0,
-      },
-      reason: Mediacenter_values.Req_success,
-      success: true,
-    };
-
-    return response;
-  } catch (error) {
-    throw error;
-  }
 };
 
 // Import your internet connection library

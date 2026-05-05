@@ -1038,9 +1038,11 @@ export const workorderErrorModal = {
 };
 
 export const tableName = {
+  login: 'Login',
   equipment: 'equipment',
   Notes: 'Notes',
   work_order: 'work_order',
+  workflow_order: 'workflow_order',
   tags: 'tags',
   contact: 'contact',
   work_order_workflow: 'work_order_workflow',

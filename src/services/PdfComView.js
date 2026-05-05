@@ -28,7 +28,7 @@ import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRep
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
@@ -380,11 +380,11 @@ const PdfComView = ({route, navigation}) => {
         ] = await Promise.all([
           getOne(
             'SELECT * FROM work_order WHERE work_order_id = ?',
-            [Number(workorderId)],
+            [MathTruncStringHandler(workorderId)],
           ),
           getAll(
             'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-            [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
+            [MathTruncStringHandler(workorderId), MathTruncStringHandler(workorder_workflow_id)],
           ),
           getOne(
             'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
@@ -530,8 +530,8 @@ const PdfComView = ({route, navigation}) => {
                 if (woStep) {
                   note = noteSummary?.find(
                     note =>
-                      Number(note?.reference_id) ===
-                      Number(woStep?.work_order_workflow_step_id),
+                      MathTruncStringHandler(note?.reference_id) ==
+                      MathTruncStringHandler(woStep?.work_order_workflow_step_id),
                   );
                 }
                 const inpObj = {title: '', content: fieldValue};
