@@ -29,7 +29,7 @@ import Strings from "../../../../utils/Strings";
 import Toast from "../../../../utils/Toast";
 import { FontsFamily } from "../../../../utils/Values";
 import { HandleModeChange } from "../../../../utils/OrientationChange";
-import { PDF, PDFCOMVIEW, PICK_MEDIA, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
+import { PDFCOMVIEW, referenceTypeLabels, Varaitions } from "../../../../utils/constants";
 
 import {
   getFileCategory,
@@ -54,6 +54,94 @@ import { useLoginDetailsStore } from "../../../../store/globalStore";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
+// Pure utility — no component dependencies, stable across renders
+const getValidUri = (path) => {
+  if (!path) return null;
+  const cleaned = path.replace(/^file:\/\//, "");
+  if (path.startsWith("http")) return path;
+  return "file://" + cleaned;
+};
+
+// Defined outside so its type is stable across re-renders of WoListImageScreen
+const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles }) => {
+  const uri = getValidUri(item?.original_file_path || item?.original_path_url);
+  const isImg = isImage(item?.file_type);
+  const ispdf = isPdf(item?.file_type);
+  const fileType = getFileCategory(item?.file_type);
+
+  if (!uri) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text style={{ color: "red" }}>Invalid Image path</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={{ flex: 1 }}>
+      {isImg ? (
+        <Pressable
+          onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
+          style={styles.zoomableContainer}
+        >
+          <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" />
+        </Pressable>
+      ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf ? (
+        <Pressable onPress={() => openFiles(item)} style={styles.zoomableContainer}>
+          <Image
+            source={fileTypeMapping[fileType] || fileTypeMapping.default}
+            style={{ height: '40%', width: '40%' }}
+            resizeMode="contain"
+          />
+          <View style={styles.centerText}>
+            <Text style={styles.tapText}>Tap to open file</Text>
+          </View>
+        </Pressable>
+      ) : isPdf(item?.file_type) ? (
+        <Pressable onPress={() => openPdf(item)} style={styles.zoomableContainer}>
+          <Image source={require('../../../../assets/Images/pdfimg.jpg')} resizeMode="contain" />
+          <View style={styles.centerText}>
+            <Text style={styles.tapText}>Tap to open file</Text>
+          </View>
+        </Pressable>
+      ) : (
+        <VideoComponent activeObject={item} freezeFrame={true} />
+      )}
+    </View>
+  );
+});
+
+const AttachmentPager = memo(({
+  pagerRef,
+  initialPage,
+  scrollEnabled,
+  onPageSelected,
+  attachments,
+  isRotating,
+  navigation,
+  openPdf,
+  openFiles,
+}) => (
+  <PagerView
+    ref={pagerRef}
+    style={styles.pager}
+    initialPage={initialPage}
+    scrollEnabled={scrollEnabled}
+    onPageSelected={onPageSelected}
+  >
+    {attachments.map((item, index) => (
+      <AttachmentPage
+        key={item?.id || index}
+        item={item}
+        isRotating={isRotating}
+        navigation={navigation}
+        openPdf={openPdf}
+        openFiles={openFiles}
+      />
+    ))}
+  </PagerView>
+));
+
+
 export const WoListImageScreen = memo((props) => {
   const navigation = useNavigation();
 
@@ -62,13 +150,11 @@ export const WoListImageScreen = memo((props) => {
     workOrderAttachments,
     Index,
     handleImageIndex,
-    // HandleAttachmentDeleteModal,
-    // AttachmentCloseModal,
     deleteAttachment,
     screenName,
     FromLibrary,
   } = props.route.params;
-  const ImageModal = () => navigation.goBack();
+  const ImageModal = useCallback(() => navigation.goBack(), [navigation]);
 
   const orientation = HandleModeChange();
   const isLandscape = orientation === Varaitions.LANDSCAPE;
@@ -76,47 +162,48 @@ export const WoListImageScreen = memo((props) => {
   const [attachments, setAttachments] = useState(workOrderAttachments);
   const [currentIndex, setCurrentIndex] = useState(Index);
 
-  const activeAttachment = attachments[currentIndex]; // ⭐ FIX APPLIED
+  const activeAttachment = attachments[currentIndex];
 
-  const [userName, setUserName] = useState("");
-  const [referenceTypeName, setReferenceTypeName] = useState("");
-  const [originalRefType, setOriginalRefType] = useState(0);
-   const [originalRefId, setOriginalRefId] = useState(0);
-  const [referenceTypeObj, setReferenceTypeObj] = useState({});
-  const [showLandscapeUI, setShowLandscapeUI] = useState(true);
+  const [userName] = useState(() => useLoginDetailsStore.getState()?.[Strings.TECH_NAME] ?? "");
+  const [refData, setRefData] = useState({ referenceTypeName: '', originalRefType: 0, originalRefId: 0, referenceTypeObj: {} });
+  const { referenceTypeName, originalRefType, originalRefId, referenceTypeObj } = refData;
   const [isRotating, setIsRotating] = useState(false);
 
-  const landscapeTimerRef = useRef(null);
   const pagerRef = useRef(null);
+  const currentIndexRef = useRef(currentIndex);
+  currentIndexRef.current = currentIndex;
   const isUnmountingRef = useRef(false);
   const rotationTimerRef = useRef(null);
 
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
 
-const [deleteModal, setDeleteModal] = useState(false);
-const [attachmentItem, setAttachmentItem] = useState(null);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [attachmentItem, setAttachmentItem] = useState(null);
 
-const HandleAttachmentDeleteModal = useCallback((item) => {
-  setAttachmentItem(item);
-  setDeleteModal(true);
-}, []);
+  const HandleAttachmentDeleteModal = useCallback((item) => {
+    setAttachmentItem(item);
+    setDeleteModal(true);
+  }, []);
 
-const AttachmentCloseModal = useCallback(() => {
-  setDeleteModal(false);
-}, []);
-
-
-  // useEffect(() => {
-  //   setCurrentIndex(Index);
-  // }, [Index]);
+  const AttachmentCloseModal = useCallback(() => {
+    setDeleteModal(false);
+  }, []);
 
 
   useEffect(() => {
     const newList = props?.route?.params?.workOrderAttachments;
 
     if (Array.isArray(newList)) {
-      setAttachments([...newList]); // force new reference
+      setAttachments(prev => {
+        if (
+          prev.length === newList.length &&
+          prev.every((a, i) => a?.id === newList[i]?.id)
+        ) {
+          return prev; // same content — skip re-render
+        }
+        return [...newList];
+      });
 
       if (currentIndex >= newList.length) {
         const newIndex = newList.length - 1;
@@ -176,184 +263,145 @@ const AttachmentCloseModal = useCallback(() => {
     return () => cancelAnimationFrame(id);
   }, [Index, isRotating]);
 
-  /* Fetch username */
-  useEffect(() => {
-  let cancel = false;
-
-  const fetchUser = async () => {
-    const state = useLoginDetailsStore.getState();
-    const u = state?.[Strings.TECH_NAME];
-
-    if (!cancel) setUserName(u ?? "");
-  };
-
-  fetchUser();
-
-  return () => {
-    cancel = true;
-  };
-}, []);
 
   /* DB fetch based on reference_type */
-const fetchReferenceData = useCallback(() => {
-  if (!activeAttachment) return;
+  const fetchReferenceData = useCallback(() => {
+    if (!activeAttachment) return;
 
-  const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
-  if (!attachmentId) return;
+    const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
+    if (!attachmentId) return;
 
-  // Step 1: Fetch reference_id and reference_type from attachment table
-  db.transaction((tx) =>
-    tx.executeSql(
-      "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
-      [attachmentId],
-      (_, rs) => {
-        if (!rs.rows.length) return;
+    // Step 1: Fetch reference_id and reference_type from attachment table
+    db.transaction((tx) =>
+      tx.executeSql(
+        "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
+        [attachmentId],
+        (_, rs) => {
+          if (!rs.rows.length) return;
 
-        const { reference_id, reference_type } = rs.rows.item(0);
+          const { reference_id, reference_type } = rs.rows.item(0);
 
-        const type = referenceTypeLabels[reference_type];
-        const id = Number(reference_id);
+          const type = referenceTypeLabels[reference_type];
+          const id = Number(reference_id);
 
-        if (!type || !id) return;
+          if (!type || !id) return;
 
-     const queries = {
-  "Work Order": {
-    sql: `SELECT w.*, c.name AS customer_name
-          FROM work_order w
-          LEFT JOIN customer c ON c.customer_id = w.customer_id
-          WHERE w.work_order_id = ?`,
-    parse: (r) => ({
-      name: r.name,
-      obj: { ...r, customer_name: r.customer_name }
-    }),
-  },
-  "Work Order Step": {
-    sql: `SELECT s.attribute, w.*, c.name AS customer_name
-          FROM work_order_workflow_step s
-          LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
-          LEFT JOIN customer c ON c.customer_id = w.customer_id
-          WHERE s.work_order_workflow_step_id = ?`,
-    parse: (r) => {
-      const attr = JSON.parse(r.attribute || "[]")[0] || {};
-      return {
-        name: attr.step_name || "Unknown Step",
-        obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
-      };
-    },
-  },
-Equipment: {
-  sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
-        FROM equipment e
-        LEFT JOIN customer c ON c.customer_id = e.customer_id
-        LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
-        LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
-        LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
-        WHERE e.equipment_id = ?
-        ORDER BY we.created_date DESC
-        LIMIT 1`,
-  parse: (r) => {
-    const workOrder = r.work_order_id ? {
-      work_order_id: r.work_order_id,
-      name: r.name,
-      status: r.status,
-      interface_number: r.interface_number,
-      customer_id: r.customer_id,
-      customer_name: r.customer_name,
-      work_order_date: r.work_order_date,
-      work_order_workflow_id: r.work_order_workflow_id,
-    } : null;
-
-    return {
-      name: r.equipment_type,
-      obj: { ...r, customer_name: r.customer_name, workOrder }
-    };
-  },
-},
-Customer: {
-  sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
-              w.interface_number AS wo_interface_number, w.work_order_date,
-              w.master_data
-        FROM customer c
-        LEFT JOIN work_order w ON w.customer_id = c.customer_id
-        WHERE c.customer_id = ?
-        ORDER BY w.created_date DESC
-        LIMIT 1`,
-  parse: (r) => {
-    const workOrder = r.work_order_id ? {
-      work_order_id: r.work_order_id,
-      name: r.wo_name,
-      status: r.wo_status,
-      interface_number: r.wo_interface_number,
-      work_order_date: r.work_order_date,
-      master_data: r.master_data,
-    } : null;
-
-    return {
-      name: r.name,
-      obj: { ...r, workOrder }
-    };
-  },
-},
-};
-
-        const conf = queries[type];
-        if (!conf) return;
-
-        // Step 2: Fetch reference data and merge into state
-        tx.executeSql(
-          conf.sql,
-          [id],
-          (_, refRs) => {
-            if (!refRs.rows.length) return;
-            const parsed = conf.parse(refRs.rows.item(0));
-            const refId = type === 'Work Order Step' || type === 'Equipment'
-              ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
-              : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id)
-            setReferenceTypeName(parsed.name);
-            setOriginalRefType(reference_type);
-            setOriginalRefId(refId);
-            setReferenceTypeObj({...parsed?.obj, assignmentId:props?.route?.params?.assignId});
+          const queries = {
+          "Work Order": {
+            sql: `SELECT w.*, c.name AS customer_name
+                  FROM work_order w
+                  LEFT JOIN customer c ON c.customer_id = w.customer_id
+                  WHERE w.work_order_id = ?`,
+            parse: (r) => ({
+              name: r.name,
+              obj: { ...r, customer_name: r.customer_name }
+            }),
           },
-          () => true
-        );
-      },
-      () => true
-    )
-  );
-}, [activeAttachment]);
+          "Work Order Step": {
+            sql: `SELECT s.attribute, w.*, c.name AS customer_name
+                  FROM work_order_workflow_step s
+                  LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
+                  LEFT JOIN customer c ON c.customer_id = w.customer_id
+                  WHERE s.work_order_workflow_step_id = ?`,
+            parse: (r) => {
+              const attr = JSON.parse(r.attribute || "[]")[0] || {};
+              return {
+                name: attr.step_name || "Unknown Step",
+                obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
+              };
+            },
+          },
+          Equipment: {
+            sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
+                  FROM equipment e
+                  LEFT JOIN customer c ON c.customer_id = e.customer_id
+                  LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
+                  LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
+                  LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
+                  WHERE e.equipment_id = ?
+                  ORDER BY we.created_date DESC
+                  LIMIT 1`,
+            parse: (r) => {
+              const workOrder = r.work_order_id ? {
+                work_order_id: r.work_order_id,
+                name: r.name,
+                status: r.status,
+                interface_number: r.interface_number,
+                customer_id: r.customer_id,
+                customer_name: r.customer_name,
+                work_order_date: r.work_order_date,
+                work_order_workflow_id: r.work_order_workflow_id,
+              } : null;
+
+              return {
+                name: r.equipment_type,
+                obj: { ...r, customer_name: r.customer_name, workOrder }
+              };
+            },
+          },
+          Customer: {
+            sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
+                        w.interface_number AS wo_interface_number, w.work_order_date,
+                        w.master_data
+                  FROM customer c
+                  LEFT JOIN work_order w ON w.customer_id = c.customer_id
+                  WHERE c.customer_id = ?
+                  ORDER BY w.created_date DESC
+                  LIMIT 1`,
+            parse: (r) => {
+              const workOrder = r.work_order_id ? {
+                work_order_id: r.work_order_id,
+                name: r.wo_name,
+                status: r.wo_status,
+                interface_number: r.wo_interface_number,
+                work_order_date: r.work_order_date,
+                master_data: r.master_data,
+              } : null;
+
+              return {
+                name: r.name,
+                obj: { ...r, workOrder }
+              };
+            },
+          },
+        };
+
+          const conf = queries[type];
+          if (!conf) return;
+
+          // Step 2: Fetch reference data and merge into state
+          tx.executeSql(
+            conf.sql,
+            [id],
+            (_, refRs) => {
+              if (!refRs.rows.length) return;
+              const parsed = conf.parse(refRs.rows.item(0));
+              const refId = type === 'Work Order Step' || type === 'Equipment'
+                ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
+                : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
+              setRefData({
+                referenceTypeName: parsed.name,
+                originalRefType: reference_type,
+                originalRefId: refId,
+                referenceTypeObj: { ...parsed?.obj, assignmentId: props?.route?.params?.assignId },
+              });
+            },
+            () => true
+          );
+        },
+        () => true
+      )
+    );
+  }, [activeAttachment]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
-  useEffect(() => {
-    if (isRotating) return;
-
-    if (isLandscape) {
-      setShowLandscapeUI(true);
-      landscapeTimerRef.current = setTimeout(() => {
-        if (!isRotating) setShowLandscapeUI(false);
-      }, 3000);
-    } else {
-      setShowLandscapeUI(true);
-    }
-
-    return () => clearTimeout(landscapeTimerRef.current);
-  }, [isLandscape, isRotating]);
 
   const showToast = useCallback((msg) => {
     setToastMessage(msg);
     setToastVisible(true);
     setTimeout(() => setToastVisible(false), 4000);
   }, []);
-
-  const getValidUri = (path) => {
-    if (!path) return null;
-
-    const cleaned = path.replace(/^file:\/\//, "");
-
-    if (path.startsWith("http")) return path;
-
-    return "file://" + cleaned;
-  };
 
   const attachmentDownload = useCallback(async () => {
     try {
@@ -395,7 +443,7 @@ Customer: {
     }
   }, [activeAttachment]);
 
-  const openPdf = (item) => {
+  const openPdf = useCallback((item) => {
     SubNavigation({
       to: PDFCOMVIEW,
       navigation,
@@ -406,173 +454,72 @@ Customer: {
         action: 'view',
       },
     });
-  }
+  }, [navigation]);
 
-  const OpenFiles = (item) => {
+  const openFiles = useCallback((item) => {
     try {
-      FileViewer.open(item?.original_file_path).catch(() => { });
-    } catch (err) {
-
-    }
-  }
+      FileViewer.open(item?.original_file_path).catch(() => {});
+    } catch (err) {}
+  }, []);
 
   const shouldPagerScroll = !isRotating;
 
 
 
-
-
-const AttachmentPage = memo(({ item, index, isRotating, navigation }) => {
-  const uri = getValidUri(item?.original_file_path || item?.original_path_url);
-  const isImg = isImage(item?.file_type);
-  const ispdf = isPdf(item?.file_type);
-  const fileType = getFileCategory(item?.file_type);
-
-  if (!uri) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: "red" }}>Invalid Image path</Text>
-      </View>
-    );
-  }
-  return (
-    <View style={{ flex: 1 }}>
-      {isImg ? (
-        <Pressable
-          onPress={() => {
-            if (!isRotating)
-              navigation.navigate("FullScreenWithZoom", { uri });
-          }}
-          style={styles.zoomableContainer}
-        >
-          <Image
-            source={{ uri }}
-            style={styles.fullImage}
-            resizeMode="contain"
-          />
-        </Pressable>
-      ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf  ? (
-          <Pressable
-            onPress={() => OpenFiles(item)}
-            style={styles.zoomableContainer}
-          >
-            <Image
-              source={fileTypeMapping[fileType] || fileTypeMapping.default}
-              // style={styles.fullImage}
-              style={{height:'40%',width:'40%'}}
-              resizeMode="contain"
-            />
-
-            <View style={styles.centerText}>
-              <Text style={styles.tapText}>
-                Tap to open file
-              </Text>
-            </View>
-          </Pressable>
-        ) : isPdf(item?.file_type) ? (
-          <Pressable
-            onPress={() => openPdf(item)}
-            style={styles.zoomableContainer}
-          >
-            <Image
-              source={require('../../../../assets/Images/pdfimg.jpg')}
-              resizeMode="contain"
-            />
-              <View style={styles.centerText}>
-              <Text style={styles.tapText}>
-                Tap to open file
-              </Text>
-            </View>
-        </Pressable>
-      ) :
-        <VideoComponent
-          activeObject={item}
-          freezeFrame={true}
-        />
-      }
-    </View>
-  );
-});
-
-
-
-const MemoizedPagerView = useMemo(() => {
-  if (!attachments?.length) return null;
-  return attachments.map((item, index) => (
-    <AttachmentPage
-      key={item?.id || index}
-      item={item}
-      index={index}
-      isRotating={isRotating}
-      navigation={navigation}
-    />
-  ));
-}, [attachments, isRotating]);
-
-
-  const onPageSelected = useCallback(
-  (e) => {
+  const onPageSelected = useCallback((e) => {
     if (isRotating) return;
     const pos = e.nativeEvent.position;
-    if (pos !== currentIndex) {
+    if (pos !== currentIndexRef.current) {
       setCurrentIndex(pos);
-      handleImageIndex(pos); // correct update
+      handleImageIndex(pos);
     }
-  },
-  [isRotating, currentIndex, handleImageIndex]
-);
+  }, [isRotating, handleImageIndex]);
 
-const Footer = useMemo(() => (
-  <FooterSection
-    activeObject={activeAttachment}
-    userName={userName}
-    formatedDate={(d) => d}
-    referenceTypeName={referenceTypeName}
-    referenceTypeObj={referenceTypeObj}
-    navigation={navigation}
-    onClose={() => navigation.goBack()}
-    screenName={screenName}
-    originalRefType={originalRefType}
-    originalRefId={originalRefId}
-    props={props}
-  />
-), [activeAttachment, referenceTypeName, referenceTypeObj]);
+  const Footer = useMemo(() => (
+    <FooterSection
+      activeObject={activeAttachment}
+      userName={userName}
+      formatedDate={(d) => d}
+      referenceTypeName={referenceTypeName}
+      referenceTypeObj={referenceTypeObj}
+      navigation={navigation}
+      onClose={() => navigation.goBack()}
+      screenName={screenName}
+      originalRefType={originalRefType}
+      originalRefId={originalRefId}
+      props={props}
+    />
+  ), [activeAttachment, userName, referenceTypeName, referenceTypeObj, originalRefType, originalRefId]);
 
   const handleDeleteAttachment = useCallback((name) => {
+    setAttachments(prev => {
+      const updated = prev.filter(
+        i => i?.attachment_name !== name && i?.filename !== name
+      );
 
-  setAttachments(prev => {
+      if (!updated.length) {
+        navigation.goBack();
+        return updated;
+      }
 
-    const updated = prev.filter(
-      i =>
-        i?.attachment_name !== name &&
-        i?.filename !== name
-    );
+      const deletedItem = prev[currentIndex];
+      // For videos the parent callback doesn't re-navigate, so handle prev/next here
+      let nextIndex = currentIndex;
+      if (isVideo(deletedItem?.file_type)) {
+        nextIndex = currentIndex > 0 ? currentIndex - 1 : 0;
+      }
+      if (nextIndex >= updated.length) nextIndex = updated.length - 1;
 
-    // 👉 no items left → go back
-    if (!updated.length) {
-       navigation.goBack();
+      requestAnimationFrame(() => {
+        pagerRef.current?.setPageWithoutAnimation(nextIndex);
+        setCurrentIndex(nextIndex);
+      });
+
       return updated;
-    }
-
-    // 👉 calculate next index
-    let nextIndex = currentIndex;
-
-    if (currentIndex >= updated.length) {
-      nextIndex = updated.length - 1; // go previous
-    }
-
-    requestAnimationFrame(() => {
-      pagerRef.current?.setPageWithoutAnimation(nextIndex);
-      setCurrentIndex(nextIndex);
     });
 
-    return updated;
-  });
-
-  // 👉 update parent also
-  deleteAttachment(name);
-
-}, [currentIndex, navigation, deleteAttachment]);
+    deleteAttachment(name);
+  }, [currentIndex, navigation, deleteAttachment]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.white }}>
@@ -586,80 +533,25 @@ const Footer = useMemo(() => (
           screenName={screenName}
         />
 
-        {!isLandscape && (
-          <View style={styles.indexWrapper}>
-            <Text style={styles.indexText}>
-              {`${currentIndex + 1} / ${attachments?.length}`}
-            </Text>
-          </View>
-        )}
+        <View style={styles.indexWrapper}>
+          <Text style={styles.indexText}>
+            {`${currentIndex + 1} / ${attachments?.length}`}
+          </Text>
+        </View>
 
-        <PagerView
-          ref={pagerRef}
-          style={{ flex: 1 }}
-          initialPage={currentIndex}
+        <AttachmentPager
+          pagerRef={pagerRef}
+          initialPage={Index}
           scrollEnabled={shouldPagerScroll}
           onPageSelected={onPageSelected}
-        >
-          {MemoizedPagerView}
-          {/* {workOrderAttachments?.map((item, i) => {
-            //  const uri = getValidUri(item?.original_file_path);
-            const uri = getValidUri(item?.original_file_path || item?.
-              original_path_url
-            );
-            if (!uri) {
-              return (
-                <View
-                  key={i}
-                  style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-                >
-                  <Text style={{ color: "red" }}>Invalid image path</Text>
-                </View>
-              );
-            }
+          attachments={attachments}
+          isRotating={isRotating}
+          navigation={navigation}
+          openPdf={openPdf}
+          openFiles={openFiles}
+        />
 
-            return (
-              <View key={i.toString()} style={{ flex: 1 }}>
-                {isImage(item.file_type) ? (
-                  <Pressable
-                    onPress={() => {
-                      if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri });
-                    }}
-                    style={styles.zoomableContainer}
-                  >
-                    <Image
-                      source={{ uri }}
-                      style={styles.fullImage}
-                      resizeMode="contain"
-                    />
-                  </Pressable>
-                ) : isPdf(item?.file_type) ? (
-                  <Pressable
-                    onPress={() => openPdf(item)}
-                    style={styles.zoomableContainer}
-                  >
-                    <Image
-                      source={require('../../../../assets/Images/pdfimg.jpg')}
-                      resizeMode="contain"
-                    />
-                  </Pressable>
-                ) : (
-                  <VideoComponent
-                  key={i.toString()}
-                  activeObject={item}
-                  isActive={Index === i}
-                />
-                )}
-              </View>
-            );
-          })} */}
-        </PagerView>
-
-        {!isLandscape && Footer}
-
-        {isLandscape && !isRotating && showLandscapeUI && (
-          <View style={styles.overlayBottom}>{Footer}</View>
-        )}
+        {Footer}
         {/* DELETE MODAL */}
         {deleteModal && (
           <AttachmentDeleteModal
@@ -685,6 +577,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: Platform.OS === "ios" ? (isLandscape ? 8 : 10) : 0
   }),
+
+  pager: {
+    flex: 1,
+  },
 
   fullImage: {
     width: "100%",
@@ -720,30 +616,31 @@ const styles = StyleSheet.create({
     zIndex: 10
   },
   centerText: {
-  position: "absolute",
-  top: 0,
-  bottom: 0,
-  left: 0,
-  right: 0,
-  justifyContent: "center",
-  alignItems: "center",
-},
-tapText: {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: [
-    { translateX: -70 },
-    { translateY: -10 },
-  ],
-  color: "#fff",
-  fontSize: 16,
-  fontWeight: "600",
-  backgroundColor: "rgba(0,0,0,0.5)",
-  paddingHorizontal: 10,
-  paddingVertical: 5,
-  borderRadius: 6,
-},
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  tapText: {
+    position: "absolute",
+    top: "50%",
+    left: "50%",
+    transform: [
+      { translateX: -70 },
+      { translateY: -10 },
+    ],
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+    backgroundColor: "rgba(0,0,0,0.5)",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+  },
 });
 
 export default WoListImageScreen;
