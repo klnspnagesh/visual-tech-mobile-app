@@ -26,8 +26,10 @@ const AiEnableDisableHandler = ({
           {aiLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} />
           ) : (
-            <Pressable 
-            testID={modal_test_ids.multi_modal_ai_icon} 
+            <Pressable
+            testID={modal_test_ids.multi_modal_ai_icon}
+            accessible={true}
+            accessibilityLabel={modal_test_ids.multi_modal_ai_icon}
             onPress={aiHandler} disabled={disabled}
              style={WoDetailsStyles.touchWrapper}>
                 {subscribedPackages?.hasAI &&
@@ -38,9 +40,11 @@ const AiEnableDisableHandler = ({
         </View>
       )}
       {showCloseButton && (
-        <Pressable 
-         hitSlop={{ top: 25, bottom: 25, left: 10, right: 25}} 
-        testID={modal_test_ids.multi_modal_close_icon} 
+        <Pressable
+         hitSlop={{ top: 25, bottom: 25, left: 10, right: 25}}
+        testID={modal_test_ids.multi_modal_close_icon}
+        accessible={true}
+        accessibilityLabel={modal_test_ids.multi_modal_close_icon}
         style={WoDetailsStyles.touchWrapper}
         onPress={handleCancelButton}>
           <CloseIcon width={iconSizeValue} height={iconSizeValue} />

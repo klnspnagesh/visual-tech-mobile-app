@@ -816,9 +816,11 @@ const navigateToCustomerScreen = () => {
       case Strings.WODETAIL:
         return (
           <View style={styles.buttonContainerStyle}>
-            <Pressable      
+            <Pressable
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
             testID={work_order_test_ids.work_order_edit}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_edit}
              onPress={navigateToEditWorkOrderHandler}
              >
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -833,6 +835,8 @@ const navigateToCustomerScreen = () => {
             <Pressable
              hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
              testID={work_order_test_ids.work_order_header_attachment_add_icon}
+             accessible={true}
+             accessibilityLabel={work_order_test_ids.work_order_header_attachment_add_icon}
               onPress={handleAttachModal}>
               <GalleryAddIcon width={25} height={25} />
             </Pressable>
@@ -846,6 +850,8 @@ const navigateToCustomerScreen = () => {
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
               <Pressable
                 testID={workflows_test_ids.add_workflows_button}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.add_workflows_button}
                 onPress={navigateToAddWorkflowScreen}
                 style={{ paddingRight: 7 }}>
                 <AddIcon
@@ -903,6 +909,8 @@ const closeSyncErrorModal = () => {
         <View style={styles.backButtonView}>
             <Pressable
               testID={work_order_test_ids.work_order_details}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               onPress={backNavigationHandler}
               style={({ pressed }) => [
@@ -925,8 +933,10 @@ const closeSyncErrorModal = () => {
    {config && (
   <Pressable
     testID={work_order_test_ids.work_order_name_on_header}
+    accessible={true}
+    accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
-    style={styles.mainNameView}   // 🔥 prevents overflow
+    style={styles.mainNameView}
   >
     <View
       style={styles.prefixView}
@@ -961,10 +971,12 @@ const closeSyncErrorModal = () => {
         
         {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
         <RenderTitleAction/>
-          <Pressable 
+          <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
-          onPress={getActionOnHeader} 
-          testID={workflows_test_ids.workflow_action_header_dots}>
+          onPress={getActionOnHeader}
+          testID={workflows_test_ids.workflow_action_header_dots}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_action_header_dots}>
             <Icon
               name={IconNames.ELLIPSISVERTICAL}
               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -979,6 +991,8 @@ const closeSyncErrorModal = () => {
           <Pressable
           hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
           testID={work_order_test_ids.work_order_header_customer_name}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_header_customer_name}
           onPress={navigateToCustomerScreen}>
             <Text
               numberOfLines={1}

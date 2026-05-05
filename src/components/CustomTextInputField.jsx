@@ -75,6 +75,8 @@ const counterText =
                         // returnKeyType='done'
                         keyboardType={keyboardType}
                         testID={testID}
+                        accessible={true}
+                        accessibilityLabel={testID}
                         onFocus={onFocus}
                         onBlur={onBlur}
                     />

@@ -393,6 +393,8 @@ const safePressIn = useCallback((action) => {
         <View>
             <Pressable
                testID={workflows_test_ids.workflow_form}
+               accessible={true}
+               accessibilityLabel={workflows_test_ids.workflow_form}
                 onPressIn={() =>
     safePressIn(() =>
       headerExpandHandler(section.work_order_workflow_id)
@@ -407,8 +409,10 @@ const safePressIn = useCallback((action) => {
 
                         {/* LEFT ► CHECKMARK */}
                         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-                            <Pressable 
+                            <Pressable
                             testID={workflows_test_ids.workflow_status_checkbox}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_status_checkbox}
                                 onPressIn={() =>
                                     safePressIn(() =>
                                         isReadOnly ? onReadOnlyPress?.() : handleOpenRequiredStepsModal(section)

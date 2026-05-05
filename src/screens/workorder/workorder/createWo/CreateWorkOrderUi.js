@@ -2751,6 +2751,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
     const renderDate = () => (
       <Pressable
         testID={work_order_test_ids.add_fields_work_order_date}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.add_fields_work_order_date}
         onPress={() =>
           showDatePicker(index, item.field_id, item)
         }
@@ -2815,6 +2817,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
         <View style={CreateWoUiStyles.mainView}>
           <Pressable
             testID={work_order_test_ids.create_work_order_back_arrow}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.create_work_order_back_arrow}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             onPress={handleBackButtonModal}
             disabled={Boolean(activeDropdownId) || spinnerSave}>
@@ -2852,6 +2856,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
             {!spinnerSave ? (
               <Pressable
                 testID={work_order_test_ids.create_work_order_save}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.create_work_order_save}
                 onPress={woValidationFun}
                 disabled={Boolean(activeDropdownId)}>
                 <SaveIcon width={26} height={26} />
@@ -2911,6 +2917,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                           ] = event.nativeEvent.layout;
                         }}
                         testID={work_order_test_ids.work_order_customer}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_customer}
                         placeholder={
                           createworkorderUI_keys.Select_Placeholder
                         }
@@ -2956,6 +2964,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                         ] = event.nativeEvent.layout;
                       }}
                       testID={work_order_test_ids.work_order_name_input}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_name_input}
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
@@ -3208,6 +3218,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                     onPress={datePickerFun}
                     disabled={Boolean(activeDropdownId)}
                     testID={work_order_test_ids.create_work_order_date_input}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.create_work_order_date_input}
                   >
                     <CustomTextInputField
                       onLayout={event => {
@@ -3219,6 +3231,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                         ] = event.nativeEvent.layout;
                       }}
                       testID={work_order_test_ids.create_work_order_date_input}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.create_work_order_date_input}
                       placeholder={createworkorderUI_keys.customer_Placeholder}
                       value={
                         (workOrderData?.scheduled &&
@@ -3262,6 +3276,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                         ] = event.nativeEvent.layout;
                       }}
                       testID={work_order_test_ids.create_work_order_time_input}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.create_work_order_time_input}
                       placeholder={createworkorderUI_keys.Time_Placeholder}
                       value={
                         workOrderData?.scheduled_time
@@ -3562,6 +3578,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                       ] = event.nativeEvent.layout;
                     }}
                     testID={work_order_test_ids.work_order_description}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_description}
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
@@ -3593,6 +3611,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                       ] = event.nativeEvent.layout;
                     }}
                     testID={work_order_test_ids.work_order_work_comment}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_work_comment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
                     maxLength={8000}
@@ -3625,6 +3645,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                       ] = event.nativeEvent.layout;
                     }}
                     testID={work_order_test_ids.work_order_bill_comment}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_bill_comment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
                     maxLength={8000}
@@ -3662,6 +3684,8 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                         ] = event.nativeEvent.layout;
                       }}
                       testID={work_order_test_ids.create_work_order_technician_input}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.create_work_order_technician_input}
                       placeholder={
                         createworkorderUI_keys.Technician_Placeholder
                       }
@@ -3731,7 +3755,10 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
                             {createCnctenable === true && (
                               <View style={CreateWoUiStyles?.contactPlus}>
                                 {CustomerId ? (
-                                  <View>
+                                  <View  
+                              testID={work_order_test_ids.add_work_order_contact}
+                              accessible={true}
+                              accessibilityLabel={work_order_test_ids.add_work_order_contact}>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
                                       testID={work_order_test_ids.create_work_order_accounting}

@@ -209,6 +209,8 @@ useEffect(() => {
               <View style={WoDetailsStyles.iconTxtView}>
                 <Pressable
                   testID={equipment_test_ids.equipment_list}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_list}
                   onPress={navigateToEquipmentScreen}
                  >
                   <View  style={WoDetailsStyles.mainSub}>
@@ -232,6 +234,8 @@ useEffect(() => {
                     <Pressable
                       style={WoDetailsStyles.touchWrapper}
                       testID={equipment_test_ids.work_order_equipment_plus}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
                       onPress={handleEquipmentNavigation}>
 
                         <AddIconSvg

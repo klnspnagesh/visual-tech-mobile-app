@@ -412,7 +412,11 @@ const Notes = ({route, navigation}) => {
               <ArrowIcon width={28} height={28} />
             </Pressable>
           ) : (
-            <Pressable testID={notes_test_ids.notes_page} onPress={handleBackNavigation}
+            <Pressable
+              testID={notes_test_ids.notes_page}
+              accessible={true}
+              accessibilityLabel={notes_test_ids.notes_page}
+              onPress={handleBackNavigation}
                hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <ArrowIcon width={28} height={28} />
             </Pressable>
@@ -423,8 +427,10 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
 
-          <Pressable 
+          <Pressable
             testID={notes_test_ids.note_add_button}
+            accessible={true}
+            accessibilityLabel={notes_test_ids.note_add_button}
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
             onPress={() => {
               setNoteModalVisible(!isNoteModalVisible); // Open modal
