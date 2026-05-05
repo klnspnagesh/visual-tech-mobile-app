@@ -6,6 +6,8 @@ import {
   APIMETHODS,
   TOKEN,
   BEARER_VALUE,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
@@ -15,7 +17,8 @@ import NetInfo from '@react-native-community/netinfo';
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {
   getTransactionIdFun,
-  insertTransactionFun,
+  insertTransactionFromObject,
+  priorityValc,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
@@ -143,19 +146,22 @@ export const wostatusasync = async (sono, status) => {
     const uuid = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const requestUrl = Environment.ninePackUrl + `/workorder/update/${MathTruncStringHandler(sono)}/${status}`;
-    await insertTransactionFun(
-      'update_workorder_status',
-      'Edit',
-      0,
-      false,
-      uuid,
-      requestUrl,
-      {
-        work_order: sono,
-        status: status
-      },
-      isConnected,
-    );
+    const actionType = 'Edit'
+    const transactionData = {
+      work_order: sono,
+      status: status
+    }
+    const transaction_object = {
+      table_name: tableName?.update_workorder_status,
+      transaction_type: actionType,
+      index_id: 0,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
         'PUT',
@@ -171,14 +177,13 @@ export const wostatusasync = async (sono, status) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
-            await UpdateTransactionFun(
-              resJson !== null,
-              resJson?.data?.wrk_ord_nbr ?? 0,
-              uuid,
-              resJson?.data
-                ? JSON.stringify(resJson?.data)
-                : null,
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              server_id: resJson?.data?.wrk_ord_nbr,
+            }, null, isConnected);
+          }else{
+            insertTransactionFromObject(transaction_object, null, isConnected);
           }
 
           return resJson;
@@ -189,6 +194,7 @@ export const wostatusasync = async (sono, status) => {
 
       return res;
     } else {
+      insertTransactionFromObject(transaction_object, null, isConnected);
       return {};
     }
   } catch (error) {
@@ -199,18 +205,19 @@ export const wostatusasync = async (sono, status) => {
 export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/tag/${MathTruncHandler(tagId)}/${uuidNo}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Tag Delete',
-      'Delete',
-      tagId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Tag: `Delete${tagId}`},
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = {Tag: `Delete${tagId}`}
+    const transaction_object = {
+      table_name: tableName?.tag_delete,
+      transaction_type: actionType,
+      index_id: tagId,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
     if (isConnected) {
       // Online mode
       const headers = {
@@ -222,12 +229,13 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              tagId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              transaction_data: JSON.stringify(resJson)
+            }, null, isConnected);
+          }else{
+            insertTransactionFromObject(transaction_object, null, isConnected);
           }
           return resJson;
         })
@@ -238,6 +246,7 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
       return res;
     } else {
       // Assuming you have a function to handle offline delete operations
+      insertTransactionFromObject(transaction_object, null, isConnected);
       return {success: true, offline: true};
     }
   } catch (error) {

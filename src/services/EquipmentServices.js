@@ -13,6 +13,7 @@ import {
   referenceType,
   notesTagsTypes,
   tableName,
+  transactionType,
 } from '../utils/constants';
 import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
@@ -282,18 +283,20 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
   const uuidNo = await generateUuidGlobal();
   const requestUrl =
     Environment.ninePackUrl + `/equipment/delete/${MathTruncHandler(eqid)}/${uuidNo}?workorder_id=${MathTruncHandler(woid)}&workorderworkflow_id=${wowfid}`;
-
-  await addTransactionInUUID('', uuidNo);
-  await insertTransactionFun(
-    'Equipment Delete',
-    'Delete',
-    eqid,
-    false,
-    uuidNo,
-    requestUrl,
-    { Equipment: `Delete${eqid}` },
-    isConnected,
-  );
+  
+  const actionType = transactionType.TYPE_DELETE
+  const transactionData = { Equipment: `Delete${eqid}` }
+  const transaction_object = {
+    table_name: tableName?.TYPE_DELETE_EQUIPMENT,
+    transaction_type: actionType,
+    index_id: eqid,
+    server_sync: false,
+    client_id: uuidNo,
+    request_uri: requestUrl,
+    transaction_data: JSON.stringify(transactionData),
+    priority: priorityValc(actionType),
+    // exchangeId: '',
+  }
   if (isConnected) {
     const headers = {
       'Content-Type': CONTENT_TYPE,
@@ -303,17 +306,21 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
     await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
+        console.log(resJson,'gtbujvhbejfef')
           if (resJson?.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              eqid,
-              uuidNo,
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              transaction_data: JSON.stringify(resJson)
+            }, null, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
           }
           return resJson;
         })
       .catch(_err => {});
+  } else {
+    insertTransactionFromObject(transaction_object, null, isConnected);
   }
 };
 
@@ -344,26 +351,20 @@ export const updateWoWfEquipment = async inputObj => {
   try {
     const uuidNo = await generateUuiduuidv4();
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    addTransactionInUUID(inputObj, uuidNo);
     const requestUrl =
       Environment.ninePackUrl + `/equipment/equipments/upDateworkflowEquipment`;
-    insertTransactionFun(
-      'updateWoWfEquipment',
-      'Put',
-      0, // Zero
-      isConnected,
-      isConnected ? uuidNo : inputObj?.equipmentid, // Client-UUID
-      requestUrl,
-      inputObj,
-      isConnected,
-    );
-
-    const transId = await getTransactionIdFun(uuidNo);
-
-    UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuidNo,
-    );
+    const actionType = transactionType.TYPE_PUT
+    const transaction_object = {
+      table_name: tableName?.update_workorder_workflow_equipment,
+      transaction_type: actionType,
+      index_id: 0,
+      server_sync: false,
+      client_id: isConnected ? uuidNo : inputObj?.equipmentid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(inputObj),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.PUT,
@@ -378,18 +379,21 @@ export const updateWoWfEquipment = async inputObj => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson?.success === true) {
-            await UpdateTransactionFun(
-              isConnected ? true : false,
-              0, // zero
-              uuidNo, // Client-TransactionId
-              resJson ? JSON.stringify(resJson) : null,
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              server_id: inputObj?.equipmentid,
+              transaction_data: JSON.stringify(resJson)
+            }, null, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
           }
           return resJson;
         })
         .catch(_err => { });
       return res;
     } else {
+      insertTransactionFromObject(transaction_object, null, isConnected);
       return {};
     }
   } catch (error) {}
@@ -404,43 +408,31 @@ export const handleBulkEquipmentSaveDelete = async (
 ) => {
   try {
     let res = {};
-    const deviceToken = await DeviceInfo.getUniqueId();
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const addAction = action === 'Add'
     const obj = {
       device_local_db_id: 2,
       device_id: 1,
-      action: action === 'Add' ? 'post' : 'delete',
+      action: addAction ? 'post' : 'delete',
       uuid: uuidNo,
       reference_type: notesTagsTypes.equipment,
       work_order_id: MathTruncHandler(woId),
       equipments: eqipIds,
     };
 
-    const request_body = {
-      sponsor_id: loggedInSponsor,
-      interface_number: interfacenumber,
-    };
-
-    await addTransactionInUUID(request_body, uuidNo);
-
-    await insertTransactionFun(
-      'work_order_equipment',
-      action === 'Add' ? 'Add' : 'Delete',
-      0, //TODO: index id must  decide based on future requirement
-      false,
-      uuidNo, // Client-UUID
-      requestUrl,
-      obj,
-      isConnected,
-    );
-
-    const transId = await getTransactionIdFun(uuidNo);
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuidNo,
-    );
+    const actionType = addAction ? action : transactionType.TYPE_DELETE
+    const transaction_object = {
+        table_name: tableName?.work_order_equipment,
+        transaction_type: actionType,
+        index_id: 0,
+        server_sync: false,
+        client_id: uuidNo,
+        request_uri: requestUrl,
+        transaction_data: JSON.stringify(obj),
+        priority: priorityValc(actionType),
+        // exchangeId: '',
+      }
 
     if (isConnected) {
       res = await ReactNativeBlobUtil.fetch(
@@ -458,36 +450,22 @@ export const handleBulkEquipmentSaveDelete = async (
         .then(async resJson => {
           if (
             resJson?.success === true &&
-            resJson?.data === 'Deleted successfully'
+            resJson?.data?.message === 'Deleted successfully'
           ) {
-            await UpdateTransactionFun(
-              isConnected ? true : false,
-              null, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify({
-                equipmentsinsertanddelete: 'Deleted successfully',
-              }),
-            );
+            insertTransactionFromObject({
+          ...transaction_object,
+          server_sync: true,
+          transaction_data: JSON.stringify(resJson?.data)
+        }, null, isConnected);
           } else if (resJson?.success === true) {
-            await UpdateTransactionFun(
-              isConnected ? true : false,
-              resJson?.data?.workOrderEquipment[0] != null &&
-                resJson?.data?.workOrderEquipment[0]?.work_order_equipment_id !=
-                  null
-                ? Number(
-                    resJson?.data?.workOrderEquipment[0]
-                      ?.work_order_equipment_id,
-                  )
-                : 0, // zero
-              uuidNo, // Client-TransactionId
-              resJson?.data ? JSON.stringify(resJson?.data) : null,
-            );
-
-            await UpdateTransactionInUUIDForWOEquipment(
-              resJson?.data?.uuidEntries,
-              transId[0].transaction_id, // Client-TransactionId
-              uuidNo,
-            );
+            for (let i = 0; i < resJson?.data?.workOrderEquipment?.length;  i++) {
+              insertTransactionFromObject({
+                ...transaction_object,
+                server_transaction_id: resJson?.data?.mobileTransLog[i]?.transaction_id,
+                server_sync: true,
+                server_id: resJson?.data?.workOrderEquipment[i]?.work_order_equipment_id,
+              }, null, isConnected);
+            }
           } else {
           }
           return resJson;
@@ -519,7 +497,6 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
 
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const loggedInSponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
 
     // Run all operations in parallel using map + Promise.all
@@ -527,36 +504,29 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
       eqipIds.map(async equipmentId => {
         const uuidNo = await generateUuid();
 
-        const request_body = {
-          sponsor_id: loggedInSponsor,
-          interface_number: interfacenumber,
-        };
-
-        await addTransactionInUUID(request_body, uuidNo);
-
+        const addAction = action === 'Add'
+        const actionType = addAction ? action : transactionType.TYPE_DELETE
         const obj = {
           device_local_db_id: 2,
           device_id: 1,
-          action: action === 'Add' ? 'post' : 'delete',
+          action: addAction ? 'post' : 'delete',
           uuid: uuidNo,
           reference_type: notesTagsTypes.equipment,
           work_order_id: woId,
           equipments: [equipmentId], // single equipment
         };
-
-        await insertTransactionFun(
-          'work_order_equipment',
-          action === 'Add' ? 'Add' : 'Delete',
-          0,
-          false,
-          uuidNo,
-          requestUrl,
-          obj,
-          isConnected,
-        );
-
-        const transId = await getTransactionIdFun(uuidNo);
-        await UpdateTransactionIdInUUID(transId[0].transaction_id, uuidNo);
+        const transaction_object = {
+          table_name: tableName?.work_order_equipment,
+          transaction_type: actionType,
+          index_id: 0,
+          server_sync: false,
+          client_id: uuidNo,
+          request_uri: requestUrl,
+          transaction_data: JSON.stringify(obj),
+          priority: priorityValc(actionType),
+          // exchangeId: '',
+        }
+      insertTransactionFromObject(transaction_object, null, isConnected);
       }),
     );
   } catch (error) {}

@@ -42,7 +42,6 @@ import {
   checkForExistedTransaction,
   getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
   UpdateReqBodyInTransaction,
   UpdateReqBodyInTransactionBasedOnClientId,

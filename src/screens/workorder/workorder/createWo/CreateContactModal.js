@@ -73,7 +73,7 @@ import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
-import { getTransactionIdFun, insertTransactionFromObject, insertTransactionFun, priorityValc, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';

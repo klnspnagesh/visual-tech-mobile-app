@@ -6,11 +6,13 @@ import {
   CONTENT_TYPE,
   ContentTypes,
   notesTagsTypes,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
-import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
+import {insertTransactionFromObject, priorityValc, UpdateTransactionFun} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -766,17 +768,19 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Attachment Delete',
-      'Delete',
-      attachId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Attachment: `Delete${attachId}`},
-      isConnected,
-    );
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = {Attachment: `Delete${attachId}`}
+    const transaction_object = {
+      table_name: tableName?.TYPE_DELETE_ATTACHMENT,
+      transaction_type: actionType,
+      index_id: attachId,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
     if (isConnected) {
       const headers = {
         'Content-Type': CONTENT_TYPE,
@@ -787,12 +791,13 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              attachId,
-              uuidNo,
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              transaction_data: JSON.stringify(resJson)
+            }, null, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
           }
           return resJson;
         })
@@ -801,6 +806,8 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
         });
 
       return res;
+    }else{
+      insertTransactionFromObject(transaction_object, null, isConnected);
     }
   } catch (error) {
     return {success: false, error: error.message};

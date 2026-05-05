@@ -1050,11 +1050,14 @@ export const tableName = {
   workflow_complete: 'workflow_complete',
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
+  tag_delete: 'Tag Delete',
+  mb_delete: 'Memory Board Note Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   work_order_equipment: 'work_order_equipment',
   update_workorder_status: 'update_workorder_status',
+  update_workorder_workflow_equipment: 'updateWoWfEquipment',
 };
 
 export const inputErrors = {

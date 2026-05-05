@@ -1,5 +1,5 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, TOKEN} from '../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, TOKEN, transactionType} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
@@ -248,6 +248,7 @@ export const deleteMemoryBoardNoteAsync = async (
   uuidNo,
 ) => {
   try {
+    const isConnected = await InternetConnectionCheck();
     const requestUrl =
       Environment.ninePackUrl +
       `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
@@ -256,37 +257,42 @@ export const deleteMemoryBoardNoteAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    await addTransactionInUUID('', uuidNo);
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = {Memory_Board_Note_Delete: `Delete${recViewId}`}
+    const transaction_object = {
+      table_name: tableName?.mb_delete,
+      transaction_type: actionType,
+      index_id: recViewId,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+      // exchangeId: '',
+    }
+    if (isConnected) {
+      const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              server_transaction_id: resJson?.data?.transLog?.transaction_id,
+              transaction_data: JSON.stringify(resJson)
+            }, resJson?.data?.uuid, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
+          }
+          return resJson;
+        })
+        .catch(_err => { });
 
-    await insertTransactionFun(
-      'Memory Board Note Delete',
-      'Delete',
-      recViewId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Memory_Board_Note_Delete: `Delete${recViewId}`},
-      isConnected,
-    );
-
-    const transId = await getTransactionIdFun(uuidNo);
-
-    const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success) {
-          await UpdateTransactionFun(
-            transId[0]?.transaction_id,
-            '', // zero''
-            JSON.stringify(resJson?.data),
-            recViewId,
-          );
-        }
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return response;
+      return response;
+    } else {
+      insertTransactionFromObject(transaction_object, null, isConnected);
+      return {}
+    }
   } catch (error) {
     throw error;
   }

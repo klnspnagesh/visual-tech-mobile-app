@@ -24,7 +24,6 @@ import {
   getTransactionIdFun,
   insertTransactionAndInsertUuid,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
   UpdateTransactionFun,

@@ -7,6 +7,8 @@ import {
   Mediacenter_values,
   action,
   referenceType,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import {
@@ -19,7 +21,6 @@ import {addTransactionInUUID, UpdateTransactionInUUID} from './uuidOperations';
 import {
   getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -303,19 +304,19 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
       `/technician/notes/${MathTruncHandler(noteId)}/${uuidNo}`;
 
     const isConnected = await InternetConnectionCheck();
-
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Notes Delete',
-      'Delete',
-      noteId,
-      false,
-      uuidNo,
-      requestUrl,
-      { Notes: `Delete${noteId}` },
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = { Notes: `Delete${noteId}` }
+    const transaction_object = {
+          table_name: tableName?.note_delete,
+          transaction_type: actionType,
+          index_id: noteId,
+          server_sync: false,
+          client_id: uuidNo,
+          request_uri: requestUrl,
+          transaction_data: JSON.stringify(transactionData),
+          priority: priorityValc(actionType),
+          // exchangeId: '',
+        }
 
     let apiResponse = null;
     const dbResult = await new Promise((resolve, reject) => {
@@ -347,16 +348,19 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
 
         apiResponse = await resp.json();
         if (apiResponse?.success) {
-          await UpdateTransactionFun(
-            isConnected,
-            noteId,
-            uuidNo,
-            JSON.stringify(apiResponse),
-          );
+          await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              transaction_data: JSON.stringify(apiResponse)
+            }, null, isConnected);
+        } else {
+          insertTransactionFromObject(transaction_object, null, isConnected);
         }
       } catch (err) {
         console.error('API delete failed:', err);
       }
+    } else {
+      insertTransactionFromObject(transaction_object, null, isConnected);
     }
 
     return {

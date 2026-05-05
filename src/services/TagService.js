@@ -17,7 +17,6 @@ import NetInfo from '@react-native-community/netinfo';
 import {
   getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
   UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
