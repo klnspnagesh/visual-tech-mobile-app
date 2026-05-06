@@ -13,7 +13,6 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
 import { increaseIconSize } from '../../../../utils/Values';
 import Environment, { mapsNavigation } from '../../../../config/Environment';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
@@ -21,6 +20,7 @@ import { scale } from '../../../../utils/Responsive';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
 import { getLicense } from '../../../login/pinStore';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -101,10 +101,10 @@ const handleOpenMap = () => {
 
   const shareOptionModalFun = async (id, assignId, custId) => {
     try {
-      const User = await getUserFromStorageAsync('EmpID');
-      const Password = await getUserFromStorageAsync('pswd');
-      const company = await getUserFromStorageAsync('companyId')
-      const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+      const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
+      const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
+      const company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+      const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
       const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;
@@ -140,7 +140,7 @@ const handleOpenMap = () => {
 
   return (
       
-            <View testID={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
+            <View testID={work_order_test_ids.work_order_card_schedule} accessible={true} accessibilityLabel={work_order_test_ids.work_order_card_schedule} style={Workorderstyles.statusMainView}>
               <View style={{flexDirection:'row',alignItems:'center'}}>
               {(scheduledTime?.trim().length > 0 ||
                 scheduledDate?.trim().length > 0) && (
@@ -171,8 +171,10 @@ const handleOpenMap = () => {
               <View style={Workorderstyles.iconsView}>
                 {contactPreference?.view &&
                 ((Object.keys(customerData || {})?.length) ? (
-                  <Pressable 
+                  <Pressable
                   testID={work_order_test_ids.work_order_card_contact_icon}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_card_contact_icon}
                   style={styles.touchWrapper}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
                     onPress={() => openModal("CUSTOMER", {...customerData, sono: id, interfacenumber: interfaceNumber, status: status, assignmentId: assignId})}>
@@ -201,8 +203,10 @@ const handleOpenMap = () => {
                   onPress={() => Linking.openURL(mapUrl)}
                   disabled={!mapUrl}       
                 > */}
-        <Pressable 
+        <Pressable
         testID={work_order_test_ids.work_order_card_location_icon}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_card_location_icon}
           style={styles.touchWrapper}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           onPress={handleOpenMap}   // ← no runWithTimesheetGuard wrapper
@@ -217,8 +221,10 @@ const handleOpenMap = () => {
           </View>
         </Pressable>
 
-                <Pressable 
+                <Pressable
                  testID={work_order_test_ids.work_order_card_share_icon}
+                 accessible={true}
+                 accessibilityLabel={work_order_test_ids.work_order_card_share_icon}
                 // style={{marginLeft: scale(6)}}
                  style={styles.touchWrapper}
                 hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}

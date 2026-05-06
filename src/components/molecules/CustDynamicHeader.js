@@ -45,7 +45,6 @@ import {
   originalImageCompressFun,
 } from '../organisms/CompressFunction';
 import {Video} from 'react-native-compressor';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
 import useIsConnected from '../atoms/useIsConnected';
@@ -60,7 +59,8 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../services/AttachServices';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -452,7 +452,7 @@ const handleMediaCaptured = async (video, type) => {
       return;
     }
  
-    const conpanyId = await getUserFromStorageAsync('companyId');
+    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const uuid_id = await generateUuidGlobal();
@@ -772,14 +772,22 @@ const renderNameView = useCallback(
     switch (title) {
       case Strings.TITLECUSTINFO:
         return (
-          <Pressable testID={customer_test_ids.customer_info_edit} onPress={handleIconPress}>
+          <Pressable
+            testID={customer_test_ids.customer_info_edit}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_info_edit}
+            onPress={handleIconPress}>
             <EditPencilIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
  
       case 'Library':
         return (
-          <Pressable testID={customer_test_ids.customer_library_add} onPress={getActionOnHeader}>
+          <Pressable
+            testID={customer_test_ids.customer_library_add}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_library_add}
+            onPress={getActionOnHeader}>
             <GalleryAddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );
@@ -791,7 +799,11 @@ const renderNameView = useCallback(
  
       case Strings.TITLECUSTEQUIPMENTS:
         return (
-          <Pressable testID={customer_test_ids.customer_equipment_add} onPress={handleAddEquipmentPress}>
+          <Pressable
+            testID={customer_test_ids.customer_equipment_add}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_equipment_add}
+            onPress={handleAddEquipmentPress}>
             <AddIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
         );

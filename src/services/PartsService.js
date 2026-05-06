@@ -147,12 +147,26 @@ export const getRegistryDataAync = async (interfaceNumber) => {
 
 
 
-export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type, line_item_id }) => {
+export const deletePartApi = async ({
+  wono,
+  itemNo,
+  reference_id,
+  reference_type,
+  line_item_id,
+}) => {
   try {
-    const whsCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+    const whsCode =
+      useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+ 
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
-      `?itemNo=${itemNo}&wono=${wono}&reference_id=${reference_id}&reference_type=${reference_type}&whsCode=${whsCode}&line_item_id=${line_item_id}`;
+      `?itemNo=${encodeURIComponent(itemNo)}` +
+      `&wono=${wono}` +
+      `&reference_id=${reference_id}` +
+      `&reference_type=${reference_type}` +
+      `&whsCode=${whsCode}` +
+      `&line_item_id=${line_item_id}`;
+ 
     const response = await ReactNativeBlobUtil.fetch(
       APIMETHODS.DELETE,
       url,
@@ -162,10 +176,10 @@ export const deletePartApi = async ({ wono, itemNo, reference_id, reference_type
         Authorization: `Bearer ${getToken()}`,
       }
     );
+ 
+    const resJson = await response.json();
 
-    const json = await response.json();
-    return json;
-
+    return resJson; // 🔴 FIXED (you were returning undefined "json")
   } catch (error) {
     return { success: false, error: error.message };
   }

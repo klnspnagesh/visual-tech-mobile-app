@@ -14,7 +14,6 @@ import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -48,7 +47,7 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
 
-const EnterPassCode = ({ navigation, routeCallBack }) => {
+const EnterPassCode = ({ navigation }) => {
   const {
     handleUsePasswordLoginHide,
     isFromPinManager,
@@ -56,6 +55,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleEnabledTraining,
     setUserDetails,
     handleSubscribedPackages,
+    handlePinVerification,
     handleResetAppContext,
   } = UseAppContext();
   const orientation = HandleModeChange();
@@ -123,7 +123,10 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
       else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
-    await routeCallBack(false, undefined);
+    handleUsePasswordLoginHide();
+     handlePinVerification(false);
+    await handleIsFromPinManager(false);
+    resetAllWorkOrdersFromStore();
   };
 
   const getbackgroundDBdata=async ()=>{
@@ -175,15 +178,14 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
         if (correct) {
           try {
             await saveUserInLocalStorageAsync(0, 'DownloadCount');
-            const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
             getbackgroundDBdata();
+            handlePinVerification(true);
             if (storedAuthToken && !isComPDFInitialized()) {
               initComPDF(); // fire-and-forget
             }
-            routeCallBack(true, state);
             handleIsFromPinManager(false);
             setValue('');
             setAttempts(0);
@@ -254,8 +256,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   };
 
   const handleCancelButton = async () => {
-    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-    routeCallBack(true, state);
+    handlePinVerification(true);
     handleIsFromPinManager(false);
   };
 
@@ -356,7 +357,12 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
             >
               <View>
                 {!isFromPinManager ? (
-                  <Pressable testID={reusable_component_test_ids.use_password_login_1} onPress={handleLogout} zIndex={1}>
+                  <Pressable
+                    testID={reusable_component_test_ids.use_password_login_1}
+                    accessible={true}
+                    accessibilityLabel={reusable_component_test_ids.use_password_login_1}
+                    onPress={handleLogout}
+                    zIndex={1}>
                     <Text>Use Password Login</Text>
                   </Pressable>
                 ) : (

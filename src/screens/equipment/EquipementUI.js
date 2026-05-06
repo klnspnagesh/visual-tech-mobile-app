@@ -895,6 +895,8 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       >
         <CustomTextInputField
           testID={equipment_test_ids.add_fields_equipment_date}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.add_fields_equipment_date}
           placeholder="Select Date"
           value={formatViewDate(item?.value)}
           editable={false}
@@ -2011,6 +2013,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ] = event.nativeEvent.layout;
                 }}
                 testID={equipment_test_ids.equipment_serial}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_serial}
                 placeholder={equipementUI_keys.SerialNumber_Placeholder}
                 value={serial || String(equipSeqNo)}
                 editable={!Boolean(activeDropdownId)}
@@ -2154,6 +2158,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ] = event.nativeEvent.layout;
                 }}
                 testID={equipment_test_ids.equipment_location}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_location}
                 placeholder={
                   equipementUI_keys.EquipLocation_Placeholder
                 }
@@ -2191,6 +2197,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     ] = event.nativeEvent.layout;
                   }}
                   testID={equipment_test_ids.equipment_warranty_date}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_warranty_date}
                   placeholder={'Select Warranty Date'}
                   value={convertToDateFormat(String(warrantyDate))}
                   editable={false}
@@ -2228,6 +2236,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                     ] = event.nativeEvent.layout;
                   }}
                   testID={equipment_test_ids.equipment_install_date}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_install_date}
                   placeholder={'Select Install Date'}
                   value={convertToDateFormat(String(installDate))}
                   editable={false}
@@ -2259,6 +2269,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   ] = event.nativeEvent.layout;
                 }}
                 testID={equipment_test_ids.equipment_notes}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_notes}
                 placeholder={equipementUI_keys.Note_Placeholder}
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}

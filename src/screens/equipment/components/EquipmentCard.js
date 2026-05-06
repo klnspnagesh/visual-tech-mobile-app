@@ -27,8 +27,6 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
-  TEXTPLAIN,
-  TOKEN,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -868,7 +866,10 @@ const goToEquipLink = async () => {
   return (
     <>
     <View style={EquipmentStyles.equipViewDetails}>
-      <Pressable testID={equipment_test_ids.equipment_card}
+      <Pressable
+        testID={equipment_test_ids.equipment_card}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {

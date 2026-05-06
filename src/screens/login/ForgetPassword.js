@@ -31,7 +31,7 @@ import { scale } from '../../utils/Responsive';
 
 
 
-const ForgetPassword = ({ navigation, route, routeCallBack }) => {
+const ForgetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
 
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
@@ -251,6 +251,8 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
           <View style={LoginStyles.imageStyles}>
             <Pressable
               testID={login_test_ids.nine_pack_logo}
+              accessible={true}
+              accessibilityLabel={login_test_ids.nine_pack_logo}
               onPress={() => Linking.openURL('https://www.9packsoftware.com')}
             >
               <Image
@@ -292,7 +294,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
-        routeCallBack={routeCallBack}
+        
       />
 
   {showModal && (

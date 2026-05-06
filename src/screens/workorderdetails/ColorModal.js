@@ -42,12 +42,12 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const ColorModal = ({
   handlecolorModal,
@@ -137,7 +137,7 @@ const ColorModal = ({
 };
 
   const handleSaveColor = async () => {
-    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];;
     const maintenanceColor = await getTagColorFromMaintenance(title, sponsor);
     const finalColor = maintenanceColor || oldColor;
     if (title.trim()?.length === 0) {
@@ -264,7 +264,7 @@ const ColorModal = ({
   }, [handleCloseModal]);
 
 const getAllTagsBasedOnSponsorId = useCallback(async () => {
-  const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -328,9 +328,11 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                     text={'Add Tag'}
                   />
                 </View>
-                <Pressable 
-                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}} 
-                testID={modal_test_ids.tag_modal_close_icon} 
+                <Pressable
+                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25}}
+                testID={modal_test_ids.tag_modal_close_icon}
+                accessible={true}
+                accessibilityLabel={modal_test_ids.tag_modal_close_icon}
                 onPress={handleCancelColor} style={styles.touchWrapper}>
                   <View>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -430,6 +432,8 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                 <View style={styles.buttons}>
                     <DynamicButton
                       testID={modal_test_ids.tag_cancel}
+                      accessible={true}
+                      accessibilityLabel={modal_test_ids.tag_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}

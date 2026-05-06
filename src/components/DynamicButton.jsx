@@ -31,6 +31,8 @@ const DynamicButton = ({
       onPress={onPress}
       disabled={isDisabled}
       testID={testID}
+      accessible={true}
+      accessibilityLabel={testID}
     >
       <View style={styles.innerView}>
         <Text

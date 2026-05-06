@@ -3,7 +3,6 @@ import {
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
-  TOKEN,
   Mediacenter_values,
   action,
   referenceType,

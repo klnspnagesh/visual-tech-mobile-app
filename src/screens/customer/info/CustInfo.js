@@ -53,7 +53,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import { useUuid } from '../../../services/Uuid';
 import { EventRegister } from 'react-native-event-listeners';
 import AddEditNoteNewModal from '../../notes/AddEditNoteNewModal';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../../services/LocalStorage';
+import { getSponsorCountry } from '../../../services/LocalStorage';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
 import { getDynamicPreferences } from '../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -79,6 +79,7 @@ import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import { isTablet } from 'react-native-device-info';
 import DynamicTagRow from '../../../components/DynamicTagRow';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 
@@ -360,7 +361,7 @@ const fetchFormattedPhone = async (contactList) => {
   };
   React.useEffect(() => {
     const checkMemoryBoard = async () => {
-      const create_contact = await getUserFromStorageAsync('create_contact');
+      const create_contact = useLoginDetailsStore.getState()?.create_contact;;
       setCreateCnctenable(create_contact);
 
       const flag = await findByCustomerRcentViewExists(
@@ -703,6 +704,8 @@ const navigateToCommuncation = () => {
     const addTagButton = (
       <Pressable
         testID={customer_test_ids.customer_tag_add_button}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.customer_tag_add_button}
         onPress={handleTagPress}
       >
         <View style={styles.addTagView}>
@@ -780,10 +783,14 @@ const navigateToCommuncation = () => {
             onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
             {isInMemoryBoard ? (
               <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={customer_test_ids.customer_blue_memory_board} />
+                testID={customer_test_ids.customer_blue_memory_board}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_blue_memory_board} />
             ) : (
               <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
                 testID={customer_test_ids.customer_memory_board}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_memory_board}
               />
             )}
           </Pressable>
@@ -1075,14 +1082,19 @@ const navigateToCommuncation = () => {
                     <View style={styles.leftHeader}>
                       <Pressable
                         testID={customer_test_ids.customer_notes_list}
+                        accessible={true}
+                        accessibilityLabel={customer_test_ids.customer_notes_list}
                         onPress={handleCustomerNotesPress}>
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
                       <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
                     </View>
 
-                    <Pressable onPress={() => setNoteModalVisible(true)}
-                     testID={customer_test_ids.customer_notes_add}
+                    <Pressable
+                      onPress={() => setNoteModalVisible(true)}
+                      testID={customer_test_ids.customer_notes_add}
+                      accessible={true}
+                      accessibilityLabel={customer_test_ids.customer_notes_add}
                       hitSlop={styles.hitSlopRight}>
                       <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>

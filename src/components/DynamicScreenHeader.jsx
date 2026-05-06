@@ -38,18 +38,28 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
 
 
 
-   const handleBackPress = () => {
-     navigation.goBack();
-    return // later will implment card modal for time being holding this 
+   const handleBackPress = () => { 
     
      const hasChange = Object.values(cartCounter || {}).some(
       item => item?.isChange === true
     );
     if(hasChange){
      setMessageModalVisible(true);
-    } else {
+    }else{
+      navigation.goBack();
     }
   };
+
+    const handleCartPress = () => {
+     const hasChange = Object.values(cartCounter || {}).some(
+      item => item?.isChange === true
+    );
+    if(hasChange){
+     setCartModalVisible(true);
+    }else{
+      navigation.goBack();
+    }
+  }
 
 
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
@@ -211,7 +221,7 @@ const handleSerialPartdata = (partNumber, item) => {
           /> */}
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
-            <Pressable style={styles.padding8} onPress={handleBackPress}>
+            <Pressable style={styles.padding8} onPress={handleCartPress}>
               {totalPartsCount > 0 && (
                 <Badge
                   visible={totalPartsCount}

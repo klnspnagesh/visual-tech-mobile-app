@@ -78,6 +78,8 @@ const closeSyncErrorModal = () => {
             >
               <Pressable
                 testID={equipment_test_ids.equipment_create}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_create}
                 onPress={handleBackFun}
                 disabled={eqptScanLoading}
                 style={({ pressed }) => ({
@@ -130,6 +132,8 @@ const closeSyncErrorModal = () => {
               { !spinnerSave ? (
                 <Pressable
                  testID={equipment_test_ids.equipment_save}
+                 accessible={true}
+                 accessibilityLabel={equipment_test_ids.equipment_save}
                   onPress={handleSaveFun}
                    disabled={eqptScanLoading}
                     hitSlop={{ top:10, bottom: 10, left: 0, right: 10 }}>

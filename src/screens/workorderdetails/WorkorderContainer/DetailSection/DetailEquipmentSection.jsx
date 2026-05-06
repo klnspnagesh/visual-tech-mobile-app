@@ -19,7 +19,6 @@ import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUICom
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import { equipment_test_ids } from '../../../../utils/AutomationTestId';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -31,6 +30,7 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useFocusEffect } from '@react-navigation/native';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onInputFocus }) => {
   const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
@@ -64,7 +64,7 @@ const DetailEquipmentSection = memo(({ route, navigation, id, assignmentId, onIn
 
   const getCustomerEquipmentList = async () => {
     const count = await getCustomerEquipmentCount(route?.params?.custNo);
-    const equipment_enable = await getUserFromStorageAsync('create_equipment');
+    const equipment_enable = useLoginDetailsStore.getState()?.create_equipment;
     setCreateEqpenable(equipment_enable);
     setEquipList(count);
   };
@@ -209,6 +209,8 @@ useEffect(() => {
               <View style={WoDetailsStyles.iconTxtView}>
                 <Pressable
                   testID={equipment_test_ids.equipment_list}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_list}
                   onPress={navigateToEquipmentScreen}
                  >
                   <View  style={WoDetailsStyles.mainSub}>
@@ -232,6 +234,8 @@ useEffect(() => {
                     <Pressable
                       style={WoDetailsStyles.touchWrapper}
                       testID={equipment_test_ids.work_order_equipment_plus}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
                       onPress={handleEquipmentNavigation}>
 
                         <AddIconSvg

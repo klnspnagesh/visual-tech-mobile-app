@@ -21,7 +21,6 @@ import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constant
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import { getLicense } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -120,8 +119,9 @@ const WorkFlowHeaderModal = ({
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
-    const company =await getUserFromStorageAsync('companyId')
-    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+    const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
+
 const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;
 
@@ -175,7 +175,7 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                       pointerEvents={
                         (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 'none' : 'auto'
                       }>
-                      <Pressable testID={workflows_test_ids.workflow_update_status} onPress={handleUpdateStatus}
+                      <Pressable testID={workflows_test_ids.workflow_update_status} accessible={true} accessibilityLabel={workflows_test_ids.workflow_update_status} onPress={handleUpdateStatus}
                         style={{ opacity: (JobStatusValue?.complete_status == 1 || !statusPreference?.view) ? 0.5 : 1 }}
                       >
                         <View style={ToggleSwitchStyles.headerModal}>
@@ -202,6 +202,8 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   }>
                   <Pressable
                   testID={workflows_test_ids.workflow_menu_icon}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_menu_icon}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={() => handleShowInst()}>
                     <MenuIcon width={iconSizeValue} height={iconSizeValue} />
@@ -222,8 +224,10 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                 <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
-                  <Pressable 
+                  <Pressable
                     testID={workflows_test_ids.workflow_step_mode}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.workflow_step_mode}
                     style={ToggleSwitchStyles.headerModal}
                     onPress={handleCycleStepMode}>
 
@@ -261,8 +265,10 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   </Pressable>
                 </View>
 
-                <Pressable 
+                <Pressable
                 testID={workflows_test_ids.workflow_share}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_share}
                   onPress={() => {
                     shareOptionModalFun(item);
                     handleWorkFlowHeaderModal();

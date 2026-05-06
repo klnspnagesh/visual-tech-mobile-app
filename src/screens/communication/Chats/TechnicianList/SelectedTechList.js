@@ -26,7 +26,11 @@ const SelectedTechList = ({techList, removeParticipant}) => {
                 <Text style={TechnicianListStyles.nameStyle(fontSize)}>
                   {item.name}
                 </Text>
-                <Pressable testID={communication_test_ids.chat_remove_participant} onPress={() => removeParticipant(item)}>
+                <Pressable
+                  testID={communication_test_ids.chat_remove_participant}
+                  accessible={true}
+                  accessibilityLabel={communication_test_ids.chat_remove_participant}
+                  onPress={() => removeParticipant(item)}>
                   <Image
                     source={ADD_BUTTON}
                     style={TechnicianListStyles.addButton(iconSize)}

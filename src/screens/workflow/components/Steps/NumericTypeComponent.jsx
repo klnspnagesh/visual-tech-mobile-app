@@ -377,7 +377,12 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   const selectedStartTimeFun = date => {
       const formattedTime = moment(date).format('hh:mm A');
 
-      if (item?.numeric_unit === 'Timeframe' && localDateAndTime.selectedEndTime) {
+      const hasStartEndTimePicker =
+        item?.numeric_unit === 'Timeframe' ||
+        item?.numeric_unit === 'Time' ||
+        item?.numeric_unit === 'Date Range';
+
+      if (hasStartEndTimePicker && localDateAndTime.selectedEndTime) {
         const endTimeStr = localDateAndTime.selectedEndTime.join(' ');
         const startMoment = moment(formattedTime, 'hh:mm A');
         const endMoment = moment(endTimeStr, 'hh:mm A');
@@ -464,28 +469,34 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
      const selectedEndTimeFun = date => {
         const formattedTime = moment(date).format('hh:mm A').split(' ');
+        const endTimeStr = formattedTime.join(' ');
+        const endMoment = moment(endTimeStr, 'hh:mm A');
+
         if (item?.numeric_unit === 'Timeframe') {
           const maxMoment = moment('11:59 PM', 'hh:mm A');
-          const endTimeStr = formattedTime.join(' ');
-          const endMoment = moment(endTimeStr, 'hh:mm A')
-    
+
           if (endMoment.isAfter(maxMoment)) {
             setShowMessage('End time cannot go past 11:59 PM');
             setMessageModalVisible(true);
             setEndTimeModalIsVisible(false);
             return;
           }
-    
-          if (localDateAndTime.selectedStartTime) {
-            const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
-            const startMoment = moment(startTimeStr, 'hh:mm A');
-    
-            if (endMoment.isSameOrBefore(startMoment)) {
-              setShowMessage('End time must be later than start time');
-              setMessageModalVisible(true);
-              setEndTimeModalIsVisible(false);
-              return;
-            }
+        }
+
+        const hasStartEndTimePicker =
+          item?.numeric_unit === 'Timeframe' ||
+          item?.numeric_unit === 'Time' ||
+          item?.numeric_unit === 'Date Range';
+
+        if (hasStartEndTimePicker && localDateAndTime.selectedStartTime) {
+          const startTimeStr = localDateAndTime.selectedStartTime.join(' ');
+          const startMoment = moment(startTimeStr, 'hh:mm A');
+
+          if (endMoment.isSameOrBefore(startMoment)) {
+            setShowMessage('End time must be later than start time');
+            setMessageModalVisible(true);
+            setEndTimeModalIsVisible(false);
+            return;
           }
         }
         setLocalDateAndTime({
@@ -1106,7 +1117,7 @@ const isGeneralTextInput =
                               style={styles.contentCenterWithML10}>
                               <Text
                                 style={styles.selectStartTimeMedium}>
-                                Between
+                                To
                               </Text>
                             </View>
                           </View>
@@ -1201,8 +1212,8 @@ const isGeneralTextInput =
                           <View
                             style={styles.selectStartTime}>
                             <Text
-                              style={styles.selectStartTimeMedium}>
-                              Between
+                              style={[styles.selectStartTimeMedium, { paddingHorizontal: 10 }]}>
+                              To
                             </Text>
                           </View>
                           <Pressable
@@ -1360,7 +1371,7 @@ const isGeneralTextInput =
                             )}
                           </View>
                           <View style={styles.alignJustifyCenters}>
-                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>Between</Text>
+                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>To</Text>
                           </View>
                           <Pressable
                             onPress={openEndTimeModal}>
@@ -1450,7 +1461,7 @@ const isGeneralTextInput =
 
                 <View style={[WorkFlowStyles.textInptStyle, styles.dateDisplay(item?.numeric_type)]}>
                   <View style={WorkFlowStyles.searchandtextView}>
-                    <View style={{width:'100%'}}>
+                    <View>
                       {item?.numeric_type === 'Time' ? (
                           item?.numeric_unit === 'Hours' ||
                             item?.numeric_unit === 'Minutes' ||
@@ -1460,6 +1471,8 @@ const isGeneralTextInput =
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
                                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                      accessible={true}
+                                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
@@ -1535,8 +1548,8 @@ const isGeneralTextInput =
                                     )}
                                   </View>
                                 </View>
-                                <View>
-                                  <Text style={styles.betweenTextStyle}>Between</Text>
+                                <View style={[styles.alignJustifyCenters, styles.timeFrameToLabel]}>
+                                  <Text style={styles.betweenTextStyle}>To</Text>
                                 </View>
                                 <View style={styles.flexRowAlignCenter}>
                                   <Pressable disabled={statusData?.complete_status == 1} onPress={openEndTimeModal}>
@@ -1566,6 +1579,8 @@ const isGeneralTextInput =
                             <Pressable onPress={KeyboradCloseForTimeOrDate} activeOpacity={0.8}>
                               <TextInput
                                 testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                accessible={true}
+                                accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
                                 pointerEvents="none"
@@ -1583,6 +1598,8 @@ const isGeneralTextInput =
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
                               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessible={true}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1622,6 +1639,8 @@ const isGeneralTextInput =
                             <Text style={styles.mr2}>Max:</Text>
                             <TextInput
                               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessible={true}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1762,6 +1781,8 @@ const isGeneralTextInput =
   <>
     <CustomTextInputField
       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+      accessible={true}
+      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
       value={textInputValue}                  // ← state, not getDisplayValue
       onChangeText={onChangeInputText}
       onFocus={onFocusTextInput}
@@ -1780,6 +1801,8 @@ const isGeneralTextInput =
   //  KEEP OLD INPUT FOR EVERYTHING ELSE
   <TextInput
     testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+    accessible={true}
+    accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
     style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
     onFocus={onFocusInput}
     editable={statusData?.complete_status != 1}
@@ -1877,6 +1900,8 @@ const isGeneralTextInput =
 
               {startDateModalIsVisible && (<DateTimePickerModal
               testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+              accessible={true}
+              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
                          modalPropsIOS={styles.modalPropsIOS}
@@ -1908,6 +1933,8 @@ const isGeneralTextInput =
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
                       testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                      accessible={true}
+                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
                                  modalPropsIOS={styles.modalPropsIOS}
@@ -2020,6 +2047,8 @@ const isGeneralTextInput =
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
                             testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            accessible={true}
+                            accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
           isVisible={seperateTimeModalIsVisible}
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}
@@ -2145,10 +2174,11 @@ const styles = StyleSheet.create({
   dateDisplay: (numeric_type) => ({
     display: numeric_type === 'Date' || numeric_type === 'Date/Time' ? 'none' : 'flex',
   }),
-  timeFrameInnerView: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  timeFrameInnerView: { flexDirection: 'row', alignItems: 'center' },
+  timeFrameToLabel: { marginVertical: 6 },
   timerFrameText: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: Colors.black },
   timeFrameTextwithColor: { fontSize: 15, fontFamily: FontsFamily.SOFIAPRO, color: '#CCC' },
-  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM },
+  betweenTextStyle: { fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM, textAlign: 'center' },
   rowGap: { flexDirection: 'row', gap: 12 },
   ml4: { marginLeft: 4 },
   width58p: { width: "57%" },
