@@ -100,9 +100,6 @@ PODS:
     - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
     - MLImage (= 1.0.0-beta7)
     - MLKitCommon (~> 13.0)
-  - MMKV (2.0.2):
-    - MMKVCore (~> 2.0.2)
-  - MMKVCore (2.0.2)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
     - nanopb/encode (= 3.30910.0)
@@ -1433,9 +1430,6 @@ PODS:
     - React-jsiexecutor
     - React-RCTFBReactNativeSpec
     - ReactCommon/turbomodule/core
-  - react-native-background-downloader (3.2.6):
-    - MMKV (~> 2.0.2)
-    - React-Core
   - react-native-blob-util (0.24.7):
     - DoubleConversion
     - glog
@@ -1484,7 +1478,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compdfkit-pdf (2.6.2):
+  - react-native-compdfkit-pdf (2.6.5):
     - ComPDFKit
     - ComPDFKit_Tools
     - DoubleConversion
@@ -1510,7 +1504,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compressor (1.13.0):
+  - react-native-compressor (1.18.1):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1721,30 +1715,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - SwiftUIIntrospect (~> 1.0)
     - Yoga
-  - react-native-pdf (6.7.7):
-    - DoubleConversion
-    - glog
-    - hermes-engine
-    - RCT-Folly (= 2024.11.18.00)
-    - RCTRequired
-    - RCTTypeSafety
-    - React-Core
-    - React-debug
-    - React-Fabric
-    - React-featureflags
-    - React-graphics
-    - React-hermes
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/bridging
-    - ReactCommon/turbomodule/core
-    - Yoga
   - react-native-progress-bar-android (1.0.5):
     - React
   - react-native-safe-area-context (5.6.1):
@@ -1846,7 +1816,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-skia (1.12.4):
+  - react-native-skia (2.6.2):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2437,7 +2407,7 @@ PODS:
     - React-Core
     - React-RCTImage
     - TOCropViewController (~> 2.7.4)
-  - RNKeychain (9.2.3):
+  - RNKeychain (10.0.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2835,7 +2805,6 @@ DEPENDENCIES:
   - React-logger (from `../node_modules/react-native/ReactCommon/logger`)
   - React-Mapbuffer (from `../node_modules/react-native/ReactCommon`)
   - React-microtasksnativemodule (from `../node_modules/react-native/ReactCommon/react/nativemodule/microtasks`)
-  - "react-native-background-downloader (from `../node_modules/@kesha-antonov/react-native-background-downloader`)"
   - react-native-blob-util (from `../node_modules/react-native-blob-util`)
   - "react-native-cameraroll (from `../node_modules/@react-native-camera-roll/camera-roll`)"
   - "react-native-compdfkit-pdf (from `../node_modules/@compdfkit_pdf_sdk/react_native`)"
@@ -2852,7 +2821,6 @@ DEPENDENCIES:
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-orientation-locker (from `../node_modules/react-native-orientation-locker`)
   - react-native-pager-view (from `../node_modules/react-native-pager-view`)
-  - react-native-pdf (from `../node_modules/react-native-pdf`)
   - "react-native-progress-bar-android (from `../node_modules/@react-native-community/progress-bar-android`)"
   - react-native-safe-area-context (from `../node_modules/react-native-safe-area-context`)
   - react-native-shake (from `../node_modules/react-native-shake`)
@@ -2928,8 +2896,6 @@ SPEC REPOS:
     - MLKitBarcodeScanning
     - MLKitCommon
     - MLKitVision
-    - MMKV
-    - MMKVCore
     - nanopb
     - PromisesObjC
     - SDWebImage
@@ -3025,8 +2991,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon"
   React-microtasksnativemodule:
     :path: "../node_modules/react-native/ReactCommon/react/nativemodule/microtasks"
-  react-native-background-downloader:
-    :path: "../node_modules/@kesha-antonov/react-native-background-downloader"
   react-native-blob-util:
     :path: "../node_modules/react-native-blob-util"
   react-native-cameraroll:
@@ -3059,8 +3023,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-orientation-locker"
   react-native-pager-view:
     :path: "../node_modules/react-native-pager-view"
-  react-native-pdf:
-    :path: "../node_modules/react-native-pdf"
   react-native-progress-bar-android:
     :path: "../node_modules/@react-native-community/progress-bar-android"
   react-native-safe-area-context:
@@ -3205,8 +3167,6 @@ SPEC CHECKSUMS:
   MLKitBarcodeScanning: 72c6437f13a900833b400136be53a8a5d86f42fa
   MLKitCommon: 26b779f072a182c1603d4c88a101c350cac837b1
   MLKitVision: fa8dea9012ac59497c79ddbe9ebf32051047ac4c
-  MMKV: 3eacda84cd1c4fc95cf848d3ecb69d85ed56006c
-  MMKVCore: 508b4d3a8ce031f1b5c8bd235f0517fb3f4c73a9
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
@@ -3240,11 +3200,10 @@ SPEC CHECKSUMS:
   React-logger: 514fac028fee60c84591f951c7c04ba1c5023334
   React-Mapbuffer: fae8da2c01aeb7f26ad739731b6dba61fd02fd97
   React-microtasksnativemodule: 20454ffccff553f0ee73fd20873aa8555a5867fb
-  react-native-background-downloader: 7a76696349e775fabe8e140cd4e9eff46bbce0c5
   react-native-blob-util: 4d1e0be3d316aea136cdcdfdace0b2cadf6e22fa
   react-native-cameraroll: d4bf8b5779bd092f657b6ff4ee7b5594a7b9ac8c
-  react-native-compdfkit-pdf: a9baa834291b4153d0b4dd6fac20520b8ffc61fe
-  react-native-compressor: e5d28c8962d4d32e1739d5ded307822127eb611f
+  react-native-compdfkit-pdf: 53d4f4b6815c88619ceba3479d45e655741cdc61
+  react-native-compressor: 7df32344e7212e41bfe6b062b64429763fe47f60
   react-native-document-picker: 83d9d2da9f2708162da3b92b87421182425e4487
   react-native-document-scanner-plugin: a852d8a2591da259a5610055c1f0fb58e3f40693
   react-native-exif: 920a3f36bff72631a5ce8f416b657e12f67e42c8
@@ -3257,11 +3216,10 @@ SPEC CHECKSUMS:
   react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
   react-native-orientation-locker: cc6f357b289a2e0dd2210fea0c52cb8e0727fdaa
   react-native-pager-view: 3d9b8b1aa121bf71af13fe7d7bdb83e864d39560
-  react-native-pdf: 36118ab1926ea47ea8de8b1b8f681b69e3afc7d3
   react-native-progress-bar-android: 70caf8832e7a6378a3340bc81f361f65ad406a54
   react-native-safe-area-context: 895c49ee2613865f90318789be89a8e286fe7b69
   react-native-shake: 8cb0150e0d25b57be8bf22d801d17ea7d05213d1
-  react-native-skia: f1f399715fb00914e41eb409d27b502236d9beb6
+  react-native-skia: 07ab3fd7e10cb8e37a4a6767cd45e78ad9231b6e
   react-native-sqlite-storage: 0c84826214baaa498796c7e46a5ccc9a82e114ed
   react-native-video: 8b867791128487bf82c9b6070ceddd2697bfabec
   react-native-webview: 1d8659a52cb8b8504f6c965555d1b27bdd313880
@@ -3306,7 +3264,7 @@ SPEC CHECKSUMS:
   RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
   RNGestureHandler: 0397fea67f39d5a2d17fcf4a028e206f7ba098ba
   RNImageCropPicker: d5387003612dd08d52fb062760136e0e473df186
-  RNKeychain: 2bf484cf3cb7daa075095ecd55b5f5b34085b981
+  RNKeychain: 943b4dbceef4b3a310c9122c99d1e5b0bd66b9f3
   RNMLKitBarcodeScanning: a1a23bcc83fea2a94e6b6ceeb3a0ff80d773392f
   RNPermissions: ce63e62fa9451a74955555cb4255222ea4910c67
   RNQrGenerator: 95feb09b4b2ed65f3a4afe795a20beed4b134ab5
