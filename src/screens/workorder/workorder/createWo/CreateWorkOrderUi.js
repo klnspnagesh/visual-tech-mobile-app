@@ -82,7 +82,7 @@ import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
 import { getImageUri, getReadOnlyParams, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
-import { GoogleGenAI } from '@google/genai';
+
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import SaveIcon from '../../../../assets/Images/save.svg';
@@ -1753,19 +1753,7 @@ const scheduledTimeFun = () => {
     try {
       setaiLoading(true); // Show loader before API call
 
-    // const ai = new GoogleGenAI({
-    //   apiKey: secretKeys.aiKey,
-    // });
 
-    // const aiObject = {
-    //   name: workOrderData?.name,
-    //   reason: workOrderData?.reason,
-    //   description: workOrderData?.description,
-    // };
-    // const aiWorkOrderName = await getAiNotesApiHandler(workOrderData?.name);
-    // const workComment = await getAiNotesApiHandler(workOrderData?.work_comment);
-    // const billComment = await getAiNotesApiHandler(workOrderData?.bill_comment);
-    // const aiDescription = await getAiNotesApiHandler(workOrderData?.description);
    const safeCall = async(val) => {
   if (typeof val === 'string' && val.trim()) {
     const response = await getAiNotesApiHandler(val);
