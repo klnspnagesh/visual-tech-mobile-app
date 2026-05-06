@@ -2607,22 +2607,27 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
   setMapModalVisible(false);
 };
 
-
-  const locationIcon = () => {
-    return (
-      <Pressable onPress={handleMaps}>
+const locationIcon = () => {
+  return (
+    <Pressable
+      onPress={handleMaps}
+      hitSlop={{
+        top: 12,
+        bottom: 12,
+        left: 12,
+        right: 12,
+      }}>
       <Icon
         name={'location-outline'}
         size={increaseIconSize(
-          IconSizes.LITTLESMALL,
+          IconSizes.SEMISMALL,
           iconSize,
         )}
         color={'black'}
-        style={{}}
       />
-      </Pressable>
-    )
-  }
+    </Pressable>
+  );
+};
 
   const dateIcon = () => {
     return (

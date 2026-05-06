@@ -116,6 +116,12 @@ const WorkFlowHeaderModal = ({
     }
   }, [title]);
 
+
+  const handleSharePress = async item => {
+  await shareOptionModalFun(item);
+  handleWorkFlowHeaderModal();
+};
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
@@ -269,10 +275,7 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                 testID={workflows_test_ids.workflow_share}
                 accessible={true}
                 accessibilityLabel={workflows_test_ids.workflow_share}
-                  onPress={() => {
-                    shareOptionModalFun(item);
-                    handleWorkFlowHeaderModal();
-                  }}>
+                onPress={() => handleSharePress(item)}>
                   <View style={ToggleSwitchStyles.headerModal}>
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={styles.shareText(fontSize)}>Share</Text>

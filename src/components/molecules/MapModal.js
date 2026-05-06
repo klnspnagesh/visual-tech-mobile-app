@@ -23,7 +23,6 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
   const [searchText, setSearchText] = useState('');
   const [searching, setSearching] = useState(false);
   const [mapType, setMapType] = useState('standard');
-  const [streetViewVisible, setStreetViewVisible] = useState(false);
   const [locating, setLocating] = useState(false);
   const [showMarker, setShowMarker] = useState(true);
   const [isCurrentLocation, setIsCurrentLocation] = useState(false);
@@ -115,12 +114,6 @@ const handleCurrentLocation = async () => {
       return;
     }
 
-    if (!Geolocation) {
-      Alert.alert('Geolocation not available');
-      setLocating(false);
-      return;
-    }
-
     const onSuccess = (position) => {
       if (!position?.coords) {
         setLocating(false);
@@ -130,7 +123,7 @@ const handleCurrentLocation = async () => {
 
       const { latitude, longitude } = position.coords;
 
-      if (!latitude || !longitude) {
+      if (latitude == null || longitude == null) {
         setLocating(false);
         Alert.alert('Invalid coordinates');
         return;
@@ -215,7 +208,7 @@ const handleCurrentLocation = async () => {
     <Modal
       visible={visible}
       animationType="slide"
-      onRequestClose={() => streetViewVisible ? setStreetViewVisible(false) : onClose()}
+      onRequestClose={onClose}
     >
       <View style={{ flex: 1 }}>
 
@@ -355,21 +348,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.35, shadowRadius: 4, elevation: 6,
   },
-  pegmanBtn: {
-    position: 'absolute', bottom: 100, right: 16,
-    backgroundColor: '#FFC107', width: 52, height: 52, borderRadius: 26,
-    justifyContent: 'center', alignItems: 'center',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.35, shadowRadius: 4, elevation: 6,
-  },
-  svLoader: {
-    ...StyleSheet.absoluteFillObject,
-    justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.6)',
-  },
-  svBackBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.85)', paddingVertical: 14, gap: 6,
-  },
-  svBackTxt: { color: '#fff', fontSize: 15, fontWeight: '600' },
 });
 
 export default MapModal;

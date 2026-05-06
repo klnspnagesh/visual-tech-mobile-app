@@ -462,7 +462,8 @@ const Login = ({ navigation }) => {
           </View>
 
           <View style={LoginStyles.pinforgot(orientation, true)}>
-            <View style={styles.rowCenter}>
+            <Pressable style={styles.rowCenter} 
+            onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
                 txtStyle={LoginStyles.pin(fontSize)}
                 text={Strings.TRAINING}
@@ -471,7 +472,7 @@ const Login = ({ navigation }) => {
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
-            </View>
+            </Pressable>
             {/* {true && (
               <View>
                 <Pressable
