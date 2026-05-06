@@ -2078,9 +2078,9 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromSponsor = async(key) =>{
+const getCountryFromSponsor = async() =>{
   try{
-  const DivisionCountryPlace = await getUserFromStorageAsync(key)
+  const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.SPONSOR_COUNTRY];
   const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
   const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
@@ -2174,7 +2174,7 @@ const getCountryFromSponsor = async(key) =>{
       Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromSponsor(Strings.SPONSOR_COUNTRY);
+      const countryValue = await getCountryFromSponsor();
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),

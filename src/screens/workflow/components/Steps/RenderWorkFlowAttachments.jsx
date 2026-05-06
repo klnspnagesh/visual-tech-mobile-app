@@ -228,7 +228,7 @@ const PostAttachmentMedia = async (data, type) => {
   if (!data || Object.keys(data).length === 0) return;
   try {
     const uuidNo    = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
+
 
     // Camera gives path, gallery gives uri — handle both
     const resolvedUri = data.path || data.uri;
@@ -301,7 +301,7 @@ const PostAttachmentMedia = async (data, type) => {
       item,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
-      conpanyId,
+  
     );
   } catch (error) {}
 };
@@ -311,7 +311,7 @@ const handlePostUpdate = async (
   img,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
-  conpanyId
+ 
 ) => {
   const completeStepLevel = completeStepRef.current;
 
@@ -346,7 +346,7 @@ const handlePostUpdate = async (
       img,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
-      conpanyId
+   
     );
   }
 };
@@ -356,7 +356,7 @@ const handlenoteImageFun = (
   item,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
-  conpanyId,
+
 ) => {
   const current = attachmentsRef.current;
 
@@ -389,7 +389,7 @@ const handlenoteImageFun = (
     reference_type: notesTagsTypes?.work_order,
   }]);
 
-  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal);
 };
 
   const executeInBackground = async (
@@ -397,7 +397,7 @@ const handlenoteImageFun = (
     inpObj,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
-    conpanyId,
+
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);

@@ -275,14 +275,7 @@ const Login = ({ navigation }) => {
       [Strings.PHONENBR]: responseData?.contact_number
     };
    setLoginDetails(storageData);
-    // for (const [key, value] of Object.entries(storageData)) {
-    //   await saveUserInLocalStorageAsync(value, key);
-    // }
-    // for (const [key, value] of Object.entries(storageData)) {
-    //   await saveUserInLocalStorageAsync(value, key);
-    // }
-    // const appVersion = DeviceInfo.getVersion();
-    // await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
+
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
       const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);

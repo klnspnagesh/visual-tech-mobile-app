@@ -21,7 +21,6 @@ import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constant
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import { getLicense } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';

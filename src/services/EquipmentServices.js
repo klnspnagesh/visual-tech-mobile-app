@@ -863,7 +863,7 @@ export const updateWorkorderflowEquipment = async (
   woWfId,
   sono,
 ) => {
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const userId =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // 1. UPDATE workflow

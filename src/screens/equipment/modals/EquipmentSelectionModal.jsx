@@ -10,7 +10,7 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+
 import db from '../../../sqlDatabase/SqliteMainDb';
 import AddEquipmentCard from '../components/AddEquipmentCard';
 import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
