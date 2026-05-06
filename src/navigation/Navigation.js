@@ -63,7 +63,7 @@ import CustInfo from '../screens/customer/info/CustInfo';
 import CustLibrary from '../screens/customer/library/CustLibrary';
 import CustSettings from '../screens/customer/settings/CustSettings';
 import SupportChats from '../screens/workorderdetails/modals/SupportChats';
-import MyPDFViewer from '../components/Pdfview';
+
 import DbTransaction from '../sqlDatabase/LocalDbComponents/DbTransaction';
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
@@ -499,14 +499,7 @@ const HomepageStack = () => (
         headerShown: false,
       }}
     />
-    <Stack.Screen
-      name={PDFVIEW}
-      component={MyPDFViewer}
-      options={{
-        headerShown: true,
-        headerTitleAlign: 'center',
-      }}
-    />
+
     <Stack.Screen
       name={PDFCOMVIEW}
       component={PdfComView}
