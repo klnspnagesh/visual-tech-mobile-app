@@ -16,7 +16,6 @@ const EquipAttachmentModal = ({
   onClose,
   onCameraPress,
   onGalleryPress,
-  onTesseractPress,
   onNativeScanPress,
   isConnected,
 }) => {
@@ -59,17 +58,6 @@ const EquipAttachmentModal = ({
                 />
               </View>
               <Text style={styles.optionText(fontSize)}>Gallery</Text>
-            </Pressable>
-
-            <Pressable onPress={onTesseractPress} style={styles.option}>
-              <View style={styles.iconWrapper}>
-                <Icon
-                  name="document-text-outline"
-                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                  color={Colors.white}
-                />
-              </View>
-              <Text style={styles.optionText(fontSize)}>Tesseract OCR</Text>
             </Pressable>
 
             <Pressable onPress={onNativeScanPress} style={styles.option}>

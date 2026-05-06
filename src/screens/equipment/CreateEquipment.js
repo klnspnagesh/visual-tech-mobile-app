@@ -58,7 +58,6 @@ const CreateEquipment = ({ route, navigation }) => {
   const [errorModal, setErrorModal] = useState(false);
   const [equipAttachModal, setEquipAttachModal] = useState(false);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
-  const [tesseractVisible, setTesseractVisible] = useState(false);
   const [nativeScanVisible, setNativeScanVisible] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
@@ -495,8 +494,6 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             setCameraVisible={setCameraVisible}
             openGallery={showGalleryModal}
             setShowGalleryModal={setShowGalleryModal}
-            openTesseractCamera={tesseractVisible}
-            setTesseractVisible={setTesseractVisible}
             openNativeScan={nativeScanVisible}
             setNativeScanVisible={setNativeScanVisible}
             registerScrollToTop={setScrollToTop}

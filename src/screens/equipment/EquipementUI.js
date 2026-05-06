@@ -85,12 +85,11 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import OcrResultModal from './modals/OcrResultModal';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
-import TesseractOcr from 'react-native-tesseract-ocr';
 import TextRecognition, { TextRecognitionScript } from '@react-native-ml-kit/text-recognition';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
-import { uploadDataplate } from '../../services/AIServices';
+import { uploadDataplate, uploadDataplateOcr } from '../../services/AIServices';
 import { analyzeDataplate } from '../../utils/DataplateAnalyzer';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -121,8 +120,6 @@ const EquipementUI = ({
   setCameraVisible,
   openGallery,
   setShowGalleryModal,
-  openTesseractCamera,
-  setTesseractVisible,
   openNativeScan,
   setNativeScanVisible,
   registerScrollToTop,
@@ -1004,35 +1001,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
    
   }, [openCamera,openGallery]);
 
-  React.useEffect(() => {
-    const processTesseractScan = async () => {
-      eqptScanLoader(true);
-      try {
-        const { scannedImages } = await DocumentScanner.scanDocument();
-        if (scannedImages && scannedImages.length > 0) {
-          const lastImage = scannedImages[scannedImages.length - 1];
-          const base64Image = await RNFS.readFile(lastImage, 'base64');
-          handleclose();
-          HandleCloseErrorModal();
-          closeEqAttachModal();
-          const tessPath = lastImage.replace('file://', '');
-          const ocrText = await TesseractOcr.recognize(tessPath, 'LANG_ENGLISH', {});
-          await recognizeText(base64Image, lastImage, ocrText || null);
-        } else {
-          setEquiScanModal(true);
-        }
-      } catch (error) {
-        Alert.alert('Tesseract OCR Error', error.message || 'Failed to process image.');
-      } finally {
-        setTesseractVisible(false);
-        eqptScanLoader(false);
-      }
-    };
-
-    if (openTesseractCamera) {
-      processTesseractScan();
-    }
-  }, [openTesseractCamera]);
 
   React.useEffect(() => {
     const processNativeScan = async () => {
@@ -1104,6 +1072,16 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   const recognizeText = async (base64Image, _uri, ocrText = null) => {
     try {
       if (ocrText !== null) {
+        if (IsConnected) {
+          const apiResponse = await uploadDataplateOcr(ocrText);
+          eqptScanLoader(false);
+          if (apiResponse?.success && apiResponse?.data) {
+            const resultObject = apiResponse.data?.text?.result || apiResponse.data;
+            setOcrPendingData({ resultObject, rawOcrText: null, base64Image, _uri });
+            setOcrResultModalVisible(true);
+            return;
+          }
+        }
         const { fields, isValid } = analyzeDataplate(ocrText);
         eqptScanLoader(false);
         if (isValid) {
@@ -2530,10 +2508,6 @@ const dropdownErrorModalScroll = (fieldRef) => {
             }}
             onGalleryPress={() => {
               setShowGalleryModal(!openGallery);
-            }}
-            onTesseractPress={() => {
-              closeEqAttachModal();
-              setTesseractVisible(true);
             }}
             onNativeScanPress={() => {
               closeEqAttachModal();
