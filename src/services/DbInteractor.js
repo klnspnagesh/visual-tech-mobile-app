@@ -22,6 +22,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
 import {
@@ -393,6 +394,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_STEP_COMPLETE:
       await UpdateTransactionFun(transID, data?.work_order_workflow_step_id || clientId, JSON.stringify(data), data?.work_order_workflow_step_id);
       await updateStepCompleteOffline(data);
+
+      if (data?.workflow_response?.length > 0) {
+        if (data?.updated_workflows?.length > 0) {
+          await bulkUpdateUsers(data.updated_workflows);
+        }
+        await reconcileOfflineAutomationWfs(data.workflow_response);
+      }
       break;
 
     case transactionType.TYPE_WORKFLOW_ORDER:
@@ -481,8 +489,28 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       GconsoleWarning('No Switch Type Matched:', type);
       break;
   }
-  // await uploadTransactions();
-  // EventRegister.emit('check-sync-status');
+};
+
+
+const reconcileOfflineAutomationWfs = async workflowResponse => {
+  for (const wf of workflowResponse) {
+    const realId = wf?.WoWorkflow?.work_order_workflow_id;
+    const workflowId = wf?.WoWorkflow?.workflow_id;
+    const workOrderId = wf?.WoWorkflow?.work_order_id;
+    if (!realId || !workflowId || !workOrderId) continue;
+    await new Promise(resolve => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE work_order_workflow
+           SET work_order_workflow_id = ?, exchangeId = 1
+           WHERE work_order_id = ? AND workflow_id = ? AND exchangeId = 0`,
+          [realId, workOrderId, workflowId],
+          () => resolve(),
+          () => { resolve(); return false; },
+        );
+      });
+    });
+  }
 };
 
 export const getTransactions = () => {

@@ -344,6 +344,7 @@ export const UpdateWorkorderstep = async inpObj => {
 
     if(!isConnected){
       await insertTransactionFromObject(transaction_object);
+      return;
     }
 
     const res = await ReactNativeBlobUtil.fetch(
@@ -440,14 +441,14 @@ export const updateLocalDbWorkOrderStep = async (
   choiceResult,
 ) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  if (!isConnected) {
+  if (!isConnected && typeof choiceResult !== 'object') {
     choiceResult = {
       choice_result: Number(choiceResult),
       work_order_workflow_ids: [],
       workflows_name: [],
-    }
+    };
   }
-  choiceResult = choiceResult ? JSON.stringify(choiceResult) : choiceResult
+  choiceResult = choiceResult ? JSON.stringify(choiceResult) : choiceResult;
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -490,7 +491,8 @@ export const deleteWorkFlowAsync = async (
       // exchangeId: '',
     }
     if (!isConnected) {
-      insertTransactionFromObject(transaction_object);
+      await insertTransactionFromObject(transaction_object);
+      return;
     }
     const headers = {
       'Content-Type': CONTENT_TYPE,
