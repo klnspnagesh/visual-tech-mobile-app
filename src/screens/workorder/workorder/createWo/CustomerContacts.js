@@ -148,10 +148,7 @@ try {
       setCreateContactModal(false);
       // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
-        let responseData = {};
-        if(isConnected){
-          responseData = await updateWoPrimaryContact(route?.params?.woNo,selectedItem.contact_id);
-        }
+        const responseData = await updateWoPrimaryContact(route?.params?.woNo, selectedItem.contact_id, isConnected);
         const dbResponse = await updateWorkOrderContactId(
           MathTruncStringHandler(route?.params?.woNo),
           MathTruncStringHandler(responseData?.data?.contact_id || selectedItem.contact_id)

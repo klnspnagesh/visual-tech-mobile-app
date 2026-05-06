@@ -23,7 +23,7 @@ import {
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
 import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import db from '../sqlDatabase/SqliteMainDb';
-import {notesTagsTypes, transactionType} from '../utils/constants';
+import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
 import {
   InsertUpDateRecentViewAfterAsyn,
   upDateRecentViewAfterAsyn,
@@ -34,6 +34,7 @@ import {
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
+import { updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -401,6 +402,32 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.UPDATE_WO_PRIMARY_CONTACT:
+      await UpdateTransactionFun(
+        transID,
+        data?.contact_id,
+        JSON.stringify(data),
+        data?.contact_id,
+      );
+      const contactItem = await updateWorkOrderContactId(
+        MathTruncStringHandler(data?.work_order_id),
+        MathTruncStringHandler(data?.contact_id)
+      );
+      const { upsertContactById } = useWorkOrderListStore.getState();
+      const contact = contactItem?.data || {};
+      const fullName = contact?.name?.split(' ')
+      upsertContactById({
+        contact_id: contact?.contact_id,
+        first_name: contact?.first_name || fullName[0],
+        last_name: contact?.last_name || fullName[1],
+        telephone: contact?.telephone,
+        email: contact?.email,
+        note: contact?.note,
+        picture: contact?.picture,
+        name: contact?.name,
+      }, data?.work_order_id);
+      break;
+
     case transactionType.TYPE_DELETE_NOTES:
       await UpdateTransactionFunOfflineDelete(
         transID, // zero
@@ -477,7 +504,8 @@ export const getTransactions = () => {
             WHEN table_name = 'attachment' THEN 9
             WHEN table_name = 'step complete' THEN 10
             WHEN table_name = 'workflow_complete' THEN 11
-            ELSE 12
+            WHEN table_name = 'update_workorder_primary_contact' THEN 12
+            ELSE 13
           END,
           priority ASC
          LIMIT 1;`,
@@ -717,8 +745,9 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                   ...parsedData,
                   work_order: serverId,
                 })
-              }
-               else if (transData?.table_name === 'tags') {
+              } else if (transData?.table_name === tableName.update_workorder_primary_contact) {
+                requestUrl = requestUrl?.replace(clientUuid, serverId);
+              } else if (transData?.table_name === 'tags') {
                 let json;
                 try {
                   json = JSON.parse(transData?.transaction_data || '{}');
