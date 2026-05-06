@@ -5,15 +5,12 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  ninePackUrl,
-  TOKEN,
   action,
   equipement_type,
   manufacture_type,
   referenceType,
   notesTagsTypes,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from './LocalStorage';
 import NetInfo from '@react-native-community/netinfo';
 import {
   deleteEquipmentByIdLocal,
@@ -331,28 +328,7 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
   }
 };
 
-// export const updateWoWfEquipment = async request_body => {
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const res = await ReactNativeBlobUtil.fetch(
-//         APIMETHODS.PUT,
-//         Environment.ninePackUrl +
-//           `/equipment/equipments/upDateworkflowEquipment`,
-//         {
-//           'Content-Type': CONTENT_TYPE,
-//           Accept: ACCEPT,
-//           Authorization: `Bearer ${token}`,
-//         },
-//         JSON.stringify(request_body),
-//       )
-//       .then(resp => resp.json())
-//       .then(resJson => {
-//         return resJson;
-//       })
-//       .catch(_err => {});
-//     return res;
-//   } catch (error) {}
-// };
+
 
 export const updateWoWfEquipment = async inputObj => {
   try {
@@ -887,7 +863,7 @@ export const updateWorkorderflowEquipment = async (
   woWfId,
   sono,
 ) => {
-  const userId = await getUserFromStorageAsync(Strings.TECH_ID);
+    const userId =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       // 1. UPDATE workflow

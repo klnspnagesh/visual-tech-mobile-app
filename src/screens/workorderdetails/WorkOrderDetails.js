@@ -17,7 +17,10 @@ import {
 } from 'accordion-collapse-react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WoDetailsStyles } from './WoDetailsStyles';
-import { getSponsorCountry, getUserFromStorageAsync } from '../../services/LocalStorage';
+import NotesItem from './NotesItem';
+import moment from 'moment';
+import { getSponsorCountry } from '../../services/LocalStorage';
+import { getWorkorderDetailsasync } from '../../services/WorkOrderService';
 
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';

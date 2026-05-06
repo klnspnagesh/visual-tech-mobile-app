@@ -54,7 +54,6 @@ import AddTechnician from '../screens/communication/Chats/AddTechnician';
 import AddEmail from '../screens/communication/Emails/AddEmail';
 import ChatScreen from '../screens/communication/Chats/ChatScreen/ChatScreen';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../services/LocalStorage';
@@ -105,9 +104,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 
 const Stack = createNativeStackNavigator();
 
-const AuthStack = ({route, routeCallBack}) => {
-  const state = UseAppContext();
-  const {hasPin, usePasswordLogin} = state;
+const AuthStack = ({route}) => {
 
   const [storedPassCode, setstoredPassCode] = React.useState('');
  
@@ -130,7 +127,7 @@ const AuthStack = ({route, routeCallBack}) => {
           name={ENTERPASSCODE}
           initialParams={{route: route?.params}}
           options={{headerShown: false}}>
-          {props => <EnterPassCode {...props} routeCallBack={routeCallBack} />}
+          {props => <EnterPassCode {...props} />}
         </Stack.Screen>
       ) : (
         <Stack.Screen
@@ -148,17 +145,17 @@ const AuthStack = ({route, routeCallBack}) => {
         options={{
           headerShown: false,
         }}
-      >{props => <ForgetPassword {...props} routeCallBack={routeCallBack} />}</Stack.Screen>
+      >{props => <ForgetPassword {...props} />}</Stack.Screen>
       <Stack.Screen
         name={RESET_PASSWORD}
         initialParams={{route: route?.params}}
         options={{
           headerShown: false,
         }}
-      >{props => <ResetPassword {...props} routeCallBack={routeCallBack} />}</Stack.Screen>
+      >{props => <ResetPassword {...props} />}</Stack.Screen>
       
         <Stack.Screen name={'PinLogin'}  options={{headerShown: false,}}>
-                {props => <PinLogin {...props} routeCallBack={routeCallBack} />}
+                {props => <PinLogin {...props} />}
         </Stack.Screen>
     </Stack.Navigator>
   );
@@ -542,78 +539,31 @@ const HomepageStack = () => (
   </Stack.Navigator>
 );
 
-const Navigation = ({navData}) => {
-  const [user, setUser] = React.useState('');
-  const [initialState, setInitialState] = React.useState(undefined);
+const Navigation = () => {
+  
+  
   const [isReady, setIsReady] = React.useState(false);
-    const [trainingValue, setTrainingValue] = React.useState(false);
 
-  const {isPinVerified, handlePinVerification} = UseAppContext();
+  const {isPinVerified} = UseAppContext();
 
-  const checkUser = async () => {
-    let checked = await getUserFromStorageAsync('isChecked');
-    let id = useLoginDetailsStore()?.[Strings.EMPID];
-    setUser(checked === true ? id : undefined);
-  };
-
-  const extractDate = timestamp => timestamp.split(' ')[0];
-
-  const getTodayDate = () => new Date().toISOString().split('T')[0];
-
-  const deleteNavigationDataHandler = async () => {
-    const savedTimestamp = await getUserFromStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
-    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-    const today = getTodayDate();
-
-    if (savedTimestamp) {
-      const savedDate = extractDate(savedTimestamp);
-
-      if (state && savedDate !== today) {
-        await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-      }
-    }
-  };
 
   // Load saved navigation state and check user when app starts
   React.useEffect(() => {
     const prepare = async () => {
-      let checked = await getUserFromStorageAsync('isChecked');
-      let id = useLoginDetailsStore.getState()?.[Strings.EMPID];
-      setUser(checked === true ? id : undefined);
       setIsReady(true);
     };
-    deleteNavigationDataHandler();
     prepare();
   }, []);
 
   if (!isReady) return null; // or splash
 
-  const routeCallBack = async (isVerified, state) => {
-    handlePinVerification(isVerified);
-    // try {
-    //   const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-
-    //   if (state) {
-    //     setInitialState(state);
-    //   } else {
-    //     setInitialState(undefined);
-    //   }
-    // } catch (e) {
-    //   setInitialState(undefined);
-    // }
-  };
 
   return (
     <>
       {isPinVerified ? (
         <NavigationContainer
           key={'app'}
-          // initialState={navData ?? undefined}
-          onStateChange={async state => {
-            // await saveUserInLocalStorageAsync(state, Strings.PERSISTENCE_KEY);
-          }}>
+          >
           <Stack.Navigator    screenOptions={{
           headerShown: false,
         }}>
@@ -634,7 +584,7 @@ const Navigation = ({navData}) => {
               options={{
                 headerShown: false,
               }}>
-              {props => <AuthStack {...props} routeCallBack={routeCallBack} />}
+              {props => <AuthStack {...props} />}
             </Stack.Screen>
           </Stack.Navigator>
         </NavigationContainer>

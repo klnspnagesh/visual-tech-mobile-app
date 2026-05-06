@@ -27,8 +27,6 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
-  TEXTPLAIN,
-  TOKEN,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';

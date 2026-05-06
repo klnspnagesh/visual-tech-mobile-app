@@ -4,10 +4,8 @@ import {
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
-  TOKEN,
   BEARER_VALUE,
 } from '../utils/constants';
-import {getUserFromStorageAsync} from '../services/LocalStorage';
 import CryptoJS from 'crypto-js';
 
 import NetInfo from '@react-native-community/netinfo';
@@ -84,8 +82,8 @@ export const getWorkorderAttachments = async (
 export const shareFun = async (item,custId) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
-  const Company = await getUserFromStorageAsync('companyId')
-  const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+  const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+  const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();

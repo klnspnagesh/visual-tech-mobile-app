@@ -16,10 +16,10 @@ import { FontsFamily } from '../../utils/Values';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
-const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCallBack}) => {
+const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
   const state = UseAppContext();
   const {handleUsePasswordLoginHide,
-    handleIsFromPinManager} = state;
+    handleIsFromPinManager, handlePinVerification} = state;
   const handleLogout = async () => {
     await clearAsyncStorageExceptMode();
     await clearAllTableData();
@@ -38,7 +38,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail, routeCa
         .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
         .then(data => { });
         handleUsePasswordLoginHide();
-        await routeCallBack(false, undefined);
+        handlePinVerification(false);
         await handleIsFromPinManager(false);
   };
 
