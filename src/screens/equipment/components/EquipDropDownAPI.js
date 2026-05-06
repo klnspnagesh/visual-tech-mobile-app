@@ -7,7 +7,6 @@ import {
   GETEQUIPMENTMANUF_TYPE,
   GET_ALL_TAG_MAINTANACE,
   GET_MAINTENANCE_DATA,
-  TOKEN,
   allCallTypesAssignArr,
   allCitiesAssignArr,
   allCountriesAssignArr,

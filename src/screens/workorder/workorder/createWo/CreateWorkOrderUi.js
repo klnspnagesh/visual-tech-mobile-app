@@ -82,7 +82,7 @@ import WorkOrderErrorModal from '../modals/WorkOrderErrorModal';
 import { getImageUri, getReadOnlyParams, isAtleastOneRequiredAdditionalField } from '../workOrderUtils/WorkOrderUtils';
 import { insertWorkflowData } from '../../../../services/WorkFlowService';
 import CustomSearchDropdown from '../../../../components/CustomSearchDropdown';
-import { GoogleGenAI } from '@google/genai';
+
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 
 import SaveIcon from '../../../../assets/Images/save.svg';
@@ -1647,7 +1647,7 @@ const country = response.country
 
   React.useEffect(() => {
     const fetchData = async () => {
-      const create_contact = await getUserFromStorageAsync('create_contact');
+      const create_contact = useLoginDetailsStore.getState()?.create_contact
       setCreateCnctenable(create_contact);
       try {
         const cusID = await getUserFromStorageAsync('CUST_ID');
@@ -1759,19 +1759,7 @@ const scheduledTimeFun = () => {
     try {
       setaiLoading(true); // Show loader before API call
 
-    // const ai = new GoogleGenAI({
-    //   apiKey: secretKeys.aiKey,
-    // });
 
-    // const aiObject = {
-    //   name: workOrderData?.name,
-    //   reason: workOrderData?.reason,
-    //   description: workOrderData?.description,
-    // };
-    // const aiWorkOrderName = await getAiNotesApiHandler(workOrderData?.name);
-    // const workComment = await getAiNotesApiHandler(workOrderData?.work_comment);
-    // const billComment = await getAiNotesApiHandler(workOrderData?.bill_comment);
-    // const aiDescription = await getAiNotesApiHandler(workOrderData?.description);
    const safeCall = async(val) => {
   if (typeof val === 'string' && val.trim()) {
     const response = await getAiNotesApiHandler(val);
@@ -2096,9 +2084,9 @@ const resolveScheduledTime = (timeValue) => {
   return '';
 };
 
-const getCountryFromSponsor = async(key) =>{
+const getCountryFromSponsor = async() =>{
   try{
-  const DivisionCountryPlace = await getUserFromStorageAsync(key)
+  const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.SPONSOR_COUNTRY];
   const countryObj = countryArry?.find(item=>item?.country_name === DivisionCountryPlace);
   const StatesListByCountryId = await getStatesAync(countryObj?.country_id);
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
@@ -2192,7 +2180,7 @@ const getCountryFromSponsor = async(key) =>{
       Object.keys(reasonTypeobj).length > 0 && setReasonTypeObj([reasonTypeobj])
       const defaultScheduledPref = getValue(ORIGINALWOMASTERFIELDS.WODATE);
       const defaultSheduledTimePref = getValue(ORIGINALWOMASTERFIELDS.WOTIME);
-      const countryValue = await getCountryFromSponsor(Strings.SPONSOR_COUNTRY);
+      const countryValue = await getCountryFromSponsor();
       setWorkOrderData(prev => ({
         ...prev,
         address: getValue(ORIGINALWOMASTERFIELDS.ADDRESS),
