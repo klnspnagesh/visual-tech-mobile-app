@@ -15,16 +15,17 @@ import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
-export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
+export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) => {
   const network = await InternetConnectionCheck();
   const action_type = InpObj?.recent_view_id === 0 ? 'Add' : 'Edit';
   const hasRecentViewId = Boolean(InpObj?.recent_view_id);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const activeUuid = hasRecentViewId ? permanent_uuid : uuidNo
   try {
     let response = {};
     InpObj = {
       ...InpObj,
-      uuid: hasRecentViewId ? InpObj?.recent_view_id : uuidNo,
+      uuid: activeUuid,
       device_local_db_id : 2,
       action : APIMETHODS.POST,
       };
@@ -35,13 +36,12 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
       index_id: hasRecentViewId ? InpObj?.recent_view_id : 0,
       server_sync: false,
       // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
-      client_id: hasRecentViewId ? InpObj?.recent_view_id : uuidNo,
+      client_id: activeUuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(InpObj),
       priority: priorityValc(action_type),
       // exchangeId: '',
     }
-    const transId = await getTransactionIdFun(uuidNo);
     if (network) {
       try {
 
@@ -136,7 +136,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ? , created_date=?, modified_date=?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ? , created_date=?, modified_date=?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ?, user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     response?.data?.recentview?.created_date,
@@ -146,7 +146,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.resolve,
                     offlineData.note,
                     offlineData.work_order_id,
-                    uuidNo,
                     String(user_id),
                     loggedInSponsor,
                     offlineData.recent_view_id,

@@ -52,6 +52,7 @@ export const addWONotesAsync = async (user, sono, inpObj) => {
 };
 
 export const addWorkFlowNotesAsync = async (
+  permanent_uuid_id,
   id,
   wo,
   sono,
@@ -86,7 +87,7 @@ export const addWorkFlowNotesAsync = async (
       index_id: id,
       server_sync: false,
       // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
-      client_id: noteID_exit ? noteID_exit : uuid,
+      client_id: noteID_exit ? permanent_uuid_id : uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inpObj),
       priority: priorityValc(actionType),
@@ -98,7 +99,7 @@ export const addWorkFlowNotesAsync = async (
       device_local_db_id: 0, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: noteID_exit ? noteID_exit : uuid,
+      uuid: noteID_exit ? permanent_uuid_id : uuid,
       reference_type: refType ? refType : type,
       data: inpObj,
     };

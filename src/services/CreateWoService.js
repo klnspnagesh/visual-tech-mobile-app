@@ -47,7 +47,7 @@ export const createWorkOrderasync = async (
 
     const actionTypeAdd = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
     const actionType = actionTypeAdd ? transactionType?.TYPE_ADD : transactionType?.TYPE_EDIT
-    const activeUuid = route?.params?.uuid_id || uuid;
+    const activeUuid = !actionTypeAdd ? createWorkOrderData?.uuid_id : uuid;
     const transaction_object = {
         table_name: tableName?.work_order,
         transaction_type: actionType,

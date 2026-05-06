@@ -63,7 +63,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               if (selectResults.rows.length > 0) {
                 // note_id exists, perform an update
                 tx.executeSql(
-                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ?, userDetails = ? WHERE note_id = ?',
+                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, transaction_id = ?, userDetails = ? WHERE note_id = ?',
                   [
                     it.note_id,
                     it.workorder_id,
@@ -76,7 +76,6 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.created_date || '',
                     it.modified_by || '',
                     it.modified_date || '',
-                    it.uuid_id,
                     it.transaction_id,
                     it?.userDetails,
                     it.note_id,

@@ -28,6 +28,7 @@ import {
   createworkorderUI_keys,
   getCountryCodeFromName,
   notesTagsTypes,
+  transactionType,
   workorderErrorModal,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
@@ -112,7 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnWorkorderId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
@@ -338,7 +339,11 @@ const roundUpToNextHalfHour = timeString => {
     const formattedscheduledTime = roundUpToNextHalfHour(
       CombinedScheduledTime.format('hh:mm A')
     );
-
+    const newWorkorder = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
+    let existed_uuid = '';
+    if(!newWorkorder){
+      existed_uuid = await getUUidBasedOnWorkorderId(route?.params?.sono);
+    }
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
         acc[field?.master_field] = field?.value || '';
@@ -374,7 +379,9 @@ const roundUpToNextHalfHour = timeString => {
         contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
           ? customerContact?.contact_id ?? 0
           : 0,
-        uuid_id: uuid,
+        uuid_id: newWorkorder
+          ? uuid
+          : existed_uuid,
         show_on_grid: true,
         work_order_type:
           workOrderData?.work_order_type ||

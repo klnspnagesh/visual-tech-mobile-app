@@ -1256,4 +1256,30 @@ export const getOpenAssignDataViaWoid = async (workOrderId) => {
     });
   });
 };
-``
+
+export const getUUidBasedOnWorkorderId = async woId => {
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT uuid_id FROM work_order WHERE work_order_id = ? AND sponsor_id = ?',
+          [woId, loggedInSponsor],
+          (_, {rows}) => {
+            if (rows.length > 0) {
+              resolve(rows?.item(0)?.uuid_id);
+            } else {
+              resolve('');
+            }
+            
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

@@ -174,6 +174,7 @@ const AddEditNoteNewModal = React.memo(({
               title: '',
             };
             const response = await addWorkFlowNotesAsync(
+              item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
               sono || 0,
@@ -230,6 +231,7 @@ const AddEditNoteNewModal = React.memo(({
               };
 
               const offlineData = await addWorkFlowNotesAsync(
+                item?.uuid_id,
                 noteId,
                 isCustomerNotes === true ? custNo : sono,
                 sono ? sono : 0,
@@ -403,6 +405,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -429,6 +432,7 @@ const AddEditNoteNewModal = React.memo(({
       } else {
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -492,6 +496,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -516,6 +521,7 @@ const AddEditNoteNewModal = React.memo(({
         const uuidNo = await generateUuidGlobal();
 
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
@@ -558,6 +564,7 @@ const AddEditNoteNewModal = React.memo(({
       reference_type: res.reference_type || '',
       wrk_ord_nbr: res.work_order_id || null,
       modified_date: res?.modified_date || '',
+      uuid_id: res?.uuid_id
     };
   }
 
