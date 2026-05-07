@@ -12,11 +12,14 @@ import { FontsFamily } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import { appLoginMode } from '../../utils/constants';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
   const [selectedOption, setSelectedOption] = useState(appLoginMode.both);
-  const {isenabledTraining} = UseAppContext();
-  const secondOptionMode = isenabledTraining
+  const enabledTraining = useLoginDetailsStore(
+    state => state.enabled_training
+  );
+  const secondOptionMode = enabledTraining
   ? appLoginMode.training
   : appLoginMode.live;
 
@@ -76,7 +79,7 @@ const PasswordSyncModal = ({ visible, onClose, onConfirm, isSyncing }) => {
                   )}
                 </View>
                 <Text style={styles.optionText}>
-                  {isenabledTraining ? "Just Training" : "Just Live"}
+                  {enabledTraining ? "Just Training" : "Just Live"}
                 </Text>
               </Pressable>
             </View>

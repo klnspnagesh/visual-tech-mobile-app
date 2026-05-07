@@ -28,7 +28,17 @@ import { navigationRef } from './src/navigation/NavigationRef';
 LogBox.ignoreAllLogs();
 
 function AppContent() {
-  const {isenabledTraining,handleEnabledTraining,handleUsePasswordLoginHide,handleIsFromPinManager, isPinVerified} = UseAppContext();
+  
+
+    const setLoginDetails = useLoginDetailsStore(
+  state => state.setLoginDetails
+);
+const enabledTraining = useLoginDetailsStore(
+  state => state.enabled_training
+);
+
+
+  const {handleUsePasswordLoginHide,handleIsFromPinManager, isPinVerified} = UseAppContext();
   const [shakeVisible, setShakeVisible] = useState(false);
   const [shakeEnabled, setShakeEnabled] = useState(true);
 
@@ -41,12 +51,11 @@ function AppContent() {
 
    const initialize = async () => {
     await initEnvironment();
-    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
     const isUpdated = await checkAppUpdate();
     if(isUpdated){
      await clearAllTableData();
          await clearAsyncStorageExceptMode();
-         await handleEnabledTraining(false);
+         await setLoginDetails({enabled_training: false,});
          await LogoutNavigation({ to: Strings.AUTHPAGE, params: '' });
              try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
              try {
@@ -77,7 +86,7 @@ function AppContent() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           
 
- {isenabledTraining && ( 
+ {enabledTraining && ( 
   <View
     style={{
       backgroundColor: 'transparent',
