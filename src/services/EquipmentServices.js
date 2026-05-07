@@ -334,7 +334,7 @@ export const updateWoWfEquipment = async inputObj => {
       transaction_type: actionType,
       index_id: 0,
       server_sync: false,
-      client_id: isConnected ? uuidNo : inputObj?.equipmentid,
+      client_id: inputObj?.uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inputObj),
       priority: priorityValc(actionType),

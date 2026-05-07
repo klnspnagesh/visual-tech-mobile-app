@@ -80,7 +80,7 @@ export const getAttachmentByWoId = `
     MAX(al.is_primary) AS is_primary
   FROM attachment a
   LEFT JOIN attachment_link al
-    ON CAST(a.id AS INTEGER) = al.attachment_id
+    ON (CAST(a.id AS INTEGER) = al.attachment_id OR a.id = al.attachment_id)
   WHERE al.reference_id = ?
    AND al.reference_type = ?
   GROUP BY a.id

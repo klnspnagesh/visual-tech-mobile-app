@@ -200,7 +200,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     al.is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS INTEGER) = al.attachment_id
+    ON (CAST(a.id AS INTEGER) = al.attachment_id OR a.id = al.attachment_id)
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
