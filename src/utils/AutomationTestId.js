@@ -139,9 +139,8 @@ export const workflows_test_ids = {
  
 export const login_test_ids = {
   user_name_input: 'login_user_name_input',
-  password_input: 'login_password_input',
+  password_input: 'login_password_input', 
   nine_pack_logo: 'login_nine_pack_logo',
-  password_input_1 : 'passwordInput1',
 };
  
 export const notes_test_ids = {

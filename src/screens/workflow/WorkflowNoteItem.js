@@ -26,7 +26,10 @@ import { useNavigation } from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import { useFontSize } from '../../components/FontSizeContext';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import UserAvatar from 'react-native-user-avatar';
+import { Avatar } from 'react-native-paper';
+
+const getInitials = name =>
+  name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
@@ -130,12 +133,11 @@ const WorkflowNoteItem = ({
               <View style={WoDetailsStyles.oneView}>
                 <View style={styles.imageHW}>
                    {techname ? (
-                  <UserAvatar
+                  <Avatar.Text
+                    label={getInitials(techname)}
+                    style={{ backgroundColor: '#dddddd' }}
+                    labelStyle={{ color: 'black' }}
                     size={30}
-                    name={techname}
-                    bgColor="#dddddd"
-                    textColor="black"
-
                   />
                 ) : (
                   <UserCircleIcon

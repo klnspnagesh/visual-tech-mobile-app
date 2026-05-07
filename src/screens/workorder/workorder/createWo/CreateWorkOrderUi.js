@@ -1611,6 +1611,20 @@ const country = response.country
     );
   };
 
+  const formatWoType = item =>
+    item?.['work_order_type_code']
+      ? item['work_order_type_description']
+        ? `${item['work_order_type_code']} - ${item['work_order_type_description']}`
+        : item['work_order_type_code']
+      : undefined;
+
+  const formatCallType = item =>
+    item?.['call_type_code']
+      ? item['call_type_name']
+        ? `${item['call_type_code']} - ${item['call_type_name']}`
+        : item['call_type_code']
+      : undefined;
+
   const handleBrowseDropdown = value => {
     setbrowseData(value);
     setWorkOrderData(prev => ({
@@ -3314,9 +3328,7 @@ const locationIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.WOTYPE,
                     )}
-                    value={
-                      WorkOrderTypeObj?.['work_order_type_code']
-                    }
+                    value={formatWoType(WorkOrderTypeObj)}
                     placeholder={
                       'Search for work order types to display'
                     }
@@ -3434,11 +3446,7 @@ const locationIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                     )}
-                    value={
-                      CallTypeObj?.[
-                      ORIGINALWOMASTERFIELDS.CALLTYPECODE
-                      ]
-                    }
+                    value={formatCallType(CallTypeObj)}
                     placeholder={
                       'Search for call types to display'
                     }
