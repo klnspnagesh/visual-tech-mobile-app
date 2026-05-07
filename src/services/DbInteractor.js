@@ -365,7 +365,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
 
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
-      await UpdateStepCompleteForStepsInOfflineForContent();
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
@@ -2628,42 +2627,63 @@ const UpdateStepCompleteForStepsInOffline = async () => {
           const data = await rows.raw();
 
           for (let transData of data) {
-            let requestUrl = transData?.request_uri;
-            let clientId = transData?.client_id;
-            let transaction_data;
+            const requestUrl = transData?.request_uri;
+            const clientId = transData?.client_id;
 
-            if (transData?.transaction_data) {
-              let json;
-              try {
-                json = JSON.parse(transData?.transaction_data);
-              } catch (error) {
-                continue; // Skip this iteration
+            if (!transData?.transaction_data) continue;
+
+            let json;
+            try {
+              json = JSON.parse(transData.transaction_data);
+            } catch {
+              continue;
+            }
+
+            let updated = { ...json };
+            let changed = false;
+
+            // ── workflowUpDateStep format: { woWorkflowid, wostepId, Type } ──
+            if (json.wostepId) {
+              const stepRows = await getStepIdBasedOnReferenceId(json.wostepId);
+              if (stepRows?.[0]?.work_order_workflow_step_id) {
+                updated.wostepId = stepRows[0].work_order_workflow_step_id;
+                changed = true;
               }
-
-              const referenceId = json?.wostepId;
-              const setpId = await getStepIdBasedOnReferenceId(referenceId);
-
-              if (setpId && setpId[0]?.work_order_workflow_step_id) {
-                let Updatedtransaction_data = {
-                  ...json, // Use the parsed JSON object
-                  wostepId: setpId[0].work_order_workflow_step_id,
-                };
-
-                transaction_data = JSON.stringify(Updatedtransaction_data);
-
-                await updatedTransactionListForDependentEndPointStepsComplete(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                );
-              } else {
-                continue; // Skip this iteration
+            }
+            if (json.woWorkflowid) {
+              const wfRows = await getStepIdBasedOnReferenceIdWorkflow(json.woWorkflowid);
+              if (wfRows?.[0]?.work_order_workflow_id) {
+                updated.woWorkflowid = wfRows[0].work_order_workflow_id;
+                changed = true;
               }
-            } else {
+            }
+
+            // ── UpdateWorkorderstep format: { workorder_step_id, workorder_workflow_id, ... } ──
+            if (json.workorder_step_id) {
+              const stepRows = await getStepIdBasedOnReferenceId(json.workorder_step_id);
+              if (stepRows?.[0]?.work_order_workflow_step_id) {
+                updated.workorder_step_id = stepRows[0].work_order_workflow_step_id;
+                changed = true;
+              }
+            }
+            if (json.workorder_workflow_id) {
+              const wfRows = await getStepIdBasedOnReferenceIdWorkflow(json.workorder_workflow_id);
+              if (wfRows?.[0]?.work_order_workflow_id) {
+                updated.workorder_workflow_id = wfRows[0].work_order_workflow_id;
+                changed = true;
+              }
+            }
+
+            if (changed) {
+              await updatedTransactionListForDependentEndPointStepsComplete(
+                requestUrl,
+                clientId,
+                JSON.stringify(updated),
+              );
             }
           }
 
-          resolve(data); // Resolve the Promise with the data if needed
+          resolve(data);
         },
         (_, error) => {
           reject(error);
@@ -2727,60 +2747,6 @@ const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
   });
 };
 
-const UpdateStepCompleteForStepsInOfflineForContent = async () => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'`,
-        [],
-        async (_, {rows}) => {
-          const data = await rows.raw();
-
-          for (let transData of data) {
-            let requestUrl = transData?.request_uri;
-            let clientId = transData?.client_id;
-            let transaction_data;
-
-            if (transData?.transaction_data) {
-              let json;
-              try {
-                json = JSON.parse(transData?.transaction_data);
-              } catch (error) {
-                continue; // Skip this iteration
-              }
-
-              const referenceId = json?.workorder_step_id;
-              const setpId = await getStepIdBasedOnReferenceId(referenceId);
-
-              if (setpId && setpId[0]?.work_order_workflow_step_id) {
-                let Updatedtransaction_data = {
-                  ...json, // Use the parsed JSON object
-                  workorder_step_id: setpId[0].work_order_workflow_step_id,
-                };
-
-                transaction_data = JSON.stringify(Updatedtransaction_data);
-
-                await updatedTransactionListForDependentEndPointStepsComplete(
-                  requestUrl,
-                  clientId,
-                  transaction_data,
-                );
-              } else {
-                continue; // Skip this iteration
-              }
-            } else {
-            }
-          }
-
-          resolve(data); // Resolve the Promise with the data if needed
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
-    });
-  });
-};
 
 const getStepIdBasedOnReferenceId = refId => {
   return new Promise((resolve, reject) => {
