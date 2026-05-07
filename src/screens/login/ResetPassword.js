@@ -18,14 +18,12 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {useFontSize} from '../../components/FontSizeContext';
-import {getUserFromStorageAsync} from '../../services/LocalStorage';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import {changePasswordApi, resetPasswordApi} from '../../services/AuthService';
 import CustomButton from '../../components/atoms/CustomButton';
 import {appLoginMode, BOTTOM_TAB_NAVIGATION, Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../utils/constants';
 import {Buffer} from 'buffer';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Environment from '../../config/Environment';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
 import Loginstyles from './LoginStyles';
@@ -40,17 +38,16 @@ import { scale } from '../../utils/Responsive';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
 
-const ResetPassword = ({ navigation, route, routeCallBack }) => {
+const ResetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
   const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
     handleIsFromPinManager,handleEnabledTraining} = state;
   const {fontSize} = useFontSize();
-  const [realName, setRealName] = React.useState('');
   const userVerifyRef = useRef({newName: '', newEmail: ''});
   const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
   const [newPassword, setNewPassword] = React.useState('');
   const [confirmPassword, setConfirmPassword] = React.useState('');
-  const [email, setEmail] = React.useState('');
+  
   let orientation = HandleModeChange();
   const [emailError, setEmailError] = React.useState('');
   const [isValid, setisValid] = React.useState(false);
@@ -164,17 +161,7 @@ const ResetPassword = ({ navigation, route, routeCallBack }) => {
     }
   };
 
-  const getUserFromStorage = React.useCallback(async () => {
-    const name = await getUserFromStorageAsync(Strings.USERNAME);
-    setRealName(name);
 
-    const mail = await getUserFromStorageAsync(Strings.EMAILSTRING);
-    setEmail(mail);
-  }, []);
-
-  React.useEffect(() => {
-    getUserFromStorage();
-  }, [getUserFromStorage]);
 
   const handlePwdEyeIcon = () => {
     setPwdEye(!pwdEye);
@@ -335,7 +322,6 @@ const isWeakPassword = (password) => {
         .unlink(RNFS.ExternalDirectoryPath + '/ninepack')
         .then(data => { });
         handleUsePasswordLoginHide();
-        await routeCallBack(false, undefined);
         await handleIsFromPinManager(false);
   };
 

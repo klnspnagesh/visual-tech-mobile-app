@@ -90,7 +90,7 @@ const AddNoteModal = ({
     let server_note_response200 = null;
     let note_id = 0;
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID2];
+    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const trimmedDescription = discription.trim();
     const Input = {
       content: trimmedDescription,

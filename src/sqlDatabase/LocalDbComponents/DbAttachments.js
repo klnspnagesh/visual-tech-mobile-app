@@ -123,10 +123,10 @@ export const insertOrUpdateAttachment = async (
       step_type === ContentTypes.COMPLETEFORM
     ) {
       const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);
-      const signatureAttachment = 
-       step_type === ContentTypes.SIGNATURE 
+      const signatureAttachment =
+       step_type === ContentTypes.SIGNATURE
         ? items?.find(i => i?.file_type?.includes('Signature'))
-        : items[0]
+        : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
       if (signatureAttachment) {
         const resp = await updateSignatureAttachment(attachment,signatureAttachment);
         return resp;
@@ -663,12 +663,13 @@ export const insertAttachmentLink = async attachmentLinkData => {
     const selectQuery = `
       SELECT attachment_link_id
       FROM attachment_link
-      WHERE attachment_id = ?
-        AND reference_id = ?
-        AND reference_type = ?
+      WHERE attachment_link_id = ?
+         OR (attachment_id = ? AND reference_id = ? AND reference_type = ?)
+      LIMIT 1
     `;
 
     const selectValues = [
+      attachmentLinkData.attachment_link_id,
       attachmentLinkData.attachment_id,
       attachmentLinkData.reference_id,
       attachmentLinkData.reference_type,

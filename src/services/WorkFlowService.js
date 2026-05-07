@@ -2,7 +2,6 @@ import {
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
-  TOKEN,
   notesTagsTypes,
   tableName,
   transactionType,

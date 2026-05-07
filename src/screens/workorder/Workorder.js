@@ -20,7 +20,6 @@ import {
 
 import {
   getLoginTimeStampStorageAsync,
-  getUserFromStorageAsync,
   saveLoginTimeStampAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';

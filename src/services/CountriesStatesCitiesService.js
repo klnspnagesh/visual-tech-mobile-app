@@ -7,7 +7,6 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  TOKEN,
 } from '../utils/constants';
 
 

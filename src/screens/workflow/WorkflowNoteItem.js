@@ -22,14 +22,14 @@ import {
   FlexProps,
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
-
-import { EMP_NAME } from '../../utils/constants';
 import { useNavigation } from '@react-navigation/native';
 import WorkflowNoteDeleteModal from '../notes/modals/WorkflowNoteDeteleModal';
 import { useFontSize } from '../../components/FontSizeContext';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
-import UserAvatar from 'react-native-user-avatar';
+import { Avatar } from 'react-native-paper';
+
+const getInitials = name =>
+  name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
@@ -63,15 +63,12 @@ const WorkflowNoteItem = ({
   const [techname, settechName] = React.useState('');
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
-  const [techAvatar, setTechAvatar] = useState('');
 
   const navigation = useNavigation();
 
   const getTechName = async () => {
-    const name = await getUserFromStorageAsync(EMP_NAME);
-    const avatar = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
     settechName(name);
-    setTechAvatar(avatar);
   };
 
   useEffect(() => {
@@ -135,13 +132,12 @@ const WorkflowNoteItem = ({
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
                 <View style={styles.imageHW}>
-                   {techAvatar ? (
-                  <UserAvatar
+                   {techname ? (
+                  <Avatar.Text
+                    label={getInitials(techname)}
+                    style={{ backgroundColor: '#dddddd' }}
+                    labelStyle={{ color: 'black' }}
                     size={30}
-                    name={techAvatar}
-                    bgColor="#dddddd"
-                    textColor="black"
-
                   />
                 ) : (
                   <UserCircleIcon

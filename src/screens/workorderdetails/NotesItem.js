@@ -28,7 +28,10 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { HandleModeChange } from '../../utils/OrientationChange';
 
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
-import UserAvatar from 'react-native-user-avatar';
+import {Avatar} from 'react-native-paper';
+
+const getInitials = name =>
+  name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
 import {MathTruncHandler} from '../../components/MathTruncHandler';
 import { notes_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import Strings from '../../utils/Strings';
@@ -181,12 +184,11 @@ useEffect(() => {
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
                 {techAvatar ? (
-                  <UserAvatar
+                  <Avatar.Text
                     size={30}
-                    name={techAvatar}
-                    bgColor="#dddddd"
-                    textColor="black"
-                    style={{ marginRight: 3 }}
+                    label={getInitials(techAvatar)}
+                    style={{ backgroundColor: '#dddddd', marginRight: 3 }}
+                    labelStyle={{ color: 'black' }}
                   />
                 ) : (
                   <UserCircleIcon

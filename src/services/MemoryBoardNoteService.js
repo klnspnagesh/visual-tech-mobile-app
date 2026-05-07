@@ -1,5 +1,5 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, TOKEN, transactionType} from '../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, transactionType} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';

@@ -302,40 +302,7 @@ export async function fetchEquipmentDetails(workorderId) {
   }
 }
 
-// async function fetchWorkOrderWorkflowDetails(workorderId) {
-//   try {
-//     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-//     return new Promise((resolve, reject) => {
-//       db.transaction(
-//         tx => {
-//           tx.executeSql(
-//             'SELECT * FROM work_order_workflow WHERE work_order_id=? AND sponsor_id=?',
-//             [workorderId, loggedInSponsor],
-//             async (_, res) => {
-//               const woWorkflowResponse = [];
-//               for (let i = 0; i < res.rows.length; i++) {
-//                 woWorkflowResponse.push(res.rows.item(i));
-//               }
 
-//               resolve(woWorkflowResponse);
-//             },
-//             (_, error) => {
-//               reject(error);
-//             },
-//           );
-//         },
-//         error => {
-//           reject(error);
-//         },
-//         () => {
-//           // Transaction completed successfully if needed
-//         },
-//       );
-//     });
-//   } catch (error) {
-//     throw error;
-//   }
-// }
 
 export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {

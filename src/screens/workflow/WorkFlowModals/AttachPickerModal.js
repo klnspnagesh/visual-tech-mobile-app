@@ -21,7 +21,6 @@ import {
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
@@ -71,7 +70,7 @@ const AttachPickerModal = ({
  
  
   const openDocumentPicker = async (type, mode) => {
-    const companyId = await getUserFromStorageAsync('companyId');
+    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
 
     try {
       //  Ask for permission first
