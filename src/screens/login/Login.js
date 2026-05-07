@@ -441,8 +441,8 @@ const Login = ({ navigation }) => {
               />
 
               <CustomTextInput
-              testID={login_test_ids.password_input_1}
-               accessibilityLabel={login_test_ids.password_input_1}
+              testID={login_test_ids.password_input}
+               accessibilityLabel={login_test_ids.password_input}
                 accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.PASSWORD}

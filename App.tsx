@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, LogBox, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
@@ -21,11 +21,14 @@ import { LogoutNavigation } from './src/navigation/SubNavigation';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
 import Strings from './src/utils/Strings';
+import RNShake from 'react-native-shake';
+import ShakeReportModal from './src/utils/ShakeReportModal';
+import { navigationRef } from './src/navigation/NavigationRef';
 
 LogBox.ignoreAllLogs();
 
 function AppContent() {
-  const {handleUsePasswordLoginHide,handleIsFromPinManager} = UseAppContext();
+  
 
     const setLoginDetails = useLoginDetailsStore(
   state => state.setLoginDetails
@@ -35,6 +38,15 @@ const enabledTraining = useLoginDetailsStore(
 );
 
 
+  const {handleUsePasswordLoginHide,handleIsFromPinManager, isPinVerified} = UseAppContext();
+  const [shakeVisible, setShakeVisible] = useState(false);
+  const [shakeEnabled, setShakeEnabled] = useState(true);
+
+  useEffect(() => {
+    if (!isPinVerified || !shakeEnabled) return;
+    const subscription = RNShake.addListener(() => setShakeVisible(true));
+    return () => subscription.remove();
+  }, [isPinVerified, shakeEnabled]);
 
 
    const initialize = async () => {
@@ -106,6 +118,15 @@ const enabledTraining = useLoginDetailsStore(
           </FontSizeProvider>
         </GestureHandlerRootView>
       </KeyboardProvider>
+      {shakeVisible && isPinVerified && (
+        <ShakeReportModal
+          visible={shakeVisible}
+          onClose={() => setShakeVisible(false)}
+          navigation={navigationRef}
+          shakeEnabled={shakeEnabled}
+          setShakeEnabled={setShakeEnabled}
+        />
+      )}
     </>
   );
 }

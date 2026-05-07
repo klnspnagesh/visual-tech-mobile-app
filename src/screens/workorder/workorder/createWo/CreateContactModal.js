@@ -62,7 +62,7 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import UserAvatar from 'react-native-user-avatar';
+import {Avatar} from 'react-native-paper';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -772,11 +772,11 @@ const CreateContactModal = ({
       );
     } else if (editContactModal) {
       avatarView = (
-        <UserAvatar
+        <Avatar.Text
           size={70}
-          name={getAvatarInitials(editData)}
-          bgColor="#dddddd"
-          textColor="black"
+          label={getAvatarInitials(editData)}
+          style={{ backgroundColor: '#dddddd' }}
+          labelStyle={{ color: 'black' }}
         />
       );
     } else {

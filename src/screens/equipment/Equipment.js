@@ -71,34 +71,34 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     : route?.params?.custItem;
 
   const [WoData, setWoData] = useState(null);
-  const [workOrderList, setWorkOrderList] = React.useState([]);
-  const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [search, setSearch] = React.useState('');
-  const [loading, setLoading] = React.useState(true);
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [eqptDataChanged, seteqptDataChanged] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [equipmentId, setEquipmentId] = React.useState('');
-  const [serviceId, setServiceId] = React.useState('');
-  const [workflowId, setWorkflowId] = React.useState('');
-  const [workOrderAttachments] = React.useState('');
-  const [woViewExpanded] = React.useState(true);
+  const [workOrderList, setWorkOrderList] = useState([]);
+  const [woListforFilter, setWoListforFilter] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [eqptDataChanged, seteqptDataChanged] = useState(false);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [WoImage, SetWoImage] = useState('');
+  const [equipmentId, setEquipmentId] = useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [workflowId, setWorkflowId] = useState('');
+  const [workOrderAttachments] = useState('');
+  const [woViewExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [TagFullName, SetTagFullName] = React.useState({});
-  const [Wonum] = React.useState('');
-  const [tagsArr, setTagsArr] = React.useState([]);
-  const [settagViewExpanded] = React.useState(false);
-  const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [custEquipCount, setCustEquipCount] = React.useState(0);
-  const [uId, setUId] = React.useState(null);
+    useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = useState(false);
+  const [TagFullName, SetTagFullName] = useState({});
+  const [Wonum] = useState('');
+  const [tagsArr, setTagsArr] = useState([]);
+  const [settagViewExpanded] = useState(false);
+  const [DeleteTag, SetDeleteTag] = useState({});
+  const [custEquipCount, setCustEquipCount] = useState(0);
+  const [uId, setUId] = useState(null);
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+  const [custNameFromdb, setcustNameFromdb] = useState('');
  const isConnected = useIsConnected();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
