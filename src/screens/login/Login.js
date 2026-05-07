@@ -6,6 +6,7 @@ import {
   Image,
   Linking,
   StyleSheet,
+  Keyboard,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -89,7 +90,7 @@ const Login = ({ navigation }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
-    handleEnabledTraining,setUserDetails, handleSubscribedPackages } =
+    setUserDetails, handleSubscribedPackages } =
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -250,7 +251,6 @@ const Login = ({ navigation }) => {
     const responseData = res?.data;
   // 🔹 update context
   handleSetInitialLogin(true);
-  handleEnabledTraining(responseData?.enabled_training === '1');
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
@@ -302,6 +302,7 @@ const Login = ({ navigation }) => {
   // 5️⃣ handleButton
   // -----------------------------
   const handleButton = async () => {
+    Keyboard.dismiss();
     if (!username || !password) {
       setisvalid(true);
       return;
@@ -462,7 +463,8 @@ const Login = ({ navigation }) => {
           </View>
 
           <View style={LoginStyles.pinforgot(orientation, true)}>
-            <View style={styles.rowCenter}>
+            <Pressable style={styles.rowCenter} 
+            onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
                 txtStyle={LoginStyles.pin(fontSize)}
                 text={Strings.TRAINING}
@@ -471,7 +473,7 @@ const Login = ({ navigation }) => {
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
-            </View>
+            </Pressable>
             {/* {true && (
               <View>
                 <Pressable

@@ -116,6 +116,12 @@ const WorkFlowHeaderModal = ({
     }
   }, [title]);
 
+
+  const handleSharePress = async item => {
+  await shareOptionModalFun(item);
+  handleWorkFlowHeaderModal();
+};
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];

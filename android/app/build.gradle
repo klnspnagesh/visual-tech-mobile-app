@@ -94,8 +94,8 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053266
-        versionName "2.10.1-16KB-Test"
+        versionCode 2025053267
+        versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"
     }
@@ -160,6 +160,8 @@ dependencies {
     implementation 'com.google.android.play:app-update:2.1.0'
     implementation 'com.google.android.play:app-update-ktx:2.1.0' // if using Kotlin coroutines
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
+    implementation "com.google.android.gms:play-services-location:21.0.1"
+    implementation "com.google.android.gms:play-services-base:18.5.0"
     implementation project(':react-native-vector-icons')
     implementation project(':rn-qr-generator')
     if (enableHermes) {
@@ -181,5 +183,11 @@ android.applicationVariants.all { variant ->
 }
 
 configurations.all {
+    resolutionStrategy {
+        force "com.google.android.gms:play-services-location:21.0.1"
+        force "com.google.android.gms:play-services-base:18.5.0"
+        force "com.google.android.gms:play-services-tasks:18.1.0"
+    }
+
     exclude group: "com.caverock", module: "androidsvg"
 }
