@@ -1491,7 +1491,6 @@ const handleNoteChange = (text) => {
       : undefined;
 
   const formatEquipType = item =>
-    console.log('Formatting equipment type with item:', item) ||
     item?.['equipment_code']
       ? item['equipment_description']
         ? `${item['equipment_code']} - ${item['equipment_description']}`
