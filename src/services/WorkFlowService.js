@@ -2,7 +2,6 @@ import {
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
-  TOKEN,
   notesTagsTypes,
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';

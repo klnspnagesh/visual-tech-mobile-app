@@ -44,7 +44,7 @@ import CreateContactModal from '../../workorder/workorder/createWo/CreateContact
 import BrowseDropdownTemp from '../../../utils/BrowseDropdownTemp';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import {isAtleastOneRequiredAdditionalField} from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import {getSponsorCountry, getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {getSponsorCountry} from '../../../services/LocalStorage';
 import Strings from '../../../utils/Strings';
 
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
@@ -577,7 +577,7 @@ const renderItemFun = ({ item, index }) => {
   useEffect(() => {
     const getContactData = async () => {
       try {
-        const create_contact = await getUserFromStorageAsync('create_contact');
+        const create_contact = useLoginDetailsStore.getState()?.create_contact;
 
         setCreateCnctenable(create_contact);
 

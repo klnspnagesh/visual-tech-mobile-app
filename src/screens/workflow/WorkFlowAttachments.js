@@ -18,7 +18,6 @@ import Colors from '../../utils/Colors';
 import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { OriginalandCompressedModal } from '../workorder/modals/wolistimagemodal/OriginalandCompressedModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
@@ -49,10 +48,7 @@ const WorkFlowAttachments = ({
   const [WoImage, SetWoImage] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
-  const [
-    OriginalAndCompressedModalVisible,
-    setOriginalAndCompressedModalVisible,
-  ] = useState(false);
+
 
   /* ===============================
      LOAD ATTACHMENTS (UNCHANGED)
@@ -392,17 +388,7 @@ const handleCloseImageModal = () => {
         />
       )}
 
-      {OriginalAndCompressedModalVisible && (
-        <OriginalandCompressedModal
-          ImageModal={handleCloseImageModal}
-          handleImage={OriginalAndCompressedModalVisible}
-          activeObject={WoImage}
-          customerNum={CustNo}
-          workOrderAttachments={media}
-          SetActiveObject={SetWoImage}
-          handleImageIndex={handleImageIndex}
-        />
-      )}
+
     </View>
   );
 };

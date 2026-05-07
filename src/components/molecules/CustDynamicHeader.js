@@ -52,6 +52,7 @@ import { useWindowDimensions } from 'react-native';
 import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
@@ -277,7 +278,6 @@ const handleMediaCaptured = async (video, type) => {
       resetLoadingStates();
     }
   };
-
   const handleimgChange = async (
     _img,
     inpObj,
@@ -324,25 +324,13 @@ const handleMediaCaptured = async (video, type) => {
   };
  
   const handleTakeaPhoto = () => {
-    if(Platform.OS === "ios") {
-        setTimeout(()=>{
-          setcameraModalVisible(!cameraModalVisible);
-        },1)
-    } else {
-    setcameraModalVisible(!cameraModalVisible);
-    }
-    setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
+    setDetailsHeaderModalVisable(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
- 
+
   const handleTakeaVideo = () => {
-    if(Platform.OS === "ios") {
-        setTimeout(()=>{
-          setvideoModalVisible(!videoModalVisible);
-        },1)
-    } else {
-      setvideoModalVisible(!videoModalVisible);
-    }
-    setDetailsHeaderModalVisable(!detailsHeaderModalVisable);
+    setDetailsHeaderModalVisable(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 const toggleLibraryExpand = () => {
   setLibraryExpanded(prev => {

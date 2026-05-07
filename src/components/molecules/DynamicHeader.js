@@ -31,7 +31,6 @@ import {
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
   WORK_ORDER_DETAILS,
-  TOKEN,
   APIMETHODS,
   CONTENT_TYPE,
   ACCEPT,
@@ -68,7 +67,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
-import { useAuthStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
@@ -230,15 +229,15 @@ const DynamicHeader = ({
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const takePicture = async photo => {

@@ -25,9 +25,9 @@ import Strings from '../../utils/Strings';
 
 const codeLength = 4;
 
-const PinLogin = ({  routeCallBack }) => {
+const PinLogin = ({   }) => {
   const { fontSize } = useFontSize();
-  const { handleIsFromPinManager } = UseAppContext();
+  const { handleIsFromPinManager, handlePinVerification } = UseAppContext();
 
   const [value, setValue] = useState('');
   const [mode, setMode] = useState('loading'); // 'create' | 'confirm' | 'verify'
@@ -119,7 +119,7 @@ const PinLogin = ({  routeCallBack }) => {
       if (mode === 'confirm') {
         if (nextValue === firstEntry) {
           await setPassCodePin(nextValue);
-          routeCallBack?.(true, undefined);
+          handlePinVerification(true);
           handleIsFromPinManager?.(false);
         } else {
           setErrText('Passcode did not match');
@@ -137,7 +137,7 @@ const PinLogin = ({  routeCallBack }) => {
         const storedPin = await getPassCodePin();
         const ok = storedPin && nextValue === storedPin;
         if (ok) {
-          routeCallBack?.(true, undefined);
+          handlePinVerification(true);
           handleIsFromPinManager?.(false);
         } else {
           setErrText('Incorrect passcode');

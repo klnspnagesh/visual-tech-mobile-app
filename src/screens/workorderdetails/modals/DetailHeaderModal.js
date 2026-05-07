@@ -5,7 +5,8 @@ import {
   Modal,
   TouchableWithoutFeedback,
   Alert,
-  Pressable
+  Pressable,
+  Platform,
 } from 'react-native';
 import { DetailModalStyles } from './DetailModalStyles';
 import {
@@ -84,9 +85,7 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
-  const [contentState, setContentState] = React.useState(
-    item?.attachment_list?.length > 0 ? true : false,
-  );
+  const [contentState, setContentState] = React.useState(false);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const uuid_id = Uuid();
@@ -113,20 +112,20 @@ const DetailHeaderModal = ({
     setCustAttachmentsModal(!custAttachmentsModal);
   };
   const handleAddMediaModal = () => {
-    setaddMediaModalVisible();
+    setaddMediaModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -268,7 +267,7 @@ const DetailHeaderModal = ({
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId')
+    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -422,8 +421,8 @@ const DetailHeaderModal = ({
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
-    const Company = await getUserFromStorageAsync('companyId')
-    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+    const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
    const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;

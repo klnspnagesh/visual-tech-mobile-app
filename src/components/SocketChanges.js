@@ -9,6 +9,7 @@ import {notesTagsTypes, PREFERENCES} from '../utils/constants';
 import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { getAttachmentSasUrlByPathUrl } from '../services/AttachmentServices';
 
@@ -21,7 +22,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     if(data[0].tableName === 'attachment_link'){
-      const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
+      const device_id = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID];
       if(Number(device_id) === data?.[0]?.objects?.[0]?.created_by) {
         return;
       }

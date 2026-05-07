@@ -17,6 +17,7 @@ import {
   increaseIconSize,
 } from '../../../../utils/Values';
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
 
 const AttachPickerContactModal = ({
@@ -30,6 +31,8 @@ const AttachPickerContactModal = ({
   const [loading, setLoading] = React.useState(false);
 
 const openDocumentPicker = async type => {
+  const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+
   try {
     // ✅ Ask for permission first
     const granted = await requestPickerPermission(type);

@@ -52,6 +52,7 @@ import {MathTruncHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 
@@ -280,25 +281,13 @@ const handleMediaCaptured = async (video, type) => {
   };
 
   const handleTakeaPhoto = () => {
-    if(Platform.OS === "ios") {
-            setTimeout(()=>{
-              setcameraModalVisible(!cameraModalVisible);
-            },1)
-          } else {
-          setcameraModalVisible(!cameraModalVisible);
-        }
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
-    if(Platform.OS === "ios") {
-            setTimeout(()=>{
-              setvideoModalVisible(!videoModalVisible);
-            },1)
-        } else {
-          setvideoModalVisible(!videoModalVisible);
-        }
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
+    setSelectedDocPickerModalVisible(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
 const handleimgChange = async (
