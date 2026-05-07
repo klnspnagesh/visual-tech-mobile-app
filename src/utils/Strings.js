@@ -504,6 +504,8 @@ export default {
   ACUNIT: 'Ac Unit',
   ASC: 'asc',
   DESC: 'desc',
+  MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
+  AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',

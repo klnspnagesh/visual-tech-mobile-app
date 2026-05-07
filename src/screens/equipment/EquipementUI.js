@@ -1483,6 +1483,20 @@ const handleNoteChange = (text) => {
     return showHideFields?.find(i => i?.master_field === fieldName)?.required;
   };
 
+  const formatManufacturer = item =>
+    item?.[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
+      ? item[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC]
+        ? `${item[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]} - ${item[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC]}`
+        : item[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
+      : undefined;
+
+  const formatEquipType = item =>
+    item?.['equipment_code']
+      ? item['equipment_description']
+        ? `${item['equipment_code']} - ${item['equipment_description']}`
+        : item['equipment_code']
+      : undefined;
+
   const getFieldName = (fieldKey, fallbackName) => {
     return (
       showHideFields?.find(i => i?.master_field === fieldKey)?.name ||
@@ -1926,6 +1940,64 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   Platform.OS === 'ios' && { zIndex: dropdownZIndex ? 0 : 999},
                 ]}>
 
+
+                            {/* EQUIPMENT TYPE DROPDOWN */}
+              <CustomSearchDropdown
+                isLabelRequired={true}
+                ref={dropdownRefs.equipmentType}
+                data={equipTypeArr}
+                getAllListInsideDropdown={getAllListInsideDropdown}
+                totalList={backupEquipTypeArr}
+                isTotalListFilter={true}
+                dropDownLabel={getFieldName(
+                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                  equipementUI_keys.Equipment_Type,
+                )}
+                dropDownDescription={equipementUI_keys.Equipment_Type_Description}
+                dropdownIdLabel={'equipment_type_id'}
+                dropdownNameLabel={'equipment_code'}
+                isHighlight={
+                  (highlightedFields.includes(
+                    equipementUI_keys.Equipment_Type,
+                  ) ||
+                    highlightedFields.includes(
+                      equipementUI_keys.EquipType,
+                    )) &&
+                  !equipType?.['equipment_code']
+                }
+                isRequired={isFieldRequired(
+                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
+                )}
+                value={formatEquipType(equipType)}
+                getDisplayValue={formatEquipType}
+                placeholder={'Search for equipment types to display'}
+                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
+                onDropDownActive={label => {
+                  handleBgColorForDropDown(label);
+                  if (!label) {
+                    setDropdownScrollDisable(Boolean(label))
+                  }
+                  handleDropdownOpen(label, dropdownRefs.equipmentType);
+                }}
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={item => {
+                  setHasEdited(true);
+                  const higlitField = highlightedFields.filter(
+                    value => value !== equipementUI_keys.Equipment_Type,
+                  );
+                  setHighlightedFields(higlitField);
+                  setEquipType(item);
+                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
+                }}
+                pointerEvents={Boolean(activeDropdownId)}
+                dropdownMargin={4}
+                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
+                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
+                fieldError={scanEquipErrors?.equipment_type}
+              />
+
+
               {/*............. MODEL NUMBER.......... */}
               <CustomSearchDropdown
                 isLabelRequired={true}
@@ -2027,11 +2099,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 isRequired={isFieldRequired(
                   ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER,
                 )}
-                value={
-                  manufactureID?.[
-                  ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER
-                  ]
-                }
+                value={formatManufacturer(manufactureID)}
+                getDisplayValue={formatManufacturer}
                 placeholder={'Search for manufacturers to display'}
                 activeDropdownId={activeDropdownId}
                 setActiveDropdownId={setActiveDropdownId}
@@ -2062,61 +2131,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 fieldError={scanEquipErrors?.manufacturer}
               />
 
-              {/* EQUIPMENT TYPE DROPDOWN */}
-              <CustomSearchDropdown
-                isLabelRequired={true}
-                ref={dropdownRefs.equipmentType}
-                data={equipTypeArr}
-                getAllListInsideDropdown={getAllListInsideDropdown}
-                totalList={backupEquipTypeArr}
-                isTotalListFilter={true}
-                dropDownLabel={getFieldName(
-                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                  equipementUI_keys.Equipment_Type,
-                )}
-                dropDownDescription={equipementUI_keys.Equipment_Type_Description}
-                dropdownIdLabel={'equipment_type_id'}
-                dropdownNameLabel={'equipment_code'}
-                isHighlight={
-                  (highlightedFields.includes(
-                    equipementUI_keys.Equipment_Type,
-                  ) ||
-                    highlightedFields.includes(
-                      equipementUI_keys.EquipType,
-                    )) &&
-                  !equipType?.['equipment_code']
-                }
-                isRequired={isFieldRequired(
-                  ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE,
-                )}
-                value={equipType?.['equipment_code']}
-                placeholder={'Search for equipment types to display'}
-                openAbove={openAboveMap[equipementUI_keys.Equipment_Type]} // Pass it in
-                onDropDownActive={label => {
-                  handleBgColorForDropDown(label);
-                  if (!label) {
-                    setDropdownScrollDisable(Boolean(label))
-                  }
-                  handleDropdownOpen(label, dropdownRefs.equipmentType);
-                }}
-                activeDropdownId={activeDropdownId}
-                setActiveDropdownId={setActiveDropdownId}
-                onItemSelect={item => {
-                  setHasEdited(true);
-                  const higlitField = highlightedFields.filter(
-                    value => value !== equipementUI_keys.Equipment_Type,
-                  );
-                  setHighlightedFields(higlitField);
-                  setEquipType(item);
-                  onSelectEquipTypeOrManufacturer(item, ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE);
-                }}
-                pointerEvents={Boolean(activeDropdownId)}
-                dropdownMargin={4}
-                isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
-                preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
-                fieldError={scanEquipErrors?.equipment_type}
-              />
-
+    
               {/* .............Location............ */}
               <CustomTextInputField
                 onLayout={event => {
