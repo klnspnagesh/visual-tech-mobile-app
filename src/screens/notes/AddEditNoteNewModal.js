@@ -13,7 +13,6 @@ import {
   useWindowDimensions
 } from 'react-native';
 import {
-  EMP_NAME,
   Mediacenter_values,
   Varaitions,
   notesTagsTypes,
@@ -35,7 +34,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
-  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
@@ -378,7 +376,7 @@ const AddEditNoteNewModal = React.memo(({
 
   const forWorkflowEditNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
 
     let error = '';
 
@@ -470,7 +468,7 @@ const AddEditNoteNewModal = React.memo(({
 
   const forWorkflowAddNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
 
     let error = '';
 

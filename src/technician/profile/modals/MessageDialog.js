@@ -16,8 +16,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import Strings from '../../../utils/Strings';
-import {BOTTOM_TAB_NAVIGATION, EMP_NAME} from '../../../utils/constants';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
+import {BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 
@@ -30,14 +29,14 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
   const [phone, setPhone] = React.useState('');
   const [email, setEmail] = React.useState('');
   const getUserFromStorage = React.useCallback(async () => {
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
     settechName(name);
     const id = useLoginDetailsStore.getState()?.[Strings.EMPID]
 
     settechid(id);
-    const phonenbr = await getUserFromStorageAsync('PHONENBR');
+    const phonenbr = useLoginDetailsStore.getState()?.[Strings.PHONENBR];
     setPhone(phonenbr);
-    const mail = await getUserFromStorageAsync('EMAIL');
+    const mail = useLoginDetailsStore.getState()?.[Strings.TECHEMAIL];
     setEmail(mail);
   }, []);
 
