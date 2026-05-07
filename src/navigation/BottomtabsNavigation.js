@@ -34,8 +34,6 @@ import {getCurrentTimeWithOffset, getUserFromStorageAsync} from '../services/Loc
 import {SubNavigation} from './SubNavigation';
 import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
-import RNShake from "react-native-shake";
-
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
 import {
@@ -44,7 +42,6 @@ import {
   SocketDataDeleteFunction,
 } from '../components/SocketChanges';
 import {useSocketInit} from '../screens/WebSocket/UseSocketInit';
-import ShakeReportModal from '../utils/ShakeReportModal';
 import { upsertTimeSheet } from '../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import {
   getModifiedWoByDate,
@@ -226,33 +223,6 @@ if (!beforeLockTime) {
   return () => subscription.remove();
 }, []); 
 
-    const [visible, setVisible] = React.useState(false);
-  const [shakeEnabled, setShakeEnabled] = React.useState(true);
-
-    React.useEffect(() => {
-        if (!shakeEnabled) return;
-      
-        // Use addListener if available, otherwise fall back to addEventListener
-        const subscription =
-          RNShake.addListener?.(() => {
-            setVisible(true);
-          }) ||
-          RNShake.addEventListener?.('ShakeEvent', () => {
-            setVisible(true);
-          });
-      
-        return () => {
-          // Handle both cases
-          if (subscription) {
-            if (typeof subscription.remove === 'function') {
-              subscription.remove(); // v4/v5 style
-            } else if (typeof subscription === 'function') {
-              subscription(); // very old version returns a function
-            }
-          }
-        };
-      }, [shakeEnabled]);
-
   useEffect(() => {
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
@@ -359,15 +329,6 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
-      {visible &&
-        <ShakeReportModal
-          visible={visible}
-          onClose={() => setVisible(false)}
-          navigation={navigation}
-          shakeEnabled={shakeEnabled}
-          setShakeEnabled={setShakeEnabled}
-        />
-      }
   </>
     //  </SafeAreaView>
   );
