@@ -84,8 +84,6 @@ const Reducer = (state,action) =>{
         case 'SET_INITIAL_LOGIN':
       return { ...state, isInitialLogin: action.payload };
 
-    case 'TRAINING_ENABLED':
-          return {...state, isenabledTraining: action.payload};
 
     case 'SET_USER_DETAILS':
        return {

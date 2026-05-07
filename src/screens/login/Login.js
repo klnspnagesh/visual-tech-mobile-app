@@ -89,7 +89,7 @@ const Login = ({ navigation }) => {
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
   const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
-    handleEnabledTraining,setUserDetails, handleSubscribedPackages } =
+    setUserDetails, handleSubscribedPackages } =
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
@@ -250,7 +250,6 @@ const Login = ({ navigation }) => {
     const responseData = res?.data;
   // 🔹 update context
   handleSetInitialLogin(true);
-  handleEnabledTraining(responseData?.enabled_training === '1');
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
