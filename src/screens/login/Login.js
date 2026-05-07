@@ -6,6 +6,7 @@ import {
   Image,
   Linking,
   StyleSheet,
+  Keyboard,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -301,6 +302,7 @@ const Login = ({ navigation }) => {
   // 5️⃣ handleButton
   // -----------------------------
   const handleButton = async () => {
+    Keyboard.dismiss();
     if (!username || !password) {
       setisvalid(true);
       return;
