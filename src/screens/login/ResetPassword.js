@@ -41,7 +41,11 @@ import { VERSION } from '@env';
 const ResetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
   const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
-    handleIsFromPinManager,handleEnabledTraining} = state;
+    handleIsFromPinManager} = state;
+    const setLoginDetails = useLoginDetailsStore(
+  state => state.setLoginDetails
+);
+
   const {fontSize} = useFontSize();
   const userVerifyRef = useRef({newName: '', newEmail: ''});
   const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
@@ -300,7 +304,9 @@ const isWeakPassword = (password) => {
     setShowMessage('');
     handleClearPassword();
     handleHideResetPin();
-    await handleEnabledTraining(false);
+    setLoginDetails({
+  enabled_training: false,
+});
     handleLogout();
   };
 

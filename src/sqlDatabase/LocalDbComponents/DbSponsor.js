@@ -131,3 +131,38 @@ export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
     onError?.(err);
   }
 };
+
+
+export const fetchSponsorDetails = async () => {
+  try {
+    const sponsorId =
+      useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+    if (!sponsorId) {
+      throw new Error('Sponsor ID missing');
+    }
+
+    return await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM sponsor WHERE sponsor_id = ? LIMIT 1',
+          [Number(sponsorId)],
+          (_, results) => {
+            resolve(
+              results.rows.length > 0
+                ? results.rows.item(0)
+                : null
+            );
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      });
+    });
+  } catch (error) {
+    console.log(error, 'fetchSponsorDetails error');
+    throw error;
+  }
+};

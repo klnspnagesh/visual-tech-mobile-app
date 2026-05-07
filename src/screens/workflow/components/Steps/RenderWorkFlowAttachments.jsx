@@ -401,7 +401,7 @@ const handlenoteImageFun = (
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
+      if (res.success || res === true) {
         const serverImgObj = res?.data?.attachment?.attachResponses;
         const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
         const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();

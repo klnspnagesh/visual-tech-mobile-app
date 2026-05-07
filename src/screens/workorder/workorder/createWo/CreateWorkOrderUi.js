@@ -117,6 +117,9 @@ import { getUUidBasedOnWorkorderId, insertSingleAssignmentWithDetails } from '..
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
+import {openMapsWithPriority } from '../../../../components/molecules/MapUtil';
+import MapModal from '../../../../components/molecules/MapModal';
+import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 
 let previousDate = new Date();
@@ -167,6 +170,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [cityArry, setCityArry] =  useState([]);
   const [CityTypeObj, setCityTypeObj] = useState({});
   const [customerDefaultValue, setCustomerDefaultValue] = useState({});
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [mapLocation, setMapLocation] = useState(null);
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
@@ -2586,6 +2591,65 @@ const personIcon = () => {
       />
     )
   }
+const handleMaps = async () => {
+  const location = await openMapsWithPriority({
+    workOrderData,
+    customerDefaultValue,
+  });
+
+  if (location) {
+    setMapLocation(location);
+    setMapModalVisible(true);
+  }
+};
+
+const handleMapSave = ({ city, state, zip, address, country }) => {
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: city || '',
+    state: state || '',
+    zip_code: zip || '',
+    address: address || '',
+    country: country || '',
+  }));
+  const matchedCountry = country
+    ? countryArry?.find(c => c.country_name?.toLowerCase() === country.toLowerCase())
+    : null;
+  setCountryTypeObj(matchedCountry || {});
+  setStateTypeObj({});
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    zip_code_Err: false,
+    address_Err: false,
+    country_Err: false,
+  }));
+  setdataChanged(true);
+  setMapModalVisible(false);
+};
+
+const locationIcon = () => {
+  return (
+    <Pressable
+      onPress={handleMaps}
+      hitSlop={{
+        top: 12,
+        bottom: 12,
+        left: 12,
+        right: 12,
+      }}>
+      <Icon
+        name={'location-outline'}
+        size={increaseIconSize(
+          IconSizes.SEMISMALL,
+          iconSize,
+        )}
+        color={'black'}
+      />
+    </Pressable>
+  );
+};
 
   const dateIcon = () => {
     return (
@@ -2750,6 +2814,14 @@ const personIcon = () => {
 
   return (
     <>
+      {mapModalVisible && (
+        <MapModal
+          visible={mapModalVisible}
+          location={mapLocation}
+          onMapSave={handleMapSave}
+          onClose={() => setMapModalVisible(false)}
+        />
+      )}
       <View
         style={{
           flex: 1,
@@ -2891,7 +2963,7 @@ const personIcon = () => {
                         preferancesVisibilty={isCustNameFieldVisible}
                         isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
                         rightIconRequire={true}
-                        LogoComponent={personIcon}
+                      
                       />
                     </View>
                   </Pressable>
@@ -2939,8 +3011,13 @@ const personIcon = () => {
                         ] = event.nativeEvent.layout;
                       }}
                       placeholder={createworkorderUI_keys.Address_Placeholder}
-                    value={String(workOrderData.address) ? String(workOrderData.address) : customerDefaultValue?.
-                      address
+                    value={[
+                        workOrderData.address || customerDefaultValue?.address,
+                        CityTypeObj?.city_name || workOrderData?.city || customerDefaultValue?.city,
+                        StateTypeObj?.state_name || workOrderData?.state || customerDefaultValue?.state,
+                        (CityTypeObj?.zip_code || workOrderData?.zip_code || customerDefaultValue?.zip_code)?.toString(),
+                        CountryTypeObj?.country_name || workOrderData?.country || customerDefaultValue?.country,
+                      ].filter(Boolean).join(', ')
                     }
                       editable={!Boolean(activeDropdownId)}
                       label={
@@ -2956,6 +3033,8 @@ const personIcon = () => {
                       onChangeText={text => handleFieldChange('address', text, 'address_Err')}
                       preferancesVisibilty={isAddressFieldVisible}
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS)}
+                      LogoComponent={locationIcon}
+                       rightIconRequire={true}
                     />
 
                 {/* {isCustCountryFieldVisible && (
@@ -3691,6 +3770,7 @@ const personIcon = () => {
                               accessibilityLabel={work_order_test_ids.add_work_order_contact}>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+                                      testID={work_order_test_ids.create_work_order_accounting}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon

@@ -211,6 +211,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         transID,
         data?.workOrderEquipment[0]?.work_order_equipment_id,
         JSON.stringify(data),
+        data?.workOrderEquipment[0]?.work_order_equipment_id,
+        data?.mobileTransLog[0]?.transaction_id
       );
 
       await UpdateTransactionInUUIDForWOEquipment(
@@ -551,9 +553,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_UPDATE_EQUIPMENT_WORKLFLOW:
-      await UpdateTransactionFunOfflineDelete(
-        transID, // zero
+      const parsed_data = JSON.parse(transactionData);
+      await UpdateTransactionFun(
+        transID,
+        parsed_data?.equipmentid,
         JSON.stringify(data),
+        parsed_data?.equipmentid,
       );
       break;
 
