@@ -171,7 +171,6 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [customerDefaultValue, setCustomerDefaultValue] = useState({});
   const [mapModalVisible, setMapModalVisible] = useState(false);
   const [mapLocation, setMapLocation] = useState(null);
-  const [mapUrl, setMapUrl] = useState('');
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();

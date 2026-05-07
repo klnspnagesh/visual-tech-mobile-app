@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { Modal, View, TouchableOpacity, Text, StyleSheet, Alert, ActivityIndicator, TextInput, Platform, PermissionsAndroid, Keyboard } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
@@ -14,8 +14,26 @@ const MAP_TYPES = [
   { label: 'Terrain', value: 'terrain' },
 ];
 
+// Stable object references — prevent new allocations on every render
+const ANCHOR_NORMAL = { x: 0.5, y: 1 };
+const ANCHOR_CURRENT = { x: 0.5, y: 0.5 };
+const GEO_DELTA = { latitudeDelta: 0.01, longitudeDelta: 0.01 };
+const GEO_OPTIONS_HIGH = { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 };
+const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 };
 
-const MapModal = ({ visible, onClose, location, onMapSave }) => {
+// Memoized map type button — avoids re-rendering all 3 buttons when only active changes
+const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
+  <TouchableOpacity
+    style={[styles.mapTypeBtn, isActive && styles.mapTypeBtnActive]}
+    onPress={() => onPress(type.value)}
+  >
+    <Text style={[styles.mapTypeTxt, isActive && styles.mapTypeTxtActive]}>
+      {type.label}
+    </Text>
+  </TouchableOpacity>
+));
+
+const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
   const insets = useSafeAreaInsets();
   const [saving, setSaving] = useState(false);
   const [markerPos, setMarkerPos] = useState(null);
@@ -28,7 +46,22 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
   const [isCurrentLocation, setIsCurrentLocation] = useState(false);
 
   const markerPosRef = useRef(null);
+  const locatingRef = useRef(false); // guard ref so handleCurrentLocation needs no locating dep
   const mapRef = useRef(null);
+
+  // Memoize inset-derived styles — recalculated only when insets change, not on every render
+  const searchContainerStyle = useMemo(
+    () => [styles.searchContainer, { top: insets.top + 56 }],
+    [insets.top],
+  );
+  const closeBtnStyle = useMemo(
+    () => [styles.closeBtn, { top: insets.top }],
+    [insets.top],
+  );
+  const mapTypeContainerStyle = useMemo(
+    () => [styles.mapTypeContainer, { top: insets.top + 5 }],
+    [insets.top],
+  );
 
   useEffect(() => {
     if (location?.lat && location?.lng) {
@@ -38,28 +71,29 @@ const MapModal = ({ visible, onClose, location, onMapSave }) => {
       setInitialRegion({
         latitude: location.lat,
         longitude: location.lng,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
+        ...GEO_DELTA,
       });
-      if (location.address) {
-        setSearchText(location.address);
-      }
+      if (location.address) setSearchText(location.address);
     }
   }, [location]);
 
-  const updateMarkerPos = (coordinate) => {
+  const updateMarkerPos = useCallback((coordinate) => {
     markerPosRef.current = coordinate;
     setMarkerPos(coordinate);
-  };
+  }, []);
 
-const handleMapPress = (e) => {
-  setShowMarker(true);
-  setIsCurrentLocation(false);
-  updateMarkerPos(e.nativeEvent.coordinate);
-};
-  const handleMarkerDragEnd = (e) => updateMarkerPos(e.nativeEvent.coordinate);
+  const handleMapPress = useCallback((e) => {
+    setShowMarker(true);
+    setIsCurrentLocation(false);
+    updateMarkerPos(e.nativeEvent.coordinate);
+  }, [updateMarkerPos]);
 
-  const handleSearch = async () => {
+  const handleMarkerDragEnd = useCallback(
+    (e) => updateMarkerPos(e.nativeEvent.coordinate),
+    [updateMarkerPos],
+  );
+
+  const handleSearch = useCallback(async () => {
     if (!searchText.trim()) return;
     Keyboard.dismiss();
     setSearching(true);
@@ -74,113 +108,114 @@ const handleMapPress = (e) => {
       setShowMarker(true);
       setIsCurrentLocation(false);
       updateMarkerPos(newPos);
-      mapRef.current?.animateToRegion({ ...newPos, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 600);
+      mapRef.current?.animateToRegion({ ...newPos, ...GEO_DELTA }, 600);
     } catch {
       Alert.alert('Error', 'Failed to search for address.');
     } finally {
       setSearching(false);
     }
-  };
+  }, [searchText, updateMarkerPos]);
 
+  const handleMapTypeChange = useCallback((value) => setMapType(value), []);
 
-
-
-
-const handleCurrentLocation = async () => {
-  if (locating) return;
-  setLocating(true);
+  const handleCurrentLocation = useCallback(async () => {
+    // Use ref guard so this callback has no state deps and is never recreated
+    if (locatingRef.current) return;
+    locatingRef.current = true;
+    setLocating(true);
     setShowMarker(false);
 
-  try {
-    let hasPermission = false;
+    try {
+      let hasPermission = false;
 
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-      ]);
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+        ]);
+        hasPermission =
+          granted['android.permission.ACCESS_FINE_LOCATION'] === 'granted' ||
+          granted['android.permission.ACCESS_COARSE_LOCATION'] === 'granted';
+      } else {
+        const auth = await Geolocation.requestAuthorization('whenInUse');
+        hasPermission = auth === 'granted';
+      }
 
-      hasPermission =
-        granted['android.permission.ACCESS_FINE_LOCATION'] === 'granted' ||
-        granted['android.permission.ACCESS_COARSE_LOCATION'] === 'granted';
-    } else {
-      const auth = await Geolocation.requestAuthorization('whenInUse');
-      hasPermission = auth === 'granted';
-    }
-
-    if (!hasPermission) {
-      Alert.alert('Permission Denied');
-      setLocating(false);
-      return;
-    }
-
-    const onSuccess = (position) => {
-      if (!position?.coords) {
+      if (!hasPermission) {
+        Alert.alert('Permission Denied');
+        locatingRef.current = false;
         setLocating(false);
-        Alert.alert('Failed to get location');
         return;
       }
 
-      const { latitude, longitude } = position.coords;
+      const onSuccess = (position) => {
+        if (!position?.coords) {
+          locatingRef.current = false;
+          setLocating(false);
+          Alert.alert('Failed to get location');
+          return;
+        }
 
-      if (latitude == null || longitude == null) {
-        setLocating(false);
-        Alert.alert('Invalid coordinates');
-        return;
-      }
+        const { latitude, longitude } = position.coords;
+        if (latitude == null || longitude == null) {
+          locatingRef.current = false;
+          setLocating(false);
+          Alert.alert('Invalid coordinates');
+          return;
+        }
 
         const newPos = { latitude, longitude };
-
         updateMarkerPos(newPos);
-      setShowMarker(true);
-      setIsCurrentLocation(true);
+        setShowMarker(true);
+        setIsCurrentLocation(true);
 
-      if (mapRef.current && typeof mapRef.current.animateToRegion === 'function') {
-        mapRef.current.animateToRegion({ ...newPos, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
-      }
-
-      setLocating(false);
-    };
-
-    const onError = (error) => {
-      // TIMEOUT error code is 3 — retry once with low accuracy as fallback
-      if (error.code === 3) {
-        Geolocation.getCurrentPosition(
-          onSuccess,
-          () => {
-            setLocating(false);
-            Alert.alert('Location Unavailable', 'Could not determine your location. Please check GPS/network and try again.');
-          },
-          { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 }
-        );
-      } else {
+        if (mapRef.current && typeof mapRef.current.animateToRegion === 'function') {
+          mapRef.current.animateToRegion({ ...newPos, ...GEO_DELTA }, 500);
+        }
+        locatingRef.current = false;
         setLocating(false);
-        Alert.alert('Error', error.message || 'Location error');
-      }
-    };
+      };
 
-    Geolocation.getCurrentPosition(
-      onSuccess,
-      onError,
-      {
-        enableHighAccuracy: true,
-        timeout: 20000,
-        maximumAge: 30000,
-      }
-    );
-  } catch (e) {
-    setLocating(false);
-    Alert.alert('Error', 'Something went wrong');
-  }
-};
-  const handleSave = async () => {
+      const onError = (error) => {
+        if (error.code === 3) {
+          Geolocation.getCurrentPosition(
+            onSuccess,
+            () => {
+              locatingRef.current = false;
+              setLocating(false);
+              Alert.alert('Location Unavailable', 'Could not determine your location. Please check GPS/network and try again.');
+            },
+            GEO_OPTIONS_LOW,
+          );
+        } else {
+          locatingRef.current = false;
+          setLocating(false);
+          Alert.alert('Error', error.message || 'Location error');
+        }
+      };
+
+      Geolocation.getCurrentPosition(onSuccess, onError, GEO_OPTIONS_HIGH);
+    } catch (e) {
+      locatingRef.current = false;
+      setLocating(false);
+      Alert.alert('Error', 'Something went wrong');
+    }
+  }, [updateMarkerPos]);
+
+  const handleSave = useCallback(async () => {
     const pos = markerPosRef.current;
     if (!pos) return;
     setSaving(true);
     try {
       const geoData = await getMapsFromLatitudeLongitude(pos.latitude, pos.longitude);
+      console.log(geoData, "flfnsdghdsfvsdfbdf")
+      if(!geoData?.country) {
+        Alert.alert("Please Select Valid Address")
+        return
+      }
       let city = '', state = '', zip = '', address = '', country = '';
       const components = geoData?.results?.[0]?.address_components;
+
       if (components?.length) {
         const get = (type) => components.find(c => c.types?.includes(type))?.long_name || '';
         city = get('locality') || get('sublocality') || get('administrative_area_level_2');
@@ -196,9 +231,6 @@ const handleCurrentLocation = async () => {
         address = geoData?.address || '';
       }
 
-      // Sanity-check: geocode lat/lng in response must be close to the saved marker position.
-      // If the backend returns coordinates far from the marker, the result is unreliable
-      // (e.g. server defaulting to its own IP location).
       const geoLat = geoData?.results?.[0]?.geometry?.location?.lat ?? geoData?.latitude;
       const geoLng = geoData?.results?.[0]?.geometry?.location?.lng ?? geoData?.longitude;
       const latDiff = geoLat != null ? Math.abs(geoLat - pos.latitude) : null;
@@ -209,7 +241,8 @@ const handleCurrentLocation = async () => {
         console.warn('Geocode response coordinates do not match marker position — skipping address fields', { pos, geoLat, geoLng });
         if (onMapSave) onMapSave({ city: '', state: '', zip: '', address: '', country: '', latitude: pos.latitude, longitude: pos.longitude });
       } else {
-        if (onMapSave) onMapSave({ city, state, zip, address, country, latitude: pos.latitude, longitude: pos.longitude });
+        const displayAddress = address || city || state ? address : country;
+        if (onMapSave) onMapSave({ city, state, zip, address: displayAddress, country, latitude: pos.latitude, longitude: pos.longitude });
       }
     } catch (err) {
       console.error('Save error:', err);
@@ -217,103 +250,97 @@ const handleCurrentLocation = async () => {
     } finally {
       setSaving(false);
     }
-  };
+  }, [onMapSave]);
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <View style={{ flex: 1 }}>
-
-
-          <>
-            {initialRegion && markerPos ? (
-   <MapView
-  ref={mapRef}
-  key={`${initialRegion.latitude}-${initialRegion.longitude}`}
-  style={{ flex: 1 }}
-  initialRegion={initialRegion}
-  mapType={mapType}
-  onPress={handleMapPress}
-  showsUserLocation={false}
-  showsMyLocationButton={false}
->
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View style={styles.container}>
+        {initialRegion && markerPos ? (
+          <MapView
+            ref={mapRef}
+            key={`${initialRegion.latitude}-${initialRegion.longitude}`}
+            style={styles.map}
+            initialRegion={initialRegion}
+            mapType={mapType}
+            onPress={handleMapPress}
+            showsUserLocation={false}
+            showsMyLocationButton={false}
+          >
             {showMarker && (
-  <Marker
-    coordinate={markerPos}
-    draggable
-    onDragEnd={handleMarkerDragEnd}
-    anchor={isCurrentLocation ? { x: 0.5, y: 0.5 } : { x: 0.5, y: 1 }}
-  >
-    {isCurrentLocation && (
-      <View style={styles.blueDotOuter}>
-        <View style={styles.blueDotInner} />
-      </View>
-    )}
-  </Marker>
-)}
-              </MapView>
-            ) : null}
+              <Marker
+                coordinate={markerPos}
+                draggable
+                onDragEnd={handleMarkerDragEnd}
+                anchor={isCurrentLocation ? ANCHOR_CURRENT : ANCHOR_NORMAL}
+              >
+                {isCurrentLocation && (
+                  <View style={styles.blueDotOuter}>
+                    <View style={styles.blueDotInner} />
+                  </View>
+                )}
+              </Marker>
+            )}
+          </MapView>
+        ) : null}
 
-            <View style={[styles.searchContainer, { top: insets.top + 56 }]}>
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search address..."
-                placeholderTextColor="#999"
-                value={searchText}
-                onChangeText={setSearchText}
-                onSubmitEditing={handleSearch}
-                returnKeyType="search"
-              />
-              <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
-                {searching
-                  ? <ActivityIndicator color="#fff" size="small" />
-                  : <Text style={styles.searchBtnTxt}>Go</Text>}
-              </TouchableOpacity>
-            </View>
+        <View style={searchContainerStyle}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search address..."
+            placeholderTextColor="#999"
+            value={searchText}
+            onChangeText={setSearchText}
+            onSubmitEditing={handleSearch}
+            returnKeyType="search"
+          />
+          <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
+            {searching
+              ? <ActivityIndicator color="#fff" size="small" />
+              : <Text style={styles.searchBtnTxt}>Go</Text>}
+          </TouchableOpacity>
+        </View>
 
-            <TouchableOpacity style={[styles.closeBtn, { top: insets.top + 0 }]} onPress={onClose}>
-              <Text style={styles.closeTxt}>✕</Text>
-            </TouchableOpacity>
+        <TouchableOpacity style={closeBtnStyle} onPress={onClose}>
+          <Text style={styles.closeTxt}>✕</Text>
+        </TouchableOpacity>
 
-            <View style={[styles.mapTypeContainer, { top: insets.top + 5 }]}>
-              {MAP_TYPES.map((type) => (
-                <TouchableOpacity
-                  key={type.value}
-                  style={[styles.mapTypeBtn, mapType === type.value && styles.mapTypeBtnActive]}
-                  onPress={() => setMapType(type.value)}
-                >
-                  <Text style={[styles.mapTypeTxt, mapType === type.value && styles.mapTypeTxtActive]}>
-                    {type.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
+        <View style={mapTypeContainerStyle}>
+          {MAP_TYPES.map((type) => (
+            <MapTypeButton
+              key={type.value}
+              type={type}
+              isActive={mapType === type.value}
+              onPress={handleMapTypeChange}
+            />
+          ))}
+        </View>
 
-            <TouchableOpacity style={styles.currentLocationBtn} onPress={handleCurrentLocation} disabled={locating}>
-              {locating
-                ? <ActivityIndicator color="#007AFF" size="small" />
-                : <Icon name="my-location" size={22} color="#007AFF" />}
-            </TouchableOpacity>
+        <TouchableOpacity style={styles.currentLocationBtn} onPress={handleCurrentLocation} disabled={locating}>
+          {locating
+            ? <ActivityIndicator color="#007AFF" size="small" />
+            : <Icon name="my-location" size={22} color="#007AFF" />}
+        </TouchableOpacity>
 
-            <View style={styles.saveContainer}>
-              <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
-                {saving
-                  ? <ActivityIndicator color="#fff" size="small" />
-                  : <View style={{flexDirection:'row',gap:scale(4)}}><Icon name="save" size={22} style={{marginTop:3}} color="#fff" /><Text style={styles.saveTxt}>save</Text></View>}
-              </TouchableOpacity>
-            </View>
-          </>
-
-
+        <View style={styles.saveContainer}>
+          <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
+            {saving
+              ? <ActivityIndicator color="#fff" size="small" />
+              : <View style={styles.saveRow}>
+                  <Icon name="save" size={22} style={styles.saveIcon} color="#fff" />
+                  <Text style={styles.saveTxt}>save</Text>
+                </View>}
+          </TouchableOpacity>
+        </View>
       </View>
     </Modal>
   );
-};
+});
 
 const styles = StyleSheet.create({
+  container: { flex: 1 },
+  map: { flex: 1 },
+  saveRow: { flexDirection: 'row', gap: scale(4) },
+  saveIcon: { marginTop: 3 },
   searchContainer: {
     position: 'absolute', top: 60, left: 16, right: 16,
     flexDirection: 'row', backgroundColor: '#fff', borderRadius: 10,
@@ -333,11 +360,11 @@ const styles = StyleSheet.create({
   closeTxt: { color: '#fff', fontSize: 14, fontWeight: '600' },
   saveContainer: { position: 'absolute', bottom: 36, right: 16, alignItems: 'center' },
   saveBtn: {
-    backgroundColor: '#007AFF',paddingVertical:scale(6),
+    backgroundColor: '#007AFF', paddingVertical: scale(6),
     borderRadius: 28, minWidth: scale(100), alignItems: 'center',
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4, elevation: 5,
   },
-  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM,fontFamily:FontsFamily.SOFIAPROMEDIUM,letterSpacing:0.5 },
+  saveTxt: { color: '#fff', fontSize: FontsValues.LARGEMEDIUM, fontFamily: FontsFamily.SOFIAPROMEDIUM, letterSpacing: 0.5 },
   mapTypeContainer: {
     position: 'absolute', top: 8, left: 16, flexDirection: 'row',
     backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 8, overflow: 'hidden',
@@ -345,7 +372,7 @@ const styles = StyleSheet.create({
   },
   mapTypeBtn: { paddingHorizontal: 12, paddingVertical: 8 },
   mapTypeBtnActive: { backgroundColor: '#007AFF' },
-  mapTypeTxt: { fontSize: FontsValues.SMALLSEMI, fontFamily:FontsFamily.SOFIAPROMEDIUM, color: '#333',letterSpacing:0.5 },
+  mapTypeTxt: { fontSize: FontsValues.SMALLSEMI, fontFamily: FontsFamily.SOFIAPROMEDIUM, color: '#333', letterSpacing: 0.5 },
   mapTypeTxtActive: { color: '#fff' },
   blueDotOuter: {
     width: 24, height: 24, borderRadius: 12,
@@ -353,10 +380,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#fff',
   },
-  blueDotInner: {
-    width: 14, height: 14, borderRadius: 7,
-    backgroundColor: '#007AFF',
-  },
+  blueDotInner: { width: 14, height: 14, borderRadius: 7, backgroundColor: '#007AFF' },
   currentLocationBtn: {
     position: 'absolute', bottom: 100, right: 16,
     backgroundColor: '#fff', width: 48, height: 48, borderRadius: 24,

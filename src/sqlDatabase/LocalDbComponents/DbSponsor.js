@@ -133,38 +133,36 @@ export const fetchSponsorCountryDetails = async (onSuccess, onError) => {
 };
 
 
-export const fetchSponsorDetails = () => {
-  return new Promise((resolve, reject) => {
-    try {
-      const sponsorId =
-        useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+export const fetchSponsorDetails = async () => {
+  try {
+    const sponsorId =
+      useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
+    if (!sponsorId) {
+      throw new Error('Sponsor ID missing');
+    }
+
+    return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM sponsor WHERE sponsor_id = ?',
+          'SELECT * FROM sponsor WHERE sponsor_id = ? LIMIT 1',
           [Number(sponsorId)],
           (_, results) => {
-            if (results.rows.length > 0) {
-              const sponsorDetails = [];
-
-              for (let i = 0; i < results.rows.length; i++) {
-                sponsorDetails.push(results.rows.item(i));
-              }
-
-              console.log(sponsorDetails, 'sponsorDetails');
-
-              resolve(sponsorDetails); // ✅ RETURN DATA
-            } else {
-              reject('No sponsorDetails found');
-            }
+            resolve(
+              results.rows.length > 0
+                ? results.rows.item(0)
+                : null
+            );
           },
           (_, error) => {
             reject(error);
+            return false;
           }
         );
       });
-    } catch (err) {
-      reject(err);
-    }
-  });
+    });
+  } catch (error) {
+    console.log(error, 'fetchSponsorDetails error');
+    throw error;
+  }
 };
