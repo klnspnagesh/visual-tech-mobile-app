@@ -68,6 +68,7 @@ const CustomSearchDropdown = forwardRef(
       shouldLoadAtEnd,
       preferancesVisibilty = true,
       fieldError,
+      getDisplayValue,
     },
     ref,
   ) => {
@@ -145,7 +146,9 @@ const CustomSearchDropdown = forwardRef(
 
     const itemSelectHandler = item => {
       onItemSelect(item);
-      setTextInput(item[dropdownNameLabel]);
+      const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
+      const desc = item[dropDownDescription];
+      setTextInput(desc ? `${baseName} - ${desc}` : baseName);
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();
@@ -220,6 +223,15 @@ const CustomSearchDropdown = forwardRef(
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}>
+          {!handleDropdown && textInput?.includes(' - ') ? (
+            <Text
+              onLayout={onLayout}
+              numberOfLines={1}
+              style={[styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired), styles.textDisplayStyle]}>
+              {textInput.split(' - ')[0]}
+              <Text style={{color: Colors.INGRAY}}>{' - ' + textInput.split(' - ').slice(1).join(' - ')}</Text>
+            </Text>
+          ) : (
           <TextInput
             onLayout={onLayout}
             value={textInput}
@@ -249,6 +261,7 @@ const CustomSearchDropdown = forwardRef(
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
           />
+          )}
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
@@ -467,6 +480,9 @@ const styles = StyleSheet.create({
   //     elevation: 5,
   //   };
   // },
+  textDisplayStyle: {
+    paddingVertical: Platform.OS === 'ios' ? 9 : 10,
+  },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,
