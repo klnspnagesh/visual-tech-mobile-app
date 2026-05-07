@@ -164,7 +164,7 @@ export const WoListImageScreen = memo((props) => {
 
   const activeAttachment = attachments[currentIndex];
 
-  const [userName] = useState(() => useLoginDetailsStore.getState()?.[Strings.TECH_NAME] ?? "");
+  const userName = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
   const [refData, setRefData] = useState({ referenceTypeName: '', originalRefType: 0, originalRefId: 0, referenceTypeObj: {} });
   const { referenceTypeName, originalRefType, originalRefId, referenceTypeObj } = refData;
   const [isRotating, setIsRotating] = useState(false);
