@@ -14,12 +14,12 @@ import Colors from '../../../utils/Colors';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import DynamicButton from '../../../components/DynamicButton';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { EMP_NAME } from '../../../utils/constants';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import EqptIcon from '../../../assets/Images/equipment.svg';
-import { scale,moderateScale,isTablet } from '../../../utils/Responsive';
+import { scale,moderateScale,isTablet,responsiveFont } from '../../../utils/Responsive';
+import Strings from '../../../utils/Strings';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 const InfoRow = React.memo(({ label, value }) => {
   return (
     <View style={styles.row}>
@@ -41,7 +41,7 @@ const EquipInfoModal = ({
   const [user, setUser] = useState('');
   useEffect(() => {
     const loadUser = async () => {
-      const u = await getUserFromStorageAsync(EMP_NAME);
+      const u = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
       setUser(u);
     };
     loadUser();

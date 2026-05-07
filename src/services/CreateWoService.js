@@ -4,7 +4,6 @@ import {
   action,
   referenceType,
   tableName,
-  TOKEN,
   transactionType,
 } from '../utils/constants';
 

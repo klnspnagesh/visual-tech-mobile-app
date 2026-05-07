@@ -18,7 +18,6 @@ import {
   CHATSCREEN,
   COPYTO,
   ChatScreen_Values,
-  EMP_NAME,
   FORMDATAFILE,
   INPUT_EMPTY,
   MSG_ADDED,
@@ -45,6 +44,7 @@ import {
 } from '../../../../services/AuthService';
 import AttachLoader from './AttachLoader';
 import MessageLoader from './MessageLoader';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const ChatScreen = ({route, navigation}) => {
   const FlatListRef = useRef(null);
@@ -64,7 +64,7 @@ const ChatScreen = ({route, navigation}) => {
     try {
       const {chatId} = route.params;
       setLoading(true);
-      const user = await getUserFromStorageAsync(EMP_NAME);
+      const user = useLoginDetailsStore.getState()?.[Strings.TECH_NAME];
       setUserId(user);
       const res = await getContactsAsync();
 

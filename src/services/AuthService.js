@@ -3,7 +3,6 @@ import NetInfo from '@react-native-community/netinfo';
 import {
   CONTENT_TYPE,
   ACCEPT,
-  EMP_NAME,
   APIMETHODS,
   SERVICESID,
   CHAT_AUTH_ENDPOINT,
@@ -91,22 +90,8 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
               server_id: resJson.data?.user_id,
               transaction_data: JSON.stringify(resJson?.data)
             }, null);
-            await saveUserInLocalStorageAsync(
-              resJson?.data?.technician_name,
-              EMP_NAME,
-            );
             setToken(resJson?.data.token);
             setAuthToken(resJson?.data?.token)
-            await saveUserInLocalStorageAsync(resJson?.data.token, TOKEN);
-            await saveUserInLocalStorageAsync(
-              resJson?.data?.contact_number,
-              'PHONENBR',
-            );
-            await saveUserInLocalStorageAsync(resJson?.data?.email, 'EMAIL');
-            await saveUserInLocalStorageAsync(
-              resJson?.data?.techcode,
-              'USERNAME',
-            );
           }
           return resJson;
         })
@@ -207,7 +192,7 @@ export const reportBugApi = async (payload) => {
   try {
     const requestUrl = Environment.ninePackUrl + `/pdf/createIssue`;
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-    const device_id = await getUserFromStorageAsync(Strings.DEVICE_ID);
+    const device_id = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID];
     const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
 
 
@@ -290,29 +275,7 @@ export const UsersDataAsync = async () => {
   } catch (error) {}
 };
 
-//need to conform
-export const getRegenerateTokenLogin = async token => {
-  return fetch(`https://dev-api.9packsoftware.com/auth/regenerate/${token}`, {
-    method: 'GET',
-    headers: {
-      accept: '/',
-    },
-  })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-      return response.json();
-    })
-    .then(data => {
-      saveUserInLocalStorageAsync(data?.data?.token, TOKEN);
-      return data;
-      // Return the response data
-    })
-    .catch(error => {
-      throw error; // Rethrow the error for the caller to handle
-    });
-};
+
 
 async function findByUserName(userName, password) {
   try {

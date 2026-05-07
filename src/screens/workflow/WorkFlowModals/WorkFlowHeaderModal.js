@@ -21,7 +21,6 @@ import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constant
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import { getLicense } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
@@ -120,8 +119,9 @@ const WorkFlowHeaderModal = ({
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
-    const company =await getUserFromStorageAsync('companyId')
-    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+    const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
+
 const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;
 

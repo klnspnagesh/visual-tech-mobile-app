@@ -20,7 +20,6 @@ export const GETALLCITIES = '/Maintenance/search/cities';
 export const EQUIPMENTMODELS = '/Manuals/GetModels';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
-export const EMP_NAME = 'EmpName';
 export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
