@@ -992,7 +992,10 @@ export const transactionType = {
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   UPDATE_WO_STATUS :'update work order status',
+  TYPE_ADD_CONTACT: 'Add Contact',
+  TYPE_EDIT_CONTACT: 'Edit Contact',
   UPDATE_WO_PRIMARY_CONTACT :'update work order primary contact',
+  UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
@@ -1061,6 +1064,7 @@ export const tableName = {
   update_workorder_status: 'update_workorder_status',
   update_workorder_workflow_equipment: 'updateWoWfEquipment',
   update_workorder_primary_contact: 'update_workorder_primary_contact',
+  update_customer_primary_contact: 'update_customer_primary_contact',
 };
 
 export const inputErrors = {

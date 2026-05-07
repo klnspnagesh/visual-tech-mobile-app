@@ -34,7 +34,7 @@ import {
   UpdateTransactionInUUIDForWOEquipment,
 } from './uuidOperations';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
-import { updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } from '../sqlDatabase/LocalDbComponents/DbContactSave';
 
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
@@ -43,6 +43,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   serverID,
   type,
   tableName,
+  transactionData,
 ) => {
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -402,6 +403,62 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.TYPE_ADD_CONTACT:
+      console.log(transactionData,data,'transactionData')
+
+      await UpdateTransactionFun(
+        transID,
+        data?.contact_id,
+        JSON.stringify(data),
+        data?.contact_id,
+      );
+      await EditTransactionFun(
+        clientId,
+        tableName,
+        data?.contact_id,
+      );
+      await updateWorkorderTransactions(
+        clientId,
+        data?.contact_id,
+      );
+      await updateDependcyEndPoints(
+        clientId,
+        data?.contact_id,
+      );
+      await DbContactUpdate(
+       data,
+       clientId
+      );
+      break;
+
+    case transactionType.TYPE_EDIT_CONTACT:
+      console.log(transactionData,data,'transactionData')
+
+      await UpdateTransactionFun(
+        transID,
+        data?.contact_id,
+        JSON.stringify(data),
+        data?.contact_id,
+      );
+      // await EditTransactionFun(
+      //   clientId,
+      //   tableName,
+      //   data?.contact_id,
+      // );
+      // await updateWorkorderTransactions(
+      //   clientId,
+      //   data?.contact_id,
+      // );
+      // await updateDependcyEndPoints(
+      //   clientId,
+      //   data?.contact_id,
+      // );
+      await DbContactUpdate(
+       data,
+       data?.contact_id
+      );
+      break;
+
     case transactionType.UPDATE_WO_PRIMARY_CONTACT:
       await UpdateTransactionFun(
         transID,
@@ -426,6 +483,21 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         picture: contact?.picture,
         name: contact?.name,
       }, data?.work_order_id);
+      break;
+
+    case transactionType.UPDATE_CUSTOMER_PRIMARY_CONTACT:
+      console.log(transactionData,'transactionData')
+      const parsed_transaction_data = JSON.parse(transactionData);
+      await UpdateTransactionFun(
+        transID,
+        parsed_transaction_data?.contact_id,
+        JSON.stringify(data),
+        parsed_transaction_data?.contact_id,
+      );
+      await updateCustomerContactId(
+        MathTruncStringHandler(parsed_transaction_data?.customer_id),
+        MathTruncStringHandler(parsed_transaction_data?.contact_id),
+      );
       break;
 
     case transactionType.TYPE_DELETE_NOTES:
@@ -493,19 +565,21 @@ export const getTransactions = () => {
          WHERE server_sync = 0 
          ORDER BY 
           CASE 
-            WHEN table_name = 'work_order' THEN 1 
-            WHEN table_name = 'work_order_workflow' THEN 2 
-            WHEN table_name = 'equipment' THEN 3
-            WHEN table_name = 'work_order_equipment' THEN 4
-            WHEN table_name = 'work_order_workflow_steps' THEN 5
-            WHEN table_name = 'updateWoWfEquipment' THEN 6
-            WHEN table_name = 'Notes' THEN 7
-            WHEN table_name = 'tags' THEN 8
-            WHEN table_name = 'attachment' THEN 9
-            WHEN table_name = 'step complete' THEN 10
-            WHEN table_name = 'workflow_complete' THEN 11
-            WHEN table_name = 'update_workorder_primary_contact' THEN 12
-            ELSE 13
+            WHEN table_name = 'contact' THEN 1 
+            WHEN table_name = 'work_order' THEN 2 
+            WHEN table_name = 'work_order_workflow' THEN 3 
+            WHEN table_name = 'equipment' THEN 4
+            WHEN table_name = 'work_order_equipment' THEN 5
+            WHEN table_name = 'work_order_workflow_steps' THEN 6
+            WHEN table_name = 'updateWoWfEquipment' THEN 7
+            WHEN table_name = 'Notes' THEN 8
+            WHEN table_name = 'tags' THEN 9
+            WHEN table_name = 'attachment' THEN 10
+            WHEN table_name = 'step complete' THEN 11
+            WHEN table_name = 'workflow_complete' THEN 12
+            WHEN table_name = 'update_customer_primary_contact' THEN 13
+            WHEN table_name = 'update_workorder_primary_contact' THEN 14
+            ELSE 15
           END,
           priority ASC
          LIMIT 1;`,
@@ -671,6 +745,17 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
             } else if (tableName === 'equipment') {
               transactionData.data.equipment_id = responseID;
               url = dataItem?.request_uri;
+            } else if (tableName === 'contact') {
+              let parsedData = JSON.parse(dataItem.transaction_data);
+              if(parsedData?.contact_id == clientId){
+                parsedData = {
+                  ...parsedData,
+                  contact_id: responseID,
+                }
+              }
+              transactionData = JSON.parse(parsedData);
+
+              url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
               url = dataItem?.request_uri.replace(
                 new RegExp(clientId, 'g'),
@@ -747,6 +832,16 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 })
               } else if (transData?.table_name === tableName.update_workorder_primary_contact) {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
+              } else if (transData?.table_name === tableName.update_customer_primary_contact) {
+                const parsedData = JSON.parse(transData?.transaction_data);
+                if(parsedData?.contact_id == clientUuid){
+                  transaction_data = JSON.stringify({
+                    ...parsedData,
+                    contact_id: serverId,
+                  })
+                }else{
+                  transaction_data = JSON.stringify(parsedData)
+                }
               } else if (transData?.table_name === 'tags') {
                 let json;
                 try {
@@ -806,6 +901,57 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                 continue;
               }
 
+              if (requestUrl) {
+                updatePromises.push(
+                  updateRemaningTransactionsWithWorkOrderId(
+                    requestUrl,
+                    clientId,
+                    transaction_data,
+                    transData?.transaction_id
+                  )
+                );
+              }
+            } catch (err) {}
+          }
+
+          try {
+            await Promise.all(updatePromises); // Run all updates in parallel
+            resolve(data);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (_, error) => reject(error), // Properly handle transaction errors
+      );
+    });
+  });
+};
+
+const updateWorkorderTransactions = async (clientUuid, serverId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'work_order'`,
+        [],
+        async (_, {rows}) => {
+          const data = await rows.raw();
+          const updatePromises = []; // Store promises for updates
+
+          for (let transData of data) {
+            let requestUrl = transData?.request_uri;
+            let clientId = transData?.client_id;
+            let transaction_data;
+
+            try {
+                const parsedData = JSON.parse(transData?.transaction_data);
+                if(parsedData?.contact_id == clientUuid){
+                  transaction_data = JSON.stringify({
+                  ...parsedData,
+                  contact_id: serverId,
+                })
+                }else{
+                 continue;
+                }
               if (requestUrl) {
                 updatePromises.push(
                   updateRemaningTransactionsWithWorkOrderId(

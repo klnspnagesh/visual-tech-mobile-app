@@ -78,7 +78,7 @@ export const uploadTransactions = async (
             `API failed for ${transaction.transaction_id}`,
           );
         }
-        const isValid = await validateTransaction(transaction, transType);
+        // const isValid = await validateTransaction(transaction, transType);
         // console.log(isValid,'u4egfujbefugeuje')
         // if (!isValid) {
         //   continue; // Skip safely
@@ -94,6 +94,7 @@ console.log('Processing:4', transaction.transaction_id);
           clientUuid,
           transType,
           transaction.table_name,
+          transaction?.transaction_data
         );
       }catch(err){
         console.log(err,'ytefgefugueguegu')
@@ -259,11 +260,23 @@ const buildPayload = async (transaction, token) => {
 
     transType = transactionType?.UPDATE_WO_STATUS;
 
+  } else if (transaction.table_name === tableName?.contact) {
+    
+    bodyData = jsonData;
+    transType = transaction.transaction_type === transactionType?.TYPE_ADD
+      ? transactionType?.TYPE_ADD_CONTACT
+      : transactionType?.TYPE_EDIT_CONTACT;
+
   } else if (transaction.table_name === tableName?.update_workorder_primary_contact) {
 
     transType = transactionType?.UPDATE_WO_PRIMARY_CONTACT;
 
-  }else if (transaction.table_name === tableName?.memory_board_note) {
+  } else if (transaction.table_name === tableName?.update_customer_primary_contact) {
+
+    bodyData = jsonData;
+    transType = transactionType?.UPDATE_CUSTOMER_PRIMARY_CONTACT;
+
+  } else if (transaction.table_name === tableName?.memory_board_note) {
 
     bodyData = jsonData;
 
@@ -529,21 +542,21 @@ const validateTransaction = async (transaction, transType) => {
   /* ===============================
      EMPTY TRANSACTION CHECK
   ================================ */
-  if (transaction.transaction_data) {
-    try {
-      const transactionData = JSON.parse(
-        transaction.transaction_data || '{}',
-      );
+  // if (transaction.transaction_data) {
+  //   try {
+  //     const transactionData = JSON.parse(
+  //       transaction.transaction_data || '{}',
+  //     );
 
-      if (Object.keys(transactionData).length === 0) {
-        await DeleteTransactionTransactionUploader(clientId);
-        return false;
-      }
-    } catch (error) {
-      GconsoleLog('Transaction JSON parse failed');
-      return false;
-    }
-  }
+  //     if (Object.keys(transactionData).length === 0) {
+  //       await DeleteTransactionTransactionUploader(clientId);
+  //       return false;
+  //     }
+  //   } catch (error) {
+  //     GconsoleLog('Transaction JSON parse failed');
+  //     return false;
+  //   }
+  // }
 
   return true;
 };

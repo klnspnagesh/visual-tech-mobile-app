@@ -34,7 +34,7 @@ import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, getContactByContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
@@ -284,6 +284,10 @@ const CreateContactModal = ({
     try {
       const validate = handleValidation();
       if (!validate) return;
+      let existed_uuid = ''
+      if(editData?.contact_id){
+        existed_uuid = await getContactByContactId(editData?.contact_id);
+      }
       const uuidNo = await generateUuiduuidv4();
       const rawTelephone = phNum.replace(/[^\d]/g, '');
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
@@ -291,7 +295,7 @@ const CreateContactModal = ({
         device_local_db_id: 0,
         device_id: referenceType.device_id,
         action: APIMETHODS.POST,
-        uuid: uuidNo,
+        uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
         customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
         contact_id: editData?.contact_id ? editData.contact_id : 0,
@@ -318,7 +322,7 @@ const CreateContactModal = ({
           transaction_type: actionType,
           index_id: 0,
           server_sync: false,
-          client_id: uuidNo,
+          client_id: editData?.contact_id ? existed_uuid : uuidNo,
           request_uri: requestUrl,
           transaction_data: JSON.stringify(custdata),
           priority: priorityValc(actionType),
@@ -351,9 +355,9 @@ const CreateContactModal = ({
         } else {
           try {
             insertTransactionFromObject(transaction_object, null);
-            const getmaxContactId = await getContactId();
+            // const getmaxContactId = await getContactId();
             custdata.contact_id =
-              custdata.contact_id || getmaxContactId?.data || 0;
+              custdata.contact_id || transaction_object?.client_id || 0;
             responseData = {
               success: true,
               data: custdata,

@@ -168,7 +168,7 @@ try {
             customer_id: selectedItem.customer_id,
             contact_id: selectedItem.contact_id,
           }
-          await updateCustomerPrimaryContact(inputObj);
+          await updateCustomerPrimaryContact(inputObj, isConnected);
           await updateCustomerContactId(
             MathTruncHandler(selectedItem.customer_id),
             MathTruncHandler(selectedItem.contact_id),

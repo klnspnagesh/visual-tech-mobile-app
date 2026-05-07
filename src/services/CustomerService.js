@@ -410,7 +410,7 @@ export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
   }
 };
 
-export const updateCustomerPrimaryContact= async (data) => {
+export const updateCustomerPrimaryContact= async (data, isConnected) => {
   try {
 
     const headers = {
@@ -419,15 +419,43 @@ export const updateCustomerPrimaryContact= async (data) => {
       Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + `/customer/primaryContactUpdate`;
-    const response = await fetch(url, 
-      {
-      method: APIMETHODS.POST,
-      headers: headers,
-      body: JSON.stringify(data),
+    const uuidNo = await generateUuiduuidv4();
+    const transaction_object = {
+      table_name: tableName?.update_customer_primary_contact,
+      transaction_type: transactionType.TYPE_ADD,
+      index_id: 0,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: url,
+      transaction_data: JSON.stringify(data),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (isConnected) {
+      const response = await fetch(url,
+        {
+          method: APIMETHODS.POST,
+          headers: headers,
+          body: JSON.stringify(data),
+        }
+      );
+      const responseData = await response.json();
+      if(responseData?.success){
+        await insertTransactionFromObject(
+          {
+            ...transaction_object,
+            server_sync: true,
+            transaction_data: responseData,
+          },
+          null
+        );
+      } else {
+        await insertTransactionFromObject(transaction_object, null);
       }
-  );
-    const responseData = await response.json();
-    return responseData;
+      return responseData;
+    } else {
+      await insertTransactionFromObject(transaction_object, null);
+      return {}
+    }
   } catch (error) {
     throw error;
   }
