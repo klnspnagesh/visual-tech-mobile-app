@@ -194,6 +194,20 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                     </View>
                   )
                 }
+                   <Pressable
+                testID={workflows_test_ids.workflow_share}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_share}
+                  onPress={() => {
+                    shareOptionModalFun(item);
+                    handleWorkFlowHeaderModal();
+                  }}>
+                  <View style={ToggleSwitchStyles.headerModal}>
+                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text style={styles.shareText(fontSize)}>Share</Text>
+                  </View>
+                </Pressable>
+
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
@@ -265,20 +279,7 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   </Pressable>
                 </View>
 
-                <Pressable
-                testID={workflows_test_ids.workflow_share}
-                accessible={true}
-                accessibilityLabel={workflows_test_ids.workflow_share}
-                  onPress={() => {
-                    shareOptionModalFun(item);
-                    handleWorkFlowHeaderModal();
-                  }}>
-                  <View style={ToggleSwitchStyles.headerModal}>
-                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={styles.shareText(fontSize)}>Share</Text>
-                  </View>
-                </Pressable>
-
+             
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({
