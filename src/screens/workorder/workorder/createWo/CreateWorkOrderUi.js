@@ -2584,11 +2584,11 @@ const handleMaps = async () => {
 const handleMapSave = ({ city, state, zip, address, country }) => {
   setWorkOrderData(prev => ({
     ...prev,
-    ...(city && { city }),
-    ...(state && { state }),
-    ...(zip && { zip_code: zip }),
-    ...(address && { address }),
-    ...(country && { country }),
+    city: city || '',
+    state: state || '',
+    zip_code: zip || '',
+    address: address || '',
+    country: country || '',
   }));
   const matchedCountry = country
     ? countryArry?.find(c => c.country_name?.toLowerCase() === country.toLowerCase())

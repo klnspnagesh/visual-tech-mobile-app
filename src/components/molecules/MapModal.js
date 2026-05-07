@@ -195,7 +195,22 @@ const handleCurrentLocation = async () => {
         country = geoData?.country || '';
         address = geoData?.address || '';
       }
-      if (onMapSave) onMapSave({ city, state, zip, address, country });
+
+      // Sanity-check: geocode lat/lng in response must be close to the saved marker position.
+      // If the backend returns coordinates far from the marker, the result is unreliable
+      // (e.g. server defaulting to its own IP location).
+      const geoLat = geoData?.results?.[0]?.geometry?.location?.lat ?? geoData?.latitude;
+      const geoLng = geoData?.results?.[0]?.geometry?.location?.lng ?? geoData?.longitude;
+      const latDiff = geoLat != null ? Math.abs(geoLat - pos.latitude) : null;
+      const lngDiff = geoLng != null ? Math.abs(geoLng - pos.longitude) : null;
+      const isMismatch = latDiff != null && lngDiff != null && (latDiff > 1 || lngDiff > 1);
+
+      if (isMismatch) {
+        console.warn('Geocode response coordinates do not match marker position — skipping address fields', { pos, geoLat, geoLng });
+        if (onMapSave) onMapSave({ city: '', state: '', zip: '', address: '', country: '', latitude: pos.latitude, longitude: pos.longitude });
+      } else {
+        if (onMapSave) onMapSave({ city, state, zip, address, country, latitude: pos.latitude, longitude: pos.longitude });
+      }
     } catch (err) {
       console.error('Save error:', err);
       Alert.alert('Error', 'Failed to retrieve location details.');
