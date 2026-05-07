@@ -21,6 +21,7 @@ import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
 import { getLicense } from '../../../login/pinStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
+import Strings from '../../../../utils/Strings';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
