@@ -4,15 +4,13 @@ import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'reac
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { Varaitions, action, referenceType, tableName, transactionType } from '../../../../utils/constants';
+import { Varaitions } from '../../../../utils/constants';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
-import { insertTransactionFromObject, priorityValc } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
-import Environment from '../../../../config/Environment';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
 import { getResponseWorkflow, getworkflows } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -72,7 +70,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     return NonRequiredStepRules(step) ? 1 : 0;
   };
 
-  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi) => {
+  const addinputFunction = async (inputitem, addInput, inputFrom, uuidNO, isSyncApi, skipStep = false) => {
     try {
       const isDropdown = inputFrom === 'dropdown';
       const contentNote = isDropdown ? '' : addInput;
@@ -89,10 +87,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
       if (isDropdown && !isSyncApi) {
         stepUpdate = { ...stepUpdate, step_complete: stepComplete };
-      } else {
+      } else if (!stepUpdate.automation_work_flow_ids?.length) {
         await completeStepLevel({ ...stepUpdate, step_complete: stepComplete });
       }
-      if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length) {
+      if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
         const choiceObj = await UpdateWorkorderstep({
           workorder_step_id: stepUpdate.workorder_step_id,
           workorder_id: sono,
@@ -112,9 +110,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     } catch {}
   };
 
-  const handleRadioYesNoButtonPress = (choiceId, uuidNo, isSyncApi) => {
+  const handleRadioYesNoButtonPress = (choiceId, uuidNo, isSyncApi, skipStep = false) => {
     const choiceValue = selectedYesNoChoiceId === choiceId ? '' : choiceId;
-    return addinputFunction(item, choiceValue, 'dropdown', uuidNo, isSyncApi);
+    return addinputFunction(item, choiceValue, 'dropdown', uuidNo, isSyncApi, skipStep);
   };
 
   const deleteOldWorkflows = async (ids, uuidNo) => {
@@ -207,7 +205,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
     const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
 
-    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true);
+    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf);
 
     // No automation to process — addinputFunction already handled the step update
     if (!(hasAutomation || hasResponseWf) || !choiceStepItem) return;
@@ -248,7 +246,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       );
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-      const requestUrl = Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
 
       // Insert workflows into local DB first so fetchSingleNormalizedWorkflow has data to read
       await addWorkflowSummaryFromUuid(
@@ -259,34 +256,6 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       );
 
       for (const data of selOptions) {
-        const request_body = {
-          device_local_db_id: 2,
-          device_id: referenceType?.device_id,
-          action: action?.POST,
-          uuid: data?.uuid_id,
-          reference_type: referenceType?.WORK_FLOW,
-          data: {
-            workorder_id: sono,
-            workflows: [{
-              workflow: data?.workflow_id,
-              label: data?.workflow_name,
-              note: data?.note,
-              line_number: data?.line_number,
-            }],
-            line_numbers: [],
-          },
-        };
-        const transaction_object = {
-          table_name: tableName?.work_order_workflow,
-          transaction_type: transactionType.TYPE_ADD,
-          index_id: 0,
-          server_sync: false,
-          client_id: data?.uuid_id,
-          request_uri: requestUrl,
-          transaction_data: JSON.stringify(request_body),
-          priority: priorityValc(transactionType.TYPE_ADD),
-        };
-        await insertTransactionFromObject(transaction_object, null);
         try {
           await fetchSingleNormalizedWorkflow(sono, data.uuid_id, assignmentId);
           newWorkflowIds.push(data.uuid_id);
