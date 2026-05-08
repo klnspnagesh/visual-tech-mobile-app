@@ -37,6 +37,7 @@ import PasswordIcon from '../../assets/Images/Password.svg';
 import { scale } from '../../utils/Responsive';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ResetPassword = ({ navigation, route }) => {
   const state = UseAppContext();

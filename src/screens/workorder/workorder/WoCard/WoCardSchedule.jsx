@@ -102,13 +102,24 @@ const handleOpenMap = () => {
 
   const shareOptionModalFun = async (id, assignId, custId) => {
     try {
+
       const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
       const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
       const company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
-      const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
+      const enableTrainingValue =
+        useLoginDetailsStore.getState()?.enabled_training;
 
-      const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+      const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+
+      if (!secretKeyforPin) {
+        console.error('Secret key missing');
+        return;
+      }
+
+      if (!User || !Password) {
+        console.error('User or Password missing');
+        return;
+      }
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
@@ -120,22 +131,37 @@ const handleOpenMap = () => {
         secretKeyforPin,
       ).toString();
 
-      const encodedPass = encryptedPin.replace(/\//g, '_').replace(/\+/g, '-');
-      const encodedUserNameSafe = encryptedUserName.replace(/\//g, '_').replace(/\+/g, '-');
+      const encodedPass = encryptedPin
+        .replace(/\//g, '_')
+        .replace(/\+/g, '-');
 
+      const encodedUserNameSafe = encryptedUserName
+        .replace(/\//g, '_')
+        .replace(/\+/g, '-');
 
       const enabledTraining =
-        enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+        enableTrainingValue === true ||
+          enableTrainingValue === 'true'
+          ? 1
+          : 0;
 
+      const woidAndAssign = encodeURIComponent(
+        `woid=${id}&assign_id=${assignId}`,
+      );
 
-      const woidAndAssign = encodeURIComponent(`woid=${id}&assign_id=${assignId}`);
-
-     const customerId = customerData?.id ? customerData?.id : custId;
+      const customerId = customerData?.id
+        ? customerData?.id
+        : custId;
 
       const Url = `${Environment.shareUrl}#/WoDetails/${woidAndAssign}/${customerId}/${encodedUserNameSafe}/${encodedPass}/${company}/1/${enabledTraining}`;
 
-      openShareModal("SHARE", Url,customerData?.id ? customerData?.id : custId)
+      openShareModal(
+        'SHARE',
+        Url,
+        customerId,
+      );
     } catch (error) {
+      console.error('Error generating share URL:', error);
     }
   };
 
