@@ -52,12 +52,14 @@ const EnterPassCode = ({ navigation }) => {
     handleUsePasswordLoginHide,
     isFromPinManager,
     handleIsFromPinManager,
-    handleEnabledTraining,
     setUserDetails,
     handleSubscribedPackages,
     handlePinVerification,
     handleResetAppContext,
   } = UseAppContext();
+      const setLoginDetails = useLoginDetailsStore(
+    state => state.setLoginDetails
+  );
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
@@ -98,6 +100,8 @@ const EnterPassCode = ({ navigation }) => {
       const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
       const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
       const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+      const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
+      const tempTraingCheck = enableTrainingValue ? 1 : 0;
       if (user && pswd && company_Id) {
         const deviceToken = Platform.OS === 'ios'
           ? await getPersistentDeviceId()
@@ -105,7 +109,7 @@ const EnterPassCode = ({ navigation }) => {
         const deviceName = await DeviceInfo.getDeviceName();
         const inpObj = { name: deviceName, device_id: deviceToken, longitude: 0, latitude: 0 };
         const uuidNo = await generateUuiduuidv4();
-        loginAsync(user, pswd, company_Id, uuidNo, inpObj, false);
+        loginAsync(user, pswd, company_Id, uuidNo, inpObj, tempTraingCheck);
       }
     } catch {}
   };
@@ -116,7 +120,7 @@ const EnterPassCode = ({ navigation }) => {
     handleResetAppContext();
     resetAllWorkOrdersFromStore();
     // handleUsePasswordLoginHide();
-    await handleEnabledTraining(false);
+    await setLoginDetails({enabled_training: false,});
     LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
     try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
     try {
@@ -296,7 +300,7 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const loginViaPasscode = () => {
-    handleEnabledTraining(false);
+    setLoginDetails({enabled_training: false,});
     LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
   };
 

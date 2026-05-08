@@ -1,3 +1,4 @@
+ 
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -30,7 +31,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
-
+ 
 import {
   getFileCategory,
   isDoc,
@@ -46,6 +47,7 @@ import { useWindowDimensions } from "react-native";
 import { scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from '../../services/AuthService';
+ 
 
 const Library = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -63,19 +65,19 @@ const Library = ({ route, navigation }) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
-
-
+ 
+ 
   const ITEM_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize) + 7;
-
+ 
   const numColumns = Math.max(1, Math.floor(width / ITEM_SIZE));
-
-
+ 
+ 
   const showWorkOrderMediaHandle = useCallback(() => {
     const shouldExpandAll = !(GalleryExpanded && dExpanded);
     setGalleryExpanded(shouldExpandAll);
     setdExpanded(shouldExpandAll);
   }, [GalleryExpanded, dExpanded]);
-
+ 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_MEDIA',
@@ -87,7 +89,7 @@ const Library = ({ route, navigation }) => {
       EventRegister.removeEventListener(showInst);
     };
   }, [showWorkOrderMediaHandle]);
-
+ 
   const showPdfFun = async data => {
     try {
       if (data.file_type.includes(PDF)) {
@@ -108,7 +110,7 @@ const Library = ({ route, navigation }) => {
       }
     } catch (err) { }
   };
-
+ 
   const getPreviousWorkorders = React.useCallback(async () => {
     // Clear stale data from the previous workorder before fetching the new one
     setWorkorderAttachments([]);
@@ -136,7 +138,7 @@ const Library = ({ route, navigation }) => {
   React.useEffect(() => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
-
+ 
   useEffect(() => {
     const listener = EventRegister.addEventListener(
       'EventListener for Library add',
@@ -161,9 +163,9 @@ const Library = ({ route, navigation }) => {
       EventRegister.removeEventListener(listener);
     };
   }, []);
-
-
-
+ 
+ 
+ 
   const mediaAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     return filterAttachmentsByType(validAttachments, "media");
@@ -172,7 +174,7 @@ const Library = ({ route, navigation }) => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
     return filterAttachmentsByType(validAttachments, "document");
   }, [workorderAttachments]);
-
+ 
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
@@ -202,36 +204,36 @@ const Library = ({ route, navigation }) => {
     attachmentItem,
     removeAttachment
   ]);
-
+ 
   const handleImageIndex = activeIndex => {
     setImageindex(activeIndex);
     SetWoImage(mediaAttachments[activeIndex]);
   };
-
+ 
   const HandleAttachmentDeleteModal = useCallback((item, value) => {
     setisItLongPress(value);
     setDeleteModal(true);
     setAttachmentItem(item);
   }, []);
-
+ 
   const AttachmentCloseModal = () => setDeleteModal(false);
-
+ 
   const removeAttachment = (attachName, options = {}) => {
   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const { updateIndex } = options;
   if (!attachName) return;
   setDeleteModal(false);
-
+ 
   const normalizedId = attachName.toString();
-
+ 
   let currentIndex = -1;
-
+ 
   // single loop instead of multiple filters
   const updatedMaster = [];
   for (let i = 0; i < workorderAttachments.length; i++) {
     const item = workorderAttachments[i];
       const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
-
+ 
     const match = String(libAttachName) === normalizedId
     if (!match) {
       updatedMaster.push(item);
@@ -241,15 +243,15 @@ const Library = ({ route, navigation }) => {
   }
   //  update state once
   setWorkorderAttachments(updatedMaster);
-
+ 
   //  use existing util (faster than manual filter)
   const updatedMedia = filterAttachmentsByType(
     updatedMaster,
     "media"
   );
-
+ 
   const refId = Number(attachmentItem?.reference_id);
-
+ 
   //  move zustand update to next frame (prevents lag)
   if (refId) {
     requestAnimationFrame(() => {
@@ -263,14 +265,14 @@ const Library = ({ route, navigation }) => {
       );
     });
   }
-
+ 
   if (updatedMedia.length === 0) {
     // navigation.goBack();
     return;
   }
-
+ 
   const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
-
+ 
   //  delay navigation to avoid UI freeze
   if (!isItLongPress) {
     setTimeout(() => {
@@ -289,7 +291,7 @@ const Library = ({ route, navigation }) => {
     }, 0);
   }
 };
-
+ 
   const listData = useMemo(() => {
     const buildSection = (type, title, items, expanded) => [
       {
@@ -298,7 +300,7 @@ const Library = ({ route, navigation }) => {
         title,
         count: items?.length,
       },
-
+ 
       ...(expanded
         ? items.map((item, index) => ({
           type,
@@ -308,7 +310,7 @@ const Library = ({ route, navigation }) => {
         }))
         : []),
     ];
-
+ 
     return [
       ...buildSection(
         "media",
@@ -316,7 +318,7 @@ const Library = ({ route, navigation }) => {
         mediaAttachments,
         GalleryExpanded
       ),
-
+ 
       ...buildSection(
         "doc",
         Strings.DOCUMENTS,
@@ -324,15 +326,15 @@ const Library = ({ route, navigation }) => {
         dExpanded
       ),
     ];
-
+ 
   }, [
     mediaAttachments,
     documentAttachments,
     GalleryExpanded,
     dExpanded,
   ]);
-
-
+ 
+ 
 const overrideItemLayout = useCallback(
   (layout, item, index, maxColumns) => {
     if (item.type === "header") {
@@ -345,6 +347,7 @@ const overrideItemLayout = useCallback(
   },
   [ITEM_SIZE]
 );
+ 
 
   const onRefreshAttachments = useCallback(async () => {
     const woId = route?.params?.sono;
@@ -355,6 +358,7 @@ const overrideItemLayout = useCallback(
         getWoOriginalImages(woId, true),
         getWoAttachmentLinks(woId),
       ]);
+ 
 
       const updatedAttachments = Woattachments?.data?.map(attachment => {
         const originalImage = originalImagesOfWo.data.find(
@@ -364,9 +368,9 @@ const overrideItemLayout = useCallback(
           ? { ...attachment, content: originalImage.content, work_order_id: Number(woId) }
           : attachment;
       });
-
+ 
       const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
-
+ 
       if (Array.isArray(WoAttachmentLinks?.data)) {
         for (const attachLink of WoAttachmentLinks.data) {
           await insertAttachmentLink(attachLink);
@@ -379,6 +383,7 @@ const overrideItemLayout = useCallback(
       setRefreshing(false);
     }
   }, [route?.params?.sono]);
+ 
 
   const renderItem = useCallback(({ item }) => {
     if (item.type === "header") {
@@ -396,7 +401,7 @@ const overrideItemLayout = useCallback(
           <View style={LibraryStyles.iconTxt}>
             <View style={styles.funLnline}>
               {/* {isGallery ? */}
-
+ 
               <Image
                 source={isGallery ? ImageFilled : DocFilled}
                 resizeMode="contain"
@@ -411,22 +416,22 @@ const overrideItemLayout = useCallback(
           {item?.title} ({item?.count})
         </Text>
       </View>
-
+ 
             </View>
           </View>
         </Pressable>
       );
     }
-
+ 
     // ---------- ITEM ----------
     const fileType = getFileCategory(item?.item?.file_type);
     if (!fileType) return null;
-
+ 
     const imageSource = resolveImageSource(
       item?.item,
       fileType
     );
-
+ 
 return (
   <View
     style={[
@@ -463,20 +468,21 @@ return (
     </Pressable>
   </View>
 );
-
+ 
   }, [
     iconSize,
     fontSize,
     NavigateToImage,
     HandleAttachmentDeleteModal,
   ]);
-
+ 
   const getItemType = (item) => {
   return item?.type === "header" ? "header" : "item";
 };
-
+ 
   return (
     <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}  >
+ 
 
       {!loading ? (
        <FlashList
@@ -493,7 +499,7 @@ return (
       <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
     }
 />
-
+ 
       ) : (
         <Loader />
       )}
@@ -543,7 +549,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#ccc",
     alignItems:'center'
   },
-
+ 
   headerText: {
     // fontSize: 16,
     // fontWeight: "600",
@@ -553,3 +559,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(2),
   },
 });
+ 
+ 

@@ -117,6 +117,14 @@ const closeSyncErrorModal = () => {
     setFileteredWorkorders(matchedWorkorders);
     setSearchText(text);
   }
+
+
+  const getDisplayId = (item) => {
+  const interfaceNo = Number(item?.interface_number);
+  return interfaceNo > 0
+    ? interfaceNo
+    : item?.work_order_id;
+};
   return (
     <View style={{flex:1,backgroundColor:'white'}}>
       <View style={styles.mainView}>
@@ -221,7 +229,7 @@ const closeSyncErrorModal = () => {
           <View>
             <CustomText
               txtStyle={styles.woNameText(fontSize)}
-              text={`${item?.name || ''} #${item?.interface_number ? MathTruncHandler(item?.interface_number) : MathTruncHandler(item?.work_order_id)}`}
+            text={`${item?.name || ''} #${MathTruncHandler(getDisplayId(item))}`}
             />
           </View>
 

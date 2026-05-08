@@ -418,6 +418,11 @@ const DetailHeaderModal = ({
     setattachpickerRoute(routeObj);
   }, [route]);
 
+  const handleSharePress = async item => {
+  await shareOptionModalFun(item);
+  handleWorkFlowHeaderModal();
+};
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
@@ -490,20 +495,14 @@ return (
                   )
                 )}
 
-                <View style={DetailModalStyles.headerModal}>
-                  <Pressable
-                    onPress={() => {
-                      shareOptionModalFun(item);
-                      handleWorkFlowHeaderModal();
-                    }}
+                <Pressable
+                 onPress={() => handleSharePress(item)}
                     style={DetailModalStyles.headerModal}>
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
                     </Text>
                   </Pressable>
-                </View>
-             
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({
