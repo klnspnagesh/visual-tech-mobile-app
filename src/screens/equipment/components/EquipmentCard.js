@@ -305,20 +305,30 @@ const EquipmentCard = ({
 
                       const remoteUrl = row.original_path_url || row.path_url;
                       return {
-                        file_path: isLocalPath ? row.path_url : null,
-                        original_file_path: row.original_path_url,
-                        attachment_name: row.file_name,
-                        file_type: row.file_type,
-                        thumbnail: isLocalPath && content_type_compressed
-                          ? `data:${row.file_type};base64,${content_type_compressed}`
-                          : remoteUrl,
-                        thumbnail_original: isLocalPath && content_type_original
-                          ? `data:${row.file_type};base64,${content_type_original}`
-                          : remoteUrl,
-                        attachment_id: row.id,
-                        reference_type: row.reference_type,
-                        reference_id: row.reference_id,
-                      };
+  // local cached file
+  local_file_path: isLocalPath
+    ? row.path_url
+    : null,
+
+  // original file
+  original_file_path: row.original_path_url,
+
+  attachment_name: row.file_name,
+  file_type: row.file_type,
+
+  // IMPORTANT
+  thumbnail_url:
+    row.thumbnail_url ||
+
+    // offline fallback
+    (isLocalPath && content_type_compressed
+      ? `data:${row.file_type};base64,${content_type_compressed}`
+      : remoteUrl),
+
+  attachment_id: row.id,
+  reference_type: row.reference_type,
+  reference_id: row.reference_id,
+};
                     },
                   ),
                 );

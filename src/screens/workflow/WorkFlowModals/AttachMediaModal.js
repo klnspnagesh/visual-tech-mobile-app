@@ -63,7 +63,6 @@ const AttachMediaModal = ({
     React.useState(false);
   const [ImageModalVisible, setImageModalVisible] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
-  const [notused] = React.useState(WorkFlowaddNoteFun || notused);
 
   const WorkFlowaddNoteFun = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -202,7 +201,7 @@ const AttachMediaModal = ({
 
                     <Pressable
                       onPress={() => {
-                        setSelectedDocPickerModalVisible(true, workordStepId);
+                        setSelectedDocPickerModalVisible(true);
                       }}
                       hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View style={WorkFlowModalStyles.photoVideoAttachView}>

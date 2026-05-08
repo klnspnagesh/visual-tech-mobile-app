@@ -37,7 +37,7 @@ import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from 
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
-export { getWoThumbnails, getWoOriginalImages, getWoAttachmentLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachmentServices';
+export { getWoAttachmentsWithLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();

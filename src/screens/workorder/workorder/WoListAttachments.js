@@ -17,10 +17,7 @@ import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '.
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  getMediaOriginalImg,
-  getWoAttachmentLinks,
-  getWoOriginalImages,
-  getWoThumbnails,
+  getWoAttachmentsWithLinks,
   insertAttachmentLinks,
   originalWoDownLoadAttachments,
 } from '../../../services/AttachmentServices';
@@ -39,12 +36,14 @@ import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../.
 import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
+import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
   // Get the real work_order_id — woId prop may be assignment_id in some callers
   const storedWoId = useWorkOrderListStore(state => state.assignments[assignId]?.woId);
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [WoImage, SetWoImage] = React.useState('');
@@ -83,62 +82,18 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   const fetchImagesapi = async woId => {
     try {
-      // Step 1: get ALL attachment IDs via attachment_link (comprehensive source)
-      const WoAttachmentLinks = await getWoAttachmentLinks(woId);
-      const links = WoAttachmentLinks?.data ?? [];
+      const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order, sponsor_id);
+      const resultArr = Array.isArray(result) ? result : [];
+      const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+        .map(a => ({ ...a, work_order_id: Number(woId) }));
+      const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-      // Step 2: get thumbnails (only returns direct work_order_id matches — may be partial)
-      const Woattachments = await getWoThumbnails(woId, true);
-      const thumbnailData = Woattachments?.data ?? [];
-      const thumbnailById = new Map(
-        thumbnailData
-          .filter(a => a?.attachment_id != null)
-          .map(a => [String(a.attachment_id), a]),
-      );
+      HandleAttachCount(attachments.length);
 
-      // Step 3: fetch full data for attachment IDs missing from thumbnails
-      const missingIds = links
-        .map(l => l?.attachment_id)
-        .filter(id => id != null && !thumbnailById.has(String(id)));
+      const downloaded = await originalWoDownLoadAttachments(attachments, woId).catch(() => []);
+      const cached = downloaded?.length ? downloaded : attachments;
 
-      let extraAttachments = [];
-      if (missingIds.length) {
-        const results = await Promise.allSettled(
-          missingIds.map(id => getMediaOriginalImg(id)),
-        );
-        extraAttachments = results
-          .filter(r => r.status === 'fulfilled' && r.value?.data)
-          .map(r => {
-            const { content, ...rest } = r.value.data || {};
-            return { ...rest, thumbnail_content: content, work_order_id: Number(woId) };
-          });
-      }
-
-      // Step 4: merge thumbnails + extras
-      const allAttachments = [
-        ...thumbnailData.map(a => ({ ...a, work_order_id: Number(woId) })),
-        ...extraAttachments,
-      ];
-
-      HandleAttachCount(allAttachments.length);
-
-      // Step 5: download and cache (best-effort)
-      let cached = [];
-      try {
-        cached = await originalWoDownLoadAttachments(allAttachments, woId);
-      } catch (e) {
-        cached = [];
-      }
-      // Fall back to raw server data if download/SAS failed for all items
-      if (!cached?.length && allAttachments?.length) {
-        cached = allAttachments;
-      }
-
-      try {
-        await insertAttachmentLinks(links);
-      } catch (error) {
-        console.error(error, 'insertAttachmentLink error');
-      }
+      await insertAttachmentLinks(links).catch(e => console.error(e, 'insertAttachmentLink error'));
 
       setwolistImages({ success: true, data: cached, reason: '' });
       setGalleryAttachments(cached);
@@ -195,6 +150,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 original_file_path: isVideoFile
                   ? sasUrl
                   : row.original_path_url,
+                thumbnail_url: row.thumbnail_url,
                 workorder_id: row.work_order_id,
                 workorder_step_id: row.workorder_step_id,
                 workorder_workflow_id: row.workorder_workflow_id,
@@ -266,19 +222,16 @@ const showPdfFun = async (attachObj, realIndex) => {
 
     let currentItem = attachmentsFromDB?.[idx] || attachObj;
 
-
-    if (!attachmentsFromDB?.length) {
-      try {
-        const res = await getMediaOriginalImg(
-          attachObj?.attachment_id || attachObj?.id,
-        );
-
-        const { content, ...rest } = res?.data || {};
-        currentItem = { ...rest, thumbnail: content };
-
-        setAttachApi(currentItem);
-      } catch (e) {
-        console.error('original fetch failed:', e);
+    const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
+    if (!hasValidUri) {
+      const pathUrl = currentItem?.path_url || attachObj?.path_url || attachObj?.original_path_url;
+      const attachId = currentItem?.attachment_id || currentItem?.id || attachObj?.attachment_id || attachObj?.id;
+      if (pathUrl) {
+        const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
+        if (sasUrl) {
+          currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
+          setAttachApi(currentItem);
+        }
       }
     }
 
@@ -498,20 +451,13 @@ const numRows = Math.ceil(
         onLongPress={() => HandleAttachmentDeleteModal(it,true)}
         delayLongPress={300}
         style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
-        <Image
-          source={
-             imageSource
-            // (fileType === PICK_MEDIA.IMAGE)
-            //   ? (
-            //     it?.thumbnail_content
-            //       ? { uri: `data:${it?.file_type};base64,${it?.thumbnail_content}` }
-            //       : { uri: `file://${it?.file_path}` }
-            //   )
-            //   : fileTypeMapping[fileType]
-          }
-          style={styles.excelandText(iconSize)}
-          resizeMode="cover"
-        />
+       <Image
+  source={imageSource}
+  style={styles.excelandText(iconSize)}
+  resizeMode="cover"
+  fadeDuration={0}
+  progressiveRenderingEnabled
+/>
 
       </Pressable>
     );

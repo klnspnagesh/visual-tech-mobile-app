@@ -10,7 +10,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { PostAttachMediaAsync, uploadMediaToBlob } from '../../../../services/AttachmentServices';
+import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
@@ -242,7 +242,15 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       }
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
-          PostAttachMediaAsync({...pendingSignatureAttachment, signatureExists: pendingSignatureIndex !== -1});
+          uploadMediaToBlob(
+            pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
+            {
+              reference_id:   pendingSignatureAttachment.reference_id,
+              reference_type: pendingSignatureAttachment.reference_type,
+              work_order_id:  pendingSignatureAttachment.work_order_id || sono,
+              uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
+            },
+          );
           setWorkorderAttachments(prev => {
             const index = prev?.findIndex(
               attachment =>

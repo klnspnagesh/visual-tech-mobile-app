@@ -1,11 +1,9 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
   getCustOriginalEquip,
-  getUpdatedWorkOrdersData,
   initialworkorderListAsync,
   workorderListAsync,
   addDeviceDetailsfun,
@@ -13,21 +11,16 @@ import {
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
-  getWoAttachmentLinks,
-  getWoThumbnails,
+  getWoAttachmentsWithLinks,
   insertAttachmentLinks,
   originalWoDownLoadAttachments,
   processEquipmentAttachments,
 } from '../../services/AttachmentServices';
 
-import {
-  getLoginTimeStampStorageAsync,
-  saveLoginTimeStampAsync,
-  saveUserInLocalStorageAsync,
-} from '../../services/LocalStorage';
+import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import moment from 'moment';
+
 import {
   FontsFamily,
   FontsValues,
@@ -45,9 +38,9 @@ import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlData
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
-import {FlatList, Platform, StatusBar,StyleSheet,View,useWindowDimensions} from 'react-native';
+import {FlatList, Platform, StatusBar, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
-import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
@@ -60,7 +53,7 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
+
 import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
 import CustomerModal from './modals/customermodal/CustomerModal';
@@ -70,7 +63,7 @@ import { scale } from '../../utils/Responsive';
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
-  const { workOrdersById, transformWorkOrders, batchUpsertEquipmentsForWo, resetAllWorkOrdersFromStore,} = useWorkOrderListStore.getState();
+  const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
     
   const network = InternetConnectionCheck();
@@ -337,14 +330,15 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;
     try {
-      const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
-      if (!CustomerAttachmentLinks?.data?.length) return;
-      await insertAttachmentLinks(CustomerAttachmentLinks.data);
-
-      const WoThumbnails = await getWoThumbnails(Id);
-      const attachments = (WoThumbnails?.data ?? []).filter(a => a?.path_url);
-      if (!attachments.length) return;
-      await originalWoDownLoadAttachments(attachments);
+      const result = await getWoAttachmentsWithLinks(Id, notesTagsTypes.customer);
+      const attachments = ((Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment')?.objects ?? [])
+        .filter(a => a?.path_url);
+      const links = (Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment_link')?.objects ?? [];
+      if (!attachments.length && !links.length) return;
+      await insertAttachmentLinks(links);
+      if (attachments.length) {
+        await originalWoDownLoadAttachments(attachments);
+      }
     } catch (bgError) {
       console.error(bgError, 'bgError in fetchMediaapi');
     }

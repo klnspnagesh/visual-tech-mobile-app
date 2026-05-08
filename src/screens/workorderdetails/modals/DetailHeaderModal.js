@@ -24,7 +24,7 @@ import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
-import { PostAttachMediaAsync, uploadMediaToBlob } from '../../../services/AttachmentServices';
+import { uploadMediaToBlob, uploadVideoToBlob } from '../../../services/AttachmentServices';
 
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
@@ -34,7 +34,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+
 import Environment from '../../../config/Environment';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
@@ -64,7 +64,7 @@ const DetailHeaderModal = ({
   assignmentId
 }) => {
   let orientation = HandleModeChange();
-  const { handleAttachmentTable } = WorkOrderUseContext();
+
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -241,23 +241,27 @@ const DetailHeaderModal = ({
         EventRegister.emit('EventListener for Library add', tempInpObj);
       }, 0);
 
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+      const result = await uploadVideoToBlob(
+        inpObj.original_file_path || inpObj.file_path,
+        {
+          reference_id:   inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id:  inpObj.work_order_id,
+          uuid_uuid:      inpObj.uuid_uuid,
+        },
+      );
 
       // Build final object with real attachment_id
       const finalInpObj = {
         ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
+        id: result?.attachmentRecord?.attachment_id,
         local_id: tempInpObj.local_id,
       };
 
       // Emit again so UI can update that item
       EventRegister.emit('EventListener for Library add', finalInpObj);
 
-      if (res.success) {
-        return true;
-      } else {
-        return false;
-      }
+      return !!result?.attachmentRecord;
     } catch (error) {
       return false;
     }
@@ -370,11 +374,18 @@ const DetailHeaderModal = ({
     EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
 
     if (inpObj?.type?.includes('video/')) {
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-      if (res?.success) {
-        const serverImgObj = res?.data?.attachment?.attachResponses;
+      const result = await uploadVideoToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id:   inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id:  inpObj.work_order_id,
+          uuid_uuid:      inpObj.uuid_uuid,
+        },
+      );
+      if (result?.attachmentRecord) {
         EventRegister.emit('EventListener for Library add', {
-          ...inpObj, local_id, id: serverImgObj?.attachment_id,
+          ...inpObj, local_id, id: result.attachmentRecord.attachment_id,
         });
       }
       setSelectedDocPickerModalVisible(false);

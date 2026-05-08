@@ -264,9 +264,6 @@ if (imagesPerRow < 1) imagesPerRow = 1;
   setImageViewExpanded(true);
 };
 
-const handleCloseImageModal = () => {
-  setOriginalAndCompressedModalVisible(false);
-};
 
 
 

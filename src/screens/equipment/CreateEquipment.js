@@ -26,7 +26,7 @@ import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import {
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
-import { PostAttachMediaAsync } from '../../services/AttachmentServices';
+import { uploadMediaToBlob } from '../../services/AttachmentServices';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -332,7 +332,15 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
             };
-            await PostAttachMediaAsync(EqImageInpObj);
+            await uploadMediaToBlob(
+              EqImageInpObj.file_path,
+              {
+                reference_id:   EqImageInpObj.reference_id,
+                reference_type: EqImageInpObj.reference_type,
+                work_order_id:  EqImageInpObj.work_order_id,
+                uuid_uuid:      EqImageInpObj.uuid_uuid,
+              },
+            );
           }
 
           if(route?.params?.pageName === ADD_WORKFLOW_PAGE){

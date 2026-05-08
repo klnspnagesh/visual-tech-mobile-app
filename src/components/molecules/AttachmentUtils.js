@@ -8,10 +8,12 @@ const _resolveUri = (item) => {
   if (rawLocal && !rawLocal.startsWith('http')) {
     return rawLocal.startsWith('file://') ? rawLocal : `file://${rawLocal}`;
   }
-  // 2. SAS URL — has auth token, works online
+  // 2. Thumbnail SAS URL — smaller image, faster load, long expiry
+  if (item?.thumbnail_url) return item.thumbnail_url;
+  // 3. Full-image SAS URL
   const sasUrl = item?.original_path_url || item?.original_file_path;
   if (sasUrl) return sasUrl;
-  // 3. Blob URL — last resort (may 403, but better than nothing)
+  // 4. Blob URL — last resort (may 403, but better than nothing)
   if (rawLocal) return rawLocal;
   return null;
 };
@@ -74,24 +76,52 @@ export const filterAttachmentsByType = (attachments, type) => {
 };
 
 
-export const resolveImageSource = (item, fileType) => {
-  if (item?.file_type === PICK_MEDIA.OCTETSTREAM) {
-    return fileTypeMapping[item?.file_type];
+export const resolveImageSource = (attachment, fileType) => {
+  if (!attachment) {
+    return fileTypeMapping[fileType];
   }
 
-  if (fileType?.includes(PICK_MEDIA.IMAGE)) {
-    if (item?.thumbnail) {
-      const t = item.thumbnail;
-      if (t.startsWith('data:') || t.startsWith('http://') || t.startsWith('https://') || t.startsWith('file://')) {
-        return { uri: t };
-      }
-      return { uri: `data:${item?.file_type};base64,${t}` };
-    }
-    const uri = _resolveUri(item);
-    return uri ? { uri } : fileTypeMapping.default;
+  // Static icons for non-images
+  if (fileType !== PICK_MEDIA.IMAGE) {
+    return fileTypeMapping[fileType];
   }
 
-  return fileTypeMapping[fileType] || fileTypeMapping.default;
+  // Real image thumbnail
+  if (attachment?.thumbnail_url) {
+    return {
+      uri: attachment.thumbnail_url,
+    };
+  }
+
+  // Base64 fallback
+  if (attachment?.thumbnail) {
+    return {
+      uri: attachment.thumbnail.startsWith('data:')
+        ? attachment.thumbnail
+        : `data:${attachment?.file_type};base64,${attachment.thumbnail}`,
+    };
+  }
+
+  // Local cache fallback
+  if (
+    attachment?.local_file_path &&
+    !attachment.local_file_path.endsWith('/undefined')
+  ) {
+    return {
+      uri: attachment.local_file_path.startsWith('file://')
+        ? attachment.local_file_path
+        : `file://${attachment.local_file_path}`,
+    };
+  }
+
+  // Original fallback
+  if (attachment?.original_file_path) {
+    return {
+      uri: attachment.original_file_path,
+    };
+  }
+
+  return fileTypeMapping[fileType];
 };
 
 

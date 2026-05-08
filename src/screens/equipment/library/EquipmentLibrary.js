@@ -163,24 +163,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } catch (err) {}
   };
 
-  React.useEffect(() => {
-    const getImageBase64 = async () => {
-      const images = [];
-      for (const attachment of galleryAttachments) {
-        const imagePath = attachment.original_path_url;
-        try {
-          const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
-          attachment.thumbnail = response;
-          images.push(response);
-        } catch (error) {
-          images.push(null);
-        }
-      }
-      setLoading(false);
-    };
+  // React.useEffect(() => {
+  //   const getImageBase64 = async () => {
+  //     const images = [];
+  //     for (const attachment of galleryAttachments) {
+  //       const imagePath = attachment.original_path_url;
+  //       try {
+  //         const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
+  //         attachment.thumbnail = response;
+  //         images.push(response);
+  //       } catch (error) {
+  //         images.push(null);
+  //       }
+  //     }
+  //     setLoading(false);
+  //   };
 
-    getImageBase64();
-  }, [galleryAttachments]);
+  //   getImageBase64();
+  // }, [galleryAttachments]);
 
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -192,6 +192,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     a.id,
     a.path_url,
     a.original_path_url,
+    a.thumbnail_url,
     a.file_name,
     a.file_type,
     a.created_date,
@@ -227,26 +228,41 @@ const EquipmentLibrary = ({ route, navigation }) => {
               } else if (isLocalPath) {
                 content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
               }
-              woEqptAttachments.push({
-                attachment_name: rowItem?.file_name,
-                attachment_type: rowItem?.file_type,
-                company_id: rowItem?.sponsor_id,
-                customer_id: rowItem?.reference_id,
-                equipment_id: rowItem?.equipment_id,
-                file_type: rowItem?.file_type,
-                id: rowItem?.id,
-                reference_type: rowItem?.reference_type,
-                reference_id: rowItem?.reference_id,
-                technician_id: rowItem?.technician_id,
-                thumbnail: isLocalPath && content_type_compressed
-                  ? `data:${rowItem.file_type};base64,${content_type_compressed}`
-                  : rowItem?.original_path_url || rowItem?.path_url,
-                file_path: isLocalPath ? rowItem?.path_url : null,
-                original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
-                workorder_id: rowItem?.work_order_id,
-                workorder_step_id: rowItem?.workorder_step_id,
-                workorder_workflow_id: rowItem?.workorder_workflow_id,
-              });
+            woEqptAttachments.push({
+  attachment_name: rowItem?.file_name,
+  attachment_type: rowItem?.file_type,
+  company_id: rowItem?.sponsor_id,
+  customer_id: rowItem?.reference_id,
+  equipment_id: rowItem?.equipment_id,
+  file_type: rowItem?.file_type,
+  id: rowItem?.id,
+  reference_type: rowItem?.reference_type,
+  reference_id: rowItem?.reference_id,
+  technician_id: rowItem?.technician_id,
+
+  // local cached file only
+  local_file_path: isLocalPath
+    ? rowItem?.path_url
+    : null,
+
+  // thumbnail
+  thumbnail_url:
+    rowItem?.thumbnail_url ||
+
+    // fallback for offline local image
+    (isLocalPath && content_type_compressed
+      ? `data:${rowItem.file_type};base64,${content_type_compressed}`
+      : null),
+
+  // original file
+  original_file_path: isVideoFile
+    ? sasUrl
+    : rowItem?.original_path_url,
+
+  workorder_id: rowItem?.work_order_id,
+  workorder_step_id: rowItem?.workorder_step_id,
+  workorder_workflow_id: rowItem?.workorder_workflow_id,
+});
               // woEqptAttachments.push(results.rows.item(i));
             }
 
@@ -485,6 +501,8 @@ const renderAttachmentItem = useCallback(
               source={imageSource}
               style={styles.excelandText(iconSize)}
               resizeMode="cover"
+              fadeDuration={0}
+  progressiveRenderingEnabled
             />
           </Pressable>
         </View>
@@ -543,7 +561,7 @@ const renderAttachmentItem = useCallback(
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
               <Pressable
-                onPress={() => funExpand(LibraryCategories.dExpanded)}>
+                onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <Image
@@ -562,7 +580,7 @@ const renderAttachmentItem = useCallback(
             </CollapseHeader>
             <CollapseBody>
               <View>
-                {GalleryExpanded && (
+                {dExpanded && (
                 <View style={Workorderstyles.imagesView}>
                   <FlatList
                     contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}

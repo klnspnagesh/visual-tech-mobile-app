@@ -7,7 +7,6 @@ import { APIMETHODS, ContentTypes, notesTagsTypes } from '../../../../utils/cons
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
-  PostAttachMediaAsync,
   insertAttachmentLinks,
   uploadMediaToBlob,
   uploadVideoToBlob,
@@ -25,7 +24,6 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
-import { useLoginDetailsStore } from '../../../../store/globalStore';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -85,7 +83,7 @@ const RenderWorkFlowAttachments = ({route,
   const handleTakeaPhoto = useCallback(() => {
     const stepId = itemRef.current.workorder_step_id;
     if (Platform.OS === 'ios') {
-      setTimeout(() => openCameraModal(stepId), 1);
+      setTimeout(() => openCameraModal(stepId), 300);
     } else {
       openCameraModal(stepId);
     }
@@ -95,7 +93,7 @@ const RenderWorkFlowAttachments = ({route,
   const handleTakeaVideo = useCallback(() => {
     const stepId = itemRef.current.workorder_step_id;
     if (Platform.OS === 'ios') {
-      setTimeout(() => openVideoModal(stepId), 1);
+      setTimeout(() => openVideoModal(stepId), 300);
     } else {
       openVideoModal(stepId);
     }
@@ -160,29 +158,48 @@ const RenderWorkFlowAttachments = ({route,
     handleCloseModal();
 
     if (item?.type === 'Signature') {
-      const res = await PostAttachMediaAsync({ ...inpObj, ...img });
-      if (res?.data) {
-        const serverImgObj = res?.data?.attachment?.attachResponses;
-        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
-        const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
-        const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
-        _updateStep(item.workorder_step_id, {
-          attachment_list: _curList.map(att =>
-            att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
-              ? serverObj : att
-          ),
+      const mergedObj = { ...inpObj, ...img };
+      const localUri = mergedObj.file_path || mergedObj.original_file_path;
+      if (localUri) {
+        const meta = {
+          work_order_id:  sonoRef.current,
+          reference_id:   MathTruncHandler(item?.workorder_step_id),
+          reference_type: notesTagsTypes.work_order_step,
+          uuid_uuid:      mergedObj.uuid_uuid || mergedObj.id,
+        };
+        uploadMediaToBlob(localUri, meta, null).then(result => {
+          if (!result) return;
+          const { attachmentRecord, sasUrl } = result;
+          const serverObj = Object.assign({}, attachmentRecord, {
+            id:                 attachmentRecord?.attachment_id,
+            file_path:          attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            thumbnail_url:
+  attachmentRecord?.thumbnail_url ||
+  sasUrl ||
+  attachmentRecord?.path_url,
+            attachment_name:    attachmentRecord?.file_name,
+          });
+          const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+          const _curList = _sById[item.workorder_step_id]?.attachment_list ?? [];
+          _updateStep(item.workorder_step_id, {
+            attachment_list: _curList.map(att =>
+              att?.id === inpObj?.id && att?.attachment_name === inpObj?.attachment_name
+                ? serverObj : att
+            ),
+          });
+          setWorkorderAttachments(prev =>
+            prev.map(att =>
+              att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
+                ? {
+                    ...serverObj,
+                    reference_type: notesTagsTypes?.work_order,
+                    reference_id:   inpObj?.work_order_id,
+                  }
+                : att
+            )
+          );
         });
-        setWorkorderAttachments(prev =>
-          prev.map(att =>
-            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-              ? {
-                  ...serverObj,
-                  reference_type: notesTagsTypes?.work_order,
-                  reference_id:   inpObj?.work_order_id,
-                }
-              : att
-          )
-        );
       }
     } else {
       const localUri = inpObj.file_path || inpObj.uri;
@@ -200,7 +217,10 @@ const RenderWorkFlowAttachments = ({route,
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
             original_file_path: sasUrl,
-            thumbnail:          sasUrl || attachmentRecord?.path_url,
+           thumbnail_url:
+  attachmentRecord?.thumbnail_url ||
+  sasUrl ||
+  attachmentRecord?.path_url,
             attachment_name:    attachmentRecord?.file_name,
           });
           const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
@@ -281,7 +301,7 @@ const PostAttachmentMedia = async (data, _type) => {
       filename:        `${MathTruncHandler(item.workorder_step_id)}_${fileName}`,
       file_type:       'image/jpeg',
       file_path:       resolvedUri,
-      thumbnail:       resolvedUri,
+      thumbnail_url: resolvedUri,
       work_order_id:   sono,
       reference_id:    MathTruncHandler(item?.workorder_step_id),
       reference_type:  notesTagsTypes.work_order_step,
@@ -305,7 +325,10 @@ const PostAttachmentMedia = async (data, _type) => {
         id:                 attachmentRecord?.attachment_id,
         file_path:          attachmentRecord?.path_url,
         original_file_path: sasUrl,
-        thumbnail:          sasUrl || attachmentRecord?.path_url,
+       thumbnail_url:
+  attachmentRecord?.thumbnail_url ||
+  sasUrl ||
+  attachmentRecord?.path_url,
         attachment_name:    attachmentRecord?.file_name,
       });
       const { stepsById, updateStep } = useWorkflowDataStore.getState();
@@ -444,10 +467,10 @@ const handleMediaCaptured = async (video, type) => {
     }
 
     handlenoteImageFun(
-      Object.assign(attachmentRecord, {
+      Object.assign({}, attachmentRecord, {
         file_path:          attachmentRecord?.path_url,
         original_file_path: sasUrl,
-        thumbnail:          'video',
+        thumbnail_url: null,
         attachment_name:    attachmentRecord?.file_name,
       }),
       itemRef.current,

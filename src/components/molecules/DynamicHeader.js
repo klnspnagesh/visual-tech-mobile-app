@@ -489,7 +489,7 @@ const getTitleConfig = () => {
   const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? route?.sono : interfaceNumber;
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${ route?.woName ? route?.woName : "Work Order" ?? route?.customerName}`,
+    labelPrefix: ` ${route?.woName ?? route?.customerName ?? 'Work Order'}`,
     labelSuffix: `#${headerNumber}`,
   };
 };

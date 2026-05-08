@@ -139,18 +139,27 @@ const numColumns = Math.max(
             const resolvedUrl = sasUrl || rowItem?.original_path_url;
 
             custAttachments.push({
-              attachment_name: rowItem?.file_name,
-              attachment_type: rowItem?.file_type,
-              file_type: rowItem?.file_type,
-              id: rowItem?.id,
-              reference_type: rowItem?.reference_type,
-              reference_id: rowItem?.reference_id,
-              file_path: isLocalPath ? rowItem?.path_url : null,
-              original_file_path: resolvedUrl,
-              thumbnail: resolvedUrl,
-              workorder_id: rowItem?.work_order_id,
-              created_date: rowItem?.created_date,
-            });
+  attachment_name: rowItem?.file_name,
+  attachment_type: rowItem?.file_type,
+  file_type: rowItem?.file_type,
+  id: rowItem?.id,
+  reference_type: rowItem?.reference_type,
+  reference_id: rowItem?.reference_id,
+
+  // local cached path only
+  local_file_path: isLocalPath
+    ? rowItem?.path_url
+    : null,
+
+  // original file
+  original_file_path: resolvedUrl,
+
+  // IMPORTANT
+  thumbnail_url: rowItem?.thumbnail_url || resolvedUrl,
+
+  workorder_id: rowItem?.work_order_id,
+  created_date: rowItem?.created_date,
+});
           }
           setGalleryAttachments(custAttachments);
           setLoading(false);
@@ -493,6 +502,8 @@ const overrideItemLayout = useCallback(
           <Image
             source={imageSource}
             style={styles.excelandText(iconSize)}
+            fadeDuration={0}
+  progressiveRenderingEnabled
           />
         </Pressable>
       </View>

@@ -64,6 +64,7 @@ export const getAttachmentByWoId = `
     a.id,
     a.path_url,
     a.original_path_url,
+    a.thumbnail_url,
     a.file_name,
     a.file_type,
     MAX(al.reference_type) AS reference_type,
@@ -364,13 +365,14 @@ export const getAttachmentDetails = async (
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
                     thumbnail: isLocalPath && content_type_compressed
                       ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.original_path_url || path_url,
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
                   });
@@ -431,13 +433,14 @@ export const getAttachmentDetailsByFilename = async (
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
                     thumbnail: isLocalPath && content_type_compressed
                       ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.original_path_url || path_url,
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: id,
                   });
                 }
@@ -469,7 +472,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [reference_type, reference_id],
+          [reference_id, reference_type],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -537,6 +540,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     attachment_id: id,
@@ -545,7 +549,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     created_date: attachment.created_date,
                     thumbnail: isLocalPath && content_type_compressed
                       ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.original_path_url || path_url,
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
                   });
                 }
@@ -569,13 +573,14 @@ export const insertAttachment = async (
   attachmentData,
   path_url,
   original_path_url,
+  thumbnail_url = null,
 ) => {
   try {
     const selectQuery =
       'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
     const selectValues = [
       attachmentData.work_order_id,
-      attachmentData.filename,
+      attachmentData.filename || attachmentData.file_name,
       attachmentData.reference_id,
     ];
 
@@ -595,9 +600,10 @@ export const insertAttachment = async (
 
             const insertQuery = `
               INSERT INTO attachment (
-              id,
+                id,
                 path_url,
                 original_path_url,
+                thumbnail_url,
                 type,
                 file_name,
                 file_type,
@@ -605,20 +611,21 @@ export const insertAttachment = async (
                 reference_id,
                 reference_type,
                 created_date
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?);
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             `;
 
             const values = [
               attachmentData?.attachment_id,
               path_url,
-              original_path_url ,
+              original_path_url,
+              thumbnail_url,
               attachmentData?.file_type,
               attachmentData?.filename || attachmentData?.file_name,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
               attachmentData?.reference_type,
-              attachmentData?.created_date
+              attachmentData?.created_date,
             ];
 
             tx.executeSql(
@@ -649,12 +656,12 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
   });
 };
 
-export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl) => {
+export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, thumbnail_url = null) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, uuid_id = ? WHERE id = ?',
-        [String(serverId), pathUrl, originalPathUrl, String(uuid), String(uuid)],
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ? WHERE id = ?',
+        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), String(uuid)],
         (_, result) => resolve(result),
         (_, error) => { reject(error); return true; },
       );
