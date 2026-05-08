@@ -38,7 +38,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -128,6 +128,9 @@ const EnterPassCode = ({ navigation }) => {
       else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
     handleUsePasswordLoginHide();
+     await removeAllLicenseKeys();   
+
+    clearLicenseCache();
      handlePinVerification(false);
     await handleIsFromPinManager(false);
     resetAllWorkOrdersFromStore();
