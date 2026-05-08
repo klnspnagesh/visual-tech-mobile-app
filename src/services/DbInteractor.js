@@ -53,7 +53,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       const oldAssignmentIds = await getAssignIdsViaOnWoId(clientId);
       await UpdateTransactionFun(
         transID,
-        data?.workOrderResponse?.data?.work_order_id,
         JSON.stringify(data?.workOrderResponse?.data),
         data?.workOrderResponse?.data?.work_order_id,
         data?.mobileTranslog?.transaction_id,
@@ -121,7 +120,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_EDIT_WORK_ORDER:
       await UpdateTransactionFun(
         transID,
-        data?.workOrderResponse?.data?.work_order_id,
         JSON.stringify(data?.workOrderResponse?.data),
         data?.workOrderResponse?.data?.work_order_id,
         data?.mobileTranslog?.transaction_id,
@@ -139,7 +137,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_EQUIPMENT:
       await UpdateTransactionFun(
         transID,
-        data?.data?.equipmentResponse?.equipment_id,
         JSON.stringify(data),
         data?.data?.equipmentResponse?.equipment_id,
         data?.data?.mobileTranslog?.transaction_id,
@@ -187,7 +184,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.UPDATE_WO_STATUS:
       await UpdateTransactionFun(
         transID,
-        data?.wrk_ord_nbr,
         JSON.stringify(data),
         data?.wrk_ord_nbr,
       );
@@ -197,7 +193,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateEquipmentAfterSyncEdit(data?.data?.equipmentResponse);
       await UpdateTransactionFun(
         transID,
-        data?.data?.equipmentResponse?.equipment_id,
         JSON.stringify(data),
         data?.data?.equipmentResponse?.equipment_id,
         data?.data?.mobileTranslog?.transaction_id,
@@ -210,7 +205,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_WORKORDER_EQUIPMENT:
       await UpdateTransactionFun(
         transID,
-        data?.workOrderEquipment[0]?.work_order_equipment_id,
         JSON.stringify(data),
         data?.workOrderEquipment[0]?.work_order_equipment_id,
         data?.mobileTransLog[0]?.transaction_id
@@ -230,7 +224,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_DELETE_WORKORDER_EQUIPMENT:
-      await UpdateTransactionFun(transID, data, JSON.stringify(data));
+      await UpdateTransactionFun(transID, JSON.stringify(data));
 
       await UpdateTransactionInUUIDForWOEquipment(
         data?.uuidEntries ? data?.uuidEntries : [],
@@ -242,7 +236,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_NOTES:
       await UpdateTransactionFun(
         transID,
-        data?.notesResponse?.note_id,
         JSON.stringify(data),
         data?.notesResponse?.note_id,
         data?.mobileTranslog?.transaction_id
@@ -264,7 +257,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_EDIT_NOTES:
       await UpdateTransactionFun(
         transID,
-        data?.notesResponse?.note_id,
         JSON.stringify(data),
         data?.notesResponse?.note_id,
         data?.mobileTranslog?.transaction_id
@@ -281,7 +273,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_ADD_MEMORY_BOARD_NOTE:
       await UpdateTransactionFun(
         transID,
-        data?.recentview?.recent_view_id,
         JSON.stringify(data),
         data?.recentview?.recent_view_id,
         data?.mobileTranslog?.transaction_id,
@@ -300,7 +291,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.TYPE_EDIT_MEMORY_BOARD_NOTE:
       await UpdateTransactionFun(
         transID,
-        data?.recentview?.recent_view_id,
         JSON.stringify(data),
         data?.recentview?.recent_view_id,
         data?.mobileTranslog?.transaction_id,
@@ -319,7 +309,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       try{
       await UpdateTransactionFun(
         transID,
-        data?.tag?.tagsResponse?.tag_id,
         JSON.stringify(data),
         data?.tag?.tagsResponse?.tag_id,
         data?.tag?.mobileTranslog?.transaction_id,
@@ -338,7 +327,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await patchStepCompleteTransactionsFromWf(data?.workflow?.workflowData);
       await UpdateTransactionFun(
         transID,
-        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
         JSON.stringify(data),
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
@@ -376,7 +364,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       try {
         await UpdateTransactionFun(
           transID,
-          data?.attachment?.attachResponses?.attachment_id,
           JSON.stringify(data),
           data?.attachment?.attachResponses?.attachment_id,
           data?.attachment?.mobileTranslog?.transaction_id || data?.attachment?.uuidResponse?.transaction_id,
@@ -396,7 +383,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:
-      await UpdateTransactionFun(transID, data?.work_order_workflow_step_id || clientId, JSON.stringify(data), data?.work_order_workflow_step_id);
+      const transactiondata = JSON.parse(transactionData); 
+      await UpdateTransactionFun(transID, JSON.stringify(data), data?.work_order_workflow_step_id || transactiondata?.wostepId);
       await updateStepCompleteOffline(data);
 
       if (data?.workflow_response?.length > 0) {
@@ -415,11 +403,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_CONTACT:
-      console.log(transactionData,data,'transactionData')
 
       await UpdateTransactionFun(
         transID,
-        data?.contact_id,
         JSON.stringify(data),
         data?.contact_id,
       );
@@ -443,11 +429,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_EDIT_CONTACT:
-      console.log(transactionData,data,'transactionData')
 
       await UpdateTransactionFun(
         transID,
-        data?.contact_id,
         JSON.stringify(data),
         data?.contact_id,
       );
@@ -473,7 +457,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
     case transactionType.UPDATE_WO_PRIMARY_CONTACT:
       await UpdateTransactionFun(
         transID,
-        data?.contact_id,
         JSON.stringify(data),
         data?.contact_id,
       );
@@ -497,11 +480,9 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.UPDATE_CUSTOMER_PRIMARY_CONTACT:
-      console.log(transactionData,'transactionData')
       const parsed_transaction_data = JSON.parse(transactionData);
       await UpdateTransactionFun(
         transID,
-        parsed_transaction_data?.contact_id,
         JSON.stringify(data),
         parsed_transaction_data?.contact_id,
       );
@@ -533,9 +514,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_DELETE_MEMORY_BOARD_NOTE:
-      await UpdateTransactionFunOfflineDelete(
-        transID, // zero
+      await UpdateTransactionFun(
+        transID,
         JSON.stringify(data),
+        null,
+        data?.transLog?.transaction_id
       );
       break;
 
@@ -557,7 +540,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       const parsed_data = JSON.parse(transactionData);
       await UpdateTransactionFun(
         transID,
-        parsed_data?.equipmentid,
         JSON.stringify(data),
         parsed_data?.equipmentid,
       );
@@ -763,13 +745,13 @@ export const getTransactions = async () => {
   });
 };
 
-export const UpdateTransactionFun = (transId, indexID, data, serverId, serverTransactionId = 0, interface_number = null) => {
+export const UpdateTransactionFun = (transId, data, serverId, serverTransactionId = 0, interface_number = null) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          'UPDATE Transactions SET  server_sync = ? ,index_id = ? ,transaction_data = ? , server_id = ? , server_transaction_id = ?, interface_number = ? WHERE transaction_id = ?',
-          [true, indexID, data, serverId, serverTransactionId, interface_number, transId],
+          'UPDATE Transactions SET  server_sync = ? , transaction_data = ? , server_id = ? , server_transaction_id = ?, interface_number = ? WHERE transaction_id = ?',
+          [true, data, serverId, serverTransactionId, interface_number, transId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -857,7 +839,7 @@ export const UpdateDependentTransactionFun = (woID, clientId) => {
           for (let transData of data) {
             let {transaction_id, transaction_data} = transData;
 
-            UpdateTransactionFun(transaction_id, woID, transaction_data, woID);
+            UpdateTransactionFun(transaction_id, transaction_data, woID);
           }
           resolve(data);
         },
@@ -898,8 +880,8 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND (client_id = ? OR index_id = ?)`,
-        [tableName, clientId, clientId],
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND client_id = ?`,
+        [tableName, clientId],
         async (_, {rows}) => {
           let data = rows.raw();
           const promises = data.map(async dataItem => {
@@ -1714,8 +1696,8 @@ export const UpdateTransactionDataFun = (clientId, transactionData, url, transac
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit' AND transaction_id = ?`,
-          [transactionData, true, url, clientId, transaction_id],
+          `UPDATE Transactions SET  transaction_data = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND transaction_type = 'Edit' AND transaction_id = ?`,
+          [transactionData, url, clientId, transaction_id],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -1743,8 +1725,8 @@ export const UpdateTransactionDataFunFor_Work_Flow = (
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
-          [transactionData, true, url, clientId],
+          `UPDATE Transactions SET  transaction_data = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'work_order_workflow_steps'`,
+          [transactionData, url, clientId],
           (_, results) => {
             GconsoleLog('Transactions Update Successfull:', results);
             resolve(results);
@@ -1772,8 +1754,8 @@ const UpdateTransactionDataFunFor_Work_Flow_Step = (
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'Notes'`,
-          [transactionData, true, url, clientId],
+          `UPDATE Transactions SET  transaction_data = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'Notes'`,
+          [transactionData, url, clientId],
           (_, results) => {
             GconsoleLog(
               'Transactions Update Successfull:UpdateTransactionDataFunFor_Work_Flow_Step',
@@ -1950,8 +1932,8 @@ const UpdateTransactionDataFunFor_Work_Flow_Step_Attachment = (
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET  transaction_data = ? , exchangeId = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'attachment'`,
-          [transactionData, true, url, clientId],
+          `UPDATE Transactions SET  transaction_data = ? , request_uri = ? WHERE client_id = ? AND server_sync = 0 AND table_name = 'attachment'`,
+          [transactionData, url, clientId],
           (_, results) => {
             GconsoleLog(
               'Transactions Update Successfull:UpdateTransactionDataFunFor_Work_Flow_Step',

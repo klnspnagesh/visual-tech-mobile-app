@@ -30,7 +30,7 @@ import Colors from '../../../../utils/Colors';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import WorkOrderSkeleton from '../../../../components/organisms/WorkOrderSkeleton';
 import {WorkOrderUseContext} from './CreateWorkOrderContext/WorkOrderContext';
-import {getCustomerDataFromDb} from '../../../../utils/CustomerNameById';
+import {getCustomerNamesBatch} from '../../../../utils/CustomerNameById';
 import {fetchWoListBasedOnTech} from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
@@ -62,23 +62,16 @@ const CreateWorkOrderScreen = ({route, navigation}) => {
       try {
         const res = await fetchWoListBasedOnTech();
         if (res) {
-          const updatedData = await Promise.all(
-            res.map(async item => {
-              try {
-                const customerNameFromDb = await getCustomerDataFromDb(
-                  item.customer_id,
-                );
-                return {...item, customer_name: customerNameFromDb?.name, interface_number: item?.interface_number};
-              } catch (error) {}
-            }),
+          const customerMap = await getCustomerNamesBatch(res.map(item => item.customer_id));
+          const updatedData = res.map(item => ({
+            ...item,
+            customer_name: customerMap[item.customer_id] ?? null,
+          }));
+          const filteredList = updatedData.filter(
+            item => item?.reference_type !== notesTagsTypes.unapplied_time
           );
-          const filteredList = updatedData?.filter(
-            (item)=> item?.reference_type !== notesTagsTypes.unapplied_time
-          )
           setData(filteredList);
-          setFileteredWorkorders(filteredList)
-          setCID(updatedData?.work_order_id);
-          setinterfaceNo(updatedData?.interface_number);
+          setFileteredWorkorders(filteredList);
         }
       } catch (error) {
       } finally {

@@ -17,10 +17,8 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID, UpdateTransactionInUUID} from './uuidOperations';
 import {
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
-  UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
@@ -83,14 +81,12 @@ export const addWorkFlowNotesAsync = async (
     const transaction_object = {
       table_name: 'Notes',
       transaction_type: actionType,
-      index_id: id,
       server_sync: false,
       // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
       client_id: noteID_exit ? permanent_uuid_id : uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inpObj),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
 
     // Check internet connection
@@ -250,13 +246,11 @@ export const deleteNoteAsync = async (noteId, uuidNo) => {
     const transaction_object = {
           table_name: tableName?.note_delete,
           transaction_type: actionType,
-          index_id: noteId,
           server_sync: false,
           client_id: uuidNo,
           request_uri: requestUrl,
           transaction_data: JSON.stringify(transactionData),
           priority: priorityValc(actionType),
-          // exchangeId: '',
         }
 
     let apiResponse = null;

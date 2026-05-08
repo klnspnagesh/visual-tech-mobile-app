@@ -866,12 +866,12 @@ const navigateToCommuncation = () => {
         {/* Address */}
         {isAddressVisible && name && address?.trim() !== '' && (
           <Text style={styles.addressView(fontSize)}>
-            {address}
+            {`${address}\n${item?.state?.trim()} ${item?.city} ${item?.zip_code} ${item?.country}`}
           </Text>
         )}
 
         {/* Full Address */}
-        <View
+        {/* <View
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
@@ -881,7 +881,7 @@ const navigateToCommuncation = () => {
           <Text style={styles.addressView(fontSize)}>
             {getAddress(item)}
           </Text>
-        </View>
+        </View> */}
 
           <DynamicTagRow
             tags={equipTags}

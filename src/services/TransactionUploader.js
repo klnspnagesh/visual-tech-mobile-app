@@ -414,8 +414,7 @@ const buildPayload = async (transaction, token) => {
 
 
 const validateTransaction = async (transaction, transType) => {
-  const clientId = transaction.client_id;
-  const indexId = transaction.index_id;
+  const clientId = transaction?.client_id;
 
   /* ===============================
      DELETE ATTACHMENT CHECK

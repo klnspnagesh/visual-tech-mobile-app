@@ -14,10 +14,8 @@ import NetInfo from '@react-native-community/netinfo';
 
 import {fetchDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
-  UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
@@ -152,13 +150,11 @@ export const wostatusasync = async (sono, status) => {
     const transaction_object = {
       table_name: tableName?.update_workorder_status,
       transaction_type: actionType,
-      index_id: 0,
       server_sync: false,
       client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
@@ -208,13 +204,11 @@ export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
     const transaction_object = {
       table_name: tableName?.tag_delete,
       transaction_type: actionType,
-      index_id: tagId,
       server_sync: false,
       client_id: uuidNo,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
     if (isConnected) {
       // Online mode

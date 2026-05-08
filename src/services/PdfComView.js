@@ -539,6 +539,7 @@ const PdfComView = ({route, navigation}) => {
                   if (fieldValue) {
                     // create note
                     await addWorkFlowNotesAsync(
+                      null,
                       0,
                       workOrder?.work_order_id,
                       workOrder?.work_order_id,
@@ -585,6 +586,7 @@ const PdfComView = ({route, navigation}) => {
                   } else if (fieldValue !== (note?.note ?? note?.notes)) {
                     // edit note
                     await addWorkFlowNotesAsync(
+                      note?.uuid_id,
                       note?.note_id,
                       workOrder?.work_order_id,
                       workOrder?.work_order_id,

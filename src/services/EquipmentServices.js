@@ -28,8 +28,6 @@ import {
   addTransactionInUUID,
 } from './uuidOperations';
 import {
-  UpdateTransactionFun,
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -86,17 +84,14 @@ export const addEquipmentFun = async (
     const transaction_object = {
       table_name: tableName?.equipment,
       transaction_type: actionType,
-      index_id: 0,
       server_sync: false,
       client_id: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(obj),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
 
     // Fetch TransactionId from DB
-    const transId = await getTransactionIdFun(obj.uuid);
     let transactionResultId;
     if (isConnected) {
       try {
@@ -285,13 +280,11 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
   const transaction_object = {
     table_name: tableName?.TYPE_DELETE_EQUIPMENT,
     transaction_type: actionType,
-    index_id: eqid,
     server_sync: false,
     client_id: uuidNo,
     request_uri: requestUrl,
     transaction_data: JSON.stringify(transactionData),
     priority: priorityValc(actionType),
-    // exchangeId: '',
   }
   if (isConnected) {
     const headers = {
@@ -302,7 +295,7 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
     await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson,'gtbujvhbejfef')
+        console.log(resJson,'hrbyhfcgbujgrbdujdrju')
           if (resJson?.success) {
             await insertTransactionFromObject({
               ...transaction_object,
@@ -332,13 +325,11 @@ export const updateWoWfEquipment = async inputObj => {
     const transaction_object = {
       table_name: tableName?.update_workorder_workflow_equipment,
       transaction_type: actionType,
-      index_id: 0,
       server_sync: false,
       client_id: inputObj?.uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inputObj),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
@@ -400,13 +391,11 @@ export const handleBulkEquipmentSaveDelete = async (
     const transaction_object = {
         table_name: tableName?.work_order_equipment,
         transaction_type: actionType,
-        index_id: 0,
         server_sync: false,
         client_id: uuidNo,
         request_uri: requestUrl,
         transaction_data: JSON.stringify(obj),
         priority: priorityValc(actionType),
-        // exchangeId: '',
       }
 
     if (isConnected) {
@@ -493,13 +482,11 @@ export const handleBulkEquipmentSaveDeleteOfline = async (
         const transaction_object = {
           table_name: tableName?.work_order_equipment,
           transaction_type: actionType,
-          index_id: 0,
           server_sync: false,
           client_id: uuidNo,
           request_uri: requestUrl,
           transaction_data: JSON.stringify(obj),
           priority: priorityValc(actionType),
-          // exchangeId: '',
         }
       insertTransactionFromObject(transaction_object, null, isConnected);
       }),

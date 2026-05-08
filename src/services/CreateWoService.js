@@ -19,13 +19,8 @@ import {
   UpdateTransactionInUUID,
 } from './uuidOperations';
 import {
-  checkForExistedTransaction,
-  getTransactionIdFun,
-  insertTransactionAndInsertUuid,
   insertTransactionFromObject,
   priorityValc,
-  UpdateReqBodyInTransactionBasedOnClientId,
-  UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
@@ -50,13 +45,11 @@ export const createWorkOrderasync = async (
     const transaction_object = {
         table_name: tableName?.work_order,
         transaction_type: actionType,
-        index_id: actionTypeAdd ? 0 : createWorkOrderData.work_order_id,
         server_sync: false,
         client_id: activeUuid,
         request_uri: requestUrl,
         transaction_data: JSON.stringify(createWorkOrderData),
         priority: priorityValc(actionType),
-        // exchangeId: '',
       }
     let transactionResultId = 0;
 

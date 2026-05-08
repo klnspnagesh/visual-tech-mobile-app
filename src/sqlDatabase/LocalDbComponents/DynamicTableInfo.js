@@ -49,7 +49,7 @@ const DynamicTableInfo = ({ route }) => {
       assignment: `Assignment Id : ${MathTruncHandler(item?.assignment_id) || MathTruncHandler(item?.work_order_id)}`,
       Attachment: `Attachment Id : ${MathTruncHandler(item?.id)}`,
       browse: `Browse Id : ${MathTruncHandler(item?.browse_id)}`,
-      call_Type: ` Call Type : ${item?.call_type_code} (${MathTruncHandler(item?.call_type_id)})`,
+      'call Type': ` Call Type : ${item?.call_type_code} (${MathTruncHandler(item?.call_type_id)})`,
       Contact: item?.name,
       Customer: `${item?.name} (${MathTruncHandler(item?.customer_id)})`,
       'WorkOrder Equipment': `equipment_id : ${MathTruncHandler(item?.equipment_id)}`,

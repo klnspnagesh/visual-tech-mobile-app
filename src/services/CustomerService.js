@@ -375,7 +375,6 @@ export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
     const transaction_object = {
       table_name: tableName?.update_workorder_primary_contact,
       transaction_type: transactionType.TYPE_PUT,
-      index_id: 0,
       server_sync: false,
       client_id: uuidNo,
       request_uri: url,
@@ -423,7 +422,6 @@ export const updateCustomerPrimaryContact= async (data, isConnected) => {
     const transaction_object = {
       table_name: tableName?.update_customer_primary_contact,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: 0,
       server_sync: false,
       client_id: uuidNo,
       request_uri: url,
