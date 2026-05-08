@@ -4,7 +4,6 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
 import {
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -33,14 +32,12 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
     const transaction_object = {
       table_name: tableName?.memory_board_note,
       transaction_type: action_type,
-      index_id: hasRecentViewId ? InpObj?.recent_view_id : 0,
       server_sync: false,
       // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
       client_id: activeUuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(InpObj),
       priority: priorityValc(action_type),
-      // exchangeId: '',
     }
     if (network) {
       try {
@@ -195,13 +192,11 @@ export const deleteMemoryBoardNoteAsync = async (
     const transaction_object = {
       table_name: tableName?.mb_delete,
       transaction_type: actionType,
-      index_id: recViewId,
       server_sync: false,
       client_id: uuidNo,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
     if (isConnected) {
       const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
@@ -237,7 +232,7 @@ export const UpdateTransactionsForDelete = clientId => {
       tx.executeSql(
         `UPDATE Transactions 
          SET server_sync = 1, transaction_data = ?  
-         WHERE index_id = ? 
+         WHERE client_id = ? 
          AND (transaction_type = 'Add' OR transaction_type = 'Edit')`, // Added condition
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
         (tx, {rowsAffected}) => {

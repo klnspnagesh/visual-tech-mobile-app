@@ -15,10 +15,8 @@ import {
 } from './uuidOperations';
 import NetInfo from '@react-native-community/netinfo';
 import {
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
-  UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {createandUpdateTagFn} from '../sqlDatabase/LocalDbComponents/DbTags';
 import Environment from '../config/Environment';
@@ -55,13 +53,11 @@ export const postTagsAsync = async (inputObj, uuid) => {
     const transaction_object = {
       table_name: tableName?.tags,
       transaction_type: transactionType?.TYPE_ADD,
-      index_id: 0,
       server_sync: false,
       client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inputObj),
       priority: priorityValc(transactionType?.TYPE_ADD),
-      // exchangeId: '',
     }
 
 

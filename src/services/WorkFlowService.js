@@ -8,11 +8,8 @@ import {
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  getTransactionIdFun,
   insertTransactionFromObject,
-  insertTransactionFun,
   priorityValc,
-  UpdateTransactionFun,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import db from '../sqlDatabase/SqliteMainDb';
 import {
@@ -198,13 +195,11 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     const transaction_object = {
       table_name: tableName?.attachment,
       transaction_type: transactionType?.TYPE_ADD,
-      index_id: 0,
       server_sync: false,
       client_id: inpObj?.uuid_uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(newObj),
       priority: priorityValc(transactionType?.TYPE_ADD),
-      // exchangeId: '',
     }
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
@@ -332,13 +327,11 @@ export const UpdateWorkorderstep = async inpObj => {
     const transaction_object = {
       table_name: tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: inpObj?.workorder_step_id,
       server_sync: false,
       client_id: inpObj?.uuid_id,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(UpdatedObject),
       priority: priorityValc(transactionType.TYPE_ADD),
-      // exchangeId: '',
     }
 
     if(!isConnected){
@@ -393,13 +386,11 @@ export const UpdateWorkorderstepsInput = async inpObj => {
     const transaction_object = {
       table_name: tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: inpObj?.workorder_step_id,
       server_sync: false,
       client_id: inpObj?.uuid_id,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(UpdatedObject),
       priority: priorityValc(transactionType.TYPE_ADD),
-      // exchangeId: '',
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
@@ -480,13 +471,11 @@ export const deleteWorkFlowAsync = async (
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
       transaction_type: transactionType.TYPE_DELETE,
-      index_id: work_order_workflow_id,
       server_sync: false,
       client_id: work_order_workflow_id,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(transactionType.TYPE_DELETE),
-      // exchangeId: '',
     }
     if (!isConnected) {
       insertTransactionFromObject(transaction_object);
@@ -585,7 +574,7 @@ export const DeleteOfflineCreatedWorkflow = async (
   });
 };
 
-export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
+export const DeleteTransactionforWorkFlowDeleteTag = wowfId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -607,7 +596,7 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
                 continue; // Skip this iteration
               }
 
-              if (json?.referenceId === index_id) {
+              if (json?.referenceId === wowfId) {
                 await DeleteTransactionTransactionUploader(clientId);
               } else {
                 continue; // Skip this iteration
@@ -819,7 +808,6 @@ export const workflowApiCall = async (
     const transaction_object = {
       table_name: tableName?.work_order_workflow,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: 0,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(request_body),
       priority: priorityValc(transactionType.TYPE_ADD),
@@ -921,13 +909,11 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
     const transaction_object = {
       table_name: tableName?.workflow_order,
       transaction_type: transactionType.TYPE_EDIT,
-      index_id: 0,
       server_sync: false,
       client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(inpObj),
       priority: priorityValc(transactionType.TYPE_EDIT),
-      // exchangeId: '',
     }
 
     let res;
@@ -1561,19 +1547,16 @@ export const workflowUpDateStep = async (
     const transaction_object = {
       table_name: tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: wostepId,
       server_sync: false,
       client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(updateStepobj),
       priority: priorityValc(transactionType.TYPE_ADD),
-      // exchangeId: '',
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
     }
 
-    const transId = await getTransactionIdFun(uuid);
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
@@ -1619,13 +1602,11 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     const transaction_object = {
       table_name: tableName?.workflow_complete,
       transaction_type: actionType,
-      index_id: woWorkflowid,
       server_sync: false,
       client_id: uuidNo,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(updateStepobj),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
 
     if (isConnected) {

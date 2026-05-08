@@ -73,7 +73,7 @@ import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
-import { getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { insertTransactionFromObject, priorityValc } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
@@ -320,13 +320,11 @@ const CreateContactModal = ({
         const transaction_object = {
           table_name: tableName?.contact,
           transaction_type: actionType,
-          index_id: 0,
           server_sync: false,
           client_id: editData?.contact_id ? existed_uuid : uuidNo,
           request_uri: requestUrl,
           transaction_data: JSON.stringify(custdata),
           priority: priorityValc(actionType),
-          // exchangeId: '',
         }
 
         if (network) {

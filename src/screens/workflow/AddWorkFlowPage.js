@@ -40,10 +40,8 @@ import {
 import Strings from '../../utils/Strings';
 import {
   checkForExistedTransaction,
-  getTransactionIdFun,
   insertTransactionFromObject,
   priorityValc,
-  UpdateReqBodyInTransaction,
   UpdateReqBodyInTransactionBasedOnClientId,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
@@ -683,7 +681,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           const transaction_object = {
             table_name: tableName?.work_order_workflow,
             transaction_type: transactionType.TYPE_ADD,
-            index_id: 0,
             server_sync: false,
             client_id: data?.uuid_id,
             request_uri: requestUrl,

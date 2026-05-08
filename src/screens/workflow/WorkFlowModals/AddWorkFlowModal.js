@@ -29,7 +29,6 @@ import {
 } from '../../../utils/Values';
 import NetInfo from '@react-native-community/netinfo';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import {insertTransactionFun} from '../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLoginDetailsStore } from '../../../store/globalStore';

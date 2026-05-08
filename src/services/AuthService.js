@@ -38,7 +38,7 @@ import Environment, { jiraURL } from '../config/Environment';
 import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
 import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
-import { getTransactionIdFun, insertTransactionFromObject, priorityValc, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
@@ -62,13 +62,11 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
     const transaction_object = {
       table_name: tableName?.login,
       transaction_type: transactionType.TYPE_ADD,
-      index_id: 0,
       server_sync: false,
       client_id: uuidNo,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(loginData),
       priority: priorityValc(transactionType.TYPE_ADD),
-      // exchangeId: '',
     }
     if (network) {
       const res = await ReactNativeBlobUtil.fetch(

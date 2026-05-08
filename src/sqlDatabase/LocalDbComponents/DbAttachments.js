@@ -12,7 +12,7 @@ import {
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
-import {insertTransactionFromObject, priorityValc, UpdateTransactionFun} from './CommonTransaction';
+import {insertTransactionFromObject, priorityValc} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -774,13 +774,11 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
     const transaction_object = {
       table_name: tableName?.TYPE_DELETE_ATTACHMENT,
       transaction_type: actionType,
-      index_id: attachId,
       server_sync: false,
       client_id: uuidNo,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(actionType),
-      // exchangeId: '',
     }
     if (isConnected) {
       const headers = {
