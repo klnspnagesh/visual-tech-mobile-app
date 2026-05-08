@@ -274,22 +274,22 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   //   });
   // }, [loading]);
 
-  useLayoutEffect(() => {
-    if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
+  // useLayoutEffect(() => {
+  //   if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
 
-    const matchingItem = cusEquipmentPosition.find(
-      item => item?.cust_id === custId,
-    );
+  //   const matchingItem = cusEquipmentPosition.find(
+  //     item => item?.cust_id === custId,
+  //   );
 
-    if (matchingItem && scrollRef.current) {
-      requestAnimationFrame(() => {
-        scrollRef.current?.scrollTo({
-          y: matchingItem.EquipmentlastScrollPosition,
-          animated: false,
-        });
-      });
-    }
-  }, [loading, cusEquipmentPosition, custId]);
+  //   if (matchingItem && scrollRef.current) {
+  //     requestAnimationFrame(() => {
+  //       scrollRef.current?.scrollTo({
+  //         y: matchingItem.EquipmentlastScrollPosition,
+  //         animated: false,
+  //       });
+  //     });
+  //   }
+  // }, [loading, cusEquipmentPosition, custId]);
 
   const handleScroll = useCallback(position => {
     setCustomerEquipmentPosition(prev => {
@@ -479,11 +479,12 @@ const closeSyncErrorModal = () => {
                 {workOrderList?.length > 0 ? (
                   <ScrollView
                     keyboardShouldPersistTaps="always"
-                    ref={scrollRef}
-                    onMomentumScrollEnd={event => {
-                      const scrollY = event.nativeEvent.contentOffset.y;
-                      handleScroll(scrollY);
-                    }}>
+                    // ref={scrollRef}
+                    // onMomentumScrollEnd={event => {
+                    //   const scrollY = event.nativeEvent.contentOffset.y;
+                    //   handleScroll(scrollY);
+                    // }}
+                    >
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}
