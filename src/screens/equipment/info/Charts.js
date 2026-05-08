@@ -11,12 +11,14 @@ const PAD_LEFT = 44;
 const PAD_TOP = 8;
 const PAD_RIGHT = 8;
 const PLOT_W = CHART_WIDTH - PAD_LEFT - PAD_RIGHT;
-const PLOT_H = CHART_HEIGHT - PAD_TOP - 28; // 28 = PAD_BOTTOM
+const PAD_BOTTOM = 44;
+const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
 
 
 export const CHART_LINE = 'line';
 export const CHART_BAR = 'bar';
 export const CHART_PIE = 'pie';
+export { SERIES_COLORS };
 
 export const buildYLabels = yMax => {
   const count = Math.round(yMax / 100);
@@ -64,7 +66,7 @@ const VLines = React.memo(({activeSeries, xPos}) => (
 const YAxis = React.memo(({yLabels, rightEdgeX}) => (
   <>
     {yLabels.map((val, i) => {
-      const y = PAD_TOP + (i / (yLabels.length - 1)) * PLOT_H;
+      const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * PLOT_H;
       return (
         <G key={`yl-${i}`}>
           <Line
@@ -107,23 +109,29 @@ export const LineChart = React.memo(
       <Svg width={CHART_WIDTH} height={CHART_HEIGHT}>
         <YAxis yLabels={yLabels} rightEdgeX={CHART_WIDTH - PAD_RIGHT} />
         <VLines activeSeries={activeSeries} xPos={xPos} />
-        {activeSeries.map((s, i) => (
-          <SvgText
-            key={`xl-${i}`}
-            x={xPos(i)}
-            y={CHART_HEIGHT - 4}
-            textAnchor="middle"
-            fontSize={9}
-            fill={Colors.gray10}
-            fontFamily={FontsFamily.SOFIAPROREGULAR}>
-            {s.label}
-          </SvgText>
-        ))}
+        {activeSeries.map((s, i) => {
+          const lx = xPos(i);
+          const ly = CHART_HEIGHT - PAD_BOTTOM + 12;
+          return (
+            <SvgText
+              key={`xl-${i}`}
+              x={lx}
+              y={ly}
+              textAnchor="end"
+              fontSize={9}
+              fill={Colors.gray10}
+              fontFamily={FontsFamily.SOFIAPROREGULAR}
+              transform={`rotate(-45, ${lx}, ${ly})`}>
+              {s.label}
+            </SvgText>
+          );
+        })}
         {activeLabels.map((_, si) => {
           const color = SERIES_COLORS[si % SERIES_COLORS.length];
+          const safeYMax = yMax || 1;
           const points = activeSeries.map((s, i) => ({
             x: xPos(i),
-            y: PAD_TOP + PLOT_H - (s.values[si] / yMax) * PLOT_H,
+            y: PAD_TOP + PLOT_H - ((s.values?.[si] ?? 0) / safeYMax) * PLOT_H,
           }));
           const curvePath = points.reduce((d, p, i) => {
             if (i === 0) return `M ${p.x} ${p.y}`;
@@ -142,9 +150,9 @@ export const LineChart = React.memo(
                 strokeLinecap="round"
               />
               {activeSeries.map((s, i) => {
-                const v = s.values[si];
+                const v = s.values?.[si] ?? 0;
                 if (v === 0) return null;
-                const y = PAD_TOP + PLOT_H - (v / yMax) * PLOT_H;
+                const y = PAD_TOP + PLOT_H - (v / safeYMax) * PLOT_H;
                 return (
                   <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
                 );
@@ -176,7 +184,7 @@ export const BarChart = React.memo(
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <Svg width={svgW} height={CHART_HEIGHT}>
           {yLabels.map((val, i) => {
-            const y = PAD_TOP + (i / (yLabels.length - 1)) * PLOT_H;
+            const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * PLOT_H;
             return (
               <G key={`yl-${i}`}>
                 <Line
@@ -191,26 +199,32 @@ export const BarChart = React.memo(
               </G>
             );
           })}
-          {activeSeries.map((s, i) => (
-            <SvgText
-              key={`xl-${i}`}
-              x={PAD_LEFT + i * groupW + groupW / 2}
-              y={CHART_HEIGHT - 4}
-              textAnchor="middle"
-              fontSize={9}
-              fill={Colors.gray10}
-              fontFamily={FontsFamily.SOFIAPROREGULAR}>
-              {s.label}
-            </SvgText>
-          ))}
+          {activeSeries.map((s, i) => {
+            const lx = PAD_LEFT + i * groupW + groupW / 2;
+            const ly = CHART_HEIGHT - PAD_BOTTOM + 12;
+            return (
+              <SvgText
+                key={`xl-${i}`}
+                x={lx}
+                y={ly}
+                textAnchor="end"
+                fontSize={9}
+                fill={Colors.gray10}
+                fontFamily={FontsFamily.SOFIAPROREGULAR}
+                transform={`rotate(-45, ${lx}, ${ly})`}>
+                {s.label}
+              </SvgText>
+            );
+          })}
           {activeLabels.map((_, si) => {
             const color = SERIES_COLORS[si % SERIES_COLORS.length];
+            const safeYMax = yMax || 1;
             return activeSeries.map((s, i) => {
-              const v = s.values[si];
+              const v = s.values?.[si] ?? 0;
               const groupX = PAD_LEFT + i * groupW + groupW / 2;
               const totalW = seriesCount * (barW + BAR_GAP);
               const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
-              const barH = (v / yMax) * PLOT_H;
+              const barH = (v / safeYMax) * PLOT_H;
               const y = PAD_TOP + PLOT_H - barH;
               return (
                 <Rect
@@ -234,9 +248,9 @@ export const BarChart = React.memo(
 export const PieChart = React.memo(({activeSeries, fontSize}) => {
   const cx = 120, cy = 120, r = 100, pieH = 260;
 
-  const sliceData = activeSeries
+  const sliceData = (activeSeries ?? [])
     .map((s, idx) => ({
-      total: s.values.reduce((a, b) => a + b, 0),
+      total: (s.values ?? []).reduce((a, b) => a + b, 0),
       label: s.label,
       idx,
     }))

@@ -175,7 +175,7 @@ const EquipmentReportsHistory = ({equipmentId}) => {
   );
 
   const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
-{console.log(historyData,'ajsgdjahsgdjahs')}
+
   return (
     <View>
       <Pressable onPress={toggleExpanded}>
@@ -189,82 +189,79 @@ const EquipmentReportsHistory = ({equipmentId}) => {
 
       {isExpanded && (
         <View style={styles.body}>
-          <View style={styles.toggleContainer}>
-            {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
-              <Pressable
-                key={type}
-                onPress={() => setChartType(type)}
-                style={[
-                  styles.toggleBtn,
-                  chartType === type && styles.toggleBtnActive,
-                ]}>
-                <SvgIcon
-                  width={increaseIconSize(24, iconSize)}
-                  height={increaseIconSize(24, iconSize)}
-                />
-              </Pressable>
-            ))}
-          </View>
+          {historyData.length > 0 && (
+            <View style={styles.toggleContainer}>
+              {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
+                <Pressable
+                  key={type}
+                  onPress={() => setChartType(type)}
+                  style={[
+                    styles.toggleBtn,
+                    chartType === type && styles.toggleBtnActive,
+                  ]}>
+                  <SvgIcon
+                    width={increaseIconSize(24, iconSize)}
+                    height={increaseIconSize(24, iconSize)}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          )}
 
-          <View style={styles.chartTitleRow}>
-            <Text
-              style={styles.chartTitleText(fontSize)}
-              numberOfLines={1}
-              ellipsizeMode="tail">
-              {chartTitle}
-            </Text>
-          </View>
+          {historyData.length > 0 && (
+            <View style={styles.chartTitleRow}>
+              <Text
+                style={styles.chartTitleText(fontSize)}
+                numberOfLines={1}
+                ellipsizeMode="tail">
+                {chartTitle}
+              </Text>
+            </View>
+          )}
 
        
 
           {loading ? (
-            <ActivityIndicator
-              color={Colors.blue7}
-              style={styles.loader}
-            />
+            <ActivityIndicator color={Colors.blue7} style={styles.loader} />
+          ) : historyData.length === 0 ? (
+            <Text style={styles.noDataText(fontSize)}>No data available</Text>
           ) : (
-            <View style={styles.chartWrapper}>
-              {chartType === CHART_LINE && (
-                <LineChart
-                  activeSeries={activeSeries}
-                  activeLabels={activeLabels}
-                  recordCount={recordCount}
-                  yLabels={yLabels}
-                  yMax={yMax}
-                  fontSize={fontSize}
-                />
-              )}
-              {chartType === CHART_BAR && (
-                <BarChart
-                  activeSeries={activeSeries}
-                  activeLabels={activeLabels}
-                  recordCount={recordCount}
-                  fieldCount={fieldCount}
-                  yLabels={yLabels}
-                  yMax={yMax}
-                  fontSize={fontSize}
-                />
-              )}
-              {chartType === CHART_PIE && (
-                <PieChart
-                  activeSeries={activeSeries}
-                  fontSize={fontSize}
-                />
-              )}
-            </View>
-          )}
-{recordCount > 0 && (
-  <View>
-    <Text style={styles.title}>Table View</Text>
-  </View>
-)}
-
-             {!loading && (
-            <DataTable
-              activeSeries={activeSeries}
-              activeLabels={activeLabels}
-              fontSize={fontSize}
-            />
+            <>
+              <View style={styles.chartWrapper}>
+                {chartType === CHART_LINE && (
+                  <LineChart
+                    activeSeries={activeSeries}
+                    activeLabels={activeLabels}
+                    recordCount={recordCount}
+                    yLabels={yLabels}
+                    yMax={yMax}
+                    fontSize={fontSize}
+                  />
+                )}
+                {chartType === CHART_BAR && (
+                  <BarChart
+                    activeSeries={activeSeries}
+                    activeLabels={activeLabels}
+                    recordCount={recordCount}
+                    fieldCount={fieldCount}
+                    yLabels={yLabels}
+                    yMax={yMax}
+                    fontSize={fontSize}
+                  />
+                )}
+                {chartType === CHART_PIE && (
+                  <PieChart activeSeries={activeSeries} fontSize={fontSize} />
+                )}
+              </View>
+              <View>
+                <Text style={styles.title}>Table View</Text>
+              </View>
+              <DataTable
+                activeSeries={activeSeries}
+                activeLabels={activeLabels}
+                fontSize={fontSize}
+              />
+            </>
           )}
 
           {/* {!loading && chartType !== CHART_PIE && activeLabels.length > 0 && (
@@ -314,6 +311,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingTop: 6,
   },
+  noDataText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.gray10,
+    textAlign: 'center',
+    paddingVertical: 20,
+  }),
   toggleContainer: {
     flexDirection: 'row',
     backgroundColor: Colors.gray5,
