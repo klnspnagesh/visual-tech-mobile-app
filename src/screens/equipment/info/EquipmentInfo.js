@@ -66,6 +66,7 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
+import EquipmentReportsHistory from './EquipmentReportsHistory';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -625,6 +626,7 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
+            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
