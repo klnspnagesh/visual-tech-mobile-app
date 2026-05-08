@@ -1051,7 +1051,6 @@ export const getWorkordersByEquipment = async (
         `Failed to fetch customers: ${response.status} ${errorText}`,
       );
     }
-console.log(resJson,'resJsonresJson')
     const resJson = await response.json();
     return resJson;
   } catch (error) {
@@ -1080,6 +1079,33 @@ export const getEquipInterfaceNumber = equipId => {
       );
     });
   });
+};
+
+
+export const getEqptReportsHistoryAsync = async (equipmentId) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${equipmentId}&from_date=2025-01-08&to_date=2026-05-08&mobile=1`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch reports');
+    }
+
+    const resJson = await response.json();
+    console.log('Raw response for equipment reports history:', resJson);
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
 };
 
 
