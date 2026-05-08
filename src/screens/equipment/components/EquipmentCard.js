@@ -910,13 +910,13 @@ const goToEquipLink = async () => {
               pointerEvents={
                 statusData?.complete_status == 1 ? 'none' : 'auto'
               }>
-                <Pressable onPress={goToEquipLink} style ={styles.touchWrapper}>
+                {/* <Pressable onPress={goToEquipLink} style ={styles.touchWrapper}>
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
                       //  style={{marginRight:5}}
                     />
-                </Pressable>
+                </Pressable> */}
       
                 <View style={EquipmentStyles.memoView}>
                   {currentMode !== 'production' &&
