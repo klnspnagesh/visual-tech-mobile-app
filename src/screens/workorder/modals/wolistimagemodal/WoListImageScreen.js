@@ -15,8 +15,7 @@ import {
   Dimensions,
   Pressable,
   NativeModules,
-  SafeAreaView,
-  ActivityIndicator,
+  SafeAreaView
 } from "react-native";
 
 import PagerView from "react-native-pager-view";
@@ -52,7 +51,6 @@ import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
 import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
-import { getAttachmentSasUrlByPathUrl } from "../../../../services/AttachmentServices";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -66,47 +64,10 @@ const getValidUri = (path) => {
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
 const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles }) => {
-  const rawPath = item?.original_file_path || item?.original_path_url;
-  // Blob URL may be in path_url (WoListAttachments items) or file_path (Library items)
-  const blobCandidate = item?.path_url || (item?.file_path?.startsWith?.('http') ? item.file_path : null);
-  const [resolvedPath, setResolvedPath] = useState(rawPath || null);
-  const [resolving, setResolving] = useState(!rawPath && !!blobCandidate);
-
-  useEffect(() => {
-    if (rawPath) {
-      setResolvedPath(rawPath);
-      setResolving(false);
-      return;
-    }
-    const pathUrl = item?.path_url || (item?.file_path?.startsWith?.('http') ? item.file_path : null);
-    const attachId = item?.attachment_id || item?.id;
-    if (!pathUrl) {
-      setResolving(false);
-      return;
-    }
-    let cancelled = false;
-    setResolving(true);
-    getAttachmentSasUrlByPathUrl(pathUrl, attachId).then(sasUrl => {
-      if (!cancelled) {
-        if (sasUrl) setResolvedPath(sasUrl);
-        setResolving(false);
-      }
-    });
-    return () => { cancelled = true; };
-  }, [rawPath, item?.path_url, item?.file_path, item?.attachment_id, item?.id]);
-
-  const uri = getValidUri(resolvedPath);
+  const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
-
-  if (resolving) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
 
   if (!uri) {
     return (
@@ -483,6 +444,7 @@ export const WoListImageScreen = memo((props) => {
   }, [activeAttachment]);
 
   const openPdf = useCallback((item) => {
+    console.log(item,'itemmmmmmmmmmmmmmmmmmmm')
     SubNavigation({
       to: PDFCOMVIEW,
       navigation,

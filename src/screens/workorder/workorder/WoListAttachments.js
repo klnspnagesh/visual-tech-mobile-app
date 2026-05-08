@@ -60,6 +60,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
  
  
   const getAttachemetnsList = React.useCallback(async() => {
+    
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
@@ -113,27 +114,25 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
             const rows = [];
             const promises = [];
 
-            // Step 1: collect rows + prepare promises
+            // // Step 1: collect rows + prepare promises
             for (let i = 0; i < results.rows.length; i++) {
               const row = results.rows.item(i);
               rows.push(row);
 
               if (isVideo(row.file_type)) {
-                promises.push(
-                  getAttachmentSasUrlByPathUrl(row.path_url, row.id)
-                );
+               promises.push(Promise.resolve(null));
               } else {
                 promises.push(Promise.resolve(null));
               }
             }
 
-            // Step 2: resolve all in parallel
-            const sasUrls = await Promise.all(promises);
+            // // Step 2: resolve all in parallel
+            // const sasUrls = await Promise.all(promises);
 
             // Step 3: build final attachments
             const attachments = rows.map((row, index) => {
-              const sasUrl = sasUrls[index];
-              const isVideoFile = isVideo(row.file_type);
+              // const sasUrl = sasUrls[index];
+              // const isVideoFile = isVideo(row.file_type);
 
               return {
                 attachment_name: row.file_name,
@@ -147,9 +146,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 reference_id: row.reference_id,
                 technician_id: row.technician_id,
                 file_path: row.path_url,
-                original_file_path: isVideoFile
-                  ? sasUrl
-                  : row.original_path_url,
+                original_file_path: row.original_path_url,
                 thumbnail_url: row.thumbnail_url,
                 workorder_id: row.work_order_id,
                 workorder_step_id: row.workorder_step_id,
@@ -221,6 +218,7 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (idx < 0) idx = 0;
 
     let currentItem = attachmentsFromDB?.[idx] || attachObj;
+console.log(currentItem,'attachment itemmmm',idx,'realIndex',realIndex,attachmentsFromDB);
 
     const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
     if (!hasValidUri) {
@@ -235,7 +233,6 @@ const showPdfFun = async (attachObj, realIndex) => {
       }
     }
 
-
     const fileType =
       currentItem?.file_type || currentItem?.attachment_type || '';
 
@@ -245,7 +242,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
-
+console.log(isMedia, 'fileTypeeee',isPdfFile );
     if (isMedia) {
       SetWoImage(currentItem);
       setImageindex(idx);

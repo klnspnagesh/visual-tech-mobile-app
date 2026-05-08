@@ -47,7 +47,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const videoRef = useRef(null);
   const insets = useSafeAreaInsets();
   const currentRef = useRef(0);
- 
   const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
   const [duration, setDuration] = useState(0);
@@ -194,40 +193,33 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       return next;
     });
  
-  const source = useMemo(() => {
-    if(Object.hasOwn(activeObject, "original_file_path")) {
-      if (!activeObject?.original_file_path) return null;
-    }
-    if(Object.hasOwn(activeObject, "original_path_url")) {
-      if (!activeObject?.original_path_url) return null;
-    }
- 
-    let uri = activeObject?.original_file_path?.trim() ?? activeObject?.original_path_url?.trim();
- 
-    if (Platform.OS === "android") {
-      uri = uri.replace(/^file:\/+/, "file://");
-      uri = uri.replace(/^content:\/+/, "content://");
-      if (uri.startsWith("/") && !uri.startsWith("file://"))
-        uri = `file://${uri}`;
-    }
- 
-    if (
-      Platform.OS === "ios" &&
-      uri.startsWith("/") &&
-      !uri.startsWith("file://")
-    )
- 
-      if (uri) {
-        setHasError(false);
-        setIsLoading(true);
-        setPaused(true);
-      }
-    // uri = `file://${uri}`;
- 
- 
- 
-    return { uri };
-  }, [activeObject]);
+const source = useMemo(() => {
+  // Original file path should already contain the local path from initial download
+  // No need for complex online/offline logic
+  let uri = activeObject?.original_file_path?.trim() || activeObject?.original_path_url?.trim();
+  
+  if (!uri) return null;
+
+  // Normalize URI for platform
+  if (Platform.OS === "android") {
+    uri = uri.replace(/^file:\/+/, "file://");
+    uri = uri.replace(/^content:\/+/, "content://");
+    if (uri.startsWith("/") && !uri.startsWith("file://"))
+      uri = `file://${uri}`;
+  }
+
+  if (Platform.OS === "ios" && uri.startsWith("/") && !uri.startsWith("file://")) {
+    // uri = `file://${uri}`; // Uncomment if needed
+  }
+
+  if (uri) {
+    setHasError(false);
+    setIsLoading(true);
+    setPaused(true);
+  }
+
+  return { uri };
+}, [activeObject]); // Removed isConnected - no longer needed
  
   const retryVideo = useCallback(() => {
     setHasError(false);
