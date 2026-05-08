@@ -1051,6 +1051,7 @@ export const getWorkordersByEquipment = async (
         `Failed to fetch customers: ${response.status} ${errorText}`,
       );
     }
+console.log(resJson,'resJsonresJson')
     const resJson = await response.json();
     return resJson;
   } catch (error) {
@@ -1084,9 +1085,11 @@ export const getEquipInterfaceNumber = equipId => {
 
 export const getEqptReportsHistoryAsync = async (equipmentId) => {
   try {
+    const toDate = new Date().toISOString().split('T')[0];
+    const fromDate = new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0];
     const response = await fetch(
       Environment.middleWareUrl +
-        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${equipmentId}&from_date=2025-01-08&to_date=2026-05-08&mobile=1`,
+        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${equipmentId}&from_date=${fromDate}&to_date=${toDate}&mobile=1`,
       {
         method: APIMETHODS.GET,
         headers: {
@@ -1101,7 +1104,6 @@ export const getEqptReportsHistoryAsync = async (equipmentId) => {
     }
 
     const resJson = await response.json();
-    console.log('Raw response for equipment reports history:', resJson);
     return resJson;
   } catch (error) {
     throw error;
