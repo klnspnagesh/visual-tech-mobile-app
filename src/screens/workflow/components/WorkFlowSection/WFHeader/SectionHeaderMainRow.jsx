@@ -114,7 +114,7 @@ const SectionHeaderMainRow = ({
             },
             pendingFormSteps: pendingForms,
         };
-    }, [stepsById, checkStepRules]);
+    }, [stepsById, checkStepRules, section?.Equipments]);
 
     const viewRemainingOpenSteps = useCallback(
         async (val, id, type, val2) => {
