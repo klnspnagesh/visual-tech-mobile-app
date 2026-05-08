@@ -1083,4 +1083,32 @@ export const getEquipInterfaceNumber = equipId => {
 };
 
 
+export const getEqptReportsHistoryAsync = async (equipmentId) => {
+  try {
+    const toDate = new Date().toISOString().split('T')[0];
+    const fromDate = new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0];
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${equipmentId}&from_date=${fromDate}&to_date=${toDate}&mobile=1`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch reports');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
 
