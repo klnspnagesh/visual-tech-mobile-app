@@ -626,7 +626,7 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
-            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} />
+            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}/>
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>

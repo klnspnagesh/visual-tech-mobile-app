@@ -67,6 +67,7 @@ import SupportChats from '../screens/workorderdetails/modals/SupportChats';
 
 import DbTransaction from '../sqlDatabase/LocalDbComponents/DbTransaction';
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
+import ChartFullScreen from '../screens/equipment/info/ChartFullScreen';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
@@ -376,6 +377,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={Strings.EQUIPMENT_INFO}
       component={EquipmentInfo}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={Strings.CHART_FULLSCREEN}
+      component={ChartFullScreen}
       options={{
         headerShown: false,
       }}

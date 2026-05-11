@@ -1,16 +1,13 @@
 import React, {useCallback} from 'react';
-import {Dimensions, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
 import Colors, {SERIES_COLORS} from '../../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
 
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const CHART_WIDTH = SCREEN_WIDTH;
 const CHART_HEIGHT = 300;
 const PAD_LEFT = 44;
 const PAD_TOP = 8;
 const PAD_RIGHT = 8;
-const PLOT_W = CHART_WIDTH - PAD_LEFT - PAD_RIGHT;
 const PAD_BOTTOM = 44;
 const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
 
@@ -94,20 +91,25 @@ const YAxis = React.memo(({yLabels, rightEdgeX}) => (
 ));
 
 export const LineChart = React.memo(
-  ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize}) => {
+  ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize, colors}) => {
+    const {width, height} = useWindowDimensions();
+    const isLandscape = width > height;
+    const chartWidth = isLandscape ? width * 0.90 : width;
+    const plotW = chartWidth - PAD_LEFT - PAD_RIGHT;
+
     const xPos = useCallback(
       i =>
         recordCount <= 1
-          ? PAD_LEFT + PLOT_W / 2
-          : PAD_LEFT + (i / (recordCount - 1)) * PLOT_W,
-      [recordCount],
+          ? PAD_LEFT + plotW / 2
+          : PAD_LEFT + (i / (recordCount - 1)) * plotW,
+      [recordCount, plotW],
     );
 
     if (recordCount === 0) return <NoData fontSize={fontSize} />;
 
     return (
-      <Svg width={CHART_WIDTH} height={CHART_HEIGHT}>
-        <YAxis yLabels={yLabels} rightEdgeX={CHART_WIDTH - PAD_RIGHT} />
+      <Svg width={chartWidth} height={CHART_HEIGHT}>
+        <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} />
         <VLines activeSeries={activeSeries} xPos={xPos} />
         {activeSeries.map((s, i) => {
           const lx = xPos(i);
@@ -127,7 +129,7 @@ export const LineChart = React.memo(
           );
         })}
         {activeLabels.map((_, si) => {
-          const color = SERIES_COLORS[si % SERIES_COLORS.length];
+          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
           const safeYMax = yMax || 1;
           const points = activeSeries.map((s, i) => ({
             x: xPos(i),
@@ -166,7 +168,11 @@ export const LineChart = React.memo(
 );
 
 export const BarChart = React.memo(
-  ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize}) => {
+  ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize, colors}) => {
+    const {width, height} = useWindowDimensions();
+    const isLandscape = width > height;
+    const plotW = (isLandscape ? width * 0.90 : width) - PAD_LEFT - PAD_RIGHT;
+
     if (recordCount === 0) return <NoData fontSize={fontSize} />;
 
     const seriesCount = fieldCount || 1;
@@ -174,7 +180,7 @@ export const BarChart = React.memo(
     const BAR_GAP = 1.5;
     const GROUP_PAD = 10;
 
-    const naturalGroupW = PLOT_W / (recordCount || 1);
+    const naturalGroupW = plotW / (recordCount || 1);
     const minGroupW = seriesCount * (MIN_BAR_W + BAR_GAP) + GROUP_PAD;
     const groupW = Math.max(naturalGroupW, minGroupW);
     const barW = Math.min((groupW - GROUP_PAD) / seriesCount - BAR_GAP, 48);
@@ -217,7 +223,7 @@ export const BarChart = React.memo(
             );
           })}
           {activeLabels.map((_, si) => {
-            const color = SERIES_COLORS[si % SERIES_COLORS.length];
+            const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
             const safeYMax = yMax || 1;
             return activeSeries.map((s, i) => {
               const v = s.values?.[si] ?? 0;
@@ -245,14 +251,15 @@ export const BarChart = React.memo(
   },
 );
 
-export const PieChart = React.memo(({activeSeries, fontSize}) => {
+export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, colors}) => {
   const cx = 120, cy = 120, r = 100, pieH = 260;
 
-  const sliceData = (activeSeries ?? [])
-    .map((s, idx) => ({
-      total: (s.values ?? []).reduce((a, b) => a + b, 0),
-      label: s.label,
-      idx,
+  // One slice per field: sum that field's values across all records
+  const sliceData = (activeLabels ?? [])
+    .map((label, fi) => ({
+      total: (activeSeries ?? []).reduce((sum, s) => sum + (s.values?.[fi] ?? 0), 0),
+      label,
+      fi,
     }))
     .filter(d => d.total > 0);
 
@@ -261,7 +268,7 @@ export const PieChart = React.memo(({activeSeries, fontSize}) => {
   const total = sliceData.reduce((s, d) => s + d.total, 0) || 1;
   let currentAngle = 0;
 
-  const slices = sliceData.map((d, i) => {
+  const slices = sliceData.map(d => {
     const pct = d.total / total;
     const angle = pct * 360;
     const midAngle = currentAngle + angle / 2;
@@ -271,7 +278,7 @@ export const PieChart = React.memo(({activeSeries, fontSize}) => {
     currentAngle += angle;
     return {
       path,
-      color: SERIES_COLORS[i % SERIES_COLORS.length],
+      color: colors?.[d.fi] ?? SERIES_COLORS[d.fi % SERIES_COLORS.length],
       pct: (pct * 100).toFixed(1),
       label: d.label,
       lx,
@@ -282,20 +289,40 @@ export const PieChart = React.memo(({activeSeries, fontSize}) => {
   return (
     <View style={styles.pieRow}>
       <Svg width={cx * 2 + 10} height={pieH}>
-        {slices.map((s, i) => (
-          <G key={i}>
-            <Path d={s.path} fill={s.color} />
+        {slices.length === 1 ? (
+          <G>
+            <Circle cx={cx} cy={cy} r={r} fill={slices[0].color} />
             <SvgText
-              x={s.lx}
-              y={s.ly}
+              x={cx}
+              y={cy}
               textAnchor="middle"
               fontSize={9}
               fill="white"
               fontFamily={FontsFamily.SOFIAPROBOLD}>
-              {s.pct}%
+              {slices[0].pct}%
             </SvgText>
           </G>
-        ))}
+        ) : (
+          <G>
+            {slices.map((s, i) => (
+              <Path key={`p-${i}`} d={s.path} fill={s.color} />
+            ))}
+            {slices.map((s, i) =>
+              parseFloat(s.pct) >= 5 ? (
+                <SvgText
+                  key={`t-${i}`}
+                  x={s.lx}
+                  y={s.ly}
+                  textAnchor="middle"
+                  fontSize={9}
+                  fill="white"
+                  fontFamily={FontsFamily.SOFIAPROBOLD}>
+                  {s.pct}%
+                </SvgText>
+              ) : null,
+            )}
+          </G>
+        )}
       </Svg>
       <View style={styles.legend}>
         {slices.map((s, i) => (
@@ -314,7 +341,7 @@ const styles = StyleSheet.create({
     height: CHART_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    width: CHART_WIDTH,
+    alignSelf: 'stretch',
   },
   noDataText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,

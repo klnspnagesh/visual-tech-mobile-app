@@ -1,0 +1,331 @@
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import {scale} from '../../../utils/Responsive';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import {useFontSize} from '../../../components/FontSizeContext';
+import Colors, { SERIES_COLORS } from '../../../utils/Colors';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../utils/Values';
+import LineUpIcon from '../../../assets/Images/LineUp.svg';
+import ColumnChartIcon from '../../../assets/Images/ColumnChart.svg';
+import PieChartIcon from '../../../assets/Images/PieChart.svg';
+import {getEqptReportsHistoryAsync} from '../../../services/EquipmentServices';
+import {
+  BarChart,
+  buildYLabels,
+  CHART_BAR,
+  CHART_LINE,
+  CHART_PIE,
+  LineChart,
+  PieChart,
+} from './Charts';
+import DataTable from './DataTable';
+
+const TOGGLE_ITEMS = [
+  {type: CHART_LINE, SvgIcon: LineUpIcon},
+  {type: CHART_BAR, SvgIcon: ColumnChartIcon},
+  {type: CHART_PIE, SvgIcon: PieChartIcon},
+];
+
+const ChartFullScreen = ({route, navigation}) => {
+  const {equipmentId, initialChartType, recordLabel} = route.params;
+  const {fontSize, iconSize} = useFontSize();
+  const [chartType, setChartType] = useState(initialChartType ?? CHART_LINE);
+  const [historyData, setHistoryData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [hiddenFields, setHiddenFields] = useState(new Set());
+
+  const toggleField = useCallback(i => {
+    setHiddenFields(prev => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i);
+      else next.add(i);
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!equipmentId) return;
+    setLoading(true);
+    getEqptReportsHistoryAsync(equipmentId)
+      .then(res => {
+        if (res?.success && Array.isArray(res.data)) {
+          setHistoryData(res.data);
+        }
+      })
+      .catch(err => console.log('Reports fetch error', err))
+      .finally(() => setLoading(false));
+  }, [equipmentId]);
+
+  const extraFieldKeys = useMemo(() => {
+    const keySet = new Set();
+    historyData.forEach(record => {
+      if (record.chart_fields && typeof record.chart_fields === 'object') {
+        Object.keys(record.chart_fields).forEach(k => keySet.add(k));
+      }
+    });
+    return Array.from(keySet);
+  }, [historyData]);
+
+  const parsedSeries = useMemo(() => {
+    const sorted = [...historyData].sort((a, b) => {
+      const da = a.created_date ? new Date(a.created_date).getTime() : 0;
+      const db = b.created_date ? new Date(b.created_date).getTime() : 0;
+      return da - db;
+    });
+    return sorted.map((record, idx) => {
+      const values = extraFieldKeys.map(key => {
+        const n = parseFloat(record.chart_fields?.[key]);
+        return isNaN(n) ? 0 : n;
+      });
+      const dateLabel = record.created_date
+        ? (() => {
+            const d = new Date(record.created_date);
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${mm}-${dd}-${yyyy}`;
+          })()
+        : `#${idx + 1}`;
+      return {label: dateLabel, values};
+    });
+  }, [historyData, extraFieldKeys]);
+
+  const activeIndices = useMemo(
+    () =>
+      extraFieldKeys
+        .map((_, i) => i)
+        .filter(i => parsedSeries.some(s => s.values[i] !== null)),
+    [parsedSeries, extraFieldKeys],
+  );
+
+  const activeLabels = useMemo(
+    () => activeIndices.map(i => extraFieldKeys[i]),
+    [activeIndices, extraFieldKeys],
+  );
+
+  const activeSeries = useMemo(
+    () =>
+      parsedSeries.map(s => ({
+        label: s.label,
+        values: activeIndices.map(i => s.values[i]),
+      })),
+    [parsedSeries, activeIndices],
+  );
+
+  const chartActiveLabels = useMemo(
+    () => activeLabels.filter((_, i) => !hiddenFields.has(i)),
+    [activeLabels, hiddenFields],
+  );
+
+  const chartActiveSeries = useMemo(
+    () =>
+      activeSeries.map(s => ({
+        label: s.label,
+        values: s.values.filter((_, i) => !hiddenFields.has(i)),
+      })),
+    [activeSeries, hiddenFields],
+  );
+
+  const chartSeriesColors = useMemo(
+    () =>
+      activeLabels
+        .map((_, i) => i)
+        .filter(i => !hiddenFields.has(i))
+        .map(i => SERIES_COLORS[i % SERIES_COLORS.length]),
+    [activeLabels, hiddenFields],
+  );
+
+  const {yMax, yLabels, recordCount, fieldCount} = useMemo(() => {
+    const allValues = chartActiveSeries.flatMap(s => s.values);
+    const maxVal = Math.max(...allValues, 1);
+    const computedYMax = Math.ceil(maxVal / 100) * 100 || 100;
+    return {
+      yMax: computedYMax,
+      yLabels: buildYLabels(computedYMax),
+      recordCount: chartActiveSeries.length,
+      fieldCount: chartActiveLabels.length,
+    };
+  }, [chartActiveSeries, chartActiveLabels]);
+
+  const chartTitle = useMemo(
+    () =>
+      chartType === CHART_LINE
+        ? 'Line Graph'
+        : chartType === CHART_BAR
+        ? 'Bar Graph'
+        : 'Pie Graph',
+    [chartType],
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <MaterialIcons name="arrow-back" size={24} color={Colors.black} />
+        </Pressable>
+        <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
+        {historyData.length > 0 && (
+          <View style={styles.toggleContainer}>
+            {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
+              <Pressable
+                key={type}
+                onPress={() => setChartType(type)}
+                style={[
+                  styles.toggleBtn,
+                  chartType === type && styles.toggleBtnActive,
+                ]}>
+                <SvgIcon
+                  width={increaseIconSize(22, iconSize)}
+                  height={increaseIconSize(22, iconSize)}
+                />
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {loading ? (
+          <View style={styles.loaderContainer}>
+            <ActivityIndicator color={Colors.blue7}  size={30}/>
+          </View>
+        ) : historyData.length === 0 ? (
+          <Text style={styles.noDataText(fontSize)}>No data available</Text>
+        ) : (
+          <>
+            {chartType === CHART_LINE && (
+              <LineChart
+                activeSeries={chartActiveSeries}
+                activeLabels={chartActiveLabels}
+                recordCount={recordCount}
+                yLabels={yLabels}
+                yMax={yMax}
+                fontSize={fontSize}
+                colors={chartSeriesColors}
+              />
+            )}
+            {chartType === CHART_BAR && (
+              <BarChart
+                activeSeries={chartActiveSeries}
+                activeLabels={chartActiveLabels}
+                recordCount={recordCount}
+                fieldCount={fieldCount}
+                yLabels={yLabels}
+                yMax={yMax}
+                fontSize={fontSize}
+                colors={chartSeriesColors}
+              />
+            )}
+            {chartType === CHART_PIE && (
+              <PieChart
+                activeSeries={chartActiveSeries}
+                activeLabels={chartActiveLabels}
+                fontSize={fontSize}
+                colors={chartSeriesColors}
+              />
+            )}
+            <View>
+              <Text style={styles.tableTitle}>Table View</Text>
+            </View>
+            <DataTable
+              activeSeries={activeSeries}
+              activeLabels={activeLabels}
+              fontSize={fontSize}
+              hiddenFields={hiddenFields}
+              onToggleField={toggleField}
+              recordLabel={recordLabel}
+            />
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+export default ChartFullScreen;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(4),
+    // paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.blue7,
+  },
+  backBtn: {
+    padding: 4,
+    marginRight: 8,
+  },
+  headerTitle: fontSize => ({
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black,
+  }),
+  toggleContainer: {
+    flexDirection: 'row',
+    backgroundColor: Colors.gray5,
+    borderRadius: 8,
+    padding: 3,
+  },
+  toggleBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toggleBtnActive: {
+    backgroundColor: Colors.white,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 1},
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingVertical: 16,
+    // alignItems: 'center',
+  },
+  loaderContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noDataText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.gray10,
+    textAlign: 'center',
+    paddingVertical: 20,
+    alignSelf: 'center',
+  }),
+  tableTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    marginBottom: 8,
+    textDecorationLine: 'underline',
+    padding: scale(4),
+    marginTop: scale(6),
+    marginLeft: 4,
+  },
+});

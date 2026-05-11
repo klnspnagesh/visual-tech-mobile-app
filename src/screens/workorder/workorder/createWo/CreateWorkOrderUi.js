@@ -1225,7 +1225,7 @@ const handleChangeText = (value, item) => {
     }
 
     if (
-      !workOrderData.address &&
+      !(workOrderData.address || customerDefaultValue?.address) &&
       woShowHideValidation(ORIGINALWOMASTERFIELDS.ADDRESS)
     ) {
       setvalidationErrors(prevState => ({
