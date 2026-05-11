@@ -1,11 +1,11 @@
 import React from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
-import Colors from '../../../utils/Colors';
+import Colors from '../../utils/Colors';
 import {
   FontsFamily,
   FontsValues,
   increaseFontSize,
-} from '../../../utils/Values';
+} from '../../utils/Values';
 import {SERIES_COLORS} from './Charts';
 
 const DATE_COL_W = 90;

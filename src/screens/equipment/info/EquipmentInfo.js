@@ -66,7 +66,7 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
-import EquipmentReportsHistory from './EquipmentReportsHistory';
+import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();

@@ -7,19 +7,19 @@ import {
   View,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {useFontSize} from '../../../components/FontSizeContext';
-import Colors, { SERIES_COLORS } from '../../../utils/Colors';
+import {useFontSize} from '../../components/FontSizeContext';
+import Colors, { SERIES_COLORS } from '../../utils/Colors';
 import {
   FontsFamily,
   FontsValues,
   increaseFontSize,
   increaseIconSize,
-} from '../../../utils/Values';
-import ChartFilledIcon from '../../../assets/Images/Reports.svg';
-import LineUpIcon from '../../../assets/Images/LineUp.svg';
-import ColumnChartIcon from '../../../assets/Images/ColumnChart.svg';
-import PieChartIcon from '../../../assets/Images/PieChart.svg';
-import {getEqptReportsHistoryAsync} from '../../../services/EquipmentServices';
+} from '../../utils/Values';
+import ChartFilledIcon from '../../assets/Images/Reports.svg';
+import LineUpIcon from '../../assets/Images/LineUp.svg';
+import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
+import PieChartIcon from '../../assets/Images/PieChart.svg';
+import {getEqptReportsHistoryAsync} from '../../services/EquipmentServices';
 import {
   BarChart,
   buildYLabels,
@@ -29,8 +29,8 @@ import {
   LineChart,
   PieChart,
 } from './Charts';
-import { scale } from '../../../utils/Responsive';
-import Strings from '../../../utils/Strings';
+import { scale } from '../../utils/Responsive';
+import Strings from '../../utils/Strings';
 import DataTable from './DataTable';
 
 
@@ -182,6 +182,15 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
 
   const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
 
+
+  const handleChartFullscreen = () => {
+  navigation?.navigate(Strings.CHART_FULLSCREEN, {
+    equipmentId,
+    initialChartType: chartType,
+    recordLabel,
+  });
+};
+
   return (
     <View>
       <Pressable onPress={toggleExpanded}>
@@ -223,13 +232,7 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                 {chartTitle} Representation of Item Usage.
               </Text>
               <Pressable
-                onPress={() =>
-                  navigation?.navigate(Strings.CHART_FULLSCREEN, {
-                    equipmentId,
-                    initialChartType: chartType,
-                    recordLabel,
-                  })
-                }
+                onPress={handleChartFullscreen}
                 >
                 <MaterialIcons name="fullscreen" size={24} color={Colors.blue7} />
               </Pressable>

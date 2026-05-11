@@ -1,8 +1,8 @@
 import React, {useCallback, useState} from 'react';
 import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
-import Colors, {SERIES_COLORS} from '../../../utils/Colors';
-import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import Colors, {SERIES_COLORS} from '../../utils/Colors';
+import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const CHART_HEIGHT = 300;

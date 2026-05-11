@@ -8,19 +8,19 @@ import {
   Text,
   View,
 } from 'react-native';
-import {scale} from '../../../utils/Responsive';
-import {useFontSize} from '../../../components/FontSizeContext';
-import Colors, { SERIES_COLORS } from '../../../utils/Colors';
+import {scale} from '../../utils/Responsive';
+import {useFontSize} from '../../components/FontSizeContext';
+import Colors, { SERIES_COLORS } from '../../utils/Colors';
 import {
   FontsFamily,
   FontsValues,
   increaseFontSize,
   increaseIconSize,
-} from '../../../utils/Values';
-import LineUpIcon from '../../../assets/Images/LineUp.svg';
-import ColumnChartIcon from '../../../assets/Images/ColumnChart.svg';
-import PieChartIcon from '../../../assets/Images/PieChart.svg';
-import {getEqptReportsHistoryAsync} from '../../../services/EquipmentServices';
+} from '../../utils/Values';
+import LineUpIcon from '../../assets/Images/LineUp.svg';
+import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
+import PieChartIcon from '../../assets/Images/PieChart.svg';
+import {getEqptReportsHistoryAsync} from '../../services/EquipmentServices';
 import {
   BarChart,
   buildYLabels,
@@ -31,7 +31,7 @@ import {
   PieChart,
 } from './Charts';
 import DataTable from './DataTable';
-import ArrowIcon from '../../../assets/Images/arrow.svg';
+import ArrowIcon from '../../assets/Images/arrow.svg';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
