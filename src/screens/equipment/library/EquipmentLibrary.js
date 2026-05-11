@@ -201,7 +201,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   FROM attachment_link al
   INNER JOIN attachment a
     ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER)
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
       CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
       OR a.id = al.attachment_id
     )
