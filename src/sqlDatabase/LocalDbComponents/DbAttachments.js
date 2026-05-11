@@ -337,6 +337,45 @@ export const updateAttachment = async (
   });
 };
 
+export const updateReferenceIdWithServerIdInAttachmentLink = async (
+  uuid_id,
+  server_id
+) => {
+  try{
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `
+              UPDATE attachment_link
+              SET reference_id = ?
+              WHERE reference_id = ?
+            `,
+            [
+              server_id,
+              uuid_id
+            ],
+            (_, resultSetUpdate) => {
+              if (resultSetUpdate.rowsAffected > 0) {
+                resolve('updated');
+              } else {
+                resolve('no record updated');
+              }
+            },
+            (_, errorUpdate) => {
+              console.error('attachment_link update error', errorUpdate);
+              reject(errorUpdate);
+            },
+          );
+        },
+        error => reject(error),
+      );
+    });
+  }catch(err){
+
+  }
+};
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,
