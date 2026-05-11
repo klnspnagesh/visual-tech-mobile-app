@@ -1,8 +1,9 @@
-import React, {useCallback} from 'react';
+import React, {useCallback, useState} from 'react';
 import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
 import Colors, {SERIES_COLORS} from '../../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 const CHART_HEIGHT = 300;
 const PAD_LEFT = 44;
@@ -40,7 +41,7 @@ const NoData = React.memo(({fontSize}) => (
   </View>
 ));
 
-const VLines = React.memo(({activeSeries, xPos}) => (
+const VLines = React.memo(({activeSeries, xPos, plotH}) => (
   <>
     {activeSeries.map((_, i) => {
       const x = xPos(i);
@@ -50,7 +51,7 @@ const VLines = React.memo(({activeSeries, xPos}) => (
           x1={x}
           y1={PAD_TOP}
           x2={x}
-          y2={PAD_TOP + PLOT_H}
+          y2={PAD_TOP + plotH}
           stroke={Colors.gray5}
           strokeWidth={0.5}
           strokeDasharray="4,3"
@@ -60,10 +61,10 @@ const VLines = React.memo(({activeSeries, xPos}) => (
   </>
 ));
 
-const YAxis = React.memo(({yLabels, rightEdgeX}) => (
+const YAxis = React.memo(({yLabels, rightEdgeX, plotH}) => (
   <>
     {yLabels.map((val, i) => {
-      const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * PLOT_H;
+      const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * plotH;
       return (
         <G key={`yl-${i}`}>
           <Line
@@ -93,8 +94,19 @@ const YAxis = React.memo(({yLabels, rightEdgeX}) => (
 export const LineChart = React.memo(
   ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize, colors}) => {
     const {width, height} = useWindowDimensions();
+    const insets = useSafeAreaInsets();
     const isLandscape = width > height;
-    const chartWidth = isLandscape ? width * 0.90 : width;
+    const [containerWidth, setContainerWidth] = useState(0);
+
+    const onLayout = useCallback(e => {
+      setContainerWidth(e.nativeEvent.layout.width);
+    }, []);
+
+    const chartWidth = containerWidth || width - insets.left - insets.right;
+    const chartHeight = isLandscape
+      ? height - insets.top - insets.bottom
+      : CHART_HEIGHT;
+    const plotH = chartHeight - PAD_TOP - PAD_BOTTOM;
     const plotW = chartWidth - PAD_LEFT - PAD_RIGHT;
 
     const xPos = useCallback(
@@ -108,70 +120,74 @@ export const LineChart = React.memo(
     if (recordCount === 0) return <NoData fontSize={fontSize} />;
 
     return (
-      <Svg width={chartWidth} height={CHART_HEIGHT}>
-        <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} />
-        <VLines activeSeries={activeSeries} xPos={xPos} />
-        {activeSeries.map((s, i) => {
-          const lx = xPos(i);
-          const ly = CHART_HEIGHT - PAD_BOTTOM + 12;
-          return (
-            <SvgText
-              key={`xl-${i}`}
-              x={lx}
-              y={ly}
-              textAnchor="end"
-              fontSize={9}
-              fill={Colors.gray10}
-              fontFamily={FontsFamily.SOFIAPROREGULAR}
-              transform={`rotate(-45, ${lx}, ${ly})`}>
-              {s.label}
-            </SvgText>
-          );
-        })}
-        {activeLabels.map((_, si) => {
-          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
-          const safeYMax = yMax || 1;
-          const points = activeSeries.map((s, i) => ({
-            x: xPos(i),
-            y: PAD_TOP + PLOT_H - ((s.values?.[si] ?? 0) / safeYMax) * PLOT_H,
-          }));
-          const curvePath = points.reduce((d, p, i) => {
-            if (i === 0) return `M ${p.x} ${p.y}`;
-            const prev = points[i - 1];
-            const cpX = (prev.x + p.x) / 2;
-            return `${d} C ${cpX} ${prev.y} ${cpX} ${p.y} ${p.x} ${p.y}`;
-          }, '');
-          return (
-            <G key={`s-${si}`}>
-              <Path
-                d={curvePath}
-                fill="none"
-                stroke={color}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              {activeSeries.map((s, i) => {
-                const v = s.values?.[si] ?? 0;
-                if (v === 0) return null;
-                const y = PAD_TOP + PLOT_H - (v / safeYMax) * PLOT_H;
-                return (
-                  <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
-                );
-              })}
-            </G>
-          );
-        })}
-      </Svg>
+      <View style={styles.lineChartContainer} onLayout={onLayout}>
+        {containerWidth > 0 && (
+          <Svg width={chartWidth} height={chartHeight}>
+            <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} plotH={plotH} />
+            <VLines activeSeries={activeSeries} xPos={xPos} plotH={plotH} />
+            {activeSeries.map((s, i) => {
+              const lx = xPos(i);
+              const ly = chartHeight - PAD_BOTTOM + 12;
+              return (
+                <SvgText
+                  key={`xl-${i}`}
+                  x={lx}
+                  y={ly}
+                  textAnchor="end"
+                  fontSize={9}
+                  fill={Colors.gray10}
+                  fontFamily={FontsFamily.SOFIAPROREGULAR}
+                  transform={`rotate(-45, ${lx}, ${ly})`}>
+                  {s.label}
+                </SvgText>
+              );
+            })}
+            {activeLabels.map((_, si) => {
+              const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+              const safeYMax = yMax || 1;
+              const points = activeSeries.map((s, i) => ({
+                x: xPos(i),
+                y: PAD_TOP + plotH - ((s.values?.[si] ?? 0) / safeYMax) * plotH,
+              }));
+              const curvePath = points.reduce((d, p, i) => {
+                if (i === 0) return `M ${p.x} ${p.y}`;
+                const prev = points[i - 1];
+                const cpX = (prev.x + p.x) / 2;
+                return `${d} C ${cpX} ${prev.y} ${cpX} ${p.y} ${p.x} ${p.y}`;
+              }, '');
+              return (
+                <G key={`s-${si}`}>
+                  <Path
+                    d={curvePath}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={2}
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                  {activeSeries.map((s, i) => {
+                    const v = s.values?.[si] ?? 0;
+                    if (v === 0) return null;
+                    const y = PAD_TOP + plotH - (v / safeYMax) * plotH;
+                    return (
+                      <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
+                    );
+                  })}
+                </G>
+              );
+            })}
+          </Svg>
+        )}
+      </View>
     );
   },
 );
 
 export const BarChart = React.memo(
   ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize, colors}) => {
-    const {width, height} = useWindowDimensions();
-    const isLandscape = width > height;
-    const plotW = (isLandscape ? width * 0.90 : width) - PAD_LEFT - PAD_RIGHT;
+    const {width} = useWindowDimensions();
+    const insets = useSafeAreaInsets();
+    const plotW = width - insets.left - insets.right - PAD_LEFT - PAD_RIGHT;
 
     if (recordCount === 0) return <NoData fontSize={fontSize} />;
 
@@ -337,6 +353,10 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
 });
 
 const styles = StyleSheet.create({
+  lineChartContainer: {
+    width: '100%',
+    alignSelf: 'stretch',
+  },
   noData: {
     height: CHART_HEIGHT,
     alignItems: 'center',
