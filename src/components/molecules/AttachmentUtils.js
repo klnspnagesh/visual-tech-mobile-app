@@ -3,18 +3,33 @@ import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtil
 import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
 
 const _resolveUri = (item) => {
-  // 1. Local file path — works offline
-  const rawLocal = item?.file_path || item?.path_url;
-  if (rawLocal && !rawLocal.startsWith('http')) {
-    return rawLocal.startsWith('file://') ? rawLocal : `file://${rawLocal}`;
+  // 1. Thumbnail FIRST
+  if (item?.thumbnail_url) {
+    return item.thumbnail_url.startsWith('http') ||
+      item.thumbnail_url.startsWith('file://')
+      ? item.thumbnail_url
+      : `file://${item.thumbnail_url}`;
   }
-  // 2. Thumbnail SAS URL — smaller image, faster load, long expiry
-  if (item?.thumbnail_url) return item.thumbnail_url;
-  // 3. Full-image SAS URL
-  const sasUrl = item?.original_path_url || item?.original_file_path;
+
+  // 2. Local original file
+  const rawLocal =
+    item?.local_file_path ||
+    item?.file_path ||
+    item?.path_url;
+
+  if (rawLocal && !rawLocal.startsWith('http')) {
+    return rawLocal.startsWith('file://')
+      ? rawLocal
+      : `file://${rawLocal}`;
+  }
+
+  // 3. Remote original
+  const sasUrl =
+    item?.original_path_url ||
+    item?.original_file_path;
+
   if (sasUrl) return sasUrl;
-  // 4. Blob URL — last resort (may 403, but better than nothing)
-  if (rawLocal) return rawLocal;
+
   return null;
 };
 
@@ -76,52 +91,86 @@ export const filterAttachmentsByType = (attachments, type) => {
 };
 
 
-export const resolveImageSource = (attachment, fileType) => {
+const imageSourceCache = new Map();
+
+const normalizeUri = uri => {
+  if (!uri) return null;
+
+  if (
+    uri.startsWith('http://') ||
+    uri.startsWith('https://') ||
+    uri.startsWith('file://') ||
+    uri.startsWith('data:')
+  ) {
+    return uri;
+  }
+
+  return `file://${uri}`;
+};
+
+export const resolveImageSource = (
+  attachment,
+  fileType,
+) => {
   if (!attachment) {
     return fileTypeMapping[fileType];
   }
 
-  // Static icons for non-images
+  // Static icons
   if (fileType !== PICK_MEDIA.IMAGE) {
     return fileTypeMapping[fileType];
   }
 
-  // Real image thumbnail
+  let uri = null;
+
+  // Thumbnail priority
   if (attachment?.thumbnail_url) {
-    return {
-      uri: attachment.thumbnail_url,
-    };
+    uri = attachment.thumbnail_url;
   }
 
-  // Base64 fallback
-  if (attachment?.thumbnail) {
-    return {
-      uri: attachment.thumbnail.startsWith('data:')
-        ? attachment.thumbnail
-        : `data:${attachment?.file_type};base64,${attachment.thumbnail}`,
-    };
-  }
+  // // Base64 fallback
+  // else if (attachment?.thumbnail) {
+  //   uri = attachment.thumbnail.startsWith('data:')
+  //     ? attachment.thumbnail
+  //     : `data:${attachment?.file_type};base64,${attachment.thumbnail}`;
+  // }
 
   // Local cache fallback
-  if (
+  else if (
     attachment?.local_file_path &&
     !attachment.local_file_path.endsWith('/undefined')
   ) {
-    return {
-      uri: attachment.local_file_path.startsWith('file://')
-        ? attachment.local_file_path
-        : `file://${attachment.local_file_path}`,
-    };
+    uri = attachment.local_file_path;
   }
 
   // Original fallback
-  if (attachment?.original_file_path) {
-    return {
-      uri: attachment.original_file_path,
-    };
+  else if (attachment?.original_file_path) {
+    uri = attachment.original_file_path;
   }
 
-  return fileTypeMapping[fileType];
+  if (!uri) {
+    return fileTypeMapping[fileType];
+  }
+
+  const normalizedUri = normalizeUri(uri);
+
+  // IMPORTANT
+  if (imageSourceCache.has(normalizedUri)) {
+    return imageSourceCache.get(normalizedUri);
+  }
+
+  const source = {
+    uri: normalizedUri,
+  };
+
+  // Prevent unbounded memory growth
+  if (imageSourceCache.size > 2000) {
+    imageSourceCache.clear();
+  }
+
+  imageSourceCache.set(normalizedUri, source);
+
+  return source;
 };
 
 

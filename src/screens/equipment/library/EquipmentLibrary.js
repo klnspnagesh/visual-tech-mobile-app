@@ -188,7 +188,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
     db.transaction(tx => {
       tx.executeSql(
        `
-  SELECT  
+  SELECT
     a.id,
     a.path_url,
     a.original_path_url,
@@ -196,9 +196,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
     a.file_name,
     a.file_type,
     a.created_date,
-    al.reference_id,
-    al.reference_type,
-    al.is_primary
+    MAX(al.reference_id) AS reference_id,
+    MAX(al.reference_type) AS reference_type,
+    MAX(al.is_primary) AS is_primary
   FROM attachment_link al
   INNER JOIN attachment a
     ON CAST(a.id AS INTEGER) = al.attachment_id
@@ -206,6 +206,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
+  GROUP BY a.id
   `,
   [
     MathTruncHandler(route.params.equipmentId),

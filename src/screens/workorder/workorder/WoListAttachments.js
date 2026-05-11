@@ -46,9 +46,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [attachApi, setAttachApi] = React.useState([]);
-  const [imageindex, setImageindex] = React.useState(0);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
   const [deleteModal, setDeleteModal] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
@@ -228,7 +225,6 @@ console.log(currentItem,'attachment itemmmm',idx,'realIndex',realIndex,attachmen
         const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
         if (sasUrl) {
           currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
-          setAttachApi(currentItem);
         }
       }
     }
@@ -244,8 +240,6 @@ console.log(currentItem,'attachment itemmmm',idx,'realIndex',realIndex,attachmen
     const isPdfFile = isPdf(fileType);
 console.log(isMedia, 'fileTypeeee',isPdfFile );
     if (isMedia) {
-      SetWoImage(currentItem);
-      setImageindex(idx);
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
         workOrderAttachments: galleryAttachments,
@@ -290,16 +284,13 @@ console.log(isMedia, 'fileTypeeee',isPdfFile );
 
 
  const handleImageIndex = activeIndex => {
-  setImageindex(activeIndex);
   const nextValidIndex = galleryAttachments.findIndex((item, index) =>
     index >= activeIndex &&
     (item.file_type?.startsWith('image/') ||
      item.file_type?.startsWith('video/') ||
      item.file_type?.startsWith('audio/'))
   );
-  if (nextValidIndex !== -1) {
-    SetWoImage(galleryAttachments[nextValidIndex]);
-  }
+  
 };
 
 
@@ -384,31 +375,24 @@ const baseIconWidth = round(
   increaseIconSize(IconSizes.SIZE48, iconSize)
 );
 
-// 🔢 attachments
 const totalAttachments = wolistImages?.data?.length || 0;
 
-// 🧮 spacing rules
 const MIN_GAP = 6;
 
-// ✅ STEP 1: optimistic fit (NO gap clamp)
 let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
 maxFit = Math.max(1, maxFit);
 
-// ✅ STEP 2: compute real gap
 let usedWidth = maxFit * baseIconWidth;
 let dynamicGap = (totalAvailableWidth - usedWidth) / (maxFit + 1);
 
-// ✅ STEP 3: enforce minimum gap safely
 if (dynamicGap < MIN_GAP) {
   maxFit = Math.max(1, maxFit - 1);
   usedWidth = maxFit * baseIconWidth;
   dynamicGap = (totalAvailableWidth - usedWidth) / (maxFit + 1);
 }
 
-// ✅ STEP 4: final rounding
 dynamicGap = Math.floor(dynamicGap);
 
-// 🧩 layout results
 const imagesPerRow = maxFit;
 const ellipsisNeeded = !showAll && totalAttachments > maxFit;
 
@@ -431,10 +415,6 @@ const numRows = Math.ceil(
     if (!fileType) return null;
       const imageSource = resolveImageSource(it, fileType);
 
-        //  const isPdf = fileType === PICK_MEDIA.PDF;
-        //  const imageSource = isPdf
-        //    ? fileTypeMapping[fileType]
-        //    : getThumbnailSource(it, fileType);
     return (
       <Pressable
         key={it?.id || index}
@@ -453,7 +433,6 @@ const numRows = Math.ceil(
   style={styles.excelandText(iconSize)}
   resizeMode="cover"
   fadeDuration={0}
-  progressiveRenderingEnabled
 />
 
       </Pressable>

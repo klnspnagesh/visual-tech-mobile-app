@@ -492,7 +492,6 @@ return (
   numColumns={numColumns}
   overrideItemLayout={overrideItemLayout}
   getItemType={getItemType}
-  extraData={listData}
   contentContainerStyle={{ paddingLeft: 5 }}
   refreshControl={
       <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />

@@ -106,7 +106,7 @@ const numColumns = Math.max(
       //   2. Attachments uploaded directly to customer that may not have a link yet
       tx.executeSql(
         `SELECT
-           a.id, a.path_url, a.original_path_url, a.file_name, a.file_type,
+           a.id, a.path_url, a.original_path_url,a.thumbnail_url, a.file_name, a.file_type,
            COALESCE(al.reference_type, a.reference_type) AS reference_type,
            COALESCE(al.reference_id,   a.reference_id)   AS reference_id,
            a.created_date, a.work_order_id,
@@ -130,13 +130,13 @@ const numColumns = Math.max(
             const isVideoFile = isVideo(rowItem?.file_type);
             const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
 
-            let sasUrl = null;
-            if (!isLocalPath && rowItem?.path_url) {
-              sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
-              if (isVideoFile && !sasUrl) continue;
-            }
+            // let sasUrl = null;
+            // if (!isLocalPath && rowItem?.path_url) {
+            //   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
+            //   if (isVideoFile && !sasUrl) continue;
+            // }
 
-            const resolvedUrl = sasUrl || rowItem?.original_path_url;
+            const resolvedUrl = rowItem?.original_path_url;
 
             custAttachments.push({
   attachment_name: rowItem?.file_name,

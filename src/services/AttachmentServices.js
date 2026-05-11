@@ -17,7 +17,7 @@ import { enqueueUpload, getUploadQueue, removeFromQueue } from './UploadQueue';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
-import { downloadAttachmentToCache } from './LocalDeviceStorage';
+import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
@@ -80,7 +80,7 @@ export const originalWoDownLoadAttachments = async (inputList, _woId) => {
         continue;
       }
       const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachmentId);
-      console.log(sasUrl,'agjskdjgksagjkagj')
+     
       if (!sasUrl) {
         // SAS unavailable — still insert with the blob URL so DB-backed screens (e.g. Library) can show it.
         // AttachmentPage will lazy-resolve the SAS URL when the item is rendered.
@@ -96,10 +96,17 @@ export const originalWoDownLoadAttachments = async (inputList, _woId) => {
         localFilePath = sasUrl;
       }
       const thumbnailUrl = attachment?.thumbnail_url ?? null;
-// Save LOCAL PATH to original_path_url (for offline access)
-// Save SAS URL to path_url (as backup)
-await insertAttachment(normalized, sasUrl, localFilePath, thumbnailUrl);
-updatedList.push({ ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: thumbnailUrl });
+      let localThumbnailPath;
+      try {
+        if (thumbnailUrl) {
+          localThumbnailPath = await downloadThumbnailAttachmentToCache(thumbnailUrl, `thumb_${attachment.filename || attachment.file_name}`);
+        }
+      } catch (e) {
+        console.error('Error downloading thumbnail:', e);
+      }
+
+await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
+updatedList.push({ ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath });
     }
     return updatedList;
   } catch (error) {
@@ -267,7 +274,48 @@ const _buildPendingRecord = async (localUri, meta) => {
   const ext      = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
   const mime     = MIME_BY_EXT[rawExt] ?? 'application/octet-stream';
   const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
+// ── Create Offline UUID Transaction ─────────────────────
+const requestUrl =
+  Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
+const transactionPayload = {
+  file_type: mime,
+  filename: fileName,
+  work_order_id: Number(meta.work_order_id || meta.reference_id),
+  reference_id: Number(meta.reference_id),
+  reference_type: meta.reference_type,
+  uuid_uuid: uuid,
+  device_local_db_id: 2,
+  action: APIMETHODS.POST,
+};
+
+try {
+  await addTransactionInUUID(transactionPayload, uuid);
+
+  await insertTransactionFun(
+    'attachment',
+    'Add',
+    0,
+    false,
+    uuid,
+    requestUrl,
+    transactionPayload,
+    0,
+  );
+
+  const transRes = await getTransactionIdFun(uuid);
+
+  const transactionId = transRes?.[0]?.transaction_id;
+
+  if (transactionId) {
+    await UpdateTransactionIdInUUID(
+      transactionId,
+      uuid,
+    );
+  }
+} catch (e) {
+  console.error('[Offline UUID Transaction Error]', e);
+}
   const pendingRecord = {
     attachment_id: uuid,
     uuid_uuid:     uuid,
@@ -342,7 +390,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
       action: APIMETHODS.POST,
     };
     const res = await postMediaAttachForBlob(regData, uuid);
-    console.log('[_uploadToBlobDirect] postMediaAttachForBlob response:', JSON.stringify(res));
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
     onProgress?.(95);
 
@@ -446,11 +493,60 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const cleanUpload = uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri;
 
     const uuid = meta.uuid_uuid ?? await generateUuidGlobal();
+
+
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileName = isVideo ? `${meta.reference_id}_${uuid}_video.mp4` : `${meta.reference_id}_${uuid}_media.${ext}`;
+    // ── UUID + Transaction Sync ─────────────────────────────
+const requestUrl =
+  Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
+const transactionPayload = {
+  file_type: mime,
+  filename: fileName,
+  work_order_id: Number(meta.work_order_id ?? meta.reference_id),
+  reference_id: Number(meta.reference_id),
+  reference_type: meta.reference_type,
+  uuid_uuid: uuid,
+  device_local_db_id: 2,
+  action: APIMETHODS.POST,
+};
+
+try {
+  await addTransactionInUUID(transactionPayload, uuid);
+
+  await insertTransactionFun(
+    'attachment',
+    'Add',
+    0,
+    true,
+    uuid,
+    requestUrl,
+    transactionPayload,
+    1,
+  );
+} catch (e) {
+  console.error('[UUID Transaction Insert Error]', e);
+}
+
+let transId = null;
+
+try {
+  const transactionRes = await getTransactionIdFun(uuid);
+
+  transId = transactionRes?.[0]?.transaction_id ?? null;
+
+  if (transId) {
+    await UpdateTransactionIdInUUID(
+      transId,
+      uuid,
+    );
+  }
+} catch (e) {
+  console.error('[UUID TransactionId Update Error]', e);
+}
     const { upload_url, blob_url, filename } = await postMediaAttachByUrl(fileName, uuid);
     if (!upload_url) throw new Error('No upload URL returned from server');
 
@@ -488,7 +584,29 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     console.log(`[_uploadAttachmentToBlob] postMediaAttachForBlob response:`, JSON.stringify(res));
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
     onProgress?.(95);
+// ── Update UUID + Transaction Sync ─────────────────────
+try {
+  const attachmentResponse = res?.data?.attachment;
 
+  await UpdateTransactionFun(
+    true,
+    attachmentResponse?.attachment_id != null
+      ? Number(attachmentResponse?.attachment_id)
+      : 0,
+    uuid,
+    res?.data ? JSON.stringify(res?.data) : null,
+  );
+
+  if (transId) {
+    await UpdateTransactionInUUID(
+      attachmentResponse,
+      transId,
+      uuid,
+    );
+  }
+} catch (e) {
+  console.error('[UUID Final Sync Error]', e);
+}
     const attachmentRecord = res?.data?.attachment;
     const attachmentlinkRecords = res?.data?.attachment_link;
     const thumbnailUrl = attachmentRecord?.thumbnail_url ?? null;
@@ -564,6 +682,30 @@ export const processUploadQueue = async () => {
       const pendingUuid = item.meta?.uuid_uuid;
       const result = await _uploadToBlobDirect(item.localUri, item.meta, null, pendingUuid);
       if (result?.attachmentRecord) {
+        try {
+  const transRes = await getTransactionIdFun(pendingUuid);
+
+  const transactionId = transRes?.[0]?.transaction_id;
+
+  await UpdateTransactionFun(
+    true,
+    result?.attachmentRecord?.attachment_id != null
+      ? Number(result?.attachmentRecord?.attachment_id)
+      : 0,
+    pendingUuid,
+    JSON.stringify(result),
+  );
+
+  if (transactionId) {
+    await UpdateTransactionInUUID(
+      result?.attachmentRecord,
+      transactionId,
+      pendingUuid,
+    );
+  }
+} catch (e) {
+  console.error('[Queue Transaction Finalize Error]', e);
+}
         await removeFromQueue(pendingUuid);
       }
     } catch (e) {

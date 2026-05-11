@@ -337,7 +337,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       if (!attachments.length && !links.length) return;
       await insertAttachmentLinks(links);
       if (attachments.length) {
-        await originalWoDownLoadAttachments(attachments);
+        await originalWoDownLoadAttachments(attachments, Id);
       }
     } catch (bgError) {
       console.error(bgError, 'bgError in fetchMediaapi');
