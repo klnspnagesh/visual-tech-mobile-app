@@ -312,12 +312,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.tag?.mobileTranslog?.transaction_id,
       );
       await UpdateTransactionInUUID(data?.tag, transID, clientId);
-      await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
       // zustand call
-      if (data?.tag?.tagsResponse?.refrence_type === notesTagsTypes.work_order) {
+      if (data?.tag?.tagsResponse?.reference_type === notesTagsTypes.work_order) {
         const { upsertTagById } = useWorkOrderListStore.getState();
         upsertTagById(data?.tag?.tagsResponse, data?.tag?.tagsResponse?.work_order_id)
       } 
+      await updateTagFnWithUUID(data?.tag?.tagsResponse, clientId);
     }catch(err){}
       break;
 
