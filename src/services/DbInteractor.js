@@ -1,7 +1,7 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
-import {updateAttachment, updateAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
   updateWorkOrderDb,
@@ -103,6 +103,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
+      await updateReferenceIdWithServerIdInAttachmentLink(
+        clientId,
+        data?.workOrderResponse?.data?.work_order_id,
+      );
+
       // Insert new server-ID entry first, then forward old UUID keys to it, then clean up
       const newAssignmentId = await insertSingleAssignmentWithDetails(data);
       const { removeAssignmentById, setAssignmentIdForward } = useWorkOrderListStore.getState();
@@ -175,6 +180,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await updateDependcyEndPointsUpdateWorkFlowEquipment(
+        clientId,
+        data?.data?.equipmentResponse?.equipment_id,
+      );
+
+      await updateReferenceIdWithServerIdInAttachmentLink(
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
@@ -2076,7 +2086,7 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
   });
 
   // Map each result item back to the corresponding workflowData step based on index
-  filteredResults.forEach((item, index) => {
+  filteredResults.forEach(async (item, index) => {
     // Get the corresponding workflowData step from the same index
     const workflow = workflowData.flatMap(data => data.Steps || [])[index];
 
@@ -2099,6 +2109,10 @@ const UpdateWorkFlowStepsAfterServerDataSync = async workflowData => {
       item.choice_result = workflow?.choice_result;
       item.attachment_id_list = workflow?.attachment_id_list;
       item.exchangeId = true;
+      await updateReferenceIdWithServerIdInAttachmentLink(
+        item?.uuid_id,
+        workflow?.work_order_workflow_step_id,
+      );
     }
   });
 
