@@ -105,6 +105,17 @@ export default {
   STATUS_DEFAULT_COLOR : '#4A90E2',
 };
 
+export const SERIES_COLORS = [
+  '#FF5733', '#0D98BA', '#2ECC71', '#9B59B6',
+  '#F39C12', '#E74C3C', '#16A085', '#2980B9',
+  '#D35400', '#8E44AD', '#1ABC9C', '#C0392B',
+  '#3498DB', '#27AE60', '#E67E22', '#9B59B6',
+  '#1ABC9C', '#E74C3C', '#2ECC71', '#F1C40F',
+  '#8E44AD', '#0D98BA', '#E67E22', '#C0392B',
+  '#16A085', '#3498DB', '#2ECC71', '#F39C12',
+  '#9B59B6', '#27AE60', '#27AE60',
+];
+
 export const hexToRgb = hex => {
   hex = hex?.replace('#', '') || 'cccccc';
   if (hex.length === 3) {

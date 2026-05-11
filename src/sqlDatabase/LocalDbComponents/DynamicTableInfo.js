@@ -228,7 +228,7 @@ const handleCopy = (item) => {
         }}
         ListEmptyComponent={
           <View style={styles.listEmptyComponent}>
-            <Text style={styles.noDataText}>No {totalObj?.title} found</Text>
+            <Text style={styles.noDataText}>No {formatTitle(totalObj?.title)} found</Text>
           </View>
         }
         contentContainerStyle={{ paddingHorizontal: 8 }}
