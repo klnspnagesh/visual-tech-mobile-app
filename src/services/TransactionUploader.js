@@ -31,8 +31,6 @@ import NetInfo from '@react-native-community/netinfo';
 
 export const uploadTransactions = async (
 ) => {
-  console.log('hiiiiiiiiii')
-
   
   try {
     const isConnected = await NetInfo.fetch().then(
@@ -44,11 +42,10 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
-    console.log('hiiiiiiiiii')
     while (true) {
       let transaction = await getTransactions();
       transaction = transaction[0] ? transaction[0] : null;
-      console.log(transaction, 'urdujbdvujdujbdujb')
+      console.log(transaction, 'running transaction')
       if (!transaction) {
         console.log('All transactions synced');
         break;
@@ -65,7 +62,7 @@ export const uploadTransactions = async (
         } = await buildPayload(transaction, getToken());
         console.log(transType,
           clientUuid,
-          fetchOptions,'uhbducjbgdbchjubdc')
+          fetchOptions,'api_body')
         console.log('Processing:2', transaction.transaction_id);
         
         const response = await fetch(
@@ -102,7 +99,7 @@ console.log('Processing:4', transaction.transaction_id);
           transaction?.transaction_data
         );
       }catch(err){
-        console.log(err,'ytefgefugueguegu')
+        console.log(err,'transactionUploader_console')
       }
         console.log('ProcessingCompleted:6', transaction.transaction_id);
 
