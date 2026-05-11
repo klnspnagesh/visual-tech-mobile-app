@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import {scale} from '../../../utils/Responsive';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../../utils/Colors';
 import {
@@ -32,6 +31,7 @@ import {
   PieChart,
 } from './Charts';
 import DataTable from './DataTable';
+import ArrowIcon from '../../../assets/Images/arrow.svg';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -107,7 +107,7 @@ const ChartFullScreen = ({route, navigation}) => {
     () =>
       extraFieldKeys
         .map((_, i) => i)
-        .filter(i => parsedSeries.some(s => s.values[i] !== null)),
+        .filter(i => parsedSeries.some(s => (s.values[i] ?? 0) !== 0)),
     [parsedSeries, extraFieldKeys],
   );
 
@@ -150,7 +150,7 @@ const ChartFullScreen = ({route, navigation}) => {
 
   const {yMax, yLabels, recordCount, fieldCount} = useMemo(() => {
     const allValues = chartActiveSeries.flatMap(s => s.values);
-    const maxVal = Math.max(...allValues, 1);
+    const maxVal = allValues.reduce((m, v) => (v > m ? v : m), 1);
     const computedYMax = Math.ceil(maxVal / 100) * 100 || 100;
     return {
       yMax: computedYMax,
@@ -170,11 +170,14 @@ const ChartFullScreen = ({route, navigation}) => {
     [chartType],
   );
 
+    const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
+  const toggleIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <MaterialIcons name="arrow-back" size={24} color={Colors.black} />
+       
+             <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
         <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
         {historyData.length > 0 && (
@@ -188,8 +191,8 @@ const ChartFullScreen = ({route, navigation}) => {
                   chartType === type && styles.toggleBtnActive,
                 ]}>
                 <SvgIcon
-                  width={increaseIconSize(22, iconSize)}
-                  height={increaseIconSize(22, iconSize)}
+                  width={toggleIconSize}
+                  height={toggleIconSize}
                 />
               </Pressable>
             ))}

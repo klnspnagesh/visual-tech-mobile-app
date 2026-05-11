@@ -112,9 +112,9 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
 
   const activeIndices = useMemo(
     () =>
-      extraFieldKeys.map((_, i) => i).filter(i =>
-        parsedSeries.some(s => s.values[i] !== null),
-      ),
+      extraFieldKeys
+        .map((_, i) => i)
+        .filter(i => parsedSeries.some(s => (s.values[i] ?? 0) !== 0)),
     [parsedSeries, extraFieldKeys],
   );
 
@@ -156,10 +156,11 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
   );
 
   const iconSizeValue = useMemo(() => increaseIconSize(24, iconSize), [iconSize]);
+  const toggleIconSize = useMemo(() => increaseIconSize(24, iconSize), [iconSize]);
 
   const {yMax, yLabels, recordCount, fieldCount} = useMemo(() => {
     const allValues = chartActiveSeries.flatMap(s => s.values);
-    const maxVal = Math.max(...allValues, 1);
+    const maxVal = allValues.reduce((m, v) => (v > m ? v : m), 1);
     const computedYMax = Math.ceil(maxVal / 100) * 100 || 100;
     return {
       yMax: computedYMax,
@@ -205,8 +206,8 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                     chartType === type && styles.toggleBtnActive,
                   ]}>
                   <SvgIcon
-                    width={increaseIconSize(24, iconSize)}
-                    height={increaseIconSize(24, iconSize)}
+                    width={toggleIconSize}
+                    height={toggleIconSize}
                   />
                 </Pressable>
               ))}
@@ -219,7 +220,7 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                 style={styles.chartTitleText(fontSize)}
                 numberOfLines={1}
                 ellipsizeMode="tail">
-                {chartTitle}
+                {chartTitle} Representation of Item Usage.
               </Text>
               <Pressable
                 onPress={() =>
@@ -229,7 +230,7 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                     recordLabel,
                   })
                 }
-                style={styles.fullscreenBtn}>
+                >
                 <MaterialIcons name="fullscreen" size={24} color={Colors.blue7} />
               </Pressable>
             </View>
@@ -360,15 +361,12 @@ const styles = StyleSheet.create({
   },
   chartTitleText: fontSize => ({
     flex: 1,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.black2,
     letterSpacing: 0.12,
-    marginRight: 6,
+    
   }),
-  fullscreenBtn: {
-    padding: 4,
-  },
   chartWrapper: {
     alignItems: 'flex-start',
     marginHorizontal: -4,

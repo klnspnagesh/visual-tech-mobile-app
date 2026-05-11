@@ -238,7 +238,7 @@ export const BarChart = React.memo(
               </SvgText>
             );
           })}
-          {activeLabels.map((_, si) => {
+          {activeLabels.flatMap((_, si) => {
             const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
             const safeYMax = yMax || 1;
             return activeSeries.map((s, i) => {
