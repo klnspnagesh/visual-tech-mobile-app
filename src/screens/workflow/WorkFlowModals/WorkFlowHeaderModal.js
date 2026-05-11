@@ -309,13 +309,6 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
           </View>
         </Pressable>
 
-        {/* <AddWorkFlowModal
-        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
-        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-        navigation={navigation}
-        route={route}
-      /> */}
       </Modal>
       {workFlowStatusModalVisible && <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}

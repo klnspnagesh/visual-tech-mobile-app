@@ -1046,15 +1046,15 @@ const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_
     city: item?.city || '',
     state: item?.state || '',
     zip_code: item?.zip_code || '',
-    country: item?.country || DivisionCountryPlace,
+    country: item?.country || '',
     name: item?.name
   }));
 
   // 🔥 Now resolve the matching dropdown objects
 
   // 1. Country
-  const matchedCountry = countryArry?.find(c => 
-    c.country_name?.toLowerCase() === (item?.country || DivisionCountryPlace).toLowerCase()
+  const matchedCountry = countryArry?.find(c =>
+    c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
   );
   setCountryTypeObj(matchedCountry || {});
 
@@ -2114,12 +2114,11 @@ const getCountryFromSponsor = async() =>{
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
-  setCountryTypeObj(countryObj);
    setvalidationErrors(prev => ({
       ...prev,
       country_Err: false,
     }));
-  return DivisionCountryPlace;
+  return '';
   }catch(err){}
 }
 
