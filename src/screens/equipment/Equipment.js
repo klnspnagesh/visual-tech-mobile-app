@@ -58,6 +58,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import AddIcon from '../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -394,7 +395,9 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
             <View style={styles.cameraIcon}>
-              <View>
+              <View   testID={equipment_test_ids.work_order_equipment_plus}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
           
                 <Pressable
                   style={({ pressed }) => ({
