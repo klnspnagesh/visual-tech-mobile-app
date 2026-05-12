@@ -58,6 +58,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import AddIcon from '../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -369,7 +370,11 @@ const closeSyncErrorModal = () => {
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
-            <View style={styles.backButtonView}>
+            <View style={styles.backButtonView} 
+            testID={equipment_test_ids.equipment_back_icon} 
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_back_icon}
+            >
               <Pressable onPress={handleBackButton}  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
@@ -394,7 +399,9 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
             <View style={styles.cameraIcon}>
-              <View>
+              <View testId ={equipment_test_ids.work_order_equipment_plus}  
+               accessible={true}
+                accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
           
                 <Pressable
                   style={({ pressed }) => ({
