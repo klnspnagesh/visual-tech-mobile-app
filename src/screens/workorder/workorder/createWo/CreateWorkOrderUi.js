@@ -937,7 +937,7 @@ const resolveScheduledDate = (scheduledValue) => {
             });
  
             // 7️⃣ Fetch contact details if available
-            if (workOrderDetails.contact_id > 0) {
+            if (workOrderDetails.contact_id) {
               const Contactitem = await customerContactEdit(workOrderDetails.contact_id);
               const formattedPhone = await fetchFormattedPhone(Contactitem[0]);
               setcustomerContact(

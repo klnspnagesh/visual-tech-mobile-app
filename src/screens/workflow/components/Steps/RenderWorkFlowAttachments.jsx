@@ -403,7 +403,7 @@ const handlenoteImageFun = (
       const res = await PostAttachMediaAsync(inpObj);
       if (res.success || res === true) {
         const serverImgObj = res?.data?.attachment?.attachResponses;
-        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
+        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id ?? inpObj?.id };
         const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
         const _bgList = _sBg[item.workorder_step_id]?.attachment_list ?? [];
         _updateBg(item.workorder_step_id, {
