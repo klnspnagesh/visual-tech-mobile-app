@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TextInput, Platform } from 'react-native'
+import { StyleSheet, Text, View, TextInput, Platform, Pressable } from 'react-native'
 import React, { forwardRef } from 'react'
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues } from '../utils/Values';
@@ -27,7 +27,9 @@ const CustomTextInputField = forwardRef((
          leftPrefix,
         valueLength,
         showCounter = false,
-        WorkFlowCustomTextInput = false
+        WorkFlowCustomTextInput = false,
+        maxLength: charLimit,
+        onPress,
     }, ref) => {
 
     if (!preferancesVisibilty) return null;
@@ -55,7 +57,10 @@ const counterText =
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
             </Text>
             }
-            <View style={styles.fieldBoxView(errorBorder, isDisabled,WorkFlowCustomTextInput)}>
+            <Pressable
+                onPress={onPress}
+                disabled={!onPress}
+                style={styles.fieldBoxView(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
     )}
@@ -69,7 +74,7 @@ const counterText =
                         placeholder={placeholder}
                         onChangeText={onChangeText}
                         style={styles.inputText}
-                        editable={editable}
+                        editable={onPress ? false : editable}
                         placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
                         maxLength={maxLength}
                         // returnKeyType='done'
@@ -91,9 +96,12 @@ const counterText =
                         {counterText}
                     </Text>
                 )}
-            </View>
-            {/* </TouchableWithoutFeedback> */}
-            {/* {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>} */}
+            </Pressable>
+            {charLimit && (value?.length ?? 0) >= charLimit && (
+                <Text style={styles.charLimitWarning}>
+                    Character limit exceeded ({charLimit} characters max)
+                </Text>
+            )}
         </View>
     )
 })
@@ -150,8 +158,13 @@ const styles = StyleSheet.create({
         bottom: 4,
         right: 8,
         fontSize: 11,
-        // color: isNearLimit ? '#f00' : '#888',
-         color:  '#888',
+        color: '#888',
         fontFamily: FontsFamily.SOFIAPRO,
+    },
+    charLimitWarning: {
+        color: Colors.red,
+        fontSize: FontsValues.FONTSIZE13,
+        marginTop: 2,
+        marginLeft: 4,
     },
 });
