@@ -59,7 +59,7 @@ const counterText =
             }
             <Pressable
                 onPress={onPress}
-                disabled={!onPress}
+                // disabled={!onPress}
                 style={styles.fieldBoxView(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
@@ -74,7 +74,7 @@ const counterText =
                         placeholder={placeholder}
                         onChangeText={onChangeText}
                         style={styles.inputText}
-                        editable={onPress ? false : editable}
+                        editable={editable}
                         placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
                         maxLength={maxLength}
                         // returnKeyType='done'
