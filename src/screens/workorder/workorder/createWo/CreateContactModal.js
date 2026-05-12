@@ -920,6 +920,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleFirstNameChange}
+                          maxLength={50}
                         />
                       }
 
@@ -939,6 +940,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleLastNameChange}
+                          maxLength={50}
                         />
                       }
 
@@ -1008,6 +1010,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleEmail}
+                          maxLength={100}
                             onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });
@@ -1032,6 +1035,7 @@ const CreateContactModal = ({
                           isFieldVisible={isFieldVisible}
                           onChangeText={handledescription}
                           counter={true}
+                          maxLength={1000}
                           onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });

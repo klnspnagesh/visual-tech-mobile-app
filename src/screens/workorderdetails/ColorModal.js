@@ -374,8 +374,8 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       setShowDropdown(true);
     } else {
       Alert.alert(
-        'Warning',
-        'Tag length exceeded 50 characters!',
+        'Character Limit Exceeded',
+        'You can only enter up to 50 characters.',
       );
     }
   }}

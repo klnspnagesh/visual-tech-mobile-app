@@ -57,7 +57,6 @@ import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoa
 
 import {
   creationTypes,
-  FontsValues,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -3018,7 +3017,7 @@ const locationIcon = () => {
                         CountryTypeObj?.country_name || workOrderData?.country || customerDefaultValue?.country,
                       ].filter(Boolean).join(', ')
                     }
-                      editable={!Boolean(activeDropdownId)}
+                      editable={false}
                       label={
                         getFieldLabel(
                           ORIGINALWOMASTERFIELDS.ADDRESS,
@@ -3034,55 +3033,8 @@ const locationIcon = () => {
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS)}
                       LogoComponent={locationIcon}
                        rightIconRequire={true}
+                      onPress={handleMaps}
                     />
-
-                {/* {isCustCountryFieldVisible && (
-                      <CustomSearchDropdown
-                        isLabelRequired={true}
-                        ref={dropdownRefs.country}
-                        data={countryArry}
-                        dropDownLabel={getFieldLabel(
-                          'country_name',
-                          createworkorderUI_keys.Country,
-                        )}
-                        // dropDownDescription={'country_name'}
-                        dropdownIdLabel={'country_name'}
-                        dropdownNameLabel={
-                          'country_name'
-                        }
-                        isHighlight={validationErrors.country_Err}
-                        isRequired={isFieldRequired(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
-                        )}
-                        value={CountryTypeObj?.country_name || workOrderData?.country}
-                        placeholder={
-                          createworkorderUI_keys.Country
-                        }
-                        activeDropdownId={activeDropdownId}
-                        setActiveDropdownId={setActiveDropdownId}
-                        openAbove={
-                          openAboveMap[
-                          createworkorderUI_keys.Country
-                          ]
-                        } // Pass it in
-                        onDropDownActive={label => {
-                          handleBgColorForDropDown(label);
-                          if (!label) {
-                            setDropdownScrollDisable(Boolean(label));
-                          }
-                          handleDropdownOpen(
-                            label,
-                            dropdownRefs.country,
-                          );
-                        }}
-                        onItemSelect={handleCountrySelect}
-                        pointerEvents={Boolean(activeDropdownId)}
-                        dropdownMargin={8}
-                        isDisabled={handleDisabledField('country_name')}
-                      />
-                  )} */}
-
-                  {/* city View */}
                   <CustomSearchDropdown
                     isLabelRequired={true}
                     ref={dropdownRefs.city}
