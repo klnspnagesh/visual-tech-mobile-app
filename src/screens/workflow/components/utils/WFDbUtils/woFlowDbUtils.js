@@ -49,7 +49,7 @@ export const getWorkflowStepsForEquipment = async (equipmentId, workflowId, sono
 
           MathTruncStringHandler(sono),        // wow.work_order_id
           MathTruncStringHandler(workflowId),  // wow.work_order_workflow_id
-          Number(equipmentId),                 // wow.equipment_id
+          MathTruncStringHandler(equipmentId),                 // wow.equipment_id
           Number(sponsorId),                   // wow.sponsor_id
         ],
         (_tx, results) => {

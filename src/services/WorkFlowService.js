@@ -108,9 +108,10 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       return;
     }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
- 
+    const sponsor_id = inpObj?.sponsor_id ?? useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
     const baseObj = {
-      sponsor_id: inpObj?.sponsor_id,
+      sponsor_id: sponsor_id,
       attachment_id: inpObj?.uuid_uuid, // temporary UUID
       primary: 0,
       created_by: inpObj?.created_by,
@@ -155,6 +156,7 @@ const insertAttachmentLinksfirsttime = async inpObj => {
     // 🔥 build objects once
     const localattachmentLinks = refs.map(r => ({
       ...baseObj,
+      primary: r?.primary == 1 ? r?.primary : baseObj?.primary,
       reference_id: r.id,
       reference_type: r.type,
     }));

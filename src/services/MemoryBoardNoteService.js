@@ -97,6 +97,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
 
             const offlineData = {
               ...InpObj,
+              modified_date: new Date().toISOString(),
               recent_view_id: newRecentViewId,
             };
 
@@ -108,7 +109,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) =>
                   [
                     offlineData.recent_view_id,
                     response?.data?.recentview?.created_date,
-                    response?.data?.recentview?.modified_date,
+                    response?.data?.recentview?.modified_date || offlineData?.modified_date,
                     offlineData.view_type,
                     offlineData.reference_type,
                     offlineData.reference_id,

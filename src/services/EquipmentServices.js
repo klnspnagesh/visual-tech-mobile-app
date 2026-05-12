@@ -1030,7 +1030,7 @@ export const getEqptReportsHistoryAsync = async (equipmentId) => {
     const fromDate = new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0];
     const response = await fetch(
       Environment.middleWareUrl +
-        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${equipmentId}&from_date=${fromDate}&to_date=${toDate}&mobile=1`,
+        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${MathTruncStringHandler(equipmentId)}&from_date=${fromDate}&to_date=${toDate}&mobile=1`,
       {
         method: APIMETHODS.GET,
         headers: {

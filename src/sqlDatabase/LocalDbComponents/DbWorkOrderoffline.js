@@ -966,7 +966,7 @@ export const getStatusData = async (newStatus) => {
 };
 
 
-const customerContactDetail = async contactId => {
+export const customerContactDetail = async contactId => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -1031,7 +1031,7 @@ export async function fetchDetails(
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
         : isTaskLunch ? await fetchTaskTechnicians(interfaceNumber, 0) : [];
     const contactDetailItem =
-      woDetailsObj?.contact_id > 0
+      woDetailsObj?.contact_id
         ?
         await customerContactDetail(woDetailsObj?.contact_id)
           .then(Contactitem => [Contactitem[0]])

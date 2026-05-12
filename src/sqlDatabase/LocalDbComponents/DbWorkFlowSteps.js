@@ -55,7 +55,8 @@ export const localdbStepSummary = async (stepsSummary) => {
     'master_form_field',
     'master_form',
     'line_number',
-    'series_number'
+    'series_number',
+    'signature_attributes'
   ];
 
   // Safe formatting for all items
@@ -89,6 +90,7 @@ export const localdbStepSummary = async (stepsSummary) => {
     template: item.template ?? '',
     master_form_field: item?.master_form_field || '',
     master_form: Array.isArray(item.master_form) ? JSON.stringify(item.master_form) : '',
+    signature_attributes: item.signature_attributes ? JSON.stringify(item.signature_attributes) : JSON.stringify({}),
     line_number: item.line_number ?? null,
     series_number: item.series_number ?? null,
   }));
@@ -131,6 +133,7 @@ export const localdbStepSummary = async (stepsSummary) => {
          template = excluded.template,
          master_form_field = excluded.master_form_field,
          master_form = excluded.master_form,
+         signature_attributes = excluded.signature_attributes,
          line_number = excluded.line_number,
          series_number = excluded.series_number`,
           params,

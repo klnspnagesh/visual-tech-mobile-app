@@ -71,7 +71,7 @@ export const DbContactUpdate = async (custContact, contact_id) => {
               first_name = ?,
               last_name = ?,
               contact_id = ?,
-              uuid_id = ?,
+              uuid_id = ?
             WHERE contact_id = ?`,
             [
               custContact?.sponsor_id || sponsor_id,

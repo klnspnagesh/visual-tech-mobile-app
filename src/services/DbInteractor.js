@@ -7,7 +7,7 @@ import {
   updateWorkOrderDb,
   getAssignIdsViaOnWoId,
 } from '../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
-import {insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {customerContactDetail, insertSingleAssignmentWithDetails} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import {useWorkOrderListStore} from '../screens/workorder/Store/WorkOrderListStore';
 import {
   updateEquipmentAfterSync,
@@ -119,6 +119,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       } else {
         oldAssignmentIds.forEach(aid => removeAssignmentById(MathTruncStringHandler(aid)));
       }
+      if (data?.workOrderResponse?.data?.contact_id) {
+        const contactDetails = await customerContactDetail(data?.workOrderResponse?.data?.contact_id)
+        const contact = contactDetails[0] || {};
+        upsertContactAfterOfflineSync(contact, data?.workOrderResponse?.data?.work_order_id);
+      }
 
       break;
 
@@ -137,6 +142,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
       await insertSingleAssignmentWithDetails(data);
+      if (data?.workOrderResponse?.data?.contact_id) {
+        const contactDetails = await customerContactDetail(data?.workOrderResponse?.data?.contact_id)
+        const contact = contactDetails[0] || {};
+        upsertContactAfterOfflineSync(contact, data?.workOrderResponse?.data?.work_order_id);
+      }
       break;
 
     case transactionType.TYPE_ADD_EQUIPMENT:
@@ -474,19 +484,8 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         MathTruncStringHandler(data?.work_order_id),
         MathTruncStringHandler(data?.contact_id)
       );
-      const { upsertContactById } = useWorkOrderListStore.getState();
       const contact = contactItem?.data || {};
-      const fullName = contact?.name?.split(' ')
-      upsertContactById({
-        contact_id: contact?.contact_id,
-        first_name: contact?.first_name || fullName[0],
-        last_name: contact?.last_name || fullName[1],
-        telephone: contact?.telephone,
-        email: contact?.email,
-        note: contact?.note,
-        picture: contact?.picture,
-        name: contact?.name,
-      }, data?.work_order_id);
+      upsertContactAfterOfflineSync(contact, data?.work_order_id);
       break;
 
     case transactionType.UPDATE_CUSTOMER_PRIMARY_CONTACT:
@@ -2611,82 +2610,6 @@ const SelectServerIdfromRefIdEqp = async ref_id => {
   });
 };
 
-// const UpdateNotesForStepsInOffline = async () => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'`,
-//         [],
-//         async (_, {rows}) => {
-//           try {
-//             const data = rows.raw();
-
-//             // Process each record individually
-//             for (const transData of data) {
-//               const {request_uri, client_id, transaction_data} = transData;
-
-//               if (!request_uri) {
-//                 console.warn(
-//                   `Skipping record with missing request_uri for client_id: ${client_id}`,
-//                 );
-//                 continue;
-//               }
-
-//               // Extract referenceId from request_uri
-//               const regex = /referenceId=([a-zA-Z0-9]+)/;
-//               const match = request_uri.match(regex);
-
-//               if (!match) {
-//                 console.warn(
-//                   `No referenceId found in request_uri for client_id: ${client_id}`,
-//                 );
-//                 continue;
-//               }
-
-//               const referenceId = match[1];
-
-//               // Fetch stepId based on referenceId
-//               const setpId = await getStepIdBasedOnReferenceId(referenceId);
-
-//               if (!setpId?.[0]?.work_order_workflow_step_id) {
-//                 console.warn(
-//                   `No stepId found for referenceId: ${referenceId}, client_id: ${client_id}`,
-//                 );
-//                 continue;
-//               }
-
-//               // Update requestUrl with the new stepId
-//               const updatedRequestUrl = await request_uri.replace(
-//                 /(referenceId=)[^&]*/,
-//                 `$1${setpId[0].work_order_workflow_step_id}`,
-//               );
-
-//               // Update the transaction list for the dependent endpoint
-//               // await updatedTransactionListForDependentEndPoint(
-//               //   updatedRequestUrl,
-//               //   client_id,
-//               //   transaction_data,
-//               // );
-
-//               await UpdateNotesForStepsInOfflineTransaction(
-//                 updatedRequestUrl,
-//                 client_id,
-//               );
-//             }
-
-//             resolve(data); // Resolve with the processed data
-//           } catch (error) {
-//             reject(error); // Reject the Promise if any error occurs
-//           }
-//         },
-//         (_, error) => {
-//           reject(error); // Reject the Promise if the SQL query fails
-//         },
-//       );
-//     });
-//   });
-// };
-
 const UpdateNotesForStepsInOffline = async () => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
@@ -2924,29 +2847,6 @@ const getStepIdBasedOnReferenceIdWorkflow = refId => {
   });
 };
 
-// export const DeleteTransactionTransactionUploader = clientId => {
-//   return new Promise((resolve, reject) => {
-//     db.transaction(tx => {
-//       tx.executeSql(
-//         `DELETE FROM Transactions
-//          WHERE server_sync = 0
-//            AND client_id = ?`,
-//         [clientId], // Pass the clientId as a parameter
-//         async (tx, result) => {
-//           if (result.rowsAffected > 0) {
-//             await uploadTransactions();
-//           } else {
-//           }
-
-//           resolve(result.rowsAffected); // Resolve the promise with the number of rows affected
-//         },
-//         (tx, error) => {
-//           reject(error); // Reject the promise with the error
-//         },
-//       );
-//     });
-//   });
-// };
 
 export const DeleteTransactionTransactionUploader = clientId => {
   return new Promise((resolve, reject) => {
@@ -3283,4 +3183,19 @@ export const getUnsyncTransactions = () => {
       );
     });
   });
+};
+
+const upsertContactAfterOfflineSync = (contact, woId) => {
+  const { upsertContactById } = useWorkOrderListStore.getState();
+  const fullName = contact?.name?.split(' ') || [];
+  upsertContactById({
+    contact_id: contact?.contact_id,
+    first_name: contact?.first_name || fullName[0],
+    last_name: contact?.last_name || fullName[1],
+    telephone: contact?.telephone,
+    email: contact?.email,
+    note: contact?.note,
+    picture: contact?.picture,
+    name: contact?.name,
+  }, woId);
 };
