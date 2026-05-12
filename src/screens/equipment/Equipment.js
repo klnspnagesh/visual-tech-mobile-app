@@ -370,7 +370,11 @@ const closeSyncErrorModal = () => {
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
-            <View style={styles.backButtonView}>
+            <View style={styles.backButtonView} 
+            testID={equipment_test_ids.equipment_back_icon} 
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_back_icon}
+            >
               <Pressable onPress={handleBackButton}  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
