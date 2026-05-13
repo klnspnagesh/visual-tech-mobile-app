@@ -48,7 +48,8 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
   isVideoUploading,
-  uploadProgress
+  uploadProgress,
+  uploadMediaLabel = 'video',
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -377,7 +378,8 @@ case PickerTypes.PICKERAUDIO:
         </Pressable>
          <VideoUploadProgressModal
           visible={isVideoUploading}
-          progress={uploadProgress}/>
+          progress={uploadProgress}
+          mediaLabel={uploadMediaLabel}/>
       </Modal>
     </View>
   );

@@ -20,7 +20,7 @@ const useWorkflowUIStore = create(set => ({
   cameraLoading: false,
 
   // Video upload progress (shared across steps — only one upload at a time)
-  videoUpload: { isUploading: false, progress: 0, speed: 0 },
+  videoUpload: { isUploading: false, progress: 0, speed: 0, mediaLabel: 'video' },
 
   // Active step data for AttachPickerModal
   activeStepData: null,
@@ -88,18 +88,18 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   // Camera actions
-  openCameraModal:  (stepId) => set({ cameraModal: { visible: true,  stepId } }),
+  openCameraModal:  (stepId) => set({ cameraModal: { visible: true,  stepId }, cameraLoading: false }),
   closeCameraModal: ()       => set({ cameraModal: { visible: false, stepId: null } }),
 
   // Video actions
-  openVideoModal:   (stepId) => set({ videoModal: { visible: true,  stepId } }),
+  openVideoModal:   (stepId) => set({ videoModal: { visible: true,  stepId }, cameraLoading: false }),
   closeVideoModal:  ()       => set({ videoModal: { visible: false, stepId: null } }),
 
   // Camera loading
   setCameraLoading: (val) => set({ cameraLoading: val }),
 
   // Video upload progress
-  setVideoUpload: (isUploading, progress = 0) => set({ videoUpload: { isUploading, progress } }),
+  setVideoUpload: (isUploading, progress = 0, mediaLabel = 'video') => set({ videoUpload: { isUploading, progress, mediaLabel } }),
   setVideoUploadProgress: (progress, speed = 0) => set(state => ({ videoUpload: { ...state.videoUpload, progress, speed } })),
 
   // Step callbacks — registered by RenderWorkFlowAttachments on mount
@@ -145,7 +145,7 @@ const useWorkflowUIStore = create(set => ({
       cameraModal:      { visible: false, stepId: null },
       videoModal:       { visible: false, stepId: null },
       cameraLoading:    false,
-      videoUpload:      { isUploading: false, progress: 0, speed: 0 },
+      videoUpload:      { isUploading: false, progress: 0, speed: 0, mediaLabel: 'video' },
       stepCallbacks:    {},
       noteStepCallbacks: {},
     }),

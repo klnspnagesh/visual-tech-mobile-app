@@ -83,6 +83,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [libraryExpanded, setLibraryExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const isConnected = useIsConnected();
   const { width, height } = useWindowDimensions();
   const isTablet = Math.min(width, height) >= 600;   // 7" and above
@@ -150,6 +151,7 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
+  setUploadMediaLabel('video');
   setIsVideoUploading(true);
   setUploadProgress(0);
 
@@ -252,6 +254,7 @@ const handleMediaCaptured = async (video, type) => {
     if (!photo) return;
     setcameraModalVisible(false);
     try {
+      setUploadMediaLabel('image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const result = await uploadMediaToBlob(
@@ -293,6 +296,8 @@ const handleMediaCaptured = async (video, type) => {
     EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
     setDetailsHeaderModalVisable(false);
     try {
+      const ft = inpObj?.file_type || inpObj?.type || '';
+      setUploadMediaLabel(ft.startsWith('audio/') ? 'audio' : 'image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const result = await uploadMediaToBlob(
@@ -325,11 +330,13 @@ const handleMediaCaptured = async (video, type) => {
  
   const handleTakeaPhoto = () => {
     setDetailsHeaderModalVisable(false);
+    setcameraLoading(false);
     setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
     setDetailsHeaderModalVisable(false);
+    setcameraLoading(false);
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 const toggleLibraryExpand = () => {
@@ -641,6 +648,7 @@ const closeSyncErrorModal = () => {
           isVideoUploading={isVideoUploading}
           uploadProgress={uploadProgress}
           uploadSpeed={uploadSpeed}
+          uploadMediaLabel={uploadMediaLabel}
         />)}
  
         <CameraModal
@@ -676,6 +684,7 @@ const closeSyncErrorModal = () => {
   visible={isVideoUploading}
   progress={uploadProgress}
   speed={uploadSpeed}
+  mediaLabel={uploadMediaLabel}
 />
 
     </>

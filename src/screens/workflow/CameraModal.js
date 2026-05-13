@@ -100,9 +100,9 @@ const device = cameraFlip ? frontCamera : backCamera;
                 };
                 await takePicture(imageData);
               })
-              .catch(err => { });
+              .catch(() => { setloading(false); });
           })
-          .catch(error => {});
+          .catch(() => { setloading(false); });
       } catch (error) {
         console.error('Error capturing photo:', error);
       } finally {

@@ -48,7 +48,7 @@ const RenderWorkFlowAttachments = ({route,
   // ─────────────────────────────────────────────────────────────────────────
 
   // ── Video upload state — backed by store so CameraVideoModalHost can read it
-  const setIsVideoUploading = (val) => _setVideoUpload(!!val, 0);
+  const setIsVideoUploading = (val, mediaLabel = 'video') => _setVideoUpload(!!val, 0, mediaLabel);
   const setUploadProgress   = (val, speed = 0) => _setVideoUploadProgress(val, speed);
 
   // ── Stable refs — always point to latest functions without re-registering
@@ -425,8 +425,8 @@ const handlenoteImageFun = (img, item) => {
 const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
-  setIsVideoUploading(true);
-  const resetLoadingStates = () => _setVideoUpload(false, 0);
+  setIsVideoUploading(true, 'video');
+  const resetLoadingStates = () => _setVideoUpload(false, 0, 'video');
 
   const originalUri = decodeURIComponent(video.path);
 

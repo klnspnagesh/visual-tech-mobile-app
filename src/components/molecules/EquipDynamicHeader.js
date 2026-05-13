@@ -93,6 +93,7 @@ const EquipDynamicHeader = ({
 const [uploadProgress, setUploadProgress] = React.useState(0);
   const [uploadSpeed, setUploadSpeed] = React.useState(0);
   const [isVideoUploading, setIsVideoUploading] = React.useState(false);
+  const [uploadMediaLabel, setUploadMediaLabel] = React.useState('video');
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const recordingTimeoutRef = useRef(null);
@@ -199,6 +200,7 @@ const handleMediaCaptured = async (video, type) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
+  setUploadMediaLabel('video');
   setIsVideoUploading(true);
   setUploadProgress(0);
 
@@ -282,11 +284,13 @@ const handleMediaCaptured = async (video, type) => {
 
   const handleTakeaPhoto = () => {
     setSelectedDocPickerModalVisible(false);
+    setcameraLoading(false);
     setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
     setSelectedDocPickerModalVisible(false);
+    setcameraLoading(false);
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
@@ -308,6 +312,8 @@ const handleimgChange = async (
   setSelectedDocPickerModalVisible(false);
 
   try {
+    const ft = inpObj?.file_type || inpObj?.type || '';
+    setUploadMediaLabel(ft.startsWith('audio/') ? 'audio' : 'image');
     setIsVideoUploading(true);
     setUploadProgress(0);
     const result = await uploadMediaToBlob(
@@ -342,6 +348,7 @@ const handleimgChange = async (
     if (!photo) return;
     setcameraModalVisible(false);
     try {
+      setUploadMediaLabel('image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const result = await uploadMediaToBlob(
@@ -568,6 +575,7 @@ const handleimgChange = async (
         isVideoUploading={isVideoUploading}
         uploadProgress={uploadProgress}
         uploadSpeed={uploadSpeed}
+        uploadMediaLabel={uploadMediaLabel}
       />)}
 
       {cameraModalVisible && (
@@ -591,6 +599,7 @@ const handleimgChange = async (
   visible={isVideoUploading}
   progress={uploadProgress}
   speed={uploadSpeed}
+  mediaLabel={uploadMediaLabel}
 />
     </View>
   );
