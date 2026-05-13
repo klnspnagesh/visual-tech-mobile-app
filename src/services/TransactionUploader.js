@@ -1,7 +1,9 @@
 import { MathTruncHandler } from '../components/MathTruncHandler';
 import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
-import { getToken, setIsOfflineSyncing } from '../store/globalStore';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getToken, setIsOfflineSyncing, useLoginDetailsStore } from '../store/globalStore';
 import {
   ACCEPT,
   action,
@@ -12,6 +14,7 @@ import {
   tableName,
   transactionType,
 } from '../utils/constants';
+import Strings from '../utils/Strings';
 import {
   checkAttachmentInLocalDb,
   checkEquipmentInLocalDb,
@@ -25,14 +28,9 @@ import {
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
 import NetInfo from '@react-native-community/netinfo';
-import { EventRegister } from 'react-native-event-listeners';
-
-
 
 export const uploadTransactions = async (
 ) => {
-  // console.log('hiiiiiiiiii')
-
   
   try {
     const isConnected = await NetInfo.fetch().then(
@@ -44,18 +42,17 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
-    // console.log('hiiiiiiiiii')
     while (true) {
       let transaction = await getTransactions();
       transaction = transaction[0] ? transaction[0] : null;
-      // console.log(transaction, 'urdujbdvujdujbdujb')
+      console.log(transaction, 'running transaction')
       if (!transaction) {
-        // console.log('All transactions synced');
+        console.log('All transactions synced');
         break;
       }
 
       try {
-        // console.log('Processing:1', transaction.transaction_id);
+        console.log('Processing:1', transaction.transaction_id);
 
         const {
           bodyData,
@@ -63,39 +60,48 @@ export const uploadTransactions = async (
           clientUuid,
           fetchOptions,
         } = await buildPayload(transaction, getToken());
-        // console.log('Processing:2', transaction.transaction_id);
+        console.log(transType,
+          clientUuid,
+          fetchOptions,'api_body')
+        console.log('Processing:2', transaction.transaction_id);
         
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        // console.log('Processing:3', response, transaction.transaction_id);
+        console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
           throw new Error(
             `API failed for ${transaction.transaction_id}`,
           );
         }
-        const isValid = await validateTransaction(transaction, transType);
+        // const isValid = await validateTransaction(transaction, transType);
         // console.log(isValid,'u4egfujbefugeuje')
         // if (!isValid) {
         //   continue; // Skip safely
         // }
-// console.log('Processing:4', transaction.transaction_id);
+console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
-        // console.log('Processing:5', result, transaction.transaction_id);
         try{
+
+        const baseData = result?.data ?? result ?? null;
+        const dataToPass =
+          transType === transactionType?.TYPE_ADD_STEP_COMPLETE && result?.workflow_response?.length
+            ? { ...baseData, workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }
+            : baseData;
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
-          result?.data ?? result ?? null,
+          dataToPass,
           clientUuid,
           transType,
           transaction.table_name,
+          transaction?.transaction_data
         );
       }catch(err){
-        // console.log(err,'ytefgefugueguegu')
+        console.log(err,'transactionUploader_console')
       }
-        // console.log('ProcessingCompleted:6', transaction.transaction_id);
+        console.log('ProcessingCompleted:6', transaction.transaction_id);
 
       } catch (err) {
         GconsoleLog(
@@ -111,7 +117,12 @@ export const uploadTransactions = async (
   } catch (error) {
     GconsoleLog('Sync error:', error);
   } finally {
-    // console.log('Processing:finally')
+    console.log('Processing:finally')
+
+    // resetAllWorkOrdersFromStore();
+    // await fetchOpenWoList()
+
+    
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
     // EventRegister.emit('check-sync-status');
@@ -251,6 +262,22 @@ const buildPayload = async (transaction, token) => {
 
     transType = transactionType?.UPDATE_WO_STATUS;
 
+  } else if (transaction.table_name === tableName?.contact) {
+    
+    bodyData = jsonData;
+    transType = transaction.transaction_type === transactionType?.TYPE_ADD
+      ? transactionType?.TYPE_ADD_CONTACT
+      : transactionType?.TYPE_EDIT_CONTACT;
+
+  } else if (transaction.table_name === tableName?.update_workorder_primary_contact) {
+
+    transType = transactionType?.UPDATE_WO_PRIMARY_CONTACT;
+
+  } else if (transaction.table_name === tableName?.update_customer_primary_contact) {
+
+    bodyData = jsonData;
+    transType = transactionType?.UPDATE_CUSTOMER_PRIMARY_CONTACT;
+
   } else if (transaction.table_name === tableName?.memory_board_note) {
 
     bodyData = jsonData;
@@ -349,7 +376,8 @@ const buildPayload = async (transaction, token) => {
     apiMethod = APIMETHODS.DELETE;
   } else if (
     transType === transactionType?.TYPE_UPDATE_EQUIPMENT_WORKLFLOW ||
-    transType === transactionType?.UPDATE_WO_STATUS
+    transType === transactionType?.UPDATE_WO_STATUS ||
+    transType === transactionType?.UPDATE_WO_PRIMARY_CONTACT
   ) {
     apiMethod = APIMETHODS.PUT;
   }
@@ -383,8 +411,7 @@ const buildPayload = async (transaction, token) => {
 
 
 const validateTransaction = async (transaction, transType) => {
-  const clientId = transaction.client_id;
-  const indexId = transaction.index_id;
+  const clientId = transaction?.client_id;
 
   /* ===============================
      DELETE ATTACHMENT CHECK
@@ -516,21 +543,21 @@ const validateTransaction = async (transaction, transType) => {
   /* ===============================
      EMPTY TRANSACTION CHECK
   ================================ */
-  if (transaction.transaction_data) {
-    try {
-      const transactionData = JSON.parse(
-        transaction.transaction_data || '{}',
-      );
+  // if (transaction.transaction_data) {
+  //   try {
+  //     const transactionData = JSON.parse(
+  //       transaction.transaction_data || '{}',
+  //     );
 
-      if (Object.keys(transactionData).length === 0) {
-        await DeleteTransactionTransactionUploader(clientId);
-        return false;
-      }
-    } catch (error) {
-      GconsoleLog('Transaction JSON parse failed');
-      return false;
-    }
-  }
+  //     if (Object.keys(transactionData).length === 0) {
+  //       await DeleteTransactionTransactionUploader(clientId);
+  //       return false;
+  //     }
+  //   } catch (error) {
+  //     GconsoleLog('Transaction JSON parse failed');
+  //     return false;
+  //   }
+  // }
 
   return true;
 };

@@ -48,6 +48,7 @@ import { filterAttachmentsByType, resolveImageSource } from '../../../components
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
+import NetInfo from '@react-native-community/netinfo';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -200,7 +201,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
     al.is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS INTEGER) = al.attachment_id
+    ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
@@ -296,6 +301,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
        equipmentManuals?.equipment_id == route?.params?.equipmentId &&
        equipmentManuals?.manuals?.length > 0
       ){
+      return;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      setEquipmentManuals({
+        manuals: [],
+      })
       return;
     }
     setEquipmentManuals({});

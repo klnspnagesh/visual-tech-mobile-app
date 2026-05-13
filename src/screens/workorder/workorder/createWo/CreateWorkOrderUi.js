@@ -28,6 +28,7 @@ import {
   createworkorderUI_keys,
   getCountryCodeFromName,
   notesTagsTypes,
+  transactionType,
   workorderErrorModal,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
@@ -111,7 +112,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnWorkorderId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
@@ -342,7 +343,11 @@ const roundUpToNextHalfHour = timeString => {
     const formattedscheduledTime = roundUpToNextHalfHour(
       CombinedScheduledTime.format('hh:mm A')
     );
-
+    const newWorkorder = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
+    let existed_uuid = '';
+    if(!newWorkorder){
+      existed_uuid = await getUUidBasedOnWorkorderId(route?.params?.sono);
+    }
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
         acc[field?.master_field] = field?.value || '';
@@ -378,7 +383,9 @@ const roundUpToNextHalfHour = timeString => {
         contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
           ? customerContact?.contact_id ?? 0
           : 0,
-        uuid_id: uuid,
+        uuid_id: newWorkorder
+          ? uuid
+          : existed_uuid,
         show_on_grid: true,
         work_order_type:
           workOrderData?.work_order_type ||
@@ -397,7 +404,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);      
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);   
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -500,8 +507,10 @@ const roundUpToNextHalfHour = timeString => {
           }
         }
       }
-      const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
-      let result = null;
+      const automation_workflows = res?.data?.workOrderResponse?.data?.autoworkflows
+      const autoWkflwData = Array.isArray(automation_workflows)
+        ? automation_workflows : [];
+      
 
       autoWkflwData?.flatMap(async innerArray => {
         await insertWorkflowData(innerArray);
@@ -927,7 +936,7 @@ const resolveScheduledDate = (scheduledValue) => {
             });
  
             // 7️⃣ Fetch contact details if available
-            if (workOrderDetails.contact_id > 0) {
+            if (workOrderDetails.contact_id) {
               const Contactitem = await customerContactEdit(workOrderDetails.contact_id);
               const formattedPhone = await fetchFormattedPhone(Contactitem[0]);
               setcustomerContact(

@@ -3,12 +3,13 @@ import {
   ACCEPT,
   APIMETHODS,
   notesTagsTypes,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
-  getTransactionIdFun,
-  insertTransactionFun,
-  UpdateTransactionFun,
+  insertTransactionFromObject,
+  priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import db from '../sqlDatabase/SqliteMainDb';
 import {
@@ -107,9 +108,10 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       return;
     }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
- 
+    const sponsor_id = inpObj?.sponsor_id ?? useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
     const baseObj = {
-      sponsor_id: inpObj?.sponsor_id,
+      sponsor_id: sponsor_id,
       attachment_id: inpObj?.uuid_uuid, // temporary UUID
       primary: 0,
       created_by: inpObj?.created_by,
@@ -154,6 +156,7 @@ const insertAttachmentLinksfirsttime = async inpObj => {
     // 🔥 build objects once
     const localattachmentLinks = refs.map(r => ({
       ...baseObj,
+      primary: r?.primary == 1 ? r?.primary : baseObj?.primary,
       reference_id: r.id,
       reference_type: r.type,
     }));
@@ -190,31 +193,25 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
     const requestUrl =
       Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
 
-    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-    const results = await insertTransactionFun(
-      'attachment',
-      'Add',
-      0,
-      inpObj?.isConnected,
-      inpObj?.uuid_uuid,
-      requestUrl,
-      newObj,
-      inpObj?.isConnected,
-    );
-    const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
-    await UpdateTransactionIdInUUID(
-      transId[0]?.transaction_id,
-      inpObj?.uuid_uuid,
-    );
+    const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
+    const transaction_object = {
+      table_name: tableName?.attachment,
+      transaction_type: transactionType?.TYPE_ADD,
+      server_sync: false,
+      client_id: inpObj?.uuid_uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(newObj),
+      priority: priorityValc(transactionType?.TYPE_ADD),
+    }
     UpdatedDBStatus = await insertOrUpdateAttachment(
       inpObj,
       handleAttachmentTable,
       inpObj?.isConnected
     );
     await insertAttachmentLinksfirsttime(inpObj)
-    if (results.rowsAffected > 0) {
-     
-      await selectUUID();
+    if (newObj?.reference_type === notesTagsTypes.work_order_step || newObj?.reference_type === notesTagsTypes.work_order) {
+
+      getWoStatsBasedOnId(MathTruncStringHandler(newObj?.work_order_id), { attachment: true });
     }
     // 🔒 Separated try-catch for the fetch block
 
@@ -239,6 +236,11 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         );
         return false;
       }
+    } else {
+      insertTransactionFromObject(transaction_object, null, inpObj?.isConnected);
+    }
+    if (!res?.success && netState.isConnected) {
+      insertTransactionFromObject(transaction_object, null, inpObj?.isConnected);
     }
     if (res?.success) {
       const attachmentData = res?.data?.attachment?.attachResponses;
@@ -257,29 +259,18 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
         inpObj?.uuid_uuid,
         handleAttachmentTable,
       );
-  if (Array.isArray(res?.data?.attachment?.attachment_link)) {
-         for (const attachLink of res?.data?.attachment?.attachment_link) {
-           await updateAttachmentLink(attachLink,inpObj?.uuid_uuid);
-         }
-       }
-      if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
-        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(MathTruncStringHandler(attachmentData?.work_order_id), { attachment: true });
+      if (Array.isArray(res?.data?.attachment?.attachment_link)) {
+        for (const attachLink of res?.data?.attachment?.attachment_link) {
+          await updateAttachmentLink(attachLink, inpObj?.uuid_uuid);
+        }
       }
-      await UpdateTransactionFun(
-        inpObj?.isConnected,
-        attachmentData?.attachment_id != null
-          ? Number(attachmentData?.attachment_id)
-          : 0,
-        inpObj?.uuid_uuid,
-        res?.data ? JSON.stringify(res?.data) : null,
-      );
-
-      await UpdateTransactionInUUID(
-        res?.data?.attachment,
-        transId[0]?.transaction_id,
-        inpObj?.uuid_uuid,
-      );
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_transaction_id: res?.data?.attachment?.mobileTranslog?.transaction_id,
+        server_sync: true,
+        server_id: attachmentData?.attachment_id,
+        transaction_data: JSON.stringify(attachmentData)
+      }, res?.data?.attachment?.uuidResponse, inpObj?.isConnected);
 
       return res;
     } else if (
@@ -321,14 +312,13 @@ const selectUUID = async () => {
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
-     addTransactionInUUID('', inpObj?.uuid_id);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
-
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const UpdatedObject = {
-      workorder_step_id: MathTruncHandler(inpObj.workorder_step_id),
+      workorder_step_id: MathTruncStringHandler(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
-      workorder_workflow_id: MathTruncHandler(inpObj?.workorder_workflow_id),
+      workorder_workflow_id: MathTruncStringHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result ?? null,
       reference_type: notesTagsTypes.work_order_workflow_step,
@@ -336,16 +326,20 @@ export const UpdateWorkorderstep = async inpObj => {
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
-     insertTransactionFun(
-      'step complete',
-      'Add',
-      inpObj.workorder_step_id, // Zero
-      false,
-      inpObj?.uuid_id, // Client-UUID
-      requestUrl,
-      UpdatedObject,
-      0,
-    );
+    const transaction_object = {
+      table_name: tableName?.step_complete,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: inpObj?.uuid_id,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(UpdatedObject),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+
+    if(!isConnected){
+      await insertTransactionFromObject(transaction_object);
+      return;
+    }
 
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
@@ -358,15 +352,15 @@ export const UpdateWorkorderstep = async inpObj => {
         JSON.stringify(UpdatedObject),
       )
       .then(resp => resp.json())
-      .then(async resJson => {
+      .then(async resJson => { 
         if (resJson.success === true) {
-           UpdateTransactionFun(
-            resJson?.data !== null ? true : false,
-            inpObj?.workorder_step_id,
-            inpObj?.uuid_id, // Client-TransactionId
-            JSON.stringify(resJson?.data),
-          );
+          await insertTransactionFromObject({
+          ...transaction_object,
+          server_sync: true,
+          server_id: resJson?.data?.work_order_workflow_step_id,
+        });
         } else {
+          await insertTransactionFromObject(transaction_object);
         }
         return resJson;
       });
@@ -378,10 +372,9 @@ export const UpdateWorkorderstep = async inpObj => {
 
 export const UpdateWorkorderstepsInput = async inpObj => {
   try {
-     addTransactionInUUID('', inpObj?.uuid_id);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_step/update';
-
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const UpdatedObject = {
       workorder_step_id: MathTruncHandler(inpObj.workorder_step_id),
       workorder_id: inpObj?.workorder_id,
@@ -393,16 +386,18 @@ export const UpdateWorkorderstepsInput = async inpObj => {
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
-     insertTransactionFun(
-      'step complete',
-      'Add',
-      inpObj.workorder_step_id, // Zero
-      false,
-      inpObj?.uuid_id, // Client-UUID
-      requestUrl,
-      UpdatedObject,
-      0,
-    );
+    const transaction_object = {
+      table_name: tableName?.step_complete,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: inpObj?.uuid_id,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(UpdatedObject),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object);
+    }
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
@@ -416,13 +411,13 @@ export const UpdateWorkorderstepsInput = async inpObj => {
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success === true) {
-          await UpdateTransactionFun(
-            resJson?.data !== null ? true : false,
-            inpObj?.workorder_step_id,
-            inpObj?.uuid_id, // Client-TransactionId
-            JSON.stringify(resJson?.data),
-          );
+          await insertTransactionFromObject({
+            ...transaction_object,
+            server_sync: true,
+            server_id: resJson?.data?.work_order_workflow_step_id,
+          });
         } else {
+          await insertTransactionFromObject(transaction_object);
         }
         return resJson;
       });
@@ -438,14 +433,14 @@ export const updateLocalDbWorkOrderStep = async (
   choiceResult,
 ) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  if (!isConnected) {
+  if (!isConnected && typeof choiceResult !== 'object') {
     choiceResult = {
       choice_result: Number(choiceResult),
       work_order_workflow_ids: [],
       workflows_name: [],
-    }
+    };
   }
-  choiceResult = choiceResult ? JSON.stringify(choiceResult) : choiceResult
+  choiceResult = choiceResult ? JSON.stringify(choiceResult) : choiceResult;
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -461,54 +456,6 @@ export const updateLocalDbWorkOrderStep = async (
   });
 };
 
-export const deleteTagAsync = async (tagId, isConnected, tagData, uuidNo) => {
-  try {
-    const requestUrl = Environment.ninePackUrl + `/tag/${tagId}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Tag Delete',
-      'Delete',
-      tagId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Tag: `Delete${tagId}`},
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
-    if (isConnected) {
-      // Online mode
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              tagId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {
-          throw new Error('Failed to delete tag online');
-        });
-
-      return res;
-    } else {
-      // Assuming you have a function to handle offline delete operations
-      return {success: true, offline: true};
-    }
-  } catch (error) {
-    return {success: false, error: error.message};
-  }
-};
 
 export const deleteWorkFlowAsync = async (
   workflow_id,
@@ -523,17 +470,20 @@ export const deleteWorkFlowAsync = async (
       `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'workorder_workflow Delete',
-      'Delete',
-      work_order_workflow_id,
-      false,
-      uuidNo,
-      requestUrl,
-      {work_order_workflow: `Delete${work_order_workflow_id}`},
-      isConnected,
-    );
+    const transactionData = {work_order_workflow: `Delete${work_order_workflow_id}`}
+    const transaction_object = {
+      table_name: tableName?.workorder_workflow_Delete,
+      transaction_type: transactionType.TYPE_DELETE,
+      server_sync: false,
+      client_id: work_order_workflow_id,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(transactionType.TYPE_DELETE),
+    }
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object);
+      return;
+    }
     const headers = {
       'Content-Type': CONTENT_TYPE,
       Accept: ACCEPT,
@@ -542,13 +492,8 @@ export const deleteWorkFlowAsync = async (
     const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
-        if (resJson.success) {
-          await UpdateTransactionFun(
-            isConnected,
-            work_order_workflow_id, // zero
-            uuidNo, // Client-TransactionId
-            JSON.stringify(resJson),
-          );
+        if (resJson.success || resJson === 'Deleted successfully') {
+          insertTransactionFromObject({...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson)});
         }
         return resJson;
       })
@@ -633,7 +578,7 @@ export const DeleteOfflineCreatedWorkflow = async (
   });
 };
 
-export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
+export const DeleteTransactionforWorkFlowDeleteTag = wowfId => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -655,7 +600,7 @@ export const DeleteTransactionforWorkFlowDeleteTag = index_id => {
                 continue; // Skip this iteration
               }
 
-              if (json?.referenceId === index_id) {
+              if (json?.referenceId === wowfId) {
                 await DeleteTransactionTransactionUploader(clientId);
               } else {
                 continue; // Skip this iteration
@@ -864,6 +809,14 @@ export const workflowApiCall = async (
   try {
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/addWorkflowSumamryUuid';
+    const transaction_object = {
+      table_name: tableName?.work_order_workflow,
+      transaction_type: transactionType.TYPE_ADD,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(request_body),
+      priority: priorityValc(transactionType.TYPE_ADD),
+      server_sync: true,
+    }
     const res = await fetch(requestUrl, {
       method: APIMETHODS.POST,
       headers: {
@@ -876,24 +829,14 @@ export const workflowApiCall = async (
       .then(resp => resp.json())
       .then( resJson => {
         if (resJson.success) {
-          const res = resJson?.workflow?.workflowData?.map(
-            (data, index) => {
-               UpdateTransactionFun(
-                isConnected,
-                data?.WoWorkflow != null &&
-                  data?.WoWorkflow?.work_order_workflow_id != null
-                  ? Number(data?.WoWorkflow?.work_order_workflow_id)
-                  : 0, // zero
-                  uuid_id,
-                data ? JSON.stringify(data) : null,
-              );
-
-               UpdateTransactionInUUID(
-                data,
-                transId[0].transaction_id, // Client-TransactionId
-                uuid_id
-              );
-            },
+          resJson?.workflow?.workflowData?.map(async (data, index) => {
+            await insertTransactionFromObject({
+              ...transaction_object,
+              client_id: data?.WoWorkflow?.uuid,
+              // server_transaction_id: responseData?.data?.mobileTranslog?.transaction_id,
+              server_id: data?.WoWorkflow?.work_order_workflow_id,
+            });
+          },
           );
         }
 
@@ -965,27 +908,18 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-    await addTransactionInUUID(inpObj, uuid);
-
     const requestUrl = Environment.ninePackUrl + '/workorder_workflow/updateLineNumberforWorkflow';
 
-    await insertTransactionFun(
-      'workflow_order',
-      'Edit',
-      0, // Zero
-      isConnected,
-      uuid, // Client-UUID
-      requestUrl,
-      inpObj,
-      isConnected,
-    );
+    const transaction_object = {
+      table_name: tableName?.workflow_order,
+      transaction_type: transactionType.TYPE_EDIT,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(inpObj),
+      priority: priorityValc(transactionType.TYPE_EDIT),
+    }
 
-    const transId = await getTransactionIdFun(uuid);
-
-    await UpdateTransactionIdInUUID(
-      transId[0].transaction_id, // Client-TransactionId
-      uuid,
-    );
     let res;
     if (isConnected) {
       res = await ReactNativeBlobUtil.fetch(
@@ -1001,22 +935,17 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson?.success === true) {
-
-            await UpdateTransactionFun(
-              isConnected ? true : false,
-              null, // zero
-              uuid, // Client-TransactionId
-              resJson ? JSON.stringify(resJson) : null,
-            );
-
-            // await UpdateTransactionInUUID(
-            //   responseData?.data?.tag,
-            //   transId[0].transaction_id,
-            //   uuid,
-            // );
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+            }, null);
+          } else {
+            insertTransactionFromObject(transaction_object, null);
           }
           return resJson;
         });
+    } else {
+      insertTransactionFromObject(transaction_object, null);
     }
     return res;
   } catch (error) {}
@@ -1612,27 +1541,26 @@ export const workflowUpDateStep = async (
 ) => {
   try {
     const isConnected = await InternetConnectionCheck();
-    await addTransactionInUUID('', uuid);
     const requestUrl =
       Environment.ninePackUrl + `/workorder_workflow/upDateStep`;
     const updateStepobj = {
-      woWorkflowid: MathTruncHandler(woWorkflowid),
-      wostepId: MathTruncHandler(wostepId),
+      woWorkflowid: MathTruncStringHandler(woWorkflowid),
+      wostepId: MathTruncStringHandler(wostepId),
       Type: type ? String(type) : '0',
     };
+    const transaction_object = {
+      table_name: tableName?.step_complete,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(updateStepobj),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object);
+    }
 
-    await insertTransactionFun(
-      'step complete',
-      'Add',
-      wostepId, // Zero
-      false,
-      uuid, // Client-UUID
-      requestUrl,
-      updateStepobj,
-      0,
-    );
-
-    const transId = await getTransactionIdFun(uuid);
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
@@ -1647,13 +1575,13 @@ export const workflowUpDateStep = async (
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success === true) {
-            await UpdateTransactionFun(
-              resJson.data !== null ? true : false,
-              wostepId,
-              uuid, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+            ...transaction_object,
+            server_sync: true,
+            server_id: resJson?.data?.work_order_workflow_step_id || wostepId,
+          });
           } else {
+            await insertTransactionFromObject(transaction_object);
           }
           return resJson;
         });
@@ -1674,17 +1602,16 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
     };
-
-    await insertTransactionFun(
-      'workflow_complete',
-      'Add',
-      woWorkflowid, // Zero
-      false,
-      uuidNo, // Client-UUID
-      requestUrl,
-      updateStepobj,
-      0,
-    );
+    const actionType = transactionType.TYPE_ADD
+    const transaction_object = {
+      table_name: tableName?.workflow_complete,
+      transaction_type: actionType,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(updateStepobj),
+      priority: priorityValc(actionType),
+    }
 
     if (isConnected) {
       const res = await ReactNativeBlobUtil.fetch(
@@ -1700,18 +1627,19 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
         .then(resp => resp.json())
         .then(async resJson => {
           if (resJson.success === true) {
-            await UpdateTransactionFun(
-              resJson.data !== null ? true : false,
-              woWorkflowid,
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
+            await insertTransactionFromObject({
+          ...transaction_object,
+          server_sync: true,
+          transaction_data: JSON.stringify(resJson),
+        }, null, isConnected);
           } else {
+            insertTransactionFromObject(transaction_object, null);
           }
           return resJson;
         });
       return res;
     } else {
+      insertTransactionFromObject(transaction_object, null);
       return {};
     }
   } catch (error) {}

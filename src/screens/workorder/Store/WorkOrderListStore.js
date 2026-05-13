@@ -3,6 +3,7 @@ import { immer } from 'zustand/middleware/immer';
 import { shallow } from 'zustand/shallow';
 import { normalizeTime } from '../workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 
 
 export const useWorkOrderListStore = create(
@@ -19,6 +20,13 @@ export const useWorkOrderListStore = create(
     techniciansById: {},
     tagsById: {},
     woStatRenderFlagsById: {},
+    // maps offline UUID assignment_id string → real server assignment_id number after sync
+    forwardedAssignmentIds: {},
+
+    setAssignmentIdForward: (oldId, newId) =>
+      set((state) => {
+        state.forwardedAssignmentIds[String(oldId)] = newId;
+      }),
 
     /**
      * Insert or replace multiple work orders
@@ -28,10 +36,8 @@ export const useWorkOrderListStore = create(
         // ✅ normalize ids (handles assignment_id vs assignmentId)
         const assignmentIdRaw = wo?.assignmentId ?? wo?.assignment_id;
         const woIdRaw = wo?.id ?? wo?.work_order_id;
-
-        const assignmentId = Number(assignmentIdRaw);
-        const woId = Number(woIdRaw);
-
+        const assignmentId = MathTruncStringHandler(assignmentIdRaw);
+        const woId = MathTruncStringHandler(woIdRaw);
         if (!assignmentId) return;
 
         const {
@@ -53,12 +59,10 @@ export const useWorkOrderListStore = create(
           scheduled_time:
             normalizeTime(wo?.Technician?.[0]?.scheduled_time) || '00:00:00Z',
         };
-
         // ✅ UPSERT in main list
         const idx = state.allWoAssignAndWoIds.findIndex(
-          (item) => Number(item.assignmentId) === assignmentId
+          (item) => MathTruncStringHandler(item.assignmentId) == assignmentId
         );
-
         if (idx === -1) {
           state.allWoAssignAndWoIds.push(listItem);
         } else {
@@ -71,9 +75,8 @@ export const useWorkOrderListStore = create(
 
         // // ✅ UPSERT in master list too
         const midx = state.allWoAssignAndWoIdsMaster.findIndex(
-          (item) => Number(item.assignmentId) === assignmentId
+          (item) => MathTruncStringHandler(item.assignmentId) == assignmentId
         );
-
         if (midx === -1) {
           state.allWoAssignAndWoIdsMaster.push({ ...listItem }); // clone so not same ref
         } else {
@@ -84,12 +87,11 @@ export const useWorkOrderListStore = create(
         }
         // ✅ Upsert normalized entities (this part was already fine)
         state.workOrdersById[assignmentId] = metaFields;
-
         state.assignments[assignmentId] = {
           woId,
           customerId: Customer?.id,
           contactId: contact?.contact_id,
-          equipmentIds: equipments.map((e) => Number(e.equipment_id)),
+          equipmentIds: equipments.map((e) => MathTruncStringHandler(e.equipment_id)),
           noteIds: notes.map((n) => n.note_id),
           attachmentIds: attachments.map((a) => a.id),
           technicianIds: Technician.map((t) => t.assignment_id),
@@ -100,7 +102,7 @@ export const useWorkOrderListStore = create(
         if (contact?.contact_id) state.contactsById[contact.contact_id] = contact;
 
         tags.forEach((t) => (state.tagsById[t.id] = t));
-        equipments.forEach((e) => (state.equipmentsById[Number(e.equipment_id)] = e));
+        equipments.forEach((e) => (state.equipmentsById[MathTruncStringHandler(e.equipment_id)] = e));
         notes.forEach((n) => (state.notesById[n.note_id] = n));
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
@@ -146,10 +148,10 @@ export const useWorkOrderListStore = create(
 
         // Also remove from main list
         state.allWoAssignAndWoIds = state.allWoAssignAndWoIds.filter(
-          (item) => Number(item.assignmentId) !== Number(assignmentId)
+          (item) => MathTruncStringHandler(item.assignmentId) !== MathTruncStringHandler(assignmentId)
         );
         state.allWoAssignAndWoIdsMaster = state.allWoAssignAndWoIdsMaster.filter(
-          (item) => Number(item.assignmentId) !== Number(assignmentId)
+          (item) => MathTruncStringHandler(item.assignmentId) !== MathTruncStringHandler(assignmentId)
         );
         // Note: we do NOT remove from master list to preserve original data for transformations
       }),
@@ -195,20 +197,19 @@ export const useWorkOrderListStore = create(
       set((state) => {
         notesArray.forEach(note => {
           if (!note || note.note_id == null) return;
-          const id = Number(note.note_id);
+          const id = MathTruncStringHandler(note.note_id);
           state.notesById[id] = note;
         });
         // After upserting notes, ensure the assignment's noteIds are in sync
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
           return String(assignment.woId) === String(woId);
         });
-
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
           const existingNoteIds = new Set(assignment.noteIds);
           notesArray.forEach(note => {
             if (note && note.note_id != null) {
-              existingNoteIds.add(Number(note.note_id));
+              existingNoteIds.add(MathTruncStringHandler(note.note_id));
             }
           });
           state.assignments[assignmentId] = {
@@ -221,7 +222,7 @@ export const useWorkOrderListStore = create(
       }),
     deleteNoteById: (noteId, woId) =>
       set((state) => {
-        const id = Number(noteId);
+        const id = MathTruncStringHandler(noteId);
         delete state.notesById[id];
 
         // After deleting the note, ensure the assignment's noteIds are in sync
@@ -233,7 +234,7 @@ export const useWorkOrderListStore = create(
           const [assignmentId, assignment] = assignmentEntry;
           state.assignments[assignmentId] = {
             ...assignment,
-            noteIds: assignment.noteIds.filter(nid => Number(nid) !== id),
+            noteIds: assignment.noteIds.filter(nid => MathTruncStringHandler(nid) != id),
           };
         } else {
           console.warn(`No assignment found for woId ${woId} when deleting note.`);
@@ -245,7 +246,7 @@ export const useWorkOrderListStore = create(
       set((state) => {
         if (!tag || tag.id == null) return;
 
-        const tagId = Number(tag.id);
+        const tagId = MathTruncStringHandler(tag.id);
         state.tagsById[tagId] = tag;
 
         // After upserting tag, ensure the assignment's tagIds are in sync
@@ -269,7 +270,7 @@ export const useWorkOrderListStore = create(
 
     deleteTagById: (tagId, woId) =>
       set((state) => {
-        const id = Number(tagId);
+        const id = MathTruncStringHandler(tagId);
         delete state.tagsById[id];
 
         const woIdStr = String(woId);
@@ -279,7 +280,7 @@ export const useWorkOrderListStore = create(
             if (String(assignment.woId) === woIdStr) {
               state.assignments[assignmentId] = {
                 ...assignment,
-                tagIds: assignment.tagIds.filter(tid => Number(tid) !== id),
+                tagIds: assignment.tagIds.filter(tid => MathTruncStringHandler(tid) !== MathTruncStringHandler(id)),
               };
             }
           }
@@ -291,13 +292,13 @@ export const useWorkOrderListStore = create(
         if (!equipmentsArray?.length) return;
 
         const incoming = equipmentsArray.filter(
-          e => e?.equipment_id != null && !state.equipmentsById[Number(e.equipment_id)]
+          e => e?.equipment_id != null && !state.equipmentsById[MathTruncStringHandler(e.equipment_id)]
         );
 
         if (!incoming.length) return;
 
         incoming.forEach(equipment => {
-          state.equipmentsById[Number(equipment.equipment_id)] = equipment;
+          state.equipmentsById[MathTruncStringHandler(equipment.equipment_id)] = equipment;
         });
 
         const assignmentEntry = Object.entries(state.assignments).find(
@@ -307,7 +308,7 @@ export const useWorkOrderListStore = create(
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
           const existingIds = new Set(assignment.equipmentIds || []);
-          incoming.forEach(e => existingIds.add(Number(e.equipment_id)));
+          incoming.forEach(e => existingIds.add(MathTruncStringHandler(e.equipment_id)));
           state.assignments[assignmentId] = {
             ...assignment,
             equipmentIds: Array.from(existingIds),
@@ -318,7 +319,7 @@ export const useWorkOrderListStore = create(
     upsertEquipmentById: (equipment, woId) =>
       set((state) => {
         if (!equipment || equipment.equipment_id == null) return;
-        const id = Number(equipment.equipment_id);
+        const id = MathTruncStringHandler(equipment.equipment_id);
 
         state.equipmentsById[id] = equipment;
 
@@ -348,7 +349,7 @@ export const useWorkOrderListStore = create(
     upsertContactById: (contact, work_order_id) =>
       set((state) => {
         if (!contact || contact.contact_id == null) return;
-        const id = Number(contact.contact_id);
+        const id = MathTruncStringHandler(contact.contact_id);
 
         state.contactsById[id] = contact;
 
@@ -370,14 +371,14 @@ export const useWorkOrderListStore = create(
 
     deleteContactById: (contactId, custId) =>
       set((state) => {
-        const id = Number(contactId);
+        const id = MathTruncStringHandler(contactId);
         delete state.contactsById[id];
 
         const woIdStr = String(custId);
 
         Object.entries(state.assignments).forEach(
           ([assignmentId, assignment]) => {
-            if (String(assignment.customerId) === woIdStr) {
+            if (String(assignment.customerId) == woIdStr) {
               assignment.contactId = null; // Assuming one contact per assignment
             }
           }
@@ -386,7 +387,7 @@ export const useWorkOrderListStore = create(
 
     deleteEquipmentById: (equipmentId, woId) =>
       set((state) => {
-        const id = Number(equipmentId);
+        const id = MathTruncStringHandler(equipmentId);
         delete state.equipmentsById[id];
 
         const woIdStr = String(woId);
@@ -394,7 +395,7 @@ export const useWorkOrderListStore = create(
         Object.entries(state.assignments).forEach(
           ([assignmentId, assignment]) => {
             if (String(assignment.woId) === woIdStr) {
-              const updatedIds = assignment.equipmentIds.filter(eid => Number(eid) !== id);
+              const updatedIds = assignment.equipmentIds.filter(eid => MathTruncStringHandler(eid) != id);
               assignment.equipmentIds = updatedIds;
               state.workOrdersById[assignmentId] = {
                 ...state.workOrdersById[assignmentId],
@@ -434,6 +435,7 @@ export const useWorkOrderListStore = create(
         state.allWoAssignAndWoIds = [];
         state.allWoAssignAndWoIdsMaster = [];
         state.woStatRenderFlagsById = {};
+        state.forwardedAssignmentIds = {};
       });
     },
   }))

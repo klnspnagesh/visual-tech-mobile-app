@@ -27,7 +27,8 @@ import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderofflin
 import { SubNavigation } from '../navigation/SubNavigation';
 import useLabourStore from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
-import { isTablet, scale } from '../utils/Responsive';
+import { isTablet } from '../utils/Responsive';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 
 
 // --------------------------------------------------
@@ -115,6 +116,25 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   };
 
   const IS_LARGE_SCREEN = layout.width > 500;
+
+  const initialAssignmentId = route?.params?.params?.assignmentId ?? route?.params?.assignmentId;
+
+  const forwardedAssignmentId = useWorkOrderListStore(
+    state => state.forwardedAssignmentIds?.[String(initialAssignmentId)],
+  );
+
+  useEffect(() => {
+    if (!forwardedAssignmentId) return;
+    const newWoId = useWorkOrderListStore.getState().assignments[forwardedAssignmentId]?.woId;
+    const interfaceNumber = useWorkOrderListStore.getState().workOrdersById[forwardedAssignmentId]?.interfacenumber;
+
+    setParams(prev => ({
+      ...prev,
+      ...(newWoId ? { sono: newWoId } : {}),
+      ...(interfaceNumber ? { interfacenumber: interfaceNumber } : {}),
+      assignmentId: forwardedAssignmentId,
+    }));
+  }, [forwardedAssignmentId]);
 
   // ---------- params sync ----------
   useEffect(() => {
