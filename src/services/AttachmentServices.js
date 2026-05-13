@@ -1,9 +1,11 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status } from "../utils/constants";
+import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
 import { Image, Video } from 'react-native-compressor';
 import { generateUuidGlobal } from './Uuid';
-import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { getTransactionIdFun, insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { UpdateTransactionFun } from './DbInteractor';
+import { EventRegister } from 'react-native-event-listeners';
 import db from '../sqlDatabase/SqliteMainDb';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
 import NetInfo from '@react-native-community/netinfo';
@@ -13,7 +15,6 @@ import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTrun
 import { getToken } from '../store/globalStore';
 import RNFS from 'react-native-fs';
 import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
-import { enqueueUpload, getUploadQueue, removeFromQueue } from './UploadQueue';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
@@ -266,71 +267,83 @@ const MIME_BY_EXT = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 };
 
-// Saves a local-only attachment record and adds the upload to the offline queue.
+// Saves a local-only attachment record and queues the upload via the Transactions table.
 // Returns the same shape as uploadMediaToBlob so callers can show the item immediately.
 const _buildPendingRecord = async (localUri, meta) => {
-  const uuid     = meta.uuid_uuid ?? await generateUuidGlobal();
-  const rawExt   = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
-  const ext      = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
-  const mime     = MIME_BY_EXT[rawExt] ?? 'application/octet-stream';
-  const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
-// ── Create Offline UUID Transaction ─────────────────────
-const requestUrl =
-  Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
+  const uuid    = meta.uuid_uuid ?? await generateUuidGlobal();
+  const isVideo = meta.is_video === true;
+  const rawExt  = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
+  const ext     = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
+  const mime    = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+  const fileName = isVideo
+    ? `${meta.reference_id}_${uuid}_video.mp4`
+    : `${meta.reference_id}_${uuid}_media.${ext}`;
 
-const transactionPayload = {
-  file_type: mime,
-  filename: fileName,
-  work_order_id: Number(meta.work_order_id || meta.reference_id),
-  reference_id: Number(meta.reference_id),
-  reference_type: meta.reference_type,
-  uuid_uuid: uuid,
-  device_local_db_id: 2,
-  action: APIMETHODS.POST,
-};
-
-try {
-  await addTransactionInUUID(transactionPayload, uuid);
-
-  await insertTransactionFun(
-    'attachment',
-    'Add',
-    0,
-    false,
-    uuid,
-    requestUrl,
-    transactionPayload,
-    0,
-  );
-
-  const transRes = await getTransactionIdFun(uuid);
-
-  const transactionId = transRes?.[0]?.transaction_id;
-
-  if (transactionId) {
-    await UpdateTransactionIdInUUID(
-      transactionId,
-      uuid,
-    );
+  // Copy to persistent storage — temp camera files in /cache are cleared by Android
+  // when the app is backgrounded, so we need a stable path for the retry upload.
+  let persistedUri = localUri;
+  try {
+    const destPath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+    const srcPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+    await RNFS.copyFile(srcPath, destPath);
+    persistedUri = destPath;
+  } catch (copyErr) {
+    console.warn('[_buildPendingRecord] Could not copy to persistent storage, using original path:', copyErr);
   }
-} catch (e) {
-  console.error('[Offline UUID Transaction Error]', e);
-}
-  const pendingRecord = {
-    attachment_id: uuid,
-    uuid_uuid:     uuid,
-    filename:      fileName,
-    file_name:     fileName,
-    file_type:     mime,
-    path_url:      localUri,
-    original_path_url: localUri,
+
+  const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
+
+  // Store local_uri so TransactionUploader can execute the full SAS blob upload on retry.
+  const transactionPayload = {
+    local_uri:    persistedUri,
+    is_video:     isVideo,
+    file_type:    mime,
+    filename:     fileName,
     work_order_id:  Number(meta.work_order_id || meta.reference_id),
     reference_id:   Number(meta.reference_id),
     reference_type: meta.reference_type,
-    created_date:  `${new Date()}`,
+    uuid_uuid:      uuid,
+    device_local_db_id: 2,
+    action: APIMETHODS.POST,
   };
 
-  await insertAttachment(pendingRecord, localUri, localUri).catch(() => {});
+  const transaction_object = {
+    table_name:       tableName.attachment,
+    transaction_type: transactionType.TYPE_ADD,
+    server_sync:      false,
+    client_id:        uuid,
+    request_uri:      requestUrl,
+    transaction_data: JSON.stringify(transactionPayload),
+    priority:         priorityValc(transactionType.TYPE_ADD),
+  };
+
+  try {
+    // await addTransactionInUUID(transactionPayload, uuid);
+    await insertTransactionFromObject(transaction_object);
+    // const transRes = await getTransactionIdFun(uuid);
+    // const transactionId = transRes?.[0]?.transaction_id;
+    // if (transactionId) {
+    //   await UpdateTransactionIdInUUID(transactionId, uuid);
+    // }
+  } catch (e) {
+    console.error('[Offline UUID Transaction Error]', e);
+  }
+
+  const pendingRecord = {
+    attachment_id:     uuid,
+    uuid_uuid:         uuid,
+    filename:          fileName,
+    file_name:         fileName,
+    file_type:         mime,
+    path_url:          persistedUri,
+    original_path_url: persistedUri,
+    work_order_id:  Number(meta.work_order_id || meta.reference_id),
+    reference_id:   Number(meta.reference_id),
+    reference_type: meta.reference_type,
+    created_date:   `${new Date()}`,
+  };
+
+  await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
   await insertAttachmentLinks([{
     attachment_id:      uuid,
     reference_id:       Number(meta.reference_id),
@@ -341,36 +354,57 @@ try {
     created_date:       `${new Date()}`,
     attachment_link_id: null,
   }]).catch(() => {});
-  await enqueueUpload(localUri, { ...meta, uuid_uuid: uuid });
 
+  console.log({ attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true }, 'ouihoefghusefuefr>>>');
   return { attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true };
 };
 
-// Core upload — no connectivity check. Used by uploadMediaToBlob (online path)
-// and processUploadQueue (retry path).
+// Core upload — no connectivity check. Handles both images and videos.
+// Used by the online path (uploadMediaToBlob) and the offline retry path
+// (uploadPendingBlobAttachment via TransactionUploader).
 const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = null) => {
+  const isVideo = meta.is_video === true;
   let compressedUri;
   try {
-    // ── 1. Compress (images only) ──────────────────────────────────────────
-    const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
-    compressedUri = isImage
-      ? await Image.compress(localUri, { compressionMethod: 'manual', quality: imagequality.CompressQuality })
-      : localUri;
+    // ── 1. Compress ───────────────────────────────────────────────────────
+    if (isVideo) {
+      try {
+        const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+        const stat = await RNFS.stat(cleanPath);
+        const fileSizeMB = stat.size / (1024 * 1024);
+        if (fileSizeMB > 80) {
+          compressedUri = await Video.compress(localUri, { compressionMethod: 'auto' });
+        }
+      } catch (statErr) {
+        // File missing or unreadable — skip compression; the upload step will surface the real error.
+        console.warn('[_uploadToBlobDirect] Could not stat video for compression check:', statErr?.message);
+      }
+    } else {
+      const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
+      if (isImage) {
+        compressedUri = await Image.compress(localUri, { compressionMethod: 'manual', quality: imagequality.CompressQuality });
+      }
+    }
 
-    // ── 2. UUID + filename ─────────────────────────────────────────────────
-    const uuid     = meta.uuid_uuid ?? await generateUuidGlobal();
-    const rawExt   = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
-    const ext      = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
-    const mime     = MIME_BY_EXT[rawExt] ?? 'application/octet-stream';
-    const fileName = `${meta.reference_id}_${uuid}_media.${ext}`;
+    const uploadUri = compressedUri ?? localUri;
 
-    // ── 3. SAS upload URL ──────────────────────────────────────────────────
+    // ── 2. UUID + filename ────────────────────────────────────────────────
+    const uuid   = meta.uuid_uuid ?? await generateUuidGlobal();
+    const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
+    const ext    = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
+    const mime   = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+    const fileName = isVideo
+      ? `${meta.reference_id}_${uuid}_video.mp4`
+      : `${meta.reference_id}_${uuid}_media.${ext}`;
+
+    // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
+    console.log(sasData, 'postMediaAttachByUrl response >>>');
     const { upload_url, blob_url, filename } = sasData;
     if (!upload_url) throw new Error('No upload URL returned from server');
 
-    // ── 4. Upload to Azure (0 → 90%) ──────────────────────────────────────
-    const filePath = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
+    // ── 4. Upload to Azure (0 → 90%) ─────────────────────────────────────
+    const filePath = uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri;
     await uploadFileToAzureBlob(filePath, upload_url, (written, total) => {
       if (total > 0) onProgress?.(Math.round((written / total) * 90));
     });
@@ -404,6 +438,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         attachmentRecord?.path_url,
         attachmentRecord?.attachment_id,
       );
+      console.log(sasUrl, 'getAttachmentSasUrlByPathUrl>>>>')
     } catch (e) {
       console.warn('[uploadMediaToBlob] SAS read URL failed:', e);
     }
@@ -435,6 +470,11 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         .catch(e => console.error('[uploadMediaToBlob] insertAttachment:', e));
     }
 
+
+    if (attachmentRecord?.attachResponses?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.attachResponses?.reference_type === notesTagsTypes.work_order) {
+      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+      getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.attachResponses?.work_order_id), { attachment: true });
+    }
     // If the server returned no attachment_link records, build a minimal one so the
     // getAttachmentByWoId JOIN query can find this record after reload.
     const linksToSave =
@@ -500,33 +540,37 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const mime = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileName = isVideo ? `${meta.reference_id}_${uuid}_video.mp4` : `${meta.reference_id}_${uuid}_media.${ext}`;
     // ── UUID + Transaction Sync ─────────────────────────────
-const requestUrl =
-  Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
+const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
-const transactionPayload = {
-  file_type: mime,
-  filename: fileName,
-  work_order_id: Number(meta.work_order_id ?? meta.reference_id),
-  reference_id: Number(meta.reference_id),
-  reference_type: meta.reference_type,
-  uuid_uuid: uuid,
-  device_local_db_id: 2,
-  action: APIMETHODS.POST,
-};
+    const transactionPayload = {
+      local_uri: localUri,
+      is_video: isVideo,
+      file_type: mime,
+      filename: fileName,
+      work_order_id: Number(meta.work_order_id ?? meta.reference_id),
+      reference_id: Number(meta.reference_id),
+      reference_type: meta.reference_type,
+      uuid_uuid: uuid,
+      device_local_db_id: 2,
+      action: APIMETHODS.POST,
+    };
 
+      const transaction_object = {
+      table_name: tableName.attachment,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionPayload),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+console.log(transaction_object, 'transactionPayload>>>>>')
 try {
   await addTransactionInUUID(transactionPayload, uuid);
 
-  await insertTransactionFun(
-    'attachment',
-    'Add',
-    0,
-    true,
-    uuid,
-    requestUrl,
-    transactionPayload,
-    1,
-  );
+  await insertTransactionFromObject(transaction_object);
+
+
 } catch (e) {
   console.error('[UUID Transaction Insert Error]', e);
 }
@@ -587,22 +631,15 @@ try {
 // ── Update UUID + Transaction Sync ─────────────────────
 try {
   const attachmentResponse = res?.data?.attachment;
-
-  await UpdateTransactionFun(
-    true,
-    attachmentResponse?.attachment_id != null
-      ? Number(attachmentResponse?.attachment_id)
-      : 0,
-    uuid,
-    res?.data ? JSON.stringify(res?.data) : null,
-  );
-
   if (transId) {
-    await UpdateTransactionInUUID(
-      attachmentResponse,
+    await UpdateTransactionFun(
       transId,
-      uuid,
+      res?.data ? JSON.stringify(res?.data) : null,
+      attachmentResponse?.attachment_id != null ? Number(attachmentResponse?.attachment_id) : 0,
+      0,
+      null,
     );
+    await UpdateTransactionInUUID(attachmentResponse, transId, uuid);
   }
 } catch (e) {
   console.error('[UUID Final Sync Error]', e);
@@ -663,54 +700,63 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
 
 export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, maxSizeMB = 1500 } = {}) => {
   const { isConnected } = await NetInfo.fetch();
-  if (!isConnected) return _buildPendingRecord(videoPath, meta);
+  if (!isConnected) return _buildPendingRecord(videoPath, { ...meta, is_video: true });
   return _uploadAttachmentToBlob(videoPath, meta, onProgress, { isVideo: true, maxSizeMB, onSpeed });
 };
 
 /**
- * Retry all queued uploads. Safe to call any time — exits immediately if
- * offline or the queue is empty. Called on network reconnect and app resume.
+ * Called by TransactionUploader when it finds a pending blob attachment
+ * (transaction_data contains a local_uri). Performs the full SAS upload flow
+ * and marks the Transactions row as synced upon success.
  */
-export const processUploadQueue = async () => {
-  const { isConnected } = await NetInfo.fetch();
-  if (!isConnected) return;
-  const queue = await getUploadQueue();
-  if (!queue.length) return;
+export const uploadPendingBlobAttachment = async (transaction) => {
+  try {
+    console.log('Uploading pending blob attachment:', transaction);
+    const jsonData = JSON.parse(transaction.transaction_data);
+    const localUri = jsonData.local_uri;
+    const uuid = jsonData.uuid_uuid;
+    const meta = {
+      uuid_uuid:      uuid,
+      is_video:       jsonData.is_video === true,
+      reference_id:   jsonData.reference_id,
+      reference_type: jsonData.reference_type,
+      work_order_id:  jsonData.work_order_id,
+    };
 
-  for (const item of [...queue]) {
-    try {
-      const pendingUuid = item.meta?.uuid_uuid;
-      const result = await _uploadToBlobDirect(item.localUri, item.meta, null, pendingUuid);
-      if (result?.attachmentRecord) {
-        try {
-  const transRes = await getTransactionIdFun(pendingUuid);
+    const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
+    console.log(result, '_uploadToBlobDirect_uploadToBlobDirect>>>>');
+    if (!result?.attachmentRecord) throw new Error('uploadPendingBlobAttachment: upload returned no record');
 
-  const transactionId = transRes?.[0]?.transaction_id;
-
-  await UpdateTransactionFun(
-    true,
-    result?.attachmentRecord?.attachment_id != null
-      ? Number(result?.attachmentRecord?.attachment_id)
-      : 0,
-    pendingUuid,
-    JSON.stringify(result),
-  );
-
-  if (transactionId) {
-    await UpdateTransactionInUUID(
-      result?.attachmentRecord,
-      transactionId,
-      pendingUuid,
+    await UpdateTransactionFun(
+      transaction.transaction_id,
+      JSON.stringify(result),
+      result.attachmentRecord?.attachment_id ?? 0,
+      0,
+      null,
     );
-  }
-} catch (e) {
-  console.error('[Queue Transaction Finalize Error]', e);
-}
-        await removeFromQueue(pendingUuid);
+    await UpdateTransactionInUUID(result.attachmentRecord, transaction.transaction_id, uuid);
+
+    // Notify Library if it is currently mounted so the pending item is replaced
+    // with the real server record (correct SAS URL → video becomes playable).
+    EventRegister.emit('EventListener for Library add', {
+      ...result.attachmentRecord,
+      file_path:          result.attachmentRecord?.path_url,
+      original_file_path: result.sasUrl,
+      id:                 result.attachmentRecord?.attachment_id,
+      local_id:           uuid,
+    });
+
+    // Clean up the file we copied to DocumentDirectoryPath in _buildPendingRecord.
+    try {
+      const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+      if (cleanPath.startsWith(RNFS.DocumentDirectoryPath)) {
+        await RNFS.unlink(cleanPath).catch(() => {});
       }
-    } catch (e) {
-      console.warn('[processUploadQueue] retry failed for', item.meta?.uuid_uuid, ':', e?.message);
-    }
+    } catch (_) {}
+
+  } catch (e) {
+    console.error('Error in uploadPendingBlobAttachment:', e);
+    throw e;
   }
 };
 

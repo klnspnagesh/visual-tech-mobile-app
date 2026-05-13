@@ -27,6 +27,7 @@ import {
   getTransactions,
   updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
+import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
 
 export const uploadTransactions = async (
@@ -53,6 +54,17 @@ export const uploadTransactions = async (
 
       try {
         console.log('Processing:1', transaction.transaction_id);
+
+        // Blob attachment — needs SAS upload flow, cannot use normal fetch.
+        if (transaction.table_name === tableName?.attachment) {
+          const txData = transaction.transaction_data
+            ? JSON.parse(transaction.transaction_data)
+            : {};
+          if (txData?.local_uri) {
+            await uploadPendingBlobAttachment(transaction);
+            continue;
+          }
+        }
 
         const {
           bodyData,

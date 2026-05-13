@@ -49,7 +49,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers, processUploadQueue } from '../services/AttachmentServices';
+import { syncAttachmentsForCustomers } from '../services/AttachmentServices';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 
 const Tab = createBottomTabNavigator();
@@ -210,7 +210,6 @@ if (!beforeLockTime) {
           });
           await syncAttachmentsForCustomers(res?.data);
           await fetchOpenWoList();
-          processUploadQueue().catch(() => {});
         }
       } catch (error) {
         console.error('[BottomTab] Sync error:', error);

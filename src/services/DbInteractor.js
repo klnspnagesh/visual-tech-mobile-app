@@ -28,7 +28,6 @@ import {
   InsertUpDateRecentViewAfterAsyn,
   upDateRecentViewAfterAsyn,
 } from './MemoryBoardNoteService';
-import {uploadTransactions} from './TransactionUploader';
 import {
   UpdateTransactionInUUID,
   UpdateTransactionInUUIDForWOEquipment,

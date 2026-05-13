@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useContext, useRef } from 'react';
 import NetInfo from '@react-native-community/netinfo';
-import { processUploadQueue } from '../../services/AttachmentServices';
+import { uploadTransactions } from '../../services/TransactionUploader';
 
 const NetworkContext = createContext(false);
 
@@ -20,7 +20,7 @@ export const NetworkProvider = ({ children }) => {
     const unsubscribe = NetInfo.addEventListener(state => {
       const connected = !!state.isConnected && !!state.isInternetReachable;
       if (connected && !prevConnected.current) {
-        processUploadQueue().catch(() => {});
+        // processUploadQueue().catch(() => {});
       }
       prevConnected.current = connected;
       setIsConnected(connected);
