@@ -12,7 +12,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
-import { getToken } from '../store/globalStore';
+import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
 import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -142,7 +142,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     return sasUrl;
   } catch (error) {
     console.error("Error fetching SAS URL:", error);
-    return '';
+    throw error;
   }
 };
 
@@ -242,6 +242,7 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
       'Error during ReactNativeBlobUtil fetch:',
       fetchError.message || fetchError,
     );
+    throw fetchError;
   }
 };
 
@@ -299,8 +300,8 @@ const _buildPendingRecord = async (localUri, meta) => {
     is_video:     isVideo,
     file_type:    mime,
     filename:     fileName,
-    work_order_id:  Number(meta.work_order_id || meta.reference_id),
-    reference_id:   Number(meta.reference_id),
+    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     uuid_uuid:      uuid,
     device_local_db_id: 2,
@@ -337,26 +338,24 @@ const _buildPendingRecord = async (localUri, meta) => {
     file_type:         mime,
     path_url:          persistedUri,
     original_path_url: persistedUri,
-    work_order_id:  Number(meta.work_order_id || meta.reference_id),
-    reference_id:   Number(meta.reference_id),
+    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    reference_id:   MathTruncStringHandler(meta.reference_id),
     reference_type: meta.reference_type,
     created_date:   `${new Date()}`,
   };
 
   await insertAttachment(pendingRecord, persistedUri, persistedUri).catch(() => {});
-  await insertAttachmentLinks([{
-    attachment_id:      uuid,
-    reference_id:       Number(meta.reference_id),
-    reference_type:     meta.reference_type,
-    is_primary:         1,
-    sponsor_id:         null,
-    created_by:         null,
-    created_date:       `${new Date()}`,
-    attachment_link_id: null,
-  }]).catch(() => {});
+    await insertAttachmentLinksfirsttime({
+    uuid_uuid:      uuid,
+    reference_id:   MathTruncStringHandler(meta.reference_id),
+    reference_type: meta.reference_type,
+    work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+    sponsor_id:     meta.sponsor_id ?? null,
+    created_by:     meta.created_by ?? null,
+    created_date:   `${new Date()}`,
+  }).catch(() => {});
 
-  console.log({ attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true }, 'ouihoefghusefuefr>>>');
-  return { attachmentRecord: pendingRecord, sasUrl: localUri, isPending: true };
+  return { attachmentRecord: pendingRecord, sasUrl: persistedUri, isPending: true };
 };
 
 // Core upload — no connectivity check. Handles both images and videos.
@@ -382,7 +381,18 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     } else {
       const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
       if (isImage) {
-        compressedUri = await Image.compress(localUri, { compressionMethod: 'manual', quality: imagequality.CompressQuality });
+        try {
+          const cleanPath = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
+          const fileExists = await RNFS.exists(cleanPath);
+          if (fileExists) {
+            const compressInput = localUri.startsWith('file://') ? localUri : `file://${localUri}`;
+            compressedUri = await Image.compress(compressInput, { compressionMethod: 'manual', quality: imagequality.CompressQuality });
+          } else {
+            console.warn('[_uploadToBlobDirect] Image file not found, skipping compression:', localUri);
+          }
+        } catch (compressErr) {
+          console.warn('[_uploadToBlobDirect] Image compression failed, uploading original:', compressErr?.message);
+        }
       }
     }
 
@@ -399,7 +409,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
     // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
-    console.log(sasData, 'postMediaAttachByUrl response >>>');
     const { upload_url, blob_url, filename } = sasData;
     if (!upload_url) throw new Error('No upload URL returned from server');
 
@@ -413,8 +422,8 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // ── 5. Register in backend ─────────────────────────────────────────────
     const regData = {
       file_type: mime, filename,
-      work_order_id:  Number(meta.work_order_id || meta.reference_id),
-      reference_id:   Number(meta.reference_id),
+      work_order_id:  MathTruncStringHandler(meta.work_order_id || meta.reference_id),
+      reference_id:   MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid:      uuid,
       created_date:   `${new Date()}`,
@@ -438,7 +447,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         attachmentRecord?.path_url,
         attachmentRecord?.attachment_id,
       );
-      console.log(sasUrl, 'getAttachmentSasUrlByPathUrl>>>>')
     } catch (e) {
       console.warn('[uploadMediaToBlob] SAS read URL failed:', e);
     }
@@ -448,7 +456,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     // may normalize or omit them in the response.
     const recordToSave = {
       ...attachmentRecord,
-      reference_id:   attachmentRecord?.reference_id   ?? Number(meta.reference_id),
+      reference_id:   attachmentRecord?.reference_id   ?? MathTruncStringHandler(meta.reference_id),
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
 
@@ -482,7 +490,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         ? attachmentlinkRecords
         : [{
             attachment_id:      attachmentRecord?.attachment_id,
-            reference_id:       Number(meta.reference_id),
+            reference_id:       MathTruncStringHandler(meta.reference_id),
             reference_type:     meta.reference_type,
             is_primary:         1,
             sponsor_id:         attachmentRecord?.sponsor_id,
@@ -495,6 +503,9 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords };
+  } catch (error) {
+    console.error('Error in uploadMediaToBlob:', error);
+    throw error;
   } finally {
     if (compressedUri && compressedUri !== localUri) {
       await RNFS.unlink(compressedUri).catch(() => {});
@@ -547,8 +558,8 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       is_video: isVideo,
       file_type: mime,
       filename: fileName,
-      work_order_id: Number(meta.work_order_id ?? meta.reference_id),
-      reference_id: Number(meta.reference_id),
+      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
       device_local_db_id: 2,
@@ -564,7 +575,6 @@ const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile'
       transaction_data: JSON.stringify(transactionPayload),
       priority: priorityValc(transactionType.TYPE_ADD),
     }
-console.log(transaction_object, 'transactionPayload>>>>>')
 try {
   await addTransactionInUUID(transactionPayload, uuid);
 
@@ -614,8 +624,8 @@ try {
     const regData = {
       file_type: mime,
       filename,
-      work_order_id: Number(meta.work_order_id ?? meta.reference_id),
-      reference_id: Number(meta.reference_id),
+      work_order_id: MathTruncStringHandler(meta.work_order_id ?? meta.reference_id),
+      reference_id: MathTruncStringHandler(meta.reference_id),
       reference_type: meta.reference_type,
       uuid_uuid: uuid,
       created_date: `${new Date()}`,
@@ -625,7 +635,6 @@ try {
       action: APIMETHODS.POST,
     };
     const res = await postMediaAttachForBlob(regData, uuid);
-    console.log(`[_uploadAttachmentToBlob] postMediaAttachForBlob response:`, JSON.stringify(res));
     if (!res?.success) throw new Error(res?.message || 'Failed to register attachment');
     onProgress?.(95);
 // ── Update UUID + Transaction Sync ─────────────────────
@@ -635,7 +644,7 @@ try {
     await UpdateTransactionFun(
       transId,
       res?.data ? JSON.stringify(res?.data) : null,
-      attachmentResponse?.attachment_id != null ? Number(attachmentResponse?.attachment_id) : 0,
+      attachmentResponse?.attachment_id != null ? MathTruncStringHandler(attachmentResponse?.attachment_id) : 0,
       0,
       null,
     );
@@ -660,7 +669,7 @@ try {
 
     const recordToSave = {
       ...attachmentRecord,
-      reference_id: attachmentRecord?.reference_id ?? Number(meta.reference_id),
+      reference_id: attachmentRecord?.reference_id ?? MathTruncStringHandler(meta.reference_id),
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
     await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
@@ -671,7 +680,7 @@ try {
         ? attachmentlinkRecords
         : [{
             attachment_id: attachmentRecord?.attachment_id,
-            reference_id: Number(meta.reference_id),
+            reference_id: MathTruncStringHandler(meta.reference_id),
             reference_type: meta.reference_type,
             is_primary: 1,
             sponsor_id: attachmentRecord?.sponsor_id,
@@ -711,7 +720,6 @@ export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, 
  */
 export const uploadPendingBlobAttachment = async (transaction) => {
   try {
-    console.log('Uploading pending blob attachment:', transaction);
     const jsonData = JSON.parse(transaction.transaction_data);
     const localUri = jsonData.local_uri;
     const uuid = jsonData.uuid_uuid;
@@ -724,7 +732,6 @@ export const uploadPendingBlobAttachment = async (transaction) => {
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
-    console.log(result, '_uploadToBlobDirect_uploadToBlobDirect>>>>');
     if (!result?.attachmentRecord) throw new Error('uploadPendingBlobAttachment: upload returned no record');
 
     await UpdateTransactionFun(
@@ -927,7 +934,7 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
 
         if (!attachments.length) continue;
 
-        const attachmentsWithWoId = attachments.map(a => ({ ...a, work_order_id: Number(workOrderId) }));
+        const attachmentsWithWoId = attachments.map(a => ({ ...a, work_order_id: MathTruncStringHandler(workOrderId) }));
 
         await insertAttachmentLinks(links);
         await originalWoDownLoadAttachments(attachmentsWithWoId);
@@ -969,9 +976,9 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       return;
     }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id);
-
+    const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const baseObj = {
-      sponsor_id: inpObj?.sponsor_id,
+      sponsor_id: inpObj?.sponsor_id || sponsorId,
       attachment_id: inpObj?.uuid_uuid, // temporary UUID
       primary: 0,
       created_by: inpObj?.created_by,
@@ -1012,12 +1019,11 @@ const insertAttachmentLinksfirsttime = async inpObj => {
       default:
         return;
     }
-
     const localattachmentLinks = refs.map(r => ({
       ...baseObj,
       reference_id: r.id,
       reference_type: r.type,
-      primary: r.primary ?? 0,
+      primary: r.primary == 1 ? 1 : 0,
     }));
     // Sequential to avoid race condition: parallel SELECTs all see 0 rows → all INSERT → duplicates
     await insertAttachmentLinks(localattachmentLinks);
@@ -1036,10 +1042,10 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       content: inpObj?.content,
       work_order_id: inpObj.reference_type === notesTagsTypes.equipment ? 0 : isNaN(Number(inpObj.work_order_id))
         ? String(inpObj.work_order_id)
-        : Number(inpObj.work_order_id),
+        : MathTruncStringHandler(inpObj.work_order_id),
       reference_id: isNaN(Number(inpObj.reference_id))
         ? String(inpObj.reference_id)
-        : Number(inpObj.reference_id),
+        : MathTruncStringHandler(inpObj.reference_id),
       reference_type: inpObj.reference_type,
       uuid_uuid: inpObj.uuid_uuid,
       device_local_db_id: 2,
@@ -1115,7 +1121,7 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
       await UpdateTransactionFun(
         inpObj?.isConnected,
         attachmentData?.attachment_id != null
-          ? Number(attachmentData?.attachment_id)
+          ? MathTruncStringHandler(attachmentData?.attachment_id)
           : 0,
         inpObj?.uuid_uuid,
         res?.data ? JSON.stringify(res?.data) : null,

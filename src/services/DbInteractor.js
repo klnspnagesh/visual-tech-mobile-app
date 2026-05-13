@@ -1064,13 +1064,18 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
 
                 let UpdatedData = Object.keys(TransacData).reduce(
                   (acc, key) => {
-                    acc[key] =
-                      typeof TransacData[key] === 'string'
-                        ? TransacData[key].replace(
-                            new RegExp(clientUuid, 'g'),
-                            serverId,
-                          )
-                        : TransacData[key];
+                    // local_uri is a file path on device — never replace server IDs inside it
+                    if (key === 'local_uri') {
+                      acc[key] = TransacData[key];
+                    } else {
+                      acc[key] =
+                        typeof TransacData[key] === 'string'
+                          ? TransacData[key].replace(
+                              new RegExp(clientUuid, 'g'),
+                              serverId,
+                            )
+                          : TransacData[key];
+                    }
                     return acc;
                   },
                   {},

@@ -1,5 +1,6 @@
 ﻿import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
+import NetInfo from '@react-native-community/netinfo';
 import {
   ContentTypes,
   notesTagsTypes,
@@ -555,6 +556,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 };
 
 export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -574,7 +576,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 let sasUrl = null;
                 let content_type_compressed = null;
                 if (isVideoFile) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = !isConnected ? attachment.original_path_url : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
                 } else if (isLocalPath) {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);

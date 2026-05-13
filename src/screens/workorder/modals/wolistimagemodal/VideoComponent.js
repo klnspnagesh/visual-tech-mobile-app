@@ -196,7 +196,11 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
 const source = useMemo(() => {
   // Original file path should already contain the local path from initial download
   // No need for complex online/offline logic
-  let uri = activeObject?.original_file_path?.trim() || activeObject?.original_path_url?.trim();
+  let uri =
+    activeObject?.original_file_path?.trim() ||
+    activeObject?.file_path?.trim() ||
+    activeObject?.original_path_url?.trim() ||
+    activeObject?.path_url?.trim();
   
   if (!uri) return null;
 

@@ -221,7 +221,6 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (idx < 0) idx = 0;
 
     let currentItem = attachmentsFromDB?.[idx] || attachObj;
-console.log(currentItem,'attachment itemmmm',idx,'realIndex',realIndex,attachmentsFromDB);
 
     const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
     if (!hasValidUri) {
@@ -244,7 +243,6 @@ console.log(currentItem,'attachment itemmmm',idx,'realIndex',realIndex,attachmen
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
-console.log(isMedia, 'fileTypeeee',isPdfFile );
     if (isMedia) {
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,

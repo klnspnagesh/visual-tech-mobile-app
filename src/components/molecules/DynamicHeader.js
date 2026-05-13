@@ -75,6 +75,7 @@ import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderCo
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
+import { MathTruncStringHandler } from '../MathTruncHandler';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -365,9 +366,9 @@ const DynamicHeader = ({
       const result = await uploadVideoToBlob(
         originalUri,
         {
-          reference_id:   Number(woOrRefId),
+          reference_id:   MathTruncStringHandler(woOrRefId),
           reference_type: route?.custItem ? notesTagsTypes.customer : notesTagsTypes.work_order,
-          work_order_id:  Number(woOrRefId),
+          work_order_id:  MathTruncStringHandler(woOrRefId),
           maxSizeMB: 1000,
         },
         {
