@@ -27,6 +27,10 @@ import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncH
 import NetInfo from '@react-native-community/netinfo';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { generateUuidV32 } from './Uuid';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -255,11 +259,12 @@ export const deleteWorkFlowAsync = async (
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
     const transactionData = {work_order_workflow: `Delete${work_order_workflow_id}`}
+    const uuid = await generateUuidV32();
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
       transaction_type: transactionType.TYPE_DELETE,
       server_sync: false,
-      client_id: work_order_workflow_id,
+      client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(transactionType.TYPE_DELETE),

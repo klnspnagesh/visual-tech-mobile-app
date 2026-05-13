@@ -21,7 +21,7 @@ import {
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
-import {updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
@@ -97,7 +97,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.work_order_id,
       );
 
-      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
         clientId,
         data?.workOrderResponse?.data?.work_order_id,
       );
@@ -188,7 +188,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.data?.equipmentResponse?.equipment_id,
       );
 
-      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
@@ -367,7 +367,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
 
-      await updateDependcyEndPointsUpdateWorkFlowEquipment(
+      await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(
         clientId,
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
@@ -421,6 +421,15 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       break;
 
+    case transactionType.TYPE_ADD_WORKORDER_WORKFLOW_NOTE:
+      const parsedTransactionData = JSON.parse(transactionData);
+      await UpdateTransactionFun(transID, JSON.stringify(data), parsedTransactionData?.woWorkflowId);
+      await editNotesByWorkOrderWorkflowIdAtWorkflowLevel(
+        parsedTransactionData?.woWorkflowId,
+        parsedTransactionData?.note
+      );
+      break;
+
     case transactionType.TYPE_ADD_CONTACT:
 
       await UpdateTransactionFun(
@@ -454,19 +463,6 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         JSON.stringify(data),
         data?.contact_id,
       );
-      // await EditTransactionFun(
-      //   clientId,
-      //   tableName,
-      //   data?.contact_id,
-      // );
-      // await updateWorkorderTransactions(
-      //   clientId,
-      //   data?.contact_id,
-      // );
-      // await updateDependcyEndPoints(
-      //   clientId,
-      //   data?.contact_id,
-      // );
       await DbContactUpdate(
        data,
        data?.contact_id
@@ -1004,13 +1000,25 @@ const updateDependcyEndPoints = async (clientUuid, serverId) => {
                   updateWorkorderEquipmentWOID(serverId, clientUuid),
                 );
               } else if (transData?.table_name === 'update_workorder_status') {
-                requestUrl = requestUrl?.replace(clientUuid, serverId);
-                const parsedData = JSON.parse(transData?.transaction_data);
-                transaction_data = JSON.stringify({
-                  ...parsedData,
-                  work_order: serverId,
-                })
-              } else if (transData?.table_name === tableName.update_workorder_primary_contact) {
+                let parsedData = JSON.parse(transData?.transaction_data);
+                if(parsedData?.work_order == clientUuid){
+                  requestUrl = requestUrl?.replace(clientUuid, serverId);
+                  parsedData = {
+                    ...parsedData,
+                    work_order: serverId
+                  }
+                }
+                transaction_data = JSON.stringify(parsedData);
+              } else if (transData?.table_name === tableName.work_order_workflow_note) {
+                let parsedData = JSON.parse(transData?.transaction_data);
+                if (parsedData?.work_order == clientUuid) {
+                  parsedData = {
+                    ...parsedData,
+                  workOrderId: serverId,
+                  }
+                }
+                transaction_data = JSON.stringify(parsedData);
+              }else if (transData?.table_name === tableName.update_workorder_primary_contact) {
                 requestUrl = requestUrl?.replace(clientUuid, serverId);
               } else if (transData?.table_name === tableName.update_customer_primary_contact) {
                 const parsedData = JSON.parse(transData?.transaction_data);
@@ -1387,15 +1395,15 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
   });
 };
 
-const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
+const updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote = async (
   clientUuid,
   serverId,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'updateWoWfEquipment'`,
-        [],
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name IN (?, ?)`,
+        [tableName.update_workorder_workflow_equipment, tableName.work_order_workflow_note],
         async (_, {rows}) => {
           const data = await rows.raw();
           const updatePromises = []; // Store promises for updates
@@ -1406,7 +1414,7 @@ const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
             let transaction_data;
 
             try {
-              if (transData?.table_name === 'updateWoWfEquipment') {
+              if (transData?.table_name === tableName.update_workorder_workflow_equipment) {
                 let exchangeId = transData?.transaction_data;
                 let UpdatedExchangeId = exchangeId.replace(
                   new RegExp(clientUuid, 'g'),
@@ -1414,6 +1422,15 @@ const updateDependcyEndPointsUpdateWorkFlowEquipment = async (
                 );
 
                 transaction_data = UpdatedExchangeId;
+              } else if (transData?.table_name === tableName.work_order_workflow_note) {
+                let parsedData = JSON.parse(transData?.transaction_data);
+                if(parsedData?.woWorkflowId == clientUuid){
+                  parsedData = {
+                    ...parsedData,
+                    woWorkflowId: serverId,
+                  }
+                }
+                transaction_data = JSON.stringify(parsedData);
               } else {
                 continue;
               }

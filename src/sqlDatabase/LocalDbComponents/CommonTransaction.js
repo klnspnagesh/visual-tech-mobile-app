@@ -1,5 +1,6 @@
+import { UpdateTransactionTransactionUploader } from '../../services/DbInteractor';
 import { addTransactionInUUID } from '../../services/uuidOperations';
-import {transactionType, transactionTypePriority} from '../../utils/constants';
+import {tableName, transactionType, transactionTypePriority} from '../../utils/constants';
 import db from '../SqliteMainDb';
 
 export const getTransactionIdFun = async clientId => {
@@ -143,6 +144,39 @@ export const insertTransactionFromObject = async (dataObj, uuidData, network) =>
           resolve(transactionId);
         },
         (_, error) => reject(error),
+      );
+    });
+  });
+};
+
+export const updateWorkOrderWorkflowNoteTransactionIfDeleted = async (
+  work_order_workflow_id,
+) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ?`,
+        [tableName.work_order_workflow_note],
+        async (_, { rows }) => {
+          const data = rows.raw();
+          for (let transData of data) {
+            let clientId = transData?.client_id;
+            if (transData?.transaction_data) {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data);
+              } catch (error) {
+                continue; // Skip this iteration
+              }
+              if (json.woWorkflowId == work_order_workflow_id) {
+                await UpdateTransactionTransactionUploader(clientId);
+              }
+            }
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
       );
     });
   });
