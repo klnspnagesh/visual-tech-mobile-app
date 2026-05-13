@@ -82,12 +82,17 @@ export const uploadTransactions = async (
         // }
 console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
-        console.log('Processing:5', result, transaction.transaction_id);
         try{
+
+        const baseData = result?.data ?? result ?? null;
+        const dataToPass =
+          transType === transactionType?.TYPE_ADD_STEP_COMPLETE && result?.workflow_response?.length
+            ? { ...baseData, workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }
+            : baseData;
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
-          result?.data ?? result ?? null,
+          dataToPass,
           clientUuid,
           transType,
           transaction.table_name,
