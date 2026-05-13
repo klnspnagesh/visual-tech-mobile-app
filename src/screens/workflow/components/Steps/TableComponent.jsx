@@ -14,7 +14,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import RenderNoteComponent from './RenderNoteComponent'
 
-const TableComponent = ({ item, handleCheckbox, navigation, route, sono, completeStepLevel }) => {
+const TableComponent = ({ item, navigation, route, sono, completeStepLevel }) => {
     const { fontSize, iconSize } = useFontSize();
     const openAttachNoteModal = useWorkflowUIStore(s => s.openAttachNoteModal);
     // ─────────────────────────────────────────────────────────────────────────
@@ -35,6 +35,10 @@ const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder
             handleTakeaVideo: callbacks.handleTakeaVideo,
         });
     }, [item, route, sono, openAttachNoteModal]);
+
+    const handleCheckbox = () => {
+        
+    }
     // ─────────────────────────────────────────────────────────────────────────
 
     return (

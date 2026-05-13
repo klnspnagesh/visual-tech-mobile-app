@@ -3,10 +3,12 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {
   ContentTypes,
   notesTagsTypes,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
 import {addTransactionInUUID} from '../../services/uuidOperations';
-import {insertTransactionFun, UpdateTransactionFun} from './CommonTransaction';
+import {insertTransactionFromObject, priorityValc} from './CommonTransaction';
 import Environment from '../../config/Environment';
 import {Alert} from 'react-native';
 import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -74,8 +76,11 @@ export const getAttachmentByWoId = `
     MAX(al.is_primary) AS is_primary
   FROM attachment a
   LEFT JOIN attachment_link al
-    ON CAST(a.id AS INTEGER) = al.attachment_id
-    OR a.id = al.attachment_id
+    ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
   WHERE al.reference_id = ?
    AND al.reference_type = ?
   GROUP BY a.id
@@ -328,6 +333,45 @@ export const updateAttachment = async (
   });
 };
 
+export const updateReferenceIdWithServerIdInAttachmentLink = async (
+  uuid_id,
+  server_id
+) => {
+  try{
+    return new Promise((resolve, reject) => {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `
+              UPDATE attachment_link
+              SET reference_id = ?
+              WHERE reference_id = ?
+            `,
+            [
+              server_id,
+              uuid_id
+            ],
+            (_, resultSetUpdate) => {
+              if (resultSetUpdate.rowsAffected > 0) {
+                resolve('updated');
+              } else {
+                resolve('no record updated');
+              }
+            },
+            (_, errorUpdate) => {
+              console.error('attachment_link update error', errorUpdate);
+              reject(errorUpdate);
+            },
+          );
+        },
+        error => reject(error),
+      );
+    });
+  }catch(err){
+
+  }
+};
+
 export const getAttachmentDetails = async (
   work_order_id,
   work_order_workflow_id,
@@ -340,7 +384,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncHandler(work_order_step_id), notesTagsTypes.work_order_step ],
+          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -793,23 +837,44 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Attachment Delete',
-      'Delete',
-      attachId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Attachment: `Delete${attachId}`},
-      isConnected,
-    );
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = {Attachment: `Delete${attachId}`}
+    const transaction_object = {
+      table_name: tableName?.TYPE_DELETE_ATTACHMENT,
+      transaction_type: actionType,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+    }
     if (isConnected) {
-      const resJson = await deleteAttachmentRecord(attachId, uuidNo);
-      if (resJson.success) {
-        await UpdateTransactionFun(isConnected, attachId, uuidNo, JSON.stringify(resJson));
-      }
-      return resJson;
+      const headers = {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      };
+      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              transaction_data: JSON.stringify(resJson)
+            }, null, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
+          }
+          return resJson;
+        })
+        .catch(_err => {
+          throw new Error('Failed to delete Attachment online');
+        });
+
+      return res;
+    }else{
+      insertTransactionFromObject(transaction_object, null, isConnected);
     }
   } catch (error) {
     return {success: false, error: error.message};

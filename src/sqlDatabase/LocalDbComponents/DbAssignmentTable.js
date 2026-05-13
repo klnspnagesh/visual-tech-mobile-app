@@ -5,6 +5,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { fetchDetails } from './DbWorkOrderoffline';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -263,10 +264,7 @@ export const insertWOinAssignmentTableOffline = async (
     assignmentsData.push(...techAssignments);
   }
 
-  return {
-    data: { workOrderResponse: { data: assignmentsData } },
-    success: true,
-  };
+  return assignmentsData;
 };
 
 export const deleteWoAssignment = async (technician, woId) => {
@@ -385,7 +383,7 @@ export const updateAssignments = async (asigData, client_id) => {
                work_order_id = ?,
                assignment_id = ?
              WHERE 
-               work_order_id = ?`,
+               work_order_id = ?  AND technician_code = ?`,
             [
               assignment.sponsor_id,
               assignment.status,
@@ -399,6 +397,7 @@ export const updateAssignments = async (asigData, client_id) => {
               assignment.work_order_id,
               assignment?.assignment_id,
               client_id, // WHERE condition
+              MathTruncStringHandler(assignment?.technician_code)
             ],
             () => {
               // Success callback (optional, handle as needed)

@@ -61,17 +61,23 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    } else if (!isConnected || hadAttachmentsFromParams.current) {
-      setwolistImages({ success: true, data: attachmentList, reason: '' });
+    } else if (!isConnected) {
+      // Offline
+      const workOrderId = TechData[0]?.work_order_id;
+      if (workOrderId && workOrderId !== 0 && TechData[0]?.reference_type !== notesTagsTypes.unapplied_time) {
+        const localAttachments = await getAttachementsFromLocalDB(workOrderId);
+        setwolistImages({ success: true, data: localAttachments, reason: '' });
+      }
+    } else if (hadAttachmentsFromParams.current) {
+      // Previously loaded from params but list is now empty — preserve existing state
     } else {
-      const fetchId = storedWoId || woId || TechData[0]?.work_order_id;
-      if (fetchId && fetchId !== 0) {
-        InteractionManager.runAfterInteractions(() => {
-          fetchImagesapi(fetchId);
-        });
+      if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
+      InteractionManager.runAfterInteractions(() => {
+        fetchImagesapi(TechData[0]?.work_order_id);
+      });
       }
     }
-  }, [attachmentList, assignId, woId, storedWoId, isConnected]);
+  }, [attachmentList, assignId, isConnected, TechData]);
  
 
   React.useEffect(() => {

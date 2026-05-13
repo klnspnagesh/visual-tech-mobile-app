@@ -261,8 +261,9 @@ useEffect(() => {
         work_order_id: MathTruncHandler(memoryBoardNote?.work_order_id),
         recent_view_id: MathTruncHandler(memoryBoardNote?.recent_view_id),
       };
+      const existed_uuid = memoryBoardNote?.uuid_id; 
 
-      const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo);
+      const result = await addMemoryBoardNoteAsync(EditInpObj, uuidNo, existed_uuid);
 
       if (result.success) {
         if (pageName === 'MediaCenter') {

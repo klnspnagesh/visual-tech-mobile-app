@@ -51,7 +51,7 @@ const useWorkOrderDetailsStore = create((set, get) => ({
         [Strings.WODETAILSTECHNICIANS]: false,
         [Strings.WODETAILSADDITIONALFIELDS]: false,
       },
-      showHideFields: [],
+      // showHideFields: [],
     }),
 
 }));

@@ -201,8 +201,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
     MAX(al.is_primary) AS is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS INTEGER) = al.attachment_id
-    OR a.id = al.attachment_id
+    ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?

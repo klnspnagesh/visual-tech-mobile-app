@@ -107,7 +107,7 @@ if(FromLibrary){
           attachName
         );
 
-        const attachmentDbId = Number(response?.id);
+        const attachmentDbId = MathTruncStringHandler(response?.id);
 
         const uuidNo = await generateUuidGlobal();
 

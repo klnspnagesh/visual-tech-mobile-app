@@ -107,8 +107,16 @@ const ITEM_SIZE =
     db.transaction(tx => {
       tx.executeSql(
         `SELECT DISTINCT a.* FROM attachment a
-         INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id OR a.id = al.attachment_id
-         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
+         INNER JOIN attachment_link al ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
+         INNER JOIN assignment asgn ON (
+         CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+         CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+         asgn.work_order_id = al.reference_id
+      )
          WHERE al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'image%'
@@ -127,8 +135,16 @@ const ITEM_SIZE =
 
       tx.executeSql(
         `SELECT DISTINCT a.* FROM attachment a
-         INNER JOIN attachment_link al ON CAST(a.id AS INTEGER) = al.attachment_id OR a.id = al.attachment_id
-         INNER JOIN assignment asgn ON CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER)
+         INNER JOIN attachment_link al ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
+         INNER JOIN assignment asgn ON (
+         CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+         CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+         asgn.work_order_id = al.reference_id
+      )
          WHERE al.sponsor_id = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'application%'
