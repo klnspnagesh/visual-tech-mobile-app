@@ -159,7 +159,6 @@ export const updateWorkOrderWorkflowNoteTransactionIfDeleted = async (
         [tableName.work_order_workflow_note],
         async (_, { rows }) => {
           const data = rows.raw();
-          console.log(data,'iurhfgubrfujgrbf')
           for (let transData of data) {
             let clientId = transData?.client_id;
             if (transData?.transaction_data) {
