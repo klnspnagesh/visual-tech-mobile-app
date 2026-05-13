@@ -201,7 +201,7 @@ export const insertEquipment = async (
   `,
           [
             item.equipment_id || 0, // assuming item object has an equipment_id
-            transID[0].transaction_id || 0, // client transation id
+            transID || 0, // client transation id
             item.customer_id || 0, // assuming item object has a customer_id property
             item.equipment_type || 0, // assuming item object has an equipment_type property
             item?.install_date || item?.installed_date || '', // assuming item object has an install_date property
@@ -266,7 +266,7 @@ export const insertEquipment = async (
                     await insertWorkorderEquipment(
                       item,
                       workorder,
-                      transID[0].transaction_id,
+                      transID,
                     );
                   }
                   if(workOrderWorkflowid){

@@ -2,7 +2,6 @@ import {MathTruncHandler} from '../../components/MathTruncHandler';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
 import db from '../SqliteMainDb';
-import {insertTransactionFun} from './CommonTransaction';
 
 export const insertnotestoDb = async (item, identifier, customerId) => {
   const insertionPromises = item.map(it => {
@@ -64,7 +63,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               if (selectResults.rows.length > 0) {
                 // note_id exists, perform an update
                 tx.executeSql(
-                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ?, userDetails = ? WHERE note_id = ?',
+                  'UPDATE note SET note_id = ? ,  work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, transaction_id = ?, userDetails = ? WHERE note_id = ?',
                   [
                     it.note_id,
                     it.workorder_id,
@@ -77,7 +76,6 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.created_date || '',
                     it.modified_by || '',
                     it.modified_date || '',
-                    it.uuid_id,
                     it.transaction_id,
                     it?.userDetails,
                     it.note_id,
@@ -216,45 +214,6 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
           },
           error => {
             reject(error);
-          },
-        );
-      });
-    } catch (error) {
-      reject(error);
-    }
-  });
-};
-
-export const upDateNotes = async item => {
-  const network = await InternetConnectionCheck();
-
-  return new Promise((resolve, reject) => {
-    try {
-      db.transaction(tx => {
-        tx.executeSql(
-          'UPDATE note SET note=? WHERE note_id=?',
-          [item[0].note, item[0].id],
-          async (_, results) => {
-            if (results.rowsAffected > 0) {
-              // Rows were updated
-              await insertTransactionFun(
-                'note',
-                'update',
-                item[0].id,
-                network ? true : false,
-                item[0].id,
-                item[0],
-              );
-
-              resolve(item);
-            } else {
-              // No rows were updated
-              reject(new Error('No rows were updated'));
-            }
-          },
-          (_, error) => {
-            reject(error);
-            return true; // Returning true here to rollback the transaction
           },
         );
       });

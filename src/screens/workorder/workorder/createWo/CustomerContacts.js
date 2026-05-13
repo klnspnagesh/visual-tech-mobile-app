@@ -29,10 +29,11 @@ import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-j
 import { ContactDisplayFields, getCountryCodeFromName } from '../../../../utils/constants';
 import { updateCustomerPrimaryContact, updateWoPrimaryContact } from '../../../../services/CustomerService';
 import { updateCustomerContactId, updateWorkOrderContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import ContactCard from './CustomCreateUIComponents/ContactCard';
 import { ActivityIndicator } from 'react-native-paper';
 import { scale } from '../../../../utils/Responsive';
+import NetInfo from '@react-native-community/netinfo';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -141,16 +142,16 @@ try {
 
   const handleContactPress = async (selectedItem) => {
     try {
+      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
       setPrimaryContactLoading(true);
       setEditContactModal(false);
       setCreateContactModal(false);
       // update contact for the work order from workorder details
       if (route?.params?.newPrimaryContact != null) {
-        const responseData = await updateWoPrimaryContact(route?.params?.woNo,selectedItem.contact_id);
-
+        const responseData = await updateWoPrimaryContact(route?.params?.woNo, selectedItem.contact_id, isConnected);
         const dbResponse = await updateWorkOrderContactId(
-          MathTruncHandler(route?.params?.woNo),
-          MathTruncHandler(responseData?.data.contact_id)
+          MathTruncStringHandler(route?.params?.woNo),
+          MathTruncStringHandler(responseData?.data?.contact_id || selectedItem.contact_id)
         );
         route?.params?.newPrimaryContact(dbResponse);
       }
@@ -167,7 +168,7 @@ try {
             customer_id: selectedItem.customer_id,
             contact_id: selectedItem.contact_id,
           }
-          await updateCustomerPrimaryContact(inputObj);
+          await updateCustomerPrimaryContact(inputObj, isConnected);
           await updateCustomerContactId(
             MathTruncHandler(selectedItem.customer_id),
             MathTruncHandler(selectedItem.contact_id),
