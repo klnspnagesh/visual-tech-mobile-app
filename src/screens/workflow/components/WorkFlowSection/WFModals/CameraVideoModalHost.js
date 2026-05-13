@@ -20,6 +20,7 @@ const CameraVideoModalHost = ({ navigation }) => {
   const cameraLoading     = useWorkflowUIStore(s => s.cameraLoading);
   const setCameraLoading  = useWorkflowUIStore(s => s.setCameraLoading);
   const videoUpload       = useWorkflowUIStore(s => s.videoUpload);
+  const videoMediaLabel   = videoUpload.mediaLabel ?? 'video';
 
   const [cameraSwitch, setCameraSwitch] = useState(false);
   const [videoSwitch,  setVideoSwitch]  = useState(false);
@@ -118,6 +119,7 @@ const takePicture = useCallback(async (photo) => {
           isVideoUploading={videoUpload.isUploading}
           uploadProgress={videoUpload.progress}
           uploadSpeed={videoUpload.speed}
+          uploadMediaLabel={videoMediaLabel}
         />
       )}
 
@@ -127,6 +129,7 @@ const takePicture = useCallback(async (photo) => {
           visible={videoUpload.isUploading}
           progress={videoUpload.progress}
           speed={videoUpload.speed}
+          mediaLabel={videoMediaLabel}
         />
       )}
 

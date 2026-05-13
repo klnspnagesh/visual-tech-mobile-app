@@ -117,6 +117,7 @@ const DynamicHeader = ({
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadSpeed, setUploadSpeed] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const [workOrderName, setWorkOrderName] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
@@ -231,12 +232,14 @@ const DynamicHeader = ({
   const handleTakeaPhoto = () => {
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
+    setcameraLoading(false);
     setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
+    setcameraLoading(false);
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
@@ -244,6 +247,7 @@ const DynamicHeader = ({
     if (!photo) return;
     setcameraModalVisible(false);
     try {
+      setUploadMediaLabel('image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const woOrRefId = route.sono || route?.wonum || route?.custItem;
@@ -328,6 +332,7 @@ const DynamicHeader = ({
 
   
   const resetLoadingStates = () => {
+    setcameraLoading(false);
     setIsVideoUploading(false);
     setUploadProgress(0);
     setUploadSpeed(0);
@@ -338,6 +343,7 @@ const DynamicHeader = ({
 
     setvideoModalVisible(false);
     setVideoSwitch(false);
+    setUploadMediaLabel('video');
     setIsVideoUploading(true);
     setUploadProgress(0);
 
@@ -422,6 +428,8 @@ const DynamicHeader = ({
     const local_id = Date.now().toString();
     EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
     try {
+      const ft = inpObj?.file_type || inpObj?.type || '';
+      setUploadMediaLabel(ft.startsWith('audio/') ? 'audio' : 'image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const result = await uploadMediaToBlob(
@@ -798,6 +806,7 @@ const closeSyncErrorModal = () => {
         isVideoUploading={isVideoUploading}
         uploadProgress={uploadProgress}
         uploadSpeed={uploadSpeed}
+        uploadMediaLabel={uploadMediaLabel}
       />)}
 
       {cameraModalVisible && (<CameraModal
@@ -833,6 +842,7 @@ const closeSyncErrorModal = () => {
   visible={isVideoUploading}
   progress={uploadProgress}
   speed={uploadSpeed}
+  mediaLabel={uploadMediaLabel}
 />
  {messageModalVisible &&
              <PartsCancelDiscardModal
