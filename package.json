@@ -12,7 +12,7 @@
     "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.6.5",
+    "@compdfkit_pdf_sdk/react_native": "^2.6.6",
     "@d11/react-native-fast-image": "^8.13.0",
     "@react-native-async-storage/async-storage": "^2.1.0",
     "@react-native-camera-roll/camera-roll": "^7.9.0",
@@ -84,9 +84,9 @@
     "react-native-svg": "^15.12.0",
     "react-native-tab-view": "^4.2.2",
     "react-native-vector-icons": "^10.2.0",
-    "react-native-webview": "^13.12.5",
     "react-native-video": "^6.8.2",
     "react-native-vision-camera": "^4.7.2",
+    "react-native-webview": "^13.12.5",
     "rn-qr-generator": "^1.4.3",
     "socket.io-client": "^4.8.1",
     "zustand": "^5.0.8"

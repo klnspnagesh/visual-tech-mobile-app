@@ -813,7 +813,10 @@ const handleEquipNav = () => {
 
 
   const addTagButton = (
-    <Pressable
+    <Pressable 
+    testID={equipment_test_ids.equipment_add_tag}
+      accessible={true}
+      accessibilityLabel={equipment_test_ids.equipment_add_tag}
       onPress={() => {
         setColorModalVisible(true);
         setServiceId(woId || route?.params?.sono);
@@ -883,11 +886,11 @@ const goToEquipLink = async () => {
 };
   return (
     <>
-    <View style={EquipmentStyles.equipViewDetails}>
-      <Pressable
+    <View style={EquipmentStyles.equipViewDetails}
         testID={equipment_test_ids.equipment_card}
         accessible={true}
-        accessibilityLabel={equipment_test_ids.equipment_card}
+        accessibilityLabel={equipment_test_ids.equipment_card}>
+      <Pressable
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
@@ -948,7 +951,11 @@ const goToEquipLink = async () => {
 }
              </View>
                      {isInMemoryBoard ? (
-                <View style={EquipmentStyles.memoView}>
+                <View style={EquipmentStyles.memoView} 
+                testID={equipment_test_ids.equipment_add_to_memory_board_blue}
+                 accessible={true}
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
+                >
                   <Pressable
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
@@ -963,7 +970,9 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable
+                <Pressable  testID={equipment_test_ids.equipment_memory_board}
+                 accessible={true}
+                 accessibilityLabel={equipment_test_ids.equipment_memory_board} 
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}
