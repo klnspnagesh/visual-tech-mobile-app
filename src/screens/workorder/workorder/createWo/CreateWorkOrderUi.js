@@ -2999,6 +2999,8 @@ const locationIcon = () => {
                     />
 
                   {/* address View */}
+                  <Pressable onPress={handleMaps} disabled={Boolean(activeDropdownId) || !isAddressFieldVisible}>
+                    
                     <CustomTextInputField
                       onLayout={event => {
                         fieldRefs.current[
@@ -3035,6 +3037,7 @@ const locationIcon = () => {
                        rightIconRequire={true}
                       onPress={handleMaps}
                     />
+                    </Pressable>
                   <CustomSearchDropdown
                     isLabelRequired={true}
                     ref={dropdownRefs.city}

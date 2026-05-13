@@ -29,7 +29,7 @@ const CustomTextInputField = forwardRef((
         showCounter = false,
         WorkFlowCustomTextInput = false,
         maxLength: charLimit,
-        onPress,
+        // onPress,
     }, ref) => {
 
     if (!preferancesVisibilty) return null;
@@ -57,8 +57,8 @@ const counterText =
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
             </Text>
             }
-            <Pressable
-                onPress={onPress}
+            <View
+                // onPress={onPress}
                 // disabled={!onPress}
                 style={styles.fieldBoxView(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
@@ -96,7 +96,7 @@ const counterText =
                         {counterText}
                     </Text>
                 )}
-            </Pressable>
+            </View>
             {charLimit && (value?.length ?? 0) >= charLimit && (
                 <Text style={styles.charLimitWarning}>
                     Character limit exceeded ({charLimit} characters max)

@@ -48,6 +48,7 @@ import { filterAttachmentsByType, resolveImageSource } from '../../../components
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
+import NetInfo from '@react-native-community/netinfo';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -320,6 +321,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
        equipmentManuals?.equipment_id == route?.params?.equipmentId &&
        equipmentManuals?.manuals?.length > 0
       ){
+      return;
+    }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      setEquipmentManuals({
+        manuals: [],
+      })
       return;
     }
     setEquipmentManuals({});

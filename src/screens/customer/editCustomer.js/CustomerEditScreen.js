@@ -1158,10 +1158,14 @@ const fetchFormattedPhone = async (contactList) => {
 
                 {/* Address */}
                 {isAddressFieldVisible && (
+                  <Pressable
+                    onPress={handleMaps}
+                    disabled={Boolean(activeDropdownId)}
+                  >     
                    <CustomTextInputField
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
-                          editable={!Boolean(activeDropdownId)}
+                          editable={false}
                           value={customerData?.address || ''}
                           onChangeText={text => handleInputChange(text, 'address')}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
@@ -1174,7 +1178,9 @@ const fetchFormattedPhone = async (contactList) => {
                 errorBorder={validationErrors.address}
                 preferancesVisibilty={isAddressFieldVisible}
                 isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}
-                onPress={handleMaps}/>
+                onPress={handleMaps}
+                />
+                </Pressable>
                 )}
 
                
