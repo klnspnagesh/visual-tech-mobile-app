@@ -302,40 +302,7 @@ export async function fetchEquipmentDetails(workorderId) {
   }
 }
 
-// async function fetchWorkOrderWorkflowDetails(workorderId) {
-//   try {
-//     const loggedInSponsor = await getUserFromStorageAsync(Strings.SPONSOR);
-//     return new Promise((resolve, reject) => {
-//       db.transaction(
-//         tx => {
-//           tx.executeSql(
-//             'SELECT * FROM work_order_workflow WHERE work_order_id=? AND sponsor_id=?',
-//             [workorderId, loggedInSponsor],
-//             async (_, res) => {
-//               const woWorkflowResponse = [];
-//               for (let i = 0; i < res.rows.length; i++) {
-//                 woWorkflowResponse.push(res.rows.item(i));
-//               }
 
-//               resolve(woWorkflowResponse);
-//             },
-//             (_, error) => {
-//               reject(error);
-//             },
-//           );
-//         },
-//         error => {
-//           reject(error);
-//         },
-//         () => {
-//           // Transaction completed successfully if needed
-//         },
-//       );
-//     });
-//   } catch (error) {
-//     throw error;
-//   }
-// }
 
 export async function fetchWorkOrderWorkflowDetails(workorderId) {
   try {
@@ -866,7 +833,6 @@ export async function fetchOpenWoList() {
     const workOrdersToFetch = woList.filter(
       (wo) => !assignments[wo.assignment_id]
     );
-
     if (!workOrdersToFetch.length) return;
 
     const fetchedWorkOrders = await Promise.all(
@@ -886,7 +852,6 @@ export async function fetchOpenWoList() {
         }
       })
     );
-
     // Insert one by one (normalized)
     fetchedWorkOrders
       .filter(Boolean)
@@ -903,7 +868,6 @@ export async function fetchOpenWoList() {
 
 
 export async function insertSingleAssignmentWithDetails(wo) {
-
   const Tech_Id = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
     tech => tech.technician_code == Tech_Id
@@ -916,24 +880,24 @@ if (!assignment) {
     ...assignment,
     customer_id: wo?.workOrderResponse?.data?.customer_id || 0
   };
-
   const {
     addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
 
   try {
     const fetchedWorkOrder = await fetchDetails(
-      MathTruncHandler(woObject?.work_order_id),
+      MathTruncStringHandler(woObject?.work_order_id),
       woObject?.customer_id,
       woObject?.interface_number,
       woObject?.status || '',
       woObject?.assignment_id,
       woObject?.reference_type
     );
-
     if (fetchedWorkOrder) {
       addAssignmentWithDetails(fetchedWorkOrder);
+      return MathTruncStringHandler(woObject?.assignment_id);
     }
+    return null;
   } catch (error) {
     console.error(error, 'rightiejqtert>>>>>');
     throw error;
@@ -1002,7 +966,7 @@ export const getStatusData = async (newStatus) => {
 };
 
 
-const customerContactDetail = async contactId => {
+export const customerContactDetail = async contactId => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -1067,7 +1031,7 @@ export async function fetchDetails(
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
         : isTaskLunch ? await fetchTaskTechnicians(interfaceNumber, 0) : [];
     const contactDetailItem =
-      woDetailsObj?.contact_id > 0
+      woDetailsObj?.contact_id
         ?
         await customerContactDetail(woDetailsObj?.contact_id)
           .then(Contactitem => [Contactitem[0]])
@@ -1259,4 +1223,30 @@ export const getOpenAssignDataViaWoid = async (workOrderId) => {
     });
   });
 };
-``
+
+export const getUUidBasedOnWorkorderId = async woId => {
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT uuid_id FROM work_order WHERE work_order_id = ? AND sponsor_id = ?',
+          [woId, loggedInSponsor],
+          (_, {rows}) => {
+            if (rows.length > 0) {
+              resolve(rows?.item(0)?.uuid_id);
+            } else {
+              resolve('');
+            }
+            
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

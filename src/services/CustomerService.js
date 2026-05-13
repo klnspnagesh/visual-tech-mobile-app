@@ -3,9 +3,9 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  CUSTOMER_SEARCH_API_KEY_MAP,
   notesTagsTypes,
-  TOKEN,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -17,6 +17,8 @@ import {insertStepsCommon} from './WorkFlowServicesDemo';
 import Environment from '../config/Environment';
 import { Alert } from 'react-native';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 export const getCustomersAsync = async () => {
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -361,26 +363,53 @@ export const CreateWoDuplicate = async data => {
 
 
 
-export const updateWoPrimaryContact= async (woId,contactId) => {
+export const updateWoPrimaryContact= async (woId, contactId, isConnected) => {
   try {
     const headers = {
       'Content-Type': 'application/json',
       Accept: 'application/json',
       Authorization: `Bearer ${getToken()}`,
     };
-    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${Number(woId)}/${Number(contactId)}`;
-    const response = await fetch(url, {
-      method: 'PUT',
-      headers: headers,
-    });
-    const responseData = await response.json();
-    return responseData;
+    const uuidNo = await generateUuiduuidv4();
+    const url = Environment.ninePackUrl + `/workorder/primarycontactupdate/${MathTruncStringHandler(woId)}/${MathTruncStringHandler(contactId)}`;
+    const transaction_object = {
+      table_name: tableName?.update_workorder_primary_contact,
+      transaction_type: transactionType.TYPE_PUT,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: url,
+      transaction_data: JSON.stringify({}),
+      priority: priorityValc(transactionType.TYPE_PUT),
+    }
+    if (isConnected) {
+      const response = await fetch(url, {
+        method: 'PUT',
+        headers: headers,
+      });
+      const responseData = await response.json();
+      if (responseData?.success) {
+        await insertTransactionFromObject(
+          {
+            ...transaction_object,
+            server_sync: true,
+            server_id: responseData?.data?.contact_id,
+          },
+          null
+        );
+      } else {
+        await insertTransactionFromObject(transaction_object, null);
+      }
+      return responseData;
+    } else {
+      await insertTransactionFromObject(transaction_object, null);
+      return {};
+    }
   } catch (error) {
     throw error;
   }
 };
 
-export const updateCustomerPrimaryContact= async (data) => {
+export const updateCustomerPrimaryContact= async (data, isConnected) => {
   try {
 
     const headers = {
@@ -389,15 +418,42 @@ export const updateCustomerPrimaryContact= async (data) => {
       Authorization: `Bearer ${getToken()}`,
     };
     const url = Environment.ninePackUrl + `/customer/primaryContactUpdate`;
-    const response = await fetch(url, 
-      {
-      method: APIMETHODS.POST,
-      headers: headers,
-      body: JSON.stringify(data),
+    const uuidNo = await generateUuiduuidv4();
+    const transaction_object = {
+      table_name: tableName?.update_customer_primary_contact,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: url,
+      transaction_data: JSON.stringify(data),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (isConnected) {
+      const response = await fetch(url,
+        {
+          method: APIMETHODS.POST,
+          headers: headers,
+          body: JSON.stringify(data),
+        }
+      );
+      const responseData = await response.json();
+      if(responseData?.success){
+        await insertTransactionFromObject(
+          {
+            ...transaction_object,
+            server_sync: true,
+            transaction_data: responseData,
+          },
+          null
+        );
+      } else {
+        await insertTransactionFromObject(transaction_object, null);
       }
-  );
-    const responseData = await response.json();
-    return responseData;
+      return responseData;
+    } else {
+      await insertTransactionFromObject(transaction_object, null);
+      return {}
+    }
   } catch (error) {
     throw error;
   }
@@ -1401,31 +1457,7 @@ const workFlowStepsDataDuplicateDetails = async (WFId, WFUUID, sono) => {
   });
 };
 
-// export const CreateDuplicateAsyn = async data => {
-//   try {
-//     const token = await getUserFromStorageAsync(TOKEN);
-//     const headers = {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//       Authorization: `Bearer ${token}`,
-//     };
-//     const url =
-//       'https://vtapi-dev.azurewebsites.net/workorder/duplicate/workorder';
-//     const response = await fetch(url, {
-//       method: 'POST',
-//       headers: headers,
-//       body: JSON.stringify(data),
-//     });
 
-//     if (!response.ok) {
-//       throw new Error('error create Wo');
-//     }
-//     const responseData = await response.json();
-//     return responseData;
-//   } catch (error) {
-//     throw error;
-//   }
-// };
 
 export const customerEditFunAsync = async (customerData, addtionalFields) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);

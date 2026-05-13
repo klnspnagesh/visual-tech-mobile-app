@@ -31,7 +31,7 @@ import { scale } from '../../utils/Responsive';
 
 
 
-const ForgetPassword = ({ navigation, route, routeCallBack }) => {
+const ForgetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
 
   const {handleClearPassword, handleCloseLogoutModal, handleHideResetPin} =
@@ -294,7 +294,7 @@ const ForgetPassword = ({ navigation, route, routeCallBack }) => {
         closeModal={handleCloseModal}
         navigation={navigation}
         TechEmail={resetEmail || userEmail}
-        routeCallBack={routeCallBack}
+        
       />
 
   {showModal && (

@@ -10,12 +10,7 @@ import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { compressImagefun, originalImageCompressFun } from '../../../../components/organisms/CompressFunction';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import { getUserFromStorageAsync } from '../../../../services/LocalStorage';
-import {
-  checkWorkOrderAttachmentExists,
-  insertAttachment,
-  insertAttachmentLink,
-} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
@@ -24,7 +19,9 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadVideoToAzureBlob } from '../../../../services/AttachServices';
+import Strings from '../../../../utils/Strings';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
@@ -231,7 +228,7 @@ const PostAttachmentMedia = async (data, type) => {
   if (!data || Object.keys(data).length === 0) return;
   try {
     const uuidNo    = await generateUuidGlobal();
-    const conpanyId = await getUserFromStorageAsync('companyId');
+
 
     // Camera gives path, gallery gives uri — handle both
     const resolvedUri = data.path || data.uri;
@@ -304,7 +301,7 @@ const PostAttachmentMedia = async (data, type) => {
       item,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
-      conpanyId,
+  
     );
   } catch (error) {}
 };
@@ -314,7 +311,7 @@ const handlePostUpdate = async (
   img,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
-  conpanyId
+ 
 ) => {
   const completeStepLevel = completeStepRef.current;
 
@@ -349,7 +346,7 @@ const handlePostUpdate = async (
       img,
       localfileattachmentscompressed,
       localfileattachmentsoriginal,
-      conpanyId
+   
     );
   }
 };
@@ -359,7 +356,7 @@ const handlenoteImageFun = (
   item,
   localfileattachmentscompressed,
   localfileattachmentsoriginal,
-  conpanyId,
+
 ) => {
   const current = attachmentsRef.current;
 
@@ -392,7 +389,7 @@ const handlenoteImageFun = (
     reference_type: notesTagsTypes?.work_order,
   }]);
 
-  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal, conpanyId);
+  handlePostUpdate(stepUpdate, img, localfileattachmentscompressed, localfileattachmentsoriginal);
 };
 
   const executeInBackground = async (
@@ -400,13 +397,13 @@ const handlenoteImageFun = (
     inpObj,
     localfileattachmentscompressed,
     localfileattachmentsoriginal,
-    conpanyId,
+
   ) => {
     try {
       const res = await PostAttachMediaAsync(inpObj);
-      if (res.success) {
+      if (res.success || res === true) {
         const serverImgObj = res?.data?.attachment?.attachResponses;
-        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id };
+        const serverObj    = { ...inpObj, id: serverImgObj?.attachment_id ?? inpObj?.id };
         const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
         const _bgList = _sBg[item.workorder_step_id]?.attachment_list ?? [];
         _updateBg(item.workorder_step_id, {

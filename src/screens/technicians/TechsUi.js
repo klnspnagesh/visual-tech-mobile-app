@@ -11,7 +11,10 @@ import {
 import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
-import UserAvatar from 'react-native-user-avatar';
+import { Avatar } from 'react-native-paper';
+
+const getInitials = name =>
+  name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
 
 const TechsUi = ({ it, handlerClick }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -33,12 +36,11 @@ useEffect(() => {
         <View style={styles.imageText}>
           <View style={styles.image}>
             <View style={styles.pinView}>
-              <UserAvatar
-                size={30}
-                name={it?.name}
-                bgColor={Colors.tochableColor}
-                textColor={Colors.black}
-                style={{ marginRight: 3 }}
+              <Avatar.Text
+                size={35}
+                label={getInitials(it?.name)}
+                style={{ backgroundColor: Colors.tochableColor, marginRight: 3 }}
+                labelStyle={{ color: Colors.black }}
               />
 
             </View>

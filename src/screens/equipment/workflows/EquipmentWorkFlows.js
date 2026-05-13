@@ -232,19 +232,21 @@ useEffect(() => {
         </View>
       ) : (
         <View style={{marginTop:5}}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            width={SearchDimensions.WIDTH}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={3}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
+          {workflowsFilter?.length > 5 && (
+            <Search
+              onChangeText={text => searchFilterFunction(text)}
+              placeholder={Strings.SEARCH}
+              value={search}
+              width={SearchDimensions.WIDTH}
+              height={SearchDimensions.HEIGHT}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+              borderBottomWidth={3}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+            />
+          )}
           {workflows?.length > 0 ? (
             <View style={{flex: 1}}>
               {workflows.map((it, index) => (

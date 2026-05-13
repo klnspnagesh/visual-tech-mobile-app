@@ -28,7 +28,7 @@ import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRep
 import OverlayLoader from '../utils/OverlayLoader';
 import {checkStepRules} from '../screens/workflow/CheckStepRules';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
@@ -380,11 +380,11 @@ const PdfComView = ({route, navigation}) => {
         ] = await Promise.all([
           getOne(
             'SELECT * FROM work_order WHERE work_order_id = ?',
-            [Number(workorderId)],
+            [MathTruncStringHandler(workorderId)],
           ),
           getAll(
             'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-            [Number(workorderId), MathTruncHandler(workorder_workflow_id)],
+            [MathTruncStringHandler(workorderId), MathTruncStringHandler(workorder_workflow_id)],
           ),
           getOne(
             'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
@@ -530,8 +530,8 @@ const PdfComView = ({route, navigation}) => {
                 if (woStep) {
                   note = noteSummary?.find(
                     note =>
-                      Number(note?.reference_id) ===
-                      Number(woStep?.work_order_workflow_step_id),
+                      MathTruncStringHandler(note?.reference_id) ==
+                      MathTruncStringHandler(woStep?.work_order_workflow_step_id),
                   );
                 }
                 const inpObj = {title: '', content: fieldValue};
@@ -539,6 +539,7 @@ const PdfComView = ({route, navigation}) => {
                   if (fieldValue) {
                     // create note
                     await addWorkFlowNotesAsync(
+                      null,
                       0,
                       workOrder?.work_order_id,
                       workOrder?.work_order_id,
@@ -585,6 +586,7 @@ const PdfComView = ({route, navigation}) => {
                   } else if (fieldValue !== (note?.note ?? note?.notes)) {
                     // edit note
                     await addWorkFlowNotesAsync(
+                      note?.uuid_id,
                       note?.note_id,
                       workOrder?.work_order_id,
                       workOrder?.work_order_id,
@@ -648,7 +650,7 @@ const PdfComView = ({route, navigation}) => {
                   } catch (error) {}
                 }
               } else {
-                if (!check && !checkBoxStep) {
+                if (!check && !checkBoxStep && matched_item?.step_complete != 0) {
                   try {
                     await updateStepComplete(
                       matched_item?.workorder_step_id,
@@ -956,420 +958,6 @@ const PdfComView = ({route, navigation}) => {
     }
   };
 
-  async function updatePdfmapping_fields(
-    workorderId,
-    step,
-    workorder_workflow_id,
-    workflow_id,
-    jsonPdf,
-    filedPath,
-  ) {
-    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-    try {
-      // Execute main database fetches in parallel
-      const [
-        workOrder,
-        workOrderWorkflowStep,
-        workflowStepDetails,
-        assignmentData,
-        sponsorData,
-      ] = await Promise.all([
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM work_order WHERE work_order_id = ?',
-              [workorderId],
-              (_, results) => resolve(results.rows.item(0)),
-              (_, err) => reject(err),
-            );
-          });
-        }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
-              [workorderId, workorder_workflow_id],
-              (_, results) => resolve(results.rows.raw()),
-              (_, err) => reject(err),
-            );
-          });
-        }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM workflow_step WHERE workflow_step_id = ?',
-              [step],
-              (_, results) => resolve(results.rows.item(0)),
-              (_, err) => reject(err),
-            );
-          });
-        }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM assignment WHERE technician_code = ?',
-              [techCode],
-              (_, results) => resolve(results.rows.item(0)),
-              (_, err) => reject(err),
-            );
-          });
-        }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM sponsor WHERE sponsor_id = ?',
-              [sponsor_id],
-              (_, results) => resolve(results.rows.item(0)),
-              (_, err) => reject(err),
-            );
-          });
-        }),
-      ]);
-
-      const workflowSteps = workOrderWorkflowStep?.map(item => {
-        const attribute = JSON.parse(item?.attribute);
-        return attribute[0];
-      });
-
-      // Fetch customer and contact data in parallel
-      const [customerData, contactData] = await Promise.all([
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM customer WHERE customer_id = ?',
-              [workOrder.customer_id],
-              (_, result) =>
-                result.rows.length > 0
-                  ? resolve(result.rows.item(0))
-                  : reject([]),
-              error => reject(error),
-            );
-          });
-        }),
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM contact WHERE contact_id = ?',
-              [workOrder.contact_id],
-              (_, result) =>
-                result.rows.length > 0
-                  ? resolve(result.rows.item(0))
-                  : resolve([]),
-              error => reject(error),
-            );
-          });
-        }),
-      ]);
-
-      // Fetch choices and notes data in parallel
-      const [noteSummary] = await Promise.all([
-        new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT * FROM note WHERE work_order_id = ?',
-              [workOrder.work_order_id],
-              (_, results) => {
-                const rows = [];
-                for (let i = 0; i < results.rows.length; i++) {
-                  rows.push(results.rows.item(i));
-                }
-                resolve(rows);
-              },
-              (_, err) => reject(err),
-            );
-          });
-        }),
-      ]);
-
-      const choicesRes = workOrderWorkflowStep?.flatMap(item => {
-        try {
-          const parsed = JSON.parse(item?.choice_attribute || '[]');
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (error) {
-          console.error('Error parsing choice_attribute:', error);
-          return [];
-        }
-      });
-
-      let stepp = workflowSteps.find(item => item.workflow_step_id === step);
-      let master_form = stepp['master_form'];
-      let masterformArr = JSON.parse(master_form);
-      const mappingsFields = [];
-      for (let master_form_id of masterformArr) {
-        const mappings = await new Promise((resolve, reject) => {
-          db.transaction(tx => {
-            tx.executeSql(
-              'SELECT pdf_mapping_fields, original_path_url,name FROM master_form WHERE master_form_id = ?',
-              [master_form_id.master_form_id],
-              (_, result) => {
-                if (result.rows.length > 0) {
-                  resolve(result.rows.item(0));
-                } else {
-                  reject('No mapping found for the provided master_form_id');
-                }
-              },
-              error => reject(error),
-            );
-          });
-        });
-
-        if (!mappings) {
-          return {
-            success: false,
-            data: {},
-            reason: `Mapping for sponsor ${sponsor_id} not found`,
-          };
-        }
-        let pdfMappingFields;
-        try {
-          pdfMappingFields =
-            typeof mappings?.pdf_mapping_fields === 'string'
-              ? JSON.parse(mappings?.pdf_mapping_fields)
-              : mappings?.pdf_mapping_fields;
-        } catch (error) {
-          return {
-            success: false,
-            data: {},
-            reason: 'Invalid JSON format in pdf_mapping_fields.',
-          };
-        }
-
-        if (!Array.isArray(pdfMappingFields)) {
-          return {
-            success: false,
-            data: {},
-            reason: 'pdf_mapping_fields must be an array.',
-          };
-        }
-        for (const field of pdfMappingFields) {
-          let fieldValue = '';
-          let field_stepType;
-
-          const fieldName = field?.uuid;
-
-          const updatedText =
-            jsonPdf?.find(item => item?.key === fieldName)?.value?.toString() ??
-            '';
-          let data;
-          let key = field?.field_name;
-          let value = updatedText;
-          switch (field?.table_name) {
-            case 'workflow':
-              let masterFieldName = '';
-              masterFieldName = field.name;
-              const matchedStep = workflowSteps.find(step => {
-                let masterformArr = [];
-                try {
-                  if (typeof step.master_form_field === 'string') {
-                    masterformArr = JSON.parse(step.master_form_field);
-                  } else if (Array.isArray(step.master_form_field)) {
-                    masterformArr = JSON.parse(step.master_form_field);
-                  } else if (
-                    typeof step.master_form_field === 'object' &&
-                    step.master_form_field !== null
-                  ) {
-                    // Already an object but not in an array
-                    masterformArr = [step.master_form_field];
-                  }
-                } catch (e) {}
-                return (
-                  Array.isArray(masterformArr) &&
-                  masterformArr.some(f => f.field_name === masterFieldName)
-                );
-              });
-
-              const stepId = matchedStep ? matchedStep?.workflow_step_id : null;
-
-              const woStep = workOrderWorkflowStep.find(
-                step => step.workflow_step_id === stepId,
-              );
-
-              // Update conditions to use 'key'
-              if (field.step_type_field === 'Input Value') {
-                if (updatedText != '') {
-                  let Inputconditiions = {
-                    work_order_workflow_step_id:
-                      woStep?.work_order_workflow_step_id,
-                  };
-                  data = await frameWhereCondition(Inputconditiions);
-                  await updateRecord(
-                    'work_order_workflow_step',
-                    'content_note',
-                    updatedText,
-                    data?.whereCondition,
-                    data?.whereArgs,
-                  );
-                  woStep.content_note = updatedText;
-                  const updatedObject = {
-                    ...woStep,
-                    workorder_step_id: woStep.work_order_workflow_step_id,
-                  };
-
-                  const uuidNo = await generateUuidGlobal();
-                  await updatePdfInputdata(
-                    updatedObject,
-                    updatedText,
-                    '',
-                    uuidNo,
-                  );
-                }
-              } else if (field.step_type_field === 'Comment') {
-                let note;
-                if (woStep) {
-                  note = noteSummary?.find(
-                    note =>
-                      String(note?.reference_id) ===
-                      String(woStep?.work_order_workflow_step_id),
-                  );
-                }
-                const inpObj = {title: '', content: updatedText};
-                if (!note) {
-                  if (updatedText) {
-                    await addWorkFlowNotesAsync(
-                      0,
-                      workOrder?.work_order_id,
-                      workOrder?.work_order_id,
-                      '',
-                      inpObj,
-                      notesTagsTypes.work_order_step,
-                      workOrder?.customer_id,
-                      undefined,
-                      uuid_id,
-                      true,
-                      0,
-                      notesTagsTypes.work_order_step,
-                      woStep?.work_order_workflow_step_id,
-                    );
-                  }
-                } else {
-                  if (note?.notes != updatedText) {
-                    await addWorkFlowNotesAsync(
-                      note?.note_id,
-                      workOrder?.work_order_id,
-                      workOrder?.work_order_id,
-                      '',
-                      inpObj,
-                      notesTagsTypes.work_order_step,
-                      workOrder?.customer_id,
-                      undefined,
-                      uuid_id,
-                      true,
-                      note?.note_id,
-                      notesTagsTypes.work_order_step,
-                      woStep?.work_order_workflow_step_id,
-                    );
-                  }
-                }
-              } else if (field.step_type === 'Check Box') {
-                if (updatedText === 'checked') {
-                  await completeNonRequiredwoStep(woStep, false);
-                }
-              } else if (
-                ['Yes', 'No', 'Selections Only'].includes(
-                  field?.step_type_field,
-                )
-              ) {
-                if (
-                  field?.step_type_field === 'Yes' ||
-                  field?.step_type_field === 'No'
-                ) {
-                  if (updatedText === 'checked') {
-                    let choices;
-                    if (['Yes', 'No'].includes(field?.step_type_field)) {
-                      choices = choicesRes.find(
-                        choic =>
-                          choic.workflow_step_id === stepId &&
-                          choic.response === field?.step_type_field,
-                      );
-                    } else {
-                      const parts = field.name.split('_');
-                      const optionPart = parts.pop();
-                      choices = choicesRes.find(
-                        choic =>
-                          choic.workflow_step_id === stepId &&
-                          choic.response === optionPart,
-                      );
-                    }
-
-                    if (woStep && choices) {
-                      if (updatedText === 'checked') {
-                        const updatedObject = {
-                          ...woStep,
-                          workorder_step_id: woStep.work_order_workflow_step_id,
-                        };
-                        const uuidNo = await generateUuidGlobal();
-                        await addinputFunction(
-                          updatedObject,
-                          choices['workflow_step_choice_id'],
-                          'dropdown',
-                          uuidNo,
-                        );
-                      }
-                    }
-                  }
-                } else if (field?.step_type_field === 'Selections Only') {
-                  let choices;
-                  if (updatedText != '') {
-                    choices = choicesRes.find(
-                      choic =>
-                        choic.workflow_step_id === stepId &&
-                        choic.response === updatedText,
-                    );
-                  }
-
-                  if (woStep && choices) {
-                    if (updatedText != '') {
-                      const updatedObject = {
-                        ...woStep,
-                        workorder_step_id: woStep.work_order_workflow_step_id,
-                      };
-                      const uuidNo = await generateUuidGlobal();
-                      await addinputFunction(
-                        updatedObject,
-                        choices['workflow_step_choice_id'],
-                        'dropdown',
-                        uuidNo,
-                      );
-                    }
-                  }
-                }
-              }
-              break;
-          }
-          field.value = fieldValue;
-        }
-
-        try {
-          // const folderName = 'ninepack';
-          // const item = response.data[0];
-          // const externalDir = RNFS.ExternalDirectoryPath;
-          // const folderPath = `${externalDir}/${folderName}`;
-          // const newFileName = `${selectedStep.work_order_workflow_step_id}_${item.name}`;
-          // const newFilePath = `${folderPath}/${newFileName}`;
-
-          const pdfContent = filedPath
-            ? await ReadFilesFromLocalStorage(filedPath)
-            : null;
-
-          mappingsFields.push({
-            workflows: workflowStepDetails,
-            name: mappings.name,
-            pdf: pdfContent
-              ? pdfContent.toString()
-              : mappings.pdf
-              ? mappings.pdf.toString()
-              : null,
-            field_values: pdfMappingFields,
-          });
-        } catch (error) {}
-      }
-
-      return {success: true, data: mappingsFields};
-    } catch (error) {
-      return {success: false, data: {}, reason: error};
-    }
-  }
 
   const completeNonRequiredwoStep = async (item, stepFlag) => {
     try {
@@ -1572,7 +1160,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
           {
             action: CPDFToolbarAction.CUSTOM,
             title: 'Share',
-            icon: 'ic_test_pdf_share',
+            icon: 'pdf_share',
             identifier: 'custom_share'
           },
           {

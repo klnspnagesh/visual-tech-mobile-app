@@ -45,8 +45,7 @@ export default {
   FORGOTPASSWORD: 'Forgot Password?',
   COPYRIGHT: '© 2026 9 Pack Software - All Rights Reserved.',
   PLEASEENTERVALIDCREDENTIALS: 'Please Enter Valid Credentials',
-  COMPANYID: 'Company ID',
-  COMPANYID2: 'companyId',
+  COMPANYID: 'companyId',
   TECHEMAIL: 'TechEmail',
   MIDDLEWARETOKEN2: 'MiddlewareToken',
   VIEWLIMIT: 'viewLimit',
@@ -505,6 +504,8 @@ export default {
   ACUNIT: 'Ac Unit',
   ASC: 'asc',
   DESC: 'desc',
+  MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
+  AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',
@@ -520,7 +521,6 @@ export default {
   PIN_MANAGER_TEXT: 'Enter your current passcode',
   NEW_PASSCODE: 'Input new passcode',
   PSWD: 'pswd',
-  COMPANY_ID: 'companyId',
   USE_PASSCODE_LOGIN: 'use_passcode_login',
   INVALID_TEXT: 'Invalid Pin. Please try again.',
   REMAINING: 'Remaining',

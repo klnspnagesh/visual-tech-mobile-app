@@ -388,6 +388,7 @@ const getAttributeWorkFlowStepWithWfId = (workflow_id, workflow_step_id) => {
             let item = rows.item(i);
             attributes.push({
               ...item,
+              signature_attributes: JSON.parse(item?.signature_attributes),
               step_required: item.step_required === 1,
               note_required: item.note_required === 1,
               image_required: item.image_required === 1,

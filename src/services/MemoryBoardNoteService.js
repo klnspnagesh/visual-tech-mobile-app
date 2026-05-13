@@ -1,11 +1,11 @@
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {ACCEPT, APIMETHODS, CONTENT_TYPE, TOKEN} from '../utils/constants';
+import {ACCEPT, APIMETHODS, CONTENT_TYPE, tableName, transactionType} from '../utils/constants';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import {addTransactionInUUID} from './uuidOperations';
 import {
-  getTransactionIdFun,
-  insertTransactionFun,
+  insertTransactionFromObject,
+  priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {UpdateTransactionFun} from './DbInteractor';
 import {uploadTransactions} from './TransactionUploader';
@@ -14,96 +14,31 @@ import Strings from '../utils/Strings';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 
-export const deleteNoteAsync = async (noteId, uuidNo) => {
-  try {
-    // Check for internet connection
-    const requestUrl = DEV_NINEPACK_URL + `/technician/notes/${noteId}`;
-    const isConnected = await InternetConnectionCheck(); // Replace checkInternetConnection with the approprisate function from your library
-
-    await addTransactionInUUID('', uuidNo);
-    await insertTransactionFun(
-      'Notes Delete',
-      'Delete',
-      noteId,
-      false,
-      uuidNo,
-      requestUrl,
-      JSON.stringify({Notes: `Delete${noteId}`}),
-      isConnected,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
-
-    if (isConnected) {
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-
-      await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-            await UpdateTransactionFun(
-              isConnected,
-              noteId, // zero
-              uuidNo, // Client-TransactionId
-              JSON.stringify(resJson),
-            );
-          }
-          return resJson;
-        })
-        .catch(_err => {});
-    }
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'DELETE FROM note WHERE note_id = ?',
-          [noteId],
-
-          async (innertx, results) => {
-            if (results && results.rowsAffected > 0) {
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
+export const addMemoryBoardNoteAsync = async (InpObj, uuidNo, permanent_uuid) => {
   const network = await InternetConnectionCheck();
+  const action_type = InpObj?.recent_view_id === 0 ? 'Add' : 'Edit';
+  const hasRecentViewId = Boolean(InpObj?.recent_view_id);
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const activeUuid = hasRecentViewId ? permanent_uuid : uuidNo
   try {
     let response = {};
     InpObj = {
       ...InpObj,
-      uuid: uuidNo,
+      uuid: activeUuid,
       device_local_db_id : 2,
       action : APIMETHODS.POST,
       };
     const requestUrl = Environment.ninePackUrl + `/customer/recent/view`;
-    await addTransactionInUUID('', uuidNo);
-
-    await insertTransactionFun(
-      'Memory Board Note',
-      InpObj?.recent_view_id === 0 ? 'Add' : 'Edit',
-      InpObj?.recent_view_id !== 0 ? InpObj?.recent_view_id : uuidNo,
-      false,
-      uuidNo,
-      requestUrl,
-      InpObj,
-      network,
-    );
-    const transId = await getTransactionIdFun(uuidNo);
+    const transaction_object = {
+      table_name: tableName?.memory_board_note,
+      transaction_type: action_type,
+      server_sync: false,
+      // client_id: (!isConnected && Boolean(noteID_exit)) ? noteId_url : uuid,
+      client_id: activeUuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(InpObj),
+      priority: priorityValc(action_type),
+    }
     if (network) {
       try {
 
@@ -119,17 +54,21 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
 
         const resJson = await apiResponse.json();
         if (resJson?.success) {
-          await UpdateTransactionFun(
-            transId?.[0]?.transaction_id,
-            '', // zero''
-            JSON.stringify(resJson?.data),
-            resJson?.data?.recentview?.recent_view_id,
-          );
+          await insertTransactionFromObject({
+            ...transaction_object,
+            server_transaction_id: resJson?.data?.mobileTranslog?.transaction_id,
+            server_sync: true,
+            server_id: resJson?.data?.recentview?.recent_view_id
+          }, resJson?.data?.uuidResponse, network);
+        } else {
+          await insertTransactionFromObject(transaction_object, null, network);
         }
         response = resJson;
       } catch (error) {
         throw new Error('Error fetching data');
       }
+    } else {
+      await insertTransactionFromObject(transaction_object, null, network);
     }
 
     return new Promise(async (resolve, reject) => {
@@ -158,6 +97,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
 
             const offlineData = {
               ...InpObj,
+              modified_date: new Date().toISOString(),
               recent_view_id: newRecentViewId,
             };
 
@@ -169,7 +109,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                   [
                     offlineData.recent_view_id,
                     response?.data?.recentview?.created_date,
-                    response?.data?.recentview?.modified_date,
+                    response?.data?.recentview?.modified_date || offlineData?.modified_date,
                     offlineData.view_type,
                     offlineData.reference_type,
                     offlineData.reference_id,
@@ -194,7 +134,7 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
               } else {
                 // Update the record
                 txInsert.executeSql(
-                  'UPDATE recent_view SET view_type = ? , created_date=?, modified_date=?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ? , uuid_id = ? , user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
+                  'UPDATE recent_view SET view_type = ? , created_date=?, modified_date=?, reference_type = ?, reference_id = ?, resolve = ?, note = ?, work_order_id = ?, user_id = ? , sponsor_id = ? WHERE recent_view_id = ?',
                   [
                     offlineData.view_type,
                     response?.data?.recentview?.created_date,
@@ -204,7 +144,6 @@ export const addMemoryBoardNoteAsync = async (InpObj, uuidNo) => {
                     offlineData.resolve,
                     offlineData.note,
                     offlineData.work_order_id,
-                    uuidNo,
                     String(user_id),
                     loggedInSponsor,
                     offlineData.recent_view_id,
@@ -240,6 +179,7 @@ export const deleteMemoryBoardNoteAsync = async (
   uuidNo,
 ) => {
   try {
+    const isConnected = await InternetConnectionCheck();
     const requestUrl =
       Environment.ninePackUrl +
       `/customer/delete/recent/view/${MathTruncHandler(recViewId)}/${MathTruncHandler(woId)}/${uuidNo}`;
@@ -248,37 +188,40 @@ export const deleteMemoryBoardNoteAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    await addTransactionInUUID('', uuidNo);
+    const actionType = transactionType.TYPE_DELETE
+    const transactionData = {Memory_Board_Note_Delete: `Delete${recViewId}`}
+    const transaction_object = {
+      table_name: tableName?.mb_delete,
+      transaction_type: actionType,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(transactionData),
+      priority: priorityValc(actionType),
+    }
+    if (isConnected) {
+      const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+        .then(resp => resp.json())
+        .then(async resJson => {
+          if (resJson.success) {
+            await insertTransactionFromObject({
+              ...transaction_object,
+              server_sync: true,
+              server_transaction_id: resJson?.data?.transLog?.transaction_id,
+              transaction_data: JSON.stringify(resJson)
+            }, resJson?.data?.uuid, isConnected);
+          } else {
+            insertTransactionFromObject(transaction_object, null, isConnected);
+          }
+          return resJson;
+        })
+        .catch(_err => { });
 
-    await insertTransactionFun(
-      'Memory Board Note Delete',
-      'Delete',
-      recViewId,
-      false,
-      uuidNo,
-      requestUrl,
-      {Memory_Board_Note_Delete: `Delete${recViewId}`},
-      isConnected,
-    );
-
-    const transId = await getTransactionIdFun(uuidNo);
-
-    const response = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success) {
-          await UpdateTransactionFun(
-            transId[0]?.transaction_id,
-            '', // zero''
-            JSON.stringify(resJson?.data),
-            recViewId,
-          );
-        }
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return response;
+      return response;
+    } else {
+      insertTransactionFromObject(transaction_object, null, isConnected);
+      return {}
+    }
   } catch (error) {
     throw error;
   }
@@ -290,7 +233,7 @@ export const UpdateTransactionsForDelete = clientId => {
       tx.executeSql(
         `UPDATE Transactions 
          SET server_sync = 1, transaction_data = ?  
-         WHERE index_id = ? 
+         WHERE client_id = ? 
          AND (transaction_type = 'Add' OR transaction_type = 'Edit')`, // Added condition
         [JSON.stringify('DELETED FROM THE LIST'), clientId], // Pass parameters
         (tx, {rowsAffected}) => {

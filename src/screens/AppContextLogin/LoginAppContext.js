@@ -12,7 +12,6 @@ export const initialState = {
   isPinVerified:false,
   isFromPinManager:false,
   isInitialLogin: false,
-  isenabledTraining: false,
   userDetails:{},
   subscribedPackages:{},
 };
@@ -76,11 +75,7 @@ const AppProvider = ({children}) => {
       payload:value
     })
   };
-    const handleEnabledTraining = (value) => {
-    dispatch({type: 'TRAINING_ENABLED',
-         payload:value
-    });
-  };
+
 
   const setUserDetails = (value) => {
     dispatch({type: 'SET_USER_DETAILS',
@@ -117,7 +112,6 @@ const AppProvider = ({children}) => {
         handlePinVerification,
         handleIsFromPinManager,
         handleSetInitialLogin,
-        handleEnabledTraining,
         setUserDetails,
         handleResetAppContext,
         handleSubscribedPackages

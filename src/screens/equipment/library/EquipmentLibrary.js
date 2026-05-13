@@ -47,6 +47,8 @@ import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
+import { scale } from '../../../utils/Responsive';
+import NetInfo from '@react-native-community/netinfo';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -72,6 +74,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
   const [manualPressed, setManualPressed] = React.useState(false);
+  const [aiManualsError, setAiManualsError] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -198,7 +201,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
     al.is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS INTEGER) = al.attachment_id
+    ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
@@ -296,7 +303,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
       ){
       return;
     }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      setEquipmentManuals({
+        manuals: [],
+      })
+      return;
+    }
     setEquipmentManuals({});
+    setAiManualsError(false);
     setManualsLoading(true);
     const alternateMfg = getAlternateManufacturer();
     let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
@@ -321,21 +336,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const loadAiManuals = async () => {
     try {
       setManualsLoading(true);
+      setAiManualsError(false);
       const aiManualsResponse = await getEquipmentManuals(
         manufacturecode,
         modalnumber,
       );
-      if (aiManualsResponse?.success) {
+      if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
         setEquipmentManuals({
-        equipment_id: route?.params?.equipmentId,
-        database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
-        manuals: aiManualsResponse?.manuals,
-        total_count: aiManualsResponse?.total_count
-      })
+          equipment_id: route?.params?.equipmentId,
+          database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
+          manuals: aiManualsResponse?.manuals,
+          total_count: aiManualsResponse?.total_count,
+        });
+      } else {
+        setAiManualsError(true);
       }
       setManualsLoading(false);
     } catch (error) {
-      console.error('Error loading AI manuals:', error);
+      setAiManualsError(true);
+      setManualsLoading(false);
     }
   };
 
@@ -598,7 +617,7 @@ const renderAttachmentItem = useCallback(
 
             <CollapseBody>
               {ManualsExpanded && (
-                <View style={{padding: 5}}>
+                <View style={{padding:scale(4)}}>
                   {equipmentManuals?.manuals?.length > 0 && (
                     <>
                       <Text style={styles.manualTypeText(fontSize)}>
@@ -642,26 +661,23 @@ const renderAttachmentItem = useCallback(
                       </Text>
                     </View>
                   )}
-                  {/* Show retry button if fetch failed and no manuals loaded */}
-                  {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && (
+                  {/* Show message if no manuals loaded */}
+                  {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && !aiManualsError && (
                     <View style={styles.retryContainer}>
                       <Text style={styles.retryText(fontSize)}>
-                        Failed to load manuals. You can get them from AI manuals.
+                    {Strings.MANUALSERROR}
                       </Text>
                     </View>
                   )}
-                  {/*load more button*/}
-                  {/* {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
+                  {/* Show error when AI manuals fetch returned no results */}
+                  {!manualsLoading && aiManualsError && (
                     <View style={styles.retryContainer}>
-                      <Pressable
-                        onPress={loadMoreManuals}
-                        style={styles.retryButton}>
-                        <Text style={styles.retryButtonText(fontSize)}>
-                          load more
-                        </Text>
-                      </Pressable>
+                      <Text style={styles.retryText(fontSize)}>
+                       {Strings.AI_MANUALS_ERROR}
+                      </Text>
                     </View>
-                  )} */}
+                  )}
+               
                 </View>
               )}
             </CollapseBody>
@@ -718,19 +734,19 @@ const styles = StyleSheet.create({
   retryContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 15,
-    marginTop: 10,
+
+    // paddingVertical: 15,
+    // marginTop: 10,
   },
   retryText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.gray6,
-    marginLeft: 14,
+    textAlign: 'center',
   }),
   retryButton: {
-    // backgroundColor: Colors.lightGrey,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
+     paddingHorizontal: scale(6),
+    // paddingVertical: 8,
     borderRadius: 5,
   },
   retryButtonText: fontSize => ({

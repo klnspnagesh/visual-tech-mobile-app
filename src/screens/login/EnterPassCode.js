@@ -14,7 +14,6 @@ import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
-  getUserFromStorageAsync,
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
@@ -39,7 +38,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
+import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -48,16 +47,19 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
 
-const EnterPassCode = ({ navigation, routeCallBack }) => {
+const EnterPassCode = ({ navigation }) => {
   const {
     handleUsePasswordLoginHide,
     isFromPinManager,
     handleIsFromPinManager,
-    handleEnabledTraining,
     setUserDetails,
     handleSubscribedPackages,
+    handlePinVerification,
     handleResetAppContext,
   } = UseAppContext();
+      const setLoginDetails = useLoginDetailsStore(
+    state => state.setLoginDetails
+  );
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
@@ -98,6 +100,8 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
       const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
       const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
       const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+      const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
+      const tempTraingCheck = enableTrainingValue ? 1 : 0;
       if (user && pswd && company_Id) {
         const deviceToken = Platform.OS === 'ios'
           ? await getPersistentDeviceId()
@@ -105,7 +109,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
         const deviceName = await DeviceInfo.getDeviceName();
         const inpObj = { name: deviceName, device_id: deviceToken, longitude: 0, latitude: 0 };
         const uuidNo = await generateUuiduuidv4();
-        loginAsync(user, pswd, company_Id, uuidNo, inpObj, false);
+        loginAsync(user, pswd, company_Id, uuidNo, inpObj, tempTraingCheck);
       }
     } catch {}
   };
@@ -116,14 +120,20 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
     handleResetAppContext();
     resetAllWorkOrdersFromStore();
     // handleUsePasswordLoginHide();
-    await handleEnabledTraining(false);
+    await setLoginDetails({enabled_training: false,});
     LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
     try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
     try {
       if (Platform.OS === 'ios') await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack');
       else await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack');
     } catch {}
-    await routeCallBack(false, undefined);
+    handleUsePasswordLoginHide();
+     await removeAllLicenseKeys();   
+
+    clearLicenseCache();
+     handlePinVerification(false);
+    await handleIsFromPinManager(false);
+    resetAllWorkOrdersFromStore();
   };
 
   const getbackgroundDBdata=async ()=>{
@@ -175,15 +185,14 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
         if (correct) {
           try {
             await saveUserInLocalStorageAsync(0, 'DownloadCount');
-            const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
             getbackgroundDBdata();
+            handlePinVerification(true);
             if (storedAuthToken && !isComPDFInitialized()) {
               initComPDF(); // fire-and-forget
             }
-            routeCallBack(true, state);
             handleIsFromPinManager(false);
             setValue('');
             setAttempts(0);
@@ -254,8 +263,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   };
 
   const handleCancelButton = async () => {
-    const state = await getUserFromStorageAsync(Strings.PERSISTENCE_KEY);
-    routeCallBack(true, state);
+    handlePinVerification(true);
     handleIsFromPinManager(false);
   };
 
@@ -295,7 +303,7 @@ const EnterPassCode = ({ navigation, routeCallBack }) => {
   };
 
   const loginViaPasscode = () => {
-    handleEnabledTraining(false);
+    setLoginDetails({enabled_training: false,});
     LogoutNavigation({ to: Strings.AUTHPAGE, params: '', navigation });
   };
 

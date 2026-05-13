@@ -42,12 +42,12 @@ import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
-import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { modal_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const ColorModal = ({
   handlecolorModal,
@@ -137,7 +137,7 @@ const ColorModal = ({
 };
 
   const handleSaveColor = async () => {
-    const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+    const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];;
     const maintenanceColor = await getTagColorFromMaintenance(title, sponsor);
     const finalColor = maintenanceColor || oldColor;
     if (title.trim()?.length === 0) {
@@ -264,7 +264,7 @@ const ColorModal = ({
   }, [handleCloseModal]);
 
 const getAllTagsBasedOnSponsorId = useCallback(async () => {
-  const sponsor = await getUserFromStorageAsync(Strings.SPONSOR);
+  const sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -374,8 +374,8 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
       setShowDropdown(true);
     } else {
       Alert.alert(
-        'Warning',
-        'Tag length exceeded 50 characters!',
+        'Character Limit Exceeded',
+        'You can only enter up to 50 characters.',
       );
     }
   }}

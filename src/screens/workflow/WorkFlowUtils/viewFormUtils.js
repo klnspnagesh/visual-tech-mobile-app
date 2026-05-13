@@ -436,8 +436,8 @@ export const getSignFormMappings = async (
     const workOrderWorkflowStep = await getAll(
       'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
       [
-        MathTruncHandler(sono) || 0,
-        MathTruncHandler(work_order_workflow_id) || 0,
+        MathTruncStringHandler(sono) || 0,
+        MathTruncStringHandler(work_order_workflow_id) || 0,
       ],
     );
 
@@ -461,8 +461,11 @@ export const getSignFormMappings = async (
         String(viewFormStep?.workorder_step_id),
     );
 
-const master_form = matchedViewFormStep?.choice_attribute['master_form']
+  let master_form = matchedViewFormStep?.choice_attribute['master_form']
 
+  if (typeof master_form === 'string') {
+    master_form = JSON.parse(master_form)
+  }
     // if (!matchedViewFormStep?.master_form?.length) return;
 
     const mappings = await getOne(

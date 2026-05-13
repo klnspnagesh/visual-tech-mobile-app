@@ -25,7 +25,6 @@ import {
   compressImagefun,
   originalImageCompressFun,
 } from '../../../components/organisms/CompressFunction';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
 
@@ -272,7 +271,7 @@ const DetailHeaderModal = ({
       return;
     }
 
-    const conpanyId = await getUserFromStorageAsync('companyId')
+    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const fileName = data?.uri ? data?.uri.split('/').pop() : '';
     const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
     const imageObj = {
@@ -395,11 +394,16 @@ const DetailHeaderModal = ({
     setattachpickerRoute(routeObj);
   }, [route]);
 
+  const handleSharePress = async item => {
+  await shareOptionModalFun(item);
+  handleWorkFlowHeaderModal();
+};
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID]
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD]
-    const Company = await getUserFromStorageAsync('companyId')
-    const enableTrainingValue = await getUserFromStorageAsync('enabled_training');
+    const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
+    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
    const pdfSecretPin = getLicense('pdF_SECRET_PIN');
     const secretKeyforPin = pdfSecretPin;
@@ -467,20 +471,14 @@ return (
                   )
                 )}
 
-                <View style={DetailModalStyles.headerModal}>
-                  <Pressable
-                    onPress={() => {
-                      shareOptionModalFun(item);
-                      handleWorkFlowHeaderModal();
-                    }}
+                <Pressable
+                 onPress={() => handleSharePress(item)}
                     style={DetailModalStyles.headerModal}>
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                     <Text style={DetailModalStyles.sharetxt(fontSize)}>
                       Share
                     </Text>
                   </Pressable>
-                </View>
-             
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({

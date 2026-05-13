@@ -13,7 +13,6 @@ import {
   useWindowDimensions
 } from 'react-native';
 import {
-  EMP_NAME,
   Mediacenter_values,
   Varaitions,
   notesTagsTypes,
@@ -35,7 +34,6 @@ import {HandleModeChange} from '../../utils/OrientationChange';
 import {generateUuidGlobal, Uuid} from '../../services/Uuid';
 import {useFontSize} from '../../components/FontSizeContext';
 import {
-  getUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import {addWorkFlowNotesAsync} from '../../services/NotesService';
@@ -174,6 +172,7 @@ const AddEditNoteNewModal = React.memo(({
               title: '',
             };
             const response = await addWorkFlowNotesAsync(
+              item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
               sono || 0,
@@ -230,6 +229,7 @@ const AddEditNoteNewModal = React.memo(({
               };
 
               const offlineData = await addWorkFlowNotesAsync(
+                item?.uuid_id,
                 noteId,
                 isCustomerNotes === true ? custNo : sono,
                 sono ? sono : 0,
@@ -251,7 +251,7 @@ const AddEditNoteNewModal = React.memo(({
   const userdetails = {
               fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
               user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
-              technician_id: offlineData?.data?.notesResponse?.technician_id,
+              technician_code: offlineData?.data?.notesResponse?.userDetails?.technician_code || offlineData?.data?.notesResponse?.technician_id,
             }
               res = {
                 data: {
@@ -378,7 +378,7 @@ const AddEditNoteNewModal = React.memo(({
 
   const forWorkflowEditNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
 
     let error = '';
 
@@ -403,6 +403,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -429,6 +430,7 @@ const AddEditNoteNewModal = React.memo(({
       } else {
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -470,7 +472,7 @@ const AddEditNoteNewModal = React.memo(({
 
   const forWorkflowAddNote = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const name = await getUserFromStorageAsync(EMP_NAME);
+    const name = useLoginDetailsStore.getState()?.[Strings.TECH_NAME]
 
     let error = '';
 
@@ -492,6 +494,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -516,6 +519,7 @@ const AddEditNoteNewModal = React.memo(({
         const uuidNo = await generateUuidGlobal();
 
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
@@ -558,6 +562,7 @@ const AddEditNoteNewModal = React.memo(({
       reference_type: res.reference_type || '',
       wrk_ord_nbr: res.work_order_id || null,
       modified_date: res?.modified_date || '',
+      uuid_id: res?.uuid_id
     };
   }
 

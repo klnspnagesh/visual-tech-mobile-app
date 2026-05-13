@@ -19,7 +19,8 @@ const ContactInputField = ({
   isFieldVisible,
   onChangeText,
   onFocus,
-  counter
+  counter,
+  maxLength,
 }) => {
 
   if (!isFieldVisible(fieldName)) return null;
@@ -57,7 +58,7 @@ const ContactInputField = ({
       preferancesVisibilty={isFieldVisible(fieldName)}
       isDisabled={handleDisabledField(fieldName)}
       onFocus={onFocus}
-      maxLength={1000}
+      maxLength={maxLength}
       showCounter={counter}
     />
   );

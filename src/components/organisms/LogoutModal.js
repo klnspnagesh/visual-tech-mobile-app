@@ -67,9 +67,9 @@ const LogoutModal = ({
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
       await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
- await removeAllLicenseKeys();   
+//  await removeAllLicenseKeys();   
 
-    clearLicenseCache();
+    // clearLicenseCache();
       handlePinVerification(false);
       naviga.dispatch(
         CommonActions.reset({

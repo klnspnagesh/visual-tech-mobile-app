@@ -6,6 +6,7 @@ import {
   Image,
   Linking,
   StyleSheet,
+  Keyboard,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -29,7 +30,6 @@ import {
   inputErrors,
   loadingMessages,
   manufactureAssignArr,
-  TOKEN,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -74,36 +74,28 @@ import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
 
-const Login = ({ navigation, EsLintIssues }) => {
+const Login = ({ navigation }) => {
 
-  const appVersion = DeviceInfo.getVersion();
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
-  const [companyId, setCompanyId] = useState('');
   const [password, setPassword] = useState('');
   const [storedUser, setStoredUser] =useState('');
   const [storedPswd, setStoredPswd] =useState('');
     const [traningCheck, setTraningCheck] = useState(0);
-  const [storedCompanyId, setStoredCompanyId] =useState('');
   const [pwdEye, setPwdEye] =useState(true);
   const [isvalid, setisvalid] =useState(false);
   const [errTxt, seterrTxt] =useState('');
   const [isLoading, setIsLoading] =useState(false);
   const [signInLoad, setSignInLoad] = useState(false);
-  const [isChecked, setIsChecked] =useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const { hasPin, usePasswordLogin, handleHideResetPin, handleClearPassword,handleSetInitialLogin,
-    handleEnabledTraining,setUserDetails, handleSubscribedPackages } =
+  const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
+    setUserDetails, handleSubscribedPackages } =
     UseAppContext();
     const [loadingTextIndex, setLoadingTextIndex] = useState(0);
   const orientation = HandleModeChange();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
-  EsLintIssues &&
-    setIsChecked(false) &&
-    storedUser &&
-    storedPswd &&
-    storedCompanyId;
+
 
   useEffect(() => {
     getUserId();
@@ -111,6 +103,8 @@ const Login = ({ navigation, EsLintIssues }) => {
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
+    
+    
   }, []);
 
   useEffect(() => {
@@ -162,11 +156,10 @@ const Login = ({ navigation, EsLintIssues }) => {
   const getUserId = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
-    const company_Id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
+    const appVersion = DeviceInfo.getVersion();
     setStoredUser(user);
     setStoredPswd(pswd);
-    setStoredCompanyId(company_Id);
+    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
   };
 
   // -----------------------------
@@ -258,7 +251,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     const responseData = res?.data;
   // 🔹 update context
   handleSetInitialLogin(true);
-  handleEnabledTraining(responseData?.enabled_training === '1');
     const storageData = {
       create_work_order: responseData?.create_work_order === '1',
       create_equipment: responseData?.create_equipment === '1',
@@ -269,8 +261,7 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.SPONSOR]: responseData?.sponsor,
       [Strings.TECH_ID]: responseData?.techid,
       [Strings.PSWD]: password,
-      [Strings.COMPANYID2]: responseData?.company_id,
-      [Strings.ISCHECKED]: isChecked,
+      [Strings.COMPANYID]: responseData?.company_id,
       [Strings.EMPID]: responseData?.techcode,
       [Strings.DIVISION_ID]: responseData?.company_id,
       [Strings.TECH_AVATAR]: responseData?.technician_avatar,
@@ -281,13 +272,10 @@ const Login = ({ navigation, EsLintIssues }) => {
       [Strings.DIVISION_COUNTRY]: responseData?.division_country,
       [Strings.SPONSOR_COUNTRY]: responseData?.country,
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
+      [Strings.PHONENBR]: responseData?.contact_number
     };
    setLoginDetails(storageData);
-    for (const [key, value] of Object.entries(storageData)) {
-      await saveUserInLocalStorageAsync(value, key);
-    }
-    const appVersion = DeviceInfo.getVersion();
-    await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
+
     const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
     if(ClogoBase64){
       const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
@@ -314,6 +302,7 @@ const Login = ({ navigation, EsLintIssues }) => {
   // 5️⃣ handleButton
   // -----------------------------
   const handleButton = async () => {
+    Keyboard.dismiss();
     if (!username || !password) {
       setisvalid(true);
       return;
@@ -322,7 +311,6 @@ const Login = ({ navigation, EsLintIssues }) => {
     try {
       removePassCodePin()
       setSignInLoad(true);
-      await removeUserFromStorageAsync(Strings.PERSISTENCE_KEY);
       const uuidNo = await generateUuiduuidv4();
       const { isConnected }  = await NetInfo.fetch();
       const res = await LoginValidation(
@@ -364,7 +352,6 @@ const Login = ({ navigation, EsLintIssues }) => {
   };
 
   const clearTextInputs = () => {
-    setCompanyId('');
     setUsername('');
     setPassword('');
     setisvalid(false);
@@ -456,8 +443,8 @@ const Login = ({ navigation, EsLintIssues }) => {
               />
 
               <CustomTextInput
-              testID={login_test_ids.password_input_1}
-               accessibilityLabel={login_test_ids.password_input_1}
+              testID={login_test_ids.password_input}
+               accessibilityLabel={login_test_ids.password_input}
                 accessible={true}
                 style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
                 placeholder={Strings.PASSWORD}
@@ -476,7 +463,8 @@ const Login = ({ navigation, EsLintIssues }) => {
           </View>
 
           <View style={LoginStyles.pinforgot(orientation, true)}>
-            <View style={styles.rowCenter}>
+            <Pressable style={styles.rowCenter} 
+            onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
                 txtStyle={LoginStyles.pin(fontSize)}
                 text={Strings.TRAINING}
@@ -485,7 +473,7 @@ const Login = ({ navigation, EsLintIssues }) => {
                 value={traningCheck === 1}
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
-            </View>
+            </Pressable>
             {/* {true && (
               <View>
                 <Pressable

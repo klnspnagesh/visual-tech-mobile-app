@@ -5,9 +5,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
-  TOKEN,
 } from '../utils/constants';
-import Strings from '../utils/Strings';
 
 export const getPreferenceAync = async () => {
   try {
