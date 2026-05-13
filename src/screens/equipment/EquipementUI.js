@@ -1404,25 +1404,6 @@ if (aiWarrantyDate) {
   
    formattedText = formattedText.replace(/\s{2,}$/, ' ');
 
-    if (formattedText?.length >= 50) {
-      if (!hasShownAlertRef.current) {
-        hasShownAlertRef.current = true;
-        Alert.alert(
-          'Maximum Length Exceeded',
-          'Serial Number cannot be longer than 50 characters.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                hasShownAlertRef.current = false; // Reset when user dismisses alert
-              },
-            },
-          ]
-        );
-      }
-      return;
-    }
-
     const updatedHighlightedFields = highlightedFields.filter(
       it => it !== equipementUI_keys.Serial_Number
     );
@@ -1441,14 +1422,6 @@ const handleNoteChange = (text) => {
   
   formattedText = formattedText.replace(/\s{2,}$/, ' ');
 
-
-  if (formattedText.length > 480) {
-    Alert.alert(
-      'Character Limit Exceeded',
-      'You can only enter up to 500 characters.',
-    );
-    return;
-  }
 
   const higlitField = highlightedFields.filter(
     it => it !== equipementUI_keys.Note,
@@ -2259,7 +2232,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 placeholder={equipementUI_keys.Note_Placeholder}
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}
-                maxLength={480}
+                maxLength={500}
                 showCounter={true}
                 label={
                   getFieldName(
