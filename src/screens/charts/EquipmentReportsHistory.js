@@ -1,4 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import {useNavigation} from '@react-navigation/native';
 import {
   ActivityIndicator,
   Pressable,
@@ -32,6 +33,7 @@ import {
 import { scale } from '../../utils/Responsive';
 import Strings from '../../utils/Strings';
 import DataTable from './DataTable';
+import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 
 
 const TOGGLE_ITEMS = [
@@ -40,7 +42,8 @@ const TOGGLE_ITEMS = [
   {type: CHART_PIE, SvgIcon: PieChartIcon},
 ];
 
-const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
+const EquipmentReportsHistory = ({equipmentId, route}) => {
+  const navigation = useNavigation();
   const {fontSize, iconSize} = useFontSize();
   const recordLabel = (!route?.interfacenumber || route?.interfacenumber === '0' || route?.interfacenumber === 0)
     ? (route?.sono ?? 'Record')
@@ -106,7 +109,8 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
             return `${mm}-${dd}-${yyyy}`;
           })()
         : `#${idx + 1}`;
-      return {label: dateLabel, values};
+      const workorder = record.sono ?? record.work_order_id ?? '';
+      return {label: dateLabel, workorder, values};
     });
   }, [historyData, extraFieldKeys]);
 
@@ -127,6 +131,7 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
     () =>
       parsedSeries.map(s => ({
         label: s.label,
+        workorder: s.workorder,
         values: activeIndices.map(i => s.values[i]),
       })),
     [parsedSeries, activeIndices],
@@ -156,7 +161,6 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
   );
 
   const iconSizeValue = useMemo(() => increaseIconSize(24, iconSize), [iconSize]);
-  const toggleIconSize = useMemo(() => increaseIconSize(24, iconSize), [iconSize]);
 
   const {yMax, yLabels, recordCount, fieldCount} = useMemo(() => {
     const allValues = chartActiveSeries.flatMap(s => s.values);
@@ -183,13 +187,13 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
   const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
 
 
-  const handleChartFullscreen = () => {
-  navigation?.navigate(Strings.CHART_FULLSCREEN, {
-    equipmentId,
-    initialChartType: chartType,
-    recordLabel,
-  });
-};
+  const handleChartFullscreen = useCallback(() => {
+    navigation?.navigate(Strings.CHART_FULLSCREEN, {
+      equipmentId,
+      initialChartType: chartType,
+      recordLabel,
+    });
+  }, [navigation, equipmentId, chartType, recordLabel]);
 
   return (
     <View>
@@ -215,15 +219,14 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                     chartType === type && styles.toggleBtnActive,
                   ]}>
                   <SvgIcon
-                    width={toggleIconSize}
-                    height={toggleIconSize}
+                    width={iconSizeValue}
+                    height={iconSizeValue}
                   />
                 </Pressable>
               ))}
             </View>
           )}
-
-          {historyData.length > 0 && (
+          {historyData.length > 0 && activeSeries.some(s => s.values.some(v => v !== 0 && v != null)) && (
             <View style={styles.chartTitleRow}>
               <Text
                 style={styles.chartTitleText(fontSize)}
@@ -240,6 +243,22 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
           )}
 
        
+
+          {/* {workOrders.length > 0 && (
+            <CustomSearchDropdown
+              data={workOrders}
+              dropDownLabel="Work Order #"
+              dropdownNameLabel="interface_number"
+              dropdownIdLabel="interface_number"
+              value={equipInterfaceNumber}
+              onItemSelect={onItemSelect}
+              activeDropdownId={woActiveDropdownId}
+              setActiveDropdownId={setWoActiveDropdownId}
+              onDropDownActive={id => setWoActiveDropdownId(id)}
+              isLabelRequired={true}
+              placeholder="Select Interface Number"
+            />
+          )} */}
 
           {loading ? (
             <ActivityIndicator color={Colors.blue7} style={styles.loader} />
@@ -280,16 +299,17 @@ const EquipmentReportsHistory = ({equipmentId, route, navigation}) => {
                   />
                 )}
               </View>
-              <View>
-                <Text style={styles.title}>Table View</Text>
-              </View>
+              {activeSeries.length > 0 && activeLabels.length > 0 && activeSeries.some(s => s.values.some(v => v !== 0 && v != null)) && (
+                <View>
+                  <Text style={styles.title}>Table View</Text>
+                </View>
+              )}
               <DataTable
                 activeSeries={activeSeries}
                 activeLabels={activeLabels}
                 fontSize={fontSize}
                 hiddenFields={hiddenFields}
                 onToggleField={toggleField}
-                recordLabel={recordLabel}
               />
             </>
           )}

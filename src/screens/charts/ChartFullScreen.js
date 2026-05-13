@@ -6,8 +6,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scale} from '../../utils/Responsive';
 import {useFontSize} from '../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../utils/Colors';
@@ -99,7 +101,8 @@ const ChartFullScreen = ({route, navigation}) => {
             return `${mm}-${dd}-${yyyy}`;
           })()
         : `#${idx + 1}`;
-      return {label: dateLabel, values};
+      const workorder = record.sono ?? record.work_order_id ?? '';
+      return {label: dateLabel, workorder, values};
     });
   }, [historyData, extraFieldKeys]);
 
@@ -120,6 +123,7 @@ const ChartFullScreen = ({route, navigation}) => {
     () =>
       parsedSeries.map(s => ({
         label: s.label,
+        workorder: s.workorder,
         values: activeIndices.map(i => s.values[i]),
       })),
     [parsedSeries, activeIndices],
@@ -170,7 +174,11 @@ const ChartFullScreen = ({route, navigation}) => {
     [chartType],
   );
 
-    const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
+    const {height} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const chartHeight = (height - insets.top - insets.bottom) * 0.6;
+
+  const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
   const toggleIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
   return (
     <SafeAreaView style={styles.container}>
@@ -218,6 +226,8 @@ const ChartFullScreen = ({route, navigation}) => {
                 yMax={yMax}
                 fontSize={fontSize}
                 colors={chartSeriesColors}
+                chartHeight={chartHeight}
+                zoomEnabled
               />
             )}
             {chartType === CHART_BAR && (
@@ -230,6 +240,8 @@ const ChartFullScreen = ({route, navigation}) => {
                 yMax={yMax}
                 fontSize={fontSize}
                 colors={chartSeriesColors}
+                chartHeight={chartHeight}
+                zoomEnabled
               />
             )}
             {chartType === CHART_PIE && (

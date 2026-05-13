@@ -1,17 +1,20 @@
-import React, {useCallback, useState} from 'react';
+import React, {useCallback, useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
+import {Gesture, GestureDetector} from 'react-native-gesture-handler';
+import {runOnJS, useSharedValue} from 'react-native-reanimated';
 import Colors, {SERIES_COLORS} from '../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import ChartTooltip from '../../components/ChartTooltip';
 
 const CHART_HEIGHT = 300;
 const PAD_LEFT = 44;
 const PAD_TOP = 8;
 const PAD_RIGHT = 8;
 const PAD_BOTTOM = 44;
-const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
-
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 8;
 
 export const CHART_LINE = 'line';
 export const CHART_BAR = 'bar';
@@ -92,20 +95,45 @@ const YAxis = React.memo(({yLabels, rightEdgeX, plotH}) => (
 ));
 
 export const LineChart = React.memo(
-  ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize, colors}) => {
+  ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize, colors, chartHeight: chartHeightProp, zoomEnabled = false}) => {
     const {width, height} = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const isLandscape = width > height;
     const [containerWidth, setContainerWidth] = useState(0);
+    const [tooltip, setTooltip] = useState(null);
+    const [zoomScale, setZoomScale] = useState(1);
+    const [isPinching, setIsPinching] = useState(false);
+    const savedScale = useSharedValue(1);
+    const currentScale = useSharedValue(1);
 
     const onLayout = useCallback(e => {
       setContainerWidth(e.nativeEvent.layout.width);
     }, []);
 
-    const chartWidth = containerWidth || width - insets.left - insets.right;
-    const chartHeight = isLandscape
+    const pinchGesture = useMemo(() =>
+      Gesture.Pinch()
+        .onStart(() => {
+          savedScale.value = currentScale.value;
+          runOnJS(setIsPinching)(true);
+        })
+        .onUpdate(e => {
+          const newScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, savedScale.value * e.scale));
+          currentScale.value = newScale;
+          runOnJS(setZoomScale)(newScale);
+        })
+        .onEnd(() => {
+          runOnJS(setIsPinching)(false);
+        })
+        .onFinalize(() => {
+          runOnJS(setIsPinching)(false);
+        }),
+    []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const baseWidth = containerWidth || width - insets.left - insets.right;
+    const chartWidth = baseWidth * zoomScale;
+    const chartHeight = chartHeightProp ?? (isLandscape
       ? height - insets.top - insets.bottom
-      : CHART_HEIGHT;
+      : CHART_HEIGHT);
     const plotH = chartHeight - PAD_TOP - PAD_BOTTOM;
     const plotW = chartWidth - PAD_LEFT - PAD_RIGHT;
 
@@ -117,153 +145,254 @@ export const LineChart = React.memo(
       [recordCount, plotW],
     );
 
-    if (recordCount === 0) return <NoData fontSize={fontSize} />;
+    const safeYMax = yMax || 1;
 
-    return (
+    const handleSvgPress = useCallback(e => {
+      const lx = e.nativeEvent.locationX;
+      const ly = e.nativeEvent.locationY;
+      let hit = null;
+      let minDist = 20;
+      activeLabels.forEach((label, si) => {
+        const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+        activeSeries.forEach((s, i) => {
+          const v = s.values?.[si] ?? 0;
+          if (v === 0) return;
+          const dotX = xPos(i);
+          const dotY = PAD_TOP + plotH - (v / safeYMax) * plotH;
+          const dist = Math.sqrt((lx - dotX) ** 2 + (ly - dotY) ** 2);
+          if (dist < minDist) {
+            minDist = dist;
+            hit = {cx: dotX, tipY: dotY, date: s.label, field: label, value: v, color};
+          }
+        });
+      });
+      setTooltip(hit);
+    }, [activeLabels, colors, activeSeries, xPos, plotH, safeYMax]);
+
+    const svgBody = useMemo(() => (
+      <>
+        <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} plotH={plotH} />
+        <VLines activeSeries={activeSeries} xPos={xPos} plotH={plotH} />
+        {activeSeries.map((s, i) => {
+          const lx = xPos(i);
+          const ly = chartHeight - PAD_BOTTOM + 12;
+          return (
+            <SvgText
+              key={`xl-${i}`}
+              x={lx}
+              y={ly}
+              textAnchor="end"
+              fontSize={9}
+              fill={Colors.gray10}
+              fontFamily={FontsFamily.SOFIAPROREGULAR}
+              transform={`rotate(-45, ${lx}, ${ly})`}>
+              {s.label}
+            </SvgText>
+          );
+        })}
+        {activeLabels.map((_, si) => {
+          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+          const points = activeSeries.map((s, i) => ({
+            x: xPos(i),
+            y: PAD_TOP + plotH - ((s.values?.[si] ?? 0) / safeYMax) * plotH,
+          }));
+          const curvePath = points.reduce((d, p, i) => {
+            if (i === 0) return `M ${p.x} ${p.y}`;
+            const prev = points[i - 1];
+            const cpX = (prev.x + p.x) / 2;
+            return `${d} C ${cpX} ${prev.y} ${cpX} ${p.y} ${p.x} ${p.y}`;
+          }, '');
+          return (
+            <G key={`s-${si}`}>
+              <Path
+                d={curvePath}
+                fill="none"
+                stroke={color}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              {activeSeries.map((s, i) => {
+                const v = s.values?.[si] ?? 0;
+                if (v === 0) return null;
+                const y = PAD_TOP + plotH - (v / safeYMax) * plotH;
+                return (
+                  <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
+                );
+              })}
+            </G>
+          );
+        })}
+      </>
+    ), [yLabels, chartWidth, plotH, activeSeries, xPos, chartHeight, activeLabels, colors, safeYMax]);
+
+    const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
+    if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
+
+    const chartContent = (
       <View style={styles.lineChartContainer} onLayout={onLayout}>
-        {containerWidth > 0 && (
-          <Svg width={chartWidth} height={chartHeight}>
-            <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} plotH={plotH} />
-            <VLines activeSeries={activeSeries} xPos={xPos} plotH={plotH} />
-            {activeSeries.map((s, i) => {
-              const lx = xPos(i);
-              const ly = chartHeight - PAD_BOTTOM + 12;
-              return (
-                <SvgText
-                  key={`xl-${i}`}
-                  x={lx}
-                  y={ly}
-                  textAnchor="end"
-                  fontSize={9}
-                  fill={Colors.gray10}
-                  fontFamily={FontsFamily.SOFIAPROREGULAR}
-                  transform={`rotate(-45, ${lx}, ${ly})`}>
-                  {s.label}
-                </SvgText>
-              );
-            })}
-            {activeLabels.map((_, si) => {
-              const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
-              const safeYMax = yMax || 1;
-              const points = activeSeries.map((s, i) => ({
-                x: xPos(i),
-                y: PAD_TOP + plotH - ((s.values?.[si] ?? 0) / safeYMax) * plotH,
-              }));
-              const curvePath = points.reduce((d, p, i) => {
-                if (i === 0) return `M ${p.x} ${p.y}`;
-                const prev = points[i - 1];
-                const cpX = (prev.x + p.x) / 2;
-                return `${d} C ${cpX} ${prev.y} ${cpX} ${p.y} ${p.x} ${p.y}`;
-              }, '');
-              return (
-                <G key={`s-${si}`}>
-                  <Path
-                    d={curvePath}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth={2}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                  {activeSeries.map((s, i) => {
-                    const v = s.values?.[si] ?? 0;
-                    if (v === 0) return null;
-                    const y = PAD_TOP + plotH - (v / safeYMax) * plotH;
-                    return (
-                      <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
-                    );
-                  })}
-                </G>
-              );
-            })}
+        <ScrollView
+          horizontal
+          scrollEnabled={zoomEnabled && zoomScale > 1 && !isPinching}
+          showsHorizontalScrollIndicator={zoomEnabled && zoomScale > 1}
+          bounces={false}>
+          <Svg width={chartWidth} height={chartHeight} onPress={handleSvgPress}>
+            {svgBody}
+            <ChartTooltip tooltip={tooltip} svgWidth={chartWidth} padLeft={PAD_LEFT} padRight={PAD_RIGHT} />
           </Svg>
-        )}
+        </ScrollView>
       </View>
     );
+
+    return zoomEnabled ? (
+      <GestureDetector gesture={pinchGesture}>{chartContent}</GestureDetector>
+    ) : chartContent;
   },
 );
 
 export const BarChart = React.memo(
-  ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize, colors}) => {
+  ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize, colors, chartHeight: chartHeightProp, zoomEnabled = false}) => {
     const {width} = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const plotW = width - insets.left - insets.right - PAD_LEFT - PAD_RIGHT;
+    const [tooltip, setTooltip] = useState(null);
+    const [zoomScale, setZoomScale] = useState(1);
+    const [isPinching, setIsPinching] = useState(false);
+    const savedScale = useSharedValue(1);
+    const currentScale = useSharedValue(1);
+    const chartHeight = chartHeightProp ?? CHART_HEIGHT;
+    const plotH = chartHeight - PAD_TOP - PAD_BOTTOM;
 
-    if (recordCount === 0) return <NoData fontSize={fontSize} />;
+    const pinchGesture = useMemo(() =>
+      Gesture.Pinch()
+        .onStart(() => {
+          savedScale.value = currentScale.value;
+          runOnJS(setIsPinching)(true);
+        })
+        .onUpdate(e => {
+          const newScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, savedScale.value * e.scale));
+          currentScale.value = newScale;
+          runOnJS(setZoomScale)(newScale);
+        })
+        .onEnd(() => {
+          runOnJS(setIsPinching)(false);
+        })
+        .onFinalize(() => {
+          runOnJS(setIsPinching)(false);
+        }),
+    []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const seriesCount = fieldCount || 1;
     const MIN_BAR_W = 10;
     const BAR_GAP = 1.5;
     const GROUP_PAD = 10;
+    const safeYMax = yMax || 1;
 
     const naturalGroupW = plotW / (recordCount || 1);
     const minGroupW = seriesCount * (MIN_BAR_W + BAR_GAP) + GROUP_PAD;
-    const groupW = Math.max(naturalGroupW, minGroupW);
+    const groupW = Math.max(naturalGroupW, minGroupW) * zoomScale;
     const barW = Math.min((groupW - GROUP_PAD) / seriesCount - BAR_GAP, 48);
     const svgW = PAD_LEFT + groupW * recordCount + PAD_RIGHT;
+    const needsHScroll = svgW > width - insets.left - insets.right;
 
-    return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <Svg width={svgW} height={CHART_HEIGHT}>
-          {yLabels.map((val, i) => {
-            const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * PLOT_H;
-            return (
-              <G key={`yl-${i}`}>
-                <Line
-                  x1={PAD_LEFT} y1={y} x2={svgW - PAD_RIGHT} y2={y}
-                  stroke={Colors.gray5} strokeWidth={0.5} strokeDasharray="4,3"
-                />
-                <SvgText
-                  x={PAD_LEFT - 4} y={y + 4} textAnchor="end" fontSize={9}
-                  fill={Colors.gray10} fontFamily={FontsFamily.SOFIAPROREGULAR}>
-                  {Math.round(val)}
-                </SvgText>
-              </G>
-            );
-          })}
-          {activeSeries.map((s, i) => {
-            const lx = PAD_LEFT + i * groupW + groupW / 2;
-            const ly = CHART_HEIGHT - PAD_BOTTOM + 12;
-            return (
+    const handleSvgPress = useCallback(e => {
+      const lx = e.nativeEvent.locationX;
+      const ly = e.nativeEvent.locationY;
+      let hit = null;
+      activeLabels.forEach((label, si) => {
+        const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+        activeSeries.forEach((s, i) => {
+          const v = s.values?.[si] ?? 0;
+          if (v === 0) return;
+          const groupX = PAD_LEFT + i * groupW + groupW / 2;
+          const totalW = seriesCount * (barW + BAR_GAP);
+          const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
+          const barH = (v / safeYMax) * plotH;
+          const y = PAD_TOP + plotH - barH;
+          if (lx >= x && lx <= x + barW && ly >= y && ly <= PAD_TOP + plotH) {
+            hit = {cx: x + barW / 2, tipY: y, date: s.label, field: label, value: v, color};
+          }
+        });
+      });
+      setTooltip(hit);
+    }, [activeLabels, colors, activeSeries, groupW, seriesCount, barW, plotH, safeYMax]);
+
+    const svgBody = useMemo(() => (
+      <>
+        {yLabels.map((val, i) => {
+          const y = PAD_TOP + (i / (Math.max(yLabels.length - 1, 1))) * plotH;
+          return (
+            <G key={`yl-${i}`}>
+              <Line
+                x1={PAD_LEFT} y1={y} x2={svgW - PAD_RIGHT} y2={y}
+                stroke={Colors.gray5} strokeWidth={0.5} strokeDasharray="4,3"
+              />
               <SvgText
-                key={`xl-${i}`}
-                x={lx}
-                y={ly}
-                textAnchor="end"
-                fontSize={9}
-                fill={Colors.gray10}
-                fontFamily={FontsFamily.SOFIAPROREGULAR}
-                transform={`rotate(-45, ${lx}, ${ly})`}>
-                {s.label}
+                x={PAD_LEFT - 4} y={y + 4} textAnchor="end" fontSize={9}
+                fill={Colors.gray10} fontFamily={FontsFamily.SOFIAPROREGULAR}>
+                {Math.round(val)}
               </SvgText>
+            </G>
+          );
+        })}
+        {activeSeries.map((s, i) => {
+          const lx = PAD_LEFT + i * groupW + groupW / 2;
+          const ly = chartHeight - PAD_BOTTOM + 12;
+          return (
+            <SvgText
+              key={`xl-${i}`}
+              x={lx}
+              y={ly}
+              textAnchor="end"
+              fontSize={9}
+              fill={Colors.gray10}
+              fontFamily={FontsFamily.SOFIAPROREGULAR}
+              transform={`rotate(-45, ${lx}, ${ly})`}>
+              {s.label}
+            </SvgText>
+          );
+        })}
+        {activeLabels.flatMap((_, si) => {
+          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+          return activeSeries.map((s, i) => {
+            const v = s.values?.[si] ?? 0;
+            const groupX = PAD_LEFT + i * groupW + groupW / 2;
+            const totalW = seriesCount * (barW + BAR_GAP);
+            const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
+            const barH = (v / safeYMax) * plotH;
+            const y = PAD_TOP + plotH - barH;
+            return (
+              <Rect
+                key={`bar-${si}-${i}`}
+                x={x} y={y} width={barW} height={barH}
+                fill={color} rx={2}
+              />
             );
-          })}
-          {activeLabels.flatMap((_, si) => {
-            const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
-            const safeYMax = yMax || 1;
-            return activeSeries.map((s, i) => {
-              const v = s.values?.[si] ?? 0;
-              const groupX = PAD_LEFT + i * groupW + groupW / 2;
-              const totalW = seriesCount * (barW + BAR_GAP);
-              const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
-              const barH = (v / safeYMax) * PLOT_H;
-              const y = PAD_TOP + PLOT_H - barH;
-              return (
-                <Rect
-                  key={`bar-${si}-${i}`}
-                  x={x}
-                  y={y}
-                  width={barW}
-                  height={barH}
-                  fill={color}
-                  rx={2}
-                />
-              );
-            });
-          })}
-        </Svg>
-      </ScrollView>
+          });
+        })}
+      </>
+    ), [yLabels, plotH, svgW, activeSeries, groupW, chartHeight, activeLabels, colors, seriesCount, barW, safeYMax]);
+
+    const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
+    if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
+
+    const chartContent = (
+      <View style={{height: chartHeight}}>
+        <ScrollView
+          horizontal
+          scrollEnabled={needsHScroll && (!zoomEnabled || !isPinching)}
+          showsHorizontalScrollIndicator={false}>
+          <Svg width={svgW} height={chartHeight} onPress={handleSvgPress}>
+            {svgBody}
+            <ChartTooltip tooltip={tooltip} svgWidth={svgW} padLeft={PAD_LEFT} padRight={PAD_RIGHT} />
+          </Svg>
+        </ScrollView>
+      </View>
     );
+
+    return zoomEnabled ? (
+      <GestureDetector gesture={pinchGesture}>{chartContent}</GestureDetector>
+    ) : chartContent;
   },
 );
 
@@ -356,6 +485,7 @@ const styles = StyleSheet.create({
   lineChartContainer: {
     width: '100%',
     alignSelf: 'stretch',
+    minHeight: CHART_HEIGHT,
   },
   noData: {
     height: CHART_HEIGHT,
