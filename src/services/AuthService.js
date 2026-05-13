@@ -79,9 +79,9 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
           },
         )
         .then(resp => resp.json())
-        .then(async resJson => {
+        .then( resJson => {
           if (resJson?.success) {
-            await insertTransactionFromObject({
+             insertTransactionFromObject({
               ...transaction_object,
               server_transaction_id: resJson?.data?.transLog?.transaction_id,
               server_sync: true,
