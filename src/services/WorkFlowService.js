@@ -36,6 +36,7 @@ import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { getCustomerIdByWOId } from '../sqlDatabase/LocalDbComponents/DbCustomer';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { generateUuidV32 } from './Uuid';
 
 export const getWorkFlowsAsync = async sono => {
   try {
@@ -286,30 +287,6 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   }
 };
 
-const selectUUID = async () => {
-  return new Promise((resolve, reject) => {
-    const handleSuccess = (_, {rows}) => resolve(rows.raw());
-    const handleError = (_, error) =>
-      reject(new Error(error.message || 'Database query failed'));
-
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM Transactions',
-        // 'SELECT * FROM work_order',
-        // 'SELECT * FROM attachment',
-        [],
-        (_, {rows}) => {
-          const data = rows.raw();
-          resolve(data);
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
-    });
-  });
-};
-
 export const UpdateWorkorderstep = async inpObj => {
   try {
     const requestUrl =
@@ -471,11 +448,12 @@ export const deleteWorkFlowAsync = async (
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
     const transactionData = {work_order_workflow: `Delete${work_order_workflow_id}`}
+    const uuid = await generateUuidV32();
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
       transaction_type: transactionType.TYPE_DELETE,
       server_sync: false,
-      client_id: work_order_workflow_id,
+      client_id: uuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(transactionType.TYPE_DELETE),
