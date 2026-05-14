@@ -9,6 +9,8 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scale} from '../../utils/Responsive';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -48,6 +50,9 @@ const ChartFullScreen = ({route, navigation}) => {
   const [historyData, setHistoryData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hiddenFields, setHiddenFields] = useState(new Set());
+  const [fromDate, setFromDate] = useState(new Date());
+  const [toDate, setToDate] = useState(new Date());
+  const [activePicker, setActivePicker] = useState(null);
 
   const toggleField = useCallback(i => {
     setHiddenFields(prev => {
@@ -71,6 +76,18 @@ const ChartFullScreen = ({route, navigation}) => {
       .finally(() => setLoading(false));
   }, [equipmentId]);
 
+  const filteredHistoryData = useMemo(() => {
+    const from = new Date(fromDate);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(toDate);
+    to.setHours(23, 59, 59, 999);
+    return historyData.filter(record => {
+      if (!record.created_date) return false;
+      const d = new Date(record.created_date);
+      return d >= from && d <= to;
+    });
+  }, [historyData, fromDate, toDate]);
+
   const extraFieldKeys = useMemo(() => {
     const keySet = new Set();
     historyData.forEach(record => {
@@ -82,7 +99,7 @@ const ChartFullScreen = ({route, navigation}) => {
   }, [historyData]);
 
   const parsedSeries = useMemo(() => {
-    const sorted = [...historyData].sort((a, b) => {
+    const sorted = [...filteredHistoryData].sort((a, b) => {
       const da = a.created_date ? new Date(a.created_date).getTime() : 0;
       const db = b.created_date ? new Date(b.created_date).getTime() : 0;
       return da - db;
@@ -104,7 +121,7 @@ const ChartFullScreen = ({route, navigation}) => {
       const workorder = record.sono ?? record.work_order_id ?? '';
       return {label: dateLabel, workorder, values};
     });
-  }, [historyData, extraFieldKeys]);
+  }, [filteredHistoryData, extraFieldKeys]);
 
   const activeIndices = useMemo(
     () =>
@@ -174,6 +191,21 @@ const ChartFullScreen = ({route, navigation}) => {
     [chartType],
   );
 
+  const formatDate = useCallback(date => {
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const yyyy = date.getFullYear();
+    return `${mm}/${dd}/${yyyy}`;
+  }, []);
+
+  const handleDateConfirm = useCallback(date => {
+    if (activePicker === 'from') setFromDate(date);
+    else if (activePicker === 'to') setToDate(date);
+    setActivePicker(null);
+  }, [activePicker]);
+
+  const handleDateCancel = useCallback(() => setActivePicker(null), []);
+
     const {height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const chartHeight = (height - insets.top - insets.bottom) * 0.6;
@@ -207,6 +239,36 @@ const ChartFullScreen = ({route, navigation}) => {
           </View>
         )}
       </View>
+
+      {/* <View style={styles.dateRow}>
+        <Pressable
+          style={styles.dateField}
+          onPress={() => setActivePicker('from')}
+          activeOpacity={0.7}>
+          <Text style={styles.dateLabel(fontSize)}>From Date</Text>
+          <View style={styles.dateInputRow}>
+            <Text style={styles.dateValue(fontSize)}>{formatDate(fromDate)}</Text>
+            <MaterialIcons name="calendar-today" size={18} color={Colors.blue7} />
+          </View>
+        </Pressable>
+        <Pressable
+          style={styles.dateField}
+          onPress={() => setActivePicker('to')}
+          activeOpacity={0.7}>
+          <Text style={styles.dateLabel(fontSize)}>To Date</Text>
+          <View style={styles.dateInputRow}>
+            <Text style={styles.dateValue(fontSize)}>{formatDate(toDate)}</Text>
+            <MaterialIcons name="calendar-today" size={18} color={Colors.blue7} />
+          </View>
+        </Pressable>
+      </View>
+      <DateTimePickerModal
+        isVisible={activePicker !== null}
+        mode="date"
+        date={activePicker === 'from' ? fromDate : toDate}
+        onConfirm={handleDateConfirm}
+        onCancel={handleDateCancel}
+      /> */}
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {loading ? (
@@ -343,4 +405,38 @@ const styles = StyleSheet.create({
     marginTop: scale(6),
     marginLeft: 4,
   },
+  dateRow: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: scale(4),
+    paddingVertical: 8,
+    borderBottomColor: Colors.gray5,
+  },
+  dateField: {
+    flex: 1,
+    borderWidth: 1,
+    borderBottomWidth:4,
+    borderColor: Colors.gray5,
+    borderRadius: scale(6),
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    backgroundColor: Colors.white,
+  },
+  dateLabel: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    color: Colors.gray10,
+    marginBottom: 2,
+  }),
+  dateInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  dateValue: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black,
+    flex: 1,
+  }),
 });
