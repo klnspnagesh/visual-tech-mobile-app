@@ -7,7 +7,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import {useFontSize} from '../../components/FontSizeContext';
 import Colors, { SERIES_COLORS } from '../../utils/Colors';
 import {
@@ -20,6 +19,7 @@ import ChartFilledIcon from '../../assets/Images/Reports.svg';
 import LineUpIcon from '../../assets/Images/LineUp.svg';
 import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
 import PieChartIcon from '../../assets/Images/PieChart.svg';
+import FullScreenIcon from '../../assets/Images/FullScreen.svg';
 import {getEqptReportsHistoryAsync} from '../../services/EquipmentServices';
 import {
   BarChart,
@@ -237,7 +237,10 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
               <Pressable
                 onPress={handleChartFullscreen}
                 >
-                <MaterialIcons name="fullscreen" size={24} color={Colors.blue7} />
+                <FullScreenIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                />
               </Pressable>
             </View>
           )}

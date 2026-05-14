@@ -53,6 +53,12 @@ const ChartFullScreen = ({route, navigation}) => {
   const [fromDate, setFromDate] = useState(new Date());
   const [toDate, setToDate] = useState(new Date());
   const [activePicker, setActivePicker] = useState(null);
+  const {height} = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const chartHeight = (height - insets.top - insets.bottom) * 0.6;
+
+  const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
+  const toggleIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
 
   const toggleField = useCallback(i => {
     setHiddenFields(prev => {
@@ -206,12 +212,7 @@ const ChartFullScreen = ({route, navigation}) => {
 
   const handleDateCancel = useCallback(() => setActivePicker(null), []);
 
-    const {height} = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const chartHeight = (height - insets.top - insets.bottom) * 0.6;
 
-  const avatariconSizeValue = useMemo(() => increaseIconSize(30, iconSize), [iconSize]);
-  const toggleIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>

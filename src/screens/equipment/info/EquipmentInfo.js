@@ -348,7 +348,7 @@ const EquipmentInfo = ({route, navigation}) => {
     };
 
     checkMemoryBoard();
-    getWorkorders();
+    // getWorkorders();
   }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
