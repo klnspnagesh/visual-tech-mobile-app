@@ -295,7 +295,6 @@ export const equipmentDelete = async (eqid, woid, wowfid) => {
     await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
       .then(resp => resp.json())
       .then(async resJson => {
-        console.log(resJson,'hrbyhfcgbujgrbdujdrju')
           if (resJson?.success) {
             await insertTransactionFromObject({
               ...transaction_object,
