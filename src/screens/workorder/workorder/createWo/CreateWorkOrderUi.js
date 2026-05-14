@@ -2261,6 +2261,11 @@ const getCountryFromSponsor = async() =>{
           (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit || item?.view))),
     );
 
+  const getFieldCharLength = (fieldName, defaultLength) => {
+    const field = showHideWoFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultLength;
+  };
+
   const handleDisabledField = fieldName => {
     return showHideWoFields?.some(
       item =>
@@ -2757,7 +2762,7 @@ const locationIcon = () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
-        maxLength={100}
+        maxLength={item?.characterlength ? Number(item.characterlength) : 100}
       />
     );
 
@@ -2961,7 +2966,7 @@ const locationIcon = () => {
                         preferancesVisibilty={isCustNameFieldVisible}
                         isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
                         rightIconRequire={true}
-                      
+                        maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.CUSTOMERNAME, 100)}
                       />
                     </View>
                   </Pressable>
@@ -2982,7 +2987,7 @@ const locationIcon = () => {
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
-                      maxLength={500}
+                      maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WORKORDERNAME, 500)}
                       label={
                         getFieldLabel(
                           ORIGINALWOMASTERFIELDS.WORKORDERNAME,
@@ -3035,7 +3040,7 @@ const locationIcon = () => {
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS)}
                       LogoComponent={locationIcon}
                        rightIconRequire={true}
-                      onPress={handleMaps}
+                    
                     />
                     </Pressable>
                   <CustomSearchDropdown
@@ -3329,6 +3334,7 @@ const locationIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                     preferancesVisibilty={isWoTypeFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOTYPE, 100)}
                   />
 
                   {/* Status view */}
@@ -3389,6 +3395,7 @@ const locationIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                     preferancesVisibilty={isStatusFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOSTATUS, 50)}
                   />
 
                   {/* calltypestatus */}
@@ -3446,6 +3453,7 @@ const locationIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                     preferancesVisibilty={isCallTypeFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.CALLTYPECODE, 100)}
                   />
 
                   {/* {reason view} */}
@@ -3489,6 +3497,7 @@ const locationIcon = () => {
                       //   'request_code'
                       //   ]
                       // }
+                       maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOREASON, 150)}
                       placeholder={'Search for reasons to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}
@@ -3546,7 +3555,7 @@ const locationIcon = () => {
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 8000)}
                     showCounter={true}
                     label={
                       getFieldLabel(
@@ -3578,7 +3587,7 @@ const locationIcon = () => {
                     accessibilityLabel={work_order_test_ids.work_order_work_comment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOCOMMENT, 8000)}
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
@@ -3612,7 +3621,7 @@ const locationIcon = () => {
                     accessibilityLabel={work_order_test_ids.work_order_bill_comment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 8000)}
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
