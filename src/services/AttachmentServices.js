@@ -274,8 +274,8 @@ const _buildPendingRecord = async (localUri, meta) => {
   const uuid    = meta.uuid_uuid ?? await generateUuidGlobal();
   const isVideo = meta.is_video === true;
   const rawExt  = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
-  const ext     = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
-  const mime    = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+  const mime    = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+  const ext     = MIME_BY_EXT[rawExt] ? rawExt : (Object.entries(MIME_BY_EXT).find(([, v]) => v === mime)?.[0] ?? 'bin');
   const fileName = isVideo
     ? `${meta.reference_id}_${uuid}_video.mp4`
     : `${meta.reference_id}_${uuid}_media.${ext}`;
@@ -402,10 +402,11 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const uuid   = meta.uuid_uuid ?? await generateUuidGlobal();
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext    = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
-    const mime   = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+    const mime   = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileName = isVideo
       ? `${meta.reference_id}_${uuid}_video.mp4`
       : `${meta.reference_id}_${uuid}_media.${ext}`;
+    console.log('[_uploadToBlobDirect] rawExt:', rawExt, '| mime:', mime, '| fileName:', fileName, '| meta.file_type:', meta.file_type);
 
     // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
@@ -548,8 +549,9 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
 
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
-    const mime = isVideo ? 'video/mp4' : (MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
+    const mime = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileName = isVideo ? `${meta.reference_id}_${uuid}_video.mp4` : `${meta.reference_id}_${uuid}_media.${ext}`;
+    console.log('[_uploadAttachmentToBlob] rawExt:', rawExt, '| mime:', mime, '| fileName:', fileName, '| meta.file_type:', meta.file_type);
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
@@ -656,6 +658,8 @@ try {
     const attachmentRecord = res?.data?.attachment;
     const attachmentlinkRecords = res?.data?.attachment_link;
     const thumbnailUrl = attachmentRecord?.thumbnail_url ?? null;
+    console.log('[_uploadAttachmentToBlob] server attachmentRecord — id:', attachmentRecord?.attachment_id, '| file_type:', attachmentRecord?.file_type, '| filename:', attachmentRecord?.filename);
+    console.log('[_uploadAttachmentToBlob] server attachmentlinkRecords count:', attachmentlinkRecords?.length, '| links:', JSON.stringify(attachmentlinkRecords?.map(l => ({ ref_type: l?.reference_type, ref_id: l?.reference_id }))));
 
     let sasUrl = null;
     try {
@@ -672,6 +676,7 @@ try {
       reference_id: attachmentRecord?.reference_id ?? MathTruncStringHandler(meta.reference_id),
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
+    console.log('[_uploadAttachmentToBlob] DB insert — file_type:', recordToSave?.file_type, '| reference_type:', recordToSave?.reference_type, '| reference_id:', recordToSave?.reference_id);
     await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
       .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachment:', e));
 
@@ -702,6 +707,7 @@ try {
 };
 
 export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
+  console.log('[uploadMediaToBlob] ENTRY — localUri:', localUri?.substring(0, 80), '| meta:', JSON.stringify(meta));
   const { isConnected } = await NetInfo.fetch();
   if (!isConnected) return _buildPendingRecord(localUri, meta);
   return _uploadAttachmentToBlob(localUri, meta, onProgress, { isVideo: false });

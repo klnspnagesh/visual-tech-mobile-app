@@ -287,6 +287,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        fadeDuration={0}
       />
     </Pressable>
   );
@@ -332,6 +333,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        fadeDuration={0}
       />
     </Pressable>
   );

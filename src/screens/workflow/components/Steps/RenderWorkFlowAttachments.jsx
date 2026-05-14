@@ -3,20 +3,15 @@ import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
 import { checkStepRules } from '../../CheckStepRules';
-import { APIMETHODS, ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
-  insertAttachmentLinks,
   uploadMediaToBlob,
   uploadVideoToBlob,
 } from '../../../../services/AttachmentServices';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { generateUuidGlobal } from '../../../../services/Uuid';
-import {
-  checkWorkOrderAttachmentExists,
-  insertAttachment,
-} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
@@ -103,9 +98,6 @@ const RenderWorkFlowAttachments = ({route,
   const handleimgChange = useCallback(async (
     img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
   ) => {
     const item             = itemRef.current;
     const completeStepLevel = completeStepRef.current;
@@ -210,17 +202,17 @@ const RenderWorkFlowAttachments = ({route,
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
         };
+        useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
         uploadMediaToBlob(localUri, meta, null).then(result => {
+          useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
           if (!result) return;
           const { attachmentRecord, sasUrl } = result;
           const serverObj = Object.assign({}, attachmentRecord, {
             id:                 attachmentRecord?.attachment_id,
             file_path:          attachmentRecord?.path_url,
             original_file_path: sasUrl,
-           thumbnail_url:
-  attachmentRecord?.thumbnail_url ||
-  sasUrl ||
-  attachmentRecord?.path_url,
+            thumbnail_url:      null,
+            local_file_path:    localUri,
             attachment_name:    attachmentRecord?.file_name,
           });
           const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
@@ -242,7 +234,14 @@ const RenderWorkFlowAttachments = ({route,
                 : att
             )
           );
-        }).catch(e => console.error('[handleimgChange] blob upload error:', e));
+          useWorkOrderListStore.getState().getWoStatsBasedOnId(
+            attachmentRecord?.work_order_id,
+            { attachment: true },
+          );
+        }).catch(e => {
+          useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+          console.error('[handleimgChange] blob upload error:', e);
+        });
       }
     }
   }, []);  // ← no deps, uses refs
@@ -318,17 +317,17 @@ const PostAttachmentMedia = async (data, _type) => {
       uuid_uuid:      uuid,
     };
 
+    useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
     uploadMediaToBlob(resolvedUri, meta, null).then(result => {
+      useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
       if (!result) return;
       const { attachmentRecord, sasUrl } = result;
       const serverObj = Object.assign({}, attachmentRecord, {
         id:                 attachmentRecord?.attachment_id,
         file_path:          attachmentRecord?.path_url,
         original_file_path: sasUrl,
-       thumbnail_url:
-  attachmentRecord?.thumbnail_url ||
-  sasUrl ||
-  attachmentRecord?.path_url,
+        thumbnail_url:      null,
+        local_file_path:    resolvedUri,
         attachment_name:    attachmentRecord?.file_name,
       });
       const { stepsById, updateStep } = useWorkflowDataStore.getState();
@@ -351,7 +350,14 @@ const PostAttachmentMedia = async (data, _type) => {
         reference_type: notesTagsTypes?.work_order,
         reference_id:   sono,
       });
-    }).catch(e => console.error('[PostAttachmentMedia] blob upload error:', e));
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(
+        attachmentRecord?.work_order_id,
+        { attachment: true },
+      );
+    }).catch(e => {
+      useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+      console.error('[PostAttachmentMedia] blob upload error:', e);
+    });
   } catch (error) {
     console.error('[PostAttachmentMedia] error:', error);
   }
@@ -565,7 +571,7 @@ const handleMediaCaptured = async (video, type) => {
       {expanded && workflowAttachments.length > 0 && (
         <View style={WorkFlowStyles.attachmentView}>
           <WorkFlowAttachments
-            key={`${item.workorder_step_id}_${workflowAttachments?.length}`}
+            key={`${item.workorder_step_id}`}
             showwoListModal={showwoListModal}
             media={workflowAttachments}
             route={route}

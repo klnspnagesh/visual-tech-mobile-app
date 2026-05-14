@@ -138,20 +138,25 @@ const getCachedSplitFields = async () => {
           assignmentId
         );
  
+        console.log('[ViewForm] getPdfmapping_fields response:', JSON.stringify({ success: response?.success, hasData: !!response?.data?.[0] }));
         if (response?.success && response?.data?.[0]) {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
           const _pdfContent = pdfData.pdf || '';
- 
+          console.log('[ViewForm] PDF generated — fileName:', fileName, '| filePath:', filedPath);
+
           const uuid = await generateUuiduuidv4();
           const meta = {
             work_order_id:  sono,
             reference_id:   MathTruncHandler(wostepid),
             reference_type: notesTagsTypes.work_order_step,
             uuid_uuid:      uuid,
+            file_type:      'application/pdf',
           };
+          console.log('[ViewForm] Uploading PDF — meta:', JSON.stringify(meta), '| localUri:', `file://${filedPath}`);
           const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
+          console.log('[ViewForm] uploadMediaToBlob result:', JSON.stringify({ hasResult: !!result, attachment_id: result?.attachmentRecord?.attachment_id, sasUrl: result?.sasUrl?.substring(0, 60) }));
           if (result) {
             const { attachmentRecord, sasUrl } = result;
             const mergedAttachment = Object.assign({}, attachmentRecord, {
@@ -163,6 +168,7 @@ const getCachedSplitFields = async () => {
               filename:           fileName,
               file_type:          'application/pdf',
             });
+            console.log('[ViewForm] mergedAttachment — file_type:', mergedAttachment.file_type, '| filename:', mergedAttachment.filename, '| id:', mergedAttachment.id);
             setWorkorderAttachments(prev => {
               const index = prev?.findIndex(
                 attachment =>

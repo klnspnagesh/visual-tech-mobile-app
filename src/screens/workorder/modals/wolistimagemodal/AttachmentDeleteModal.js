@@ -52,7 +52,7 @@ const AttachmentDeleteModal = ({
   const isConnected = useIsConnected();
 
   const attachmentsDelete = async () => {
-    let showingMessage = false; 
+    let showingMessage = false;
     try {
       setAttachDeleteProgress(true);
 
@@ -73,7 +73,11 @@ const AttachmentDeleteModal = ({
       const referenceId = reference_id;
       const attachName = attachment_name ?? file_name ?? filename;
 
+      console.log('[DELETE] attachmentsDelete START', { attachId, referenceType, referenceId, attachName, file_type, work_order_id, isConnected, FromLibrary });
+
       const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
+      console.log('[DELETE] isPrimary check:', isPrimary);
+
 if(FromLibrary){
     if (!isPrimary) {
         showingMessage = true;
@@ -83,21 +87,25 @@ if(FromLibrary){
       }
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
+        console.log('[DELETE] Video path - calling deleteVideoAttachmentById', attachId);
         const vidResp = await deleteVideoAttachmentById(attachId);
+        console.log('[DELETE] deleteVideoAttachmentById response:', vidResp);
 
         if (vidResp) {
-          await DeleteAttachmentFromDb(
+          const dbDelResult = await DeleteAttachmentFromDb(
             attachId,
             referenceType,
             referenceId,
             attachName
           );
+          console.log('[DELETE] DeleteAttachmentFromDb (video) result:', dbDelResult);
         }
 
-        await Promise.all([
+        const [linkDel, transDel] = await Promise.all([
           DeleteAttachmentLinkFromDb(attachId),
           DeleteAttachmentsRecordInTransactionList(attachId),
         ]);
+        console.log('[DELETE] DeleteAttachmentLinkFromDb (video):', linkDel, '| DeleteAttachmentsRecordInTransactionList:', transDel);
       }
       // -------- NORMAL ATTACHMENT --------
       else {
@@ -106,24 +114,30 @@ if(FromLibrary){
           referenceId,
           attachName
         );
+        console.log('[DELETE] getAttachmentId response:', response);
 
         const attachmentDbId = MathTruncStringHandler(response?.id);
+        console.log('[DELETE] attachmentDbId (truncated):', attachmentDbId, '| raw id:', response?.id);
 
         const uuidNo = await generateUuidGlobal();
+        console.log('[DELETE] Calling DeleteAttachmnetById - isConnected:', isConnected, 'uuidNo:', uuidNo, 'attachmentDbId:', attachmentDbId);
 
-        DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
+        const apiResp = await DeleteAttachmnetById(isConnected, uuidNo, attachmentDbId);
+        console.log('[DELETE] DeleteAttachmnetById API response:', apiResp);
 
-        await DeleteAttachmentFromDb(
+        const dbDelResult = await DeleteAttachmentFromDb(
           attachmentDbId,
           referenceType,
           referenceId,
           attachName
         );
+        console.log('[DELETE] DeleteAttachmentFromDb result:', dbDelResult, '| params:', { attachmentDbId, referenceType, referenceId, attachName });
 
-        await Promise.all([
+        const [linkDel, transDel] = await Promise.all([
           DeleteAttachmentLinkFromDb(attachmentDbId),
           DeleteAttachmentsRecordInTransactionList(attachmentDbId),
         ]);
+        console.log('[DELETE] DeleteAttachmentLinkFromDb:', linkDel, '| DeleteAttachmentsRecordInTransactionList:', transDel);
       }
       if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
@@ -136,6 +150,7 @@ if(FromLibrary){
       }
 
       TotalAttachmentsFilter(attachName);
+      console.log('[DELETE] attachmentsDelete COMPLETE for:', attachName);
 }
 else {
     showingMessage = true;
@@ -143,10 +158,10 @@ else {
         return;
 }
 } catch (error) {
-      console.error(error, "attachmentsDelete error");
+      console.error('[DELETE] attachmentsDelete ERROR:', error);
     } finally {
       setAttachDeleteProgress(false);
-       if (!showingMessage) { 
+       if (!showingMessage) {
       AttachmentCloseModal();
     }
     }

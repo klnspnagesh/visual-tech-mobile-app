@@ -77,6 +77,7 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     const filePath = route?.params?.filePath;
+    console.log('[PdfComView] received filePath:', filePath?.substring(0, 120));
     navigation.setOptions({
       gestureEnabled: false,
     });
@@ -1263,7 +1264,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       />
       <CPDFReaderView
         ref={readerRef}
-        document={filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`}
+        document={(() => { const doc = filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`; console.log('[PdfComView] CPDFReaderView document:', doc?.substring(0, 120)); return doc; })()}
         onPageChanged={onPageChanged}
         configuration={config}
         style={{flex: 1}}
