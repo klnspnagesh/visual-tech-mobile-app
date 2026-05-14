@@ -252,15 +252,18 @@ export const LineChart = React.memo(
 
 export const BarChart = React.memo(
   ({activeSeries, activeLabels, recordCount, fieldCount, yLabels, yMax, fontSize, colors, chartHeight: chartHeightProp, zoomEnabled = false}) => {
-    const {width} = useWindowDimensions();
+    const {width, height} = useWindowDimensions();
     const insets = useSafeAreaInsets();
+    const isLandscape = width > height;
     const plotW = width - insets.left - insets.right - PAD_LEFT - PAD_RIGHT;
     const [tooltip, setTooltip] = useState(null);
     const [zoomScale, setZoomScale] = useState(1);
     const [isPinching, setIsPinching] = useState(false);
     const savedScale = useSharedValue(1);
     const currentScale = useSharedValue(1);
-    const chartHeight = chartHeightProp ?? CHART_HEIGHT;
+    const chartHeight = chartHeightProp ?? (isLandscape
+      ? height - insets.top - insets.bottom
+      : CHART_HEIGHT);
     const plotH = chartHeight - PAD_TOP - PAD_BOTTOM;
 
     const pinchGesture = useMemo(() =>
