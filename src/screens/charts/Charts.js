@@ -198,9 +198,7 @@ export const LineChart = React.memo(
           }));
           const curvePath = points.reduce((d, p, i) => {
             if (i === 0) return `M ${p.x} ${p.y}`;
-            const prev = points[i - 1];
-            const cpX = (prev.x + p.x) / 2;
-            return `${d} C ${cpX} ${prev.y} ${cpX} ${p.y} ${p.x} ${p.y}`;
+            return `${d} L ${p.x} ${p.y}`;
           }, '');
           return (
             <G key={`s-${si}`}>
