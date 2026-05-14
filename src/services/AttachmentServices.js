@@ -176,7 +176,7 @@ export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => 
     ReactNativeBlobUtil.wrap(cleanPath),
   );
 
-  task.uploadProgress((written, total) => {
+  task.uploadProgress({ interval: 100 }, (written, total) => {
     onProgress?.(written, total);
   });
 

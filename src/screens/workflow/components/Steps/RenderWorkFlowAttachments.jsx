@@ -204,7 +204,7 @@ const RenderWorkFlowAttachments = ({route,
         };
         const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : 'file';
         useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
-        uploadMediaToBlob(localUri, meta, null).then(result => {
+        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
           if (!result) {
             useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
             return;
@@ -241,7 +241,6 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.work_order_id,
             { attachment: true },
           );
-          useWorkflowUIStore.getState().setVideoUpload(true, 100, mediaLabel);
           setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
         }).catch(e => {
           useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
@@ -323,7 +322,7 @@ const PostAttachmentMedia = async (data, _type) => {
     };
 
     useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
-    uploadMediaToBlob(resolvedUri, meta, null).then(result => {
+    uploadMediaToBlob(resolvedUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
       if (!result) {
         useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
         return;
@@ -361,7 +360,6 @@ const PostAttachmentMedia = async (data, _type) => {
         attachmentRecord?.work_order_id,
         { attachment: true },
       );
-      useWorkflowUIStore.getState().setVideoUpload(true, 100, 'image');
       setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
     }).catch(e => {
       useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
