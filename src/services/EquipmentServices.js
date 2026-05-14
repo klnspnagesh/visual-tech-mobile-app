@@ -41,6 +41,7 @@ import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { createWorkflowEquipFun, deleteWorkflowEquipFun } from '../screens/equipment/workflows/workflowEquipUtils';
+import { getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const addEquipmentFun = async (
   technician,
@@ -65,11 +66,17 @@ export const addEquipmentFun = async (
 
     const updatedRest = {...rest, ...additionalFieldsObj};
 
+    let activeUuid = inpObj?.uuid_id;
+    const actionType = inpObj.type === 'Add' ? 'Add' : 'Edit'
+    if(inpObj.type != 'Add'){
+      activeUuid = await getUUidBasedOnId('equipment', 'equipment_id', inpObj?.equipment_id);
+    }
+
     let obj = {
       device_local_db_id: 0, //client side transaction id
       device_id: referenceType?.device_id,
       action: action?.POST,
-      uuid: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
+      uuid: activeUuid,
       reference_type: referenceType?.EQUIPMENT,
       data: updatedRest,
     };
@@ -80,12 +87,11 @@ export const addEquipmentFun = async (
       workorder,
     )}/${workOrderWorkflowid}`;
 
-    const actionType = inpObj.type === 'Add' ? 'Add' : 'Edit'
     const transaction_object = {
       table_name: tableName?.equipment,
       transaction_type: actionType,
       server_sync: false,
-      client_id: isConnected ? updatedRest?.uuid_id : inpObj?.equipment_id,
+      client_id: activeUuid,
       request_uri: requestUrl,
       transaction_data: JSON.stringify(obj),
       priority: priorityValc(actionType),
@@ -182,7 +188,7 @@ export const addEquipmentFun = async (
       equip_name: getEquipType(equipment_type)?.equipment_code,
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       additionalFieldsObj,
-      uuid_id: isConnected ? uuid_id : equipment_id,
+      uuid_id: activeUuid,
       interface_number: equipmentResponse?.interface_number
     };
     // Check if equipment exists locally before deciding to update
@@ -919,40 +925,33 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
 }
 
 export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflow_response, sono, assignmentId) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   try {
     allWorkflows?.map(async (workflow) => {
       if (!workflow?.work_order_workflow_id) {
-
-        const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
-          workflow?.line_number == item?.WoWorkflow?.line_number &&
-          workflow?.workflow_id == item?.WoWorkflow?.workflow_id &&
-          Object.keys(workflow?.selected_equipment || {}).length > 0
-        )
-
-        if (matchedWorkflow) {
-          const uuidNo = await generateUuiduuidv4();
-          const request_body = {
-            device_local_db_id: 0,
-            device_id: '',
-            action: APIMETHODS.PUT,
-            uuid: uuidNo,
-            work_order_id: MathTruncStringHandler(sono),
-            work_order_woworkflowid: MathTruncStringHandler(matchedWorkflow.WoWorkflow?.work_order_workflow_id),
-            equipmentid: MathTruncStringHandler(workflow?.selected_equipment?.equipment_id),
-            reference_type: notesTagsTypes.work_order_work_flow,
-          };
-          updateWoWfEquipment(request_body);
-          await updateWorkorderflowEquipment(
-            workflow?.selected_equipment,
-            matchedWorkflow.WoWorkflow?.work_order_workflow_id,
-            sono
-          );
-          await createWorkflowEquipFun(
-            matchedWorkflow.WoWorkflow?.work_order_workflow_id,
-            workflow?.selected_equipment,
-            sono,
-            assignmentId
-          );
+        if (isConnected) {
+          const matchedWorkflow = workflow_response?.workflow?.workflowData.find((item) =>
+            workflow?.line_number == item?.WoWorkflow?.line_number &&
+            workflow?.workflow_id == item?.WoWorkflow?.workflow_id &&
+            Object.keys(workflow?.selected_equipment || {}).length > 0
+          )
+          if (matchedWorkflow) {
+            await processEquipmentForMatchedWorkflow(
+              matchedWorkflow.WoWorkflow?.work_order_workflow_id,
+              workflow?.selected_equipment,
+              sono,
+              assignmentId
+            );
+          }
+        } else {
+          if (workflow?.uuid_id && Object.keys(workflow?.selected_equipment || {}).length > 0) {
+            await processEquipmentForMatchedWorkflow(
+              workflow?.uuid_id,
+              workflow?.selected_equipment,
+              sono,
+              assignmentId
+            );
+          }
         }
       }
     })
@@ -960,6 +959,23 @@ export const addEquipmentForNewWorkorderWorkflows = async (allWorkflows, workflo
 
   }
 }
+
+export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedEquipment, sono, assignmentId) => {
+  const uuidNo = await generateUuiduuidv4();
+  const request_body = {
+    device_local_db_id: 0,
+    device_id: '',
+    action: APIMETHODS.PUT,
+    uuid: uuidNo,
+    work_order_id: MathTruncStringHandler(sono),
+    work_order_woworkflowid: MathTruncStringHandler(woWorkflowId),
+    equipmentid: MathTruncStringHandler(selectedEquipment?.equipment_id),
+    reference_type: notesTagsTypes.work_order_work_flow,
+  };
+  updateWoWfEquipment(request_body);
+  await updateWorkorderflowEquipment(selectedEquipment, woWorkflowId, sono);
+  await createWorkflowEquipFun(woWorkflowId, selectedEquipment, sono, assignmentId);
+};
 
 export const getWorkordersByEquipment = async (
   value,

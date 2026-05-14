@@ -787,7 +787,7 @@ export const insertWorkflowData = async (dataArray) => {
             Number(w.line_number ?? data.line_number ?? null),
             JSON.stringify(w.attribute ?? []),
             w.uuid_id ?? null,
-            w.workflow_complete ? 1 : 0,
+            Number(w.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null
           ];
