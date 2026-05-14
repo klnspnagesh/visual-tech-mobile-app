@@ -313,7 +313,7 @@ const handleimgChange = async (
 
   try {
     const ft = inpObj?.file_type || inpObj?.type || '';
-    setUploadMediaLabel(ft.startsWith('audio/') ? 'audio' : 'image');
+    setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
     setIsVideoUploading(true);
     setUploadProgress(0);
     const result = await uploadMediaToBlob(

@@ -202,7 +202,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
         };
-        const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : 'file';
+        const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File';
         useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
         uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
           if (!result) {

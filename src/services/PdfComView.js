@@ -7,7 +7,7 @@ import Share from 'react-native-share';
 import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
-import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
+import {ReadFilesFromLocalStorage, downloadAttachmentToCache} from '../services/LocalDeviceStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
 import {
@@ -77,14 +77,30 @@ const PdfComView = ({route, navigation}) => {
 
   useEffect(() => {
     const filePath = route?.params?.filePath;
-    console.log('[PdfComView] received filePath:', filePath?.substring(0, 120));
     navigation.setOptions({
       gestureEnabled: false,
     });
-    if (filePath) {
-      setFiledPath(filePath);
-    } else {
+    if (!filePath) {
       Alert.alert('Error', 'File path not provided.');
+      return;
+    }
+    if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      const urlSegment = filePath.split('?')[0].split('/').pop();
+      const rawName = route?.params?.fileName || urlSegment || 'attachment';
+      const cacheName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+      const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+      const cachedPath = `${baseDir}/ninepack/${cacheName}`;
+      setLoading(true);
+      RNFS.exists(cachedPath)
+        .then(exists => exists ? cachedPath : downloadAttachmentToCache(filePath, cacheName))
+        .then(localPath => setFiledPath(localPath))
+        .catch(err => {
+          console.error('[PdfComView] download failed:', err);
+          Alert.alert('Error', 'Failed to download PDF for viewing.');
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setFiledPath(filePath);
     }
   }, [route?.params?.filePath]);
 
@@ -1264,7 +1280,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       />
       <CPDFReaderView
         ref={readerRef}
-        document={(() => { const doc = filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`; console.log('[PdfComView] CPDFReaderView document:', doc?.substring(0, 120)); return doc; })()}
+        document={filedPath?.startsWith('http://') || filedPath?.startsWith('https://') ? filedPath : filedPath?.startsWith('file://') ? filedPath : `file://${filedPath}`}
         onPageChanged={onPageChanged}
         configuration={config}
         style={{flex: 1}}

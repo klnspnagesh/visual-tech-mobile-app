@@ -85,7 +85,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   }, [attachmentList, getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
-    console.log('[WoListAttachments] fetchImagesapi START — woId:', woId);
     try {
       const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order, sponsor_id);
       const resultArr = Array.isArray(result) ? result : [];
@@ -100,7 +99,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
       await insertAttachmentLinks(links).catch(e => console.error(e, 'insertAttachmentLink error'));
 
-      console.log('[WoListAttachments] fetchImagesapi DONE — count:', cached?.length, '| types:', cached?.map(a => a?.file_type));
       setwolistImages({ success: true, data: cached, reason: '' });
       setGalleryAttachments(cached);
     } catch (error) {
@@ -218,14 +216,11 @@ const showPdfFun = async (attachObj, realIndex) => {
   try {
     const workOrderId =
       attachObj?.work_order_id || attachObj?.workorder_id || '';
-    console.log('[showPdfFun] START — workOrderId:', workOrderId, '| realIndex:', realIndex, '| attachObj.file_type:', attachObj?.file_type, '| attachObj.attachment_type:', attachObj?.attachment_type);
     const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
-    console.log('[showPdfFun] DB attachments count:', attachmentsFromDB?.length);
     let idx = realIndex ?? getIndexFromMaster(attachObj);
     if (idx < 0) idx = 0;
 
     let currentItem = attachmentsFromDB?.[idx] || attachObj;
-    console.log('[showPdfFun] currentItem — file_type:', currentItem?.file_type, '| filename:', currentItem?.attachment_name || currentItem?.filename, '| original_file_path:', currentItem?.original_file_path?.substring(0, 80));
 
     const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
     if (!hasValidUri) {
@@ -248,7 +243,6 @@ const showPdfFun = async (attachObj, realIndex) => {
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
-    console.log('[showPdfFun] fileType:', fileType, '| isMedia:', isMedia, '| isPdfFile:', isPdfFile);
     if (isMedia) {
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
@@ -274,7 +268,6 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (isPdfFile) {
       const pdfFileName = attachObj?.attachment_name || attachObj?.filename || attachmentsFromDB?.[idx]?.filename;
       const pdfFilePath = attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path || attachObj?.original_path_url;
-      console.log('[showPdfFun] navigating to PDFCOMVIEW — fileName:', pdfFileName, '| filePath:', pdfFilePath?.substring(0, 100));
       SubNavigation({
         to: PDFCOMVIEW,
         navigation,
@@ -290,7 +283,6 @@ const showPdfFun = async (attachObj, realIndex) => {
 
 
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
-    console.log('[showPdfFun] fallback FileViewer — fileToOpen:', fileToOpen?.substring(0, 80));
     if (fileToOpen?.startsWith('http')) {
       SubNavigation({
         to: PDFCOMVIEW,
