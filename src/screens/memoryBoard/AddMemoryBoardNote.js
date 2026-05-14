@@ -180,10 +180,29 @@ const AddMemoryBoardNote = ({
             Alert.alert(
               'Error',
               'Failed to add memory board note. Backend server return false.',
+               [
+    {
+      text: 'OK',
+      onPress: () => {
+        setLoading(false);
+      },
+    },
+  ]
             );
           }
         } else {
-          Alert.alert('Warning', 'This memory board note already exists.');
+          Alert.alert(
+  'Warning',
+  'This memory board note already exists.',
+  [
+    {
+      text: 'OK',
+      onPress: () => {
+        setLoading(false);
+      },
+    },
+  ]
+);
         }
       } else {
         setDescriptionError(true);
