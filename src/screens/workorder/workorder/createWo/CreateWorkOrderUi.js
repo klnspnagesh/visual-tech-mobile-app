@@ -112,7 +112,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { getUUidBasedOnWorkorderId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
@@ -346,7 +346,7 @@ const roundUpToNextHalfHour = timeString => {
     const newWorkorder = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
     let existed_uuid = '';
     if(!newWorkorder){
-      existed_uuid = await getUUidBasedOnWorkorderId(route?.params?.sono);
+      existed_uuid = await getUUidBasedOnId('work_order', 'work_order_id', route?.params?.sono);
     }
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
