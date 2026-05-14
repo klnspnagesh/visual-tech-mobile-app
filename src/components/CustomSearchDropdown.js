@@ -275,11 +275,11 @@ const CustomSearchDropdown = forwardRef(
             />
           </Pressable>
         </Pressable>
-        {maxLength && (textInput?.length ?? 0) >= maxLength && (
+        {/* {maxLength && (textInput?.length ?? 0) >= maxLength && (
           <Text style={styles.charLimitWarning}>
             Character limit reached ({maxLength} characters max)
           </Text>
-        )}
+        )} */}
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
             <FlashList
