@@ -7,14 +7,13 @@ import { generateUuidV32 } from './Uuid';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../config/Environment';
 import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { updateWorkflowNote } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const addWorkflowSummaryFromUuid = async (
   body,
   token,
   sono,
   selOptions,
-  uuid,
-  isConnected,
 ) => {
   let mobileTranslog;
   let workflowData = [];
@@ -96,27 +95,11 @@ async function addWorkflow(data, token, uuid, sono) {
         workflow?.line_number
       );
 
+      // if note added for the newly added workflows in offline
       if (workflow?.note?.trim()?.length > 0) {
-        const requestUrl =
-          Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
-        const uuid = await generateUuidV32();
-        const requestBody = {
-          workOrderId: MathTruncStringHandler(sono),
-          woWorkflowId: MathTruncStringHandler(workflow?.uuid_id),
-          note: workflow?.note,
-        };
-        const transaction_object = {
-          table_name: tableName?.work_order_workflow_note,
-          transaction_type: transactionType.TYPE_ADD,
-          server_sync: false,
-          client_id: uuid,
-          request_uri: requestUrl,
-          transaction_data: JSON.stringify(requestBody),
-          priority: priorityValc(transactionType.TYPE_ADD),
-        }
-        insertTransactionFromObject(transaction_object, null);
+        updateWorkflowNote(sono, workflow?.uuid_id, workflow?.note, true);
       }
-      const workflowId = workflowEntry.insertId;
+      const workflowId = workflow?.workflow_id;
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
 

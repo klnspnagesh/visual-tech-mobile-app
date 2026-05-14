@@ -43,7 +43,7 @@ import {
   insertTransactionFromObject,
   priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
-  updateWorkOrderWorkflowNoteTransactionIfDeleted,
+  updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
@@ -452,6 +452,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     } else {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
+      workflowResponse = result?.response || null;
     }
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
       const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
@@ -561,7 +562,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 { id: techcode, sponsor: loggedInSponsor },
                 wono,
                 selOptions,
-                isConnected,
               );
 
             newWorkflowIds = result?.workflowData?.map(
@@ -643,6 +643,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     return new Promise(async (resolve, reject) => {
       try {
         let newWorkflowIds = [];
+        let result = {};
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
@@ -695,33 +696,21 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           };
           
           try {
-            const result = await addWorkflowSummaryFromUuid(
+             result = await addWorkflowSummaryFromUuid(
               request_body,
               { id: techcode, sponsor: sponsor_id },
               sono,
               selOptions,
-              data?.uuid_id,
-              isConnected,
             );
             const woWfIds = result?.workflowData?.map((i)=> i?.work_order_workflow_id)
             newWorkflowIds = [...newWorkflowIds, ...woWfIds]
-            await Promise.all(
-              result?.workflowData.map(async workflowData => {
-                try {
-                  await addWorkflowFromDb(sono, workflowData?.WoWorkflow?.work_order_workflow_id);
-                  // if (addedWorkflow?.length > 0) {
-                  //   updatedWorkflows.push(addedWorkflow[0]);
-                  // }
-                } catch (err) { }
-              }),
-            );
           } catch (err) {
             reject(err);
           }
         }
         navigation.goBack();
         setSpinnerSave(false);
-        resolve({newWorkflowIds});
+        resolve({newWorkflowIds, response: result});
       } catch (error) {
         reject(error);
       }
@@ -762,7 +751,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
          DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
-         updateWorkOrderWorkflowNoteTransactionIfDeleted(work_order_workflow_id);
+         updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(work_order_workflow_id);
 
         Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(

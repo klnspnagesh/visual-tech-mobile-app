@@ -69,7 +69,7 @@ const WoCardHeader = ({
             testID={work_order_test_ids.work_order_card_interface_number}
             accessible={true}
             accessibilityLabel={work_order_test_ids.work_order_card_interface_number}
-            style={[styles.woNameTextname(fontSize), { flexShrink: 1 }]}
+            style={styles.woNameTextname(fontSize)}
             numberOfLines={1}>
             #{headerNumber}
           </Text>
@@ -161,6 +161,7 @@ namenumView: {
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 1,
   }),
   woNameTextname: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -168,6 +169,7 @@ namenumView: {
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 4,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 0,
   }),
 mBordView: {
   flexDirection: 'row',

@@ -59,6 +59,7 @@ const MultiSelectDropDown = forwardRef(
       heightHandlerValues,
       isDisabled,
       preferancesVisibilty,
+      maxLength
     },
     ref,
   ) => {
@@ -242,6 +243,7 @@ const MultiSelectDropDown = forwardRef(
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
             multiline
+            maxLength={maxLength}
           />
           <Pressable
             onPress={dropDownHandler}
@@ -256,6 +258,11 @@ const MultiSelectDropDown = forwardRef(
             />
           </Pressable>
         </Pressable>
+               {/* {maxLength && (textInput?.length ?? 0) >= maxLength && (
+                  <Text style={styles.charLimitWarning}>
+                    Character limit reached ({maxLength} characters max)
+                  </Text>
+                )} */}
         {handleDropdown && (
           <View
           style={styles.dropdownWrapper(
@@ -476,5 +483,11 @@ dropdownWrapper:
     alignItems: 'center',
     zIndex: 10,
   },
-DescriptionText:{color:Colors.INGRAY, fontSize: 11}
+DescriptionText:{color:Colors.INGRAY, fontSize: 11},
+  charLimitWarning: {
+    color: Colors.red,
+    fontSize: 13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
 });

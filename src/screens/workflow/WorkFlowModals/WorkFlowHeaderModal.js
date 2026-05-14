@@ -27,7 +27,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
-import Environment from '../../../config/Environment';
+import Environment, { secretKeys } from '../../../config/Environment';
 
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
@@ -128,8 +128,9 @@ const WorkFlowHeaderModal = ({
     const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+// const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+   const secretKeyforPin = secretKeys?.secretPin;
+    // const secretKeyforPin = pdfSecretPin;
 
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,

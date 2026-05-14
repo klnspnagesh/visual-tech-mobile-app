@@ -562,7 +562,7 @@ const CreateContactModal = ({
   const fetchAndSetPreferences = async type => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.Contact);
-
+console.log('Fetched preferences for Contact:', response);
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
         console.warn('No preferences found for equipment.');
@@ -571,6 +571,7 @@ const CreateContactModal = ({
       let parsed;
       try {
         parsed = JSON.parse(raw);
+        console.log('Parsed contact_preferences:', parsed);
       } catch (err) {
         console.error('Failed to parse contact_preferences JSON:', err);
         return;
@@ -665,6 +666,11 @@ const CreateContactModal = ({
 
   const getFieldReq = (fieldName, defaultLabel) => {
     return handlerequiredField(fieldName, true)?.required || defaultLabel;
+  };
+
+  const getFieldMaxLength = (fieldName, defaultValue) => {
+    const field = showHideFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultValue;
   };
 
   const firstInputRef = React.useRef(null);
@@ -920,7 +926,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleFirstNameChange}
-                          maxLength={50}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME, 50)}
                         />
                       }
 
@@ -940,7 +946,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleLastNameChange}
-                          maxLength={50}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME, 50)}
                         />
                       }
 
@@ -974,7 +980,7 @@ const CreateContactModal = ({
                               <Text style={{ color: 'red' }}> *</Text>
                             ) : null
                           }
-                          maxLength={14}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE, 14)}
                           errorBorder={validationErrors.PhoneErr}
                           onChangeText={(text) => {
                             setPhNum(text);
@@ -1010,7 +1016,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleEmail}
-                          maxLength={100}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL, 100)}
                             onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });
@@ -1035,7 +1041,7 @@ const CreateContactModal = ({
                           isFieldVisible={isFieldVisible}
                           onChangeText={handledescription}
                           counter={true}
-                          maxLength={1000}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE, 1000)}
                           onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });

@@ -69,6 +69,7 @@ const CustomSearchDropdown = forwardRef(
       preferancesVisibilty = true,
       fieldError,
       getDisplayValue,
+      maxLength,
     },
     ref,
   ) => {
@@ -260,6 +261,7 @@ const CustomSearchDropdown = forwardRef(
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
+            maxLength={maxLength}
           />
           )}
           <Pressable
@@ -273,6 +275,11 @@ const CustomSearchDropdown = forwardRef(
             />
           </Pressable>
         </Pressable>
+        {/* {maxLength && (textInput?.length ?? 0) >= maxLength && (
+          <Text style={styles.charLimitWarning}>
+            Character limit reached ({maxLength} characters max)
+          </Text>
+        )} */}
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
             <FlashList
@@ -498,6 +505,12 @@ const styles = StyleSheet.create({
   },
   errorTextColor: {
     color: 'red',
-  }
+  },
+  charLimitWarning: {
+    color: Colors.red,
+    fontSize: 13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
 });
  
