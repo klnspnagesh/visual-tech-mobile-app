@@ -53,7 +53,7 @@ import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEq
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipmentAddPreferencesBasedOnEquipType } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getWorkordersByEquipment } from '../../../services/EquipmentServices';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -66,7 +66,8 @@ import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useAuthStore } from '../../../store/globalStore';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
-import EquipmentReportsHistory from './EquipmentReportsHistory';
+import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
@@ -90,12 +91,14 @@ const EquipmentInfo = ({route, navigation}) => {
   const [serviceId, setServiceId] = useState('');
   const [selectedItem, setSelectedItem] = useState(null);
   const [memoryBoardNote, setmemoryBoardNote] = useState([]);
-  const [equipTags, setEquipTags] = useState();
+  const [equipTags, setEquipTags] = useState([]);
   const [manufactName, setmMnufactName] = useState('');
+  const [workordersData, setWorkordersData] = useState(null);
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
   const {sono} = route?.params;
+    const isConnected = useIsConnected();
   const [data, setData] = useState(
     route?.params?.params
       ? route?.params?.params?.equipObj
@@ -225,6 +228,20 @@ const EquipmentInfo = ({route, navigation}) => {
     getMemoryInfo();
   }, [getMemoryInfo]);
 
+
+
+  const getWorkorders = async () => {
+    const equipId = route?.params?.equipmentId;
+    if (!isConnected) return;
+    try {
+      const specificEquipment = await getEquipInterfaceNumber(equipId);
+      const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
+      setWorkordersData(res);
+    } catch (err) {
+      console.log('getWorkorders error', err);
+    }
+  };
+
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
@@ -331,6 +348,7 @@ const EquipmentInfo = ({route, navigation}) => {
     };
 
     checkMemoryBoard();
+    // getWorkorders();
   }, [route?.params?.equipmentId, sono]);
 
   const handlerLongClick = tag => {
@@ -626,7 +644,19 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
-            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} />
+            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}/>
+            {/* {workordersData && (
+              <View style={{margin: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 6}}>
+                <Text style={{fontFamily: FontsFamily.SOFIAPRO, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>
+                  Workorders by Equipment
+                </Text>
+                <ScrollView horizontal>
+                  <Text style={{fontFamily: 'monospace', fontSize: 11, color: Colors.black2}}>
+                    {JSON.stringify(workordersData, null, 2)}
+                  </Text>
+                </ScrollView>
+              </View>
+            )} */}
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>

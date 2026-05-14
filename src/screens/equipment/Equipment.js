@@ -399,9 +399,9 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
             <View style={styles.cameraIcon}>
-              <View testId ={equipment_test_ids.work_order_equipment_plus}  
-               accessible={true}
-                accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
+              <View   testID={equipment_test_ids.work_order_equipment_plus}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
           
                 <Pressable
                   style={({ pressed }) => ({
