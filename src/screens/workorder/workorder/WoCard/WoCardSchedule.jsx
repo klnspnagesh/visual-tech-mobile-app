@@ -12,7 +12,7 @@ import LocationIcon from '../../../../assets/Images/location.svg';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { ORIGINALWOMASTERFIELDS } from '../../../../utils/constants';
 import { increaseIconSize } from '../../../../utils/Values';
-import Environment, { mapsNavigation } from '../../../../config/Environment';
+import Environment, { mapsNavigation, secretKeys } from '../../../../config/Environment';
 import Colors from '../../../../utils/Colors';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useAssignmentCustomer, useAssignmentTechnicians } from '../../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
@@ -109,7 +109,8 @@ const handleOpenMap = () => {
       const enableTrainingValue =
         useLoginDetailsStore.getState()?.enabled_training;
 
-      const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+      // const secretKeyforPin = getLicense('pdF_SECRET_PIN');
+        const secretKeyforPin = secretKeys?.secretPin;
 
       if (!secretKeyforPin) {
         console.error('Secret key missing');

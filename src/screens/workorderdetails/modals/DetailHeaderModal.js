@@ -35,7 +35,9 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 
-import Environment from '../../../config/Environment';
+
+
+import Environment, { secretKeys } from '../../../config/Environment';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import StatusIcon from '../../../assets/Images/Status.svg';
@@ -440,8 +442,9 @@ const DetailHeaderModal = ({
     const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+  //  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+      const secretKeyforPin = secretKeys?.secretPin;
+    // const secretKeyforPin = pdfSecretPin;
    const encryptedPin = CryptoJS.AES.encrypt(
     Password,
     secretKeyforPin
