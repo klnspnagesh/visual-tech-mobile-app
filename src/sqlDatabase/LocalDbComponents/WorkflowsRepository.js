@@ -3,17 +3,21 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   notesTagsTypes,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {generateUuiduuidv4} from '../../services/Uuid';
+import {generateUuiduuidv4, generateUuidV32} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getEquipmentById } from './DbEquipmentCreation';
+import NetInfo from '@react-native-community/netinfo';
+import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -1074,16 +1078,28 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
-export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
+export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoWfId) => {
   try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
     const requestBody = {
-      workOrderId: MathTruncHandler(workOrderId),
-      woWorkflowId: MathTruncHandler(woWorkflowId),
+      workOrderId: MathTruncStringHandler(workOrderId),
+      woWorkflowId: MathTruncStringHandler(woWorkflowId),
       note: note,
     };
-    const res = await ReactNativeBlobUtil.fetch(
+    const uuid = await generateUuidV32();
+    const transaction_object = {
+      table_name: tableName?.work_order_workflow_note,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(requestBody),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (isConnected) {
+      const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -1094,14 +1110,32 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         JSON.stringify(requestBody),
       )
 
-      .then(resp => {
-        resp.json();
-      })
-      .catch(err => {
-        throw err;
-      });
-
-    return res;
+        .then(resp => {
+          const response = resp.json();
+          if (response?.success) {
+            insertTransactionFromObject(
+              {
+                ...transaction_object,
+                server_sync: true,
+                server_id: woWorkflowId,
+              },
+              null
+            );
+          } else {
+            insertTransactionFromObject(transaction_object, null);
+          }
+          return response;
+        })
+        .catch(err => {
+          throw err;
+        });
+      return res;
+    } else {
+      if (hasWoWfId) {
+        insertTransactionFromObject(transaction_object, null);
+      }
+      return {};
+    }
   } catch (error) {
     throw error;
   }

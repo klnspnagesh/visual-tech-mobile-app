@@ -2,6 +2,11 @@ import {Platform, Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
 import db from '../sqlDatabase/SqliteMainDb';
+import { tableName, transactionType } from '../utils/constants';
+import { generateUuidV32 } from './Uuid';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import Environment from '../config/Environment';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
 
 export const addWorkflowSummaryFromUuid = async (
   body,
@@ -91,6 +96,26 @@ async function addWorkflow(data, token, uuid, sono) {
         workflow?.line_number
       );
 
+      if (workflow?.note?.trim()?.length > 0) {
+        const requestUrl =
+          Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
+        const uuid = await generateUuidV32();
+        const requestBody = {
+          workOrderId: MathTruncStringHandler(sono),
+          woWorkflowId: MathTruncStringHandler(workflow?.uuid_id),
+          note: workflow?.note,
+        };
+        const transaction_object = {
+          table_name: tableName?.work_order_workflow_note,
+          transaction_type: transactionType.TYPE_ADD,
+          server_sync: false,
+          client_id: uuid,
+          request_uri: requestUrl,
+          transaction_data: JSON.stringify(requestBody),
+          priority: priorityValc(transactionType.TYPE_ADD),
+        }
+        insertTransactionFromObject(transaction_object, null);
+      }
       const workflowId = workflowEntry.insertId;
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);

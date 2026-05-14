@@ -43,6 +43,7 @@ import {
   insertTransactionFromObject,
   priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
+  updateWorkOrderWorkflowNoteTransactionIfDeleted,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
@@ -761,6 +762,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
          DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
+         updateWorkOrderWorkflowNoteTransactionIfDeleted(work_order_workflow_id);
+
         Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
@@ -847,6 +850,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               route?.params?.sono,
               workflow.work_order_workflow_id,
               noteValue,
+              true //hasWoWfId
             );
           } catch (error) { }
         } else {

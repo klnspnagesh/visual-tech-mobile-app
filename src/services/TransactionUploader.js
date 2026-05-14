@@ -256,6 +256,12 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_STEP_COMPLETE
         : transactionType?.TYPE_Edit_STEP_COMPLETE;
 
+  }else if (transaction.table_name === tableName?.work_order_workflow_note) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_WORKORDER_WORKFLOW_NOTE;
+
   }else if (transaction.table_name === tableName?.update_workorder_status) {
 
     bodyData = null;
