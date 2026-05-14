@@ -791,7 +791,6 @@ export const insertWorkflowData = async (dataArray) => {
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null
           ];
-
           tx.executeSql(
             insertQuery,
             insertParams,

@@ -202,10 +202,13 @@ const RenderWorkFlowAttachments = ({route,
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
         };
-        useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
+        const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : 'file';
+        useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
         uploadMediaToBlob(localUri, meta, null).then(result => {
-          useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
-          if (!result) return;
+          if (!result) {
+            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+            return;
+          }
           const { attachmentRecord, sasUrl } = result;
           const serverObj = Object.assign({}, attachmentRecord, {
             id:                 attachmentRecord?.attachment_id,
@@ -238,8 +241,10 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.work_order_id,
             { attachment: true },
           );
+          useWorkflowUIStore.getState().setVideoUpload(true, 100, mediaLabel);
+          setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
         }).catch(e => {
-          useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+          useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
           console.error('[handleimgChange] blob upload error:', e);
         });
       }
@@ -319,8 +324,10 @@ const PostAttachmentMedia = async (data, _type) => {
 
     useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
     uploadMediaToBlob(resolvedUri, meta, null).then(result => {
-      useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
-      if (!result) return;
+      if (!result) {
+        useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+        return;
+      }
       const { attachmentRecord, sasUrl } = result;
       const serverObj = Object.assign({}, attachmentRecord, {
         id:                 attachmentRecord?.attachment_id,
@@ -354,6 +361,8 @@ const PostAttachmentMedia = async (data, _type) => {
         attachmentRecord?.work_order_id,
         { attachment: true },
       );
+      useWorkflowUIStore.getState().setVideoUpload(true, 100, 'image');
+      setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
     }).catch(e => {
       useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
       console.error('[PostAttachmentMedia] blob upload error:', e);
