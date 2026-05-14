@@ -8,7 +8,6 @@ import {
   Alert,
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
-import RNFS from 'react-native-fs';
 import {
   FlexProps,
   alignProps,
@@ -24,13 +23,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import {
-  compressImagefun,
-  compressVideoFun,
-  originalImageCompressFun,
-  originalVideoCompressFun,
-} from '../../../components/organisms/CompressFunction';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -38,8 +30,6 @@ import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbCompon
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 import { launchImageLibrary } from 'react-native-image-picker';
-import ImageResizer from 'react-native-image-resizer';
-import { useLoginDetailsStore } from '../../../store/globalStore';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 
  
@@ -58,7 +48,9 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
   isVideoUploading,
-  uploadProgress
+  uploadProgress,
+  uploadSpeed = 0,
+  uploadMediaLabel = 'video',
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -70,8 +62,6 @@ const AttachPickerModal = ({
  
  
   const openDocumentPicker = async (type, mode) => {
-    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
-
     try {
       //  Ask for permission first
       const granted = await requestPickerPermission(type);
@@ -88,10 +78,10 @@ await new Promise(resolve => setTimeout(resolve, 300));
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
     selectionLimit: 10,
-    includeBase64: true,
+    includeBase64: false,
   });
 
-  const assets = galleryAttach.assets;
+  let assets = galleryAttach.assets;
   if (!assets || assets.length === 0) break;
 // ✅ HARD LIMIT ENFORCEMENT
 if (assets.length > 10) {
@@ -100,7 +90,7 @@ if (assets.length > 10) {
     'Maximum 10 files allowed. Extra files will be ignored.'
   );
 
-  assets = assets.slice(0, 10); 
+  assets = assets.slice(0, 10);
 }
 
 // small delay so iOS unmounts modal
@@ -112,36 +102,11 @@ await new Promise(resolve => setTimeout(resolve, 300));
   try {
     for (const asset of assets) {
       try {
-        if (asset.type?.startsWith('image')) {
-          const resizedImage = await ImageResizer.createResizedImage(
-            asset.uri,
-            asset.width,
-            asset.height,
-            'JPEG',
-            80,
-            0
-          );
-
-          await PostAttachmentMedia(
-            {
-              ...asset,
-              uri: resizedImage.uri,
-              fileCopyUri: resizedImage.uri,
-              name: resizedImage.name,
-            },
-            companyId,
-          );
-        } else {
-          await PostAttachmentMedia(
-            {
-              ...asset,
-              uri: asset.uri,
-              fileCopyUri: asset.uri,
-              name: asset.fileName,
-            },
-            companyId,
-          );
-        }
+        await PostAttachmentMedia({
+          ...asset,
+          fileCopyUri: asset.uri,
+          name: asset.fileName,
+        });
 
         results.success.push(asset.fileName || asset.name || 'file');
       } catch (error) {
@@ -215,14 +180,11 @@ case PickerTypes.PICKERAUDIO:
           destination: 'cachesDirectory',
         });
 
-        await PostAttachmentMedia(
-          {
-            ...file,
-            uri: localCopy.localUri,
-            fileCopyUri: localCopy.localUri,
-          },
-          companyId,
-        );
+        await PostAttachmentMedia({
+          ...file,
+          uri: localCopy.localUri,
+          fileCopyUri: localCopy.localUri,
+        });
 
         audioResults.success.push(file.name);
       } catch (error) {
@@ -267,92 +229,61 @@ case PickerTypes.PICKERAUDIO:
     }
   };
  
- const PostAttachmentMedia = async (item, companyId) => {
-  const uuidNo = await generateUuidGlobal();
-  const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-  let base64Content = '';
-  let base64Content_original = '';
-  const safeUri = decodeURIComponent(item?.uri);
+ const PostAttachmentMedia = async (item) => {
+  const safeUri     = decodeURIComponent(item?.uri);
   const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
 
-  if (item?.type?.includes('image/')) {
-    base64Content = await compressImagefun(safeCopyUri);
-    base64Content_original = await originalImageCompressFun(safeCopyUri);
-  } else if (item?.type?.includes('video/')) {
+  if (item?.type?.includes('video/')) {
     await handleimg('Video_Gallery', {...item, path: safeUri});
     return;
-  } else {
-    try {
-      base64Content = await RNFS.readFile(safeUri, 'base64');
-    } catch (error) {}
   }
+
+  const uuidNo = await generateUuidGlobal();
 
   const localinpObj = {
-    file_type: item?.type,
-    filename: `${MathTruncHandler(selectedStep?.workorder_step_id)}_${item?.name.replace(/\s+/g, '_')}`,
-    content:
-      safeCopyUri?.includes('.doc') ||
-      safeCopyUri?.includes('.xls') ||
-      safeCopyUri?.includes('.txt')
-        ? safeCopyUri
-        : safeUri,
-    technician: typeof user === 'string' ? user : JSON.parse(user),
-    customer: custNo,
-    workorder: sono,
-    equipment: 0,
+    file_type:          item?.type,
+    filename:           `${MathTruncHandler(selectedStep?.workorder_step_id)}_${item?.name.replace(/\s+/g, '_')}`,
+    customer:           custNo,
+    workorder:          sono,
+    equipment:          0,
     workorder_workflow: selectedStep?.work_order_workflow_id,
-    workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
-    file_path: safeCopyUri,
-    compressed_uri: !item?.type?.includes('application/') && base64Content?.compressedUri,
+    workorder_step:     MathTruncHandler(selectedStep?.workorder_step_id),
+    file_path:          safeCopyUri,
   };
 
-  if (!item?.type?.includes('application/')) {
-    await storeLocalDeviceAttachments(
-      localinpObj.filename,
-      base64Content?.compressedUri,
-    );
-  }
-
   const inpObj = {
-    file_type: item?.type,
-    filename: `${reference_id ?? uuid_id}_${item?.name.replace(/[^\w.-]/g, '_')}`,
-    content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-    work_order_id: sono ? sono : wonum,
-    reference_id: reference_id,
+    file_type:      item?.type,
+    filename:       `${reference_id ?? uuid_id}_${item?.name.replace(/[^\w.-]/g, '_')}`,
+    work_order_id:  sono ? sono : wonum,
+    reference_id:   reference_id,
     reference_type: reference_type,
-    content_original: base64Content_original?.base64_original
-      ? base64Content_original?.base64_original
-      : '',
-    uuid_uuid: uuidNo,
-    id: uuidNo,
-    isConnected: isConnected,
-    created_date: `${new Date()}`,
+    uuid_uuid:      uuidNo,
+    id:             uuidNo,
+    isConnected:    isConnected,
+    created_date:   `${new Date()}`,
+    file_path:      safeCopyUri,
   };
 
   const ifFileExists = await checkWorkOrderAttachmentExists(
     inpObj.reference_id,
     inpObj.filename,
   );
-
   if (ifFileExists) {
-    //  throw so loop tracks it as failed
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  // Await handleimg so multi-image uploads are sequential — prevents concurrent
-  // SQLite writes, concurrent server POSTs, and race conditions in library state.
   const img = {
-    thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    thumbnail:       safeCopyUri,
     'thumbnail-name': inpObj.filename,
-    filename: inpObj?.filename,
-    file_path: safeCopyUri,
+    filename:        inpObj.filename,
+    file_path:       safeCopyUri,
     original_file_path: safeCopyUri,
-    file_type: inpObj?.file_type,
-    attachment_type: inpObj?.file_type,
+    file_type:       inpObj.file_type,
+    attachment_type: inpObj.file_type,
     ...inpObj,
   };
   mediapicker === 'true' && handleMediaImg(inpObj);
-  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
+  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj);
 };
  
  
@@ -448,7 +379,9 @@ case PickerTypes.PICKERAUDIO:
         </Pressable>
          <VideoUploadProgressModal
           visible={isVideoUploading}
-          progress={uploadProgress}/>
+          progress={uploadProgress}
+          speed={uploadSpeed}
+          mediaLabel={uploadMediaLabel}/>
       </Modal>
     </View>
   );

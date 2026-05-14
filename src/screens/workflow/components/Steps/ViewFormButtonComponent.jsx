@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
+﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
@@ -10,7 +10,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { PostAttachMediaAsync } from '../../../../services/WorkFlowService';
+import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
@@ -242,7 +242,15 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       }
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
-          PostAttachMediaAsync({...pendingSignatureAttachment, signatureExists: pendingSignatureIndex !== -1});
+          uploadMediaToBlob(
+            pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
+            {
+              reference_id:   pendingSignatureAttachment.reference_id,
+              reference_type: pendingSignatureAttachment.reference_type,
+              work_order_id:  pendingSignatureAttachment.work_order_id || sono,
+              uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
+            },
+          );
           setWorkorderAttachments(prev => {
             const index = prev?.findIndex(
               attachment =>
@@ -360,63 +368,53 @@ const getCachedSplitFields = async () => {
   return splitFieldCache;
 };
 
-  const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, pdfContent, formSteps }) => {
+  const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, _pdfContent, formSteps }) => {
     try {
       const uuid = await generateUuiduuidv4();
-      const pdfExists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_path?.includes(filedPath));
-      const attachmentPayload = {
-        file_type: 'application/pdf',
-        filename: fileName,
-        content: pdfContent,
-        work_order_id: sono,
-        reference_id: MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
+      const meta = {
+        work_order_id:  sono,
+        reference_id:   MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
-        content_original: pdfContent,
-        uuid_uuid: uuid,
-        id: uuid,
-        isConnected,
-        pdfExists,
+        uuid_uuid:      uuid,
       };
-      const mediaPayload = {
-        thumbnail: `data:${attachmentPayload?.file_type};base64,${attachmentPayload?.content}`,
-        'thumbnail-name': fileName,
-        filename: fileName,
-        file_path: `file://${filedPath}`,
-        original_file_path: `file://${filedPath}`,
-        file_type: attachmentPayload?.file_type,
-      };
-      const attachResponse = await PostAttachMediaAsync({
-        ...attachmentPayload,
-        ...mediaPayload,
-      }).catch(err => console.error('Error posting media attachment:', err));
-      const resp = attachResponse?.data?.attachment?.attachResponses;
-      if ((resp && attachResponse.success) || attachResponse) {
-        const mergedAttachment = { ...resp, ...mediaPayload };
-        setWorkorderAttachments(prev => {
-          const index = prev?.findIndex(
-            attachment =>
-              (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
-          );
-          if (index !== -1) {
-            const updated = [...prev];
-            updated[index] = mergedAttachment;
-            return updated;
-          } else {
-            return [...prev, mergedAttachment];
-          }
-        });
-        if (formSteps?.length > 0) {
-          for (const woItem of formSteps) {
-            if (woItem.step_complete === 0) {
-              await updateStepComplete(woItem?.workorder_step_id, false);
-              await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
-            }
-          }
+      const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
+      if (!result) return;
+
+      const { attachmentRecord, sasUrl } = result;
+      const mergedAttachment = Object.assign({}, attachmentRecord, {
+        id:                 attachmentRecord?.attachment_id,
+        file_path:          `file://${filedPath}`,
+        original_file_path: sasUrl,
+        thumbnail:          sasUrl || `file://${filedPath}`,
+        'thumbnail-name':   fileName,
+        filename:           fileName,
+        file_type:          'application/pdf',
+      });
+
+      setWorkorderAttachments(prev => {
+        const index = prev?.findIndex(
+          attachment =>
+            (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
+        );
+        if (index !== -1) {
+          const updated = [...prev];
+          updated[index] = mergedAttachment;
+          return updated;
         } else {
-          if (matchedWorkflowStep.step_complete === 0) {
-            await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
-            await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...matchedWorkflowStep.attachment_list, mergedAttachment] });
+          return [...prev, mergedAttachment];
+        }
+      });
+      if (formSteps?.length > 0) {
+        for (const woItem of formSteps) {
+          if (woItem.step_complete === 0) {
+            await updateStepComplete(woItem?.workorder_step_id, false);
+            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
           }
+        }
+      } else {
+        if (matchedWorkflowStep.step_complete === 0) {
+          await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
+          await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...matchedWorkflowStep.attachment_list, mergedAttachment] });
         }
       }
     } catch (err) {

@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useRef} from 'react';
+﻿import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
 import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -7,7 +7,7 @@ import Share from 'react-native-share';
 import RNFS from 'react-native-fs';
 
 import {addWorkFlowNotesAsync, deleteNoteAsync} from '../services/NotesService';
-import {ReadFilesFromLocalStorage} from '../services/LocalDeviceStorage';
+import {ReadFilesFromLocalStorage, downloadAttachmentToCache} from '../services/LocalDeviceStorage';
 import db from '../sqlDatabase/SqliteMainDb';
 import Strings from '../utils/Strings';
 import {
@@ -19,10 +19,10 @@ import {ContentTypes, notesTagsTypes} from '../utils/constants';
 import CommonHeader from '../utils/CommonHeader';
 import useIsConnected from '../components/atoms/useIsConnected';
 import {
-  PostAttachMediaAsync,
   updateLocalDbWorkOrderStep,
   UpdateWorkorderstep,
 } from '../services/WorkFlowService';
+import { uploadMediaToBlob } from '../services/AttachmentServices';
 import {NonRequiredStepRules} from '../screens/workflow/NonRequiredStepRules';
 import { updateStepComplete} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import OverlayLoader from '../utils/OverlayLoader';
@@ -80,10 +80,27 @@ const PdfComView = ({route, navigation}) => {
     navigation.setOptions({
       gestureEnabled: false,
     });
-    if (filePath) {
-      setFiledPath(filePath);
-    } else {
+    if (!filePath) {
       Alert.alert('Error', 'File path not provided.');
+      return;
+    }
+    if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+      const urlSegment = filePath.split('?')[0].split('/').pop();
+      const rawName = route?.params?.fileName || urlSegment || 'attachment';
+      const cacheName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+      const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+      const cachedPath = `${baseDir}/ninepack/${cacheName}`;
+      setLoading(true);
+      RNFS.exists(cachedPath)
+        .then(exists => exists ? cachedPath : downloadAttachmentToCache(filePath, cacheName))
+        .then(localPath => setFiledPath(localPath))
+        .catch(err => {
+          console.error('[PdfComView] download failed:', err);
+          Alert.alert('Error', 'Failed to download PDF for viewing.');
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setFiledPath(filePath);
     }
   }, [route?.params?.filePath]);
 
@@ -915,35 +932,15 @@ const PdfComView = ({route, navigation}) => {
       } else {
         const pdfData = pdfMapping?.data?.[0];
         const fileName = `${pdfData?.name}`;
-        const pdfContent = pdfData?.pdf || '';
+        const _pdfContent = pdfData?.pdf || '';
 
-        const attachmentPayload = {
-          file_type: 'application/pdf',
-          filename: fileName,
-          content: pdfContent,
-          work_order_id: MathTruncHandler(workorder),
-          reference_id: MathTruncHandler(selectedStep?.workorder_step_id),
+        const meta = {
+          work_order_id:  MathTruncHandler(workorder),
+          reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
-          content_original: pdfContent,
-          uuid_uuid: uuid,
-          id: uuid,
-          isConnected,
-          pdfExists: selectedStep?.attachment_list?.some(item =>
-            item.file_path.includes(filedPath),
-          ),
+          uuid_uuid:      uuid,
         };
-
-        const mediaPayload = {
-          thumbnail: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content}`,
-          // thumbnail_original: `data:${attachmentPayload.file_type};base64,${attachmentPayload.content_original}`,
-          'thumbnail-name': attachmentPayload.filename,
-          filename: `${attachmentPayload.filename}`,
-          file_path: `file://${filedPath}`,
-          original_file_path: `file://${filedPath}`,
-          file_type: attachmentPayload.file_type,
-        };
-
-        await PostAttachMediaAsync({...attachmentPayload, ...mediaPayload});
+        await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);
         allowNavigationRef.current = true;
         readerRef.current = null;
@@ -1283,7 +1280,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
       />
       <CPDFReaderView
         ref={readerRef}
-        document={filedPath?.includes('file:///') ? filedPath : `file:///${filedPath}`}
+        document={filedPath?.startsWith('http://') || filedPath?.startsWith('https://') ? filedPath : filedPath?.startsWith('file://') ? filedPath : `file://${filedPath}`}
         onPageChanged={onPageChanged}
         configuration={config}
         style={{flex: 1}}

@@ -29,15 +29,11 @@ import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {
-  DocumentPickerTabs,
   WINDOWHEIGHT,
   WINDOWWIDTH,
-  notesTagsTypes,
 } from '../../../utils/constants';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import CameraModal from '../../workflow/CameraModal';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -54,58 +50,8 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
     setcameraModalVisible(!cameraModalVisible);
   };
 
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data?.uri) {
-      return;
-    }
-
-    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename: item.workorder_step_id + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      reference_id: item?.workorder_step_id,
-      reference_type: notesTagsTypes.work_order_step,
-      uuid: '',
-        created_date:`${new Date()}`
-      
-    };
-    const ifFileExists = await checkWorkOrderAttachmentExists(
-      inpObj.reference_id,
-      inpObj.filename,
-    );
-    if (ifFileExists) {
-      Alert.alert('File Already Exsits!');
-      return;
-    } else {
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        inpObj.filename,
-        data.base64Compressed,
-      );
-      let attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-      };
-    }
-  };
-
   const takePicture = async function (camera) {
-    const options = {quality: 0.1, base64: true};
+    const options = {quality: 0.1, base64: false};
     const data = await camera.takePictureAsync(options);
     setcameraModalVisible(false);
     setcameraLoading(false);

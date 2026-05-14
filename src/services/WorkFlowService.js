@@ -17,12 +17,6 @@ import {
   UpdateTransactionIdInUUID,
   UpdateTransactionInUUID,
 } from './uuidOperations';
-import {
-  insertAttachmentLink,
-  insertOrUpdateAttachment,
-  updateAttachment,
-  updateAttachmentLink,
-} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../utils/Strings';
 import {
   DeleteTransactionTransactionUploader,
@@ -103,189 +97,6 @@ export const getSpecificWorkFlowsAsync = async () => {
   } catch (error) {}
 };
 
-const insertAttachmentLinksfirsttime = async inpObj => {
-  try {
-    if (inpObj?.pdfExists || inpObj?.signatureExists) {
-      return;
-    }
-    const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id) ;
-    const sponsor_id = inpObj?.sponsor_id ?? useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
-    const baseObj = {
-      sponsor_id: sponsor_id,
-      attachment_id: inpObj?.uuid_uuid, // temporary UUID
-      primary: 0,
-      created_by: inpObj?.created_by,
-      created_date: inpObj?.created_date,
-    };
- 
-    let refs = [];
- 
-    switch (inpObj?.reference_type) {
-      case notesTagsTypes?.work_order_workflow_step:
-        refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order_workflow_step ,primary: 1},
-          { id: MathTruncStringHandler(inpObj?.work_order_id), type: notesTagsTypes?.work_order },
-          { id: customer_id, type: notesTagsTypes?.customer },
-        ];
-        break;
- 
-      case notesTagsTypes?.work_order:
-        refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.work_order,primary: 1 },
-          { id: customer_id, type: notesTagsTypes?.customer },
-        ];
-        break;
- 
-      case notesTagsTypes?.equipment:
-        refs = [
-          { id: MathTruncStringHandler(inpObj?.reference_id), type: notesTagsTypes?.equipment, primary: 1 },
-          { id: customer_id, type: notesTagsTypes?.customer },
-        ];
-        break;
- 
-      case notesTagsTypes?.customer:
-        refs = [
-          { id: inpObj?.reference_id, type: notesTagsTypes?.customer, primary: 1 },
-        ];
-        break;
- 
-      default:
-        return;
-    }
- 
-    // 🔥 build objects once
-    const localattachmentLinks = refs.map(r => ({
-      ...baseObj,
-      primary: r?.primary == 1 ? r?.primary : baseObj?.primary,
-      reference_id: r.id,
-      reference_type: r.type,
-    }));
-    // Sequential to avoid race condition: parallel SELECTs all see 0 rows → all INSERT → duplicates
-    for (const link of localattachmentLinks) {
-      await insertAttachmentLink(link);
-    }
- 
-  } catch (err) {
-    console.error('insertAttachmentLinksfirsttime error', err);
-  }
-};
- 
-
-export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
-  const netState = await NetInfo.fetch();
-  try {
-    let UpdatedDBStatus;
-    const newObj = {
-      file_type: inpObj.file_type,
-      filename: inpObj.filename,
-      content: inpObj?.content,
-      work_order_id: inpObj.reference_type === notesTagsTypes.equipment ? 0 : isNaN(Number(inpObj.work_order_id))
-        ? String(inpObj.work_order_id)
-        : Number(inpObj.work_order_id),
-      reference_id: isNaN(Number(inpObj.reference_id))
-        ? String(inpObj.reference_id)
-        : Number(inpObj.reference_id),
-      reference_type: inpObj.reference_type,
-      uuid_uuid: inpObj.uuid_uuid,
-      device_local_db_id: 2,
-      action: APIMETHODS.POST,
-    };
-    const requestUrl =
-      Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
-
-    const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-    const transaction_object = {
-      table_name: tableName?.attachment,
-      transaction_type: transactionType?.TYPE_ADD,
-      server_sync: false,
-      client_id: inpObj?.uuid_uuid,
-      request_uri: requestUrl,
-      transaction_data: JSON.stringify(newObj),
-      priority: priorityValc(transactionType?.TYPE_ADD),
-    }
-    UpdatedDBStatus = await insertOrUpdateAttachment(
-      inpObj,
-      handleAttachmentTable,
-      inpObj?.isConnected
-    );
-    await insertAttachmentLinksfirsttime(inpObj)
-    if (newObj?.reference_type === notesTagsTypes.work_order_step || newObj?.reference_type === notesTagsTypes.work_order) {
-
-      getWoStatsBasedOnId(MathTruncStringHandler(newObj?.work_order_id), { attachment: true });
-    }
-    // 🔒 Separated try-catch for the fetch block
-
-    let res = null;
-    if (netState.isConnected) {
-      try {
-        const response = await fetch(requestUrl, {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          body: JSON.stringify(newObj),
-        });
-        const resJson = await response.json();
-        res = resJson;
-      } catch (fetchError) {
-        console.error(
-          'Error during ReactNativeBlobUtil fetch:',
-          fetchError.message || fetchError,
-        );
-        return false;
-      }
-    } else {
-      insertTransactionFromObject(transaction_object, null, inpObj?.isConnected);
-    }
-    if (!res?.success && netState.isConnected) {
-      insertTransactionFromObject(transaction_object, null, inpObj?.isConnected);
-    }
-    if (res?.success) {
-      const attachmentData = res?.data?.attachment?.attachResponses;
-      if(inpObj?.file_type?.toLowerCase() === 'signature'){
-            const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
-        const _bgList = _sBg[attachmentData?.reference_id]?.attachment_list ?? [];
-        _updateBg(attachmentData?.reference_id, {
-          attachment_list: _bgList.map(att =>
-            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-              ? {...att, id: attachmentData?.attachment_id} : att
-          ),
-        });
-        }
-      await updateAttachment(
-        attachmentData,
-        inpObj?.uuid_uuid,
-        handleAttachmentTable,
-      );
-      if (Array.isArray(res?.data?.attachment?.attachment_link)) {
-        for (const attachLink of res?.data?.attachment?.attachment_link) {
-          await updateAttachmentLink(attachLink, inpObj?.uuid_uuid);
-        }
-      }
-      await insertTransactionFromObject({
-        ...transaction_object,
-        server_transaction_id: res?.data?.attachment?.mobileTranslog?.transaction_id,
-        server_sync: true,
-        server_id: attachmentData?.attachment_id,
-        transaction_data: JSON.stringify(attachmentData)
-      }, res?.data?.attachment?.uuidResponse, inpObj?.isConnected);
-
-      return res;
-    } else if (
-      UpdatedDBStatus === 'inserted' ||
-      UpdatedDBStatus === 'updated'
-    ) {
-      return true;
-    } else {
-      return false;
-    }
-  } catch (error) {
-    return false;
-  }
-};
 
 export const UpdateWorkorderstep = async inpObj => {
   try {
@@ -980,7 +791,6 @@ export const insertWorkflowData = async (dataArray) => {
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null
           ];
-
           tx.executeSql(
             insertQuery,
             insertParams,
@@ -1441,32 +1251,6 @@ export const InsertWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
-export const getworkFlowsAttachments = async (
-  sono,
-  workorder_workflow_id,
-  work_order_step_id,
-) => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/workorder_workflow/getAttachmentsByStepID/${MathTruncHandler(
-            sono,
-          )}/${MathTruncHandler(workorder_workflow_id)}/${work_order_step_id}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
-};
-
 export const getEquipmentWorkFlows = async equipmentId => {
   try {
     const res = await ReactNativeBlobUtil.fetch(
@@ -1489,27 +1273,6 @@ export const getEquipmentWorkFlows = async equipmentId => {
   }
 };
 
-export const getEquipmentLibrary = async equipmentId => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/attachment/library/equipment/${MathTruncHandler(equipmentId)}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const workflowUpDateStep = async (
   woWorkflowid,

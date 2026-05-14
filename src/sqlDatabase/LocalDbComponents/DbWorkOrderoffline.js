@@ -1,4 +1,4 @@
-import db from '../SqliteMainDb';
+﻿import db from '../SqliteMainDb';
 import {getWoAdditionalFieldsAync} from '../../services/CreateWoService';
 import {
   selectAllEquipmentTypes,
@@ -13,7 +13,7 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import { getAttachmentByWoId } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
@@ -433,12 +433,12 @@ export const getwoAttachmentDetails = async work_order_id => {
                   const item = results.rows.item(i);
                   const { file_type, path_url, id } = item;
 
-                  const isVideoFile = isVideo(file_type);
-                  let sasUrl = null;
-                  if (isVideoFile) {
-                    sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                    if (!sasUrl) continue;
-                  } 
+                  // const isVideoFile = isVideo(file_type);
+                  // let sasUrl = null;
+                  // if (isVideoFile) {
+                  //   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  //   if (!sasUrl) continue;
+                  // } 
 
                   attachmentArray.push({
                     attachment_name: item?.file_name,
@@ -452,7 +452,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                     reference_id: item?.reference_id,
                     technician_id: item?.technician_id,
                     file_path: item?.path_url,
-                    original_file_path: isVideoFile ? sasUrl : item?.original_path_url,
+                    original_file_path: item?.original_path_url,
                     workorder_id: item?.work_order_id,
                     workorder_step_id: item?.workorder_step_id,
                     workorder_workflow_id:

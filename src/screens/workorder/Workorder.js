@@ -1,31 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Header from '../../components/molecules/Header';
-import WorkorderList from '../workorder/workorder/WorkorderList';
 import Search from './search/Search';
 import {
-  getMediaOriginalImg,
-  getRefAllMedia,
   getCustOriginalEquip,
-  getUpdatedWorkOrdersData,
   initialworkorderListAsync,
-  originalWoDownLoadAttachments,
   workorderListAsync,
   addDeviceDetailsfun,
   getModifiedWoByDate,
-  getWoThumbnails,
-  getWoOriginalImages,
-  getWoAttachmentLinks,
 } from '../../services/AuthService';
-
 import {
-  getLoginTimeStampStorageAsync,
-  saveLoginTimeStampAsync,
-  saveUserInLocalStorageAsync,
-} from '../../services/LocalStorage';
+  formattedDateHandler,
+  getWoAttachmentsWithLinks,
+  insertAttachmentLinks,
+  originalWoDownLoadAttachments,
+  processEquipmentAttachments,
+} from '../../services/AttachmentServices';
+
+import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
-import moment from 'moment';
+
 import {
   FontsFamily,
   FontsValues,
@@ -41,12 +36,11 @@ import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
-import {insertAttachment, insertAttachmentLink} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
-import {FlatList, Platform, StatusBar,StyleSheet,View,useWindowDimensions} from 'react-native';
+import {FlatList, Platform, StatusBar, StyleSheet, View} from 'react-native';
 import { getTagsNotesRecentViewsByReferenceId } from '../../services/CustomerService';
-import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { getUnsyncTransactions } from '../../services/DbInteractor';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
@@ -59,7 +53,7 @@ import WoResetHost from './workorder/WoResetHost';
 import { getFormattedDate } from './workorder/workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { isVideo } from './workorder/workOrderUtils/WorkOrderUtils';
+
 import LunchWoCard from './workorder/LunchWoCard';
 import WoCard from './workorder/WoCard/WoCard';
 import CustomerModal from './modals/customermodal/CustomerModal';
@@ -69,7 +63,7 @@ import { scale } from '../../utils/Responsive';
 const Workorder = ({navigation, route}) => {
   const {fontSize, iconSize} = useFontSize();
   const allWoAssignAndWoIds = useWorkOrderListStore((state) => state.allWoAssignAndWoIds);
-  const { workOrdersById, transformWorkOrders, batchUpsertEquipmentsForWo, resetAllWorkOrdersFromStore,} = useWorkOrderListStore.getState();
+  const { workOrdersById, transformWorkOrders, resetAllWorkOrdersFromStore } = useWorkOrderListStore.getState();
   const { isInitialLogin ,handleSetInitialLogin} = UseAppContext();
     
   const network = InternetConnectionCheck();
@@ -214,64 +208,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
     }, 10000);
   }, [ filterWorkOrdersByDateRange]);
 
-  const formattedDateHandler = async () => {
 
-    const formattedLoginDate = moment()
-      .local()
-      .format('YYYY-MM-DD HH:mm:ssZ');
-    await saveLoginTimeStampAsync(
-      formattedLoginDate,
-      Strings.FORMATTEDLOGINDATE,
-    );
-  }
-
-const processEquipmentAttachments = async (equipmentList, workorderId) => {
-  if (!equipmentList?.length) return;
-
-  await Promise.all(
-    equipmentList.map(async item => {
-      const equipment_id = MathTruncStringHandler(item?.equipment_id);
-
-      try {
-        const [Woattachments, originalImagesOfWo, WoAttachmentLinks] =
-          await Promise.all([
-            getWoThumbnails(equipment_id),
-            getWoOriginalImages(equipment_id),
-            getWoAttachmentLinks(equipment_id),
-          ]);
-
-        const updatedAttachments = (Woattachments?.data || []).map(att => {
-          const originalImage = (originalImagesOfWo?.data || []).find(
-            img => img.attachment_id === att.attachment_id,
-          );
-
-          if (!originalImage) return att;
-
-          return {
-            ...att,
-            content: originalImage?.content,
-            work_order_id: 0,
-          };
-        });
-
-
-        // insert links
-        if (Array.isArray(WoAttachmentLinks?.data)) {
-          await Promise.all(
-            WoAttachmentLinks.data.map(link => insertAttachmentLink(link)),
-          );
-        }
-
-        // download originals
-        await originalWoDownLoadAttachments(updatedAttachments, equipment_id);
-
-      } catch (err) {
-        console.error('equipment error:', equipment_id, err);
-      }
-    }),
-  );
-
-};
 
   const runCriticalBackgroundTasks = async (resList, woIds) => {
     const batchUpsertEquipmentsForWo = useWorkOrderListStore.getState().batchUpsertEquipmentsForWo;
@@ -393,44 +330,17 @@ const processEquipmentAttachments = async (equipmentList, workorderId) => {
   const fetchMediaapi = async res => {
     const Id = res[0].Customer.id;
     try {
-      const Woattachments = await getRefAllMedia(Id);
-      const CustomerAttachmentLinks = await getWoAttachmentLinks(Id);
-      if (!Woattachments?.attachments) {
-        return;
+      const result = await getWoAttachmentsWithLinks(Id, notesTagsTypes.customer);
+      const attachments = ((Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment')?.objects ?? [])
+        .filter(a => a?.path_url);
+      const links = (Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment_link')?.objects ?? [];
+      if (!attachments.length && !links.length) return;
+      await insertAttachmentLinks(links);
+      if (attachments.length) {
+        await originalWoDownLoadAttachments(attachments, Id);
       }
-
-      const updatedAttachments = await Promise.all(
-        Woattachments.attachments.map(async attachment => {
-          if( isVideo(attachment?.file_type)){
-             return {
-            ...attachment,
-            file_type: attachment?.file_type || 'video/mp4',  // ← ensure file_type exists
-          };
-          }
-              else{
-          const originalImagesOfWo = await getMediaOriginalImg(
-            attachment?.attachment_id,
-          );
-          if (!originalImagesOfWo?.data) {
-            return attachment;
-          }
-
-          return {
-            ...attachment,
-            content: originalImagesOfWo?.data?.content || attachment?.content,
-            filename: originalImagesOfWo?.data?.filename || attachment.file_name,
-          };
-        };
-        }),
-      );
-      if (Array.isArray(CustomerAttachmentLinks?.data)) {
-        for (const attachLink of CustomerAttachmentLinks.data) {
-          await insertAttachmentLink(attachLink);
-        }
-      }
-      await originalWoDownLoadAttachments(updatedAttachments);
     } catch (bgError) {
-      console.error(bgError,'bgError in fetchMediaapi');
+      console.error(bgError, 'bgError in fetchMediaapi');
     }
   };
 

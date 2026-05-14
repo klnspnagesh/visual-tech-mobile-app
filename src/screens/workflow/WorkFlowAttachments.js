@@ -22,8 +22,9 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PDFCOMVIEW, Varaitions } from '../../utils/constants';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
-import { isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
+import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
 
 const WorkFlowAttachments = ({
   media,
@@ -264,6 +265,8 @@ if (imagesPerRow < 1) imagesPerRow = 1;
 };
 
 
+
+
   /* ===============================
      RENDER
      =============================== */
@@ -271,17 +274,24 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     <View style={styles.flexContainer}>
       {/* FIRST ROW */}
       <View style={styles.rowFirst}>
-        {firstRow?.map((it, index) => (
-          <Pressable
-            key={parseInt(it?.attachment_name) || index}
-            onPress={() => NavigateToImage(it, index)}
-            onLongPress={() => HandleAttachmentDeleteModal(it)}>
-            <Image
-              source={getImageSource(it?.thumbnail)}
-              style={styles.imgStyle(iconSize)}
-            />
-          </Pressable>
-        ))}
+    {firstRow?.map((it, index) => {
+  const fileType = getFileCategory(it?.file_type);
+  const imageSource = resolveImageSource(it, fileType);
+
+  return (
+    <Pressable
+      key={parseInt(it?.attachment_name) || index}
+      onPress={() => NavigateToImage(it, index)}
+      onLongPress={() => HandleAttachmentDeleteModal(it)}
+    >
+      <Image
+        source={imageSource}
+        style={styles.imgStyle(iconSize)}
+        fadeDuration={0}
+      />
+    </Pressable>
+  );
+})}
 
         {!imageViewExpanded && hasRemaining && (
           <Pressable  style={{width:45}}
@@ -308,20 +318,26 @@ if (imagesPerRow < 1) imagesPerRow = 1;
 
           return (
             <View key={rowIndex} style={styles.rowWrap}>
-              {rowItems.map((it, index) => (
-                <Pressable
-                  key={parseInt(it?.attachment_name) || index}
-                  onPress={() =>
-                    NavigateToImage(it, firstRowCount + start + index)
-                  }
-                  onLongPress={() => HandleAttachmentDeleteModal(it)}>
-                  <Image
-                    source={getImageSource(it?.thumbnail)}
-                    style={styles.imgStyle(iconSize)}
-                    resizeMode={isSignatureAttachment(it) ? 'contain' : 'stretch'}
-                  />
-                </Pressable>
-              ))}
+              {rowItems.map((it, index) => {
+  const fileType = getFileCategory(it?.file_type);
+  const imageSource = resolveImageSource(it, fileType);
+
+  return (
+    <Pressable
+      key={parseInt(it?.attachment_name) || index}
+      onPress={() =>
+        NavigateToImage(it, firstRowCount + start + index)
+      }
+      onLongPress={() => HandleAttachmentDeleteModal(it)}
+    >
+      <Image
+        source={imageSource}
+        style={styles.imgStyle(iconSize)}
+        fadeDuration={0}
+      />
+    </Pressable>
+  );
+})}
 
               {isLastRow && (
                 <Pressable onPress={() => setImageViewExpanded(false)}>

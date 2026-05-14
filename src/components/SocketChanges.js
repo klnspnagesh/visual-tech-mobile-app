@@ -1,4 +1,5 @@
-import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+﻿import {storeLocalDeviceAttachments} from '../services/LocalDeviceStorage';
+import {getUserFromStorageAsync} from '../services/LocalStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {insertAttachment, updateSignatureAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
@@ -10,7 +11,7 @@ import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponen
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
-import { getAttachmentSasUrlByPathUrl } from '../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../services/AttachmentServices';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
