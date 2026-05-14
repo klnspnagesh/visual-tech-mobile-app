@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TextInput, Platform, Pressable } from 'react-native'
-import React, { forwardRef } from 'react'
+import React, { forwardRef, useState } from 'react'
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues } from '../utils/Values';
 const CustomTextInputField = forwardRef((
@@ -28,9 +28,9 @@ const CustomTextInputField = forwardRef((
         valueLength,
         showCounter = false,
         WorkFlowCustomTextInput = false,
-        maxLength: charLimit,
-        // onPress,
     }, ref) => {
+
+    const [hasTyped, setHasTyped] = useState(false);
 
     if (!preferancesVisibilty) return null;
     
@@ -58,8 +58,6 @@ const counterText =
             </Text>
             }
             <View
-                // onPress={onPress}
-                // disabled={!onPress}
                 style={styles.fieldBoxView(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
@@ -72,7 +70,7 @@ const counterText =
                         multiline={multiline}
                         value={value}
                         placeholder={placeholder}
-                        onChangeText={onChangeText}
+                        onChangeText={(text) => { setHasTyped(true); onChangeText(text); }}
                         style={styles.inputText}
                         editable={editable}
                         placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
@@ -97,9 +95,9 @@ const counterText =
                     </Text>
                 )}
             </View>
-            {charLimit && (value?.length ?? 0) >= charLimit && (
+            {hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
                 <Text style={styles.charLimitWarning}>
-                    Character limit exceeded ({charLimit} characters max)
+                    Character limit reached ({maxLength} characters max)
                 </Text>
             )}
         </View>

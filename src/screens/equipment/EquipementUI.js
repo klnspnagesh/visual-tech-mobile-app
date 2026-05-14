@@ -870,7 +870,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
-        maxLength={100}
+        maxLength={item?.characterlength ? parseInt(item?.characterlength) : 100}
       />
     );
 
@@ -1456,6 +1456,11 @@ const handleNoteChange = (text) => {
     return showHideFields?.find(i => i?.master_field === fieldName)?.required;
   };
 
+  const getFieldCharLength = (fieldName, defaultLength) => {
+    const field = showHideFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultLength;
+  };
+
   const formatManufacturer = item =>
     item?.[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]
       ? item[ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURDESC]
@@ -1968,6 +1973,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
                 preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE)}
                 fieldError={scanEquipErrors?.equipment_type}
+                maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE, 100)}
+                
               />
 
 
@@ -2015,6 +2022,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 shouldLoadAtEnd={shouldLoadAtEnd}
                 preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMODAL)}
                 fieldError={scanEquipErrors?.model}
+                  maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTMODAL, 100)}
               />
 
               {/* ....................serial.................. */}
@@ -2033,7 +2041,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 placeholder={equipementUI_keys.SerialNumber_Placeholder}
                 value={serial || String(equipSeqNo)}
                 editable={!Boolean(activeDropdownId)}
-                maxLength={50}
+                maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTSERIAL, 50)}
                 label={
                   getFieldName(
                     ORIGINALEQPTMASTERFIELDS.EQPTSERIAL,
@@ -2102,6 +2110,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                 preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER)}
                 fieldError={scanEquipErrors?.manufacturer}
+                maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER, 100)}
               />
 
     
@@ -2136,6 +2145,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 onChangeText={handleEquipmentLocationChange}
                 preferancesVisibilty={isFieldVisible(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION)}
                 isDisabled={handleDisabledField(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION)}
+                maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTLOCATION, 100)}
               />  
 
               {/* ........................warrentydate........... */}
@@ -2232,7 +2242,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 placeholder={equipementUI_keys.Note_Placeholder}
                 value={equipNote}
                 editable={!Boolean(activeDropdownId)}
-                maxLength={500}
+                maxLength={getFieldCharLength(ORIGINALEQPTMASTERFIELDS.EQPTNOTE, 500)}
                 showCounter={true}
                 label={
                   getFieldName(
