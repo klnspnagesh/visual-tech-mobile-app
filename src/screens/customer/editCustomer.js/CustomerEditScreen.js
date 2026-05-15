@@ -1099,11 +1099,9 @@ const fetchFormattedPhone = async (contactList) => {
                         <CustomTextInputField  
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
-                          editable={!Boolean(activeDropdownId)}
+                          editable={customerData?.name === 'COD' ? false : !Boolean(activeDropdownId)}
                           value={customerData?.name}
-                            onChangeText={(text) =>
-                              handleInputChange(text, 'name')
-                            }
+                          onChangeText={customerData?.name === 'COD' ? 'COD' : (text) => handleInputChange(text, 'name')}
                           returnKeyType="done"
                           label='Customer Name'
                             required={isFieldRequired(
@@ -1111,7 +1109,7 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.name}
                 preferancesVisibilty={isCustomerNameFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
+                isDisabled={customerData?.name === 'COD' ? true : handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
                 maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME, 100)}/>
               )}
 

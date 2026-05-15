@@ -79,14 +79,14 @@ const [hasSearched, setHasSearched] = useState(false);
 const DEBOUNCE_DELAY = 1200; // ms
 
 const getDefaultCustomer = () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   db.transaction(tx => {
     tx.executeSql(
-      `SELECT * FROM customer WHERE interface_number = '*'`,
-      [],
+      `SELECT * FROM customer WHERE interface_number = '*' AND sponsor_id = ? AND name ='COD'`,
+      [sponsor_id],
       (_tx, results) => {
         if (results.rows.length > 0) {
           const defaultcustomerData = results.rows.item(0);
-          console.log(defaultcustomerData,'defaultcustomerDatadefaultcustomerData')
           setDefaultCustomer(defaultcustomerData);
         }
       },
@@ -527,11 +527,13 @@ const loadMoreCustomers = async () => {
 
  
 </View>
+{defaultCustomer   &&
       <Pressable
         activeOpacity={0.6}
         onPress={() => handleCustomerPress(defaultCustomer, 'default')}
         delayPressIn={0}
-        delayPressOut={0}>
+        delayPressOut={0}
+>
         <View style={{ justifyContent: 'center', alignItems: 'center' }}>
           <View style={styles.defaultCustomerView}>
 
@@ -571,7 +573,6 @@ const loadMoreCustomers = async () => {
 
             {/* RIBBON */}
             <View style={styles.ribbon}>
-              <View style={styles.ribbonTip} />
               <View style={styles.ribbonBody}>
                 <Text style={styles.ribbonText}>Default</Text>
               </View>
@@ -580,7 +581,7 @@ const loadMoreCustomers = async () => {
           </View>
         </View>
       </Pressable>
-
+}
       {custSearchLoad ? (
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
@@ -774,6 +775,10 @@ ribbon: {
   height: 20,
   justifyContent: 'center',
   borderBottomLeftRadius: 4,
+},
+ribbonBody: {
+  justifyContent: 'center',
+  alignItems: 'center',
 },
 ribbonText: {
   color: Colors.white,
