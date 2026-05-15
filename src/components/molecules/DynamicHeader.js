@@ -426,8 +426,8 @@ const DynamicHeader = ({
       handleMediaCaptured(inpObj, 'video');
       return true;
     }
-    const local_id = Date.now().toString();
-    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
+    const local_id = inpObj.uuid_uuid || await generateUuidGlobal();
+    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
       setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
@@ -439,7 +439,7 @@ const DynamicHeader = ({
           reference_id: inpObj.reference_id,
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id,
-          uuid_uuid: inpObj.uuid_uuid,
+          uuid_uuid: local_id,
         },
         p => setUploadProgress(p),
       );

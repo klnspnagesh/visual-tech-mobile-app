@@ -567,6 +567,10 @@ const handleMediaCaptured = async (video, type) => {
           )
         )
       );
+      const workOrderId = step?.work_order_id || item?.work_order_id;
+      if (workOrderId) {
+        useWorkOrderListStore.getState().getWoStatsBasedOnId(Number(workOrderId), { attachment: true });
+      }
     },
     [],  // ← no deps, uses refs
   );

@@ -52,8 +52,9 @@ export const addEquipmentFun = async (
   try {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     let res = {};
-
-
+    if(!isConnected && inpObj.type === 'Add'){
+      inpObj = {...inpObj, equipment_id: inpObj?.uuid_id}
+    }
     let onlineInpObj = {...inpObj};
     const {equipmentAdditionalField, ...rest} = onlineInpObj;
     const additionalFieldsObj = inpObj?.equipmentAdditionalField?.reduce(

@@ -626,6 +626,25 @@ export const insertAttachment = async (
   original_path_url,
   thumbnail_url = null,
 ) => {
+  // let step_type = '';
+  // if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
+  //   step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
+  //   if (
+  //     step_type === ContentTypes.SIGNATURE && attachment?.file_type?.includes('Signature') ||
+  //     step_type === ContentTypes.COMPLETEFORM
+  //   ) {
+  //     const items = await getAttachCountBasedOnReferenceId(attachmentData?.reference_id);
+  //     const signatureAttachment =
+  //       step_type === ContentTypes.SIGNATURE
+  //         ? items?.find(i => i?.file_type?.includes('Signature'))
+  //         : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
+  //     if (signatureAttachment) {
+  //       const resp = await updateSignatureAttachment(attachmentData, signatureAttachment);
+  //       return resp;
+  //     }
+  //   }
+  // }
+
   try {
     const selectQuery =
       'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
@@ -948,6 +967,28 @@ export const DeleteAttachmentFromDb = (
     console.error('[DeleteAttachmentFromDb] ERROR:', err);
     return false;
   }
+};
+
+export const DeleteAttachmentByIdFromDb = (attachId) => {
+  const truncated = MathTruncHandler(attachId);
+  console.log('[DeleteAttachmentByIdFromDb] attachId:', attachId, '| truncated:', truncated);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM attachment WHERE id = ?`,
+        [truncated],
+        (_, results) => {
+          console.log('[DeleteAttachmentByIdFromDb] rowsAffected:', results?.rowsAffected);
+          resolve(results?.rowsAffected > 0);
+        },
+        (_, error) => {
+          console.error('[DeleteAttachmentByIdFromDb] SQL error:', error);
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
 };
 
 export const DeleteAttachmentLinkFromDb = (attachId) => {

@@ -498,6 +498,9 @@ export const getSignFormMappings = async (
   }else{
     newFileName = 'original_' + `${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
   }
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
+  }
   const newFilePath = `${folderPath}/${newFileName}`;
 
   // const originalExists = await RNFS.exists(originalFilePath);

@@ -54,10 +54,23 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       
 
   const hadAttachmentsFromParams = React.useRef(false);
+
+  const attachDeleteFlag = useWorkOrderListStore(
+    state => state.woStatRenderFlagsById[storedWoId || Number(woId)]?.attachment
+  );
  
  
   const getAttachemetnsList = React.useCallback(async() => {
-    
+    if (attachDeleteFlag) {
+      const workOrderId = storedWoId || Number(woId);
+      if (workOrderId) {
+        const freshList = await getAttachementsFromLocalDB(workOrderId);
+        const list = freshList || [];
+        setwolistImages({ success: true, data: list, reason: '' });
+        HandleAttachCount(list.length);
+      }
+      return;
+    }
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
@@ -77,7 +90,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       });
       }
     }
-  }, [attachmentList, assignId, isConnected, TechData]);
+  }, [attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);
  
 
   React.useEffect(() => {
