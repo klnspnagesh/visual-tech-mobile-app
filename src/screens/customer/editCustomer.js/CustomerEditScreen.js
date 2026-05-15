@@ -83,7 +83,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const customerPreferences = useAuthStore.getState().preferences.customer;
-  console.log('customerPreferences', customerPreferences);
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
@@ -1099,7 +1098,7 @@ const fetchFormattedPhone = async (contactList) => {
                         <CustomTextInputField  
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
-                          editable={customerData?.name === 'COD' ? false : !Boolean(activeDropdownId)}
+                          editable={customerData?.name !== 'COD' && !activeDropdownId}
                           value={customerData?.name}
                           onChangeText={customerData?.name === 'COD' ? 'COD' : (text) => handleInputChange(text, 'name')}
                           returnKeyType="done"
@@ -1109,7 +1108,7 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.name}
                 preferancesVisibilty={isCustomerNameFieldVisible}
-                isDisabled={customerData?.name === 'COD' ? true : handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
+                isDisabled={customerData?.name === 'COD' || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
                 maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME, 100)}/>
               )}
 
