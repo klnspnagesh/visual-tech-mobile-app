@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+﻿import React, { useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -43,7 +43,7 @@ import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from
 import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
@@ -164,24 +164,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } catch (err) {}
   };
 
-  React.useEffect(() => {
-    const getImageBase64 = async () => {
-      const images = [];
-      for (const attachment of galleryAttachments) {
-        const imagePath = attachment.original_path_url;
-        try {
-          const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
-          attachment.thumbnail = response;
-          images.push(response);
-        } catch (error) {
-          images.push(null);
-        }
-      }
-      setLoading(false);
-    };
+  // React.useEffect(() => {
+  //   const getImageBase64 = async () => {
+  //     const images = [];
+  //     for (const attachment of galleryAttachments) {
+  //       const imagePath = attachment.original_path_url;
+  //       try {
+  //         const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
+  //         attachment.thumbnail = response;
+  //         images.push(response);
+  //       } catch (error) {
+  //         images.push(null);
+  //       }
+  //     }
+  //     setLoading(false);
+  //   };
 
-    getImageBase64();
-  }, [galleryAttachments]);
+  //   getImageBase64();
+  // }, [galleryAttachments]);
 
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -189,16 +189,17 @@ const EquipmentLibrary = ({ route, navigation }) => {
     db.transaction(tx => {
       tx.executeSql(
        `
-  SELECT  
+  SELECT
     a.id,
     a.path_url,
     a.original_path_url,
+    a.thumbnail_url,
     a.file_name,
     a.file_type,
     a.created_date,
-    al.reference_id,
-    al.reference_type,
-    al.is_primary
+    MAX(al.reference_id) AS reference_id,
+    MAX(al.reference_type) AS reference_type,
+    MAX(al.is_primary) AS is_primary
   FROM attachment_link al
   INNER JOIN attachment a
     ON (
@@ -209,6 +210,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
+  GROUP BY a.id
   `,
   [
     MathTruncHandler(route.params.equipmentId),
@@ -222,32 +224,50 @@ const EquipmentLibrary = ({ route, navigation }) => {
               let rowItem = results.rows.item(i);
 
               const isVideoFile = isVideo(rowItem?.file_type);
+              const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
               let sasUrl = null;
               let content_type_compressed = null;
               if (isVideoFile) {
                 sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
                 if(!sasUrl) continue;
-              } else {
+              } else if (isLocalPath) {
                 content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
               }
-              woEqptAttachments.push({
-                attachment_name: rowItem?.file_name,
-                attachment_type: rowItem?.file_type,
-                company_id: rowItem?.sponsor_id,
-                customer_id: rowItem?.reference_id,
-                equipment_id: rowItem?.equipment_id,
-                file_type: rowItem?.file_type,
-                id: rowItem?.id,
-                reference_type: rowItem?.reference_type,
-                reference_id: rowItem?.reference_id,
-                technician_id: rowItem?.technician_id,
-                thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
-                file_path: rowItem?.path_url,
-                original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
-                workorder_id: rowItem?.work_order_id,
-                workorder_step_id: rowItem?.workorder_step_id,
-                workorder_workflow_id: rowItem?.workorder_workflow_id,
-              });
+            woEqptAttachments.push({
+  attachment_name: rowItem?.file_name,
+  attachment_type: rowItem?.file_type,
+  company_id: rowItem?.sponsor_id,
+  customer_id: rowItem?.reference_id,
+  equipment_id: rowItem?.equipment_id,
+  file_type: rowItem?.file_type,
+  id: rowItem?.id,
+  reference_type: rowItem?.reference_type,
+  reference_id: rowItem?.reference_id,
+  technician_id: rowItem?.technician_id,
+
+  // local cached file only
+  local_file_path: isLocalPath
+    ? rowItem?.path_url
+    : null,
+
+  // thumbnail
+  thumbnail_url:
+    rowItem?.thumbnail_url ||
+
+    // fallback for offline local image
+    (isLocalPath && content_type_compressed
+      ? `data:${rowItem.file_type};base64,${content_type_compressed}`
+      : null),
+
+  // original file
+  original_file_path: isVideoFile
+    ? sasUrl
+    : rowItem?.original_path_url,
+
+  workorder_id: rowItem?.work_order_id,
+  workorder_step_id: rowItem?.workorder_step_id,
+  workorder_workflow_id: rowItem?.workorder_workflow_id,
+});
               // woEqptAttachments.push(results.rows.item(i));
             }
 
@@ -493,6 +513,8 @@ const renderAttachmentItem = useCallback(
               source={imageSource}
               style={styles.excelandText(iconSize)}
               resizeMode="cover"
+              fadeDuration={0}
+  progressiveRenderingEnabled
             />
           </Pressable>
         </View>
@@ -551,7 +573,7 @@ const renderAttachmentItem = useCallback(
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
               <Pressable
-                onPress={() => funExpand(LibraryCategories.dExpanded)}>
+                onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <Image
@@ -570,7 +592,7 @@ const renderAttachmentItem = useCallback(
             </CollapseHeader>
             <CollapseBody>
               <View>
-                {GalleryExpanded && (
+                {dExpanded && (
                 <View style={Workorderstyles.imagesView}>
                   <FlatList
                     contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}

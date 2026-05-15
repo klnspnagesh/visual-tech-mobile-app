@@ -1,11 +1,12 @@
-import React, { useEffect } from 'react';
+﻿import React, { useEffect } from 'react';
 import {
   View,
   Text,
   Modal,
   TouchableWithoutFeedback,
   Alert,
-  Pressable
+  Pressable,
+  Platform,
 } from 'react-native';
 import { DetailModalStyles } from './DetailModalStyles';
 import {
@@ -21,12 +22,9 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../../../components/organisms/CompressFunction';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
-import { PostAttachMediaAsync } from '../../../services/WorkFlowService';
+import { uploadMediaToBlob, uploadVideoToBlob } from '../../../services/AttachmentServices';
 
 import RNFS from 'react-native-fs';
 import { Video } from 'react-native-compressor';
@@ -36,8 +34,10 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import CryptoJS from 'crypto-js';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
-import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
-import Environment from '../../../config/Environment';
+
+
+
+import Environment, { secretKeys } from '../../../config/Environment';
 import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 
 import StatusIcon from '../../../assets/Images/Status.svg';
@@ -66,7 +66,7 @@ const DetailHeaderModal = ({
   assignmentId
 }) => {
   let orientation = HandleModeChange();
-  const { handleAttachmentTable } = WorkOrderUseContext();
+
   const { fontSize, iconSize } = useFontSize();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -87,9 +87,7 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
-  const [contentState, setContentState] = React.useState(
-    item?.attachment_list?.length > 0 ? true : false,
-  );
+  const [contentState, setContentState] = React.useState(false);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const uuid_id = Uuid();
@@ -116,20 +114,20 @@ const DetailHeaderModal = ({
     setCustAttachmentsModal(!custAttachmentsModal);
   };
   const handleAddMediaModal = () => {
-    setaddMediaModalVisible();
+    setaddMediaModalVisible(true);
     handleWorkFlowHeaderModal();
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleStartRecording = async cameraRef => {
@@ -245,23 +243,27 @@ const DetailHeaderModal = ({
         EventRegister.emit('EventListener for Library add', tempInpObj);
       }, 0);
 
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
+      const result = await uploadVideoToBlob(
+        inpObj.original_file_path || inpObj.file_path,
+        {
+          reference_id:   inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id:  inpObj.work_order_id,
+          uuid_uuid:      inpObj.uuid_uuid,
+        },
+      );
 
       // Build final object with real attachment_id
       const finalInpObj = {
         ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
+        id: result?.attachmentRecord?.attachment_id,
         local_id: tempInpObj.local_id,
       };
 
       // Emit again so UI can update that item
       EventRegister.emit('EventListener for Library add', finalInpObj);
 
-      if (res.success) {
-        return true;
-      } else {
-        return false;
-      }
+      return !!result?.attachmentRecord;
     } catch (error) {
       return false;
     }
@@ -329,25 +331,31 @@ const DetailHeaderModal = ({
     // Execute in background
   };
   const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
-        // setcameraModalVisible(false);
-        // setSelectedDocPickerModalVisible(false);
-      } catch (error) { }
+    if (!photo) return;
+    setcameraModalVisible(false);
+    try {
+      const result = await uploadMediaToBlob(
+        photo.path,
+        {
+          reference_id: route.sono ?? route?.custItem,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: route.sono ?? route?.wonum,
+        },
+        () => {},
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        const local_id = Date.now().toString();
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
     }
   };
 
@@ -358,35 +366,64 @@ const DetailHeaderModal = ({
     setVideoSwitch(!videoSwitch);
   };
   const handleimgChange = async (
-    img,
+    _img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
   ) => {
-  const local_id = Date.now().toString();
-  const tempObj = { ...inpObj, local_id };
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
-    EventRegister.emit('EventListener for Library add', tempObj);
-    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-        if(res.success){
-        const serverImgObj = res?.data?.attachment?.attachResponses;
-               const serverObj = {
-      ...inpObj,
-      local_id,                          
-      id: serverImgObj?.attachment_id,      
-    };
-        EventRegister.emit('EventListener for Library add', serverObj);
-        }  
-    setSelectedDocPickerModalVisible(false);
-    setCustAttachmentsModal(false);
-    handleWorkFlowHeaderModal();
+    const local_id = Date.now().toString();
+    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
+
+    if (inpObj?.type?.includes('video/')) {
+      const result = await uploadVideoToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id:   inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id:  inpObj.work_order_id,
+          uuid_uuid:      inpObj.uuid_uuid,
+        },
+      );
+      if (result?.attachmentRecord) {
+        EventRegister.emit('EventListener for Library add', {
+          ...inpObj, local_id, id: result.attachmentRecord.attachment_id,
+        });
+      }
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      handleWorkFlowHeaderModal();
+      return;
+    }
+
+    try {
+      const result = await uploadMediaToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id: inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id: inpObj.work_order_id,
+          uuid_uuid: inpObj.uuid_uuid,
+        },
+        () => {},
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      handleWorkFlowHeaderModal();
+    }
   };
   //
   React.useEffect(() => {
@@ -405,8 +442,9 @@ const DetailHeaderModal = ({
     const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+  //  const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+      const secretKeyforPin = secretKeys?.secretPin;
+    // const secretKeyforPin = pdfSecretPin;
    const encryptedPin = CryptoJS.AES.encrypt(
     Password,
     secretKeyforPin

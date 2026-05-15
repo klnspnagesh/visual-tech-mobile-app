@@ -294,23 +294,41 @@ const EquipmentCard = ({
                   Array.from({ length: results.rows.length }).map(
                     async (_, i) => {
                       const row = results.rows.item(i);
+                      const isLocalPath = row.path_url && !row.path_url.startsWith('http');
 
-                      const content_type_compressed =
-                        await ReadFilesFromLocalStorage(row.path_url);
-                      const content_type_original =
-                        await ReadFilesFromLocalStorage(row.original_path_url);
+                      let content_type_compressed = null;
+                      let content_type_original = null;
+                      if (isLocalPath) {
+                        content_type_compressed = await ReadFilesFromLocalStorage(row.path_url);
+                        content_type_original = await ReadFilesFromLocalStorage(row.original_path_url);
+                      }
 
+                      const remoteUrl = row.original_path_url || row.path_url;
                       return {
-                        file_path: row.path_url,
-                        original_file_path: row.original_path_url,
-                        attachment_name: row.file_name,
-                        file_type: row.file_type,
-                        thumbnail: `data:${row.file_type};base64,${content_type_compressed}`,
-                        thumbnail_original: `data:${row.file_type};base64,${content_type_original}`,
-                        attachment_id: row.id,
-                        reference_type: row.reference_type,
-                        reference_id: row.reference_id,
-                      };
+  // local cached file
+  local_file_path: isLocalPath
+    ? row.path_url
+    : null,
+
+  // original file
+  original_file_path: row.original_path_url,
+
+  attachment_name: row.file_name,
+  file_type: row.file_type,
+
+  // IMPORTANT
+  thumbnail_url:
+    row.thumbnail_url ||
+
+    // offline fallback
+    (isLocalPath && content_type_compressed
+      ? `data:${row.file_type};base64,${content_type_compressed}`
+      : remoteUrl),
+
+  attachment_id: row.id,
+  reference_type: row.reference_type,
+  reference_id: row.reference_id,
+};
                     },
                   ),
                 );

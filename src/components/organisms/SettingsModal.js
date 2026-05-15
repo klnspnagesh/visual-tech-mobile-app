@@ -131,9 +131,9 @@ handleIsFromPinManager(true)
   };
 
   const handleSyncOfflineTransactionsButtonClick = () => {
-    // Run uploadTransactions in the background
     setTimeout(async () => {
-      await uploadTransactions(handleSyncComplete, handleSyncInProgress);
+      await uploadTransactions();
+      handleSyncComplete();
     }, 0);
   };
 

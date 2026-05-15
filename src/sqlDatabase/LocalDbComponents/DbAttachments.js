@@ -1,5 +1,6 @@
-import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
+﻿import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
+import NetInfo from '@react-native-community/netinfo';
 import {
   ACCEPT,
   APIMETHODS,
@@ -10,7 +11,6 @@ import {
   transactionType,
 } from '../../utils/constants';
 import {insertAttachmentIfNeeded} from './WorkflowsRepository';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {addTransactionInUUID} from '../../services/uuidOperations';
 import {insertTransactionFromObject, priorityValc} from './CommonTransaction';
 import Environment from '../../config/Environment';
@@ -19,7 +19,8 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { deleteAttachmentRecord, getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import { getToken } from '../../store/globalStore';
 
 const selectAttachmentByWoWfId =
@@ -71,6 +72,7 @@ export const getAttachmentByWoId = `
     a.id,
     a.path_url,
     a.original_path_url,
+    a.thumbnail_url,
     a.file_name,
     a.file_type,
     MAX(al.reference_type) AS reference_type,
@@ -264,7 +266,7 @@ export const updateAttachmentLink = async (
               serverAttachmentId?.created_by,
               serverAttachmentId?.created_date,
               serverAttachmentId?.attachment_link_id,
-              Number(serverAttachmentId?.primary) || 0,
+              Number(serverAttachmentId?.is_primary ?? serverAttachmentId?.primary) || 0,
               uuid_id,            // old uuid
               serverAttachmentId?.reference_id,
               serverAttachmentId?.reference_type,
@@ -397,14 +399,15 @@ export const getAttachmentDetails = async (
                 const { file_type, path_url, id } = attachment;
 
                 const isVideoFile = isVideo(file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
                 let content_type_compressed = null;
 
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                  if(!sasUrl) continue; 
-                } else {
+                  if(!sasUrl) continue;
+                } else if (isLocalPath) {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
 
@@ -412,16 +415,14 @@ export const getAttachmentDetails = async (
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
-                    thumbnail: `data:${
-                      file_type
-                    };base64,${content_type_compressed}`,
-                    // thumbnail_original: `data:${
-                    //   file_type
-                    // };base64,${content_type_original}`,
+                    thumbnail: isLocalPath && content_type_compressed
+                      ? `data:${file_type};base64,${content_type_compressed}`
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
                   });
@@ -467,13 +468,14 @@ export const getAttachmentDetailsByFilename = async (
                 const attachment = results.rows.item(i);
                 const { file_type, path_url, id } = attachment;
                 const isVideoFile = isVideo(file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
                 let content_type_compressed = null;
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                  if(!sasUrl) continue; 
-                } else {
+                  if(!sasUrl) continue;
+                } else if (isLocalPath) {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
 
@@ -481,16 +483,14 @@ export const getAttachmentDetailsByFilename = async (
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
-                    thumbnail: `data:${
-                      file_type
-                    };base64,${content_type_compressed}`,
-                    // thumbnail_original: `data:${
-                    //   file_type
-                    // };base64,${content_type_original}`,
+                    thumbnail: isLocalPath && content_type_compressed
+                      ? `data:${file_type};base64,${content_type_compressed}`
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: id,
                   });
                 }
@@ -522,17 +522,11 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [reference_type, reference_id],
+          [reference_id, reference_type],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const attachment = results.rows.item(i);
-                const content_type_compressed = await ReadFilesFromLocalStorage(
-                  attachment.path_url,
-                );
-                const content_type_original = await ReadFilesFromLocalStorage(
-                  attachment.original_path_url,
-                );
                 if (attachment.path_url !== null) {
                   attachmentArray.push({
                     attachment_name: attachment.filename,
@@ -567,6 +561,7 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
 };
 
 export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   return new Promise((resolve, reject) => {
     try {
       db.transaction(tx => {
@@ -581,37 +576,32 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 const attachment = results.rows.item(i);
                 const { file_type, path_url, id } = attachment;
                 const isVideoFile = isVideo(attachment.file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
                 let content_type_compressed = null;
                 if (isVideoFile) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                  if(!sasUrl) continue; 
-
-                } else {
+                  sasUrl = !isConnected ? attachment.original_path_url : await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue;
+                } else if (isLocalPath) {
                   content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
-                // const content_type_original = await ReadFilesFromLocalStorage(
-                //   attachment.original_path_url,
-                // );
 
                 if (path_url !== null) {
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
                     attachment_id: id,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
-                    created_date:attachment.created_date,
-                    thumbnail: `data:${
-                      file_type
-                    };base64,${content_type_compressed}`,
+                    created_date: attachment.created_date,
+                    thumbnail: isLocalPath && content_type_compressed
+                      ? `data:${file_type};base64,${content_type_compressed}`
+                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
-                    // thumbnail_original: `data:${
-                    //   file_type
-                    // };base64,${content_type_original}`,
                   });
                 }
               }
@@ -634,13 +624,14 @@ export const insertAttachment = async (
   attachmentData,
   path_url,
   original_path_url,
+  thumbnail_url = null,
 ) => {
   try {
     const selectQuery =
       'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
     const selectValues = [
       attachmentData.work_order_id,
-      attachmentData.filename,
+      attachmentData.filename || attachmentData.file_name,
       attachmentData.reference_id,
     ];
 
@@ -660,9 +651,10 @@ export const insertAttachment = async (
 
             const insertQuery = `
               INSERT INTO attachment (
-              id,
+                id,
                 path_url,
                 original_path_url,
+                thumbnail_url,
                 type,
                 file_name,
                 file_type,
@@ -670,20 +662,21 @@ export const insertAttachment = async (
                 reference_id,
                 reference_type,
                 created_date
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?,?,?);
+              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
             `;
 
             const values = [
               attachmentData?.attachment_id,
               path_url,
-              original_path_url ,
+              original_path_url,
+              thumbnail_url,
               attachmentData?.file_type,
               attachmentData?.filename || attachmentData?.file_name,
               attachmentData?.file_type,
               attachmentData?.work_order_id,
               attachmentData?.reference_id,
               attachmentData?.reference_type,
-              attachmentData?.created_date
+              attachmentData?.created_date,
             ];
 
             tx.executeSql(
@@ -699,6 +692,45 @@ export const insertAttachment = async (
       txError => {},
     );
   } catch (error) {}
+};
+
+export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, originalPathUrl) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ? WHERE file_name = ?',
+        [attachmentId, pathUrl, originalPathUrl, fileName],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+};
+
+export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, thumbnail_url = null) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ? WHERE id = ?',
+        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), String(uuid)],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
+};
+
+export const updateAttachmentLinkByAttachmentId = async (oldAttachmentId, newAttachmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment_link SET attachment_id = ? WHERE attachment_id = ?',
+        [String(newAttachmentId), String(oldAttachmentId)],
+        (_, result) => resolve(result),
+        (_, error) => { reject(error); return true; },
+      );
+    });
+  });
 };
 
 export const insertAttachmentLink = async attachmentLinkData => {
@@ -739,7 +771,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
 
               const updateValues = [
                 attachmentLinkData.sponsor_id,
-                Number(attachmentLinkData.primary ?? 0),
+                Number(attachmentLinkData.is_primary ?? attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
                 attachmentLinkData.attachment_id,
@@ -777,7 +809,7 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 attachmentLinkData.reference_id,
                 attachmentLinkData.reference_type,
                 attachmentLinkData.attachment_id,
-                Number(attachmentLinkData.primary ?? 0),
+                Number(attachmentLinkData.is_primary ?? attachmentLinkData.primary ?? 0),
                 attachmentLinkData.created_by,
                 attachmentLinkData.created_date,
                 attachmentLinkData?.attachment_link_id
@@ -812,6 +844,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
+    console.log('[DeleteAttachmnetById] START - isConnected:', isConnected, '| attachId:', attachId, '| uuidNo:', uuidNo, '| URL:', requestUrl);
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Attachment: `Delete${attachId}`}
     const transaction_object = {
@@ -832,6 +865,7 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
+          console.log('[DeleteAttachmnetById] API response:', JSON.stringify(resJson));
           if (resJson.success) {
             await insertTransactionFromObject({
               ...transaction_object,
@@ -839,19 +873,23 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
               transaction_data: JSON.stringify(resJson)
             }, null, isConnected);
           } else {
+            console.warn('[DeleteAttachmnetById] API returned success=false:', resJson);
             insertTransactionFromObject(transaction_object, null, isConnected);
           }
           return resJson;
         })
         .catch(_err => {
+          console.error('[DeleteAttachmnetById] API fetch error:', _err);
           throw new Error('Failed to delete Attachment online');
         });
 
       return res;
     }else{
+      console.log('[DeleteAttachmnetById] OFFLINE - queuing transaction for later sync');
       insertTransactionFromObject(transaction_object, null, isConnected);
     }
   } catch (error) {
+    console.error('[DeleteAttachmnetById] ERROR:', error);
     return {success: false, error: error.message};
   }
 };
@@ -884,19 +922,22 @@ export const DeleteAttachmentFromDb = (
   attachment_name,
 ) => {
   try {
+    console.log('[DeleteAttachmentFromDb] params:', { attachId, reference_type, reference_id, reference_id_truncated: MathTruncHandler(reference_id), attachment_name });
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          `DELETE FROM attachment 
-           WHERE reference_type = ? 
-             AND reference_id = ? 
+          `DELETE FROM attachment
+           WHERE reference_type = ?
+             AND reference_id = ?
              AND file_name = ?`,
           [reference_type, MathTruncHandler(reference_id), attachment_name],
           (_, results) => {
             const success = results?.rowsAffected > 0;
+            console.log('[DeleteAttachmentFromDb] rowsAffected:', results?.rowsAffected, '| success:', success);
             resolve(success);
           },
           (_, error) => {
+            console.error('[DeleteAttachmentFromDb] SQL error:', error);
             reject(error);
             return false;
           }
@@ -904,11 +945,13 @@ export const DeleteAttachmentFromDb = (
       });
     });
   } catch (err) {
+    console.error('[DeleteAttachmentFromDb] ERROR:', err);
     return false;
   }
 };
 
 export const DeleteAttachmentLinkFromDb = (attachId) => {
+  console.log('[DeleteAttachmentLinkFromDb] attachId raw:', attachId, '| truncated:', MathTruncHandler(attachId));
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -917,8 +960,14 @@ export const DeleteAttachmentLinkFromDb = (attachId) => {
         WHERE attachment_id = ?
         `,
         [MathTruncHandler(attachId)],
-        (_, result) => resolve(result.rowsAffected > 0),
-        (_, err) => reject(err)
+        (_, result) => {
+          console.log('[DeleteAttachmentLinkFromDb] rowsAffected:', result.rowsAffected);
+          resolve(result.rowsAffected > 0);
+        },
+        (_, err) => {
+          console.error('[DeleteAttachmentLinkFromDb] SQL error:', err);
+          reject(err);
+        }
       );
     });
   });

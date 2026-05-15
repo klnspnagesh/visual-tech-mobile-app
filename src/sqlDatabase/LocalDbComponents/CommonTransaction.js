@@ -149,14 +149,14 @@ export const insertTransactionFromObject = async (dataObj, uuidData, network) =>
   });
 };
 
-export const updateWorkOrderWorkflowNoteTransactionIfDeleted = async (
+export const updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted = async (
   work_order_workflow_id,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ?`,
-        [tableName.work_order_workflow_note],
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name IN (?, ?)`,
+        [tableName.work_order_workflow_note, tableName.update_workorder_workflow_equipment],
         async (_, { rows }) => {
           const data = rows.raw();
           for (let transData of data) {
@@ -168,7 +168,7 @@ export const updateWorkOrderWorkflowNoteTransactionIfDeleted = async (
               } catch (error) {
                 continue; // Skip this iteration
               }
-              if (json.woWorkflowId == work_order_workflow_id) {
+              if (json?.woWorkflowId == work_order_workflow_id || json?.work_order_woworkflowid == work_order_workflow_id) {
                 await UpdateTransactionTransactionUploader(clientId);
               }
             }

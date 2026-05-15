@@ -102,6 +102,9 @@ const preparePdfFile = async (mappings, wostepid, selectedstep) => {
   } else {
     newFileName = `original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`;
   }
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
+  }
   const newFilePath = `${folderPath}/${newFileName}`;
 
   if (!(await RNFS.exists(newFilePath))) {

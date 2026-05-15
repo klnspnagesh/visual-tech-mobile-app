@@ -83,6 +83,7 @@ const CustomerEditScreen = ({route, navigation}) => {
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const customerPreferences = useAuthStore.getState().preferences.customer;
+  console.log('customerPreferences', customerPreferences);
   const [InfoViewExpanded, setInfoViewExpanded] = React.useState(true);
   const [ContactsViewExpanded, setContactsViewExpanded] = React.useState(true);
   const [addfieldsViewExpand, setAddFieldsViewExpand] = React.useState(true);
@@ -420,7 +421,7 @@ const renderItemFun = ({ item, index }) => {
       multiline={multiline}
       keyboardType={keyboardType}
       isDisabled={isDisabled}
-      maxLength={100}
+      maxLength={item?.characterlength ? Number(item.characterlength) : 100}
     />
   );
 
@@ -820,6 +821,11 @@ const fetchFormattedPhone = async (contactList) => {
     );
   };
 
+  const getFieldCharLength = (fieldName, defaultLength) => {
+    const field = showHideFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultLength;
+  };
+
   const filteredAdditionalFields = custAdditionalFields?.filter((field)=>(
     field?.additional === true && (field?.edit === true || field?.view === true)
   ));
@@ -1105,7 +1111,8 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.name}
                 preferancesVisibilty={isCustomerNameFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}/>
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME, 100)}/>
               )}
 
               <View>
@@ -1130,7 +1137,7 @@ const fetchFormattedPhone = async (contactList) => {
                 errorBorder={validationErrors.telephone}
                 preferancesVisibilty={isPhoneNumFieldVisible}
                 isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}
-                maxLength={14}/>
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE, 14)}/>
                 )}
               </View>
 
@@ -1153,7 +1160,7 @@ const fetchFormattedPhone = async (contactList) => {
                 errorBorder={validationErrors.email}
                 preferancesVisibilty={isEmailFieldVisible}
                 isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}
-                maxLength={100}/>
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL, 100)}/>
                 )}
 
                 {/* Address */}

@@ -23,7 +23,7 @@ const formatSpeed = (bps) => {
   return '< 1 KB/s';
 };
 
-export function VideoUploadProgressModal({ visible, progress, speed = 0 }) {
+export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLabel = 'video' }) {
   const animatedProgress = useRef(new Animated.Value(0)).current;
   const spinAnim         = useRef(new Animated.Value(0)).current;
   const spinLoopRef      = useRef(null);
@@ -160,10 +160,10 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0 }) {
           {/* ── Title ── */}
           <Text style={styles.title}>
             {isPreparing
-              ? 'Preparing video'
+              ? `Preparing ${mediaLabel}`
               : isDone
               ? 'Upload complete'
-              : 'Uploading video'}
+              : `Uploading ${mediaLabel}`}
           </Text>
 
           {/* ── Subtitle ── */}

@@ -1,6 +1,6 @@
  
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -21,8 +21,9 @@ import {
   SMALLAUDIO,
   PDFCOMVIEW,
   SIGNATURE,
+  notesTagsTypes,
 } from '../../utils/constants';
-import { getWorkOrderAttachments, insertAttachmentLink } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
@@ -46,7 +47,8 @@ import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
 import { scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { getWoAttachmentLinks, getWoOriginalImages, getWoThumbnails, originalWoDownLoadAttachments } from '../../services/AuthService';
+import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
+import { insertAttachmentLinks } from '../../services/AttachmentServices';
  
 
 const Library = ({ route, navigation }) => {
@@ -61,6 +63,7 @@ const Library = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [refreshing, setRefreshing] = useState(false);
+  const hasLoadedRef = useRef(false);
   const { width } = useWindowDimensions();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const labourStatus = useLabourStore(state => state.labourStatus);
@@ -115,20 +118,31 @@ const Library = ({ route, navigation }) => {
     // Clear stale data from the previous workorder before fetching the new one
     setWorkorderAttachments([]);
     setLoading(true);
+    const woId = route?.params?.sono;
     try {
-      const attachmentList = await getWorkOrderAttachments(route?.params?.sono);
-      setWorkorderAttachments(prev => {
-        // Build a lookup of names already returned by the DB query
-        const dbNames = new Set(
-          attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
-        );
-        // Keep any in-memory items that are not yet in the DB (pending upload)
-        const pending = (prev ?? []).filter(item => {
-          const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
-          return name && !dbNames.has(name);
+      const attachmentList = await getWorkOrderAttachments(woId);
+      if (attachmentList.length > 0) {
+        setWorkorderAttachments(prev => {
+          const dbNames = new Set(
+            attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
+          );
+          const pending = (prev ?? []).filter(item => {
+            const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
+            return name && !dbNames.has(name);
+          });
+          return [...attachmentList, ...pending];
         });
-        return [...attachmentList, ...pending];
-      });
+      } else {
+        // DB is empty — fetch directly from API so thumbnails show without needing a manual refresh
+        const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
+        const resultArr = Array.isArray(result) ? result : [];
+        const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+          .map(a => ({ ...a, work_order_id: Number(woId) }));
+        const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+        const downloaded = await originalWoDownLoadAttachments(attachments, woId);
+        await insertAttachmentLinks(links);
+        setWorkorderAttachments(downloaded?.length ? downloaded : attachments);
+      }
       hasLoadedRef.current = true;
     } catch (err) { }
     finally {
@@ -353,29 +367,14 @@ const overrideItemLayout = useCallback(
     const woId = route?.params?.sono;
     setRefreshing(true);
     try {
-      const [Woattachments, originalImagesOfWo, WoAttachmentLinks] = await Promise.all([
-        getWoThumbnails(woId),
-        getWoOriginalImages(woId),
-        getWoAttachmentLinks(woId),
-      ]);
- 
+      const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
+      const resultArr = Array.isArray(result) ? result : [];
+      const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
+        .map(a => ({ ...a, work_order_id: Number(woId) }));
+      const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-      const updatedAttachments = Woattachments?.data?.map(attachment => {
-        const originalImage = originalImagesOfWo.data.find(
-          img => img.attachment_id === attachment.attachment_id,
-        );
-        return originalImage
-          ? { ...attachment, content: originalImage.content, work_order_id: Number(woId) }
-          : attachment;
-      });
- 
-      const newUpdatedAttachments = await originalWoDownLoadAttachments(updatedAttachments, woId);
- 
-      if (Array.isArray(WoAttachmentLinks?.data)) {
-        for (const attachLink of WoAttachmentLinks.data) {
-          await insertAttachmentLink(attachLink);
-        }
-      }
+      const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId);
+      await insertAttachmentLinks(links);
       setWorkorderAttachments(newUpdatedAttachments);
     } catch (error) {
       console.error('onRefreshAttachments error', error);
@@ -493,7 +492,6 @@ return (
   numColumns={numColumns}
   overrideItemLayout={overrideItemLayout}
   getItemType={getItemType}
-  extraData={listData}
   contentContainerStyle={{ paddingLeft: 5 }}
   refreshControl={
       <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
