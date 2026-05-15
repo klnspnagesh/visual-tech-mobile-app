@@ -277,9 +277,20 @@ export const WoListImageScreen = memo((props) => {
         "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
         [attachmentId],
         (_, rs) => {
-          if (!rs.rows.length) return;
+          let reference_id, reference_type;
 
-          const { reference_id, reference_type } = rs.rows.item(0);
+          if (rs.rows.length > 0) {
+            const row = rs.rows.item(0);
+            reference_id = row.reference_id;
+            reference_type = row.reference_type;
+          } else if (activeAttachment?.reference_type && activeAttachment?.reference_id) {
+            // Attachment has a local UUID id not yet committed to SQLite (e.g. signature
+            // uploaded fire-and-forget). Use the reference fields on the object directly.
+            reference_id = activeAttachment.reference_id;
+            reference_type = activeAttachment.reference_type;
+          } else {
+            return;
+          }
 
           const type = referenceTypeLabels[reference_type];
           const id = Number(reference_id);

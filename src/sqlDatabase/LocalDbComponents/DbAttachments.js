@@ -950,6 +950,28 @@ export const DeleteAttachmentFromDb = (
   }
 };
 
+export const DeleteAttachmentByIdFromDb = (attachId) => {
+  const truncated = MathTruncHandler(attachId);
+  console.log('[DeleteAttachmentByIdFromDb] attachId:', attachId, '| truncated:', truncated);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM attachment WHERE id = ?`,
+        [truncated],
+        (_, results) => {
+          console.log('[DeleteAttachmentByIdFromDb] rowsAffected:', results?.rowsAffected);
+          resolve(results?.rowsAffected > 0);
+        },
+        (_, error) => {
+          console.error('[DeleteAttachmentByIdFromDb] SQL error:', error);
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
 export const DeleteAttachmentLinkFromDb = (attachId) => {
   console.log('[DeleteAttachmentLinkFromDb] attachId raw:', attachId, '| truncated:', MathTruncHandler(attachId));
   return new Promise((resolve, reject) => {

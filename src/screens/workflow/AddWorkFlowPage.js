@@ -753,7 +753,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
          updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(work_order_workflow_id);
 
-        Promise.all([
+        // Attachments and notes rely on a subquery against work_order_workflow_step,
+        // so they must complete before steps are deleted.
+        await Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
             notesTagsTypes.work_order_step,
@@ -762,6 +764,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             work_order_workflow_id,
             notesTagsTypes.work_order_step,
           ),
+        ]).catch(_error => { });
+
+        await Promise.all([
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),

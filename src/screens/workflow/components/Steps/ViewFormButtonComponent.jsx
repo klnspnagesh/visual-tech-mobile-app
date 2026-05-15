@@ -11,6 +11,12 @@ import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uui
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
+import {
+  getAttachmentId,
+  DeleteAttachmnetById,
+  DeleteAttachmentByIdFromDb,
+  DeleteAttachmentLinkFromDb,
+} from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
@@ -56,6 +62,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
     let pendingSignatureIndex = -1;
     let pendingFileType = 'Signature';
     let pendingStepId = null;
+    let pendingOldSignature = null;
     try {
       setIsSignatureSaving(true);
       let selectedSignatureStep = item;
@@ -83,7 +90,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         attachment => (attachment?.file_type || attachment?.filetype) === fileType
       );
 
-
       // Save locally
       const localSignaturePath = await storeLocalDeviceAttachments(
         'original_' + signatureObj.filename,
@@ -104,6 +110,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       let updatedAttachments;
       // updatedAttachments = [signatureAttachment];
       if (signatureIndex !== -1) {
+        // Capture old signature so finally block can delete the old DB record
+        pendingOldSignature = currentAttachments[signatureIndex];
         // Replace existing signature
         updatedAttachments = [...currentAttachments];
         updatedAttachments[signatureIndex] = signatureAttachment;
@@ -190,17 +198,41 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
                 };
 
                 // Add to complete form step attachments list
-                const pdfExistsIndex = viewFormStep?.attachment_list.findIndex(
-                  attachment => (attachment?.filename || attachment?.attachment_name) === pdfResult.fileName
+                // Use a mutable copy — viewFormStep is a frozen Zustand immer object
+                // Ensure filename always carries .pdf extension for consistent matching
+                const normalizedPdfFileName = pdfResult.fileName?.endsWith('.pdf')
+                  ? pdfResult.fileName
+                  : `${pdfResult.fileName}.pdf`;
+                pdfAttachment.filename = normalizedPdfFileName;
+                pdfAttachment.attachment_name = normalizedPdfFileName;
+                const existingList = viewFormStep?.attachment_list || [];
+                const pdfExistsIndex = existingList.findIndex(
+                  attachment => {
+                    const storedName = (attachment?.filename || attachment?.attachment_name || '').replace(/\.pdf$/i, '');
+                    return storedName === (normalizedPdfFileName || '').replace(/\.pdf$/i, '');
+                  }
                 );
-                let allAttachments;
-                allAttachments = viewFormStep?.attachment_list || [];
+                const allAttachments = [...existingList];
                 if (pdfExistsIndex !== -1) {
+                  // Preserve the real server attachment id from the existing entry so that
+                  // handlePdfAttachmentUpload can correctly delete it via the API.
+                  // Without this, the UUID id overwrites the server id and the old
+                  // attachment is never deleted from the server on the next sign.
+                  const existingEntry = existingList[pdfExistsIndex];
+                  const preservedId = existingEntry?.attachment_id || existingEntry?.id;
+                  if (preservedId && preservedId !== pdfUuid) {
+                    pdfAttachment.id = preservedId;
+                    pdfAttachment.attachment_id = preservedId;
+                  }
                   allAttachments[pdfExistsIndex] = pdfAttachment;
                 } else {
-                  allAttachments = [...allAttachments, pdfAttachment];
+                  allAttachments.push(pdfAttachment);
                 }
-                viewFormStep.attachment_list = allAttachments;
+                // Update Zustand instead of mutating the frozen object directly
+                useWorkflowDataStore.getState().updateStep(
+                  viewFormStep.workorder_step_id,
+                  { attachment_list: allAttachments }
+                );
 
                 // Send to API
                 // const result = await PostAttachMediaAsync(pdfAttachment);
@@ -242,6 +274,28 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       }
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
+          // Delete old signature DB record before uploading new one to prevent duplication.
+          // uploadMediaToBlob stores file_name as `${reference_id}_${uuid}_media.png` (blob name),
+          // not the original signature filename — so we look up by blob name to get the real DB id.
+          if (pendingSignatureIndex !== -1 && pendingOldSignature && pendingStepId) {
+            try {
+              const blobFileName = `${pendingOldSignature.reference_id}_${pendingOldSignature.uuid_uuid}_media.png`;
+              const oldRecord = await getAttachmentId(
+                notesTagsTypes.work_order_step,
+                Number(pendingStepId),
+                blobFileName,
+              );
+              if (oldRecord?.id) {
+                const oldDbId = MathTruncStringHandler(oldRecord.id);
+                await DeleteAttachmnetById(isConnected, await generateUuidGlobal(), oldDbId);
+                await DeleteAttachmentByIdFromDb(oldDbId);
+                await DeleteAttachmentLinkFromDb(oldDbId);
+              }
+            } catch (delErr) {
+              console.warn('Failed to delete old signature from DB:', delErr);
+            }
+          }
+
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
             {
@@ -250,7 +304,33 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
             },
-          );
+          ).then(result => {
+            if (!result) return;
+            const { attachmentRecord, sasUrl } = result;
+            const serverSignObj = Object.assign({}, attachmentRecord, {
+              id:                 attachmentRecord?.attachment_id,
+              file_path:          attachmentRecord?.path_url,
+              original_file_path: sasUrl,
+              thumbnail_url:      attachmentRecord?.thumbnail_url || sasUrl || attachmentRecord?.path_url,
+              attachment_name:    attachmentRecord?.file_name,
+              reference_id:       pendingSignatureAttachment.reference_id,
+              reference_type:     pendingSignatureAttachment.reference_type,
+              // Preserve local values so subsequent re-sign operations can detect
+              // and replace this entry (file_type) and look up its blob for deletion (uuid_uuid).
+              file_type:          pendingSignatureAttachment.file_type,
+              uuid_uuid:          pendingSignatureAttachment.uuid_uuid,
+            });
+            const stepId = pendingStepUpdate?.workorder_step_id;
+            if (!stepId) return;
+            const { stepsById: _sById, updateStep: _updateStep } = useWorkflowDataStore.getState();
+            const _curList = _sById[stepId]?.attachment_list ?? [];
+            _updateStep(stepId, {
+              attachment_list: _curList.map(att =>
+                att?.id === pendingSignatureAttachment.id || att?.uuid_uuid === pendingSignatureAttachment.uuid_uuid
+                  ? serverSignObj : att
+              ),
+            });
+          }).catch(() => {});
           setWorkorderAttachments(prev => {
             const index = prev?.findIndex(
               attachment =>
@@ -370,6 +450,23 @@ const getCachedSplitFields = async () => {
 
   const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, _pdfContent, formSteps }) => {
     try {
+      // Delete existing PDF for this step before uploading new one to prevent DB duplication
+      const existingPdf = matchedWorkflowStep?.attachment_list?.find(
+        a => (a?.filename || a?.attachment_name) === fileName
+      );
+      if (existingPdf) {
+        const oldDbId = MathTruncStringHandler(existingPdf.id || existingPdf.attachment_id);
+        if (oldDbId) {
+          try {
+            await DeleteAttachmnetById(isConnected, await generateUuiduuidv4(), oldDbId);
+            await DeleteAttachmentByIdFromDb(oldDbId);
+            await DeleteAttachmentLinkFromDb(oldDbId);
+          } catch (delErr) {
+            console.warn('Failed to delete old PDF from DB:', delErr);
+          }
+        }
+      }
+
       const uuid = await generateUuiduuidv4();
       const meta = {
         work_order_id:  sono,
@@ -390,7 +487,6 @@ const getCachedSplitFields = async () => {
         filename:           fileName,
         file_type:          'application/pdf',
       });
-
       setWorkorderAttachments(prev => {
         const index = prev?.findIndex(
           attachment =>
@@ -404,17 +500,21 @@ const getCachedSplitFields = async () => {
           return [...prev, mergedAttachment];
         }
       });
+      const mergedBase = (mergedAttachment.filename || '').replace(/\.pdf$/i, '');
+      const withoutOldPdf = list =>
+        (list || []).filter(a => (a?.filename || a?.attachment_name || '').replace(/\.pdf$/i, '') !== mergedBase);
+
       if (formSteps?.length > 0) {
         for (const woItem of formSteps) {
           if (woItem.step_complete === 0) {
             await updateStepComplete(woItem?.workorder_step_id, false);
-            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...woItem.attachment_list, mergedAttachment] });
+            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...withoutOldPdf(woItem.attachment_list), mergedAttachment] });
           }
         }
       } else {
         if (matchedWorkflowStep.step_complete === 0) {
           await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
-          await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...matchedWorkflowStep.attachment_list, mergedAttachment] });
+          await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...withoutOldPdf(matchedWorkflowStep.attachment_list), mergedAttachment] });
         }
       }
     } catch (err) {
