@@ -256,7 +256,7 @@ const EquipmentCard = ({
   };
 
     const handleNewTagPush = tag => {
-    pageName === "equipment"  && getEquipmentTags();
+    getEquipmentTags();
     setServiceId('');
   };
   const handleClearAction = () => {

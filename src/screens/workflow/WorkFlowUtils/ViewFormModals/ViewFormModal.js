@@ -122,6 +122,10 @@ const getCachedSplitFields = async () => {
         if (isConnected) {
           caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
         }
+
+        const hasExistingPdf = item.attachment_list?.some((att) =>
+            att?.file_type?.includes('application/pdf')
+          );
  
         const response = await getPdfmapping_fields(
           sono,
@@ -153,6 +157,8 @@ const getCachedSplitFields = async () => {
             reference_type: notesTagsTypes.work_order_step,
             uuid_uuid:      uuid,
             file_type:      'application/pdf',
+            file_name: fileName,
+            pdf_exists: hasExistingPdf,
           };
           console.log('[ViewForm] Uploading PDF — meta:', JSON.stringify(meta), '| localUri:', `file://${filedPath}`);
           const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);

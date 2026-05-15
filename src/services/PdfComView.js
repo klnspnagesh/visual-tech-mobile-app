@@ -939,6 +939,10 @@ const PdfComView = ({route, navigation}) => {
           reference_id:   MathTruncHandler(selectedStep?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      uuid,
+          file_name: fileName,
+          pdf_exists: selectedStep?.attachment_list?.some(item =>
+            item.file_type?.includes('application/pdf'),
+          ),
         };
         await uploadMediaToBlob(`file://${filedPath}`, meta, null);
         fetchWorkflows(MathTruncHandler(workorder), assignmentId);

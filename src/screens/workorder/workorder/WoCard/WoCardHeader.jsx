@@ -169,7 +169,7 @@ namenumView: {
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 4,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    flexShrink: 0,
+    flexShrink: 1,
   }),
 mBordView: {
   flexDirection: 'row',

@@ -72,7 +72,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const currentAttachments = item?.attachment_list || [];
 
       // Create signature object
-      const filename = `signature_${MathTruncStringHandler(selectedSignatureStep?.workorder_step_id)}_${uuidNo}.png`;
+      const filename = `signature_${MathTruncStringHandler(selectedSignatureStep?.workorder_step_id)}.png`;
       const fileType = 'Signature';
       const signatureObj = {
         file_type: fileType,
@@ -87,7 +87,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       };
 
       const signatureIndex = currentAttachments.findIndex(
-        attachment => (attachment?.file_type || attachment?.filetype) === fileType
+        attachment => (attachment?.file_name?.includes('signature') || attachment?.attachment_name?.includes('signature'))
       );
 
       // Save locally
@@ -277,24 +277,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
           // Delete old signature DB record before uploading new one to prevent duplication.
           // uploadMediaToBlob stores file_name as `${reference_id}_${uuid}_media.png` (blob name),
           // not the original signature filename — so we look up by blob name to get the real DB id.
-          if (pendingSignatureIndex !== -1 && pendingOldSignature && pendingStepId) {
-            try {
-              const blobFileName = `${pendingOldSignature.reference_id}_${pendingOldSignature.uuid_uuid}_media.png`;
-              const oldRecord = await getAttachmentId(
-                notesTagsTypes.work_order_step,
-                Number(pendingStepId),
-                blobFileName,
-              );
-              if (oldRecord?.id) {
-                const oldDbId = MathTruncStringHandler(oldRecord.id);
-                await DeleteAttachmnetById(isConnected, await generateUuidGlobal(), oldDbId);
-                await DeleteAttachmentByIdFromDb(oldDbId);
-                await DeleteAttachmentLinkFromDb(oldDbId);
-              }
-            } catch (delErr) {
-              console.warn('Failed to delete old signature from DB:', delErr);
-            }
-          }
 
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
@@ -303,6 +285,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               reference_type: pendingSignatureAttachment.reference_type,
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
+              file_name: pendingSignatureAttachment?.filename,
+              signature_exists: pendingSignatureIndex !== -1
             },
           ).then(result => {
             if (!result) return;
@@ -451,28 +435,15 @@ const getCachedSplitFields = async () => {
   const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, _pdfContent, formSteps }) => {
     try {
       // Delete existing PDF for this step before uploading new one to prevent DB duplication
-      const existingPdf = matchedWorkflowStep?.attachment_list?.find(
-        a => (a?.filename || a?.attachment_name) === fileName
-      );
-      if (existingPdf) {
-        const oldDbId = MathTruncStringHandler(existingPdf.id || existingPdf.attachment_id);
-        if (oldDbId) {
-          try {
-            await DeleteAttachmnetById(isConnected, await generateUuiduuidv4(), oldDbId);
-            await DeleteAttachmentByIdFromDb(oldDbId);
-            await DeleteAttachmentLinkFromDb(oldDbId);
-          } catch (delErr) {
-            console.warn('Failed to delete old PDF from DB:', delErr);
-          }
-        }
-      }
-
+      const pdf_exists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_type?.includes('application/pdf'));
       const uuid = await generateUuiduuidv4();
       const meta = {
         work_order_id:  sono,
         reference_id:   MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid:      uuid,
+        file_name: fileName,
+        pdf_exists: pdf_exists
       };
       const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
       if (!result) return;

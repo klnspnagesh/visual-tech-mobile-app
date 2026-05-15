@@ -278,7 +278,7 @@ const _buildPendingRecord = async (localUri, meta) => {
   const ext     = MIME_BY_EXT[rawExt] ? rawExt : (Object.entries(MIME_BY_EXT).find(([, v]) => v === mime)?.[0] ?? 'bin');
   const fileName = isVideo
     ? `${meta.reference_id}_${uuid}_video.mp4`
-    : `${meta.reference_id}_${uuid}_media.${ext}`;
+    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
 
   // Copy to persistent storage — temp camera files in /cache are cleared by Android
   // when the app is backgrounded, so we need a stable path for the retry upload.
@@ -478,10 +478,6 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     }
 
 
-    if (attachmentRecord?.attachResponses?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.attachResponses?.reference_type === notesTagsTypes.work_order) {
-      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
-      getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.attachResponses?.work_order_id), { attachment: true });
-    }
     // If the server returned no attachment_link records, build a minimal one so the
     // getAttachmentByWoId JOIN query can find this record after reload.
     const linksToSave =
@@ -499,7 +495,10 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
           }];
     await insertAttachmentLinks(linksToSave)
       .catch(e => console.error('[uploadMediaToBlob] insertAttachmentLinks:', e));
-
+    if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+      getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.work_order_id), { attachment: true });
+    }
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords };
   } catch (error) {
@@ -548,7 +547,9 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
-    const fileName = isVideo ? `${meta.reference_id}_${uuid}_video.mp4` : `${meta.reference_id}_${uuid}_media.${ext}`;
+    const fileName = isVideo 
+    ? `${meta.reference_id}_${uuid}_video.mp4` 
+    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
@@ -686,8 +687,10 @@ try {
             created_date: attachmentRecord?.created_date ?? `${new Date()}`,
             attachment_link_id: null,
           }];
-    await insertAttachmentLinks(linksToSave)
-      .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachmentLinks:', e));
+    if(!(meta?.signature_exists || meta?.pdf_exists)){
+      await insertAttachmentLinks(linksToSave)
+        .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachmentLinks:', e));
+    }
 
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords };
