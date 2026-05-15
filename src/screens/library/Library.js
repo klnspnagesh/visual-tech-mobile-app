@@ -161,7 +161,7 @@ const Library = ({ route, navigation }) => {
           if (!newAttachment) return prev;
           const existsIndex = prev.findIndex(item =>
             (item?.id && item.id === newAttachment.id) ||
-            (item?.local_id && item.local_id === newAttachment.local_id) ||
+            ((item.id || item.attachment_id) === newAttachment.local_id) ||
             (item?.attachment_name && item.attachment_name === newAttachment.attachment_name)
           );
           if (existsIndex !== -1) {
