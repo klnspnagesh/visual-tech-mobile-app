@@ -53,6 +53,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
 import { isTablet } from 'react-native-device-info';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { scale } from '../../../utils/Responsive';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -72,10 +73,29 @@ const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
 const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
+  const [defaultCustomer, setDefaultCustomer] = useState(null);
 
   const searchDebounceRef = React.useRef(null);
 const DEBOUNCE_DELAY = 1200; // ms
 
+const getDefaultCustomer = () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  db.transaction(tx => {
+    tx.executeSql(
+      `SELECT * FROM customer WHERE interface_number = '*' AND sponsor_id = ? AND name ='COD'`,
+      [sponsor_id],
+      (_tx, results) => {
+        if (results.rows.length > 0) {
+          const defaultcustomerData = results.rows.item(0);
+          setDefaultCustomer(defaultcustomerData);
+        }
+      },
+      (_tx, error) => {
+        console.error('Default customer query error:', error);
+      },
+    );
+  });
+};
  const getCustomersList = async () => {
   setLoading(true);
    try {
@@ -90,9 +110,7 @@ const DEBOUNCE_DELAY = 1200; // ms
 }
 
 useEffect(() => {
-  if(!isConnected){
-    getCustomersList();
-  }
+  getDefaultCustomer();
   }, []);
 
   const customerExistorNot = async item => {
@@ -222,10 +240,28 @@ const loadMoreCustomers = async () => {
   };
 
   const handleCustomerPress = useCallback(
-    async item => {
-      // setLoading(true);
-      setOnCustomerPress(true);
-      let updated_customer;
+  async (item, type = '') => {
+    if (!item) return;
+    if (type === 'default') {
+      try {
+        await Promise.all([
+          saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+          saveUserInLocalStorageAsync(null, 'CONTACT_ID'),
+        ]);
+
+        route?.params?.getUserFromStorage(item);
+
+        navigation.goBack();
+      } catch (error) {
+        console.log('Default customer error:', error);
+      }
+
+      return;
+    }
+
+    setOnCustomerPress(true);
+    let updated_customer;
+    try {
       if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -288,16 +324,19 @@ const loadMoreCustomers = async () => {
         } catch (err) {}
       }
 
-      try {
-        const primaryById = await getCustomerPrimaryContactbyId(
-          updated_customer.customer_id,
-        );
-        const primaryContactData = primaryById[0].contact_id || [];
-        const contactToSave = primaryContactData || null;
-        await Promise.all([
-          saveUserInLocalStorageAsync(updated_customer?.customer_id, 'CUST_ID'),
-          saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
-        ]);
+      const primaryById = await getCustomerPrimaryContactbyId(
+        updated_customer.customer_id,
+      );
+
+      const contactToSave = primaryById?.[0]?.contact_id || null;
+
+      await Promise.all([
+        saveUserInLocalStorageAsync(
+          updated_customer?.customer_id,
+          'CUST_ID',
+        ),
+        saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
+      ]);
 
         route?.params?.getUserFromStorage(updated_customer);
         navigation.goBack();
@@ -486,29 +525,63 @@ const loadMoreCustomers = async () => {
     />
   </View>
 
-  {/* Filter icon */}
-  {/* <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
-    <Icon name="options-outline" size={26} color={Colors.black} />
-  
-  </Pressable> */}
-
-  {/* Search button */}
-  {/* <Pressable
-    testID={WorkOrderTestIds.allCustSearchButton}
-    onPress={() => getCustomerOnSearch(searchTerm)}
-    disabled={custSearchLoad}
-    style={styles.searchBtnWrapper}
-  >
-    <View style={styles.searchButton}>
-      {!custSearchLoad ? (
-        <Text style={styles.searchButtonText}>Search</Text>
-      ) : (
-        <ActivityIndicator size="small" color={Colors.white} />
-      )}
-    </View>
-  </Pressable> */}
+ 
 </View>
+{defaultCustomer   &&
+      <Pressable
+        activeOpacity={0.6}
+        onPress={() => handleCustomerPress(defaultCustomer, 'default')}
+        delayPressIn={0}
+        delayPressOut={0}
+>
+        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+          <View style={styles.defaultCustomerView}>
 
+            {/* LEFT CONTENT */}
+            <View style={styles.leftSection}>
+              <View style={styles.mainView}>
+                <View style={styles.mainView2}>
+                  <Avatar.Text
+                    size={avatariconSizeValue}
+                    label={getNameInitials(defaultCustomer?.name)}
+                    style={styles.avatar}
+                    labelStyle={{ color: Colors.black }}
+                  />
+                </View>
+              </View>
+
+              <View style={styles.custCardTextView(orientation)}>
+                {defaultCustomer?.name && (
+                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
+                    {defaultCustomer?.name}
+                  </Text>
+                )}
+
+                {defaultCustomer?.telephone && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {defaultCustomer?.telephone}
+                  </Text>
+                )}
+
+                {defaultCustomer?.email && (
+                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
+                    {defaultCustomer?.email}
+                  </Text>
+                )}
+              </View>
+            </View>
+
+            {/* RIBBON */}
+            <View style={styles.ribbon}>
+              <View style={styles.ribbonBody}>
+                <Text style={styles.ribbonText}>Default</Text>
+              </View>
+            </View>
+
+          </View>
+        </View>
+      </Pressable>
+}
       {custSearchLoad ? (
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
@@ -642,12 +715,6 @@ searchInputWrapper: {
     backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
-  // nameText: {
-  //   fontWeight: '600',
-  //   color: '#222',
-  //   marginLeft: 5,
-  //   flexShrink: 1,
-  // },
   avatarView: {
     flex: 1,
     padding: 3,
@@ -688,8 +755,46 @@ searchInputStyle: {
 searchBtnWrapper: {
   marginLeft: 6,
 },
+defaultCustomerView: {
+borderWidth:1.5,
+marginTop:scale(4),
+flexDirection:'row',
+borderColor:Colors.blue7,
+padding:scale(2),
+//  paddingTop: scale(20),
+borderRadius:8,
+width:'95%',
+overflow:'hidden',
+},
+ribbon: {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  backgroundColor: Colors.blue7,
+  paddingHorizontal: 8,
+  height: 20,
+  justifyContent: 'center',
+  borderBottomLeftRadius: 4,
+},
+ribbonBody: {
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+ribbonText: {
+  color: Colors.white,
+  fontSize: FontsValues.FONTSIZE13,
+  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  letterSpacing: 1,
+  paddingRight: 4,
+},
 custCardTextView:(orientation)=>({
 marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
-})
+}),
+leftSection: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  flex: 1, 
+},
+
 });
  
