@@ -9,6 +9,7 @@ import {
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../utils/Values';
+import { update_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const LunchUpdateModal = ({
   modalVisible,
@@ -74,7 +75,10 @@ please complete the assignment that is already in progress.`}
               </Pressable>
 
             {actions?.map((action) => (
-              <Pressable
+              <Pressable 
+               testID ={update_modal_test_ids.navigate_to}  
+               accessible={true}
+               accessibilityLabel={update_modal_test_ids.navigate_to}
                 key={action.key}
                 style={styles.footerBtn}
                 onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}

@@ -201,3 +201,8 @@ export const labor_test_ids = {
   labor_details_add_parts: 'labor_details_add_parts_button',
   labor_details_miscellaneous: 'labor_details_miscellaneous_button',
 };
+
+export const update_modal_test_ids = {
+navigate_to: 'navigate_to',
+cancel:'cancel',
+}
