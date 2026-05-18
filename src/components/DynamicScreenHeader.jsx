@@ -51,19 +51,17 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   };
 
     const handleCartPress = () => {
-     const hasChange = Object.values(cartCounter || {}).some(
-      item => item?.isChange === true
-    );
-    if(hasChange){
-     setCartModalVisible(true);
-    }else{
+    const hasItems = Object.keys(cartCounter || {}).length > 0;
+    if (hasItems) {
+      setCartModalVisible(true);
+    } else {
       navigation.goBack();
     }
   }
 
 
-  const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
-  (acc, curr) => acc + curr?.count,
+  const totalPartsCount = Object.values(cartCounter || {}).reduce(
+  (acc, curr) => acc + (curr?.count || 0),
   0
 );
 
@@ -74,7 +72,7 @@ const handleSerialPartdata = (partNumber, item) => {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = [];
 
-  Object.entries(partSerialChecksApiData?.[partNumber]).forEach(([serialNo, value]) => {
+  Object.entries(partSerialChecksApiData?.[partNumber] || {}).forEach(([serialNo, value]) => {
     const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost };
     if (value) {
       checked_serialnumbers.push(entry);
@@ -256,6 +254,8 @@ const handleSerialPartdata = (partNumber, item) => {
             <CartPreviewModal
               visible={cartModalVisible}
               onClose={() => setCartModalVisible(false)}
+              onSave={handleSave}
+              saveLoading={loading}
             />
           }
       </View> 

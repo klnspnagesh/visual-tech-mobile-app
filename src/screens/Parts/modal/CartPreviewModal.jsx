@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Modal,
   View,
@@ -6,82 +6,223 @@ import {
   StyleSheet,
   Pressable,
   FlatList,
+  Image,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
 
-import { FontsFamily } from '../../../utils/Values';
+import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { scale } from '../../../utils/Responsive';
+import { getUserFromStorageAsync } from '../../../services/LocalStorage';
+import Search from '../../workorder/search/Search';
+import CartItemCounter from '../../../components/CartItemCounter';
+import SaveIcon from '../../../assets/Images/save.svg';
 
-const CartPreviewModal = ({ visible, onClose }) => {
-  const {cartCounter} = useTabData();
+const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter } = useTabData();
+  const [search, setSearch] = useState('');
+  const [partslogo, setPartslogo] = useState(null);
+  const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-  const cartData = Object.entries(cartCounter)
-  .map(([key, value]) => ({ part_number:key, ...value }));
+  useEffect(() => {
+    if (visible) {
+      getUserFromStorageAsync('companyLogo').then(logo => {
+        setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
+      });
+    }
+  }, [visible]);
 
-  const renderItem = ({ item }) => {
+  const cartData = useMemo(() =>
+    Object.entries(cartCounter)
+      .map(([key, value]) => ({ part_number: key, ...value }))
+      .filter(item =>
+        !search.trim() ||
+        item.part_number.toLowerCase().includes(search.toLowerCase()) ||
+        (item.description || '').toLowerCase().includes(search.toLowerCase())
+      ),
+    [cartCounter, search]
+  );
+
+  const totalCount = useMemo(
+    () => Object.values(cartCounter).reduce((acc, item) => acc + (item?.count || 0), 0),
+    [cartCounter]
+  );
+
+  const handleIncrement = useCallback((item) =>
+    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.costMethod }),
+    [setCartCounter]
+  );
+
+  const handleDecrement = useCallback((item) => {
+    if (item.count <= 1) {
+      setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+    } else {
+      setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod });
+    }
+  }, [setCartCounter]);
+
+  const handleRemove = useCallback((item) =>
+    setCartCounter({ part_number: item.part_number, operation: 'REMOVE' }),
+    [setCartCounter]
+  );
+
+  const handleManualChange = useCallback((item, inputValue) => {
+    if (inputValue === '' || inputValue === '0') {
+      return setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: 0, isChange: true, costMethod: item.costMethod });
+    }
+    const num = parseInt(inputValue, 10);
+    if (!isNaN(num) && num > 0) {
+      setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: num, isChange: true, costMethod: item.costMethod });
+    }
+  }, [setCartCounter]);
+
+  const handleClearAll = useCallback(() =>
+    handleBulkDataCartCounter({ type: 'RESET_CART' }),
+    [handleBulkDataCartCounter]
+  );
+
+  const renderItem = useCallback(({ item }) => {
+    const price = ((item.net_price ?? 0) * item.count).toFixed(2);
+    const stock = item.quantity_on_hand;
+
     return (
-      <View style={styles.itemContainer}>
-        <View style={styles.leftSection}>
-          <Text numberOfLines={1} style={styles.partName}>
-            Part Number : {item?.part_number || 'No Name'}
-          </Text>
-          <Text style={styles.partNumber}>
-            Description : {item?.description || ''}
-          </Text>
-          <View style={{
-            justifyContent: 'flex-end',
-            alignItems: 'flex-end'
-          }}>
-            <Text style={{ borderWidth: 1, padding: scale(4), borderRadius: scale(4), fontSize: 14, fontFamily: FontsFamily.SOFIAPROMEDIUM }}> Quantity : {item?.count || ''}</Text>
+      <View style={styles.itemCard}>
+        <View style={styles.itemRow}>
+          {/* Image */}
+          <View style={styles.imageWrapper}>
+            {partslogo ? (
+              <Image source={partslogo} style={styles.partImage} resizeMode="contain" />
+            ) : (
+              <View style={styles.imagePlaceholder} />
+            )}
+          </View>
+          {/* Details */}
+          <View style={styles.itemDetails}>
+            <View style={styles.itemTopRow}>
+              <Text numberOfLines={2} style={styles.partName}>{item.manufacturer_description || item.description || item.part_number}</Text>
+              {stock != null && (
+                <Text style={styles.stockBadge}>{stock} in Stock</Text>
+              )}
+            </View>
+            {item.manufacturer_code ? (
+              <Text style={styles.infoText}>Manufacture # : {item.manufacturer_code}</Text>
+            ) : null}
+            <Text style={styles.infoText}>Part # : {item.part_number}</Text>
+            <View style={styles.priceQtyRow}>
+              <Text style={styles.priceText}>${price}</Text>
+              <View style={styles.counterWrapper}>
+                <CartItemCounter
+                  handleAddPress={handleIncrement}
+                  handleDecrement={handleDecrement}
+                  handleIncrement={handleIncrement}
+                  handleManualChange={handleManualChange}
+                  onDeletePress={handleRemove}
+                  item={item}
+                  value={item.count}
+                  disable={false}
+                  editingPartNumber={editingPartNumber}
+                  setEditingPartNumber={setEditingPartNumber}
+                />
+              </View>
+            </View>
           </View>
         </View>
-
       </View>
     );
-  };
+  }, [partslogo, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber]);
 
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="slide"
       onRequestClose={onClose}
     >
-      {/* Overlay click closes modal */}
-      <Pressable style={styles.overlay} onPress={onClose}>
-        
-        {/* Prevent closing when clicking inside modal */}
-        <Pressable style={styles.container} onPress={() => {}}>
-          
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+      <View style={styles.overlay}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <View style={styles.container}>
+
+          {/* Drag handle */}
+          <View style={styles.dragHandle} />
+
           {/* Header */}
           <View style={styles.header}>
-            <Text style={styles.title}>Recently Added Parts</Text>
+            <Text style={styles.title}>Current Cart ({totalCount})</Text>
+            <View style={styles.headerActions}>
+              <Pressable onPress={handleClearAll} hitSlop={8} style={styles.headerIcon}>
+                <Icon name="trash-outline" size={22} color={Colors.black || '#000'} />
+              </Pressable>
+              <Pressable onPress={onClose} hitSlop={8} style={styles.headerIcon}>
+                <Icon name="close" size={24} color={Colors.black || '#000'} />
+              </Pressable>
+            </View>
           </View>
+
+          {/* Search */}
+          <View>
+
+        <Search
+          onChangeText={setSearch}
+          value={search}
+          placeholder="Search cart"
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          elevation={5}
+          width={'100%'}
+          height={SearchDimensions.HEIGHT}
+          backgroundColor={Colors.white}
+          inputStyle={styles.containerStyle}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible={true}
+        />
+      </View>
+
 
           {/* List */}
           <FlatList
             data={cartData}
-            keyExtractor={(item, index) => `${item?.itemno}_${index}`}
+            keyExtractor={(item, index) => `${item.part_number}_${index}`}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled={true}
+            contentContainerStyle={{ flexGrow: 1,marginTop:scale(8) }}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>
-                  No parts added yet
-                </Text>
+                <Text style={styles.emptyText}>No parts added yet</Text>
               </View>
-            }
+            }                                      
           />
 
-          {/* Footer */}
-          <Pressable style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeText}>Close</Text>
+          {/* Save Cart */}
+          <Pressable style={styles.saveButton} onPress={onSave} disabled={saveLoading}>
+            {saveLoading ? (
+              <ActivityIndicator size="small" color={Colors.black} />
+            ) : (
+              <>
+                <Text style={styles.saveText}>Save Cart</Text>
+                    <SaveIcon
+                      width={22}
+                      height={22}
+                      style={{ marginLeft: scale(6) }}
+                    />
+
+              </>
+            )}
           </Pressable>
 
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
@@ -89,87 +230,200 @@ const CartPreviewModal = ({ visible, onClose }) => {
 export default memo(CartPreviewModal);
 
 const styles = StyleSheet.create({
+  keyboardView: {
+    flex: 1,
+  },
+
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',   // center vertically
-    alignItems: 'center',       // center horizontally
+    justifyContent: 'flex-end',
   },
 
   container: {
     backgroundColor: Colors.white,
-    borderRadius: 16,
-    padding: 16,
-    width: '90%',
-    maxHeight: '70%',   // enables scroll inside
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingHorizontal: scale(16),
+    paddingBottom: scale(30),
+    width: '100%',
+    maxHeight: '85%',
+  },
+
+  dragHandle: {
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#ccc',
+    alignSelf: 'center',
+    marginVertical: scale(10),
   },
 
   header: {
-    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: scale(10),
   },
 
   title: {
     fontSize: 18,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM || 'System',
+    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
     color: Colors.black,
+    fontWeight: '600',
   },
 
-  itemContainer: {
+  headerActions: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
   },
 
-  leftSection: {
+  headerIcon: {
+    marginLeft: scale(12),
+  },
+
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: scale(8),
+    paddingHorizontal: scale(10),
+    marginBottom: scale(10),
+    height: scale(40),
+  },
+
+  searchIcon: {
+    marginRight: scale(6),
+  },
+
+  searchInput: {
     flex: 1,
-    padding:scale(6)
-    // paddingRight: 10,
-  },
-
-  partName: {
     fontSize: 14,
     color: Colors.black,
+    fontFamily: FontsFamily?.SOFIAPRO,
+    padding: 0,
   },
 
-  partNumber: {
-    fontSize: 12,
-    color: 'gray',
-    marginTop: 2,
+  itemCard: {
+    borderWidth: 1.5,
+    borderColor: "#ccc",
+    borderRadius: scale(8),
+    marginBottom: scale(10),
+    padding: scale(10),
+    backgroundColor: Colors.white,
   },
 
-  rightSection: {
+  itemRow: {
+    flexDirection: 'row',
+  },
+
+  imageWrapper: {
+    width: scale(60),
+    height: scale(60),
+    borderRadius: scale(6),
+    overflow: 'hidden',
+    marginRight: scale(10),
+    backgroundColor: '#f5f5f5',
     justifyContent: 'center',
     alignItems: 'center',
   },
 
-  qtyText: {
+  partImage: {
+    width: '100%',
+    height: '100%',
+  },
+
+  imagePlaceholder: {
+    width: scale(60),
+    height: scale(60),
+    backgroundColor: '#eee',
+    borderRadius: scale(6),
+  },
+
+  itemDetails: {
+    flex: 1,
+  },
+
+  itemTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: scale(2),
+  },
+
+  partName: {
+    flex: 1,
+    fontSize: scale(14),
+    fontFamily: FontsFamily?.SOFIAPROBOLD,
+    marginRight: scale(6),
+  },
+
+  stockBadge: {
+    fontSize: 11,
+    color: '#2e7d32',
+    fontFamily: FontsFamily?.SOFIAPRO,
+  },
+
+  infoText: {
+    fontSize: 12,
+    color: Colors.black,
+    fontFamily: FontsFamily?.SOFIAPRO,
+    marginTop: scale(1),
+  },
+
+  priceQtyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: scale(6),
+  },
+
+  priceText: {
     fontSize: 14,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM || 'System',
-    color: Colors.blue7,
+    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+
+  counterWrapper: {
+    height: 40,
+    flex: 1,
   },
 
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: scale(40),
   },
 
   emptyText: {
     color: Colors.gray || '#888',
+    fontFamily: FontsFamily?.SOFIAPRO,
   },
 
-  closeButton: {
-    marginTop: 15,
-    backgroundColor: Colors.blue7,
-    paddingVertical: 12,
-    borderRadius: 10,
+  saveButton: {
+    marginTop: scale(12),
+    // backgroundColor: Colors.blue7 || '#1A73E8',
+    paddingVertical: scale(4),
+    borderRadius: scale(8),
     alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor:'#ccc',
+    borderBottomWidth:4,
   },
 
-  closeText: {
-    color: Colors.white,
-    fontFamily: FontsFamily?.SOFIAPROMEDIUM || 'System',
+  saveText: {
+    color: Colors.black,
+    fontSize: 15,
+    fontFamily: FontsFamily?.SOFIAPROMEDIUM,
+  },
+    containerStyle: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 15,
+    height: 42,
+    marginTop: 2,
   },
 });

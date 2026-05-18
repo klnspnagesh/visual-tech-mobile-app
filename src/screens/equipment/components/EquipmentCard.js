@@ -906,7 +906,7 @@ const goToEquipLink = async () => {
             <View
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%',
+                width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
