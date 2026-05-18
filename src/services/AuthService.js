@@ -1171,28 +1171,26 @@ export const GetLicenseKeysFromAPI = async () => {
   return data?.data;
 };
 
-// Decrypt one key
+
+
 export const DecryptLicenseKeys = async (key) => {
   const res = await fetch(
-    `${Environment.middleWareUrl}/Maintenance/decrypt`,
+    `${Environment.middleWareUrl}/Maintenance/decrypt?content=${encodeURIComponent(key)}`,
     {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${getToken()}`,
       },
-      body: JSON.stringify({ content: key }),
     }
   );
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-
   if (!res.ok) {
-    throw new Error(data?.reason || 'Decrypt failed');
+    let reason = 'Decrypt failed';
+    try { reason = JSON.parse(text)?.reason || reason; } catch {}
+    throw new Error(reason);
   }
-
-  return data?.data;
+  return text;
 };
 
 // Decrypt all + store
