@@ -454,11 +454,20 @@ const CreateContactModal = ({
     editData?.note,
   ]);
 
-  const getAvatarInitials = (item) => {
-    return item?.name?.trim()
-      ? item.name
-      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+      const getAvatarInitials = (item) => {
+    let name = item?.name?.trim();
+    if (!name) {
+      name = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+    }
+    if (!name) return '';
+    const parts = name.split(/\s+/);
+    const initials =
+      parts.length > 1
+        ? `${parts[0][0]}${parts[1][0]}`
+        : parts[0].substring(0, 2);
+    return initials.toUpperCase();
   };
+
 
   const resetFields = () => {
     setFirstName('');

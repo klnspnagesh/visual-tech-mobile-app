@@ -83,8 +83,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             part_number: item.part_number,
             operation: 'ADD',
             description: item.description,
+            manufacturer_description: item.manufacturer_description,
             isChange: true,
             costMethod: item.cost_method,
+            net_price: item.net_price ?? item.unit_price ?? 0,
+            quantity_on_hand: item.quantity_on_hand,
+            manufacturer_code: item.manufacturer_code,
         });
 
     const handleManualChange = (item, inputValue) => {
