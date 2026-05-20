@@ -34,7 +34,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
       });
     }
-  }, [visible]);
+  }, []);
 
   const cartData = useMemo(() =>
     Object.entries(cartCounter)
