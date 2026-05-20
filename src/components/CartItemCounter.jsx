@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
     // borderWidth: 1.5,
   },
   qtyInner: {
-    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -106,6 +105,7 @@ const styles = StyleSheet.create({
     borderRadius:10,
     borderColor: Colors.blue7,
     borderWidth: 1.5,
+    minWidth: scale(90),
   },
   qtyInput: {
     // width: 32,
