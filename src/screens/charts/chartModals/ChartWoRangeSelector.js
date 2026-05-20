@@ -1,0 +1,287 @@
+import React, {useCallback, useMemo, useState} from 'react';
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+
+import {FontsFamily, FontsValues, increaseFontSize} from '../../../utils/Values';
+import {scale} from '../../../utils/Responsive';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CancelIcon from '../../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
+import Colors from '../../../utils/Colors';
+import MultiSelectDropDown from '../../../components/MultiSelectDropDown';
+import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
+
+const ChartWoRangeSelector = ({
+  visible,
+  fromWo,
+  toWo,
+  selectedWos = [],
+  workOrders = [],
+  onApply,
+  onClose,
+  fontSize,
+}) => {
+  const [localFromWo, setLocalFromWo] = useState(fromWo ?? '');
+  const [localToWo, setLocalToWo] = useState(toWo ?? '');
+  const [localSelectedWos, setLocalSelectedWos] = useState(selectedWos);
+  const [activeDropdownId, setActiveDropdownId] = useState(null);
+
+  const uniqueWorkOrders = useMemo(() => {
+    const seen = new Set();
+    return workOrders
+      .filter(item => {
+        if (!item?.work_order_id || seen.has(item.work_order_id)) return false;
+        seen.add(item.work_order_id);
+        return true;
+      })
+      .map(item => ({...item, wo_number: String(item.work_order_id)}));
+  }, [workOrders]);
+
+  const handleReset = useCallback(() => {
+    setLocalFromWo(fromWo ?? '');
+    setLocalToWo(toWo ?? '');
+    setLocalSelectedWos(selectedWos);
+  }, [fromWo, toWo, selectedWos]);
+
+  const handleClose = useCallback(() => {
+    setLocalFromWo(fromWo ?? '');
+    setLocalToWo(toWo ?? '');
+    setLocalSelectedWos(selectedWos);
+    onClose();
+  }, [onClose, fromWo, toWo, selectedWos]);
+
+  const handleSave = useCallback(() => {
+    onApply({
+      fromWo: localFromWo,
+      toWo: localToWo,
+      selectedWos: localSelectedWos,
+    });
+  }, [onApply, localFromWo, localToWo, localSelectedWos]);
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={handleClose}>
+      <View style={styles.backdrop}>
+        <View style={styles.container}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.headerTitle(fontSize)}>
+              Work Order Range Selection
+            </Text>
+            <Pressable onPress={handleClose} hitSlop={8}>
+              <CloseIcon width={24} height={24} />
+            </Pressable>
+          </View>
+
+          {/* Body */}
+          <View style={styles.body}>
+            {/* From / To WO inputs */}
+            <View style={styles.woRow}>
+              <View style={styles.woCol}>
+                <Text style={styles.fieldLabel(fontSize)}>From Work Order #</Text>
+                <CustomSearchDropdown
+                  data={uniqueWorkOrders}
+                  dropDownLabel="fromWorkOrder"
+                  dropdownIdLabel="work_order_id"
+                  dropdownNameLabel="work_order_id"
+                  placeholder="Search WO #"
+                  value={localFromWo}
+                  onItemSelect={item => setLocalFromWo(String(item?.work_order_id ?? ''))}
+                  activeDropdownId={activeDropdownId}
+                  setActiveDropdownId={setActiveDropdownId}
+                  onDropDownActive={setActiveDropdownId}
+                  isLabelRequired={false}
+                  preferancesVisibilty={true}
+                />
+              </View>
+
+              <View style={styles.woCol}>
+                <Text style={styles.fieldLabel(fontSize)}>To Work Order #</Text>
+                <CustomSearchDropdown
+                  data={uniqueWorkOrders}
+                  dropDownLabel="toWorkOrder"
+                  dropdownIdLabel="work_order_id"
+                  dropdownNameLabel="wo_number"
+                  placeholder="Search WO #"
+                  value={localToWo}
+                  onItemSelect={item => setLocalToWo(String(item?.work_order_id ?? ''))}
+                  activeDropdownId={activeDropdownId}
+                  setActiveDropdownId={setActiveDropdownId}
+                  onDropDownActive={setActiveDropdownId}
+                  isLabelRequired={false}
+                  preferancesVisibilty={true}
+                />
+              </View>
+            </View>
+
+            {/* Specific WO multi-select */}
+           <Text style={styles.orLabel(fontSize)}>
+              Or Select specific work orders
+            </Text>
+            <MultiSelectDropDown
+              data={uniqueWorkOrders}
+              dropdownIdLabel="work_order_id"
+              dropdownNameLabel="wo_number"
+              dropDownLabel="Select Workorder's"
+              value={localSelectedWos}
+              onItemSelect={setLocalSelectedWos}
+              activeDropdownId={activeDropdownId}
+              setActiveDropdownId={setActiveDropdownId}
+              onDropDownActive={setActiveDropdownId}
+              preferancesVisibilty={true}
+            /> 
+          </View>
+
+          {/* Footer */}
+          <View style={styles.footer}>
+            <Pressable style={styles.resetBtn} onPress={handleReset}>
+              <Text style={styles.resetText(fontSize)}>Reset</Text>
+              <MaterialIcons name="refresh" size={16} color={Colors.blue7} />
+            </Pressable>
+
+            <View style={styles.footerRight}>
+              <Pressable style={styles.cancelBtn} onPress={handleClose}>
+                <Text style={styles.cancelText(fontSize)}>Cancel</Text>
+                <CancelIcon width={20} height={20} />
+              </Pressable>
+              <Pressable style={styles.saveBtn} onPress={handleSave}>
+                <Text style={styles.saveText(fontSize)}>Save</Text>
+                <SaveIcon width={20} height={20} />
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+export default ChartWoRangeSelector;
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  container: {
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    width: '88%',
+    maxWidth: 420,
+    overflow: 'hidden',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1.5,
+    borderBottomColor: Colors.gray5,
+  },
+  headerTitle: fontSize => ({
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    color: Colors.black,
+  }),
+  body: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  woRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 14,
+  },
+  woCol: {
+    flex: 1,
+  },
+  fieldLabel: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.gray10,
+    marginBottom: 4,
+  }),
+  orLabel: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    color: Colors.gray10,
+    marginBottom: 6,
+  }),
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: Colors.gray5,
+  },
+  resetBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 6,
+  },
+  resetText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.blue7,
+  }),
+  footerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  cancelBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    padding: scale(6),
+    borderRadius: 6,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
+  },
+  cancelText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black2,
+  }),
+  saveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    padding: scale(6),
+    borderRadius: 6,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: Colors.gray4,
+    paddingHorizontal: scale(10),
+  },
+  saveText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    letterSpacing: 0.5,
+    color: Colors.black2,
+  }),
+});

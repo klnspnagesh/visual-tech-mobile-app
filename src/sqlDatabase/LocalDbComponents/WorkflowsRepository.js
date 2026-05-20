@@ -1253,6 +1253,28 @@ const getCount = async (workOrderId, stepComplete) => {
   });
 };
 
+export const getLabelWorkflowsByEquipmentId = (equipmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_id, label_workflow FROM work_order_workflow WHERE equipment_id = ?',
+        [MathTruncStringHandler(equipmentId)],
+        (_, results) => {
+          const map = {};
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            if (row.label_workflow) {
+              map[String(row.work_order_id)] = row.label_workflow;
+            }
+          }
+          resolve(map);
+        },
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
 export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,
