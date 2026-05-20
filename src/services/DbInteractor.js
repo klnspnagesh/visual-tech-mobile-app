@@ -372,6 +372,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
       );
 
+      await updateDependcyEndPointsNotes(
+        clientId,
+        data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id,
+      );
+
       await UpdateNotesForStepsInOffline();
       await UpdateStepCompleteForStepsInOffline();
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
@@ -908,8 +913,8 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND client_id = ?`,
-        [tableName, clientId],
+        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = ? AND transaction_type = 'Edit' AND (client_id = ? OR request_uri LIKE '%' || ? || '%')`,
+        [tableName, clientId, clientId],
         async (_, {rows}) => {
           let data = rows.raw();
           const promises = data.map(async dataItem => {
@@ -2643,8 +2648,7 @@ const UpdateNotesForStepsInOffline = async () => {
 
             for (const transData of data) {
               try {
-                let {request_uri, client_id, transaction_data} = transData;
-
+                let {request_uri, client_id, transaction_data, transaction_id} = transData;
                 if (!request_uri) {
                   continue;
                 }
@@ -2676,6 +2680,7 @@ const UpdateNotesForStepsInOffline = async () => {
                 await UpdateNotesForStepsInOfflineTransaction(
                   updatedRequestUrl,
                   client_id,
+                  transaction_id,
                 );
               } catch (innerError) {
                 continue; // Ensure other records still process
@@ -2698,12 +2703,13 @@ const UpdateNotesForStepsInOffline = async () => {
 const UpdateNotesForStepsInOfflineTransaction = async (
   updatedRequestUrl,
   client_id,
+  transaction_id,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `UPDATE Transactions SET request_uri = ? WHERE client_id = ? AND table_name = 'Notes'`,
-        [updatedRequestUrl, client_id],
+        `UPDATE Transactions SET request_uri = ? WHERE client_id = ? AND table_name = 'Notes' AND transaction_id = ?`,
+        [updatedRequestUrl, client_id, transaction_id],
         (_tx, results) => {
           resolve(results);
         },
