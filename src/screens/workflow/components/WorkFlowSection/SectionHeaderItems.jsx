@@ -15,9 +15,9 @@ import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
+import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
-import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
@@ -268,9 +268,8 @@ const [showDots, setShowDots] = React.useState(false);
               onLongPressTag={handlerLongClick}
               leadingComponent={addTagButton}
             />
-
-            <View style={styles.paddingH8}>
-                {section?.Equipments?.length > 0 && section?.Equipments[0]?.equipment_id && (
+            {section?.Equipments?.length > 0 && section?.Equipments[0]?.equipment_id && (
+                <View style={styles.paddingH8}>
                     <EquipmentCard
                         key={section?.Equipments[0]?.equipment_id}
                         item={section?.Equipments[0]}
@@ -282,8 +281,8 @@ const [showDots, setShowDots] = React.useState(false);
                         work_order_workflow_id={section?.work_order_workflow_id}
                         deleteProp={equipmentDeleteProp?.workflow}
                     />
-                )}
-            </View>
+                </View>
+            )}
 
 
             {DeleteTagModalVisible && (<DeleteTagModal

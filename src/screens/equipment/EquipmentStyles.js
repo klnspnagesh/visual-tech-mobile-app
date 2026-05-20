@@ -174,6 +174,7 @@ export const EquipmentStyles = StyleSheet.create({
     color: 'black',
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    width:'auto'
   }),
   eqCardRowView: {
     flexDirection: 'row',
