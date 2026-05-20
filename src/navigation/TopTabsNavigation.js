@@ -91,6 +91,16 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
         prevAssign?.assignment_id,
         prevAssign?.reference_type,
       );
+      
+      const navAssignmentId = navWoData?.assignmentId;
+      if (navAssignmentId) {
+        const storeState = useWorkOrderListStore.getState();
+        const existsInStore = storeState.assignments[String(navAssignmentId)];
+        if (!existsInStore) {
+          storeState.addAssignmentWithDetails(navWoData);
+        }
+      }
+
       SubNavigation({
         to: TOP_TABS_NAVIGATION,
         params: {
