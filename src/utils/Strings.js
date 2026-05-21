@@ -588,5 +588,5 @@ export default {
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
   NO_CUSTOMERS_FOUND : "No Customers Found",
-  ENTER_TO_BROWSE : "Select default customer or search customers"
+  ENTER_TO_BROWSE : "search customers"
 };
