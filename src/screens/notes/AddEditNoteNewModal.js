@@ -238,7 +238,9 @@ const AddEditNoteNewModal = React.memo(({
                   : notesTagsTypes.work_order,
 
                 requestBody,
-                isCustomerNotes,
+                isCustomerNotes === true
+                  ? notesTagsTypes.customer
+                  : notesTagsTypes.work_order,
                 custNo,
                 identifier,
                 uuidNo,
