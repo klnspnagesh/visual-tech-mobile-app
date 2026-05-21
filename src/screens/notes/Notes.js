@@ -512,15 +512,6 @@ const Notes = ({route, navigation}) => {
           data={noteList?.sort((a, b) => b.note_id - a.note_id)}
           keyExtractor={item => item.note_id}
           initialNumToRender={noteList?.length}
-          ListEmptyComponent={
-            noteListforFilter?.length > 0 ? (
-              <View style={{justifyContent: 'center', alignItems: 'center'}}>
-                <Text style={{fontFamily: FontsFamily.SOFIAPROREGULAR, color: Colors.gray4, fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize)}}>
-                  No notes found
-                </Text>
-              </View>
-            ) : null
-          }
           renderItem={({item}) => (
             <NotesItem
               item={item}
