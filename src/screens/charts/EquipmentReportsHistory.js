@@ -371,7 +371,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
                   />
                 )}
               </View>)}
-              <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} />
+              <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} hasData={activeSeries.length > 0} />
              
               
               <DataTable

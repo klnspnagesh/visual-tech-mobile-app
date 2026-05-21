@@ -346,7 +346,8 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   const page1 = pdfDoc.addPage([PW, PH]);
   // Title block
   const titleY = PH - M;
-  page1.drawText(`${equipmentObject?.note} - Report`, {
+  const titleText = [recordLabel, equipmentObject?.note].filter(Boolean).join(' - ');
+  page1.drawText(`${titleText} - Report`, {
     x: M, y: titleY - 16, size: 15, font: bold, color: C_BLACK,
   });
   
@@ -395,7 +396,8 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   const bytes = await pdfDoc.save();
   const b64   = uint8ToBase64(bytes);
   const dir   = Platform.OS === 'android' ? RNFS.CachesDirectoryPath : RNFS.TemporaryDirectoryPath;
-  const path  = `${dir}/chart_report_${Date.now()}.pdf`;
+  const fileLabel = [recordLabel, equipmentObject?.note].filter(Boolean).join('-').replace(/[^a-zA-Z0-9_\-]/g, '_');
+  const path  = `${dir}/${fileLabel || 'chart_report'}.pdf`;
   await RNFS.writeFile(path, b64, 'base64');
   return path;
 }

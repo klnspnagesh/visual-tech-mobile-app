@@ -4,15 +4,17 @@ import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues} from '../../utils/Values';
 import {scale} from '../../utils/Responsive';
 
-const TableViewHeader = ({isViewDisabled, onToggle}) => (
+const TableViewHeader = ({isViewDisabled, onToggle, hasData}) => (
 
   <View style={styles.row}>
     <Text style={styles.title}>Table View</Text>
-    <Pressable onPress={onToggle} style={styles.toggleBtn}>
-      <Text style={styles.toggleText(isViewDisabled)}>
-        {isViewDisabled ? 'Enable All' : 'Disable All'}
-      </Text>
-    </Pressable>
+    {hasData && (
+      <Pressable onPress={onToggle} style={styles.toggleBtn}>
+        <Text style={styles.toggleText(isViewDisabled)}>
+          {isViewDisabled ? 'Enable All' : 'Disable All'}
+        </Text>
+      </Pressable>
+    )}
   </View>
 );
 

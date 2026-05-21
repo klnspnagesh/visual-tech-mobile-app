@@ -239,7 +239,7 @@ const Notes = ({route, navigation}) => {
 
   const searchFilterFunction = text => {
     const searchResults = text
-      ? [...noteList].filter(item => {
+      ? noteListforFilter.filter(item => {
           const searchKeys = [Strings.NOTE, Strings.TITLE];
           return searchKeys.some(key => {
             const itemValue =
@@ -248,8 +248,8 @@ const Notes = ({route, navigation}) => {
           });
         })
       : noteListforFilter;
-    setNoteList(searchResults);
     setSearch(text);
+    setNoteList(searchResults);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -507,6 +507,15 @@ const Notes = ({route, navigation}) => {
           data={noteList?.sort((a, b) => b.note_id - a.note_id)}
           keyExtractor={item => item.note_id}
           initialNumToRender={noteList?.length}
+          ListEmptyComponent={
+            noteListforFilter?.length > 0 ? (
+              <View style={{justifyContent: 'center', alignItems: 'center'}}>
+                <Text style={{fontFamily: FontsFamily.SOFIAPROREGULAR, color: Colors.gray4, fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize)}}>
+                  No notes found
+                </Text>
+              </View>
+            ) : null
+          }
           renderItem={({item}) => (
             <NotesItem
               item={item}

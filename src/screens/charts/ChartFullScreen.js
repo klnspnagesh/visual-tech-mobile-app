@@ -43,6 +43,7 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {generateChartPdf} from './generateChartPdf';
+import ViewFormIcon from '../../assets/Images/View_Form_Icon.svg';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -300,7 +301,7 @@ const ChartFullScreen = ({route, navigation}) => {
           <Pressable onPress={handleExportPdf} style={styles.pdfBtn} disabled={generating}>
             {generating
               ? <ActivityIndicator size="small" color={Colors.blue7} />
-              : <MaterialIcons name="picture-as-pdf" size={toggleIconSize} color={Colors.blue7} />
+              :  <ViewFormIcon width={27} height={27} />
             }
           </Pressable>
         )}
@@ -371,7 +372,7 @@ const ChartFullScreen = ({route, navigation}) => {
                 />
               )}
             </View>}
-            <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} />
+            <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} hasData={activeSeries.length > 0} />
             <DataTable
               activeSeries={activeSeries}
               activeLabels={activeLabels}

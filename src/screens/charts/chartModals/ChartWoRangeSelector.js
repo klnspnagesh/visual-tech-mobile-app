@@ -31,6 +31,7 @@ const ChartWoRangeSelector = ({
   const [localToWo, setLocalToWo] = useState(toWo ?? '');
   const [localSelectedWos, setLocalSelectedWos] = useState(selectedWos);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  console.log('workOrders in modal', workOrders);
 
   const uniqueWorkOrders = useMemo(() => {
     const seen = new Set();
