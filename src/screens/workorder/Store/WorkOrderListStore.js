@@ -198,6 +198,15 @@ export const useWorkOrderListStore = create(
         notesArray.forEach(note => {
           if (!note || note.note_id == null) return;
           const id = MathTruncStringHandler(note.note_id);
+
+          // When syncing offline notes, uuid_id holds the old offline key.
+          // Remove the stale UUID entry so it doesn't linger alongside the real server entry.
+          const oldKey = note.uuid_id ? MathTruncStringHandler(note.uuid_id) : null;
+          const hasOldKey = oldKey != null && String(oldKey) !== String(id);
+          if (hasOldKey) {
+            delete state.notesById[oldKey];
+          }
+
           state.notesById[id] = note;
         });
         // After upserting notes, ensure the assignment's noteIds are in sync
@@ -206,10 +215,17 @@ export const useWorkOrderListStore = create(
         });
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          const existingNoteIds = new Set(assignment.noteIds);
+          // Normalize all existing ids to strings to prevent Set type-coercion duplicates
+          // (server data uses numbers, SQLite returns strings for the same id)
+          const existingNoteIds = new Set(assignment.noteIds.map(id => String(id)));
           notesArray.forEach(note => {
             if (note && note.note_id != null) {
-              existingNoteIds.add(MathTruncStringHandler(note.note_id));
+              const id = String(MathTruncStringHandler(note.note_id));
+              const oldKey = note.uuid_id ? String(MathTruncStringHandler(note.uuid_id)) : null;
+              if (oldKey != null && oldKey !== id) {
+                existingNoteIds.delete(oldKey);
+              }
+              existingNoteIds.add(id);
             }
           });
           state.assignments[assignmentId] = {
