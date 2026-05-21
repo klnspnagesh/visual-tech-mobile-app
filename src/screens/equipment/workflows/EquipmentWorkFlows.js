@@ -48,6 +48,12 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { getEquipInterfaceNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
 
+const formatWorkOrderDate = d => {
+  if (!d) return '';
+  const m = typeof d === 'number' ? moment.unix(d) : moment(d);
+  return m.isValid() ? m.format('h:mm A [on] MM/DD/YY') : '';
+};
+
 const EquipmentWorkFlows = ({
   route,
   navigation,
@@ -328,9 +334,7 @@ useEffect(() => {
 
                       <View style={{width: '40%', alignItems: 'flex-end'}}>
                         <Text style={styles.dateView(fontSize)}>
-                          {moment(it.created_date).format(
-                            'h:mm A [on] MM/DD/YY',
-                          )}
+                          {formatWorkOrderDate(it.created_date)}
                         </Text>
                       </View>
                     </View>

@@ -166,8 +166,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     const count = await getCustomerEquipmentCount(custId);
     setCustEquipCount(count);
   };
-  const getWorkOrdersDetails = React.useCallback(async () => {
-    setLoading(true);
+  const getWorkOrdersDetails = React.useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
@@ -181,9 +181,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 
     setWoData(res);
 
-    setTimeout(() => {
-      setLoading(false);
-    }, 20);
+    if (showLoader) {
+      setTimeout(() => {
+        setLoading(false);
+      }, 20);
+    }
   }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {
@@ -191,13 +193,16 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setEquipmentId('');
     setWorkflowId('');
   };
+  const hasLoadedRef = React.useRef(false);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
       setSearch('');
-      getWorkOrdersDetails();
+      const isFirstLoad = !hasLoadedRef.current;
+      hasLoadedRef.current = true;
+      getWorkOrdersDetails(isFirstLoad);
       getAllCustEquipCount();
       return () => {};
     }, [getWorkOrdersDetails]),

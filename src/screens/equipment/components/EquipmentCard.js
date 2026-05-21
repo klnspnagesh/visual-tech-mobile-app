@@ -49,7 +49,6 @@ import {
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -296,35 +295,12 @@ const EquipmentCard = ({
                       const row = results.rows.item(i);
                       const isLocalPath = row.path_url && !row.path_url.startsWith('http');
 
-                      let content_type_compressed = null;
-                      let content_type_original = null;
-                      if (isLocalPath) {
-                        content_type_compressed = await ReadFilesFromLocalStorage(row.path_url);
-                        content_type_original = await ReadFilesFromLocalStorage(row.original_path_url);
-                      }
-
-                      const remoteUrl = row.original_path_url || row.path_url;
                       return {
-  // local cached file
-  local_file_path: isLocalPath
-    ? row.path_url
-    : null,
-
-  // original file
+  local_file_path: isLocalPath ? row.path_url : null,
   original_file_path: row.original_path_url,
-
   attachment_name: row.file_name,
   file_type: row.file_type,
-
-  // IMPORTANT
-  thumbnail_url:
-    row.thumbnail_url ||
-
-    // offline fallback
-    (isLocalPath && content_type_compressed
-      ? `data:${row.file_type};base64,${content_type_compressed}`
-      : remoteUrl),
-
+  thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
   attachment_id: row.id,
   reference_type: row.reference_type,
   reference_id: row.reference_id,
