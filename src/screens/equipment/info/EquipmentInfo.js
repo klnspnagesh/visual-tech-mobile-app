@@ -644,7 +644,9 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
-            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}/>
+            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
+            equiObject={equiObject}
+            />
             {/* {workordersData && (
               <View style={{margin: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 6}}>
                 <Text style={{fontFamily: FontsFamily.SOFIAPRO, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>

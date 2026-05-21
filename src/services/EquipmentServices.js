@@ -379,7 +379,6 @@ export const handleBulkEquipmentSaveDelete = async (
   interfacenumber,
 ) => {
   try {
-    let res = {};
     const requestUrl = `${Environment.ninePackUrl}/equipment/equipmentsinsertanddelete`;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const addAction = action === 'Add'
@@ -405,7 +404,7 @@ export const handleBulkEquipmentSaveDelete = async (
       }
 
     if (isConnected) {
-      res = await ReactNativeBlobUtil.fetch(
+      await ReactNativeBlobUtil.fetch(
           APIMETHODS.POST,
           requestUrl,
           {
@@ -1040,31 +1039,67 @@ export const getEquipInterfaceNumber = equipId => {
 };
 
 
-export const getEqptReportsHistoryAsync = async (equipmentId) => {
-  try {
-    const toDate = new Date().toISOString().split('T')[0];
-    const fromDate = new Date(new Date().setFullYear(new Date().getFullYear() - 1)).toISOString().split('T')[0];
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/VTSWorkOrders/WorkOrder/Equipment/History?workorderId=0&equipmentId=${MathTruncStringHandler(equipmentId)}&from_date=${fromDate}&to_date=${toDate}&mobile=1`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch reports');
-    }
+export const getEqptReportsHistoryAsync = async (equipmentId, options = {}) => {
+  const {
+    type = 'initial',
+    fromDate,
+    toDate,
+    specificDates = [],
+    fromWo,
+    toWo,
+    specificWos = [],
+  } = options;
 
-    const resJson = await response.json();
-    return resJson;
-  } catch (error) {
-    throw error;
+  const eqId = MathTruncStringHandler(equipmentId);
+  const toStr = d => {
+    if (!(d instanceof Date)) return d || '';
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const today = new Date();
+  const params = {workorderId: 0, equipmentId: eqId};
+
+  switch (type) {
+    case 'specificdate':
+      params.specific_dates = specificDates.map(toStr).join(',');
+      if (fromDate) params.from_date = toStr(fromDate);
+      if (toDate) params.to_date = toStr(toDate);
+      break;
+    case 'daterange':
+      if (fromDate) params.from_date = toStr(fromDate);
+      if (toDate) params.to_date = toStr(toDate);
+      break;
+    case 'workorder':
+      params.work_order_ids = specificWos.map(w => String(w.work_order_id)).join(',');
+      break;
+    case 'workorderrange':
+      if (fromWo) params.from_work_order = fromWo;
+      if (toWo) params.to_work_order = toWo;
+      break;
+    default:
+      params.to_date = toStr(today);
+      params.from_date = toStr(new Date(today.getFullYear() - 1, today.getMonth(), today.getDate()));
   }
+
+  const query = new URLSearchParams(params).toString();
+  const response = await fetch(
+    `${Environment.middleWareUrl}/VTSWorkOrders/Equipment/History?${query}`,
+    {
+      method: APIMETHODS.GET,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `${BEARER_VALUE} ${getToken()}`,
+      },
+    },
+  );
+  const x = await response.json();
+console.log(x,'akjshdjsh')
+  if (!response.ok) throw new Error('Failed to fetch reports');
+  return x
 };
 
 

@@ -239,7 +239,7 @@ const Notes = ({route, navigation}) => {
 
   const searchFilterFunction = text => {
     const searchResults = text
-      ? [...noteList].filter(item => {
+      ? noteListforFilter.filter(item => {
           const searchKeys = [Strings.NOTE, Strings.TITLE];
           return searchKeys.some(key => {
             const itemValue =
@@ -248,8 +248,8 @@ const Notes = ({route, navigation}) => {
           });
         })
       : noteListforFilter;
-    setNoteList(searchResults);
     setSearch(text);
+    setNoteList(searchResults);
   };
 
   const getdetailspageNotes = React.useCallback(() => {

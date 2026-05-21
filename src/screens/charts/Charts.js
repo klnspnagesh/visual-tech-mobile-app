@@ -399,8 +399,9 @@ export const BarChart = React.memo(
 
 export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, colors}) => {
   const cx = 120, cy = 120, r = 100, pieH = 260;
+  const svgW = cx * 2 + 10;
+  const [tooltip, setTooltip] = useState(null);
 
-  // One slice per field: sum that field's values across all records
   const sliceData = (activeLabels ?? [])
     .map((label, fi) => ({
       total: (activeSeries ?? []).reduce((sum, s) => sum + (s.values?.[fi] ?? 0), 0),
@@ -408,8 +409,6 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
       fi,
     }))
     .filter(d => d.total > 0);
-
-  if (sliceData.length === 0) return <NoData fontSize={fontSize} />;
 
   const total = sliceData.reduce((s, d) => s + d.total, 0) || 1;
   let currentAngle = 0;
@@ -421,20 +420,47 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
     const lx = cx + r * 0.62 * Math.cos(((midAngle - 90) * Math.PI) / 180);
     const ly = cy + r * 0.62 * Math.sin(((midAngle - 90) * Math.PI) / 180);
     const path = buildPiePath(cx, cy, r, currentAngle, currentAngle + angle);
+    const startAngle = currentAngle;
     currentAngle += angle;
     return {
       path,
       color: colors?.[d.fi] ?? SERIES_COLORS[d.fi % SERIES_COLORS.length],
       pct: (pct * 100).toFixed(1),
       label: d.label,
+      total: d.total,
       lx,
       ly,
+      startAngle,
+      endAngle: currentAngle,
     };
   });
 
+  const handleSvgPress = useCallback(e => {
+    const tapX = e.nativeEvent.locationX;
+    const tapY = e.nativeEvent.locationY;
+    const dx = tapX - cx;
+    const dy = tapY - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > r) {
+      setTooltip(null);
+      return;
+    }
+    let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+    if (angle < 0) angle += 360;
+    const hit = slices.find(s => angle >= s.startAngle && angle < s.endAngle);
+    if (hit) {
+      setTooltip({cx: hit.lx, tipY: hit.ly, date: `${hit.pct}%`, value: hit.total, field: hit.label, color: hit.color});
+    } else {
+      setTooltip(null);
+    }
+  }, [slices]);
+
+  if (sliceData.length === 0) return <NoData fontSize={fontSize} />;
+
   return (
+    <View style={styles.pieContainer}>
     <View style={styles.pieRow}>
-      <Svg width={cx * 2 + 10} height={pieH}>
+      <Svg width={svgW} height={pieH} onPress={handleSvgPress}>
         {slices.length === 1 ? (
           <G>
             <Circle cx={cx} cy={cy} r={r} fill={slices[0].color} />
@@ -469,6 +495,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
             )}
           </G>
         )}
+        <ChartTooltip tooltip={tooltip} svgWidth={svgW} padLeft={0} padRight={0} />
       </Svg>
       <View style={styles.legend}>
         {slices.map((s, i) => (
@@ -478,6 +505,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
           </View>
         ))}
       </View>
+    </View>
     </View>
   );
 });
@@ -499,13 +527,18 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray10,
   }),
+  pieContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pieRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: 4,
+    justifyContent: 'center',
   },
   legend: {
-    flex: 1,
+    flexShrink: 1,
     paddingLeft: 10,
     justifyContent: 'center',
   },

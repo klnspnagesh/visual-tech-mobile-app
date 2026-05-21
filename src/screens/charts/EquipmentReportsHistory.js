@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useNavigation} from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -21,6 +21,7 @@ import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
 import PieChartIcon from '../../assets/Images/PieChart.svg';
 import FullScreenIcon from '../../assets/Images/FullScreen.svg';
 import {getEqptReportsHistoryAsync} from '../../services/EquipmentServices';
+import {getLabelWorkflowsByEquipmentId} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
   BarChart,
   buildYLabels,
@@ -30,10 +31,11 @@ import {
   LineChart,
   PieChart,
 } from './Charts';
-import { scale } from '../../utils/Responsive';
 import Strings from '../../utils/Strings';
 import DataTable from './DataTable';
-import CustomSearchDropdown from '../../components/CustomSearchDropdown';
+import TableViewHeader from './TableViewHeader';
+import ChartDateSelector from './chartModals/ChartDateSelector';
+import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 
 
 const TOGGLE_ITEMS = [
@@ -42,7 +44,7 @@ const TOGGLE_ITEMS = [
   {type: CHART_PIE, SvgIcon: PieChartIcon},
 ];
 
-const EquipmentReportsHistory = ({equipmentId, route}) => {
+const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
   const navigation = useNavigation();
   const {fontSize, iconSize} = useFontSize();
   const recordLabel = (!route?.interfacenumber || route?.interfacenumber === '0' || route?.interfacenumber === 0)
@@ -53,6 +55,18 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
   const [historyData, setHistoryData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hiddenFields, setHiddenFields] = useState(new Set());
+  const [labelWorkflowMap, setLabelWorkflowMap] = useState({});
+  const [isViewDisabled, setIsViewDisabled] = useState(false);
+  const [dateModalVisible, setDateModalVisible] = useState(false);
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+  const [specificDates, setSpecificDates] = useState([]);
+  const [woModalVisible, setWoModalVisible] = useState(false);
+  const [fetchTrigger, setFetchTrigger] = useState(0);
+  const dateFilterRef = useRef({type: 'initial', fromDate: null, toDate: null, specificDates: [], fromWo: '', toWo: '', specificWos: []});
+  const [fromWo, setFromWo] = useState('');
+  const [toWo, setToWo] = useState('');
+  const [selectedWos, setSelectedWos] = useState([]);
 
   const toggleField = useCallback(i => {
     setHiddenFields(prev => {
@@ -65,19 +79,37 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
 
   useEffect(() => {
     if (!equipmentId) return;
+    getLabelWorkflowsByEquipmentId(equipmentId)
+      .then(labelMap => setLabelWorkflowMap(labelMap || {}))
+      .catch(() => {});
+  }, [equipmentId]);
+
+  useEffect(() => {
+    if (!equipmentId) return;
     setLoading(true);
-    getEqptReportsHistoryAsync(equipmentId)
+    const {type, fromDate: fd, toDate: td, specificDates: sd, fromWo: fw, toWo: tw, specificWos: sw} = dateFilterRef.current;
+    getEqptReportsHistoryAsync(equipmentId, {type, fromDate: fd, toDate: td, specificDates: sd, fromWo: fw, toWo: tw, specificWos: sw})
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setHistoryData(res.data);
+        } else {
+          setHistoryData([]);
         }
       })
       .catch(err => console.log('Reports fetch error', err))
       .finally(() => setLoading(false));
-  }, [equipmentId]);
+  }, [equipmentId, fetchTrigger]);
 
 
 
+
+  const availableDates = useMemo(
+    () =>
+      historyData
+        .filter(r => r.created_date)
+        .map(r => new Date(r.created_date)),
+    [historyData],
+  );
 
   const extraFieldKeys = useMemo(() => {
     const keySet = new Set();
@@ -89,8 +121,43 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
     return Array.from(keySet);
   }, [historyData]);
 
+  const filteredHistoryData = historyData;
+
+  const handleDateApply = useCallback((type, newFrom, newTo, newSpecificDates) => {
+    dateFilterRef.current = {type, fromDate: newFrom, toDate: newTo, specificDates: newSpecificDates || []};
+    setFromDate(newFrom);
+    setToDate(newTo);
+    setSpecificDates(newSpecificDates || []);
+    setDateModalVisible(false);
+    setFetchTrigger(t => t + 1);
+  }, []);
+
+  const handleWoCellPress = useCallback((series) => {
+    const woObj = historyData.find(r => r.work_order_id === series.work_order_id);
+    if (woObj) {
+      setSelectedWos([woObj]);
+      setFromWo('');
+      setToWo('');
+    }
+    setWoModalVisible(true);
+  }, [historyData]);
+
+  const handleWoApply = useCallback(({fromWo: fw, toWo: tw, selectedWos: sw}) => {
+    setFromWo(fw);
+    setToWo(tw);
+    setSelectedWos(sw);
+
+    let woType = 'initial';
+    if (sw.length > 0) woType = 'workorder';
+    else if (fw || tw) woType = 'workorderrange';
+
+    dateFilterRef.current = {type: woType, fromDate: null, toDate: null, specificDates: [], fromWo: fw, toWo: tw, specificWos: sw};
+    setWoModalVisible(false);
+    setFetchTrigger(t => t + 1);
+  }, []);
+
   const parsedSeries = useMemo(() => {
-    const sorted = [...historyData].sort((a, b) => {
+    const sorted = [...filteredHistoryData].sort((a, b) => {
       const da = a.created_date ? new Date(a.created_date).getTime() : 0;
       const db = b.created_date ? new Date(b.created_date).getTime() : 0;
       return da - db;
@@ -110,9 +177,13 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
           })()
         : `#${idx + 1}`;
       const workorder = record.sono ?? record.work_order_id ?? '';
-      return {label: dateLabel, workorder, values};
+      const workflowname =
+        labelWorkflowMap[String(record.work_order_id)] ??
+        record.workflow_name ??
+        '';
+      return {label: dateLabel, workorder, workflowname, work_order_id: record.work_order_id, values};
     });
-  }, [historyData, extraFieldKeys]);
+  }, [filteredHistoryData, extraFieldKeys, labelWorkflowMap]);
 
   const activeIndices = useMemo(
     () =>
@@ -132,6 +203,8 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
       parsedSeries.map(s => ({
         label: s.label,
         workorder: s.workorder,
+        workflowname: s.workflowname,
+        work_order_id: s.work_order_id,
         values: activeIndices.map(i => s.values[i]),
       })),
     [parsedSeries, activeIndices],
@@ -186,12 +259,24 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
 
   const toggleExpanded = useCallback(() => setIsExpanded(v => !v), []);
 
+  const handleToggleView = useCallback(() => {
+    if (isViewDisabled) {
+      setHiddenFields(new Set());
+      setIsViewDisabled(false);
+    } else {
+      setHiddenFields(new Set(activeLabels.map((_, i) => i)));
+      setIsViewDisabled(true);
+    }
+  }, [isViewDisabled, activeLabels]);
+
 
   const handleChartFullscreen = useCallback(() => {
     navigation?.navigate(Strings.CHART_FULLSCREEN, {
       equipmentId,
       initialChartType: chartType,
       recordLabel,
+      equipmentObject:equiObject,
+
     });
   }, [navigation, equipmentId, chartType, recordLabel]);
 
@@ -226,6 +311,7 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
               ))}
             </View>
           )}
+
           {historyData.length > 0 && activeSeries.some(s => s.values.some(v => v !== 0 && v != null)) && (
             <View style={styles.chartTitleRow}>
               <Text
@@ -245,31 +331,14 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
             </View>
           )}
 
-       
-
-          {/* {workOrders.length > 0 && (
-            <CustomSearchDropdown
-              data={workOrders}
-              dropDownLabel="Work Order #"
-              dropdownNameLabel="interface_number"
-              dropdownIdLabel="interface_number"
-              value={equipInterfaceNumber}
-              onItemSelect={onItemSelect}
-              activeDropdownId={woActiveDropdownId}
-              setActiveDropdownId={setWoActiveDropdownId}
-              onDropDownActive={id => setWoActiveDropdownId(id)}
-              isLabelRequired={true}
-              placeholder="Select Interface Number"
-            />
-          )} */}
 
           {loading ? (
             <ActivityIndicator color={Colors.blue7} style={styles.loader} />
-          ) : historyData.length === 0 ? (
-            <Text style={styles.noDataText(fontSize)}>No data available</Text>
           ) : (
             <>
-              <View style={styles.chartWrapper}>
+              {historyData.length === 0 ? (
+            <Text style={styles.noDataText(fontSize)}>No data available</Text>
+          ) : (<View style={styles.chartWrapper}>
                 {chartType === CHART_LINE && (
                   <LineChart
                     activeSeries={chartActiveSeries}
@@ -301,23 +370,54 @@ const EquipmentReportsHistory = ({equipmentId, route}) => {
                     colors={chartSeriesColors}
                   />
                 )}
-              </View>
-              {activeSeries.length > 0 && activeLabels.length > 0 && activeSeries.some(s => s.values.some(v => v !== 0 && v != null)) && (
-                <View>
-                  <Text style={styles.title}>Table View</Text>
-                </View>
-              )}
+              </View>)}
+              <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} hasData={activeSeries.length > 0} />
+             
+              
               <DataTable
                 activeSeries={activeSeries}
                 activeLabels={activeLabels}
                 fontSize={fontSize}
                 hiddenFields={hiddenFields}
                 onToggleField={toggleField}
+                onDateHeaderPress={() => setDateModalVisible(true)}
+                onWoHeaderPress={(series) => {
+                  const wos = (series ?? [])
+                    .filter(s => s.work_order_id != null)
+                    .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
+                  setSelectedWos(wos);
+                  setFromWo('');
+                  setToWo('');
+                  setWoModalVisible(true);
+                }}
+                onWoCellPress={handleWoCellPress}
               />
             </>
           )}
         </View>
       )}
+
+      <ChartDateSelector
+        visible={dateModalVisible}
+        fromDate={fromDate}
+        toDate={toDate}
+        specificDates={specificDates}
+        onApply={handleDateApply}
+        onClose={() => setDateModalVisible(false)}
+        fontSize={fontSize}
+        availableDates={availableDates}
+      />
+
+      <ChartWoRangeSelector
+        visible={woModalVisible}
+        fromWo={fromWo}
+        toWo={toWo}
+        selectedWos={selectedWos}
+        workOrders={historyData}
+        onApply={handleWoApply}
+        onClose={() => setWoModalVisible(false)}
+        fontSize={fontSize}
+      />
     </View>
   );
 };
@@ -399,13 +499,5 @@ const styles = StyleSheet.create({
   },
   loader: {
     marginVertical: 20,
-  },
-  title: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 8,
-    textDecorationLine: 'underline',
-    padding: scale(4),
-    marginTop: scale(6),
   },
 });
