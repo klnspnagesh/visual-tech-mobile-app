@@ -321,6 +321,14 @@ export const useWorkOrderListStore = create(
         if (!equipment || equipment.equipment_id == null) return;
         const id = MathTruncStringHandler(equipment.equipment_id);
 
+        // When syncing offline equipment, uuid_id holds the old offline key.
+        // Remove the stale UUID entry so it doesn't linger alongside the real server entry.
+        const oldKey = equipment.uuid_id ? MathTruncStringHandler(equipment.uuid_id) : null;
+        const hasOldKey = oldKey != null && String(oldKey) !== String(id);
+        if (hasOldKey) {
+          delete state.equipmentsById[oldKey];
+        }
+
         state.equipmentsById[id] = equipment;
 
         // After upserting equipment, ensure the assignment's equipmentIds are in sync
@@ -331,6 +339,9 @@ export const useWorkOrderListStore = create(
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
           const existingEquipmentIds = new Set(assignment.equipmentIds);
+          if (hasOldKey) {
+            existingEquipmentIds.delete(oldKey);
+          }
           existingEquipmentIds.add(id);
           const updatedIds = Array.from(existingEquipmentIds);
           state.assignments[assignmentId] = {

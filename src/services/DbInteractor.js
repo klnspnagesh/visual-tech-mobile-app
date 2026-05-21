@@ -45,6 +45,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
   type,
   tableName,
   transactionData,
+  request_uri,
 ) => {
   switch (type) {
     case transactionType.TYPE_ADD_WORK_ORDER:
@@ -197,6 +198,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
         data?.data?.equipmentResponse?.equipment_id,
       );
+
+      const woId = request_uri?.split('/')?.at(-2);
+      if (woId) {
+        const { upsertEquipmentById } = useWorkOrderListStore.getState();
+        upsertEquipmentById(data?.data?.equipmentResponse, woId);
+      }
 
       break;
 
@@ -1596,19 +1603,20 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
                   referenceId: serverId,
                 };
                 transaction_data = JSON.stringify(UpdataedData);
+              } else {
+                continue;
               }
             } else {
-              requestUrl = transData?.request_uri;
-              clientId = transData?.client_id;
-              transaction_data = transData?.transaction_data;
+              continue;
             }
 
             if (requestUrl) {
               updatePromises.push(
-                updatedTransactionListForDependentEndPoint(
+                updateRemaningTransactionsWithWorkOrderId(
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 ),
               );
             }

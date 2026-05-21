@@ -74,27 +74,46 @@ await new Promise(resolve => setTimeout(resolve, 300));
           handleNextPageNavigation();
           break;
 
- case PickerTypes.DOCUMENT:
+ case PickerTypes.DOCUMENT: {
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
     selectionLimit: 10,
     includeBase64: false,
   });
 
-  let assets = galleryAttach.assets;
-  if (!assets || assets.length === 0) break;
-// ✅ HARD LIMIT ENFORCEMENT
-if (assets.length > 10) {
-  Alert.alert(
-    'Limit exceeded',
-    'Maximum 10 files allowed. Extra files will be ignored.'
-  );
+  if (galleryAttach.didCancel) break;
 
-  assets = assets.slice(0, 10);
-}
+  // Filter out assets with no URI — these are cloud-only Google Photos that
+  // failed to load (common when offline and the photo is not downloaded to device)
+  const allAssets = galleryAttach.assets || [];
+  let assets = allAssets.filter(a => !!a?.uri);
+  const cloudSkipped = allAssets.length - assets.length;
 
-// small delay so iOS unmounts modal
-await new Promise(resolve => setTimeout(resolve, 300));
+  if (assets.length === 0) {
+    if (!isConnected && allAssets.length === 0) {
+      Alert.alert(
+        'No Photos Available',
+        'The selected photos could not be loaded. Please select only photos that are downloaded and stored on your device.',
+      );
+    }
+    break;
+  }
+
+  if (cloudSkipped > 0 && !isConnected) {
+    Alert.alert(
+      'Some Photos Skipped',
+      `${cloudSkipped} photo(s) were skipped because they are only available in Google Photos cloud and cannot be accessed offline. Only device-stored photos will be uploaded.`,
+    );
+  }
+
+  // Hard limit enforcement
+  if (assets.length > 10) {
+    Alert.alert('Limit exceeded', 'Maximum 10 files allowed. Extra files will be ignored.');
+    assets = assets.slice(0, 10);
+  }
+
+  // Small delay so iOS unmounts modal
+  await new Promise(resolve => setTimeout(resolve, 300));
   setLoading(true);
 
   const results = { success: [], failed: [] };
@@ -107,7 +126,6 @@ await new Promise(resolve => setTimeout(resolve, 300));
           fileCopyUri: asset.uri,
           name: asset.fileName,
         });
-
         results.success.push(asset.fileName || asset.name || 'file');
       } catch (error) {
         console.error(`Failed: ${asset.fileName}`, error?.message);
@@ -129,6 +147,7 @@ await new Promise(resolve => setTimeout(resolve, 300));
   closeModal();
 
   break;
+ }
 case PickerTypes.PICKERAUDIO:
   res = await pick({
     type: [types.images, types.audio, types.video, types.pdf, types.plainText],

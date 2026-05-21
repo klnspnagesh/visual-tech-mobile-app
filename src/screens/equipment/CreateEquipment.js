@@ -348,7 +348,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
-          if (route.params.pageName = 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
+          if (route?.params?.pageName === 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---
           clearAttachments();

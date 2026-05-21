@@ -27,7 +27,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getEqptManualsBase64,
@@ -217,23 +217,29 @@ const EquipmentLibrary = ({ route, navigation }) => {
     notesTagsTypes.equipment,
   ],
         async (_, results) => {
-          if (results.rows.length > 0) {
-            let woEqptAttachments = [];
+          try {
+            if (results.rows.length > 0) {
+              let woEqptAttachments = [];
 
-            for (let i = 0; i < results.rows.length; i++) {
-              let rowItem = results.rows.item(i);
+              for (let i = 0; i < results.rows.length; i++) {
+                let rowItem = results.rows.item(i);
 
-              const isVideoFile = isVideo(rowItem?.file_type);
-              const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
-              let sasUrl = null;
-              let content_type_compressed = null;
-              if (isVideoFile) {
-                sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                if(!sasUrl) continue;
-              } else if (isLocalPath) {
-                content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
-              }
-            woEqptAttachments.push({
+                const isVideoFile = isVideo(rowItem?.file_type);
+                const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
+                let sasUrl = null;
+                if (isVideoFile) {
+                  if (!isLocalPath) {
+                    // Remote video — needs a SAS URL for playback
+                    try {
+                      sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                    } catch (_e) {
+                      // network unavailable — skip remote video
+                    }
+                    if (!sasUrl) continue;
+                  }
+                  // Local (offline-uploaded) videos skip SAS fetch; use local path below
+                }
+              woEqptAttachments.push({
   attachment_name: rowItem?.file_name,
   attachment_type: rowItem?.file_type,
   company_id: rowItem?.sponsor_id,
@@ -250,30 +256,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
     ? rowItem?.path_url
     : null,
 
-  // thumbnail
-  thumbnail_url:
-    rowItem?.thumbnail_url ||
-
-    // fallback for offline local image
-    (isLocalPath && content_type_compressed
-      ? `data:${rowItem.file_type};base64,${content_type_compressed}`
-      : null),
+  thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
 
   // original file
   original_file_path: isVideoFile
-    ? sasUrl
+    ? (isLocalPath ? (rowItem?.original_path_url || rowItem?.path_url) : sasUrl)
     : rowItem?.original_path_url,
 
   workorder_id: rowItem?.work_order_id,
   workorder_step_id: rowItem?.workorder_step_id,
   workorder_workflow_id: rowItem?.workorder_workflow_id,
 });
-              // woEqptAttachments.push(results.rows.item(i));
-            }
+                // woEqptAttachments.push(results.rows.item(i));
+              }
 
-            setGalleryAttachments(woEqptAttachments);
-            setLoading(false);
-          } else {
+              setGalleryAttachments(woEqptAttachments);
+            }
+          } catch (_err) {
+            // no-op — fall through to finally
+          } finally {
             setLoading(false);
           }
         },
