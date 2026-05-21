@@ -19,7 +19,7 @@ buildscript {
         maven { url = "https://transistorsoft.github.io/maven" }
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:${agp_version}")
+        classpath("com.android.tools.build:gradle:$agp_version")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
         
