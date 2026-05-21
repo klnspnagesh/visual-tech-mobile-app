@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -45,15 +45,18 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import {ActivityIndicator, Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
+
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
+import CustomerCreation from './CustomerCreation';
 import { isTablet } from 'react-native-device-info';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { scale } from '../../../utils/Responsive';
+import SaveSVGIcon from '../../../assets/Images/AddIcon.svg';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -69,11 +72,13 @@ const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
+const [createCustomerVisible, setCreateCustomerVisible] = useState(false);
 const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
 const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
   const [defaultCustomer, setDefaultCustomer] = useState(null);
+    const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
 
   const searchDebounceRef = React.useRef(null);
 const DEBOUNCE_DELAY = 1200; // ms
@@ -504,6 +509,14 @@ const loadMoreCustomers = async () => {
             <ActivityIndicator size="small" color={Colors.blue7} />
           }
         </View>
+        <Pressable
+          onPress={() => setCreateCustomerVisible(true)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.plusIconWrapper}
+        >
+            <SaveSVGIcon width={closeIconSize} height={closeIconSize}  />
+          {/* <Icon name="add-circle-outline" size={increaseIconSize(26, iconSize)} color={Colors.blue7} /> */}
+        </Pressable>
       </View>
 
       <View style={styles.blueLine} />
@@ -531,61 +544,7 @@ const loadMoreCustomers = async () => {
 
  
 </View>
-{defaultCustomer   &&
-      <Pressable
-        activeOpacity={0.6}
-        onPress={() => handleCustomerPress(defaultCustomer, 'default')}
-        delayPressIn={0}
-        delayPressOut={0}
->
-        <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-          <View style={styles.defaultCustomerView}>
 
-            {/* LEFT CONTENT */}
-            <View style={styles.leftSection}>
-              <View style={styles.mainView}>
-                <View style={styles.mainView2}>
-                  <Avatar.Text
-                    size={avatariconSizeValue}
-                    label={getNameInitials(defaultCustomer?.name)}
-                    style={styles.avatar}
-                    labelStyle={{ color: Colors.black }}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.custCardTextView(orientation)}>
-                {defaultCustomer?.name && (
-                  <Text style={CreateWoUiStyles.contactMainText(fontSize)}>
-                    {defaultCustomer?.name}
-                  </Text>
-                )}
-
-                {defaultCustomer?.telephone && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {defaultCustomer?.telephone}
-                  </Text>
-                )}
-
-                {defaultCustomer?.email && (
-                  <Text style={CreateWoUiStyles.contactSubText(fontSize)}>
-                    {defaultCustomer?.email}
-                  </Text>
-                )}
-              </View>
-            </View>
-
-            {/* RIBBON */}
-            <View style={styles.ribbon}>
-              <View style={styles.ribbonBody}>
-                <Text style={styles.ribbonText}>Default</Text>
-              </View>
-            </View>
-
-          </View>
-        </View>
-      </Pressable>
-}
       {custSearchLoad ? (
         <WorkOrderSkeleton />
       ) : filteredCustomerList?.length === 0 ? (
@@ -629,6 +588,25 @@ ListFooterComponent={
         searchOptions={CustomerSearchOptions}
         selectedOption={searchType}
       /> */}
+      <CustomerCreation
+        visible={createCustomerVisible}
+        onClose={() => setCreateCustomerVisible(false)}
+        onSave={async (data) => {
+          setCreateCustomerVisible(false);
+          const customerObj = {
+            ...(defaultCustomer || {}),
+            customer_id: defaultCustomer?.customer_id,
+            name: data.customerName,
+            address: data.address,
+          };
+          await Promise.all([
+            saveUserInLocalStorageAsync(defaultCustomer?.customer_id, 'CUST_ID'),
+            saveUserInLocalStorageAsync(null, 'CONTACT_ID'),
+          ]);
+          route?.params?.getUserFromStorage(customerObj);
+          navigation.goBack();
+        }}
+      />
     </View>
   );
 };
@@ -797,7 +775,12 @@ marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '
 leftSection: {
   flexDirection: 'row',
   alignItems: 'center',
-  flex: 1, 
+  flex: 1,
+},
+plusIconWrapper: {
+  justifyContent: 'center',
+  alignItems: 'center',
+  // paddingHorizontal: 4,
 },
 
 });
