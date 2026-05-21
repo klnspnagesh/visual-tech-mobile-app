@@ -1,5 +1,6 @@
 import React, {useMemo} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Colors from '../../utils/Colors';
 import {
   FontsFamily,
@@ -10,26 +11,39 @@ import {SERIES_COLORS} from './Charts';
 
 const WO_COL_W = 90;
 const DATE_COL_W = 90;
+const WORKFLOW_COL_W = 100;
 const COL_W = 72;
 
 const DataTable = React.memo(
-  ({activeSeries, activeLabels, fontSize, hiddenFields, onToggleField}) => {
+  ({activeSeries, activeLabels, fontSize, hiddenFields, onToggleField, onDateHeaderPress, onWoHeaderPress, onWoCellPress}) => {
     const colWidths = useMemo(
       () => activeLabels.map(lbl => Math.max(COL_W, lbl.length * 8 + 16)),
       [activeLabels],
     );
-    if (activeSeries.length === 0 || activeLabels.length === 0) return null;
-    const hasData = activeSeries.some(s => s.values.some(v => v !== 0 && v != null));
-    if (!hasData) return null;
+    
+    const hasData =  activeSeries.length !== 0 || activeLabels.length !== 0 && activeSeries.some(s => s.values.some(v => v !== 0 && v != null));
+    
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tableScroll}>
         <View>
           <View style={styles.tableRow}>
-            <View style={[styles.tableHeaderCell, {width: WO_COL_W}]}>
-              <Text style={styles.tableHeaderText(fontSize)}>Work Order</Text>
-            </View>
-            <View style={[styles.tableHeaderCell, {width: DATE_COL_W}]}>
-              <Text style={styles.tableHeaderText(fontSize)}>Date</Text>
+            
+            {/* <Pressable onPress={() => onWoHeaderPress?.(activeSeries) }> */}
+             
+              <View style={[styles.tableStaticHeaderCell, {width: WO_COL_W}]}>
+                <Text style={styles.tableStaticHeaderText(fontSize)}>Work Order</Text>
+                <MaterialIcons name="arrow-drop-down" size={16} color={Colors.black} />
+              </View>
+            {/* </Pressable> */}
+            <Pressable onPress={onDateHeaderPress}>
+              <View style={[styles.tableStaticHeaderCell, {width: DATE_COL_W}]}>
+               
+                <Text style={styles.tableStaticHeaderText(fontSize)}>Date</Text>
+                 <MaterialIcons name="calendar-today" size={14} color={Colors.black} />
+              </View>
+            </Pressable>
+            <View style={[styles.tableStaticHeaderCell]}>
+              <Text style={styles.tableStaticHeaderText(fontSize)}>Workflow Name</Text>
             </View>
             {activeLabels.map((lbl, i) => {
               const isHidden = hiddenFields?.has(i);
@@ -57,16 +71,21 @@ const DataTable = React.memo(
               );
             })}
           </View>
-          {activeSeries.map((s, ri) => (
+          {hasData && activeSeries.map((s, ri) => (
             <View key={ri} style={[styles.tableRow, ri % 2 === 1 && styles.tableRowAlt]}>
-              <View style={[styles.tableCell, {width: WO_COL_W}]}>
+              <Pressable onPress={() => onWoCellPress?.(s)} style={[styles.tableCell, {width: WO_COL_W}]}>
                 <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
                   {s.workorder ?? '—'}
                 </Text>
-              </View>
+              </Pressable>
               <View style={[styles.tableCell, {width: DATE_COL_W}]}>
                 <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
                   {s.label}
+                </Text>
+              </View>
+              <View style={[styles.tableCell, {width: WORKFLOW_COL_W}]}>
+                <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
+                  {s.workflowname || '—'}
                 </Text>
               </View>
               {s.values.map((v, ci) => (
@@ -106,10 +125,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+    tableStaticHeaderCell: {
+      flexDirection: 'row',
+    paddingVertical: 6,
+    paddingHorizontal: 6,
+    borderBottomWidth:1,
+    borderRightWidth: 1,
+    borderRightColor: Colors.gray5,
+    borderBottomColor: Colors.gray5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 4,
+  },
   tableHeaderText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     color: Colors.white,
+    textAlign: 'center',
+  }),
+    tableStaticHeaderText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    color: Colors.black,
     textAlign: 'center',
   }),
   tableCell: {
@@ -127,4 +164,5 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     textAlign: 'center',
   }),
+  
 });

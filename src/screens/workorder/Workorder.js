@@ -252,6 +252,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           /* -------- initial sync -------- */
           if (!isInitialLogin) {
             const res = await workorderListAsync();
+            
             if (res?.data) {
               await insertOrReplaceBulkObjects(res.data);
             }

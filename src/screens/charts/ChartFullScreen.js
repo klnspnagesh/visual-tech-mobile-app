@@ -1,6 +1,7 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -10,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import Share from 'react-native-share';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {scale} from '../../utils/Responsive';
 import {useFontSize} from '../../components/FontSizeContext';
@@ -25,6 +26,7 @@ import LineUpIcon from '../../assets/Images/LineUp.svg';
 import ColumnChartIcon from '../../assets/Images/ColumnChart.svg';
 import PieChartIcon from '../../assets/Images/PieChart.svg';
 import {getEqptReportsHistoryAsync} from '../../services/EquipmentServices';
+import {getLabelWorkflowsByEquipmentId} from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
   BarChart,
   buildYLabels,
@@ -35,7 +37,13 @@ import {
   PieChart,
 } from './Charts';
 import DataTable from './DataTable';
+import TableViewHeader from './TableViewHeader';
+
 import ArrowIcon from '../../assets/Images/arrow.svg';
+import ChartDateSelector from './chartModals/ChartDateSelector';
+import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
+import {generateChartPdf} from './generateChartPdf';
+import ViewFormIcon from '../../assets/Images/View_Form_Icon.svg';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -44,15 +52,23 @@ const TOGGLE_ITEMS = [
 ];
 
 const ChartFullScreen = ({route, navigation}) => {
-  const {equipmentId, initialChartType, recordLabel} = route.params;
+  const {equipmentId, initialChartType, recordLabel, equipmentObject} = route.params;
   const {fontSize, iconSize} = useFontSize();
   const [chartType, setChartType] = useState(initialChartType ?? CHART_LINE);
   const [historyData, setHistoryData] = useState([]);
+  const [labelWorkflowMap, setLabelWorkflowMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [hiddenFields, setHiddenFields] = useState(new Set());
-  const [fromDate, setFromDate] = useState(new Date());
-  const [toDate, setToDate] = useState(new Date());
-  const [activePicker, setActivePicker] = useState(null);
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
+  const [dateModalVisible, setDateModalVisible] = useState(false);
+  const [woModalVisible, setWoModalVisible] = useState(false);
+  const [woFrom, setWoFrom] = useState('');
+  const [woTo, setWoTo] = useState('');
+  const [selectedWos, setSelectedWos] = useState([]);
+  const [fetchTrigger, setFetchTrigger] = useState(0);
+  const [generating, setGenerating] = useState(false);
+  const dateFilterRef = useRef({type: 'initial', fromDate: null, toDate: null, specificDates: [], fromWo: '', toWo: '', specificWos: []});
   const {height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const chartHeight = (height - insets.top - insets.bottom) * 0.6;
@@ -71,28 +87,29 @@ const ChartFullScreen = ({route, navigation}) => {
 
   useEffect(() => {
     if (!equipmentId) return;
+    getLabelWorkflowsByEquipmentId(equipmentId)
+      .then(labelMap => setLabelWorkflowMap(labelMap || {}))
+      .catch(() => {});
+  }, [equipmentId]);
+
+  useEffect(() => {
+    if (!equipmentId) return;
     setLoading(true);
-    getEqptReportsHistoryAsync(equipmentId)
+    const {type, fromDate: fd, toDate: td, specificDates: sd, fromWo: fw, toWo: tw, specificWos: sw} = dateFilterRef.current;
+    getEqptReportsHistoryAsync(equipmentId, {type, fromDate: fd, toDate: td, specificDates: sd, fromWo: fw, toWo: tw, specificWos: sw})
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setHistoryData(res.data);
+        } else {
+          setHistoryData([]);
+
         }
       })
       .catch(err => console.log('Reports fetch error', err))
       .finally(() => setLoading(false));
-  }, [equipmentId]);
+  }, [equipmentId, fetchTrigger]);
 
-  const filteredHistoryData = useMemo(() => {
-    const from = new Date(fromDate);
-    from.setHours(0, 0, 0, 0);
-    const to = new Date(toDate);
-    to.setHours(23, 59, 59, 999);
-    return historyData.filter(record => {
-      if (!record.created_date) return false;
-      const d = new Date(record.created_date);
-      return d >= from && d <= to;
-    });
-  }, [historyData, fromDate, toDate]);
+  const filteredHistoryData = historyData;
 
   const extraFieldKeys = useMemo(() => {
     const keySet = new Set();
@@ -125,9 +142,13 @@ const ChartFullScreen = ({route, navigation}) => {
           })()
         : `#${idx + 1}`;
       const workorder = record.sono ?? record.work_order_id ?? '';
-      return {label: dateLabel, workorder, values};
+      const workflowname =
+        labelWorkflowMap[String(record.work_order_id)] ??
+        record.workflow_name ??
+        '';
+      return {label: dateLabel, workorder, workflowname, work_order_id: record.work_order_id, values};
     });
-  }, [filteredHistoryData, extraFieldKeys]);
+  }, [filteredHistoryData, extraFieldKeys, labelWorkflowMap]);
 
   const activeIndices = useMemo(
     () =>
@@ -142,11 +163,26 @@ const ChartFullScreen = ({route, navigation}) => {
     [activeIndices, extraFieldKeys],
   );
 
+  const isViewDisabled = useMemo(
+    () => activeLabels.length > 0 && activeLabels.every((_, i) => hiddenFields.has(i)),
+    [activeLabels, hiddenFields],
+  );
+
+  const handleToggleView = useCallback(() => {
+    if (isViewDisabled) {
+      setHiddenFields(new Set());
+    } else {
+      setHiddenFields(new Set(activeLabels.map((_, i) => i)));
+    }
+  }, [isViewDisabled, activeLabels]);
+
   const activeSeries = useMemo(
     () =>
       parsedSeries.map(s => ({
         label: s.label,
         workorder: s.workorder,
+        workflowname: s.workflowname,
+        work_order_id: s.work_order_id,
         values: activeIndices.map(i => s.values[i]),
       })),
     [parsedSeries, activeIndices],
@@ -161,6 +197,9 @@ const ChartFullScreen = ({route, navigation}) => {
     () =>
       activeSeries.map(s => ({
         label: s.label,
+        workorder: s.workorder,
+        workflowname: s.workflowname,
+        work_order_id: s.work_order_id,
         values: s.values.filter((_, i) => !hiddenFields.has(i)),
       })),
     [activeSeries, hiddenFields],
@@ -197,20 +236,57 @@ const ChartFullScreen = ({route, navigation}) => {
     [chartType],
   );
 
-  const formatDate = useCallback(date => {
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
-    const yyyy = date.getFullYear();
-    return `${mm}/${dd}/${yyyy}`;
+  const availableDates = useMemo(
+    () =>
+      historyData
+        .filter(r => r.created_date)
+        .map(r => new Date(r.created_date)),
+    [historyData],
+  );
+
+  const handleDateApply = useCallback((type, newFrom, newTo, newSpecificDates) => {
+    dateFilterRef.current = {type, fromDate: newFrom, toDate: newTo, specificDates: newSpecificDates || [], fromWo: '', toWo: '', specificWos: []};
+    setFromDate(newFrom);
+    setToDate(newTo);
+    setDateModalVisible(false);
+    setFetchTrigger(t => t + 1);
   }, []);
 
-  const handleDateConfirm = useCallback(date => {
-    if (activePicker === 'from') setFromDate(date);
-    else if (activePicker === 'to') setToDate(date);
-    setActivePicker(null);
-  }, [activePicker]);
+  const handleWoApply = useCallback(({fromWo: fw, toWo: tw, selectedWos: sw}) => {
+    const swList = sw ?? [];
+    let woType = 'initial';
+    if (swList.length > 0) woType = 'workorder';
+    else if (fw || tw) woType = 'workorderrange';
+    dateFilterRef.current = {type: woType, fromDate: null, toDate: null, specificDates: [], fromWo: fw || '', toWo: tw || '', specificWos: swList};
+    setWoFrom(fw);
+    setWoTo(tw);
+    setSelectedWos(swList);
+    setWoModalVisible(false);
+    setFetchTrigger(t => t + 1);
+  }, []);
 
-  const handleDateCancel = useCallback(() => setActivePicker(null), []);
+  const handleExportPdf = useCallback(async () => {
+    if (generating) return;
+    setGenerating(true);
+    try {
+      const filePath = await generateChartPdf({chartTitle, activeLabels: chartActiveLabels, activeSeries: chartActiveSeries, recordLabel,equipmentObject});
+      await Share.open({url: `file://${filePath}`, type: 'application/pdf', failOnCancel: false});
+    } catch (err) {
+      Alert.alert('Error', 'Failed to generate PDF.');
+    } finally {
+      setGenerating(false);
+    }
+  }, [generating, chartTitle, chartActiveLabels, chartActiveSeries, recordLabel]);
+
+  const handleWoCellPress = useCallback((series) => {
+    const woObj = historyData.find(r => r.work_order_id === series.work_order_id);
+    if (woObj) {
+      setSelectedWos([woObj]);
+      setWoFrom('');
+      setWoTo('');
+    }
+    setWoModalVisible(true);
+  }, [historyData]);
 
 
   return (
@@ -221,6 +297,14 @@ const ChartFullScreen = ({route, navigation}) => {
              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
         <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
+        {historyData.length > 0 && (
+          <Pressable onPress={handleExportPdf} style={styles.pdfBtn} disabled={generating}>
+            {generating
+              ? <ActivityIndicator size="small" color={Colors.blue7} />
+              :  <ViewFormIcon width={27} height={27} />
+            }
+          </Pressable>
+        )}
         {historyData.length > 0 && (
           <View style={styles.toggleContainer}>
             {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
@@ -241,83 +325,54 @@ const ChartFullScreen = ({route, navigation}) => {
         )}
       </View>
 
-      {/* <View style={styles.dateRow}>
-        <Pressable
-          style={styles.dateField}
-          onPress={() => setActivePicker('from')}
-          activeOpacity={0.7}>
-          <Text style={styles.dateLabel(fontSize)}>From Date</Text>
-          <View style={styles.dateInputRow}>
-            <Text style={styles.dateValue(fontSize)}>{formatDate(fromDate)}</Text>
-            <MaterialIcons name="calendar-today" size={18} color={Colors.blue7} />
-          </View>
-        </Pressable>
-        <Pressable
-          style={styles.dateField}
-          onPress={() => setActivePicker('to')}
-          activeOpacity={0.7}>
-          <Text style={styles.dateLabel(fontSize)}>To Date</Text>
-          <View style={styles.dateInputRow}>
-            <Text style={styles.dateValue(fontSize)}>{formatDate(toDate)}</Text>
-            <MaterialIcons name="calendar-today" size={18} color={Colors.blue7} />
-          </View>
-        </Pressable>
-      </View>
-      <DateTimePickerModal
-        isVisible={activePicker !== null}
-        mode="date"
-        date={activePicker === 'from' ? fromDate : toDate}
-        onConfirm={handleDateConfirm}
-        onCancel={handleDateCancel}
-      /> */}
-
+     
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {loading ? (
           <View style={styles.loaderContainer}>
             <ActivityIndicator color={Colors.blue7}  size={30}/>
           </View>
-        ) : historyData.length === 0 ? (
-          <Text style={styles.noDataText(fontSize)}>No data available</Text>
         ) : (
           <>
-            {chartType === CHART_LINE && (
-              <LineChart
-                activeSeries={chartActiveSeries}
-                activeLabels={chartActiveLabels}
-                recordCount={recordCount}
-                yLabels={yLabels}
-                yMax={yMax}
-                fontSize={fontSize}
-                colors={chartSeriesColors}
-                chartHeight={chartHeight}
-                zoomEnabled
-              />
-            )}
-            {chartType === CHART_BAR && (
-              <BarChart
-                activeSeries={chartActiveSeries}
-                activeLabels={chartActiveLabels}
-                recordCount={recordCount}
-                fieldCount={fieldCount}
-                yLabels={yLabels}
-                yMax={yMax}
-                fontSize={fontSize}
-                colors={chartSeriesColors}
-                chartHeight={chartHeight}
-                zoomEnabled
-              />
-            )}
-            {chartType === CHART_PIE && (
-              <PieChart
-                activeSeries={chartActiveSeries}
-                activeLabels={chartActiveLabels}
-                fontSize={fontSize}
-                colors={chartSeriesColors}
-              />
-            )}
-            <View>
-              <Text style={styles.tableTitle}>Table View</Text>
-            </View>
+            { historyData.length === 0 ? (
+          <Text style={styles.noDataText(fontSize)}>No data available</Text>
+        ) : <View style={{minHeight: chartHeight}}>
+              {chartType === CHART_LINE && (
+                <LineChart
+                  activeSeries={chartActiveSeries}
+                  activeLabels={chartActiveLabels}
+                  recordCount={recordCount}
+                  yLabels={yLabels}
+                  yMax={yMax}
+                  fontSize={fontSize}
+                  colors={chartSeriesColors}
+                  chartHeight={chartHeight}
+                  zoomEnabled
+                />
+              )}
+              {chartType === CHART_BAR && (
+                <BarChart
+                  activeSeries={chartActiveSeries}
+                  activeLabels={chartActiveLabels}
+                  recordCount={recordCount}
+                  fieldCount={fieldCount}
+                  yLabels={yLabels}
+                  yMax={yMax}
+                  fontSize={fontSize}
+                  colors={chartSeriesColors}
+                  chartHeight={chartHeight}
+                  zoomEnabled
+                />
+              )}
+              {chartType === CHART_PIE && (
+                <PieChart
+                  activeSeries={chartActiveSeries}
+                  activeLabels={chartActiveLabels}
+                  fontSize={fontSize}
+                  colors={chartSeriesColors}
+                />
+              )}
+            </View>}
+            <TableViewHeader isViewDisabled={isViewDisabled} onToggle={handleToggleView} hasData={activeSeries.length > 0} />
             <DataTable
               activeSeries={activeSeries}
               activeLabels={activeLabels}
@@ -325,10 +380,40 @@ const ChartFullScreen = ({route, navigation}) => {
               hiddenFields={hiddenFields}
               onToggleField={toggleField}
               recordLabel={recordLabel}
+              onDateHeaderPress={() => setDateModalVisible(true)}
+              onWoHeaderPress={(series) => {
+                const wos = (series ?? [])
+                  .filter(s => s.work_order_id != null)
+                  .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
+                setSelectedWos(wos);
+                setWoFrom('');
+                setWoTo('');
+                setWoModalVisible(true);
+              }}
+              onWoCellPress={handleWoCellPress}
             />
           </>
         )}
       </ScrollView>
+      <ChartDateSelector
+        visible={dateModalVisible}
+        fromDate={fromDate}
+        toDate={toDate}
+        onApply={handleDateApply}
+        onClose={() => setDateModalVisible(false)}
+        fontSize={fontSize}
+        availableDates={availableDates}
+      />
+      <ChartWoRangeSelector
+        visible={woModalVisible}
+        fromWo={woFrom}
+        toWo={woTo}
+        selectedWos={selectedWos}
+        workOrders={historyData}
+        onApply={handleWoApply}
+        onClose={() => setWoModalVisible(false)}
+        fontSize={fontSize}
+      />
     </SafeAreaView>
   );
 };
@@ -358,6 +443,10 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black,
   }),
+  pdfBtn: {
+    padding: 6,
+    marginRight: 6,
+  },
   toggleContainer: {
     flexDirection: 'row',
     backgroundColor: Colors.gray5,
@@ -397,15 +486,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     alignSelf: 'center',
   }),
-  tableTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    marginBottom: 8,
-    textDecorationLine: 'underline',
-    padding: scale(4),
-    marginTop: scale(6),
-    marginLeft: 4,
-  },
   dateRow: {
     flexDirection: 'row',
     gap: 10,
