@@ -1,0 +1,352 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Keyboard,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import Colors from '../../../utils/Colors';
+import {
+  FontsFamily,
+  FontsValues,
+  increaseFontSize,
+  increaseIconSize,
+} from '../../../utils/Values';
+import { useFontSize } from '../../../components/FontSizeContext';
+import DynamicButton from '../../../components/DynamicButton';
+import CustomTextInputField from '../../../components/CustomTextInputField';
+import Icon from 'react-native-vector-icons/Ionicons';
+import CloseSVGIcon from '../../../assets/Images/CloseMain.svg';
+import SaveSVGIcon from '../../../assets/Images/save.svg';
+import CloseMainIcon from '../../../assets/Images/CloseOverlay.svg';
+import { scale } from '../../../utils/Responsive';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import MapModal from '../../../components/molecules/MapModal';
+
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+const PHONE_REGEX = /^[+\d][\d\s\-().]{6,19}$/;
+const EMPTY_ERRORS = { customerName: false, email: false, telephone: false, address: false };
+
+const CustomerCreation = ({ visible, onClose, onSave }) => {
+  const { fontSize, iconSize } = useFontSize();
+
+  const [customerName, setCustomerName] = useState('');
+  const [email, setEmail] = useState('');
+  const [telephone, setTelephone] = useState('');
+  const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [errors, setErrors] = useState(EMPTY_ERRORS);
+  const [defaultCustomer, setDefaultCustomer] = useState(null);
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+
+  const iconSizeValue = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+  const headerFontSize = useMemo(() => increaseFontSize(FontsValues.MEDIUM, fontSize), [fontSize]);
+  const locationIconSize = useMemo(() => increaseIconSize(20, iconSize), [iconSize]);
+  const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+
+  const resetFields = useCallback(() => {
+    setCustomerName('');
+    setEmail('');
+    setTelephone('');
+    setAddress('');
+    setLatitude('');
+    setLongitude('');
+    setErrors(EMPTY_ERRORS);
+    setDefaultCustomer(null);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    Keyboard.dismiss();
+    resetFields();
+    onClose();
+  }, [resetFields, onClose]);
+
+  const validate = useCallback(() => {
+    const nameErr = customerName.trim() === '';
+    const emailErr = email.trim() === '' || !EMAIL_REGEX.test(email.trim());
+    const telephoneErr = telephone.trim() === '' || !PHONE_REGEX.test(telephone.trim());
+    const addressErr = address.trim() === '' || address.trim().length < 5;
+    setErrors({ customerName: nameErr, email: emailErr, telephone: telephoneErr, address: addressErr });
+    return !nameErr && !emailErr && !telephoneErr && !addressErr;
+  }, [customerName, email, telephone, address]);
+
+  const handleSave = useCallback(() => {
+    Keyboard.dismiss();
+    if (!validate()) return;
+    onSave?.({ customerName, email, telephone, address, latitude, longitude });
+    resetFields();
+  }, [validate, onSave, customerName, email, telephone, address, latitude, longitude, resetFields]);
+
+  const handleMapSave = useCallback(({ address: mapAddress, latitude: lat, longitude: lng }) => {
+    if (mapAddress) setAddress(mapAddress);
+    if (lat) setLatitude(String(lat));
+    if (lng) setLongitude(String(lng));
+    setMapModalVisible(false);
+  }, []);
+
+  const handleMapModalClose = useCallback(() => setMapModalVisible(false), []);
+  const openMapModal = useCallback(() => setMapModalVisible(true), []);
+
+  const handleCustomerNameChange = useCallback((t) => {
+    setCustomerName(t);
+    if (t.trim()) setErrors(prev => ({ ...prev, customerName: false }));
+  }, []);
+
+  const handleEmailChange = useCallback((t) => {
+    setEmail(t.replace(/\s/g, ''));
+    setErrors(prev => ({ ...prev, email: false }));
+  }, []);
+
+  const handleTelephoneChange = useCallback((t) => {
+    setTelephone(t);
+    setErrors(prev => ({ ...prev, telephone: false }));
+  }, []);
+
+  const handleAddressChange = useCallback((t) => {
+    setAddress(t);
+    setErrors(prev => ({ ...prev, address: false }));
+  }, []);
+
+  const handleEmailBlur = useCallback(() => {
+    if (email.trim() !== '' && !EMAIL_REGEX.test(email.trim())) {
+      setErrors(prev => ({ ...prev, email: true }));
+    }
+  }, [email]);
+
+  const handleTelephoneBlur = useCallback(() => {
+    if (telephone.trim() !== '' && !PHONE_REGEX.test(telephone.trim())) {
+      setErrors(prev => ({ ...prev, telephone: true }));
+    }
+  }, [telephone]);
+
+  const handleAddressBlur = useCallback(() => {
+    if (address.trim() !== '' && address.trim().length < 5) {
+      setErrors(prev => ({ ...prev, address: true }));
+    }
+  }, [address]);
+
+  const LocationIcon = useCallback(() => (
+    <Pressable onPress={openMapModal} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+      <Icon
+        name="location-outline"
+        size={locationIconSize}
+        color={Colors.gray3}
+        style={styles.locationIcon}
+      />
+    </Pressable>
+  ), [openMapModal, locationIconSize]);
+
+  const mapLocation = useMemo(
+    () => latitude && longitude
+      ? { lat: parseFloat(latitude), lng: parseFloat(longitude), address }
+      : undefined,
+    [latitude, longitude, address],
+  );
+
+  const getDefaultCustomer = useCallback(() => {
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM customer WHERE interface_number = '*' AND sponsor_id = ? AND name ='COD'`,
+        [sponsor_id],
+        (_tx, results) => {
+          if (results.rows.length > 0) {
+            setDefaultCustomer(results.rows.item(0));
+          }
+        },
+        (_tx, error) => {
+          console.error('Default customer query error:', error);
+        },
+      );
+    });
+  }, []);
+
+  useEffect(() => {
+    if (visible) {
+      getDefaultCustomer();
+    }
+  }, [visible, getDefaultCustomer]);
+
+  useEffect(() => {
+    if (!defaultCustomer) return;
+    setCustomerName(defaultCustomer.name ?? '');
+    setEmail(defaultCustomer.email ?? '');
+    setTelephone(defaultCustomer.telephone ?? '');
+    setAddress(defaultCustomer.address ?? '');
+    setLatitude(defaultCustomer.latitude ?? '');
+    setLongitude(defaultCustomer.longitude ?? '');
+  }, [defaultCustomer]);
+
+  return (
+    <Modal
+      animationType="fade"
+      transparent
+      visible={visible}
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={handleClose}
+    >
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
+      >
+        <SafeAreaView style={styles.safeArea}>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={StyleSheet.absoluteFillObject} />
+          </TouchableWithoutFeedback>
+
+          <View style={styles.centerWrapper}>
+            <View style={styles.modalCard}>
+
+              <View style={styles.header}>
+                <Text style={styles.headerText(headerFontSize)}>
+                  Create Customer
+                </Text>
+                <Pressable onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <CloseMainIcon width={closeIconSize} height={closeIconSize}  />
+                </Pressable>
+              </View>
+
+              <View style={styles.body}>
+
+                <CustomTextInputField
+                  label="Customer Name"
+                  errorBorder={errors.customerName}
+                  value={customerName}
+                  onChangeText={handleCustomerNameChange}
+                  placeholder="Please enter customer name"
+                />
+                {errors.customerName && <Text style={styles.errorMsg}>Customer name is required</Text>}
+
+                <CustomTextInputField
+                  label="Email"
+                  errorBorder={errors.email}
+                  value={email}
+                  onChangeText={handleEmailChange}
+                  onBlur={handleEmailBlur}
+                  placeholder="Please enter email"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  multiline={false}
+                />
+                {errors.email && <Text style={styles.errorMsg}>{email.trim() === '' ? 'Email is required' : 'Enter a valid email address'}</Text>}
+
+                <CustomTextInputField
+                  label="Telephone"
+                  errorBorder={errors.telephone}
+                  value={telephone}
+                  onChangeText={handleTelephoneChange}
+                  onBlur={handleTelephoneBlur}
+                  placeholder="Please enter telephone number"
+                  keyboardType="phone-pad"
+                  multiline={false}
+                />
+                {errors.telephone && <Text style={styles.errorMsg}>{telephone.trim() === '' ? 'Telephone is required' : 'Enter a valid phone number'}</Text>}
+
+                <CustomTextInputField
+                  label="Address"
+                  errorBorder={errors.address}
+                  value={address}
+                  onChangeText={handleAddressChange}
+                  onBlur={handleAddressBlur}
+                  placeholder="Please enter address"
+                  rightIconRequire
+                  LogoComponent={LocationIcon}
+                />
+                {errors.address && <Text style={styles.errorMsg}>{address.trim() === '' ? 'Address is required' : 'Address must be at least 5 characters'}</Text>}
+
+                <View style={styles.footer}>
+                  <DynamicButton
+                    title="Cancel"
+                    Icon={CloseSVGIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleClose}
+                  />
+                  <DynamicButton
+                    title="Save"
+                    Icon={SaveSVGIcon}
+                    btnSizeValue={iconSizeValue}
+                    onPress={handleSave}
+                  />
+                </View>
+
+              </View>
+            </View>
+          </View>
+        </SafeAreaView>
+      </KeyboardAvoidingView>
+      <MapModal
+        visible={mapModalVisible}
+        onClose={handleMapModalClose}
+        location={mapLocation}
+        onMapSave={handleMapSave}
+      />
+    </Modal>
+  );
+};
+
+export default React.memo(CustomerCreation);
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  safeArea: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  centerWrapper: {
+    width: '90%',
+    maxWidth: 480,
+  },
+  modalCard: {
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: Colors.white,
+    elevation: 12,
+    shadowColor: Colors.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: scale(16),
+  },
+  headerText: (fontSize) => ({
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize,
+  }),
+  body: {
+    paddingHorizontal: scale(12),
+    paddingBottom: 16,
+  },
+  errorMsg: {
+    color: Colors.red,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    marginTop: 2,
+    marginLeft: 2,
+  },
+  locationIcon: {
+    marginRight: 10,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 18,
+  },
+});

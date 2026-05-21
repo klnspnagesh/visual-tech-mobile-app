@@ -58,7 +58,7 @@ const counterText =
             </Text>
             }
             <View
-                style={styles.fieldBoxView(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
+                style={getFieldBoxStyle(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
     )}
@@ -105,6 +105,16 @@ const counterText =
 })
  
  
+const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => ({
+    flexDirection: 'row',
+    borderColor: WorkFlowCustomTextInput ? Colors.bgColor : errorBorder ? Colors.red : '#ccc',
+    borderWidth: errorBorder ? 1.5 : 1,
+    borderRadius: 8,
+    backgroundColor: isDisabled ? Colors.gray5 : undefined,
+    position: 'relative',
+    ...(Platform.OS === 'ios' && { minHeight: 40, paddingTop: 6, paddingVertical: 10 }),
+});
+
 export default CustomTextInputField;
 const styles = StyleSheet.create({
     labelText: {
@@ -115,23 +125,8 @@ const styles = StyleSheet.create({
         marginVertical: 4,
     },
     requiredIconColor: {
-        color: "#f00"
+        color: Colors.red,
     },
-    fieldBoxView: (errorBorder, isDisabled,WorkFlowCustomTextInput) => ({
-        flexDirection: "row",
-        borderColor: WorkFlowCustomTextInput
-        ? Colors.bgColor
-        : errorBorder
-        ? "#f00"
-        : "#ccc",
-        borderWidth: 1,
-        borderRadius: 8,
-        backgroundColor: isDisabled ? Colors.gray5 : '',
-        position: 'relative',
-         minHeight: Platform.OS ==='ios' && 40,
-                paddingTop:Platform.OS ==='ios' && 6,
-                paddingVertical:Platform.OS ==='ios' &&10
-    }),
     rightIconView: {
         alignSelf: 'center',
         marginRight: 12,
