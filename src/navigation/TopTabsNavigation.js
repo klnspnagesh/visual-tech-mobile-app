@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, useWindowDimensions, Pressable } from 'react-native';
+import { View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
 import WorkFlow from '../screens/workflow/WorkFlow';
@@ -10,7 +10,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS, TOP_TABS_NAVIGATION } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -22,9 +22,9 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
-import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
-import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { SubNavigation } from '../navigation/SubNavigation';
+// import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
+// import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+// import { SubNavigation } from '../navigation/SubNavigation';
 import useLabourStore from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
@@ -33,18 +33,18 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, onReadOnlyPress }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress} />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, /*isReadOnly, onReadOnlyPress */ }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} /*isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress}*/ />
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, onReadOnlyPress }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, /*isReadOnly, onReadOnlyPress */ }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
         route={{ params }}
         navigation={navigation}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={onReadOnlyPress}
+        // isReadOnly={isReadOnly}
+        // onReadOnlyPress={onReadOnlyPress}
       />
     </View>
   );
@@ -75,55 +75,55 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const [title, setTitle] = useState(WORK_ORDER_DETAILS);
   const [params, setParams] = useState({});
 
-  const isReadOnly = params?.isReadOnly ?? false;
-  const prevAssignment = params?.prevAssignment ?? {};
-  const [guardModalVisible, setGuardModalVisible] = useState(false);
-  const handleReadOnlyPress = useCallback(() => setGuardModalVisible(true), []);
+  // const isReadOnly = params?.isReadOnly ?? false;
+  // const prevAssignment = params?.prevAssignment ?? {};
+  // const [guardModalVisible, setGuardModalVisible] = useState(false);
+  // const handleReadOnlyPress = useCallback(() => setGuardModalVisible(true), []);
 
 
-  const handleLunchStatusPush = async prevAssign => {
-    try {
-      const navWoData = await fetchDetails(
-        prevAssign?.work_order_id,
-        prevAssign?.customerId,
-        params?.interfacenumber,
-        prevAssign?.status || '',
-        prevAssign?.assignment_id,
-        prevAssign?.reference_type,
-      );
-      
-      const navAssignmentId = navWoData?.assignmentId;
-      if (navAssignmentId) {
-        const storeState = useWorkOrderListStore.getState();
-        const existsInStore = storeState.assignments[String(navAssignmentId)];
-        if (!existsInStore) {
-          storeState.addAssignmentWithDetails(navWoData);
-        }
-      }
-
-      SubNavigation({
-        to: TOP_TABS_NAVIGATION,
-        params: {
-          sono: navWoData?.id,
-          interfacenumber: navWoData?.interfacenumber,
-          custNo: prevAssign?.customerId,
-          customerName: navWoData?.Customer?.name,
-          customerDesc: navWoData?.Customer?.description || '',
-          cookies: '',
-          attachment: navWoData?.attachments,
-          woObject: navWoData,
-          woName: navWoData?.name || '',
-          screen: Strings.DETAILS,
-          assignmentId: navWoData?.assignmentId,
-        },
-        navigation,
-      });
-    } catch (error) {
-      console.error('Error navigating to previous assignment:', error);
-    } finally {
-      setGuardModalVisible(false);
-    }
-  };
+  // const handleLunchStatusPush = async prevAssign => {
+  //   try {
+  //     const navWoData = await fetchDetails(
+  //       prevAssign?.work_order_id,
+  //       prevAssign?.customerId,
+  //       params?.interfacenumber,
+  //       prevAssign?.status || '',
+  //       prevAssign?.assignment_id,
+  //       prevAssign?.reference_type,
+  //     );
+  //
+  //     const navAssignmentId = navWoData?.assignmentId;
+  //     if (navAssignmentId) {
+  //       const storeState = useWorkOrderListStore.getState();
+  //       const existsInStore = storeState.assignments[String(navAssignmentId)];
+  //       if (!existsInStore) {
+  //         storeState.addAssignmentWithDetails(navWoData);
+  //       }
+  //     }
+  //
+  //     SubNavigation({
+  //       to: TOP_TABS_NAVIGATION,
+  //       params: {
+  //         sono: navWoData?.id,
+  //         interfacenumber: navWoData?.interfacenumber,
+  //         custNo: prevAssign?.customerId,
+  //         customerName: navWoData?.Customer?.name,
+  //         customerDesc: navWoData?.Customer?.description || '',
+  //         cookies: '',
+  //         attachment: navWoData?.attachments,
+  //         woObject: navWoData,
+  //         woName: navWoData?.name || '',
+  //         screen: Strings.DETAILS,
+  //         assignmentId: navWoData?.assignmentId,
+  //       },
+  //       navigation,
+  //     });
+  //   } catch (error) {
+  //     console.error('Error navigating to previous assignment:', error);
+  //   } finally {
+  //     setGuardModalVisible(false);
+  //   }
+  // };
 
   const IS_LARGE_SCREEN = layout.width > 500;
 
@@ -255,10 +255,10 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress} />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress} />;
+          content = <WorkFlowComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
@@ -273,8 +273,8 @@ const renderScene = useCallback(
 
     return <View style={{ flex: 1 }}>{content}</View>;
   },
-  [params, navigation, isReadOnly, handleReadOnlyPress]
-);
+  [params, navigation, /*isReadOnly, handleReadOnlyPress*/
+]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -291,8 +291,8 @@ const renderScene = useCallback(
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
         customerNameField={customerNameField}
-        isReadOnly={isReadOnly}
-        onReadOnlyPress={handleReadOnlyPress}
+        // isReadOnly={isReadOnly}
+        // onReadOnlyPress={handleReadOnlyPress}
       />
 
       <TabView
@@ -316,7 +316,7 @@ const renderScene = useCallback(
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
               <View style={styles.statusBox}>
-                {isReadOnly ? (
+                {/* {isReadOnly ? (
                   <Pressable onPress={handleReadOnlyPress} style={{ width: '100%' }}>
                     <View pointerEvents="none">
                       <LabourStatusFilter
@@ -326,13 +326,13 @@ const renderScene = useCallback(
                       />
                     </View>
                   </Pressable>
-                ) : (
+                ) : ( */}
                   <LabourStatusFilter
                     initialParams={route?.params?.params ?? route?.params}
                     navigation={navigation}
                     onGoToWorkflow={goToWorkflowTab}
                   />
-                )}
+                {/* )} */}
               </View>
             )}
           </View>
@@ -349,7 +349,7 @@ const renderScene = useCallback(
           }
         />
       )}
-      {isReadOnly && guardModalVisible && (
+      {/* isReadOnly && guardModalVisible && (
         <LunchUpdateModal
           modalVisible={guardModalVisible}
           handleModal={() => setGuardModalVisible(false)}
@@ -358,7 +358,7 @@ const renderScene = useCallback(
           onSelectStatus={handleLunchStatusPush}
           isPrevAssignment={prevAssignment}
         />
-      )}
+      ) */}
     </View>
   );
 };

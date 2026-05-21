@@ -466,6 +466,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
         attachmentRecord?.attachment_id,
         recordToSave?.path_url,
         sasUrl,
+        recordToSave?.reference_id,
         thumbnailUrl,
       ).catch(e => console.error('[uploadToBlobDirect] updateAttachmentByUuid:', e));
       // Swing the pending attachment_link row to the real server ID.
