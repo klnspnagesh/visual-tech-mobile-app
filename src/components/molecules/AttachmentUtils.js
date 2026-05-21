@@ -135,7 +135,7 @@ export const resolveImageSource = (
   //     : `data:${attachment?.file_type};base64,${attachment.thumbnail}`;
   // }
 
-  // Local cache fallback
+  // Local cache fallback (mapped field name)
   else if (
     attachment?.local_file_path &&
     !attachment.local_file_path.endsWith('/undefined')
@@ -143,9 +143,30 @@ export const resolveImageSource = (
     uri = attachment.local_file_path;
   }
 
-  // Original fallback
+  // Local path fallback — raw DB rows use file_path / path_url instead of local_file_path
+  else if (
+    attachment?.file_path &&
+    !attachment.file_path.startsWith('http') &&
+    !attachment.file_path.endsWith('/undefined')
+  ) {
+    uri = attachment.file_path;
+  }
+  else if (
+    attachment?.path_url &&
+    !attachment.path_url.startsWith('http') &&
+    !attachment.path_url.endsWith('/undefined')
+  ) {
+    uri = attachment.path_url;
+  }
+
+  // Original fallback (mapped field name)
   else if (attachment?.original_file_path) {
     uri = attachment.original_file_path;
+  }
+
+  // Raw DB original fallback — Media Center uses raw DB rows where column is original_path_url
+  else if (attachment?.original_path_url) {
+    uri = attachment.original_path_url;
   }
 
   if (!uri) {

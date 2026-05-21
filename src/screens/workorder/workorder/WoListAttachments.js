@@ -76,18 +76,19 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       setwolistImages({ success: true, data: attachmentList, reason: '' });
     } else if (!isConnected) {
       // Offline
-      const workOrderId = TechData[0]?.work_order_id;
-      if (workOrderId && workOrderId !== 0 && TechData[0]?.reference_type !== notesTagsTypes.unapplied_time) {
+      const workOrderId = storedWoId || Number(woId);
+      if (workOrderId && workOrderId !== 0) {
         const localAttachments = await getAttachementsFromLocalDB(workOrderId);
         setwolistImages({ success: true, data: localAttachments, reason: '' });
       }
     } else if (hadAttachmentsFromParams.current) {
       // Previously loaded from params but list is now empty — preserve existing state
     } else {
-      if(TechData[0]?.work_order_id !== 0 && TechData[0]?.reference_type !==  notesTagsTypes.unapplied_time){
-      InteractionManager.runAfterInteractions(() => {
-        fetchImagesapi(TechData[0]?.work_order_id);
-      });
+      const workOrderId = storedWoId || Number(woId);
+      if (workOrderId && workOrderId !== 0) {
+        InteractionManager.runAfterInteractions(() => {
+          fetchImagesapi(workOrderId);
+        });
       }
     }
   }, [attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);

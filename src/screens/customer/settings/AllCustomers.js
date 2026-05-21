@@ -104,9 +104,10 @@ const getDefaultCustomer = () => {
  const getCustomersList = async () => {
   setLoading(true);
    try {
-     const response = await getAllExistedCustomers();
-     setCustomerList(response);
-     setFilteredCustomerList(response);
+     const allExistedCustomers = await getAllExistedCustomers();
+     const removeDefault = allExistedCustomers?.filter((customer)=> customer?.interface_number !== '*')
+     setCustomerList(removeDefault);
+     setFilteredCustomerList(removeDefault);
    } catch (e) {
      console.error('Initial customer load error:', e);
    } finally {
@@ -116,6 +117,9 @@ const getDefaultCustomer = () => {
 
 useEffect(() => {
   getDefaultCustomer();
+  if(!isConnected){
+    getCustomersList();
+  }
   }, []);
 
   const customerExistorNot = async item => {

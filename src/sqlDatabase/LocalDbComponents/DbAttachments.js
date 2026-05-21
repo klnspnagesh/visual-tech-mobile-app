@@ -1,5 +1,4 @@
-﻿import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
-import db from '../../sqlDatabase/SqliteMainDb';
+﻿import db from '../../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
 import {
   ACCEPT,
@@ -402,13 +401,10 @@ export const getAttachmentDetails = async (
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                let content_type_compressed = null;
 
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
-                } else if (isLocalPath) {
-                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
 
                 if (path_url !== null) {
@@ -420,9 +416,7 @@ export const getAttachmentDetails = async (
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
-                    thumbnail: isLocalPath && content_type_compressed
-                      ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
                   });
@@ -471,12 +465,9 @@ export const getAttachmentDetailsByFilename = async (
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                let content_type_compressed = null;
                 if (isVideoFile) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
-                } else if (isLocalPath) {
-                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
 
                 if (path_url !== null) {
@@ -488,9 +479,7 @@ export const getAttachmentDetailsByFilename = async (
                     file_type: file_type,
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
-                    thumbnail: isLocalPath && content_type_compressed
-                      ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: id,
                   });
                 }
@@ -579,12 +568,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                let content_type_compressed = null;
                 if (isVideoFile) {
                   sasUrl = !isConnected ? attachment.original_path_url : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
-                } else if (isLocalPath) {
-                  content_type_compressed = await ReadFilesFromLocalStorage(path_url);
                 }
 
                 if (path_url !== null) {
@@ -598,9 +584,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     reference_type: attachment.reference_type,
                     reference_id: attachment.reference_id,
                     created_date: attachment.created_date,
-                    thumbnail: isLocalPath && content_type_compressed
-                      ? `data:${file_type};base64,${content_type_compressed}`
-                      : attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
                   });
                 }

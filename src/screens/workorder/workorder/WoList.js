@@ -833,13 +833,14 @@ const HeaderName = () => {
                 )}
                 <View style={{marginTop: 4}}>
                   <WoListAttachments
+                    assignId={assignId}
+                    woId={item?.work_order_id}
                     attachmentList={item?.attachments}
                     data={item}
                     imageViewExpanded={imageViewExpanded}
                     setimageViewExpanded={setimageViewExpanded}
                     navigation={navigation}
                     HandleAttachCount={HandleAttachCount}
-
                   />
                 </View>
               </View>

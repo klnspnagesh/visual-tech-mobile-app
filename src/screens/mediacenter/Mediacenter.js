@@ -501,7 +501,7 @@ const renderDocumentItem = () => (
       data: expanded.docs ? [{}] : [],
         count: documentView?.length,
     },
-  ], [expanded, memoryBoardNote]);
+  ], [expanded, memoryBoardNote, galleryAttachments, documentView]);
 
   const renderItem = ({ item, section }) => {
     switch (section.key) {

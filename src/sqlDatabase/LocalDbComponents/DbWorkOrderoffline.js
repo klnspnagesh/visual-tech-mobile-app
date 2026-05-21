@@ -920,7 +920,7 @@ export const getadditionalFields = (wono, additionalFields) => {
               const updatedValue = workOrderDetails[fieldName] ?? '';
 
               return {...field, value: updatedValue};
-            });
+            })?.sort((a, b) => (a?.order ?? a?.field_id ?? Infinity) - (b?.order ?? b?.field_id ?? Infinity));
 
             resolve(updatedFields);
           } else {

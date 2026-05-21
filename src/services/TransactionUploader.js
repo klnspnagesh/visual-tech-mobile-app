@@ -118,7 +118,8 @@ console.log('Processing:4', transaction.transaction_id);
           clientUuid,
           transType,
           transaction.table_name,
-          transaction?.transaction_data
+          transaction?.transaction_data,
+          transaction?.request_uri,
         );
       }catch(err){
         console.log(err,'transactionUploader_console')

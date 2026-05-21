@@ -5,7 +5,6 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
 import THeader from './THeader';
 import DynamicAccordion from './DynamicAccordion';
-import {ReadFilesFromLocalStorage} from '../../services/LocalDeviceStorage';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
@@ -83,13 +82,12 @@ const DbTransaction = ({navigation}) => {
       ),
     );
 
-    // Handle attachments separately because of thumbnail generation
     await fetchTableData(
       TransactionTable_Values.SELECT_Attachment,
       'Attachments',
-      async item => ({
+      item => ({
         ...item,
-        thumbnail: await ReadFilesFromLocalStorage(item.path_url),
+        thumbnail: item.thumbnail_url || item.original_path_url || item.path_url,
       }),
     );
 
