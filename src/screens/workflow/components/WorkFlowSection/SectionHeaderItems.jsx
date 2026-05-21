@@ -183,8 +183,12 @@ const [showDots, setShowDots] = React.useState(false);
 
     const handleNewTagPush = useCallback((tag) => {
         const updateWorkflowArray  = useWorkflowDataStore.getState().updateWorkflowArray;
-        updateWorkflowArray(Number(workorderworkflowId), "tags", (tags) => {
-            const tagExisted = tags.some(i => i?.tag_id === tag?.id);
+
+        updateWorkflowArray(workorderworkflowId, "tags", (tags) => {
+            const tagId = String(tag?.id ?? '');
+            const tagExisted = tags.some(i =>
+                String(i?.tag_id ?? '') === tagId || String(i?.id ?? '') === tagId
+            );
             return tagExisted ? tags : [...tags, tag];
         });
 

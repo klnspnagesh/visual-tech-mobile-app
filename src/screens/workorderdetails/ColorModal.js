@@ -189,7 +189,7 @@ const ColorModal = ({
           onNewTagPush(fakeRes);
         }
 
-        if (workorderworkflowId) {
+        if (workorderworkflowId && typeof onNewTagPushWorkFlow === 'function') {
           onNewTagPushWorkFlow(fakeRes);
         }
         handleClearAction();
