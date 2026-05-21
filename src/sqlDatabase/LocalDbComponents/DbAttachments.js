@@ -710,12 +710,12 @@ export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, ori
   });
 };
 
-export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, thumbnail_url = null) => {
+export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPathUrl, refId, thumbnail_url = null) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ? WHERE id = ?',
-        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), String(uuid)],
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id = ?',
+        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid)],
         (_, result) => resolve(result),
         (_, error) => { reject(error); return true; },
       );

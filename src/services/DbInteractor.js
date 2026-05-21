@@ -1606,6 +1606,21 @@ const updateDependcyEndPointsEquipment = async (clientUuid, serverId) => {
               } else {
                 continue;
               }
+            } else if (transData?.table_name === 'attachment') {
+              let json;
+              try {
+                json = JSON.parse(transData?.transaction_data || '{}');
+              } catch (err) {
+                continue;
+              }
+              if (
+                json?.reference_type !== notesTagsTypes.equipment ||
+                String(json?.reference_id) !== String(clientUuid)
+              ) {
+                continue;
+              }
+              requestUrl = transData?.request_uri?.replace(clientUuid, String(serverId));
+              transaction_data = JSON.stringify({ ...json, reference_id: serverId });
             } else {
               continue;
             }
