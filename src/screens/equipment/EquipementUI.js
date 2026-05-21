@@ -65,7 +65,6 @@ import {
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import {
-  ReadFilesFromLocalStorage,
   storeLocalDeviceAttachments,
 } from '../../services/LocalDeviceStorage';
 import db from '../../sqlDatabase/SqliteMainDb';
@@ -215,8 +214,6 @@ getAttachmentByWoId,
 
                   for (let i = 0; i < results.rows.length; i++) {
                     let rowItem = results.rows.item(i);
-                    const content_type_compressed =
-                      await ReadFilesFromLocalStorage(rowItem.path_url);
                     woEqptAttachments.push({
                       attachment_name: rowItem?.file_name,
                       attachment_type: rowItem?.file_type,
@@ -228,7 +225,7 @@ getAttachmentByWoId,
                       reference_type: rowItem?.reference_type,
                       reference_id: rowItem?.reference_id,
                       technician_id: rowItem?.technician_id,
-                      thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
+                      thumbnail: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
                       file_path: rowItem?.path_url,
                       original_file_path: rowItem?.original_path_url,
                       workorder_id: rowItem?.work_order_id,
