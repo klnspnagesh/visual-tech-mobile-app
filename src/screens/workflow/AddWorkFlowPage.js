@@ -421,7 +421,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
       // 1️⃣ Collect workflow IDs to remove
       const removeIds = willBeRemovedWorkflows?.map(
-        (w) => MathTruncHandler(w.work_order_workflow_id)
+        (w) => MathTruncStringHandler(w.work_order_workflow_id)
       );
 
       // 2️⃣ Handle removal operations (DB cleanup / sync)
