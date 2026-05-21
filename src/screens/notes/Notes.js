@@ -503,6 +503,11 @@ const Notes = ({route, navigation}) => {
         )}
       </View>
       <View style={NotesStyles.flaListView}>
+        {noteList?.length === 0 && search?.length > 0 && (
+          <View style={{justifyContent: 'center', alignItems: 'center', paddingTop: 32}}>
+            <Text>No notes found</Text>
+          </View>
+        )}
         <FlatList
           data={noteList?.sort((a, b) => b.note_id - a.note_id)}
           keyExtractor={item => item.note_id}

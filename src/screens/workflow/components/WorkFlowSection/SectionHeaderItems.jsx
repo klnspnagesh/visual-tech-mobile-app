@@ -28,6 +28,7 @@ import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 
 const SectionHeaderItems = ({
@@ -205,7 +206,7 @@ const [showDots, setShowDots] = React.useState(false);
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
 
         updateWorkflowArray(woWfId, "tags", (tags) =>
-            tags.filter(tag => Number(tag.id) !== Number(tagId))
+            tags.filter(tag => MathTruncStringHandler(tag.id) !== MathTruncStringHandler(tagId))
         );
     }, []);
 
