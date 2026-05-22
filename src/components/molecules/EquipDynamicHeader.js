@@ -92,6 +92,7 @@ const EquipDynamicHeader = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
 const [uploadProgress, setUploadProgress] = React.useState(0);
   const [uploadSpeed, setUploadSpeed] = React.useState(0);
+  const [compressionProgress, setCompressionProgress] = React.useState(0);
   const [isVideoUploading, setIsVideoUploading] = React.useState(false);
   const [uploadMediaLabel, setUploadMediaLabel] = React.useState('video');
   const [cameraSwitch, setcameraSwitch] = React.useState(false);
@@ -194,6 +195,7 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
     setIsVideoUploading(false);
     setUploadProgress(0);
     setUploadSpeed(0);
+    setCompressionProgress(0);
   };
   
 const handleMediaCaptured = async (video, type) => {
@@ -228,6 +230,7 @@ const handleMediaCaptured = async (video, type) => {
       {
         onProgress: p => { up.target = p; },
         onSpeed:    s => { currentSpeed = s; },
+        onCompressionProgress: p => setCompressionProgress(p),
       },
     );
 
@@ -302,6 +305,10 @@ const handleimgChange = async (
   _companyId,
 ) => {
   if (inpObj?.type?.includes('video/')) {
+    setUploadMediaLabel('video');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    setCompressionProgress(0);
     handleMediaCaptured(inpObj, 'video');
     return;
   }
@@ -576,6 +583,17 @@ const handleimgChange = async (
         uploadProgress={uploadProgress}
         uploadSpeed={uploadSpeed}
         uploadMediaLabel={uploadMediaLabel}
+        compressionProgress={compressionProgress}
+        onPrepareVideo={preparing => {
+          if (preparing) {
+            setUploadMediaLabel('video');
+            setIsVideoUploading(true);
+            setUploadProgress(0);
+            setCompressionProgress(0);
+          } else {
+            setIsVideoUploading(false);
+          }
+        }}
       />)}
 
       {cameraModalVisible && (
@@ -600,6 +618,7 @@ const handleimgChange = async (
   progress={uploadProgress}
   speed={uploadSpeed}
   mediaLabel={uploadMediaLabel}
+  compressionProgress={compressionProgress}
 />
     </View>
   );

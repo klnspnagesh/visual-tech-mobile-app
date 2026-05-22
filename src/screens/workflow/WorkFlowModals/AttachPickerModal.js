@@ -51,6 +51,8 @@ const AttachPickerModal = ({
   uploadProgress,
   uploadSpeed = 0,
   uploadMediaLabel = 'video',
+  compressionProgress = 0,
+  onPrepareVideo,
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -75,13 +77,25 @@ await new Promise(resolve => setTimeout(resolve, 300));
           break;
 
  case PickerTypes.DOCUMENT: {
+  // Signal the header to show "Preparing video" in its VideoUploadProgressModal.
+  // State must live in the header — AttachPickerModal unmounts when the sheet
+  // closes, so any local state here would be destroyed before it could render.
+  // By setting this BEFORE launchImageLibrary, the header's modal is already
+  // rendered when the user returns from the gallery picker, covering the
+  // Android file-copy phase where launchImageLibrary blocks.
+  onPrepareVideo?.(true);
+  handleAttachPickerModal();
+
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
     selectionLimit: 10,
     includeBase64: false,
   });
 
-  if (galleryAttach.didCancel) break;
+  if (galleryAttach.didCancel) {
+    onPrepareVideo?.(false);
+    break;
+  }
 
   // Filter out assets with no URI — these are cloud-only Google Photos that
   // failed to load (common when offline and the photo is not downloaded to device)
@@ -90,6 +104,7 @@ await new Promise(resolve => setTimeout(resolve, 300));
   const cloudSkipped = allAssets.length - assets.length;
 
   if (assets.length === 0) {
+    onPrepareVideo?.(false);
     if (!isConnected && allAssets.length === 0) {
       Alert.alert(
         'No Photos Available',
@@ -112,28 +127,45 @@ await new Promise(resolve => setTimeout(resolve, 300));
     assets = assets.slice(0, 10);
   }
 
-  // Small delay so iOS unmounts modal
-  await new Promise(resolve => setTimeout(resolve, 300));
-  setLoading(true);
+  const videoAssets    = assets.filter(a => a.type?.includes('video/'));
+  const nonVideoAssets = assets.filter(a => !a.type?.includes('video/'));
 
+  // Video assets: handleimgChange in the header takes over isVideoUploading
+  // from onPrepareVideo seamlessly — both set it to true.
+  for (const asset of videoAssets) {
+    await PostAttachmentMedia({
+      ...asset,
+      fileCopyUri: asset.uri,
+      name: asset.fileName,
+    });
+  }
+
+  // If no videos were selected (images only), reset the preparing state
+  if (videoAssets.length === 0) {
+    onPrepareVideo?.(false);
+  }
+
+  // Non-video assets: show loading spinner in-place
   const results = { success: [], failed: [] };
-
-  try {
-    for (const asset of assets) {
-      try {
-        await PostAttachmentMedia({
-          ...asset,
-          fileCopyUri: asset.uri,
-          name: asset.fileName,
-        });
-        results.success.push(asset.fileName || asset.name || 'file');
-      } catch (error) {
-        console.error(`Failed: ${asset.fileName}`, error?.message);
-        results.failed.push(asset.fileName || asset.name || 'file');
+  if (nonVideoAssets.length > 0) {
+    setLoading(true);
+    try {
+      for (const asset of nonVideoAssets) {
+        try {
+          await PostAttachmentMedia({
+            ...asset,
+            fileCopyUri: asset.uri,
+            name: asset.fileName,
+          });
+          results.success.push(asset.fileName || asset.name || 'file');
+        } catch (error) {
+          console.error(`Failed: ${asset.fileName}`, error?.message);
+          results.failed.push(asset.fileName || asset.name || 'file');
+        }
       }
+    } finally {
+      setLoading(false);
     }
-  } finally {
-    setLoading(false);
   }
 
   if (results.failed.length > 0) {
@@ -142,9 +174,6 @@ await new Promise(resolve => setTimeout(resolve, 300));
       `${results.success.length} uploaded successfully.\n${results.failed.length} failed: ${results.failed.join(', ')}`,
     );
   }
-
-  handleAttachPickerModal();
-  closeModal();
 
   break;
  }
@@ -396,12 +425,7 @@ case PickerTypes.PICKERAUDIO:
             </View>
           </View>
         </Pressable>
-         <VideoUploadProgressModal
-          visible={isVideoUploading}
-          progress={uploadProgress}
-          speed={uploadSpeed}
-          mediaLabel={uploadMediaLabel}/>
-      </Modal>
+       </Modal>
     </View>
   );
 };

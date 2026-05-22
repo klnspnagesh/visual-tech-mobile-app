@@ -69,6 +69,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [videoSwitch, setVideoSwitch] = useState(false);
  const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadSpeed, setUploadSpeed] = useState(0);
+  const [compressionProgress, setCompressionProgress] = useState(0);
   const [collapsableValue, setcollapsableValue] = useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     useState(false);
@@ -145,6 +146,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     setIsVideoUploading(false);
     setUploadProgress(0);
     setUploadSpeed(0);
+    setCompressionProgress(0);
   };
  
 const handleMediaCaptured = async (video, type) => {
@@ -179,6 +181,7 @@ const handleMediaCaptured = async (video, type) => {
       {
         onProgress: p => { up.target = p; },
         onSpeed:    s => { currentSpeed = s; },
+        onCompressionProgress: p => setCompressionProgress(p),
       },
     );
 
@@ -289,6 +292,10 @@ const handleMediaCaptured = async (video, type) => {
     _companyId,
   ) => {
     if (inpObj?.type?.includes('video/')) {
+      setUploadMediaLabel('video');
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      setCompressionProgress(0);
       handleMediaCaptured(inpObj, 'video');
       return;
     }
@@ -649,6 +656,17 @@ const closeSyncErrorModal = () => {
           uploadProgress={uploadProgress}
           uploadSpeed={uploadSpeed}
           uploadMediaLabel={uploadMediaLabel}
+          compressionProgress={compressionProgress}
+          onPrepareVideo={preparing => {
+            if (preparing) {
+              setUploadMediaLabel('video');
+              setIsVideoUploading(true);
+              setUploadProgress(0);
+              setCompressionProgress(0);
+            } else {
+              setIsVideoUploading(false);
+            }
+          }}
         />)}
  
         <CameraModal
@@ -685,6 +703,7 @@ const closeSyncErrorModal = () => {
   progress={uploadProgress}
   speed={uploadSpeed}
   mediaLabel={uploadMediaLabel}
+  compressionProgress={compressionProgress}
 />
 
     </>

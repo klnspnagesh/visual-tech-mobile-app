@@ -63,7 +63,7 @@ const getValidUri = (path) => {
 };
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
-const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles }) => {
+const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
@@ -103,8 +103,10 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles 
             <Text style={styles.tapText}>Tap to open file</Text>
           </View>
         </Pressable>
+      ) : isActive ? (
+        <VideoComponent activeObject={item} isActive={isCurrentPage} />
       ) : (
-        <VideoComponent activeObject={item} freezeFrame={true} />
+        <View style={{ flex: 1, backgroundColor: "#000" }} />
       )}
     </View>
   );
@@ -120,6 +122,7 @@ const AttachmentPager = memo(({
   navigation,
   openPdf,
   openFiles,
+  currentIndex,
 }) => (
   <PagerView
     ref={pagerRef}
@@ -136,6 +139,8 @@ const AttachmentPager = memo(({
         navigation={navigation}
         openPdf={openPdf}
         openFiles={openFiles}
+        isActive={Math.abs(index - currentIndex) <= 1}
+        isCurrentPage={index === currentIndex}
       />
     ))}
   </PagerView>
@@ -561,6 +566,7 @@ export const WoListImageScreen = memo((props) => {
           navigation={navigation}
           openPdf={openPdf}
           openFiles={openFiles}
+          currentIndex={currentIndex}
         />
 
         {Footer}

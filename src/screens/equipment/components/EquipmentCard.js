@@ -27,6 +27,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  PDFCOMVIEW,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -561,18 +562,23 @@ const EquipmentCard = ({
     } catch (error) { }
   };
   const showPdfFun = async data => {
-    if (data?.file_type?.includes(PDF)) {
-      FileViewer.open(data?.original_file_path)
-        .then(() => { })
-        .catch(error => { });
-    }
+    const path = data?.local_file_path || data?.original_file_path;
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation: navigation,
+      params: {
+        fileName: data?.attachment_name || '',
+        filePath: path,
+        action: 'view',
+      },
+    });
   };
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
     }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-          FileViewer.open(it?.path_url || it?.file_path)
+          FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
             .catch(error => { });
         } 

@@ -137,9 +137,9 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     };
   }, [fullscreen, paused]);
  
-  // useEffect(() => {
-  //   if (!isActive) setPaused(true);
-  // }, [isActive]);
+  useEffect(() => {
+    if (!isActive) setPaused(true);
+  }, [isActive]);
  
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;
@@ -193,18 +193,46 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       return next;
     });
  
+// Gate: don't compute (and thus don't load) the source until this page
+// is first made active. Adjacent pre-mounted pages would otherwise all
+// issue network requests simultaneously, starving the current video.
+const [sourceReady, setSourceReady] = useState(false);
+// Tracks when a local-file attempt failed (e.g. file deleted after data wipe)
+// so the next source computation falls back to the remote SAS URL.
+const [localFailed, setLocalFailed] = useState(false);
+
+useEffect(() => {
+  if (isActive && !sourceReady) setSourceReady(true);
+}, [isActive]);
+
+// Reset local-failed flag whenever the item changes
+useEffect(() => {
+  setLocalFailed(false);
+}, [activeObject]);
+
 const source = useMemo(() => {
-  // Original file path should already contain the local path from initial download
-  // No need for complex online/offline logic
-  let uri =
-    activeObject?.original_file_path?.trim() ||
-    activeObject?.file_path?.trim() ||
-    activeObject?.original_path_url?.trim() ||
-    activeObject?.path_url?.trim();
-  
+  if (!sourceReady) return null;
+
+  // Prefer a local file path (original_path_url stores the locally-cached
+  // copy from originalWoDownLoadAttachments or the post-upload local copy).
+  const candidates = [
+    activeObject?.original_file_path?.trim(),
+    activeObject?.file_path?.trim(),
+    activeObject?.original_path_url?.trim(),
+    activeObject?.path_url?.trim(),
+  ].filter(Boolean);
+
+  const localPath = candidates.find(p =>
+    p.startsWith("file://") ||
+    p.startsWith("content://") ||
+    (p.startsWith("/") && !p.startsWith("//"))
+  );
+  const remotePath = candidates.find(p => p.startsWith("http"));
+
+  // After a data wipe the local copy may be gone — fall back to streaming.
+  let uri = (!localFailed && localPath) ? localPath : (remotePath || localPath || candidates[0]);
   if (!uri) return null;
 
-  // Normalize URI for platform
   if (Platform.OS === "android") {
     uri = uri.replace(/^file:\/+/, "file://");
     uri = uri.replace(/^content:\/+/, "content://");
@@ -212,18 +240,16 @@ const source = useMemo(() => {
       uri = `file://${uri}`;
   }
 
-  if (Platform.OS === "ios" && uri.startsWith("/") && !uri.startsWith("file://")) {
-    // uri = `file://${uri}`; // Uncomment if needed
-  }
+  return { uri };
+}, [activeObject, sourceReady, localFailed]);
 
-  if (uri) {
+useEffect(() => {
+  if (source) {
     setHasError(false);
     setIsLoading(true);
     setPaused(true);
   }
-
-  return { uri };
-}, [activeObject]); // Removed isConnected - no longer needed
+}, [source]);
  
   const retryVideo = useCallback(() => {
     setHasError(false);
@@ -361,7 +387,13 @@ const source = useMemo(() => {
       playWhenInactive
       ignoreSilentSwitch="ignore"
       controls={false}
- 
+      bufferConfig={{
+        minBufferMs: 1000,
+        maxBufferMs: 5000,
+        bufferForPlaybackMs: 500,
+        bufferForPlaybackAfterRebufferMs: 1000,
+      }}
+
       onLoadStart={() => setIsLoading(true)}
  
       onLoad={(e) => {
@@ -386,8 +418,26 @@ const source = useMemo(() => {
       }}
  
       onError={() => {
-        setHasError(true);
-        setIsLoading(false);
+        const currentUri = source?.uri;
+        const isLocalUri = currentUri && (
+          currentUri.startsWith("file://") ||
+          currentUri.startsWith("content://") ||
+          (currentUri.startsWith("/") && !currentUri.startsWith("//"))
+        );
+        const hasRemote = [
+          activeObject?.original_file_path,
+          activeObject?.file_path,
+          activeObject?.original_path_url,
+          activeObject?.path_url,
+        ].some(p => p?.startsWith("http"));
+
+        if (isLocalUri && hasRemote && !localFailed) {
+          // Local copy is gone (e.g. after data wipe) — retry with remote URL
+          setLocalFailed(true);
+        } else {
+          setHasError(true);
+          setIsLoading(false);
+        }
       }}
     />
   );

@@ -218,13 +218,14 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
         const parsed = JSON.parse(raw);
         const originalFields = parsed.filter(item => !item?.additional);
 
-        const equipRequiredItems = originalFields?.filter(item =>
-          route?.params?.type === 'Add'
+        const equipRequiredItems = originalFields?.filter(item => {
+          if (!item?.master_field || item.master_field.trim() === '') return false;
+          return route?.params?.type === 'Add'
             ? item?.create && item?.required
             : route?.params?.type === 'Edit'
               ? item?.edit && item?.required
-              : false,
-        );
+              : false;
+        });
 
         const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
         if (!isValidationPassed) {
