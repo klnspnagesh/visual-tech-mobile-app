@@ -298,6 +298,7 @@ export const insertWorkOrderOfflineDb = (
   technician_code,
   assignment_id
 ) => {
+  const new_work_order_created_date = new Date().toISOString()
   try {
     return new Promise(async (resolve, reject) => {
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -403,7 +404,7 @@ export const insertWorkOrderOfflineDb = (
                   woitem.description,
                   woitem.call_type_code,
                   woitem.customer_id,
-                  woitem.created_date,
+                  woitem.created_date || new_work_order_created_date,
                   woitem.telephone,
                   woitem.work_order_id,
                   woitem.contact_id === null ? 0 : woitem.contact_id,
@@ -437,10 +438,10 @@ export const insertWorkOrderOfflineDb = (
                   woitem.extra_field_28,
                   woitem.extra_field_29,
                   woitem.extra_field_30,
-                  woitem.created_date,
+                  woitem.created_date || new_work_order_created_date,
                   woitem.user_id,
                   0,
-                  woitem.created_date,
+                  woitem.created_date || new_work_order_created_date,
                   woitem.reason,
                   transID,
                   woitem.work_order_type,
