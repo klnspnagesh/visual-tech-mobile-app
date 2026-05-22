@@ -117,6 +117,7 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadSpeed, setUploadSpeed] = useState(0);
+  const [compressionProgress, setCompressionProgress] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const [workOrderName, setWorkOrderName] = useState('');
@@ -337,6 +338,7 @@ const DynamicHeader = ({
     setIsVideoUploading(false);
     setUploadProgress(0);
     setUploadSpeed(0);
+    setCompressionProgress(0);
   };
 
   const handleMediaCaptured = async (video, type) => {
@@ -374,6 +376,7 @@ const DynamicHeader = ({
         {
           onProgress: p => { up.target = p; },
           onSpeed:    s => { currentSpeed = s; },
+          onCompressionProgress: p => setCompressionProgress(p),
         },
       );
 
@@ -423,6 +426,11 @@ const DynamicHeader = ({
     _companyId,
   ) => {
     if (inpObj?.type?.includes('video/')) {
+      // Set modal visible immediately so it appears before the async chain runs
+      setUploadMediaLabel('video');
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      setCompressionProgress(0);
       handleMediaCaptured(inpObj, 'video');
       return true;
     }
@@ -808,6 +816,17 @@ const closeSyncErrorModal = () => {
         uploadProgress={uploadProgress}
         uploadSpeed={uploadSpeed}
         uploadMediaLabel={uploadMediaLabel}
+        compressionProgress={compressionProgress}
+        onPrepareVideo={preparing => {
+          if (preparing) {
+            setUploadMediaLabel('video');
+            setIsVideoUploading(true);
+            setUploadProgress(0);
+            setCompressionProgress(0);
+          } else {
+            setIsVideoUploading(false);
+          }
+        }}
       />)}
 
       {cameraModalVisible && (<CameraModal
@@ -844,6 +863,7 @@ const closeSyncErrorModal = () => {
   progress={uploadProgress}
   speed={uploadSpeed}
   mediaLabel={uploadMediaLabel}
+  compressionProgress={compressionProgress}
 />
  {messageModalVisible &&
              <PartsCancelDiscardModal

@@ -514,7 +514,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
 // Unified upload function for media and video
 const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {}) => {
-  const { isVideo = false, maxSizeMB = 1500, onSpeed = null } = options;
+  const { isVideo = false, maxSizeMB = 1500, onSpeed = null, onCompressionProgress = null } = options;
   const cleanOriginal = localUri.startsWith('file://') ? localUri.slice(7) : localUri;
 
   if (isVideo) {
@@ -530,8 +530,12 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     if (isVideo) {
       const stat = await RNFS.stat(cleanOriginal);
       const fileSizeMB = stat.size / (1024 * 1024);
-      if (fileSizeMB > 80) {
-        compressedUri = await Video.compress(localUri, { compressionMethod: 'auto' });
+      if (fileSizeMB > 30) {
+        compressedUri = await Video.compress(
+          localUri,
+          { compressionMethod: 'auto' },
+          (p) => onCompressionProgress?.(Math.round(p * 100)),
+        );
       }
     } else {
       const isImage = /\.(jpg|jpeg|png|heic|webp)$/i.test(localUri.split('?')[0]);
@@ -672,7 +676,28 @@ try {
       reference_id: attachmentRecord?.reference_id ?? MathTruncStringHandler(meta.reference_id),
       reference_type: attachmentRecord?.reference_type ?? meta.reference_type,
     };
-    await insertAttachment(recordToSave, recordToSave.path_url, sasUrl, thumbnailUrl)
+
+    // For videos: instead of deleting the compressed file (done in finally),
+    // move it to DocumentDirectory so VideoComponent can play it instantly
+    // from local storage rather than streaming from Azure on every open.
+    let localVideoPath = null;
+    if (isVideo && compressedUri) {
+      const srcPath = compressedUri.startsWith('file://') ? compressedUri.slice(7) : compressedUri;
+      const destName = `video_${attachmentRecord?.attachment_id || uuid}.mp4`;
+      const destPath = `${RNFS.DocumentDirectoryPath}/${destName}`;
+      try {
+        await RNFS.moveFile(srcPath, destPath);
+        localVideoPath = `file://${destPath}`;
+        compressedUri = null; // already moved — skip deletion in finally
+      } catch (moveErr) {
+        console.warn('[_uploadAttachmentToBlob] Could not persist local video copy:', moveErr?.message);
+        // compressedUri stays set → finally block will clean it up
+      }
+    }
+
+    // Store local path as original_path_url so VideoComponent reads locally;
+    // fall back to Azure SAS URL if local copy could not be persisted.
+    await insertAttachment(recordToSave, recordToSave.path_url, localVideoPath || sasUrl, thumbnailUrl)
       .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachment:', e));
 
     const linksToSave =
@@ -709,10 +734,10 @@ export const uploadMediaToBlob = async (localUri, meta, onProgress) => {
   return _uploadAttachmentToBlob(localUri, meta, onProgress, { isVideo: false });
 };
 
-export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, maxSizeMB = 1500 } = {}) => {
+export const uploadVideoToBlob = async (videoPath, meta, { onProgress, onSpeed, maxSizeMB = 1500, onCompressionProgress = null } = {}) => {
   const { isConnected } = await NetInfo.fetch();
   if (!isConnected) return _buildPendingRecord(videoPath, { ...meta, is_video: true });
-  return _uploadAttachmentToBlob(videoPath, meta, onProgress, { isVideo: true, maxSizeMB, onSpeed });
+  return _uploadAttachmentToBlob(videoPath, meta, onProgress, { isVideo: true, maxSizeMB, onSpeed, onCompressionProgress });
 };
 
 /**

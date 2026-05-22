@@ -147,10 +147,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
 
   const showPdfFun = async data => {
-    const path = data?.path_url || data?.file_path;
-    // FileViewer.open(path)
-    //   .then(() => {})
-    //   .catch(error => {});
+    const path = data?.local_file_path || data?.original_file_path;
     try {
       SubNavigation({
         to: PDFCOMVIEW,
@@ -407,7 +404,7 @@ const NavigateToImage = (it, index, list) => {
   if (isPdf(it?.file_type)) {
     showPdfFun(it);
   } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-    FileViewer.open(it?.path_url || it?.file_path).catch(() => {});
+    FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => {});
   } else {
     navigation.navigate("WoListImageScreen", {
       activeObject: it,
