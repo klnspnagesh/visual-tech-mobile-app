@@ -23,25 +23,45 @@ const formatSpeed = (bps) => {
   return '< 1 KB/s';
 };
 
-export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLabel = 'video' }) {
+export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLabel = 'video', compressionProgress = 0 }) {
   const animatedProgress = useRef(new Animated.Value(0)).current;
   const spinAnim         = useRef(new Animated.Value(0)).current;
   const spinLoopRef      = useRef(null);
+  // Tracks whether this upload included a compression phase so we can map
+  // compression (0-50%) + upload (50-100%) into a single continuous arc.
+  const didCompressRef   = useRef(false);
 
-  const isPreparing = progress === 0;
-  const isDone      = progress >= 100;
+  const isCompressing = compressionProgress > 0 && progress === 0;
+  const isPreparing   = compressionProgress === 0 && progress === 0;
+  const isDone        = progress >= 100;
 
-  // ── Animate progress arc ──────────────────────────────────────────────
+  useEffect(() => {
+    if (compressionProgress > 0) didCompressRef.current = true;
+  }, [compressionProgress]);
+
+  // Reset compression tracking when modal is dismissed
+  useEffect(() => {
+    if (!visible) didCompressRef.current = false;
+  }, [visible]);
+
+  // Unified 0-100% progress:
+  //   With compression  → compression maps to 0-50%, upload maps to 50-100%
+  //   Without compression → upload maps directly to 0-100%
+  const overallProgress = didCompressRef.current
+    ? (isCompressing ? compressionProgress / 2 : 50 + progress / 2)
+    : progress;
+
+  // ── Animate unified progress arc ─────────────────────────────────────
   useEffect(() => {
     Animated.timing(animatedProgress, {
-      toValue: progress,
+      toValue: overallProgress,
       duration: 350,
       easing: Easing.out(Easing.ease),
       useNativeDriver: false,
     }).start();
-  }, [progress]);
+  }, [overallProgress]);
 
-  // ── Spinner for preparing state ───────────────────────────────────────
+  // ── Spinner for preparing state only ─────────────────────────────────
   useEffect(() => {
     if (isPreparing) {
       spinLoopRef.current = Animated.loop(
@@ -76,7 +96,7 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
       transparent
       animationType="fade"
       statusBarTranslucent
-      presentationStyle="overFullScreen"  
+      presentationStyle="overFullScreen"
     >
       <View style={styles.backdrop}>
         <View style={styles.card}>
@@ -103,26 +123,22 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
                     strokeWidth={7}
                     strokeLinecap="round"
                     strokeDasharray={`48 ${CIRCUMFERENCE - 48}`}
-                    rotation={-90}
-                    originX={SIZE / 2}
-                    originY={SIZE / 2}
+                    transform={`rotate(-90, ${SIZE / 2}, ${SIZE / 2})`}
                   />
                 </Svg>
               </Animated.View>
             )}
 
-            {/* Progress arc */}
+            {/* Single blue progress arc — covers both compression and upload */}
             {!isPreparing && (
               <View style={styles.svgAbs}>
                 <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-                  {/* Track */}
                   <Circle
                     cx={SIZE / 2} cy={SIZE / 2} r={RADIUS}
                     fill="none"
                     stroke="#e5e7eb"
                     strokeWidth={7}
                   />
-                  {/* Fill */}
                   <AnimatedCircle
                     cx={SIZE / 2} cy={SIZE / 2} r={RADIUS}
                     fill="none"
@@ -131,9 +147,7 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
                     strokeLinecap="round"
                     strokeDasharray={CIRCUMFERENCE}
                     strokeDashoffset={strokeDashoffset}
-                    rotation={-90}
-                    originX={SIZE / 2}
-                    originY={SIZE / 2}
+                    transform={`rotate(-90, ${SIZE / 2}, ${SIZE / 2})`}
                   />
                 </Svg>
               </View>
@@ -148,7 +162,7 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
               ) : (
                 <>
                   <Text style={styles.percentNum}>
-                    {Math.round(progress)}
+                    {Math.round(overallProgress)}
                   </Text>
                   <Text style={styles.percentSign}>%</Text>
                 </>
@@ -161,6 +175,8 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
           <Text style={styles.title}>
             {isPreparing
               ? `Preparing ${mediaLabel}`
+              : isCompressing
+              ? `Processing ${mediaLabel}`
               : isDone
               ? 'Upload complete'
               : `Uploading ${mediaLabel}`}
@@ -170,6 +186,8 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
           <Text style={styles.subtitle}>
             {isPreparing
               ? 'Getting ready…'
+              : isCompressing
+              ? 'Reducing file size…'
               : isDone
               ? 'Saved successfully'
               : formatSpeed(speed)}

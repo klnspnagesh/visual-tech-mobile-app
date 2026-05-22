@@ -577,6 +577,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                   attachmentArray.push({
                     file_path: path_url,
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    // Expose the raw DB value so VideoComponent can prefer a local
+                    // cached copy (file:// or /path) over the remote SAS URL.
+                    original_path_url: attachment.original_path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
