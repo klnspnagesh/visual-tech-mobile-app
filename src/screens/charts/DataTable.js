@@ -28,13 +28,13 @@ const DataTable = React.memo(
         <View>
           <View style={styles.tableRow}>
             
-            {/* <Pressable onPress={() => onWoHeaderPress?.(activeSeries) }> */}
+            <Pressable onPress={() => onWoHeaderPress?.(activeSeries) }>
              
               <View style={[styles.tableStaticHeaderCell, {width: WO_COL_W}]}>
                 <Text style={styles.tableStaticHeaderText(fontSize)}>Work Order</Text>
                 <MaterialIcons name="arrow-drop-down" size={16} color={Colors.black} />
               </View>
-            {/* </Pressable> */}
+            </Pressable>
             <Pressable onPress={onDateHeaderPress}>
               <View style={[styles.tableStaticHeaderCell, {width: DATE_COL_W}]}>
                
