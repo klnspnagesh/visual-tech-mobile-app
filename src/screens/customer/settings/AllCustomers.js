@@ -504,18 +504,17 @@ const loadMoreCustomers = async () => {
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
         </View>
-        <View style={styles.preogressIndicator}>
-          {onCustomerPress &&
-            <ActivityIndicator size="small" color={Colors.blue7} />
-          }
-        </View>
+        {/* <View style={styles.preogressIndicator} /> */}
         <Pressable
           onPress={() => setCreateCustomerVisible(true)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.plusIconWrapper}
         >
-            <SaveSVGIcon width={closeIconSize} height={closeIconSize}  />
-          {/* <Icon name="add-circle-outline" size={increaseIconSize(26, iconSize)} color={Colors.blue7} /> */}
+          {onCustomerPress ? (
+            <ActivityIndicator size="small" color={Colors.blue7} />
+          ) : (
+            <SaveSVGIcon width={closeIconSize} height={closeIconSize} />
+          )}
         </Pressable>
       </View>
 
@@ -623,12 +622,17 @@ const styles = StyleSheet.create({
   iconView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    padding: 5,
   },
   addcust: {
     flex: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    marginHorizontal: 6,
+    paddingVertical: 4,
   },
   addcustText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -780,7 +784,8 @@ leftSection: {
 plusIconWrapper: {
   justifyContent: 'center',
   alignItems: 'center',
-  // paddingHorizontal: 4,
+  borderRadius: 8,
+  padding: 5,
 },
 
 });

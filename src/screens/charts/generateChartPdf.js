@@ -2,6 +2,7 @@ import {PDFDocument, StandardFonts, rgb, degrees} from 'pdf-lib';
 import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
 import {SERIES_COLORS} from '../../utils/Colors';
+import {getUserFromStorageAsync} from '../../services/LocalStorage';
 
 // ─── Colours ──────────────────────────────────────────────────────────────────
 // Convert app hex strings → pdf-lib rgb (0–1 scale) so PDF matches the charts.
@@ -281,6 +282,48 @@ function drawPieChart(page, boxX, opts) {
   });
 }
 
+// ─── Footer ───────────────────────────────────────────────────────────────────
+function drawFooter(page, font) {
+  const text = 'Powered by 9Pack Software';
+  const size = 7;
+  const textWidth = text.length * 4.1;
+  page.drawText(text, {
+    x: (PW - textWidth) / 2,
+    y: 10,
+    size,
+    font,
+    color: C_GRAY,
+  });
+}
+
+function drawVendorLogo(page, logoImage) {
+  if (!logoImage) return;
+  const maxH = 28;
+  const maxW = 80;
+  const {width: iw, height: ih} = logoImage.scale(1);
+  const scale = Math.min(maxH / ih, maxW / iw, 1);
+  const w = iw * scale;
+  const h = ih * scale;
+  page.drawImage(logoImage, {x: M, y: 6, width: w, height: h});
+}
+
+async function loadVendorLogo(pdfDoc) {
+  try {
+    const logoPath = await getUserFromStorageAsync('companyLogo');
+    if (!logoPath) return null;
+    const exists = await RNFS.exists(logoPath);
+    if (!exists) return null;
+    const b64 = await RNFS.readFile(logoPath, 'base64');
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const lower = logoPath.toLowerCase();
+    return lower.endsWith('.png')
+      ? await pdfDoc.embedPng(bytes)
+      : await pdfDoc.embedJpg(bytes);
+  } catch {
+    return null;
+  }
+}
+
 // ─── Table helpers ────────────────────────────────────────────────────────────
 const C_STATIC_HDR = rgb(0.93, 0.93, 0.93); // neutral bg for fixed columns
 
@@ -332,6 +375,7 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   const pdfDoc = await PDFDocument.create();
   const font   = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const bold   = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const logoImage = await loadVendorLogo(pdfDoc);
 
   // Derive yMax / yLabels from data
   const allVals = activeSeries.flatMap(s => s.values);
@@ -368,6 +412,9 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   drawBarChart (page1, chBoxX(1), chartOpts);
   drawPieChart (page1, chBoxX(2), chartOpts);
 
+  drawFooter(page1, font);
+  drawVendorLogo(page1, logoImage);
+
   // Table on page 1
   drawTHeader(page1, T1_TOP, widths, activeLabels, bold);
   let rowIdx = 0;
@@ -382,6 +429,8 @@ export async function generateChartPdf({chartTitle, activeLabels, activeSeries, 
   // ── Overflow pages ────────────────────────────────────────────────────────
   while (rowIdx < activeSeries.length) {
     const page = pdfDoc.addPage([PW, PH]);
+    drawFooter(page, font);
+    drawVendorLogo(page, logoImage);
     drawTHeader(page, T2_TOP, widths, activeLabels, bold);
     let top = T2_TOP - HDR_H;
     const endR = Math.min(rowIdx + R2_MAX, activeSeries.length);

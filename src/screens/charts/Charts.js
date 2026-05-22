@@ -1,8 +1,14 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {ScrollView, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from 'react-native-svg';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import {runOnJS, useSharedValue} from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedProps,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import Colors, {SERIES_COLORS} from '../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -15,6 +21,7 @@ const PAD_RIGHT = 8;
 const PAD_BOTTOM = 44;
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
+const ANIM_DURATION = 1000;
 
 export const CHART_LINE = 'line';
 export const CHART_BAR = 'bar';
@@ -27,11 +34,13 @@ export const buildYLabels = yMax => {
 };
 
 const polarToCartesian = (cx, cy, r, angleDeg) => {
+  'worklet';
   const rad = ((angleDeg - 90) * Math.PI) / 180;
   return {x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad)};
 };
 
 const buildPiePath = (cx, cy, r, startAngle, endAngle) => {
+  'worklet';
   const s = polarToCartesian(cx, cy, r, startAngle);
   const e = polarToCartesian(cx, cy, r, endAngle);
   const largeArc = endAngle - startAngle > 180 ? 1 : 0;
@@ -94,6 +103,48 @@ const YAxis = React.memo(({yLabels, rightEdgeX, plotH}) => (
   </>
 ));
 
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedG = Animated.createAnimatedComponent(G);
+
+const PIE_EXPLODE_OFFSET = 12;
+
+// Each pie slice sweeps clockwise from its start angle as the overall progress advances.
+// When isSelected is true the slice slides outward along its mid-angle direction.
+const AnimatedPieSlice = React.memo(({pieCx, pieCy, pieR, startAngle, endAngle, color, sweepProgress, midAngle, isSelected}) => {
+  const offsetProgress = useSharedValue(0);
+
+  useEffect(() => {
+    offsetProgress.value = withTiming(isSelected ? 1 : 0, {duration: 300, easing: Easing.out(Easing.quad)});
+  }, [isSelected]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const txFinal = PIE_EXPLODE_OFFSET * Math.cos(((midAngle - 90) * Math.PI) / 180);
+  const tyFinal = PIE_EXPLODE_OFFSET * Math.sin(((midAngle - 90) * Math.PI) / 180);
+
+  const animProps = useAnimatedProps(() => {
+    const swept = sweepProgress.value * 360;
+    if (swept <= startAngle) return {d: `M ${pieCx} ${pieCy}`, opacity: 0};
+    const visibleEnd = Math.min(endAngle, swept);
+    const safeEnd =
+      endAngle - startAngle >= 359.9 && visibleEnd >= endAngle
+        ? startAngle + 359.9
+        : visibleEnd;
+    const tx = txFinal * offsetProgress.value;
+    const ty = tyFinal * offsetProgress.value;
+    return {d: buildPiePath(pieCx + tx, pieCy + ty, pieR, startAngle, safeEnd), opacity: 1};
+  });
+  return <AnimatedPath animatedProps={animProps} fill={color} />;
+});
+
+// Each bar grows from the baseline up to its final height
+const AnimatedBar = React.memo(({progress, x, finalY, barW, barH, color}) => {
+  const animProps = useAnimatedProps(() => ({
+    height: barH * progress.value,
+    y: finalY + barH * (1 - progress.value),
+  }));
+  return <AnimatedRect animatedProps={animProps} x={x} width={barW} fill={color} rx={2} />;
+});
+
 export const LineChart = React.memo(
   ({activeSeries, activeLabels, recordCount, yLabels, yMax, fontSize, colors, chartHeight: chartHeightProp, zoomEnabled = false}) => {
     const {width, height} = useWindowDimensions();
@@ -105,6 +156,14 @@ export const LineChart = React.memo(
     const [isPinching, setIsPinching] = useState(false);
     const savedScale = useSharedValue(1);
     const currentScale = useSharedValue(1);
+    const progress = useSharedValue(0);
+
+    useEffect(() => {
+      progress.value = 0;
+      progress.value = withTiming(1, {duration: ANIM_DURATION, easing: Easing.out(Easing.cubic)});
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const seriesAnimProps = useAnimatedProps(() => ({opacity: progress.value}));
 
     const onLayout = useCallback(e => {
       setContainerWidth(e.nativeEvent.layout.width);
@@ -169,6 +228,7 @@ export const LineChart = React.memo(
       setTooltip(hit);
     }, [activeLabels, colors, activeSeries, xPos, plotH, safeYMax]);
 
+    // Axes and labels are static — no animation needed
     const svgBody = useMemo(() => (
       <>
         <YAxis yLabels={yLabels} rightEdgeX={chartWidth - PAD_RIGHT} plotH={plotH} />
@@ -190,39 +250,44 @@ export const LineChart = React.memo(
             </SvgText>
           );
         })}
-        {activeLabels.map((_, si) => {
-          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
-          const points = activeSeries.map((s, i) => ({
-            x: xPos(i),
-            y: PAD_TOP + plotH - ((s.values?.[si] ?? 0) / safeYMax) * plotH,
-          }));
-          const curvePath = points.reduce((d, p, i) => {
-            if (i === 0) return `M ${p.x} ${p.y}`;
-            return `${d} L ${p.x} ${p.y}`;
-          }, '');
-          return (
-            <G key={`s-${si}`}>
-              <Path
-                d={curvePath}
-                fill="none"
-                stroke={color}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              {activeSeries.map((s, i) => {
-                const v = s.values?.[si] ?? 0;
-                if (v === 0) return null;
-                const y = PAD_TOP + plotH - (v / safeYMax) * plotH;
-                return (
-                  <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
-                );
-              })}
-            </G>
-          );
-        })}
       </>
-    ), [yLabels, chartWidth, plotH, activeSeries, xPos, chartHeight, activeLabels, colors, safeYMax]);
+    ), [yLabels, chartWidth, plotH, activeSeries, xPos, chartHeight]);
+
+    // Series paths and dots are wrapped in AnimatedG for the fade-in
+    const seriesDataJSX = useMemo(() =>
+      activeLabels.map((_, si) => {
+        const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+        const points = activeSeries.map((s, i) => ({
+          x: xPos(i),
+          y: PAD_TOP + plotH - ((s.values?.[si] ?? 0) / safeYMax) * plotH,
+        }));
+        const curvePath = points.reduce((d, p, i) => {
+          if (i === 0) return `M ${p.x} ${p.y}`;
+          return `${d} L ${p.x} ${p.y}`;
+        }, '');
+        return (
+          <G key={`s-${si}`}>
+            <Path
+              d={curvePath}
+              fill="none"
+              stroke={color}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            {activeSeries.map((s, i) => {
+              const v = s.values?.[si] ?? 0;
+              if (v === 0) return null;
+              const y = PAD_TOP + plotH - (v / safeYMax) * plotH;
+              return (
+                <Circle key={`dot-${i}`} cx={xPos(i)} cy={y} r={3} fill={color} />
+              );
+            })}
+          </G>
+        );
+      }),
+      [activeLabels, colors, activeSeries, xPos, plotH, safeYMax],
+    );
 
     const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
     if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
@@ -236,6 +301,9 @@ export const LineChart = React.memo(
           bounces={false}>
           <Svg width={chartWidth} height={chartHeight} onPress={handleSvgPress}>
             {svgBody}
+            <AnimatedG animatedProps={seriesAnimProps}>
+              {seriesDataJSX}
+            </AnimatedG>
             <ChartTooltip tooltip={tooltip} svgWidth={chartWidth} padLeft={PAD_LEFT} padRight={PAD_RIGHT} />
           </Svg>
         </ScrollView>
@@ -259,10 +327,16 @@ export const BarChart = React.memo(
     const [isPinching, setIsPinching] = useState(false);
     const savedScale = useSharedValue(1);
     const currentScale = useSharedValue(1);
+    const progress = useSharedValue(0);
     const chartHeight = chartHeightProp ?? (isLandscape
       ? height - insets.top - insets.bottom
       : CHART_HEIGHT);
     const plotH = chartHeight - PAD_TOP - PAD_BOTTOM;
+
+    useEffect(() => {
+      progress.value = 0;
+      progress.value = withTiming(1, {duration: ANIM_DURATION, easing: Easing.out(Easing.cubic)});
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const pinchGesture = useMemo(() =>
       Gesture.Pinch()
@@ -318,6 +392,7 @@ export const BarChart = React.memo(
       setTooltip(hit);
     }, [activeLabels, colors, activeSeries, groupW, seriesCount, barW, plotH, safeYMax]);
 
+    // Axes and labels are static — bars are rendered separately with animation
     const svgBody = useMemo(() => (
       <>
         {yLabels.map((val, i) => {
@@ -353,26 +428,32 @@ export const BarChart = React.memo(
             </SvgText>
           );
         })}
-        {activeLabels.flatMap((_, si) => {
-          const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
-          return activeSeries.map((s, i) => {
-            const v = s.values?.[si] ?? 0;
-            const groupX = PAD_LEFT + i * groupW + groupW / 2;
-            const totalW = seriesCount * (barW + BAR_GAP);
-            const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
-            const barH = (v / safeYMax) * plotH;
-            const y = PAD_TOP + plotH - barH;
-            return (
-              <Rect
-                key={`bar-${si}-${i}`}
-                x={x} y={y} width={barW} height={barH}
-                fill={color} rx={2}
-              />
-            );
-          });
-        })}
       </>
-    ), [yLabels, plotH, svgW, activeSeries, groupW, chartHeight, activeLabels, colors, seriesCount, barW, safeYMax]);
+    ), [yLabels, plotH, svgW, activeSeries, groupW, chartHeight]);
+
+    // Each bar is an AnimatedBar that grows upward from the baseline
+    const animatedBarsJSX = activeLabels.flatMap((_, si) => {
+      const color = colors?.[si] ?? SERIES_COLORS[si % SERIES_COLORS.length];
+      return activeSeries.map((s, i) => {
+        const v = s.values?.[si] ?? 0;
+        const groupX = PAD_LEFT + i * groupW + groupW / 2;
+        const totalW = seriesCount * (barW + BAR_GAP);
+        const x = groupX - totalW / 2 + si * (barW + BAR_GAP);
+        const barH = (v / safeYMax) * plotH;
+        const finalY = PAD_TOP + plotH - barH;
+        return (
+          <AnimatedBar
+            key={`bar-${si}-${i}`}
+            progress={progress}
+            x={x}
+            finalY={finalY}
+            barW={barW}
+            barH={barH}
+            color={color}
+          />
+        );
+      });
+    });
 
     const hasData = activeSeries.some(s => s.values?.some(v => v !== 0 && v != null));
     if (recordCount === 0 || !hasData) return <NoData fontSize={fontSize} />;
@@ -385,6 +466,7 @@ export const BarChart = React.memo(
           showsHorizontalScrollIndicator={false}>
           <Svg width={svgW} height={chartHeight} onPress={handleSvgPress}>
             {svgBody}
+            {animatedBarsJSX}
             <ChartTooltip tooltip={tooltip} svgWidth={svgW} padLeft={PAD_LEFT} padRight={PAD_RIGHT} />
           </Svg>
         </ScrollView>
@@ -400,7 +482,8 @@ export const BarChart = React.memo(
 export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, colors}) => {
   const cx = 120, cy = 120, r = 100, pieH = 260;
   const svgW = cx * 2 + 10;
-  const [tooltip, setTooltip] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const progress = useSharedValue(0);
 
   const sliceData = (activeLabels ?? [])
     .map((label, fi) => ({
@@ -409,6 +492,14 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
       fi,
     }))
     .filter(d => d.total > 0);
+
+  useEffect(() => {
+    if (sliceData.length === 0) return;
+    progress.value = 0;
+    progress.value = withTiming(1, {duration: ANIM_DURATION, easing: Easing.out(Easing.cubic)});
+  }, [sliceData.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const labelsAnimProps = useAnimatedProps(() => ({opacity: progress.value}));
 
   const total = sliceData.reduce((s, d) => s + d.total, 0) || 1;
   let currentAngle = 0;
@@ -430,6 +521,7 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
       total: d.total,
       lx,
       ly,
+      midAngle,
       startAngle,
       endAngle: currentAngle,
     };
@@ -442,16 +534,16 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
     const dy = tapY - cy;
     const dist = Math.sqrt(dx * dx + dy * dy);
     if (dist > r) {
-      setTooltip(null);
+      setSelectedIndex(null);
       return;
     }
     let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
     if (angle < 0) angle += 360;
-    const hit = slices.find(s => angle >= s.startAngle && angle < s.endAngle);
-    if (hit) {
-      setTooltip({cx: hit.lx, tipY: hit.ly, date: `${hit.pct}%`, value: hit.total, field: hit.label, color: hit.color});
+    const hitIndex = slices.findIndex(s => angle >= s.startAngle && angle < s.endAngle);
+    if (hitIndex !== -1) {
+      setSelectedIndex(prev => (prev === hitIndex ? null : hitIndex));
     } else {
-      setTooltip(null);
+      setSelectedIndex(null);
     }
   }, [slices]);
 
@@ -462,8 +554,29 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
     <View style={styles.pieRow}>
       <Svg width={svgW} height={pieH} onPress={handleSvgPress}>
         {slices.length === 1 ? (
-          <G>
-            <Circle cx={cx} cy={cy} r={r} fill={slices[0].color} />
+          <AnimatedPieSlice
+            pieCx={cx} pieCy={cy} pieR={r}
+            startAngle={0} endAngle={359.9}
+            midAngle={0}
+            color={slices[0].color}
+            sweepProgress={progress}
+            isSelected={selectedIndex === 0}
+          />
+        ) : (
+          slices.map((s, i) => (
+            <AnimatedPieSlice
+              key={`p-${i}`}
+              pieCx={cx} pieCy={cy} pieR={r}
+              startAngle={s.startAngle} endAngle={s.endAngle}
+              midAngle={s.midAngle}
+              color={s.color}
+              sweepProgress={progress}
+              isSelected={selectedIndex === i}
+            />
+          ))
+        )}
+        <AnimatedG animatedProps={labelsAnimProps}>
+          {slices.length === 1 ? (
             <SvgText
               x={cx}
               y={cy}
@@ -473,13 +586,8 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
               fontFamily={FontsFamily.SOFIAPROBOLD}>
               {slices[0].pct}%
             </SvgText>
-          </G>
-        ) : (
-          <G>
-            {slices.map((s, i) => (
-              <Path key={`p-${i}`} d={s.path} fill={s.color} />
-            ))}
-            {slices.map((s, i) =>
+          ) : (
+            slices.map((s, i) =>
               parseFloat(s.pct) >= 5 ? (
                 <SvgText
                   key={`t-${i}`}
@@ -492,16 +600,17 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
                   {s.pct}%
                 </SvgText>
               ) : null,
-            )}
-          </G>
-        )}
-        <ChartTooltip tooltip={tooltip} svgWidth={svgW} padLeft={0} padRight={0} />
+            )
+          )}
+        </AnimatedG>
       </Svg>
       <View style={styles.legend}>
         {slices.map((s, i) => (
           <View key={i} style={styles.legendItem}>
             <View style={[styles.legendDot, {backgroundColor: s.color}]} />
-            <Text style={styles.legendText(fontSize)}>{s.label}</Text>
+            <View style={[selectedIndex === i && {borderBottomWidth: 2, borderBottomColor: s.color, paddingBottom: 3, marginTop: 4}]}>
+              <Text style={styles.legendText(fontSize)}>{s.label}</Text>
+            </View>
           </View>
         ))}
       </View>

@@ -43,7 +43,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {generateChartPdf} from './generateChartPdf';
-import ViewFormIcon from '../../assets/Images/View_Form_Icon.svg';
+import {SubNavigation} from '../../navigation/SubNavigation';
+import {PDFCOMVIEW} from '../../utils/constants';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -276,7 +277,25 @@ const ChartFullScreen = ({route, navigation}) => {
     } finally {
       setGenerating(false);
     }
-  }, [generating, chartTitle, chartActiveLabels, chartActiveSeries, recordLabel]);
+  }, [generating, chartTitle, chartActiveLabels, chartActiveSeries, recordLabel, equipmentObject]);
+
+  const handleViewInComPdf = useCallback(async () => {
+    if (generating) return;
+    setGenerating(true);
+    try {
+      const filePath = await generateChartPdf({chartTitle, activeLabels: chartActiveLabels, activeSeries: chartActiveSeries, recordLabel, equipmentObject});
+      const pdfFileName = [recordLabel, equipmentObject?.note].filter(Boolean).join(' - ') || 'Chart Report';
+      SubNavigation({
+        to: PDFCOMVIEW,
+        navigation,
+        params: {fileName: pdfFileName, filePath, action: 'view'},
+      });
+    } catch (err) {
+      Alert.alert('Error', 'Failed to open PDF.');
+    } finally {
+      setGenerating(false);
+    }
+  }, [generating, chartTitle, chartActiveLabels, chartActiveSeries, recordLabel, equipmentObject, navigation]);
 
   const handleWoCellPress = useCallback((series) => {
     const woObj = historyData.find(r => r.work_order_id === series.work_order_id);
@@ -288,24 +307,31 @@ const ChartFullScreen = ({route, navigation}) => {
     setWoModalVisible(true);
   }, [historyData]);
 
+  const handleGoBack = useCallback(() => navigation.goBack(), [navigation]);
+  const handleOpenDateModal = useCallback(() => setDateModalVisible(true), []);
+  const handleCloseDateModal = useCallback(() => setDateModalVisible(false), []);
+  const handleCloseWoModal = useCallback(() => setWoModalVisible(false), []);
+  const handleWoHeaderPress = useCallback((series) => {
+    const wos = (series ?? [])
+      .filter(s => s.work_order_id != null)
+      .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
+    setSelectedWos(wos);
+    setWoFrom('');
+    setWoTo('');
+    setWoModalVisible(true);
+  }, []);
+
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <Pressable onPress={handleGoBack} style={styles.backBtn}>
        
              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
         <Text style={styles.headerTitle(fontSize)}>{chartTitle}</Text>
-        {historyData.length > 0 && (
-          <Pressable onPress={handleExportPdf} style={styles.pdfBtn} disabled={generating}>
-            {generating
-              ? <ActivityIndicator size="small" color={Colors.blue7} />
-              :  <ViewFormIcon width={27} height={27} />
-            }
-          </Pressable>
-        )}
-        {historyData.length > 0 && (
+
+{historyData.length > 0 && (
           <View style={styles.toggleContainer}>
             {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
               <Pressable
@@ -325,7 +351,18 @@ const ChartFullScreen = ({route, navigation}) => {
         )}
       </View>
 
-     
+      {historyData.length > 0 && (
+        <View style={styles.subHeaderRow}>
+          <Pressable onPress={handleViewInComPdf} style={styles.viewPdfBtn} disabled={generating}>
+            <MaterialIcons name="picture-as-pdf" size={16} color={Colors.white} />
+            <Text style={styles.viewPdfBtnText(fontSize)}>View PDF</Text>
+          </Pressable>
+          <Pressable onPress={handleExportPdf} style={styles.viewPdfBtn} disabled={generating}>
+            <MaterialIcons name="share" size={16} color={Colors.white} />
+            <Text style={styles.viewPdfBtnText(fontSize)}>Share</Text>
+          </Pressable>
+        </View>
+      )}
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {loading ? (
           <View style={styles.loaderContainer}>
@@ -380,16 +417,8 @@ const ChartFullScreen = ({route, navigation}) => {
               hiddenFields={hiddenFields}
               onToggleField={toggleField}
               recordLabel={recordLabel}
-              onDateHeaderPress={() => setDateModalVisible(true)}
-              onWoHeaderPress={(series) => {
-                const wos = (series ?? [])
-                  .filter(s => s.work_order_id != null)
-                  .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
-                setSelectedWos(wos);
-                setWoFrom('');
-                setWoTo('');
-                setWoModalVisible(true);
-              }}
+              onDateHeaderPress={handleOpenDateModal}
+              onWoHeaderPress={handleWoHeaderPress}
               onWoCellPress={handleWoCellPress}
             />
           </>
@@ -400,7 +429,7 @@ const ChartFullScreen = ({route, navigation}) => {
         fromDate={fromDate}
         toDate={toDate}
         onApply={handleDateApply}
-        onClose={() => setDateModalVisible(false)}
+        onClose={handleCloseDateModal}
         fontSize={fontSize}
         availableDates={availableDates}
       />
@@ -411,7 +440,7 @@ const ChartFullScreen = ({route, navigation}) => {
         selectedWos={selectedWos}
         workOrders={historyData}
         onApply={handleWoApply}
-        onClose={() => setWoModalVisible(false)}
+        onClose={handleCloseWoModal}
         fontSize={fontSize}
       />
     </SafeAreaView>
@@ -443,10 +472,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.black,
   }),
-  pdfBtn: {
-    padding: 6,
-    marginRight: 6,
-  },
   toggleContainer: {
     flexDirection: 'row',
     backgroundColor: Colors.gray5,
@@ -468,6 +493,30 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
     elevation: 2,
   },
+  subHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    paddingHorizontal: scale(8),
+    paddingVertical: 6,
+    // borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  viewPdfBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: scale(12),
+    backgroundColor: Colors.blue7,
+    borderColor: Colors.gray4,
+  },
+  viewPdfBtnText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.white,
+  }),
   scrollContent: {
     flexGrow: 1,
     paddingVertical: 16,
