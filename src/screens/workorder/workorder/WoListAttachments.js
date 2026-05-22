@@ -356,6 +356,7 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
 
   if (filteredAttachments.length === 0) {
     // navigation.goBack();
+    setShowAll(false);
     return;
   }
 
@@ -529,7 +530,7 @@ const numRows = Math.ceil(
     })}
  
     {/* Up arrow on new row ONLY if last row is full */}
-    {remainingAttachments?.length % imagesPerRow === 0 && (
+    {remainingAttachments?.length > 0 && remainingAttachments?.length % imagesPerRow === 0 && (
       <View style={[styles.rowWrap, { marginLeft: containerPadding }]}>
         <Pressable
           onPress={() => setShowAll(false)}

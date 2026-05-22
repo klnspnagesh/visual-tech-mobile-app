@@ -149,7 +149,7 @@ const CustomSearchDropdown = forwardRef(
       onItemSelect(item);
       const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
       const desc = item[dropDownDescription];
-      setTextInput(desc ? `${baseName} - ${desc}` : baseName);
+      setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();

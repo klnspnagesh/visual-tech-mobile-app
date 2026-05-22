@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Text,
   View,
+  ScrollView
 } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
@@ -87,7 +88,7 @@ const ChartWoRangeSelector = ({
           {/* Body */}
           <View style={styles.body}>
             {/* From / To WO inputs */}
-            <View style={styles.woRow}>
+            <ScrollView contentContainerStyle={styles.woRow} style={{ }}>
               <View style={styles.woCol}>
                 <Text style={styles.fieldLabel(fontSize)}>From Work Order #</Text>
                 <CustomSearchDropdown
@@ -103,6 +104,7 @@ const ChartWoRangeSelector = ({
                   onDropDownActive={setActiveDropdownId}
                   isLabelRequired={false}
                   preferancesVisibilty={true}
+                  heightHandlerValues={{ spaceBelow:200 }}
                 />
               </View>
 
@@ -123,7 +125,7 @@ const ChartWoRangeSelector = ({
                   preferancesVisibilty={true}
                 />
               </View>
-            </View>
+            </ScrollView>
 
             {/* Specific WO multi-select */}
            <Text style={styles.orLabel(fontSize)}>
@@ -209,6 +211,7 @@ const styles = StyleSheet.create({
   },
   woRow: {
     flexDirection: 'row',
+    flexGrow:1,
     gap: 12,
     marginBottom: 14,
   },

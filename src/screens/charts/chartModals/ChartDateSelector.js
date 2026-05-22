@@ -51,14 +51,19 @@ const ChartDateSelector = ({
       switch (activePicker) {
         case 'from':
           setLocalFrom(normalized);
+          setLocalSpecificDates([]);
           setDateError(localTo && normalized > localTo ? 'From date should not exceed To date.' : null);
           break;
         case 'to':
           setLocalTo(normalized);
+          setLocalSpecificDates([]);
           setDateError(localFrom && localFrom > normalized ? 'From date should not exceed To date.' : null);
           break;
         case 'specific': {
           const formatted = formatDisplay(normalized);
+          setLocalFrom(null);
+          setLocalTo(null);
+          setDateError(null);
           setLocalSpecificDates(prev => {
             const alreadyExists = prev.some(d => formatDisplay(d) === formatted);
             if (alreadyExists) return prev;

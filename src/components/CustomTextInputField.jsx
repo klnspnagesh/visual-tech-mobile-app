@@ -112,7 +112,9 @@ const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => (
     borderRadius: 8,
     backgroundColor: isDisabled ? Colors.gray5 : undefined,
     position: 'relative',
-    ...(Platform.OS === 'ios' && { minHeight: 40, paddingTop: 6, paddingVertical: 10 }),
+    ...(Platform.OS === 'ios' && { minHeight: 30, 
+        // paddingTop: 6,
+         paddingVertical: 10, alignSelf:"center", }),
 });
 
 export default CustomTextInputField;
@@ -143,6 +145,9 @@ const styles = StyleSheet.create({
     prefixText: {
     fontSize: 14,
     alignSelf: 'center',
+    ...Platform.select({
+        ios:{paddingTop:5}
+    }),
     paddingLeft: 8,
     color: Colors.black,
 },
