@@ -428,7 +428,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       // const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const removalPromises = willBeRemovedWorkflows.map(async (workflow, index) => {
         const uuidNO = await generateUuidGlobal();
-         forEachRemoveWorkflows(workflow, uuidNO);
+        await forEachRemoveWorkflows(workflow, uuidNO);
       });
       await Promise.all(removalPromises);
 
