@@ -85,12 +85,12 @@ const ChartWoRangeSelector = ({
       const missingFrom = !localFromWo;
       const missingTo = !localToWo;
       if (missingFrom && !missingTo) {
-        setFromWoError('enter a value in the From Work Order field.');
+        setFromWoError('Enter a value in From Work Order field.');
         setToWoError(null);
         return;
       }
       if (!missingFrom && missingTo) {
-        setToWoError('enter a value in the To Work Order field.');
+        setToWoError('Enter a value in To Work Order field.');
         setFromWoError(null);
         return;
       }
