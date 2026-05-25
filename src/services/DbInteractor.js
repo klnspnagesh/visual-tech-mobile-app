@@ -2363,7 +2363,9 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                 // Update only if Attachment_id is present
                 const UpdatedData = Object.keys(TransacData).reduce(
                   (acc, key) => {
-                    if (typeof TransacData[key] === 'string') {
+                    if (key === 'local_uri') {
+                      acc[key] = TransacData[key];
+                    } else  if (typeof TransacData[key] === 'string') {
                       acc[key] = TransacData[key].replace(
                         new RegExp(TransacData?.reference_id, 'g'),
                         MathTruncHandler(

@@ -1303,12 +1303,30 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
                  WHERE work_order_workflow_id = ?
                ) 
                AND reference_type = ?`,
-              [MathTruncStringHandler(work_order_workflow_id), reference_type],
-              (_, attachmentResultSet) =>
-                resolve({
-                  attachmentLinkRowsAffected: linkResultSet.rowsAffected,
-                  attachmentRowsAffected: attachmentResultSet.rowsAffected,
-                }),
+              [MathTruncStringHandler(work_order_workflow_id), reference_type], 
+              (_, attachmentResultSet) => {
+                // Mark any pending attachment transactions as server_sync = 1
+                // if their transaction_data.reference_id matches a step being deleted
+                tx.executeSql(
+                  `UPDATE Transactions
+                   SET server_sync = 1
+                   WHERE server_sync = 0
+                   AND table_name = 'attachment'
+                   AND (
+                     CAST(json_extract(transaction_data, '$.reference_id') AS INTEGER)
+                       IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)
+                     OR CAST(json_extract(transaction_data, '$.reference_id') AS TEXT)
+                       IN (SELECT CAST(work_order_workflow_step_id AS TEXT) FROM work_order_workflow_step WHERE work_order_workflow_id = ?)
+                   )`,
+                  [MathTruncStringHandler(work_order_workflow_id), MathTruncStringHandler(work_order_workflow_id)],
+                  (_, syncResultSet) =>
+                    resolve({
+                      attachmentLinkRowsAffected: linkResultSet.rowsAffected,
+                      attachmentRowsAffected: attachmentResultSet.rowsAffected,
+                    }),
+                  (_, error) => reject(error),
+                );
+              },
               (_, error) => reject(error),
             );
           },
