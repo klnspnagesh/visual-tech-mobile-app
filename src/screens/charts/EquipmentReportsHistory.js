@@ -53,6 +53,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
   const [chartType, setChartType] = useState(CHART_LINE);
   const [isExpanded, setIsExpanded] = useState(true);
   const [historyData, setHistoryData] = useState([]);
+  const [allWorkOrders, setAllWorkOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hiddenFields, setHiddenFields] = useState(new Set());
   const [labelWorkflowMap, setLabelWorkflowMap] = useState({});
@@ -66,7 +67,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
   const dateFilterRef = useRef({type: 'initial', fromDate: null, toDate: null, specificDates: [], fromWo: '', toWo: '', specificWos: []});
   const [fromWo, setFromWo] = useState('');
   const [toWo, setToWo] = useState('');
-  const [selectedWos, setSelectedWos] = useState([]);
+  const [savedFilterWos, setSavedFilterWos] = useState([]);
 
   const toggleField = useCallback(i => {
     setHiddenFields(prev => {
@@ -92,6 +93,9 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setHistoryData(res.data);
+          if (!fw && !tw && (!sw || sw.length === 0)) {
+            setAllWorkOrders(res.data);
+          }
         } else {
           setHistoryData([]);
         }
@@ -132,20 +136,14 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
     setFetchTrigger(t => t + 1);
   }, []);
 
-  const handleWoCellPress = useCallback((series) => {
-    const woObj = historyData.find(r => r.work_order_id === series.work_order_id);
-    if (woObj) {
-      setSelectedWos([woObj]);
-      setFromWo('');
-      setToWo('');
-    }
+  const handleWoCellPress = useCallback(() => {
     setWoModalVisible(true);
-  }, [historyData]);
+  }, []);
 
   const handleWoApply = useCallback(({fromWo: fw, toWo: tw, selectedWos: sw}) => {
     setFromWo(fw);
     setToWo(tw);
-    setSelectedWos(sw);
+    setSavedFilterWos(sw);
 
     let woType = 'initial';
     if (sw.length > 0) woType = 'workorder';
@@ -381,13 +379,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
                 hiddenFields={hiddenFields}
                 onToggleField={toggleField}
                 onDateHeaderPress={() => setDateModalVisible(true)}
-                onWoHeaderPress={(series) => {
-                  const wos = (series ?? [])
-                    .filter(s => s.work_order_id != null)
-                    .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
-                  setSelectedWos(wos);
-                  setFromWo('');
-                  setToWo('');
+                onWoHeaderPress={() => {
                   setWoModalVisible(true);
                 }}
                 onWoCellPress={handleWoCellPress}
@@ -412,8 +404,8 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
         visible={woModalVisible}
         fromWo={fromWo}
         toWo={toWo}
-        selectedWos={selectedWos}
-        workOrders={historyData}
+        selectedWos={savedFilterWos}
+        workOrders={allWorkOrders.length > 0 ? allWorkOrders : historyData}
         onApply={handleWoApply}
         onClose={() => setWoModalVisible(false)}
         fontSize={fontSize}

@@ -57,6 +57,7 @@ const ChartFullScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
   const [chartType, setChartType] = useState(initialChartType ?? CHART_LINE);
   const [historyData, setHistoryData] = useState([]);
+  const [allWorkOrders, setAllWorkOrders] = useState([]);
   const [labelWorkflowMap, setLabelWorkflowMap] = useState({});
   const [loading, setLoading] = useState(false);
   const [hiddenFields, setHiddenFields] = useState(new Set());
@@ -66,7 +67,7 @@ const ChartFullScreen = ({route, navigation}) => {
   const [woModalVisible, setWoModalVisible] = useState(false);
   const [woFrom, setWoFrom] = useState('');
   const [woTo, setWoTo] = useState('');
-  const [selectedWos, setSelectedWos] = useState([]);
+  const [savedFilterWos, setSavedFilterWos] = useState([]);
   const [fetchTrigger, setFetchTrigger] = useState(0);
   const [generating, setGenerating] = useState(false);
   const dateFilterRef = useRef({type: 'initial', fromDate: null, toDate: null, specificDates: [], fromWo: '', toWo: '', specificWos: []});
@@ -101,6 +102,9 @@ const ChartFullScreen = ({route, navigation}) => {
       .then(res => {
         if (res?.success && Array.isArray(res.data)) {
           setHistoryData(res.data);
+          if (!fw && !tw && (!sw || sw.length === 0)) {
+            setAllWorkOrders(res.data);
+          }
         } else {
           setHistoryData([]);
 
@@ -261,7 +265,7 @@ const ChartFullScreen = ({route, navigation}) => {
     dateFilterRef.current = {type: woType, fromDate: null, toDate: null, specificDates: [], fromWo: fw || '', toWo: tw || '', specificWos: swList};
     setWoFrom(fw);
     setWoTo(tw);
-    setSelectedWos(swList);
+    setSavedFilterWos(swList);
     setWoModalVisible(false);
     setFetchTrigger(t => t + 1);
   }, []);
@@ -297,27 +301,15 @@ const ChartFullScreen = ({route, navigation}) => {
     }
   }, [generating, chartTitle, chartActiveLabels, chartActiveSeries, recordLabel, equipmentObject, navigation]);
 
-  const handleWoCellPress = useCallback((series) => {
-    const woObj = historyData.find(r => r.work_order_id === series.work_order_id);
-    if (woObj) {
-      setSelectedWos([woObj]);
-      setWoFrom('');
-      setWoTo('');
-    }
+  const handleWoCellPress = useCallback(() => {
     setWoModalVisible(true);
-  }, [historyData]);
+  }, []);
 
   const handleGoBack = useCallback(() => navigation.goBack(), [navigation]);
   const handleOpenDateModal = useCallback(() => setDateModalVisible(true), []);
   const handleCloseDateModal = useCallback(() => setDateModalVisible(false), []);
   const handleCloseWoModal = useCallback(() => setWoModalVisible(false), []);
-  const handleWoHeaderPress = useCallback((series) => {
-    const wos = (series ?? [])
-      .filter(s => s.work_order_id != null)
-      .map(s => ({work_order_id: s.work_order_id, sono: s.workorder}));
-    setSelectedWos(wos);
-    setWoFrom('');
-    setWoTo('');
+  const handleWoHeaderPress = useCallback(() => {
     setWoModalVisible(true);
   }, []);
 
@@ -437,8 +429,8 @@ const ChartFullScreen = ({route, navigation}) => {
         visible={woModalVisible}
         fromWo={woFrom}
         toWo={woTo}
-        selectedWos={selectedWos}
-        workOrders={historyData}
+        selectedWos={savedFilterWos}
+        workOrders={allWorkOrders.length > 0 ? allWorkOrders : historyData}
         onApply={handleWoApply}
         onClose={handleCloseWoModal}
         fontSize={fontSize}

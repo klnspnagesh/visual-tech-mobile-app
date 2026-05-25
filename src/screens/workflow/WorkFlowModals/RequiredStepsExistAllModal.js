@@ -148,7 +148,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                             />
                             <Text
                               style={styles.workflowItemTxt(fontSize)}
-                              numberOfLines={1}>
+                              >
                               {item.label || 'Unnamed Workflow'}
                             </Text>
                           </View>
