@@ -35,6 +35,7 @@ const ChartWoRangeSelector = ({
   const [resetKey, setResetKey] = useState(0);
   const [fromWoError, setFromWoError] = useState(null);
   const [toWoError, setToWoError] = useState(null);
+  const [pendingWoCount, setPendingWoCount] = useState(0);
   const uniqueWorkOrders = useMemo(() => {
     const seen = new Set();
     return workOrders
@@ -66,6 +67,7 @@ const ChartWoRangeSelector = ({
     setLocalFromWo('');
     setLocalToWo('');
     setLocalSelectedWos([]);
+    setPendingWoCount(0);
     setResetKey(k => k + 1);
     setFromWoError(null);
     setToWoError(null);
@@ -85,12 +87,12 @@ const ChartWoRangeSelector = ({
       const missingFrom = !localFromWo;
       const missingTo = !localToWo;
       if (missingFrom && !missingTo) {
-        setFromWoError('Enter a value in From Work Order field.');
+        setFromWoError('Select a value in From Work Order field.');
         setToWoError(null);
         return;
       }
       if (!missingFrom && missingTo) {
-        setToWoError('Enter a value in To Work Order field.');
+        setToWoError('Select a value in To Work Order field.');
         setFromWoError(null);
         return;
       }
@@ -127,7 +129,7 @@ const ChartWoRangeSelector = ({
           <View style={styles.body}>
             {/* From / To WO inputs */}
             <ScrollView contentContainerStyle={styles.woRow} style={{ }}>
-              <View style={styles.woCol}>
+              <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
                 <Text style={styles.fieldLabel(fontSize)}>From Work Order #</Text>
                 <CustomSearchDropdown
                   key={`from-${resetKey}`}
@@ -145,12 +147,12 @@ const ChartWoRangeSelector = ({
                   preferancesVisibilty={true}
                   heightHandlerValues={{ spaceBelow:200 }}
                   disabledIds={localToWo ? [localToWo] : []}
-                  isDisabled={localSelectedWos.length > 0}
+                  isDisabled={localSelectedWos.length > 0 || pendingWoCount > 0}
                 />
                 {fromWoError ? <Text style={styles.errorText(fontSize)}>{fromWoError}</Text> : null}
               </View>
 
-              <View style={styles.woCol}>
+              <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
                 <Text style={styles.fieldLabel(fontSize)}>To Work Order #</Text>
                 <CustomSearchDropdown
                   key={`to-${resetKey}`}
@@ -167,7 +169,7 @@ const ChartWoRangeSelector = ({
                   isLabelRequired={false}
                   preferancesVisibilty={true}
                   disabledIds={localFromWo ? [localFromWo] : []}
-                  isDisabled={localSelectedWos.length > 0}
+                  isDisabled={localSelectedWos.length > 0 || pendingWoCount > 0}
                 />
                 {toWoError ? <Text style={styles.errorText(fontSize)}>{toWoError}</Text> : null}
               </View>
@@ -187,11 +189,13 @@ const ChartWoRangeSelector = ({
               value={localSelectedWos}
               onItemSelect={items => {
                 setLocalSelectedWos(items);
+                setPendingWoCount(items.length);
                 if (items.length > 0) {
                   setLocalFromWo('');
                   setLocalToWo('');
                 }
               }}
+              onPendingSelectionChange={items => setPendingWoCount(items.length)}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
               onDropDownActive={setActiveDropdownId}
@@ -272,6 +276,9 @@ const styles = StyleSheet.create({
   },
   woCol: {
     flex: 1,
+  },
+  woColDisabled: {
+    opacity: 0.4,
   },
   fieldLabel: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,

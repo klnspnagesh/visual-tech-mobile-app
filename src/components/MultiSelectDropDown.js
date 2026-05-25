@@ -59,7 +59,8 @@ const MultiSelectDropDown = forwardRef(
       heightHandlerValues,
       isDisabled,
       preferancesVisibilty,
-      maxLength
+      maxLength,
+      onPendingSelectionChange,
     },
     ref,
   ) => {
@@ -138,6 +139,7 @@ const MultiSelectDropDown = forwardRef(
           : [...prev, item];
 
         setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
+        onPendingSelectionChange?.(updated);
         return updated;
       });
     };
@@ -161,6 +163,7 @@ const MultiSelectDropDown = forwardRef(
         (savedSelectedItems.length > 0 ? '' : '')
       );
       setSelectedItems(savedSelectedItems);
+      onPendingSelectionChange?.(savedSelectedItems);
     };
 
       const dropdownHandlerFromTextField = () => {
@@ -337,6 +340,7 @@ const MultiSelectDropDown = forwardRef(
                     savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
                     (savedSelectedItems.length > 0 ? '' : '')
                   );
+                  onPendingSelectionChange?.(savedSelectedItems);
                   setActiveDropdownId(null);
                   onDropDownActive(null);
                   Keyboard.dismiss();
