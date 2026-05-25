@@ -67,28 +67,29 @@ export const getMediaOriginalImg = async id => {
   }
 };
 
-export const originalWoDownLoadAttachments = async (inputList, _woId) => {
-  try {
-    const updatedList = [];
-    for (const attachment of inputList) {
-      // API may return the primary key as either `attachment_id` or `id`
+export const originalWoDownLoadAttachments = async (inputList, _woId, onItemReady) => {
+  const settled = await Promise.allSettled(
+    inputList.map(async attachment => {
       const attachmentId = attachment.attachment_id ?? attachment.id;
       const normalized = { ...attachment, attachment_id: attachmentId };
 
       if (!attachment?.path_url) {
         await insertAttachment(normalized, null, null).catch(() => {});
-        updatedList.push(normalized);
-        continue;
+        const result = normalized;
+        onItemReady?.(result);
+        return result;
       }
+
       const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachmentId);
-     
+
       if (!sasUrl) {
-        // SAS unavailable — still insert with the blob URL so DB-backed screens (e.g. Library) can show it.
-        // AttachmentPage will lazy-resolve the SAS URL when the item is rendered.
+        // SAS unavailable — insert with blob URL so DB-backed screens can show it
         await insertAttachment(normalized, attachment.path_url, null).catch(() => {});
-        updatedList.push(normalized);
-        continue;
+        const result = normalized;
+        onItemReady?.(result);
+        return result;
       }
+
       let localFilePath;
       try {
         const filename = attachment.filename || attachment.file_name;
@@ -96,23 +97,30 @@ export const originalWoDownLoadAttachments = async (inputList, _woId) => {
       } catch (e) {
         localFilePath = sasUrl;
       }
+
       const thumbnailUrl = attachment?.thumbnail_url ?? null;
       let localThumbnailPath;
       try {
         if (thumbnailUrl) {
-          localThumbnailPath = await downloadThumbnailAttachmentToCache(thumbnailUrl, `thumb_${attachment.filename || attachment.file_name}`);
+          localThumbnailPath = await downloadThumbnailAttachmentToCache(
+            thumbnailUrl,
+            `thumb_${attachment.filename || attachment.file_name}`,
+          );
         }
       } catch (e) {
         console.error('Error downloading thumbnail:', e);
       }
 
-await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
-updatedList.push({ ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath });
-    }
-    return updatedList;
-  } catch (error) {
-    throw error;
-  }
+      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
+      const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
+      onItemReady?.(result);
+      return result;
+    }),
+  );
+
+  return settled
+    .filter(r => r.status === 'fulfilled')
+    .map(r => r.value);
 };
 
 
@@ -142,7 +150,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     return sasUrl;
   } catch (error) {
     console.error("Error fetching SAS URL:", error);
-    throw error;
+    return '';
   }
 };
 

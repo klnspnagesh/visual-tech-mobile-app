@@ -99,7 +99,13 @@ export const useWorkOrderListStore = create(
         };
 
         if (Customer?.id) state.customersById[Customer.id] = Customer;
-        if (contact?.contact_id) state.contactsById[contact.contact_id] = contact;
+        if (contact?.contact_id) {
+          const existingContact = state.contactsById[contact.contact_id] || {};
+          const incomingContact = Object.fromEntries(
+            Object.entries(contact).filter(([, v]) => v !== undefined),
+          );
+          state.contactsById[contact.contact_id] = {...existingContact, ...incomingContact};
+        }
 
         tags.forEach((t) => (state.tagsById[t.id] = t));
         equipments.forEach((e) => (state.equipmentsById[MathTruncStringHandler(e.equipment_id)] = e));
@@ -378,7 +384,11 @@ export const useWorkOrderListStore = create(
         if (!contact || contact.contact_id == null) return;
         const id = MathTruncStringHandler(contact.contact_id);
 
-        state.contactsById[id] = contact;
+        const existingContact = state.contactsById[id] || {};
+        const incomingContact = Object.fromEntries(
+          Object.entries(contact).filter(([, v]) => v !== undefined),
+        );
+        state.contactsById[id] = {...existingContact, ...incomingContact};
 
         // After upserting contact, ensure the assignment's contactId is in sync
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -34,6 +34,7 @@ import { Avatar } from 'react-native-paper';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
+import { customerContactDetail } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -51,12 +52,36 @@ const CustomerModal = ({
   const interfaceNumber = customerItem?.interfacenumber;
   const assignmentId = customerItem?.assignmentId;
   const contactData = useWorkOrderListStore((state) => state.contactsById[state.assignments[assignmentId]?.contactId]);
+  const upsertContactById = useWorkOrderListStore((state) => state.upsertContactById);
+
+  const primaryContactFromItem = customerItem?.primaryContact?.[0];
+
+  useEffect(() => {
+    const contactId = contactData?.contact_id ?? primaryContactFromItem?.contact_id;
+    const hasPicture = contactData?.picture || primaryContactFromItem?.picture;
+    if (!contactId || hasPicture) return;
+    customerContactDetail(contactId)
+      .then(rows => {
+        const contact = rows?.[0];
+        if (contact?.picture) upsertContactById(contact, null);
+      })
+      .catch(() => {});
+  }, [contactData?.contact_id, primaryContactFromItem?.contact_id]);
 
   const handleCustomerCloseModal = () => {
     closeCustomerModal();
   };
 
-  const primaryContact = customerItem?.primaryContact?.[0] || contactData || {};
+  const primaryContact = primaryContactFromItem || contactData || {};
+  console.log('[SyncAvatar] CustomerModal render:', {
+    assignmentId,
+    contactId: contactData?.contact_id,
+    hasPictureInStore: !!contactData?.picture,
+    pictureLen: contactData?.picture?.length ?? 0,
+    primaryContactName: primaryContact?.name || 'BLANK',
+    note: contactData?.note ?? 'NO NOTE FIELD',
+    allContactDataKeys: contactData ? Object.keys(contactData) : 'NO CONTACT DATA',
+  });
 
   const getNameInitials = name => {
     if (!name) return '';

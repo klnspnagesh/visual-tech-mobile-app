@@ -34,6 +34,7 @@ import ContactCard from './CustomCreateUIComponents/ContactCard';
 import { ActivityIndicator } from 'react-native-paper';
 import { scale } from '../../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -111,8 +112,15 @@ try {
   const getCustomerContactsList = React.useCallback(async () => {
     try {
       const res = await getContactList(route?.params?.customerIdforContact);
-      const reverse = res.reverse();
-      setcustomerAllContactsList(reverse);
+      const storeContactsById = useWorkOrderListStore.getState().contactsById;
+      const merged = res.map(contact => {
+        const storeContact = storeContactsById[contact.contact_id];
+        return {
+          ...contact,
+          picture: storeContact?.picture || contact.picture,
+        };
+      });
+      setcustomerAllContactsList(merged.reverse());
     } catch (error) { }
   }, [route?.params?.customerIdforContact]);
 
@@ -125,18 +133,26 @@ try {
   const setNewContact = (item) => {
   setcustomerAllContactsList((contactList) => {
     const index = contactList.findIndex(
-      (contact) => contact.contact_id === item.contact_id
+      (contact) => String(contact.contact_id) === String(item.contact_id)
     );
 
     if (index !== -1) {
-      // Update existing contact
       const updatedList = [...contactList];
       updatedList[index] = item;
       return updatedList;
     }
-    // Add new contact
     return [item, ...contactList];
   });
+
+  const primaryContactId = route?.params?.primaryContactId;
+  const onPrimaryContactUpdated = route?.params?.onPrimaryContactUpdated;
+  if (
+    primaryContactId &&
+    onPrimaryContactUpdated &&
+    String(item.contact_id) === String(primaryContactId)
+  ) {
+    onPrimaryContactUpdated(item);
+  }
 };
 
 

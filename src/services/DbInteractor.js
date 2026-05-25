@@ -466,6 +466,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
        data,
        clientId
       );
+      upsertContactAfterOfflineSync(data, null);
       break;
 
     case transactionType.TYPE_EDIT_CONTACT:
@@ -479,6 +480,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
        data,
        data?.contact_id
       );
+      upsertContactAfterOfflineSync(data, null);
       break;
 
     case transactionType.UPDATE_WO_PRIMARY_CONTACT:
@@ -3236,8 +3238,18 @@ export const getUnsyncTransactions = () => {
 };
 
 const upsertContactAfterOfflineSync = (contact, woId) => {
-  const { upsertContactById } = useWorkOrderListStore.getState();
+  const { upsertContactById, contactsById } = useWorkOrderListStore.getState();
   const fullName = contact?.name?.split(' ') || [];
+  const existingPicture = contactsById[contact?.contact_id]?.picture;
+  const picture = contact?.picture || existingPicture || '';
+  console.log('[SyncAvatar] upsertContactAfterOfflineSync:', {
+    woId,
+    contact_id: contact?.contact_id,
+    name: contact?.name,
+    serverHasPicture: !!contact?.picture,
+    preservedFromStore: !contact?.picture && !!existingPicture,
+    finalHasPicture: !!picture,
+  });
   upsertContactById({
     contact_id: contact?.contact_id,
     first_name: contact?.first_name || fullName[0],
@@ -3245,7 +3257,7 @@ const upsertContactAfterOfflineSync = (contact, woId) => {
     telephone: contact?.telephone,
     email: contact?.email,
     note: contact?.note,
-    picture: contact?.picture,
+    picture,
     name: contact?.name,
   }, woId);
 };

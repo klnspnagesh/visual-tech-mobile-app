@@ -89,6 +89,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         useState(false);
     const [techName, setTechName] = useState('');
     const [techId, setTechId] = useState('');
+    const [techPhone, setTechPhone] = useState('');
       const [DeleteTagModalVisible, setDeleteTagModalVisible] =
         useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
@@ -308,16 +309,23 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const deleteTechFormDetails = async () => {
         const removeDetailsTech = await deleteWoAssignment(techId, sono);
         if (removeDetailsTech > 0) {
-            const deletedTech = WoTechinicians.filter(item => item.id !== techId);
+            const deletedTech = WoTechinicians.filter(item => item.technician_id !== techId);
             setWoTechinicians(deletedTech);
             setTechnicianModalVisible(false);
         }
     };
 
     const handleTechnicianModal = (item) => {
+        console.log('[TechSync] handleTechnicianModal item:', {
+            name: item?.name,
+            technician_id: item?.technician_id,
+            technician_code: item?.technician_code,
+            phone: item?.phone,
+        });
         setTechnicianModalVisible(true);
         setTechName(item?.name);
-        setTechId(item.id);
+        setTechId(item?.technician_id);
+        setTechPhone(item?.phone);
     }
 
 
@@ -348,6 +356,11 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         return acc;
       }, {})
     );
+    console.log('[TechSync] wolinkedTechs - TechData from store:', TechData.map(t => ({
+        assignment_id: t?.assignment_id,
+        technician_code: t?.technician_code,
+        name: t?.name,
+    })));
     const wotechs = await Promise.all(
       uniqueTechData?.map(async item => {
         const technicianId = item?.technician_code;
@@ -358,6 +371,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               'SELECT * FROM Technician WHERE technician_code = ?',
               [technicianId],
               (_tx, results) => {
+                console.log('[TechSync] SQLite Technician query for code', technicianId, '→ rows:', results.rows.length, results.rows.length > 0 ? { name: results.rows.item(0)?.name, technician_id: results.rows.item(0)?.technician_id } : 'NOT FOUND');
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
 
@@ -777,7 +791,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     // paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
-                    <View key={item?.id} style={WoDetailsStyles.techsView}>
+                    <View key={item?.technician_id} style={WoDetailsStyles.techsView}>
                       <Pressable
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
@@ -857,6 +871,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           techItem={WoTechinicians}
           selectedId={techId}
           woId={sono}
+          Phone={techPhone}
         />)}
 
         {DeleteTagModalVisible && (<DeleteTagModal
