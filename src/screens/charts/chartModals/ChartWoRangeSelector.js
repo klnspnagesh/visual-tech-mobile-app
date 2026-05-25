@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   Modal,
   Pressable,
@@ -30,10 +30,12 @@ const ChartWoRangeSelector = ({
 }) => {
   const [localFromWo, setLocalFromWo] = useState(fromWo ?? '');
   const [localToWo, setLocalToWo] = useState(toWo ?? '');
-  const [localSelectedWos, setLocalSelectedWos] = useState(selectedWos);
+  const [localSelectedWos, setLocalSelectedWos] = useState(selectedWos ?? []);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  console.log('workOrders in modal', workOrders);
-
+  const [resetKey, setResetKey] = useState(0);
+  const [fromWoError, setFromWoError] = useState(null);
+  const [toWoError, setToWoError] = useState(null);
+  const [pendingWoCount, setPendingWoCount] = useState(0);
   const uniqueWorkOrders = useMemo(() => {
     const seen = new Set();
     return workOrders
@@ -45,20 +47,58 @@ const ChartWoRangeSelector = ({
       .map(item => ({...item, wo_number: String(item.work_order_id)}));
   }, [workOrders]);
 
-  const handleReset = useCallback(() => {
+  const matchWos = useCallback((wos) => {
+    if (!wos?.length) return [];
+    return wos.map(sw =>
+      uniqueWorkOrders.find(u => String(u.work_order_id) === String(sw.work_order_id)) ?? sw
+    );
+  }, [uniqueWorkOrders]);
+
+  useEffect(() => {
+    if (!visible) return;
     setLocalFromWo(fromWo ?? '');
     setLocalToWo(toWo ?? '');
-    setLocalSelectedWos(selectedWos);
-  }, [fromWo, toWo, selectedWos]);
+    setLocalSelectedWos(matchWos(selectedWos));
+    setResetKey(k => k + 1);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  const handleReset = useCallback(() => {
+    setLocalFromWo('');
+    setLocalToWo('');
+    setLocalSelectedWos([]);
+    setPendingWoCount(0);
+    setResetKey(k => k + 1);
+    setFromWoError(null);
+    setToWoError(null);
+  }, []);
 
   const handleClose = useCallback(() => {
     setLocalFromWo(fromWo ?? '');
     setLocalToWo(toWo ?? '');
-    setLocalSelectedWos(selectedWos);
+    setLocalSelectedWos(matchWos(selectedWos));
+    setFromWoError(null);
+    setToWoError(null);
     onClose();
-  }, [onClose, fromWo, toWo, selectedWos]);
+  }, [onClose, fromWo, toWo, selectedWos, matchWos]);
 
   const handleSave = useCallback(() => {
+    if (localSelectedWos.length === 0) {
+      const missingFrom = !localFromWo;
+      const missingTo = !localToWo;
+      if (missingFrom && !missingTo) {
+        setFromWoError('Select a value in From Work Order field.');
+        setToWoError(null);
+        return;
+      }
+      if (!missingFrom && missingTo) {
+        setToWoError('Select a value in To Work Order field.');
+        setFromWoError(null);
+        return;
+      }
+    }
+    setFromWoError(null);
+    setToWoError(null);
     onApply({
       fromWo: localFromWo,
       toWo: localToWo,
@@ -89,59 +129,78 @@ const ChartWoRangeSelector = ({
           <View style={styles.body}>
             {/* From / To WO inputs */}
             <ScrollView contentContainerStyle={styles.woRow} style={{ }}>
-              <View style={styles.woCol}>
+              <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
                 <Text style={styles.fieldLabel(fontSize)}>From Work Order #</Text>
                 <CustomSearchDropdown
+                  key={`from-${resetKey}`}
                   data={uniqueWorkOrders}
                   dropDownLabel="fromWorkOrder"
                   dropdownIdLabel="work_order_id"
                   dropdownNameLabel="work_order_id"
                   placeholder="Search WO #"
                   value={localFromWo}
-                  onItemSelect={item => setLocalFromWo(String(item?.work_order_id ?? ''))}
+                  onItemSelect={item => { setLocalFromWo(String(item?.work_order_id ?? '')); setFromWoError(null); }}
                   activeDropdownId={activeDropdownId}
                   setActiveDropdownId={setActiveDropdownId}
                   onDropDownActive={setActiveDropdownId}
                   isLabelRequired={false}
                   preferancesVisibilty={true}
                   heightHandlerValues={{ spaceBelow:200 }}
+                  disabledIds={localToWo ? [localToWo] : []}
+                  isDisabled={localSelectedWos.length > 0 || pendingWoCount > 0}
                 />
+                {fromWoError ? <Text style={styles.errorText(fontSize)}>{fromWoError}</Text> : null}
               </View>
 
-              <View style={styles.woCol}>
+              <View style={[styles.woCol, (localSelectedWos.length > 0 || pendingWoCount > 0) && styles.woColDisabled]}>
                 <Text style={styles.fieldLabel(fontSize)}>To Work Order #</Text>
                 <CustomSearchDropdown
+                  key={`to-${resetKey}`}
                   data={uniqueWorkOrders}
                   dropDownLabel="toWorkOrder"
                   dropdownIdLabel="work_order_id"
                   dropdownNameLabel="wo_number"
                   placeholder="Search WO #"
                   value={localToWo}
-                  onItemSelect={item => setLocalToWo(String(item?.work_order_id ?? ''))}
+                  onItemSelect={item => { setLocalToWo(String(item?.work_order_id ?? '')); setToWoError(null); }}
                   activeDropdownId={activeDropdownId}
                   setActiveDropdownId={setActiveDropdownId}
                   onDropDownActive={setActiveDropdownId}
                   isLabelRequired={false}
                   preferancesVisibilty={true}
+                  disabledIds={localFromWo ? [localFromWo] : []}
+                  isDisabled={localSelectedWos.length > 0 || pendingWoCount > 0}
                 />
+                {toWoError ? <Text style={styles.errorText(fontSize)}>{toWoError}</Text> : null}
               </View>
             </ScrollView>
 
             {/* Specific WO multi-select */}
-           <Text style={styles.orLabel(fontSize)}>
+           <Text style={styles.fieldLabel(fontSize)}>
               Or Select specific work orders
             </Text>
             <MultiSelectDropDown
+              key={resetKey}
               data={uniqueWorkOrders}
               dropdownIdLabel="work_order_id"
               dropdownNameLabel="wo_number"
-              dropDownLabel="Select Workorder's"
+              dropDownLabel="Select Specific Workorders"
+              placeholder="Please select specific workorders"
               value={localSelectedWos}
-              onItemSelect={setLocalSelectedWos}
+              onItemSelect={items => {
+                setLocalSelectedWos(items);
+                setPendingWoCount(items.length);
+                if (items.length > 0) {
+                  setLocalFromWo('');
+                  setLocalToWo('');
+                }
+              }}
+              onPendingSelectionChange={items => setPendingWoCount(items.length)}
               activeDropdownId={activeDropdownId}
               setActiveDropdownId={setActiveDropdownId}
               onDropDownActive={setActiveDropdownId}
               preferancesVisibilty={true}
+              isDisabled={!!(localFromWo || localToWo)}
             /> 
           </View>
 
@@ -218,11 +277,20 @@ const styles = StyleSheet.create({
   woCol: {
     flex: 1,
   },
+  woColDisabled: {
+    opacity: 0.4,
+  },
   fieldLabel: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.gray10,
     marginBottom: 4,
+  }),
+  errorText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.red,
+    marginTop: 4,
   }),
   orLabel: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
