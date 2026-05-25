@@ -714,12 +714,6 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-            console.log('[SyncAvatar] customerContactEdit SQLite result:', data.map(c => ({
-              contact_id: c.contact_id,
-              name: c.name,
-              hasPicture: !!c.picture,
-              pictureLen: c.picture?.length ?? 0,
-            })));
             resolve(data);
           },
           (_, error) => {

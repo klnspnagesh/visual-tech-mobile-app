@@ -284,20 +284,15 @@ const CreateContactModal = ({
   const handleSaveData = async () => {
     Keyboard.dismiss();
     try {
-      console.log('[SaveContact] handleSaveData start');
       const validate = handleValidation();
-      console.log('[SaveContact] validation result:', validate, 'errors:', validationErrors);
       if (!validate) return;
       let existed_uuid = ''
       if(editData?.contact_id){
         existed_uuid = await getContactByContactId(editData?.contact_id);
-        console.log('[SaveContact] existed_uuid:', existed_uuid);
       }
       const uuidNo = await generateUuiduuidv4();
       const rawTelephone = phNum.replace(/[^\d]/g, '');
-      console.log('[SaveContact] calling getCustDeatils with:', editData?.customer_id ?? cidNo);
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
-      console.log('[SaveContact] custDetails:', custDetails?.id ?? 'null');
       let custdata = {
         device_local_db_id: 0,
         device_id: referenceType.device_id,
@@ -318,7 +313,6 @@ const CreateContactModal = ({
       };
       const network = await InternetConnectionCheck();
       const actionType = custdata.contact_id === 0 ? 'Add' : 'Edit';
-      console.log('[SaveContact] network:', network, 'actionType:', actionType, 'contact_id:', custdata.contact_id, 'hasPicture:', !!custdata.picture, 'picLen:', custdata.picture?.length ?? 0);
 
       setLoading(true);
       let responseData;
@@ -373,7 +367,6 @@ const CreateContactModal = ({
           }
         }
 
-        console.log('[SaveContact] calling DbContactSave');
         try {
           await DbContactSave(
             {
@@ -383,7 +376,6 @@ const CreateContactModal = ({
             custdata.contact_id,
             actionType
           );
-          console.log('[SaveContact] DbContactSave done');
           if (setPrimaryContact) {
             setPrimaryContact(responseData?.data);
           }
@@ -391,35 +383,17 @@ const CreateContactModal = ({
           console.error('💾 Local DB Save Error:', dbError);
         }
 
-        console.log('[SaveContact] calling setNewContact, setPrimaryContact:', !!setPrimaryContact);
-        try {
-          const resolvedName = `${firstName} ${lastName}`.trim();
-          setNewContact({
-            ...custdata,
-            telephone: phNum,
-          });
-          upsertContactById({ ...custdata, telephone: phNum, name: resolvedName }, null);
-          console.log('[SaveContact] setNewContact done');
-        } catch (snErr) {
-          console.error('[SaveContact] setNewContact threw:', snErr);
-        }
-        try {
-          resetFields();
-          console.log('[SaveContact] resetFields done');
-        } catch (rfErr) {
-          console.error('[SaveContact] resetFields threw:', rfErr);
-        }
-        console.log('[SaveContact] setPrimaryContact raw value:', setPrimaryContact, 'negated:', !setPrimaryContact);
+        const resolvedName = `${firstName} ${lastName}`.trim();
+        setNewContact({ ...custdata, telephone: phNum });
+        upsertContactById({ ...custdata, telephone: phNum, name: resolvedName }, null);
+        resetFields();
         if (!setPrimaryContact) {
-          console.log('[SaveContact] calling closeModalAndNavigateBack');
           closeModalAndNavigateBack();
-          console.log('[SaveContact] closeModalAndNavigateBack done');
         }
       } catch (innerError) {
         console.error('🚨 Transaction or DB Error:', innerError);
       } finally {
         setLoading(false);
-        console.log('[SaveContact] finally: loading cleared');
       }
     } catch (outerError) {
       console.error('❗ Unexpected Error in handleSaveData:', outerError);

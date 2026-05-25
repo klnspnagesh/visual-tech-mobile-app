@@ -316,12 +316,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     };
 
     const handleTechnicianModal = (item) => {
-        console.log('[TechSync] handleTechnicianModal item:', {
-            name: item?.name,
-            technician_id: item?.technician_id,
-            technician_code: item?.technician_code,
-            phone: item?.phone,
-        });
         setTechnicianModalVisible(true);
         setTechName(item?.name);
         setTechId(item?.technician_id);
@@ -356,11 +350,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         return acc;
       }, {})
     );
-    console.log('[TechSync] wolinkedTechs - TechData from store:', TechData.map(t => ({
-        assignment_id: t?.assignment_id,
-        technician_code: t?.technician_code,
-        name: t?.name,
-    })));
     const wotechs = await Promise.all(
       uniqueTechData?.map(async item => {
         const technicianId = item?.technician_code;
@@ -371,7 +360,6 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
               'SELECT * FROM Technician WHERE technician_code = ?',
               [technicianId],
               (_tx, results) => {
-                console.log('[TechSync] SQLite Technician query for code', technicianId, '→ rows:', results.rows.length, results.rows.length > 0 ? { name: results.rows.item(0)?.name, technician_id: results.rows.item(0)?.technician_id } : 'NOT FOUND');
                 if (results.rows.length > 0) {
                   const technician = results.rows.item(0);
 

@@ -3242,14 +3242,6 @@ const upsertContactAfterOfflineSync = (contact, woId) => {
   const fullName = contact?.name?.split(' ') || [];
   const existingPicture = contactsById[contact?.contact_id]?.picture;
   const picture = contact?.picture || existingPicture || '';
-  console.log('[SyncAvatar] upsertContactAfterOfflineSync:', {
-    woId,
-    contact_id: contact?.contact_id,
-    name: contact?.name,
-    serverHasPicture: !!contact?.picture,
-    preservedFromStore: !contact?.picture && !!existingPicture,
-    finalHasPicture: !!picture,
-  });
   upsertContactById({
     contact_id: contact?.contact_id,
     first_name: contact?.first_name || fullName[0],

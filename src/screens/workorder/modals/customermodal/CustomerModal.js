@@ -73,15 +73,7 @@ const CustomerModal = ({
   };
 
   const primaryContact = primaryContactFromItem || contactData || {};
-  console.log('[SyncAvatar] CustomerModal render:', {
-    assignmentId,
-    contactId: contactData?.contact_id,
-    hasPictureInStore: !!contactData?.picture,
-    pictureLen: contactData?.picture?.length ?? 0,
-    primaryContactName: primaryContact?.name || 'BLANK',
-    note: contactData?.note ?? 'NO NOTE FIELD',
-    allContactDataKeys: contactData ? Object.keys(contactData) : 'NO CONTACT DATA',
-  });
+
 
   const getNameInitials = name => {
     if (!name) return '';
