@@ -2,7 +2,7 @@ const ENV = {
   dev: {
     ninePackUrl: 'https://vtapi-dev.azurewebsites.net',
     middleWareUrl:
-      'https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api',
+      'https://vtmiddleware-dev-axa7bdhfc6ajaeb7.canadacentral-01.azurewebsites.net/api',
     shareUrl: 'https://thankful-field-07bf45b0f.4.azurestaticapps.net/',
   },
   live: {

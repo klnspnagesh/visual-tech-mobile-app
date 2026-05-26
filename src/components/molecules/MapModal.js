@@ -82,15 +82,35 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
     setMarkerPos(coordinate);
   }, []);
 
+  const reverseGeocodeToSearch = useCallback(async (coordinate) => {
+    try {
+      const geoData = await getMapsFromLatitudeLongitude(coordinate.latitude, coordinate.longitude);
+      const formatted =
+        geoData?.results?.[0]?.formatted_address ||
+        [geoData?.address, geoData?.city, geoData?.state, geoData?.zip_code ?? geoData?.postal_code ?? geoData?.zip, geoData?.country]
+          .filter(Boolean)
+          .join(', ');
+      if (formatted) setSearchText(formatted);
+    } catch {
+      // silently ignore — search text stays as-is
+    }
+  }, []);
+
   const handleMapPress = useCallback((e) => {
     setShowMarker(true);
     setIsCurrentLocation(false);
-    updateMarkerPos(e.nativeEvent.coordinate);
-  }, [updateMarkerPos]);
+    const coordinate = e.nativeEvent.coordinate;
+    updateMarkerPos(coordinate);
+    reverseGeocodeToSearch(coordinate);
+  }, [updateMarkerPos, reverseGeocodeToSearch]);
 
   const handleMarkerDragEnd = useCallback(
-    (e) => updateMarkerPos(e.nativeEvent.coordinate),
-    [updateMarkerPos],
+    (e) => {
+      const coordinate = e.nativeEvent.coordinate;
+      updateMarkerPos(coordinate);
+      reverseGeocodeToSearch(coordinate);
+    },
+    [updateMarkerPos, reverseGeocodeToSearch],
   );
 
   const handleSearch = useCallback(async () => {
@@ -168,6 +188,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
         updateMarkerPos(newPos);
         setShowMarker(true);
         setIsCurrentLocation(true);
+        reverseGeocodeToSearch(newPos);
 
         if (mapRef.current && typeof mapRef.current.animateToRegion === 'function') {
           mapRef.current.animateToRegion({ ...newPos, ...GEO_DELTA }, 500);
@@ -200,7 +221,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
       setLocating(false);
       Alert.alert('Error', 'Something went wrong');
     }
-  }, [updateMarkerPos]);
+  }, [updateMarkerPos, reverseGeocodeToSearch]);
 
   const handleSave = useCallback(async () => {
     const pos = markerPosRef.current;
@@ -390,3 +411,4 @@ const styles = StyleSheet.create({
 });
 
 export default MapModal;
+ 
