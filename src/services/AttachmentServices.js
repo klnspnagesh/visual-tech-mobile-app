@@ -807,7 +807,8 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       reference_id:   jsonData.reference_id,
       reference_type: jsonData.reference_type,
       work_order_id:  jsonData.work_order_id,
-      file_name: jsonData?.filename
+      file_name: jsonData?.filename,
+      file_type: jsonData?.file_type ?? null
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
