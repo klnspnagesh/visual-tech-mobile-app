@@ -177,6 +177,7 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   route?.custItem,
         reference_type: notesTagsTypes.customer,
         work_order_id:  0,
+        display_name:   route?.custName,
       },
       {
         onProgress: p => { up.target = p; },
@@ -266,6 +267,7 @@ const handleMediaCaptured = async (video, type) => {
           reference_id: route?.custItem,
           reference_type: notesTagsTypes.customer,
           work_order_id: 0,
+          display_name: route?.custName,
         },
         p => setUploadProgress(p),
       );
@@ -314,6 +316,7 @@ const handleMediaCaptured = async (video, type) => {
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id ?? 0,
           uuid_uuid: inpObj.uuid_uuid,
+          display_name: route?.custName,
         },
         p => setUploadProgress(p),
       );

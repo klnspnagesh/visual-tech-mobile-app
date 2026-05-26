@@ -22,6 +22,26 @@ import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from '.
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
+// Strip NTFS-illegal chars: < > : " / \ | ? * and anything else non-safe
+const sanitizeDisplayName = name => {
+  if (!name) return '';
+  return String(name)
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
+    .replace(/[ .]+$/, '')
+    .replace(/[^a-zA-Z0-9_\-]/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 60);
+};
+
+// Returns a compact timestamp with milliseconds: YYYYMMDD_HHmmssSSS
+const getFileTimestamp = () => {
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  const p3 = n => String(n).padStart(3, '0');
+  return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${p3(d.getMilliseconds())}`;
+};
+
 export const insertAttachmentLinks = async (links) => {
   if (!Array.isArray(links)) return;
   for (const link of links) {
@@ -284,9 +304,14 @@ const _buildPendingRecord = async (localUri, meta) => {
   const rawExt  = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
   const mime    = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
   const ext     = MIME_BY_EXT[rawExt] ? rawExt : (Object.entries(MIME_BY_EXT).find(([, v]) => v === mime)?.[0] ?? 'bin');
-  const fileName = isVideo
-    ? `${meta.reference_id}_${uuid}_video.mp4`
-    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
+  const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
+  const timestamp = getFileTimestamp();
+  const fileName = meta?.file_name
+    ? meta.file_name
+    : isVideo
+      ? `${fileBase}_${timestamp}.mp4`
+      : `${fileBase}_${timestamp}.${ext}`;
+  console.log('[Attachment][Pending] fileName:', fileName);
 
   // Copy to persistent storage — temp camera files in /cache are cleared by Android
   // when the app is backgrounded, so we need a stable path for the retry upload.
@@ -417,9 +442,12 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext    = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime   = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
-    const fileName = isVideo
-      ? `${meta.reference_id}_${uuid}_video.mp4`
-      : meta?.file_name ?? `${meta.reference_id}_${uuid}_media.${ext}`;
+    // Always prefer the stored filename from the pending record so the retry path
+    // uses the same name that was generated (and shown to the user) during offline capture.
+    const fileName = meta?.file_name
+      ?? (isVideo
+        ? `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.mp4`
+        : `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.${ext}`);
     // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = sasData;
@@ -566,9 +594,14 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
-    const fileName = isVideo 
-    ? `${meta.reference_id}_${uuid}_video.mp4` 
-    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
+    const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
+    const timestamp = getFileTimestamp();
+    const fileName = meta?.file_name
+      ? meta.file_name
+      : isVideo
+        ? `${fileBase}_${timestamp}.mp4`
+        : `${fileBase}_${timestamp}.${ext}`;
+    console.log('[Attachment][Online] fileName:', fileName);
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
