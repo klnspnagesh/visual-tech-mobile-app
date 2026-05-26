@@ -28,6 +28,7 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import { modal_test_ids } from '../../../../utils/AutomationTestId';
 
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
@@ -118,7 +119,10 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                   </Text>
                 </View>
 
-                <Pressable onPress={closeModal}
+                <Pressable onPress={closeModal} 
+                 testID = {modal_test_ids.share_modal_close}
+                 accessible={true}
+                   accessibilityLabel={modal_test_ids.share_modal_close}
                    hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
