@@ -104,6 +104,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         attachment_name: signatureObj.filename,
         file_path: localSignaturePath,
         original_file_path: localSignaturePath,
+        local_file_path: `${localSignaturePath}?v=${Date.now()}`,
       };
 
 
@@ -292,11 +293,18 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
           ).then(result => {
             if (!result) return;
             const { attachmentRecord, sasUrl } = result;
+            const _isRemoteUrl = (url) => typeof url === 'string' && url.startsWith('http');
             const serverSignObj = Object.assign({}, attachmentRecord, {
               id:                 attachmentRecord?.attachment_id,
               file_path:          attachmentRecord?.path_url,
               original_file_path: sasUrl,
-              thumbnail_url:      attachmentRecord?.thumbnail_url || sasUrl || attachmentRecord?.path_url,
+              // Only use thumbnail_url when it's a real remote URL (online/Azure case).
+              // Offline: uploadMediaToBlob returns the same local path — leaving it null
+              // forces resolveImageSource to fall through to local_file_path instead,
+              // which carries a ?v= cache-buster so Fresco sees a new URI key.
+              thumbnail_url:      _isRemoteUrl(attachmentRecord?.thumbnail_url) ? attachmentRecord.thumbnail_url
+                                : _isRemoteUrl(sasUrl) ? sasUrl : null,
+              local_file_path:    `${pendingSignatureAttachment.file_path}?v=${Date.now()}`,
               attachment_name:    attachmentRecord?.file_name,
               reference_id:       pendingSignatureAttachment.reference_id,
               reference_type:     pendingSignatureAttachment.reference_type,

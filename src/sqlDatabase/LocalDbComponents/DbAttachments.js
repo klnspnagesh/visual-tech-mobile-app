@@ -422,6 +422,7 @@ export const getAttachmentDetails = async (
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
@@ -595,6 +596,7 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     created_date: attachment.created_date,
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
@@ -729,8 +731,8 @@ export const updateAttachmentByUuid = async (uuid, serverId, pathUrl, originalPa
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id = ?',
-        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid)],
+        'UPDATE attachment SET id = ?, path_url = ?, original_path_url = ?, thumbnail_url = ?, uuid_id = ?, reference_id = ? WHERE id IN (?, ?)',
+        [String(serverId), pathUrl, originalPathUrl, thumbnail_url, String(uuid), refId, String(uuid), String(serverId)],
         (_, result) => resolve(result),
         (_, error) => { reject(error); return true; },
       );
@@ -1085,7 +1087,7 @@ export const updateSignatureAttachment = (
             original_path_url,
             thumbnail_url,
             attachment?.file_type,
-            attachment?.filename,
+            attachment?.filename || attachment?.file_name,
             attachment?.file_type,
             attachment?.reference_type,
             MathTruncHandler(attachment?.reference_id),
