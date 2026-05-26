@@ -114,6 +114,7 @@ import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../.
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
 import {openMapsWithPriority } from '../../../../components/molecules/MapUtil';
@@ -138,6 +139,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [customername, setcustomerName] = useState('');
   const [Technicianname, setTechnicianName] = useState('');
   const [customerContact, setcustomerContact] = useState('');
+  const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
@@ -549,6 +551,11 @@ const roundUpToNextHalfHour = timeString => {
     });
   };
 
+  const onPrimaryContactUpdated = React.useCallback(async item => {
+    const formattedPhone = await fetchFormattedPhone(item);
+    setcustomerContact(prev => ({ ...prev, ...item, telephone: formattedPhone }));
+  }, []);
+
   const handleCustomerContacts = () => {
     SubNavigation({
       to: 'CustomerContacts',
@@ -556,6 +563,8 @@ const roundUpToNextHalfHour = timeString => {
       customerIdforContact: CustomerId,
       params: {
         getContactFromStorage,
+        onPrimaryContactUpdated,
+        primaryContactId: customerContact?.contact_id,
         customerIdforContact: CustomerId,
       },
     });
@@ -705,7 +714,6 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-
             resolve(data);
           },
           (_, error) => {
@@ -3782,7 +3790,12 @@ const locationIcon = () => {
                             <View style={CreateWoUiStyles.marginView}>
                         {customerContact ? (
                           <ContactCard
-                            item={customerContact}
+                            item={{
+                              ...customerContact,
+                              picture:
+                                storeContactsById[customerContact?.contact_id]?.picture ||
+                                customerContact?.picture,
+                            }}
                             size={{ avatar: 30, icon: 22, }}
                             onPressEdit={handleAllContactModal}
                             onLongPressDelete={handleContactDeleteModal}

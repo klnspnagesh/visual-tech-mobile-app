@@ -9,6 +9,7 @@ import {
   Pressable,
   PixelRatio,
   InteractionManager,
+  ActivityIndicator,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
@@ -108,13 +109,40 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
       HandleAttachCount(attachments.length);
 
-      const downloaded = await originalWoDownLoadAttachments(attachments, woId).catch(() => []);
-      const cached = downloaded?.length ? downloaded : attachments;
+      // Show attachment icons immediately — file_type is enough to render thumbnails
+      const initialList = attachments.map(a => ({
+        ...a,
+        _loading: isVideo(a.file_type),
+      }));
+      setwolistImages({ success: true, data: initialList, reason: '' });
 
       await insertAttachmentLinks(links).catch(e => console.error(e, 'insertAttachmentLink error'));
 
-      setwolistImages({ success: true, data: cached, reason: '' });
-      setGalleryAttachments(cached);
+      // Each item clears its own spinner as soon as it finishes downloading
+      const resolveItem = item => {
+        const itemId = item.attachment_id ?? item.id;
+        setwolistImages(prev => ({
+          ...prev,
+          data: prev.data?.map(a =>
+            (a.attachment_id ?? a.id) === itemId ? { ...item, _loading: false } : a
+          ),
+        }));
+      };
+
+      originalWoDownLoadAttachments(attachments, woId, resolveItem)
+        .then(downloaded => {
+          const cached = (downloaded?.length ? downloaded : attachments).map(a => ({
+            ...a,
+            _loading: false,
+          }));
+          setGalleryAttachments(cached);
+        })
+        .catch(() => {
+          setwolistImages(prev => ({
+            ...prev,
+            data: prev.data?.map(a => ({ ...a, _loading: false })),
+          }));
+        });
     } catch (error) {
       console.error('[fetchImagesapi] error:', error);
     }
@@ -228,18 +256,17 @@ const getIndexFromMaster = (attachment) => {
 
 const showPdfFun = async (attachObj, realIndex) => {
   try {
-    const workOrderId =
-      attachObj?.work_order_id || attachObj?.workorder_id || '';
-    const attachmentsFromDB = await getAttachmentsWithTimeout(workOrderId);
     let idx = realIndex ?? getIndexFromMaster(attachObj);
     if (idx < 0) idx = 0;
 
-    let currentItem = attachmentsFromDB?.[idx] || attachObj;
+    // Use attachObj directly — re-fetching from DB causes index mismatch
+    // because DB row order differs from the displayed list order
+    let currentItem = attachObj;
 
     const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
     if (!hasValidUri) {
-      const pathUrl = currentItem?.path_url || attachObj?.path_url || attachObj?.original_path_url;
-      const attachId = currentItem?.attachment_id || currentItem?.id || attachObj?.attachment_id || attachObj?.id;
+      const pathUrl = currentItem?.path_url || currentItem?.file_path;
+      const attachId = currentItem?.attachment_id || currentItem?.id;
       if (pathUrl) {
         const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
         if (sasUrl) {
@@ -248,8 +275,7 @@ const showPdfFun = async (attachObj, realIndex) => {
       }
     }
 
-    const fileType =
-      currentItem?.file_type || currentItem?.attachment_type || '';
+    const fileType = currentItem?.file_type || currentItem?.attachment_type || '';
 
     const isMedia =
       isImage(fileType) ||
@@ -257,44 +283,35 @@ const showPdfFun = async (attachObj, realIndex) => {
       fileType.startsWith('audio/');
 
     const isPdfFile = isPdf(fileType);
+
     if (isMedia) {
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
         workOrderAttachments: galleryAttachments,
         Index: idx,
         handleImageIndex,
-        // HandleAttachmentDeleteModal,
-        // AttachmentCloseModal,
-        // deleteModal,
-        // attachmentItem,
         deleteAttachment: removeAttachment,
         TotalAttachmentsFilter: name =>
           removeAttachment(name, { updateIndex: false }),
         screenName: 'WorkOrderList',
         specificStepItem: attachmentItem?.reference_id,
-         assignId: assignId,
+        assignId: assignId,
       });
-
       return;
     }
 
-
     if (isPdfFile) {
-      const pdfFileName = attachObj?.attachment_name || attachObj?.filename || attachmentsFromDB?.[idx]?.filename;
-      const pdfFilePath = attachObj?.original_file_path || attachmentsFromDB?.[idx]?.original_file_path || attachObj?.original_path_url;
       SubNavigation({
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: pdfFileName,
-          filePath: pdfFilePath,
+          fileName: currentItem?.attachment_name || currentItem?.filename || '',
+          filePath: currentItem?.original_file_path || currentItem?.original_path_url || currentItem?.path_url,
           action: 'view',
         },
       });
-
       return;
     }
-
 
     const fileToOpen = currentItem?.original_file_path || currentItem?.path_url;
     if (fileToOpen?.startsWith('http')) {
@@ -444,31 +461,35 @@ const numRows = Math.ceil(
 );
 
 
-  const renderAttachment = (it, index, globalIndex,rowItems) => {
+  const renderAttachment = (it, index, globalIndex, rowItems) => {
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
-      const imageSource = resolveImageSource(it, fileType);
+    const imageSource = resolveImageSource(it, fileType);
 
     return (
       <Pressable
         key={it?.id || index}
         onPress={() => {
+          if (it?._loading) return;
           const realIndex = globalIndex + index;
-          // showPdfFun(it, realIndex);
-            setTimeout(async () => {
-    await showPdfFun(it, realIndex);
-  }, 0);
+          setTimeout(async () => {
+            await showPdfFun(it, realIndex);
+          }, 0);
         }}
-        onLongPress={() => HandleAttachmentDeleteModal(it,true)}
+        onLongPress={() => HandleAttachmentDeleteModal(it, true)}
         delayLongPress={300}
-        style={{ width: baseIconWidth, height: baseIconWidth,marginRight: index === rowItems.length - 1 ? 0 : dynamicGap,}}>
-       <Image
-  source={imageSource}
-  style={styles.excelandText(iconSize)}
-  resizeMode="cover"
-  fadeDuration={0}
-/>
-
+        style={{ width: baseIconWidth, height: baseIconWidth, marginRight: index === rowItems.length - 1 ? 0 : dynamicGap }}>
+        <Image
+          source={imageSource}
+          style={styles.excelandText(iconSize)}
+          resizeMode="cover"
+          fadeDuration={0}
+        />
+        {it?._loading && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="small" color="#ffffff" />
+          </View>
+        )}
       </Pressable>
     );
   };
@@ -588,6 +609,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: 5,
     color: 'black',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 2,
   },
 });
 

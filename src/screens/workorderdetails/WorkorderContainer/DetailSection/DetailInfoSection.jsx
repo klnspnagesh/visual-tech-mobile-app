@@ -89,6 +89,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         useState(false);
     const [techName, setTechName] = useState('');
     const [techId, setTechId] = useState('');
+    const [techPhone, setTechPhone] = useState('');
       const [DeleteTagModalVisible, setDeleteTagModalVisible] =
         useState(false);
       const [DeleteTag, SetDeleteTag] = useState({});
@@ -308,7 +309,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const deleteTechFormDetails = async () => {
         const removeDetailsTech = await deleteWoAssignment(techId, sono);
         if (removeDetailsTech > 0) {
-            const deletedTech = WoTechinicians.filter(item => item.id !== techId);
+            const deletedTech = WoTechinicians.filter(item => item.technician_id !== techId);
             setWoTechinicians(deletedTech);
             setTechnicianModalVisible(false);
         }
@@ -317,7 +318,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const handleTechnicianModal = (item) => {
         setTechnicianModalVisible(true);
         setTechName(item?.name);
-        setTechId(item.id);
+        setTechId(item?.technician_id);
+        setTechPhone(item?.phone);
     }
 
 
@@ -777,7 +779,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     // paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
-                    <View key={item?.id} style={WoDetailsStyles.techsView}>
+                    <View key={item?.technician_id} style={WoDetailsStyles.techsView}>
                       <Pressable
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
@@ -857,6 +859,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           techItem={WoTechinicians}
           selectedId={techId}
           woId={sono}
+          Phone={techPhone}
         />)}
 
         {DeleteTagModalVisible && (<DeleteTagModal

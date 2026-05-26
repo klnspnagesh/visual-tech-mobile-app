@@ -77,6 +77,7 @@ import { insertTransactionFromObject, priorityValc } from '../../../../sqlDataba
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import AttachmentDeleteModal from '../../modals/wolistimagemodal/AttachmentDeleteModal';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
@@ -99,6 +100,7 @@ const CreateContactModal = ({
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
+  const upsertContactById = useWorkOrderListStore(state => state.upsertContactById);
   const [loading, setLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -381,10 +383,9 @@ const CreateContactModal = ({
           console.error('💾 Local DB Save Error:', dbError);
         }
 
-        setNewContact({
-          ...custdata,
-          telephone: phNum,
-        });
+        const resolvedName = `${firstName} ${lastName}`.trim();
+        setNewContact({ ...custdata, telephone: phNum });
+        upsertContactById({ ...custdata, telephone: phNum, name: resolvedName }, null);
         resetFields();
         if (!setPrimaryContact) {
           closeModalAndNavigateBack();

@@ -66,7 +66,7 @@ export const DbContactUpdate = async (custContact, contact_id) => {
               note = ?,
               telephone_2 = ?,
               active = ?,
-              picture = ?,
+              picture = COALESCE(NULLIF(?, ''), picture),
               customer_id = ?,
               first_name = ?,
               last_name = ?,

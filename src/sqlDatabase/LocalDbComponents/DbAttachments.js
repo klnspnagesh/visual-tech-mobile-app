@@ -402,15 +402,18 @@ export const getAttachmentDetails = async (
 
                 let sasUrl = null;
 
-                if (isVideoFile) {
+                if (isVideoFile && !isLocalPath) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                  if(!sasUrl) continue;
+                  if (!sasUrl) {
+                    sasUrl = attachment.original_path_url || null;
+                  }
+                  if (!sasUrl) continue;
                 }
 
                 if (path_url !== null) {
                   attachmentArray.push({
                     file_path: path_url,
-                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    original_file_path: isVideoFile ? (sasUrl || path_url) : attachment.original_path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
@@ -465,15 +468,18 @@ export const getAttachmentDetailsByFilename = async (
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = null;
-                if (isVideoFile) {
+                if (isVideoFile && !isLocalPath) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                  if(!sasUrl) continue;
+                  if (!sasUrl) {
+                    sasUrl = attachment.original_path_url || null;
+                  }
+                  if (!sasUrl) continue;
                 }
 
                 if (path_url !== null) {
                   attachmentArray.push({
                     file_path: path_url,
-                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
+                    original_file_path: isVideoFile ? (sasUrl || path_url) : attachment.original_path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
                     file_type: file_type,
