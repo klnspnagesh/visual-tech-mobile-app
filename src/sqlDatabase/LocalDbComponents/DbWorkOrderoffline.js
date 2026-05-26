@@ -432,6 +432,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                 if (results.rows.item(i).path_url !== null) {
                   const item = results.rows.item(i);
                   const { file_type, path_url, id } = item;
+                  const isLocalPath = path_url && !path_url.startsWith('http');
 
                   // const isVideoFile = isVideo(file_type);
                   // let sasUrl = null;
@@ -455,9 +456,9 @@ export const getwoAttachmentDetails = async work_order_id => {
                     original_file_path: item?.original_path_url,
                     workorder_id: item?.work_order_id,
                     workorder_step_id: item?.workorder_step_id,
-                    workorder_workflow_id:
-                      item?.workorder_workflow_id,
-                      created_date: item?.created_date,
+                    workorder_workflow_id: item?.workorder_workflow_id,
+                    created_date: item?.created_date,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
