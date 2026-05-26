@@ -31,6 +31,19 @@ const useWorkflowUIStore = create(set => ({
   // Note callbacks registered by RenderNoteComponent
   noteStepCallbacks: {},
 
+  // Radio-button automation modal (confirm → loading → done)
+  radioModal: {
+    isOpen: false,
+    phase: null,              // 'confirm' | null
+    isLoading: false,
+    isAddOrRemoveText: false,
+    workFlowAdding: '',
+    selectedResponse: '',
+    removedWorkflows: '',
+    onProceed: null,
+    onCancel: null,
+  },
+
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
 
@@ -134,6 +147,40 @@ const useWorkflowUIStore = create(set => ({
       return { noteStepCallbacks: next };
     }),
 
+  // Radio modal actions
+  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, onProceed, onCancel }) =>
+    set({
+      radioModal: {
+        isOpen: true,
+        phase: 'confirm',
+        isLoading: false,
+        isAddOrRemoveText: false,
+        workFlowAdding: '',
+        selectedResponse,
+        removedWorkflows,
+        onProceed,
+        onCancel,
+      },
+    }),
+
+  updateRadioModal: (patch) =>
+    set(state => ({ radioModal: { ...state.radioModal, ...patch } })),
+
+  closeRadioModal: () =>
+    set({
+      radioModal: {
+        isOpen: false,
+        phase: null,
+        isLoading: false,
+        isAddOrRemoveText: false,
+        workFlowAdding: '',
+        selectedResponse: '',
+        removedWorkflows: '',
+        onProceed: null,
+        onCancel: null,
+      },
+    }),
+
   clearUI: () =>
     set({
       loading: false,
@@ -148,6 +195,11 @@ const useWorkflowUIStore = create(set => ({
       videoUpload:      { isUploading: false, progress: 0, speed: 0, mediaLabel: 'video' },
       stepCallbacks:    {},
       noteStepCallbacks: {},
+      radioModal: {
+        isOpen: false, phase: null, isLoading: false, isAddOrRemoveText: false,
+        workFlowAdding: '', selectedResponse: '', removedWorkflows: '',
+        onProceed: null, onCancel: null,
+      },
     }),
 }));
 
