@@ -92,6 +92,7 @@ const DynamicHeader = ({
   customerNameField,
   isReadOnly,
   onReadOnlyPress,
+  onGoToWorkflow,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const woStatus = useWorkOrderListStore(
@@ -794,6 +795,7 @@ const closeSyncErrorModal = () => {
         status={statusData}
         showHideFields={showHideFields}
         assignmentId={assignmentId}
+        onGoToWorkflow={onGoToWorkflow}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal

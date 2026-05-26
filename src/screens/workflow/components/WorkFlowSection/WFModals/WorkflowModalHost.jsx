@@ -60,16 +60,17 @@ export default function WorkflowModalHost({
 
 
   const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
+  const initialLoading = useWorkflowUIStore(state => state.initialLoading);
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
   const setLabourStatus = useLabourStore(state => state.setLabourStatus);
   const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
   // ------------- Effects -------------
   useEffect(() => {
-    if (workFlowModal === true) {
+    if (workFlowModal === true && !initialLoading) {
       setCompleteWoFun();
       handleWorkFlowModalClose();
     }
-  }, [workFlowModal, handleWorkFlowModalClose]);
+  }, [workFlowModal, initialLoading, handleWorkFlowModalClose, setCompleteWoFun]);
 
 
   React.useEffect(() => {
