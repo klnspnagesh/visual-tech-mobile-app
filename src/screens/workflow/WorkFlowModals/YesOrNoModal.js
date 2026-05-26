@@ -7,39 +7,112 @@ import {
   StyleSheet,
   ActivityIndicator,
   Pressable,
+  Platform,
 } from 'react-native';
-import {Varaitions, WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import { Varaitions, WINDOWWIDTH } from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import {HandleModeChange} from '../../../utils/OrientationChange';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { alignProps, FontsFamily, JustifyContentProps } from '../../../utils/Values';
+import { HandleModeChange } from '../../../utils/OrientationChange';
+import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../../utils/Values';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import UndoIcon from '../../../assets/Images/undo.svg';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';
+import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+
 const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
-  const {yesOrNoModalData, handleYesOrNoModalData} = useTabData();
- 
+
+  const radioModal = useWorkflowUIStore(state => state.radioModal);
+  const closeRadioModal = useWorkflowUIStore(state => state.closeRadioModal);
+  const updateRadioModal = useWorkflowUIStore(state => state.updateRadioModal);
+
+  const {
+    isOpen,
+    phase,
+    isLoading,
+    isAddOrRemoveText,
+    workFlowAdding,
+    selectedResponse,
+    removedWorkflows,
+    onProceed,
+    onCancel,
+  } = radioModal;
+
+  const handleUndoPress = () => {
+    onCancel?.();
+    closeRadioModal();
+  };
+
+  const handleProceedPress = () => {
+    updateRadioModal({ phase: null, isLoading: true, workFlowAdding: '' });
+    onProceed?.();
+  };
+
   const modalCloseHandler = () => {
-    handleYesOrNoModalData({isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false})
+    closeRadioModal();
+  };
+
+  // ── Confirm phase ───────────────────────────────────────────────────────────
+  if (phase === 'confirm') {
+    return (
+      <Modal
+        visible={isOpen}
+        transparent={true}
+        onRequestClose={handleUndoPress}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent(orientation)}>
+            <View style={styles.confirmHeader}>
+              <Text style={styles.confirmTitle}>Remove Workflow?</Text>
+              <Pressable style={styles.closeMain} onPress={handleUndoPress}>
+                <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
+              </Pressable>
+            </View>
+
+            <Text style={styles.messageText}>
+              A workflow has been added since{' '}
+              <Text style={styles.bold}>{selectedResponse}</Text>
+              {' '}was selected. Are you sure you want to change your choice? This will remove the{' '}
+              <Text style={styles.bold}>{removedWorkflows} </Text>
+              workflow.
+            </Text>
+
+            <View style={styles.confirmButtonRow}>
+              <Pressable onPress={handleUndoPress}>
+                <View style={styles.confirmBtn}>
+                  <Text style={styles.confirmBtnText}>Undo</Text>
+                  <UndoIcon width={18} height={18} style={{ marginLeft: 6 }} />
+                </View>
+              </Pressable>
+              <Pressable onPress={handleProceedPress}>
+                <View style={styles.confirmBtn}>
+                  <Text style={styles.confirmBtnText}>Proceed</Text>
+                  <DeleteIcon width={18} height={18} style={{ marginLeft: 5 }} />
+                </View>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    );
   }
- 
-const action = yesOrNoModalData.isAddOrRemoveText ? 'remove' : 'add';
-const isLoading = yesOrNoModalData.isLoadingOrCheck;
+
+  // ── Loading / done phase ────────────────────────────────────────────────────
+  const action = isAddOrRemoveText ? 'remove' : 'add';
+
   return (
-    <Modal visible={yesOrNoModalData.isOpen} transparent={true} onRequestClose={modalCloseHandler}>
+    <Modal visible={isOpen} transparent={true} onRequestClose={modalCloseHandler}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
             {isLoading ? (
               action === 'remove' ? (
                 'Removing Workflow...'
-              ) : yesOrNoModalData.workFlowAdding ? (
+              ) : workFlowAdding ? (
                 <>
                   Adding Workflow{' '}
-                  <Text style={styles.workflowName}>
-                    {yesOrNoModalData.workFlowAdding}
-                  </Text>
+                  <Text style={styles.workflowName}>{workFlowAdding}</Text>
                   ...
                 </>
               ) : (
@@ -47,39 +120,33 @@ const isLoading = yesOrNoModalData.isLoadingOrCheck;
               )
             ) : action === 'remove' ? (
               'Workflow Removed'
-            ) : yesOrNoModalData.workFlowAdding ? (
+            ) : workFlowAdding ? (
               <>
                 Workflow{' '}
-                <Text style={styles.workflowName}>
-                  {yesOrNoModalData.workFlowAdding}
-                </Text>{' '}
-                Added
+                <Text style={styles.workflowName}>{workFlowAdding}</Text>
+                {' '}Added
               </>
             ) : null}
           </Text>
- 
-          {yesOrNoModalData.isLoadingOrCheck ? (
+
+          {isLoading ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
             <View>
-              <View
-                style={{
-                  alignSelf: 'center',
-                  width: '90%',
-                }}>
+              <View style={{ alignSelf: 'center', width: '90%' }}>
                 <Icon
                   name="checkmark"
                   size={50}
                   color={Colors.black}
-                  style={{alignSelf: 'center'}}
+                  style={{ alignSelf: 'center' }}
                 />
               </View>
- 
+
               <Pressable onPress={modalCloseHandler} style={styles.actionButton}>
                 <Text style={styles.closeText}>Close</Text>
-                  <View style={styles.iconWrapper}>
-                    <CloseRoundIcon width={18} height={18} />
-                  </View>
+                <View style={styles.iconWrapper}>
+                  <CloseRoundIcon width={18} height={18} />
+                </View>
               </Pressable>
             </View>
           )}
@@ -88,9 +155,9 @@ const isLoading = yesOrNoModalData.isLoadingOrCheck;
     </Modal>
   );
 });
- 
+
 export default YesOrNoModal;
- 
+
 const styles = StyleSheet.create({
   modalOverlay: {
     flex: 1,
@@ -98,18 +165,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  closeButton: {
-    alignSelf: 'flex-end',
-    padding: 10,
-    marginTop:'8%'
-  },
-  closeText: {
-    fontSize: 16,
-  },
   modalContent: orientation => ({
     backgroundColor: '#fff',
-    height:'auto',
-    minHeight:'15%',
+    height: 'auto',
+    minHeight: '15%',
     borderRadius: 10,
     width: orientation === Varaitions.LANDSCAPE ? '50%' : '90%',
   }),
@@ -119,16 +178,18 @@ const styles = StyleSheet.create({
     fontWeight: '300',
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },
- 
   workflowName: {
     fontWeight: '600',
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
+  closeText: {
+    fontSize: 16,
+  },
   actionButton: {
-    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH*0.10: WINDOWWIDTH*0.12 : WINDOWWIDTH*0.2,
-    alignSelf:'flex-end',
-    justifyContent:JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
+    width: isTablet() ? Platform.OS === 'ios' ? WINDOWWIDTH * 0.10 : WINDOWWIDTH * 0.12 : WINDOWWIDTH * 0.2,
+    alignSelf: 'flex-end',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -136,18 +197,66 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     backgroundColor: Colors.white,
     marginTop: isTablet()
-    ? Platform.OS === 'ios' ? '7%' : '9%'
-    : Platform.OS === 'ios' ? '-5%' : '-7%',
+      ? Platform.OS === 'ios' ? '7%' : '9%'
+      : Platform.OS === 'ios' ? '-5%' : '-7%',
     marginBottom: 10,
-    flexDirection:'row'
+    flexDirection: 'row',
   },
-    iconWrapper: {
+  iconWrapper: {
     height: 28,
     width: 28,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
-    marginTop:2
-    // marginLeft: 5,
+    alignItems: alignProps.ITEMSCENTER,
+    marginTop: 2,
+  },
+  // ── Confirm phase ───────────────────────────────────────────────────────────
+  confirmHeader: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    width: '99%',
+  },
+  confirmTitle: {
+    padding: 8,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  closeMain: {
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  messageText: {
+    fontSize: 14,
+    lineHeight: 22,
+    letterSpacing: 0.5,
+    textAlign: 'left',
+    flexShrink: 1,
+    paddingLeft: 8,
+    paddingRight: 8,
+  },
+  bold: {
+    fontWeight: 'bold',
+  },
+  confirmButtonRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: 'space-between',
+    marginTop: 10,
+    marginBottom: 8,
+    paddingHorizontal: 15,
+  },
+  confirmBtn: {
+    height: 30,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderRadius: 6,
+    borderColor: Colors.gray4,
+    flexDirection: FlexProps.DIRECTIONROW,
+    marginRight: 10,
+    borderBottomWidth: 3,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  confirmBtnText: {
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
 });
- 

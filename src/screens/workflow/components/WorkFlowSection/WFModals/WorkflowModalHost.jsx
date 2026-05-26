@@ -5,7 +5,7 @@ import NetInfo from "@react-native-community/netinfo";
 import RequiredStepsExistAllModal from "../../../WorkFlowModals/RequiredStepsExistAllModal";
 import CompleteWoModal from "../../../WorkFlowModals/CompleteWoModal";
 import YesOrNoModal from "../../../WorkFlowModals/YesOrNoModal";
-import RemoveYesNoWorkFlows from "../../../WorkFlowModals/RemoveYesNoWorkFlows";
+
 // Utils
 import { completeworkflowLevel } from "../../utils/CompletionUtils/wfCompleteEvaluation";
 import { getRequiredCompletedWorkflowStepsCount, getWorkflowNamesWithIncompleteSteps } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
@@ -15,7 +15,6 @@ import { saveUserInLocalStorageAsync } from "../../../../../services/LocalStorag
 // Stores
 import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncStore";
 // Contexts
-import { useTabData } from "../../../../../navigation/CreateTopTabContext/TabDataContext";
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
@@ -60,7 +59,7 @@ export default function WorkflowModalHost({
   const [lunchUpdate, setLunchUpdate] = useState(false);
 
 
-  const { yesOrNoModalData, removeWorkflowModalData } = useTabData();
+  const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
   const setLabourStatus = useLabourStore(state => state.setLabourStatus);
   const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
@@ -389,9 +388,7 @@ const handleLunchStatusPush = async (status) => {
   const renderedModals = useMemo(() => {
     return (
       <>
-        {yesOrNoModalData.isOpen && <YesOrNoModal />}
-
-        {removeWorkflowModalData.isOpen && <RemoveYesNoWorkFlows />}
+        {radioModalIsOpen && <YesOrNoModal />}
 
         {RequiredStepExistAllModalVisible && (
           <RequiredStepsExistAllModal
@@ -441,8 +438,7 @@ const handleLunchStatusPush = async (status) => {
     
     );
   }, [
-    yesOrNoModalData.isOpen,
-    removeWorkflowModalData.isOpen,
+    radioModalIsOpen,
     RequiredStepExistAllModalVisible,
     requiredCount,
     nonRequiredCount,
