@@ -109,8 +109,8 @@ const PdfComView = ({route, navigation}) => {
           const base64 = await RNFS.readFile(localPath, 'base64');
           const pdfDoc = await PDFDocument.load(base64);
           const form = pdfDoc.getForm();
-          try { form.deleteXFA(); } catch (e) { console.log('No XFA found'); }
-          try { form.flatten(); } catch (e) { console.log('Flatten failed', e); }
+          try { form.deleteXFA(); } catch (e) { console.error('No XFA found'); }
+          try { form.flatten(); } catch (e) { console.error('Flatten failed', e); }
           const pdfBytes = await pdfDoc.save({
             useObjectStreams: false,
             updateFieldAppearances: true,
@@ -118,7 +118,7 @@ const PdfComView = ({route, navigation}) => {
           const updatedBase64 = Buffer.from(pdfBytes).toString('base64');
           await RNFS.writeFile(localPath, updatedBase64, 'base64');
         } catch (e) {
-          console.log('PDF flatten error:', e);
+          console.error('PDF flatten error:', e);
         }
 
         setFiledPath(localPath);

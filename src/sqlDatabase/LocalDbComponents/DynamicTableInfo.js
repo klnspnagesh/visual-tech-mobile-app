@@ -117,7 +117,7 @@ const handleCopy = (item) => {
     Clipboard.setString(formattedData);
     Alert.alert('Copied', 'Transaction data copied to clipboard.');
   } catch (error) {
-    console.log(error);
+    console.error(error);
     Alert.alert('Error', 'Failed to copy data.');
   }
 };

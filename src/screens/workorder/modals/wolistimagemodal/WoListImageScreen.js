@@ -460,7 +460,6 @@ export const WoListImageScreen = memo((props) => {
   }, [activeAttachment]);
 
   const openPdf = useCallback((item) => {
-    console.log(item,'itemmmmmmmmmmmmmmmmmmmm')
     SubNavigation({
       to: PDFCOMVIEW,
       navigation,

@@ -17,7 +17,6 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
 
   if (!netState.isConnected) {
-    console.log('No internet connection');
     return false; // or handle offline case as required
   }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
@@ -92,7 +91,6 @@ export const SocketDataDeleteFunction = async (
   const netState = await NetInfo.fetch();
 
   if (!netState.isConnected) {
-    console.log('No internet connection');
     return false; // Handle this as needed (e.g., throw error, show alert, etc.)
   }
 

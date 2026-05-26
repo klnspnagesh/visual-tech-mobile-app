@@ -311,7 +311,6 @@ const _buildPendingRecord = async (localUri, meta) => {
     : isVideo
       ? `${fileBase}_${timestamp}.mp4`
       : `${fileBase}_${timestamp}.${ext}`;
-  console.log('[Attachment][Pending] fileName:', fileName);
 
   // Copy to persistent storage — temp camera files in /cache are cleared by Android
   // when the app is backgrounded, so we need a stable path for the retry upload.
@@ -601,7 +600,6 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
       : isVideo
         ? `${fileBase}_${timestamp}.mp4`
         : `${fileBase}_${timestamp}.${ext}`;
-    console.log('[Attachment][Online] fileName:', fileName);
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 

@@ -198,14 +198,14 @@ const ITEM_SIZE =
             setLoading(false);
           },
           (_, error) => {
-            console.log(error);
+            console.error(error);
             setLoading(false);
           }
         );
       });
 
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setLoading(false);
     }
   }, []);

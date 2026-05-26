@@ -69,7 +69,7 @@ const executeTransaction = callback => {
           await callback(tx); // Execute all queries in a single transaction
           resolve();
         } catch (error) {
-          console.log(error, 'Error executing transaction');
+          console.error(error, 'Error executing transaction');
           reject(error);
         }
       },

@@ -276,9 +276,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
           // Delete old signature DB record before uploading new one to prevent duplication.
-          // uploadMediaToBlob stores file_name as `${reference_id}_${uuid}_media.png` (blob name),
-          // not the original signature filename — so we look up by blob name to get the real DB id.
-
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
             {
@@ -286,8 +283,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               reference_type: pendingSignatureAttachment.reference_type,
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
-              file_type: pendingFileType,
-              file_name: pendingSignatureAttachment?.filename,
+              file_type:      pendingFileType,
+              display_name:   `${item.name} Signature`,
               signature_exists: pendingSignatureIndex !== -1
             },
           ).then(result => {
@@ -451,8 +448,8 @@ const getCachedSplitFields = async () => {
         reference_id:   MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         uuid_uuid:      uuid,
-        file_name: fileName,
-        pdf_exists: pdf_exists
+        display_name:   matchedWorkflowStep.name,
+        pdf_exists:     pdf_exists,
       };
       const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
       if (!result) return;

@@ -201,7 +201,7 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                         title={'Cancel'}
                         // Icon={LaborIcon}
                         btnSizeValue={btnSizeValue}
-                        onPress={() => console.log('Add Labour pressed')}
+                        onPress={() => {}}
                         style={{
                             container: styles.cancelButton,
                             text: styles.buttonText2,
@@ -213,7 +213,7 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                         title={'Save'}
                         // Icon={MiscIcon}
                         btnSizeValue={btnSizeValue}
-                        onPress={() => console.log('Misc pressed')}
+                        onPress={() => {}}
                         style={{
                             container: styles.cancelButton,
                             text: styles.buttonText2,
