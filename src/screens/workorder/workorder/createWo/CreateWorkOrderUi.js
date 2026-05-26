@@ -3007,7 +3007,7 @@ const locationIcon = () => {
                       )}
                       errorBorder={validationErrors.name_Err}
                       onChangeText={text => handleFieldChange('name', text, 'name_Err')}
-                      preferancesVisibilty={isWoNameFieldVisible}
+                      preferancesVisibilty={isWoNameFieldVisible && customername !== 'COD'}
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME)}
                     />
 

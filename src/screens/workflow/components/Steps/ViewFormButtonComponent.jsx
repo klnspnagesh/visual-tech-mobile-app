@@ -87,7 +87,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       };
 
       const signatureIndex = currentAttachments.findIndex(
-        attachment => (attachment?.file_name?.includes('signature') || attachment?.attachment_name?.includes('signature'))
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
       );
 
       // Save locally
@@ -229,10 +229,10 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
                   allAttachments.push(pdfAttachment);
                 }
                 // Update Zustand instead of mutating the frozen object directly
-                useWorkflowDataStore.getState().updateStep(
-                  viewFormStep.workorder_step_id,
-                  { attachment_list: allAttachments }
-                );
+                // useWorkflowDataStore.getState().updateStep(
+                //   viewFormStep.workorder_step_id,
+                //   { attachment_list: allAttachments }
+                // );
 
                 // Send to API
                 // const result = await PostAttachMediaAsync(pdfAttachment);
@@ -285,6 +285,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               reference_type: pendingSignatureAttachment.reference_type,
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
+              file_type: pendingFileType,
               file_name: pendingSignatureAttachment?.filename,
               signature_exists: pendingSignatureIndex !== -1
             },

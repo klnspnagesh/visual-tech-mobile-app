@@ -361,7 +361,13 @@ const _buildPendingRecord = async (localUri, meta) => {
     sponsor_id:     meta.sponsor_id ?? null,
     created_by:     meta.created_by ?? null,
     created_date:   `${new Date()}`,
+    signature_exists: meta?.signature_exists,
+    pdf_exists: meta?.pdf_exists,
   }).catch(() => {});
+  if (pendingRecord?.reference_type === notesTagsTypes.work_order_step || pendingRecord?.reference_type === notesTagsTypes.work_order) {
+    const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+    getWoStatsBasedOnId(MathTruncStringHandler(pendingRecord?.work_order_id), { attachment: true });
+  }
 
   return { attachmentRecord: pendingRecord, sasUrl: persistedUri, isPending: true };
 };
@@ -413,7 +419,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const mime   = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
     const fileName = isVideo
       ? `${meta.reference_id}_${uuid}_video.mp4`
-      : `${meta.reference_id}_${uuid}_media.${ext}`;
+      : meta?.file_name ?? `${meta.reference_id}_${uuid}_media.${ext}`;
     // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = sasData;
@@ -725,6 +731,10 @@ try {
       await insertAttachmentLinks(linksToSave)
         .catch(e => console.error('[_uploadAttachmentToBlob] insertAttachmentLinks:', e));
     }
+    if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
+      const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
+      getWoStatsBasedOnId(MathTruncStringHandler(attachmentRecord?.work_order_id), { attachment: true });
+    }
 
     onProgress?.(100);
     return { attachmentRecord, sasUrl, attachmentlinkRecords };
@@ -764,6 +774,7 @@ export const uploadPendingBlobAttachment = async (transaction) => {
       reference_id:   jsonData.reference_id,
       reference_type: jsonData.reference_type,
       work_order_id:  jsonData.work_order_id,
+      file_name: jsonData?.filename
     };
 
     const result = await _uploadToBlobDirect(localUri, meta, null, uuid);
@@ -1007,7 +1018,7 @@ const selectUUID = async () => {
 
 const insertAttachmentLinksfirsttime = async inpObj => {
   try {
-    if (inpObj?.pdfExists || inpObj?.signatureExists) {
+    if (inpObj?.pdf_exists || inpObj?.signature_exists) {
       return;
     }
     const customer_id = inpObj?.reference_type === notesTagsTypes?.customer ? inpObj?.reference_id : await getCustomerIdByWOId(inpObj?.work_order_id);

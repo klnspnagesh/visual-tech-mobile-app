@@ -619,24 +619,30 @@ export const insertAttachment = async (
   original_path_url,
   thumbnail_url = null,
 ) => {
-  // let step_type = '';
-  // if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
-  //   step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
-  //   if (
-  //     step_type === ContentTypes.SIGNATURE && attachment?.file_type?.includes('Signature') ||
-  //     step_type === ContentTypes.COMPLETEFORM
-  //   ) {
-  //     const items = await getAttachCountBasedOnReferenceId(attachmentData?.reference_id);
-  //     const signatureAttachment =
-  //       step_type === ContentTypes.SIGNATURE
-  //         ? items?.find(i => i?.file_type?.includes('Signature'))
-  //         : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
-  //     if (signatureAttachment) {
-  //       const resp = await updateSignatureAttachment(attachmentData, signatureAttachment);
-  //       return resp;
-  //     }
-  //   }
-  // }
+
+  let step_type = '';
+  if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
+    step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
+    if (
+      step_type === ContentTypes.SIGNATURE && attachmentData?.file_type?.includes('Signature') ||
+      step_type === ContentTypes.COMPLETEFORM
+    ) {
+      const items = await getAttachCountBasedOnReferenceId(attachmentData?.reference_id);
+      const signatureAttachment =
+        step_type === ContentTypes.SIGNATURE
+          ? items?.find(i => i?.file_type?.includes('Signature'))
+          : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
+      if (signatureAttachment) {
+        const resp = await updateSignatureAttachment(
+          attachmentData,
+          signatureAttachment,
+          path_url,
+          original_path_url,
+          thumbnail_url);
+        return resp;
+      }
+    }
+  }
 
   try {
     const selectQuery =
@@ -1052,7 +1058,11 @@ export const checkWorkOrderAttachmentExists = async (
 };
 
 export const updateSignatureAttachment = (
-  attachment,signatureAttachment
+  attachment,
+  signatureAttachment,
+  path_url,
+  original_path_url,
+  thumbnail_url
 ) => {
   try {
     return new Promise((resolve, reject) => {
@@ -1062,22 +1072,22 @@ export const updateSignatureAttachment = (
             SET work_order_id = ?, 
                 path_url = ?, 
                 original_path_url = ?, 
+                thumbnail_url = ?,
                 type = ?, 
                 file_name = ?, 
                 file_type = ?, 
-                reference_type = ?, 
-                uuid_id = ?
+                reference_type = ?
             WHERE reference_id = ? AND file_name = ?
           `,
           [
             attachment?.work_order_id,
-            attachment?.file_path,
-            attachment?.original_file_path,
+            path_url,
+            original_path_url,
+            thumbnail_url,
             attachment?.file_type,
             attachment?.filename,
             attachment?.file_type,
             attachment?.reference_type,
-            attachment?.uuid_uuid || attachment?.uuid_id,
             MathTruncHandler(attachment?.reference_id),
             signatureAttachment?.file_name,
           ],

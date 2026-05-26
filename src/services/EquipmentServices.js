@@ -1060,7 +1060,7 @@ export const getEqptReportsHistoryAsync = async (equipmentId, options = {}) => {
   };
 
   const today = new Date();
-  const params = {workorderId: 0, equipmentId: eqId};
+  const params = {equipmentId: eqId};
 
   switch (type) {
     case 'specificdate':
@@ -1073,11 +1073,11 @@ export const getEqptReportsHistoryAsync = async (equipmentId, options = {}) => {
       if (toDate) params.to_date = toStr(toDate);
       break;
     case 'workorder':
-      params.work_order_ids = specificWos.map(w => String(w.work_order_id)).join(',');
+      params.workorderIds = specificWos.map(w => String(w?.work_order_id ?? w)).join(',');
       break;
     case 'workorderrange':
-      if (fromWo) params.from_work_order = fromWo;
-      if (toWo) params.to_work_order = toWo;
+      if (fromWo) params.from_workorder_id = fromWo;
+      if (toWo) params.to_workorder_id = toWo;
       break;
     default:
       params.to_date = toStr(today);
@@ -1097,7 +1097,6 @@ export const getEqptReportsHistoryAsync = async (equipmentId, options = {}) => {
     },
   );
   const x = await response.json();
-console.log(x,'akjshdjsh')
   if (!response.ok) throw new Error('Failed to fetch reports');
   return x
 };

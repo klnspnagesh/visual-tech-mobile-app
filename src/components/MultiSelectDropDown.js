@@ -59,7 +59,8 @@ const MultiSelectDropDown = forwardRef(
       heightHandlerValues,
       isDisabled,
       preferancesVisibilty,
-      maxLength
+      maxLength,
+      onPendingSelectionChange,
     },
     ref,
   ) => {
@@ -71,12 +72,13 @@ const MultiSelectDropDown = forwardRef(
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
 
-    const [textInput, setTextInput] = useState('');
+    const initItems = value && Array.isArray(value) ? value : [];
+    const [textInput, setTextInput] = useState(initItems.map(v => v?.[dropdownNameLabel] ?? '').filter(Boolean).join(', '));
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
-    const [selectedItems, setSelectedItems] = useState([]);
-    const [savedSelectedItems, setSavedSelectedItems] = useState([]);
+    const [selectedItems, setSelectedItems] = useState(initItems);
+    const [savedSelectedItems, setSavedSelectedItems] = useState(initItems);
     const iconSizeValue = increaseIconSize(20, iconSize);
       const orientation = HandleModeChange();
 
@@ -106,17 +108,12 @@ const MultiSelectDropDown = forwardRef(
         .map(t => t.trim().toLowerCase())
         .filter(t => t);
 
-      const filtered = data.filter(item =>
-        searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
-      );
+      const filtered = searchTerms.length > 0
+        ? data.filter(item =>
+            searchTerms.some(term => item[dropdownNameLabel].toLowerCase().includes(term))
+          )
+        : data;
       setFilteredData(filtered);
-
-      setSelectedItems(prev => {
-        const updated = prev.filter(item =>
-          searchTerms.some(term => item[dropdownNameLabel]?.toLowerCase().includes(term))
-        );
-        return updated;
-      });
     };
 
 
@@ -141,7 +138,8 @@ const MultiSelectDropDown = forwardRef(
           ? prev.filter(i => i[dropdownIdLabel] !== item[dropdownIdLabel])
           : [...prev, item];
 
-        setTextInput(updated.map(i => i[dropdownNameLabel]).join(', ') + (updated.length > 0 ? ', ' : ''));
+        setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
+        onPendingSelectionChange?.(updated);
         return updated;
       });
     };
@@ -158,13 +156,14 @@ const MultiSelectDropDown = forwardRef(
         setActiveDropdownId(dropDownLabel);
         onDropDownActive(dropDownLabel);
       }
-      handleKeyboardVisibility()
-
-       setTextInput(
-                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
-                    (savedSelectedItems.length > 0 ? '' : '')
-                  );
-                  setSelectedItems(savedSelectedItems);
+      handleKeyboardVisibility();
+      setFilteredData(data);
+      setTextInput(
+        savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+        (savedSelectedItems.length > 0 ? '' : '')
+      );
+      setSelectedItems(savedSelectedItems);
+      onPendingSelectionChange?.(savedSelectedItems);
     };
 
       const dropdownHandlerFromTextField = () => {
@@ -173,12 +172,13 @@ const MultiSelectDropDown = forwardRef(
             setActiveDropdownId(dropDownLabel);
             onDropDownActive(dropDownLabel);
           }
-          handleKeyboardVisibility()
-                 setTextInput(
-                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
-                    (savedSelectedItems.length > 0 ? '' : '')
-                  );
-                  setSelectedItems(savedSelectedItems);
+          handleKeyboardVisibility();
+          setFilteredData(data);
+          setTextInput(
+            savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+            (savedSelectedItems.length > 0 ? '' : '')
+          );
+          setSelectedItems(savedSelectedItems);
         }
       
       
@@ -340,6 +340,7 @@ const MultiSelectDropDown = forwardRef(
                     savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
                     (savedSelectedItems.length > 0 ? '' : '')
                   );
+                  onPendingSelectionChange?.(savedSelectedItems);
                   setActiveDropdownId(null);
                   onDropDownActive(null);
                   Keyboard.dismiss();
@@ -355,6 +356,8 @@ const MultiSelectDropDown = forwardRef(
                 style={[styles.bottomButton]}
                 onPress={() => {
                   setSavedSelectedItems(selectedItems);
+                  setTextInput(selectedItems.map(i => i[dropdownNameLabel]).join(', '));
+                  setFilteredData(data);
                   onItemSelect && onItemSelect(selectedItems);
                   setActiveDropdownId(null);
                   onDropDownActive(null);

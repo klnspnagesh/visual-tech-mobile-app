@@ -81,7 +81,7 @@ const CustomSearchDropdown = forwardRef(
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
-    const [textInput, setTextInput] = useState('');
+    const [textInput, setTextInput] = useState(value ?? '');
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
@@ -130,8 +130,8 @@ const CustomSearchDropdown = forwardRef(
         const lowerText = text.toLowerCase();
         const dropdownList = isTotalListFilter ? totalList : data;
         const filtered = dropdownList?.filter(item => {
-          const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
-          const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+          const nameMatch = item[dropdownNameLabel] != null && item[dropdownNameLabel].toString().toLowerCase().includes(lowerText);
+          const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
         });
         setFilteredData(filtered);
