@@ -40,6 +40,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -308,7 +309,10 @@ const AddMemoryBoardNote = ({
                   disabled={loading}
                
                 />
-                <DynamicButton
+                <DynamicButton 
+                testID = {workflows_test_ids.workflow_memory_board_save_button}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_memory_board_save_button}
                   title={Strings.SAVE}
                   Icon={SaveIcon}
                   btnSizeValue={iconSizeValue}
