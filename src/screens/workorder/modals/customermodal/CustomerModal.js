@@ -73,7 +73,7 @@ const CustomerModal = ({
   };
 
   const primaryContact = primaryContactFromItem || contactData || {};
-
+  const primary_contact_name = primaryContact?.name || `${primaryContact?.first_name ?? ''} ${primaryContact?.last_name ?? ''}`.trim() || ''
 
   const getNameInitials = name => {
     if (!name) return '';
@@ -133,7 +133,7 @@ const CustomerModal = ({
                         fontSize,
                         orientation,
                       )}
-                      text={primaryContact?.name || ''}
+                      text={primary_contact_name}
                     />
                   </View>
 

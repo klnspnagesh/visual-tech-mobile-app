@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View, Text, TextInput } from "react-native";
 import Colors from "../../utils/Colors";
 import { Checkbox } from "react-native-paper";
+import { scale } from "../../utils/Responsive";
 
 export default function SerialCatalogCard({
   serialNo,
@@ -22,12 +23,14 @@ export default function SerialCatalogCard({
           <Text style={styles.title}>{serialNo}</Text>
         </View>
 
-        <Checkbox
-          color={Colors.blue7}
-          uncheckedColor="#dcdcdc"
-          status={checked ? "checked" : "unchecked"}
-          onPress={onPress}
-        />
+        <View style={styles.checkboxWrapper}>
+          <Checkbox
+            color={Colors.blue7}
+            uncheckedColor="#dcdcdc"
+            status={checked ? "checked" : "unchecked"}
+            onPress={onPress}
+          />
+        </View>
       </View>
       {costMethod === "7" && (
         <>
@@ -62,7 +65,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: 5,
+    padding: scale(10),
   },
   title: {
     fontSize: 16,
@@ -70,9 +73,10 @@ const styles = StyleSheet.create({
     color: "#222",
   },
   textInputContainer: {
-    margin: 8,
+    marginHorizontal: scale(8),
     flexDirection: "row",
-    alignItems: "center"
+    alignItems: "center",
+    paddingVertical:scale(6)
   },
   textInput: {
     borderWidth: 1,
@@ -89,6 +93,12 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     width: 100,
     color: "#222"
+  },
+  checkboxWrapper: {
+    transform: [{ scale: 1.4 }],
+    justifyContent: "center",
+    alignItems: "center",
+    // marginRight: -8,
   },
   error:{
     color: "red",

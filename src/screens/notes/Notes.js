@@ -5,6 +5,7 @@ import {
   Text,
   StyleSheet,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -68,6 +69,8 @@ const Notes = ({route, navigation}) => {
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
   const [WoData, setWoData] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -451,8 +454,8 @@ const Notes = ({route, navigation}) => {
               >
                 <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                   <Text
-                    numberOfLines={1}
-                    style={styles.custname(fontSize, isCustomerNotes)}>{`${customerName} `}</Text>
+                    numberOfLines={isLandscape ? undefined : 1}
+                    style={styles.custname(fontSize, isCustomerNotes, isLandscape)}>{`${customerName} `}</Text>
 
                   {isCustomerNotes && (<Text
                     style={styles.workOrderText(
@@ -583,21 +586,17 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
     color: Colors.INBLACK,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
+    flexShrink: 0,
     alignItems: alignProps.ITEMSCENTER,
   }),
-  custname: (fontSize, isCustomerNotes) => ({
-    // width: (WINDOWWIDTH * 50) / 100,
+  custname: (fontSize, isCustomerNotes, isLandscape) => ({
+    maxWidth: isLandscape ? undefined : isCustomerNotes ? (WINDOWWIDTH * 70) / 100 : (WINDOWWIDTH * 80) / 100,
     fontFamily: FontsFamily.SOFIAPRO,
     fontStyle: FontStyle.NORMAL,
     fontWeight: isCustomerNotes ? FontWeight.WEIGHT_800 : '',
     color: isCustomerNotes ? Colors.INBLACK : Colors.LibText,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
+    flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
   }),
 });

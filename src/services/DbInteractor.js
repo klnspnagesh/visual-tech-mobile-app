@@ -943,7 +943,7 @@ export const EditTransactionFun = async (clientId, tableName, responseID) => {
                   contact_id: responseID,
                 }
               }
-              transactionData = JSON.parse(parsedData);
+              transactionData = parsedData;
 
               url = dataItem?.request_uri;
             } else if (tableName === 'Notes') {
