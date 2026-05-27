@@ -73,7 +73,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
 
                 <Text
                   numberOfLines={1}
-                  style={styles.boldText(fontSize)}>
+                  style={styles.boldText(fontSize,orientation)}>
                   {' '}
                   #{MathTruncHandler(item.interface_number) ||
                     MathTruncHandler(item.work_order_id)}
@@ -294,10 +294,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 
-  boldText: fontSize => ({
+  boldText: (fontSize,orientation) => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: 'black',
+     width:
+      orientation === Varaitions.LANDSCAPE ? '90%' : '40%',
   }),
 
   nameTextLimit: fontSize => ({
