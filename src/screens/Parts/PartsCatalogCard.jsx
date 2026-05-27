@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
+import SerialCatalogCard from './SerialCatalogCard';
 
 
 const PartsCatalogCard = ({
@@ -30,10 +31,16 @@ const PartsCatalogCard = ({
   onDeletePress,
   navigateToPartsDetails,
   onToggleSerialParts,
-  toggleSerialsParts,
   disbleToggleSerialParts,
   editingPartNumber,
-  setEditingPartNumber
+  setEditingPartNumber,
+  serialData,
+  isSerialOpen,
+  partSerialChecksApiData,
+  onSerialCheck,
+  onEditCost,
+  section,
+  sectionId,
 }) => {
 
   const itemType = product?.part_number;
@@ -51,6 +58,7 @@ const PartsCatalogCard = ({
       : netPrice * value;
 
   return (
+    <View style={styles.card}>
     <Pressable
     testID={parts_test_ids.parts_catalog_card}
     accessible={true}
@@ -58,13 +66,13 @@ const PartsCatalogCard = ({
        onPress={onToggleSerialParts}
        disabled={!isCostMethod || disbleToggleSerialParts}
       activeOpacity={0.9}
-      style={styles.card(!isCostMethod || !toggleSerialsParts)}
+      style={styles.pressable}
     >
    
 
         {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
           <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
             <Icon name="information-circle-outline" size={30} color={"#222"} />
           </Pressable>
@@ -163,25 +171,61 @@ const PartsCatalogCard = ({
         </View>
 
     </Pressable>
+
+      {isCostMethod && isSerialOpen && serialData?.length > 0 && (
+        <View style={styles.serialContainer}>
+          {serialData.map((item, index) => {
+            const serialKey = sectionId ?? section?.part_number;
+            return (
+              <SerialCatalogCard
+                key={item.serialNo ?? index}
+                serialNo={item?.serialNo}
+                isLastItem={index === serialData.length - 1}
+                checked={item.matched}
+                cost={item?.cost}
+                editCost={
+                  partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.cost ??
+                  item?.edit_cost ??
+                  ""
+                }
+                defaultEditCost={item?.edit_cost}
+                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description)}
+                onChangeText={(cost) => onEditCost(cost, item, section)}
+                costMethod={section?.cost_method}
+                costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}
+              />
+            );
+          })}
+        </View>
+      )}
+    </View>
   );
 };
 
 // export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
 export default PartsCatalogCard;
 const styles = StyleSheet.create({
-  card: (isCostMethod) => ({  
+  card: {
     borderWidth: 1.5,
     borderColor: "#ccc",
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
+    borderRadius: 8,
     backgroundColor: "#fff",
+    marginBottom: 5,
+    overflow: 'hidden',
+  },
+
+  pressable: {
     paddingVertical: scale(6),
-    // marginLeft:5,
-    marginBottom:5,
-    borderBottomWidth: isCostMethod ? 1.5 :   0,
-    borderBottomStartRadius:  isCostMethod ?  8 : 0,
-    borderBottomEndRadius: isCostMethod ?  8 : 0,
-    }),
+  },
+
+  serialContainer: {
+    borderWidth: 0.5,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    marginHorizontal: 4,
+    marginBottom: 10,
+    overflow: 'hidden',
+  },
 
   cameraIconWrapper: {
     position: 'absolute',
