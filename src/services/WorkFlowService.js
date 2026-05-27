@@ -8,6 +8,7 @@ import {
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
+  hasAlphabets,
   insertTransactionFromObject,
   priorityValc,
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
@@ -270,7 +271,11 @@ export const deleteWorkFlowAsync = async (
       priority: priorityValc(transactionType.TYPE_DELETE),
     }
     if (!isConnected) {
-      await insertTransactionFromObject(transaction_object);
+      await insertTransactionFromObject(
+        work_order_workflow_id && hasAlphabets(work_order_workflow_id)
+          ? { ...transaction_object, server_sync: true }
+          : transaction_object
+      );
       return;
     }
     const headers = {
