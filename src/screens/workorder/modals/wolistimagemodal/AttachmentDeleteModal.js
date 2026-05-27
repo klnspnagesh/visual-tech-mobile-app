@@ -141,7 +141,7 @@ if(FromLibrary){
       }
       if (referenceType === notesTagsTypes.work_order_step || referenceType === notesTagsTypes.work_order) {
         const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(Number(work_order_id), { attachment: true });
+        getWoStatsBasedOnId(MathTruncStringHandler(work_order_id), { attachment: true });
       }
 
       // -------- COMMON CLEANUP --------
