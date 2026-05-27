@@ -5,7 +5,6 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import { Varaitions } from '../../../../utils/constants';
-import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
@@ -20,6 +19,7 @@ import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
@@ -29,7 +29,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const orientation = HandleModeChange();
   const { fontSize } = useFontSize();
   const isConnected = useIsConnected();
-  const { handleRemovedWorkflowData, handleYesOrNoModalData } = useTabData();
+  const openRadioModalConfirm = useWorkflowUIStore(state => state.openRadioModalConfirm);
   const statusData = useLabourStore(state => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
 
@@ -142,7 +142,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const insertWorkFlowForYes = async (response, stepToUpdate) => {
     try {
       if (response?.success === true) {
-        handleYesOrNoModalData({ isLoadingOrCheck: false });
+        useWorkflowUIStore.getState().updateRadioModal({ isLoading: false });
         await updateLocalDbWorkOrderStep(stepToUpdate?.workorder_step_id, '', response?.data?.choice_result);
         await bulkUpdateUsers(response?.updated_workflows);
         const result = await insertWorkflowData(response?.workflow_response, response?.workflow_response[0]?.Steps);
@@ -158,8 +158,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const handleOnlineConfirmation = async (obj, item, uuidNo) => {
     const choiceId = obj.choice_id;
 
-    await handleYesOrNoModalData({
-      isOpen: true, isLoadingOrCheck: true, workFlowAdding: '',
+    useWorkflowUIStore.getState().updateRadioModal({
+      isOpen: true, isLoading: true, workFlowAdding: '',
       isAddOrRemoveText: item.automation_work_flow_ids?.length > 0,
     });
 
@@ -167,7 +167,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const updateReqStatus = await updateReqStatusForYesOrNo(choiceStepItem);
 
     if (updateReqStatus?.workflow_response?.length > 0) {
-      await handleYesOrNoModalData({ isOpen: true, isLoadingOrCheck: true, workFlowAdding: '', isAddOrRemoveText: false });
+      useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
     }
 
     if (updateReqStatus?.success === true) {
@@ -180,7 +180,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         automation_work_flow_ids: updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
         automation_workflows_name: updateReqStatus?.data?.choice_result?.workflows_name,
       });
-      handleYesOrNoModalData({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name });
+      useWorkflowUIStore.getState().updateRadioModal({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name });
     }
 
     await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo);
@@ -210,8 +210,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     // No automation to process — addinputFunction already handled the step update
     if (!(hasAutomation || hasResponseWf) || !choiceStepItem) return;
 
-    await handleYesOrNoModalData({
-      isOpen: true, isLoadingOrCheck: true, workFlowAdding: '',
+    useWorkflowUIStore.getState().updateRadioModal({
+      isOpen: true, isLoading: true, workFlowAdding: '',
       isAddOrRemoveText: hasAutomation,
     });
 
@@ -277,7 +277,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       automation_work_flow_ids: newWorkflowIds,
       automation_workflows_name: workflowNames,
     });
-    handleYesOrNoModalData({ isOpen: false, workFlowAdding: workflowNames });
+    useWorkflowUIStore.getState().closeRadioModal();
   };
 
   // ─── Entry point ─────────────────────────────────────────────────────────────
@@ -294,7 +294,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         await handleOfflineConfirmation(obj, item, getResponseWorkflowData, uuidNo);
       }
     } catch {
-      handleYesOrNoModalData({ isOpen: false });
+      useWorkflowUIStore.getState().closeRadioModal();
     }
   };
   
@@ -302,25 +302,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     Keyboard.dismiss();
     const currentChoiceId = obj.choice_id;
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
-    const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
 
-    if (hasResponseWf) {
-      handleYesOrNoModalData({ isAddOrRemoveText: currentChoiceId === item.choice_result, workFlowAdding: '' });
-    } else if (hasAutomation) {
-      handleYesOrNoModalData({ isAddOrRemoveText: true, workFlowAdding: '' });
-    }
-
     if (hasAutomation) {
-      handleRemovedWorkflowData({
-        isOpen: true,
+      openRadioModalConfirm({
         selectedResponse: item.step_choice.find(s => s.choice_id === currentChoiceId)?.response,
-        removedWorkflows: item.automation_workflows_name.join(','),
-        proceedButtonCallbackHandler: () => {
+        removedWorkflows: item.automation_workflows_name.join(', '),
+        onProceed: () => {
           setSelectedYesNoChoiceId(currentChoiceId);
           handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
         },
-        cancelButtonCallbackHandler: () => setSelectedYesNoChoiceId(null),
+        onCancel: () => setSelectedYesNoChoiceId(null),
       });
     } else {
       setSelectedYesNoChoiceId(currentChoiceId);

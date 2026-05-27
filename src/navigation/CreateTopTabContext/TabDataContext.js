@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useReducer, useRef} from 'react';
+import React, {createContext, useContext, useReducer} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
 
 const TabDataContext = createContext();
@@ -141,39 +141,6 @@ const setcontactDisplayObj = contactDisplayObj => {
     dispatch({type: 'RESET_STATE'});
   };
 
-  const modalCallbackRef = useRef(() => {});
-  const cancelCallbackRef = useRef(() => {});
-
-  const handleRemovedWorkflowData = (data) => {
-    const { proceedButtonCallbackHandler,cancelButtonCallbackHandler, ...rest } = data;
-
-    if (typeof proceedButtonCallbackHandler === 'function') {
-      modalCallbackRef.current = proceedButtonCallbackHandler;
-    }
-    if (typeof cancelButtonCallbackHandler === 'function') {
-      cancelCallbackRef.current = cancelButtonCallbackHandler;
-    }
-
-    dispatch({
-      type: 'SET_REMOVED_MODAL_DATA',
-      payload: rest,
-    });
-  };
-
-  // 🔓 Expose a way to trigger the callback
-  const runModalProceedCallback = () => {
-    if (typeof modalCallbackRef.current === 'function') {
-      modalCallbackRef.current();
-    }
-  };
-
-  // 🔴 Trigger cancel
-const runModalCancelCallback = () => {
-  if (typeof cancelCallbackRef.current === 'function') {
-    cancelCallbackRef.current();
-  }
-};
-
     const seteqptWoAttachments = eqptWoAttachments => {
     if (typeof eqptWoAttachments === 'function') {
       dispatch({
@@ -183,13 +150,6 @@ const runModalCancelCallback = () => {
     } else {
       dispatch({type: 'SET_EQUP_ATTACH', payload: eqptWoAttachments});
     }
-  };
-
-  const handleYesOrNoModalData = (data) => {
-    dispatch({
-      type: 'YES_OR_NO_MODAL_DATA',
-      payload: data,
-    });
   };
 
   const handleIsInMemoryBoard = (bool) => {
@@ -268,10 +228,6 @@ const contextValue = {
       resetFlagForTabRender,
       seteqptWoAttachments,
       resetState, // Include the resetState function
-      handleRemovedWorkflowData,
-      handleYesOrNoModalData,
-      runModalProceedCallback,
-      runModalCancelCallback,
       handleIsInMemoryBoard,
 
       /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////

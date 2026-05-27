@@ -128,6 +128,7 @@ export const workflows_test_ids = {
   workflow_add_equipment: 'workflow_add_equipment',
   workflow_memory_board_preview: 'workflow_memory_board_preview',
   workflow_memory_board_add: 'workflow_memory_board_add',
+  workflow_memory_board_save_button: 'workflow_memory_board_save_button',
   workflow_form: 'workflow_form',
   workflow_timer_button: 'workflow_timer_button',
   workflow_title: 'workflow_title',

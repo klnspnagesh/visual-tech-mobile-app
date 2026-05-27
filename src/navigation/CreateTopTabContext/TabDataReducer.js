@@ -20,20 +20,6 @@ export const initialState = {
   equipmentManuals:{},
   fetchFlag: false,
   fetchOdrFlag: false,
-  removeWorkflowModalData: {
-    isOpen: false,
-    selectedResponse: '',
-    removedWorkflows: '',
-    proceedButtonCallbackHandler: () => {},
-    cancelButtonCallbackHandler:() => {}
-  },
-  yesOrNoModalData: {
-    isOpen: false,
-    isLoadingOrCheck: false,
-    isAddOrRemoveText: false,
-    workFlowAdding: null,
-  },
-  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false, workFlowAdding:null},
   isInMemoryBoard:false,
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
@@ -103,19 +89,6 @@ export const tabDataReducer = (state, action) => {
         ...state,
         expandedSteps: action.payload,
       };
-    case 'SET_REMOVED_MODAL_DATA':
-      return {
-        ...state,
-        removeWorkflowModalData: {
-          ...state.removeWorkflowModalData,
-          ...action.payload,
-        },
-      };
-    case 'YES_OR_NO_MODAL_DATA':
-      return {
-        ...state,
-        yesOrNoModalData:{...state.yesOrNoModalData,...action.payload},
-      }
     case 'SET_EQUP_ATTACH':
       return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':

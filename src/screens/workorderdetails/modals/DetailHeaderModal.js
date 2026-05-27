@@ -63,7 +63,8 @@ const DetailHeaderModal = ({
   attachmentPicker,
   status,
   showHideFields,
-  assignmentId
+  assignmentId,
+  onGoToWorkflow,
 }) => {
   let orientation = HandleModeChange();
 
@@ -597,6 +598,7 @@ return (
         sono={route?.sono}
         handleNewStatusPush={handleNewStatusPush}
         handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
+        onGoToWorkflow={onGoToWorkflow}
       />}
       <SharingOptionsModal
         visible={sharingModal}
