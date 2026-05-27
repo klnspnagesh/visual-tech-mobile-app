@@ -940,7 +940,7 @@ const resolveScheduledDate = (scheduledValue) => {
               scheduled_time: creationType === creationTypes.DUPLICATE
                 ? ''
                 : formattedTime,
-              contact_id: workOrderDetails.contact_id > 0 ? workOrderDetails.contact_id : 0,
+              contact_id: workOrderDetails.contact_id ? workOrderDetails.contact_id : 0,
             });
  
             // 7️⃣ Fetch contact details if available

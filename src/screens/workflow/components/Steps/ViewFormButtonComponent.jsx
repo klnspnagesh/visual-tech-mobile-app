@@ -485,12 +485,13 @@ const getCachedSplitFields = async () => {
         (list || []).filter(a => (a?.filename || a?.attachment_name || '').replace(/\.pdf$/i, '') !== mergedBase);
 
       if (formSteps?.length > 0) {
-        for (const woItem of formSteps) {
+        // for (const woItem of formSteps) {
+        const woItem = formSteps[0];
           if (woItem.step_complete === 0) {
             await updateStepComplete(woItem?.workorder_step_id, false);
             await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...withoutOldPdf(woItem.attachment_list), mergedAttachment] });
           }
-        }
+        // }
       } else {
         if (matchedWorkflowStep.step_complete === 0) {
           await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
