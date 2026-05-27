@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import {equipement_type} from '../../utils/constants';
 import Strings from '../../utils/Strings';
@@ -43,7 +43,7 @@ const fetchSingeResultSet = request => {
         if (!referenceType) continue;
 
         let query = '';
-        let params =referenceType === 'WORKFLOW' ? [Number(cleanId)] : [cleanId];
+        let params =referenceType === 'WORKFLOW' ? [MathTruncStringHandler(cleanId)] : [cleanId];
 
         // ---------------- WORKFLOW ----------------
         if (referenceType === 'WORKFLOW') {

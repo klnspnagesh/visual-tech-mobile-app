@@ -58,7 +58,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
@@ -225,11 +225,11 @@ const EquipmentCard = ({
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData) {
       const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-      const currentWoId = Number(woId ?? route?.params?.sono);
-      const socketWoId = Number(socketData?.objects?.[0]?.work_order_id);
+      const currentWoId = MathTruncStringHandler(woId ?? route?.params?.sono);
+      const socketWoId = MathTruncStringHandler(socketData?.objects?.[0]?.work_order_id);
 
-      const currentEqId = Number(item?.equipment_id ?? route?.params?.equipment_id);
-      const socketEqId = Number(socketData?.objects?.[0]?.reference_id);
+      const currentEqId = MathTruncStringHandler(item?.equipment_id ?? route?.params?.equipment_id);
+      const socketEqId = MathTruncStringHandler(socketData?.objects?.[0]?.reference_id);
       if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
       if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
         getWoEquipmentAttachments(item);

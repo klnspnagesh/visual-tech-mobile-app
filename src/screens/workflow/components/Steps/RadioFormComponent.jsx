@@ -6,7 +6,7 @@ import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
 import { Varaitions } from '../../../../utils/constants';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
@@ -190,7 +190,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const removeIds = item.automation_work_flow_ids || [];
 
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
-      useWorkOrderListStore.getState().getWoStatsBasedOnId(Number(sono), {
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
         workflow: true,
         ...(removeIds.length > 0 && { attachment: true }),
       });
@@ -263,7 +263,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
     }
 
-    useWorkOrderListStore.getState().getWoStatsBasedOnId(Number(sono), { workflow: true, attachment: true });
+    useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), { workflow: true, attachment: true });
     await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
 
     const workflowNames = selOptions.map(o => o.workflow_name);

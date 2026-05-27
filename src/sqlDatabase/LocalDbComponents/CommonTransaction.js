@@ -99,6 +99,8 @@ export const priorityValc = typeData => {
     }
   };
 
+export const hasAlphabets = (value) => /[a-zA-Z]/.test(String(value));
+
 export const insertTransactionFromObject = async (dataObj, uuidData, network) => {
   // if(!network && dataObj?.transaction_type === transactionType?.TYPE_EDIT){
   //   const existing = await checkForExistedTransactionWithClientId(dataObj?.client_id);
