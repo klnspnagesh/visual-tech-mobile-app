@@ -122,11 +122,11 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-      upsertNotesById(updatedNoteList, sono);
+      !custnotes && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      upsertNotesById([mapSourceToTarget(instantnote)], sono);
+      !custnotes && upsertNotesById([mapSourceToTarget(instantnote)], sono);
       setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
@@ -305,14 +305,13 @@ const Notes = ({route, navigation}) => {
         }
       });
       setNoteList(updatedNoteList);
-     upsertNotesById(updatedNoteList, sono);
+      !custnotes && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setNoteList(prev => {
         const updated = [targetObj, ...prev];
 
-        // IMPORTANT: use same updated array everywhere
-        upsertNotesById(updated, sono);
+        !custnotes && upsertNotesById(updated, sono);
         setNoteListforFilter(updated);
         return updated;
       })
@@ -323,7 +322,7 @@ const Notes = ({route, navigation}) => {
   const getcustomerpageNotes = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM note WHERE reference_id =?',
+        'SELECT * FROM note WHERE reference_id =? ORDER BY COALESCE(modified_date, created_date) DESC',
         [custNo],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -512,7 +511,14 @@ const Notes = ({route, navigation}) => {
           </View>
         )}
         <FlatList
-          data={noteList?.sort((a, b) => b.note_id - a.note_id)}
+          data={noteList?.slice().sort((a, b) => {
+            if (custnotes) {
+              const dateA = new Date(a.modified_date || a.created_date);
+              const dateB = new Date(b.modified_date || b.created_date);
+              return dateB - dateA;
+            }
+            return b.note_id - a.note_id;
+          })}
           keyExtractor={item => item.note_id}
           initialNumToRender={noteList?.length}
           renderItem={({item}) => (
