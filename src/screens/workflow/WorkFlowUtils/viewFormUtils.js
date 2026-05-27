@@ -100,7 +100,7 @@ const preparePdfFile = async (mappings, wostepid, selectedstep) => {
   if (selectedstep?.attachment_list?.length > 0) {
     newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
   } else {
-    newFileName = `original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`;
+    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`);
   }
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
@@ -227,6 +227,8 @@ const fillStepFields = async ({
     }
   }
 };
+
+const replaceSpacesWithUnderscore = (fileName) => {   return fileName.replace(/ /g, '_'); };
 
 export const getPdfmapping_fields = async (
   workorderId,
@@ -496,7 +498,7 @@ export const getSignFormMappings = async (
   if(viewFormStep?.attachment_list?.length > 0){
     newFileName = viewFormStep?.attachment_list?.[0]?.attachment_name || viewFormStep?.attachment_list?.[0]?.filename;
   }else{
-    newFileName = 'original_' + `${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
+    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`);
   }
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
