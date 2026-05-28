@@ -648,7 +648,16 @@ useEffect(() => {
  
             <View style={styles.bottomControls}>
               <Pressable
-                onPress={() => setPaused((p) => !p)}
+                onPress={() => {
+                  if (hasEnded) {
+                    videoRef.current?.seek(0);
+                    currentRef.current = 0;
+                    setHasEnded(false);
+                    setPaused(false);
+                  } else {
+                    setPaused((p) => !p);
+                  }
+                }}
                 hitSlop={20}
               >
                 <Icon
