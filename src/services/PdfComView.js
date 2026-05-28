@@ -116,9 +116,14 @@ const PdfComView = ({route, navigation}) => {
             updateFieldAppearances: true,
           });
           const updatedBase64 = Buffer.from(pdfBytes).toString('base64');
-          await RNFS.writeFile(localPath, updatedBase64, 'base64');
+ 
+          // ✅ Write to a temp file, NOT the original
+          const tempPath = localPath.replace('.pdf', '_view_temp.pdf');
+          await RNFS.writeFile(tempPath, updatedBase64, 'base64');
+          setFiledPath(tempPath); // open temp for viewing
         } catch (e) {
           console.log('PDF flatten error:', e);
+          setFiledPath(localPath); // fallback to original
         }
 
         setFiledPath(localPath);

@@ -84,11 +84,11 @@ await new Promise(resolve => setTimeout(resolve, 300));
   // By setting this BEFORE launchImageLibrary, the header's modal is already
   // rendered when the user returns from the gallery picker, covering the
   // Android file-copy phase where launchImageLibrary blocks.
-  // onPrepareVideo?.(true);
+  if (Platform.OS !== 'ios') onPrepareVideo?.(true);
   handleAttachPickerModal();
-    if (Platform.OS === 'ios') {
-        await new Promise(resolve => setTimeout(resolve, 300));
-      }
+  if (Platform.OS === 'ios') {
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
     selectionLimit: 10,
