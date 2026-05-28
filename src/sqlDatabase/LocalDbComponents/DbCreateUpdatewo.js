@@ -2,7 +2,7 @@ import db from '../SqliteMainDb';
 import {insertWOinAssignmentTable, insertWOinAssignmentTableOffline} from './DbAssignmentTable';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 export const createandUpdateWoFn = async (
   woitem,
@@ -524,7 +524,7 @@ export const getAssignIdsViaOnWoId = async workOrderId => {
           (tx, results) => {
             const assignmentIds = [];
             for (let i = 0; i < results.rows.length; i++) {
-              assignmentIds.push(MathTruncHandler(results.rows.item(i).assignment_id));
+              assignmentIds.push(MathTruncStringHandler(results.rows.item(i).assignment_id));
             }
             resolve(assignmentIds || []);
           },
