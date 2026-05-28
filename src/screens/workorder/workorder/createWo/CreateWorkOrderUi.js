@@ -372,11 +372,11 @@ const roundUpToNextHalfHour = timeString => {
         call_type_code:
           workOrderData?.call_type_code ||
           defaultDropDownValues.default_call_type,
-        address: workOrderData.address || '',
-        city: workOrderData?.city || '',
-        state: workOrderData?.state || '',
-        zip_code: workOrderData?.zip_code || '',
-        country: workOrderData?.country || '',
+        address: workOrderData.address || customerDefaultValue?.address || '',
+        city: workOrderData?.city || customerDefaultValue?.city || '',
+        state: workOrderData?.state || customerDefaultValue?.state || '',
+        zip_code: workOrderData?.zip_code || customerDefaultValue?.zip_code || '',
+        country: workOrderData?.country || customerDefaultValue?.country || '',
         // reason: workOrderData?.reason || defaultDropDownValues.request_code,
         reason: workOrderData?.reason?.length > 0 ?  workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
