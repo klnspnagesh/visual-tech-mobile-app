@@ -40,11 +40,12 @@ const SectionHeaderItems = ({
     isScrollingRef,
     pressTimeoutRef,
     isReadOnly,
-    onReadOnlyPress
+    onReadOnlyPress,
+    isStickyCompact = false,
 }) => {
-    const section = sectionWfId ? useWorkflowDataStore(
-        state => state.workflowsById[sectionWfId]
-    ) : null;
+    const section = useWorkflowDataStore(
+        state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
+    );
     const { fontSize,iconSize } = useFontSize();
     const statusData = useLabourStore(state => state.statusData);
     const isCollapsed = useWorkflowUIStore(
@@ -63,6 +64,16 @@ const SectionHeaderItems = ({
       const orientation = HandleModeChange();
 const [expanded, setExpanded] = React.useState(false);
 const [showDots, setShowDots] = React.useState(false);
+const equipmentItem = section?.Equipments?.[0];
+const hasEquipment = Boolean(equipmentItem?.equipment_id);
+const compactEquipmentTitle = [
+    equipmentItem?.equipment_type,
+    equipmentItem?.manufacturer_code,
+].filter(Boolean).join(' / ') || Strings.EQUIPMENTINFO;
+const compactEquipmentMeta = [
+    equipmentItem?.model_number ? `Model: ${equipmentItem.model_number}` : null,
+    equipmentItem?.serial_number ? `Serial: ${equipmentItem.serial_number}` : null,
+].filter(Boolean).join('   ');
 
  const scrollWidth =
     tagsStartY <= 100 - 1
@@ -133,7 +144,7 @@ const [showDots, setShowDots] = React.useState(false);
         } catch (error) {
             console.error("Error in completeStepLevel:", error);
         }
-    }, []);
+    }, [assignmentId, sono]);
 
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
@@ -161,7 +172,7 @@ const [showDots, setShowDots] = React.useState(false);
             )
         );
     },
-    [ completeStepLevel]
+    [completeStepLevel, sono]
 );
 
 
@@ -200,7 +211,7 @@ const [showDots, setShowDots] = React.useState(false);
     const handlerLongClick = useCallback((tag) => {
         setDeleteTagModalVisible(true);
         SetDeleteTag(tag);
-    }, [DeleteTag])
+    }, [])
 
     const handleTagDeletePush = useCallback((tagId, woWfId) => {
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
@@ -234,6 +245,7 @@ const [showDots, setShowDots] = React.useState(false);
         <View
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
+                isStickyCompact,
             )}>
             <SectionHeaderMainRow
                 section={section}
@@ -251,7 +263,7 @@ const [showDots, setShowDots] = React.useState(false);
                 onReadOnlyPress={onReadOnlyPress}
             />
 
-            {section?.workflow_note &&
+            {!isStickyCompact && section?.workflow_note &&
                 <View style={WorkFlowStyles.workorderLabelView}>
                     <View>
                         <Text style={WorkFlowStyles.labelText(fontSize)}>
@@ -262,22 +274,40 @@ const [showDots, setShowDots] = React.useState(false);
                 </View>
             }
 
-              <DynamicTagRow
-              tags={section?.tags}
-              expanded={expanded}
-              setExpanded={setExpanded}
-              showDots={showDots}
-              setShowDots={setShowDots}
-              scrollWidth={scrollWidth}
-              iconStyle={Workorderstyles.iconHorizontal}
-              onLongPressTag={handlerLongClick}
-              leadingComponent={addTagButton}
-            />
-            {section?.Equipments?.length > 0 && section?.Equipments[0]?.equipment_id && (
+            {!isStickyCompact && (
+                <DynamicTagRow
+                    tags={section?.tags}
+                    expanded={expanded}
+                    setExpanded={setExpanded}
+                    showDots={showDots}
+                    setShowDots={setShowDots}
+                    scrollWidth={scrollWidth}
+                    iconStyle={Workorderstyles.iconHorizontal}
+                    onLongPressTag={handlerLongClick}
+                    leadingComponent={addTagButton}
+                />
+            )}
+            {hasEquipment && (
+                isStickyCompact ? (
+                    <View style={styles.compactEquipmentRow}>
+                        <Text
+                            style={styles.compactEquipmentTitle(fontSize)}
+                            numberOfLines={1}>
+                            {compactEquipmentTitle}
+                        </Text>
+                        {!!compactEquipmentMeta && (
+                            <Text
+                                style={styles.compactEquipmentMeta(fontSize)}
+                                numberOfLines={1}>
+                                {compactEquipmentMeta}
+                            </Text>
+                        )}
+                    </View>
+                ) : (
                 <View style={styles.paddingH8}>
                     <EquipmentCard
-                        key={section?.Equipments[0]?.equipment_id}
-                        item={section?.Equipments[0]}
+                        key={equipmentItem?.equipment_id}
+                        item={equipmentItem}
                         section={section}
                         navigation={navigation}
                         route={{params: workflowHeaderRouteParams, pageName: 'workflows' }}
@@ -287,6 +317,7 @@ const [showDots, setShowDots] = React.useState(false);
                         deleteProp={equipmentDeleteProp?.workflow}
                     />
                 </View>
+                )
             )}
 
 
@@ -322,19 +353,19 @@ const styles = StyleSheet.create({
     addequipmentimg: { paddingRight: 10 },
     addquipment: { marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 },
 
-    sectionHeaderContainerStyles: flag => ({
+    sectionHeaderContainerStyles: (flag, isStickyCompact) => ({
         backgroundColor: '#fff',
         elevation: 4,
         margin: 4,
         marginTop: 0,
-        marginBottom: flag ? 0 : 8,
-        padding: 4,
+        marginBottom: flag || isStickyCompact ? 0 : 8,
+        padding: isStickyCompact ? 3 : 4,
         borderRadius: 8,
         borderColor: '#c9c9c9',
-        borderWidth: flag ? 1 : 0,
+        borderWidth: flag || isStickyCompact ? 1 : 0,
         borderBottomWidth: flag ? 0 : 1,
-        borderBottomLeftRadius: flag ? 0 : 8,
-        borderBottomRightRadius: flag ? 0 : 8,
+        borderBottomLeftRadius: flag && !isStickyCompact ? 0 : 8,
+        borderBottomRightRadius: flag && !isStickyCompact ? 0 : 8,
         ...Platform.select({
             ios: {
                 shadowColor: '#000',
@@ -377,6 +408,25 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPRO,
         textAlign: 'center',
         marginLeft: 4,
+      }),
+      paddingH8: {paddingHorizontal: 8},
+      compactEquipmentRow: {
+        marginHorizontal: 8,
+        marginTop: 3,
+        paddingTop: 3,
+        borderTopWidth: StyleSheet.hairlineWidth,
+        borderTopColor: Colors.gray4,
+      },
+      compactEquipmentTitle: fontSize => ({
+        color: Colors.black3,
+        fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+        fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+      }),
+      compactEquipmentMeta: fontSize => ({
+        color: Colors.grey35,
+        fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+        fontFamily: FontsFamily.SOFIAPRO,
+        marginTop: 1,
       }),
 
 });

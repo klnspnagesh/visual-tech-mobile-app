@@ -7,16 +7,12 @@ import {
   SectionList,
   Pressable,
   Platform,
-  Alert,
-  Keyboard,
-  Dimensions,
   useWindowDimensions,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
-  notesTagsTypes,
   Status,
 } from '../../utils/constants';
 import Loader from '../../utils/Loader';
@@ -77,20 +73,6 @@ const labourStatus = useLabourStore(state => state.labourStatus);
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
   const [refreshing, setRefreshing] = useState(false);
-  const [isLayoutReady, setIsLayoutReady] = useState(scrollVertical > 0);
-  const [initialScroll, setInitialScroll] = useState(true);
-
-  const scrollViewRef = useRef(null);
-  // const workflowsRef = useRef(workflows);
-  
-   const scrollPosition = useRef(0);
-
-
-  const {
-    handleScrollVerticalPostion,
-    scrollVertical,
-  } = useWorkflowContext();
-
 
   const getWoResponse = useCallback(async() => {
     try {
@@ -105,7 +87,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
        setInitialLoading(false);
       // setworkflows([]);
     }
-  }, [fetchWorkflows, sono]);
+  }, [assignmentId, fetchWorkflows, setInitialLoading, sono]);
 
 
 
@@ -120,7 +102,7 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
         if (workflows?.length === 0) {
       getWoResponse();
     }
-  }, [workflows?.length, isFocused]); 
+  }, [getWoResponse, workflows?.length, isFocused]);
 
 
 
@@ -138,15 +120,6 @@ const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
       setRefreshing(false);
     }
   };
-
-
-
-const caputeScrollOnUnmount = (event) => {
-    scrollPosition.current = event.nativeEvent.contentOffset.y;
-  };
-
-
-
 
 const memoizedRoute = useMemo(() => route, [route]);
 const memoizedNavigation = useMemo(() => navigation, [navigation]);
@@ -226,6 +199,40 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     };
   };
 
+  const SectionRenderItems = React.memo(({
+    item,
+    navigation,
+    route,
+    sono,
+    assignmentId,
+    jobStatus,
+    isReadOnly,
+    onReadOnlyPress,
+  }) => {
+    if (!item?.id) {
+      return null;
+    }
+
+    return (
+      <>
+        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
+          <RecursiveStep
+            key={item.id}
+            node={item}
+            navigation={navigation}
+            route={route}
+            sono={sono}
+            assignmentId={assignmentId}
+            jobStatus={jobStatus}
+          />
+        </View>
+        {isReadOnly && (
+          <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+        )}
+      </>
+    );
+  });
+
 
   
   const SectionsListComponent =({refreshing,
@@ -241,6 +248,12 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
     const currentScrollY = useRef(0);
     const scrollYBeforeKeyboard = useRef(-1); // -1 means no scroll was done
+    const activeStickySectionIdRef = useRef(null);
+    const compactStickyHeaderIdRef = useRef(null);
+    const lastScrollYRef = useRef(0);
+    const scrollDirectionRef = useRef(null);
+    const sectionHasItemsRef = useRef({});
+    const [compactStickyHeaderId, setCompactStickyHeaderId] = useState(null);
 
     const { height: screenHeight } = useWindowDimensions();
     const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60;
@@ -251,7 +264,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
       if (!scrollResponder) return;
       scrollResponder.scrollTo({ y: scrollYBeforeKeyboard.current, animated: true });
       scrollYBeforeKeyboard.current = -1;
-    }, []);
+    }, [sectionListRef]);
 
     const scrollFocusedStepIntoView = useCallback((keyboardH) => {
       const stepNode = focusedStepViewRef?.current;
@@ -272,7 +285,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
           scrollResponder.scrollTo({ y: newScrollY, animated: true });
         }
       });
-    }, []);
+    }, [EXTRA_OFFSET, focusedStepViewRef, screenHeight, sectionListRef]);
 
     useKeyboardHandler({
       onEnd: (e) => {
@@ -408,14 +421,104 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       });
 
       return sortedWorkflows.map((wf) => {
-        const tree = stepsByWorkflowId[wf.work_order_workflow_id] || [{}];
+        const wfId = wf.work_order_workflow_id;
+        const tree = stepsByWorkflowId[wfId] || [];
         return {
           title: wf.workflow_name || wf.work_order_label,
-          data: collapsedSections[wf.work_order_workflow_id] ? tree : [{}],
+          data: collapsedSections[wfId] ? tree : [],
           wf
         };
       });
     }, [workflows, stepsByWorkflowId, collapsedSections]);
+
+    useEffect(() => {
+      sectionHasItemsRef.current = processedWorkflows.reduce((acc, section) => {
+        const wfId = section?.wf?.work_order_workflow_id;
+        if (wfId) {
+          acc[wfId] = section.data.length > 0;
+        }
+        return acc;
+      }, {});
+
+      const compactHeaderStillExists = compactStickyHeaderIdRef.current
+        ? processedWorkflows.some(
+            section => section?.wf?.work_order_workflow_id === compactStickyHeaderIdRef.current,
+          )
+        : true;
+
+      if (!compactHeaderStillExists) {
+        compactStickyHeaderIdRef.current = null;
+        setCompactStickyHeaderId(null);
+      }
+
+      const activeHeaderStillExists = activeStickySectionIdRef.current
+        ? processedWorkflows.some(
+            section => section?.wf?.work_order_workflow_id === activeStickySectionIdRef.current,
+          )
+        : false;
+
+      if (!activeHeaderStillExists) {
+        activeStickySectionIdRef.current =
+          processedWorkflows[0]?.wf?.work_order_workflow_id ?? null;
+      }
+    }, [processedWorkflows]);
+
+    const updateCompactStickyHeader = useCallback((nextId) => {
+      if (nextId && !sectionHasItemsRef.current[nextId]) {
+        nextId = null;
+      }
+
+      if (compactStickyHeaderIdRef.current === nextId) {
+        return;
+      }
+
+      compactStickyHeaderIdRef.current = nextId;
+      setCompactStickyHeaderId(nextId);
+    }, []);
+
+    const viewabilityConfig = useRef({
+      itemVisiblePercentThreshold: 1,
+      minimumViewTime: 50,
+    }).current;
+
+    const onViewableItemsChanged = useRef(({ viewableItems }) => {
+      const firstVisibleSection = viewableItems.find(
+        viewableItem => viewableItem?.section?.wf?.work_order_workflow_id,
+      );
+      const nextSectionId = firstVisibleSection?.section?.wf?.work_order_workflow_id ?? null;
+
+      if (!nextSectionId) {
+        return;
+      }
+
+      activeStickySectionIdRef.current = nextSectionId;
+
+      if (scrollDirectionRef.current === 'down' && compactStickyHeaderIdRef.current) {
+        updateCompactStickyHeader(nextSectionId);
+      }
+    }).current;
+
+    const handleSectionScroll = useCallback((event) => {
+      const nextScrollY = event.nativeEvent.contentOffset.y;
+      const deltaY = nextScrollY - lastScrollYRef.current;
+
+      currentScrollY.current = nextScrollY;
+
+      if (Math.abs(deltaY) < 2) {
+        return;
+      }
+
+      const isScrollingDown = deltaY > 0;
+      scrollDirectionRef.current = isScrollingDown ? 'down' : 'up';
+      lastScrollYRef.current = nextScrollY;
+
+      if (isScrollingDown && nextScrollY > 4) {
+        updateCompactStickyHeader(activeStickySectionIdRef.current);
+        return;
+      }
+
+      updateCompactStickyHeader(null);
+    }, [updateCompactStickyHeader]);
 
 
 
@@ -428,13 +531,14 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       customerDesc: route.params?.customerDesc,
       woObject: route.params?.woObject,
       assignmentId: assignmentId,
-    }), [route?.params, jobStatus]);
+    }), [assignmentId, route?.params, jobStatus]);
 
     const SectionRenderHeader = useCallback(({ section }) => {
+      const sectionWfId = section?.wf?.work_order_workflow_id;
       return (
-        <View key={section?.wf?.work_order_workflow_id}>
+        <View key={sectionWfId}>
           <SectionHeaderItems
-            sectionWfId={section?.wf?.work_order_workflow_id}
+            sectionWfId={sectionWfId}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
             sono={sono}
             navigation={navigation}
@@ -443,14 +547,24 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             pressTimeoutRef={pressTimeoutRef}
             isReadOnly={isReadOnly}
             onReadOnlyPress={onReadOnlyPress}
+            isStickyCompact={compactStickyHeaderId === sectionWfId}
           />
         </View>
       )
-    }, [isReadOnly]);
+    }, [
+      compactStickyHeaderId,
+      isReadOnly,
+      navigation,
+      onReadOnlyPress,
+      route?.params?.assignmentId,
+      route?.params?.woObject?.assignmentId,
+      sono,
+      workflowHeaderRouteParams,
+    ]);
 
     
     const keyExtractor = useCallback(
-      (item) => item?.id?.toString() || Math.random().toString(),
+      (item, index) => item?.id?.toString() || item?.workorder_step_id?.toString() || `workflow-step-${index}`,
       []
     );
 
@@ -475,30 +589,30 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
           assignmentId={assignmentId}
         />
       );
-    }, [workflows]);
+    }, [assignmentId, navigation, sono, workflows]);
 
 
 
-    const SectionRenderItems = React.memo(({ item }) => {
-      return (
-        <>                
-        <View pointerEvents={isReadOnly ? Status.NONE : Status.AUTO}>
-          <RecursiveStep
-            key={item.id}
-            node={item}
-            navigation={navigation}
-            route={route}
-            sono={sono}
-            assignmentId={assignmentId}
-            jobStatus={jobStatus}
-          />
-
-        </View>
-        {isReadOnly && (
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
-      )}</>
-      );
-    }, (prev, next) => prev.item.id === next.item.id);
+    const renderSectionItem = useCallback(({ item }) => (
+      <SectionRenderItems
+        item={item}
+        navigation={navigation}
+        route={route}
+        sono={sono}
+        assignmentId={assignmentId}
+        jobStatus={jobStatus}
+        isReadOnly={isReadOnly}
+        onReadOnlyPress={onReadOnlyPress}
+      />
+    ), [
+      assignmentId,
+      isReadOnly,
+      jobStatus,
+      navigation,
+      onReadOnlyPress,
+      route,
+      sono,
+    ]);
 
     return (
       <>
@@ -508,7 +622,8 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             sections={processedWorkflows}
             keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
-            renderItem={({ item }) => <SectionRenderItems item={item} />}
+            renderItem={renderSectionItem}
+            extraData={compactStickyHeaderId}
             initialNumToRender={8}
             maxToRenderPerBatch={4}
             windowSize={15}
@@ -518,7 +633,9 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
-            onScroll={(e) => { currentScrollY.current = e.nativeEvent.contentOffset.y; }}
+            onScroll={handleSectionScroll}
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
             contentContainerStyle={{ 
