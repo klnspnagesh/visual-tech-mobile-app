@@ -113,7 +113,7 @@ const numColumns = Math.max(
            MAX(al.is_primary) AS is_primary
          FROM attachment a
          LEFT JOIN attachment_link al
-           ON CAST(a.id AS INTEGER) = al.attachment_id
+           ON (CAST(a.id AS INTEGER) = al.attachment_id OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
            AND al.reference_id   = ?
            AND al.reference_type = ?
          WHERE al.attachment_id IS NOT NULL

@@ -114,7 +114,7 @@ if (isIncomplete(specificStep.step_complete)) {
   } else if (isDirectParent) {
     // specificStep itself is the parent; find it in WFStepData to access up-to-date children structure
     const parentSeries = WFStepData.find(
-      step => Number(step.workorder_step_id) === stepId && (step.step_type || '').trim() === 'Create Series'
+      step => String(step.workorder_step_id) === String(stepId) && (step.step_type || '').trim() === 'Create Series'
     ) || specificStep; // fallback to specificStep if not found
     await tryUpgradeParentSeries(parentSeries);
     parentChanged = true; // maintain your original signal for recompute

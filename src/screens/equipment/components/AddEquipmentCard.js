@@ -138,13 +138,13 @@ const AddEquipmentCard = ({
             `UPDATE work_order_workflow
              SET equipment_id = ?
              WHERE work_order_workflow_id = ?`,
-            [Number(item?.equipment_id), MathTruncStringHandler(woWfId)],
+            [MathTruncStringHandler(item?.equipment_id), MathTruncStringHandler(woWfId)],
             (tx, updateResults) => {
               if (updateResults.rowsAffected > 0) {
                 tx.executeSql(
                   `SELECT * FROM work_order_equipment
                    WHERE equipment_id = ? AND work_order_id = ?`,
-                  [Number(item?.equipment_id), MathTruncStringHandler(sono)],
+                  [MathTruncStringHandler(item?.equipment_id), MathTruncStringHandler(sono)],
                   (tx, selectResults) => {
                     if (selectResults.rows.length <= 0) {
                       tx.executeSql(

@@ -99,8 +99,8 @@ const ITEM_SIZE =
 
 
   const getAllAttachments = useCallback(() => {
-    const emp_id = String(parseInt(useLoginDetailsStore.getState()?.[Strings.EMPID], 10));
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
     const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
 
@@ -108,22 +108,23 @@ const ITEM_SIZE =
       tx.executeSql(
         `SELECT DISTINCT a.* FROM attachment a
          INNER JOIN attachment_link al ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-      OR a.id = al.attachment_id
-    )
+           CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+           CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
+           a.id = al.attachment_id
+         )
          INNER JOIN assignment asgn ON (
-         CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-         CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-         asgn.work_order_id = al.reference_id
-      )
+           CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+           CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+           asgn.work_order_id = al.reference_id
+         )
          WHERE al.sponsor_id = ?
+         AND asgn.technician_code = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'image%'
            OR a.file_type LIKE 'video%'
            OR a.file_type LIKE 'signature%'
            OR a.file_type LIKE 'audio%')`,
-        [String(sponsor_id), startDate, endDate],
+        [String(sponsor_id), Tech_Id, startDate, endDate],
         (_, results) => {
           const gallery = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -136,20 +137,21 @@ const ITEM_SIZE =
       tx.executeSql(
         `SELECT DISTINCT a.* FROM attachment a
          INNER JOIN attachment_link al ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-      OR a.id = al.attachment_id
-    )
+           CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+           CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
+           a.id = al.attachment_id
+         )
          INNER JOIN assignment asgn ON (
-         CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-         CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-         asgn.work_order_id = al.reference_id
-      )
+           CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+           CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+           asgn.work_order_id = al.reference_id
+         )
          WHERE al.sponsor_id = ?
+         AND asgn.technician_code = ?
          AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
          AND (a.file_type LIKE 'application%'
            OR a.file_type LIKE 'text/plain%')`,
-        [String(sponsor_id), startDate, endDate],
+        [String(sponsor_id), Tech_Id, startDate, endDate],
         (_, results) => {
           const docs = [];
           for (let i = 0; i < results.rows.length; i++) {
@@ -164,9 +166,10 @@ const ITEM_SIZE =
 
   const getMemoryInfo = useCallback(async () => {
     try {
-      const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID]
+      const user_id = useLoginDetailsStore.getState()?.[Strings.USER_ID];
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-      const today = new Date().toISOString().substring(0, 10);
+      const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+      const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
       db.transaction(tx => {
         tx.executeSql(
           `SELECT *
@@ -174,14 +177,15 @@ const ITEM_SIZE =
            WHERE user_id = ?
            AND sponsor_id = ?
            AND view_type = ?
-           AND SUBSTR(modified_date,1,10)=?
+           AND SUBSTR(modified_date,1,10) BETWEEN ? AND ?
            ORDER BY recent_view_id DESC
            LIMIT 5`,
           [
             String(MathTruncHandler(user_id)),
             loggedInSponsor,
             10,
-            today,
+            startDate,
+            endDate,
           ],
           async (_, results) => {
             const memoryNoteData = [];

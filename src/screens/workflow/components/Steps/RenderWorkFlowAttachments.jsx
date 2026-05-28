@@ -10,7 +10,7 @@ import {
   uploadMediaToBlob,
   uploadVideoToBlob,
 } from '../../../../services/AttachmentServices';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
@@ -569,7 +569,7 @@ const handleMediaCaptured = async (video, type) => {
       );
       const workOrderId = step?.work_order_id || item?.work_order_id;
       if (workOrderId) {
-        useWorkOrderListStore.getState().getWoStatsBasedOnId(Number(workOrderId), { attachment: true });
+        useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(workOrderId), { attachment: true });
       }
     },
     [],  // ← no deps, uses refs

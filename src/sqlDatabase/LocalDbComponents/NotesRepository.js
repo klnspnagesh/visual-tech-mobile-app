@@ -286,7 +286,7 @@ export const findByCustomerId = async (customerId, refType) => {
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
-          'SELECT * FROM note WHERE reference_id=? and reference_type =?',
+          'SELECT * FROM note WHERE reference_id=? and reference_type =? ORDER BY COALESCE(modified_date, created_date) DESC',
           [customerId, refType],
           (tx2, results) => {
             const notes = [];

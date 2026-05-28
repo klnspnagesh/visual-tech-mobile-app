@@ -19,6 +19,7 @@ import {
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
+import { compressImagefun } from '../../../../components/organisms/CompressFunction';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -90,14 +91,17 @@ const openDocumentPicker = async type => {
   const PostAttachmentMedia = async (item) => {
     try {
       setLoading(true);
-      const safeCopyUri = decodeURIComponent(item.fileCopyUri || item.uri);
+      const uri = decodeURIComponent(item.fileCopyUri || item.uri);
+
+      const compressed = await compressImagefun(uri);
+      const base64Uri = `data:${item.type || 'image/jpeg'};base64,${compressed?.base64}`;
 
       const img = {
-        thumbnail:          safeCopyUri,
+        thumbnail:          base64Uri,
         'thumbnail-name':   item.name,
         filename:           item.name,
-        file_path:          safeCopyUri,
-        original_file_path: safeCopyUri,
+        file_path:          uri,
+        original_file_path: uri,
         file_type:          item.type,
       };
 
