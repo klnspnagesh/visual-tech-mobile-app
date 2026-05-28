@@ -1,3 +1,4 @@
+const { withRozenite } = require('@rozenite/metro');
 const path = require('path');
 const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
 const defaultConfig = getDefaultConfig(__dirname);
@@ -49,4 +50,7 @@ const config = {
   resetCache: true,
 };
 
-module.exports = mergeConfig(defaultConfig, config);
+module.exports = withRozenite(mergeConfig(defaultConfig, config), { enabled: process.env.WITH_ROZENITE === 'true' ,
+  include: ['@rozenite/network-activity-plugin', '@rozenite/sqlite-plugin'],
+
+});
