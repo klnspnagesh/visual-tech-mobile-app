@@ -506,7 +506,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           uuid: await generateUuidGlobal(),
           reference_type: notesTagsTypes.work_order_work_flow,
           data: {
-            workorder_id: wono,
+            workorder_id: MathTruncHandler(wono),
             workflows: [],
             line_numbers: [],
           },

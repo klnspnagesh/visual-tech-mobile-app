@@ -369,35 +369,35 @@ export const updateAssignments = async (asigData, client_id) => {
         // Iterate over the asigData array to update each record
         assignments.forEach(assignment => {
           tx.executeSql(
-            `UPDATE assignment 
-             SET 
-               sponsor_id = ?, 
-               status = ?, 
-               note = ?, 
-               scheduled = ?, 
-               scheduled_time = ?, 
-               transaction_id = ?, 
-               uuid_id = ?, 
-               technician_code = ?, 
-               interface_number = ?, 
+            `UPDATE assignment
+             SET
+               sponsor_id = ?,
+               status = ?,
+               note = ?,
+               scheduled = ?,
+               scheduled_time = ?,
+               transaction_id = ?,
+               uuid_id = ?,
+               technician_code = ?,
+               interface_number = ?,
                work_order_id = ?,
                assignment_id = ?
-             WHERE 
-               work_order_id = ?  AND technician_code = ?`,
+             WHERE
+               work_order_id = ? AND technician_code = ?`,
             [
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
-              assignment.scheduled, // Assuming each assignment object has 'scheduled'
-              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.scheduled,
+              assignment.scheduled_time,
               assignment.transaction_id,
-              'test', // Assuming uuid_id is a fixed value 'test'
+              assignment.uuid_id ?? 'test',
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
-              assignment?.assignment_id,
-              client_id, // WHERE condition
-              MathTruncStringHandler(assignment?.technician_code)
+              assignment.assignment_id,
+              client_id,
+              String(assignment.technician_code ?? ''),
             ],
             () => {
               // Success callback (optional, handle as needed)

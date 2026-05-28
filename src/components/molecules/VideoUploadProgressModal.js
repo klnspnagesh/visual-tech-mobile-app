@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Modal,
   View,
@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Animated,
   Easing,
+  Platform,
 } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import Colors from '../../utils/Colors';
@@ -24,6 +25,18 @@ const formatSpeed = (bps) => {
 };
 
 export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLabel = 'video', compressionProgress = 0 }) {
+  // On iOS, delay presenting the modal by 350 ms so any outgoing modal
+  // (camera, video recorder, picker) finishes its dismiss animation first.
+  // Showing a new modal while another is mid-animation freezes iOS touches.
+  // On Android and when hiding, react immediately.
+  const [shouldShow, setShouldShow] = useState(false);
+  useEffect(() => {
+    if (!visible) { setShouldShow(false); return; }
+    if (Platform.OS !== 'ios') { setShouldShow(true); return; }
+    const t = setTimeout(() => setShouldShow(true), 350);
+    return () => clearTimeout(t);
+  }, [visible]);
+
   const animatedProgress = useRef(new Animated.Value(0)).current;
   const spinAnim         = useRef(new Animated.Value(0)).current;
   const spinLoopRef      = useRef(null);
@@ -92,7 +105,7 @@ export function VideoUploadProgressModal({ visible, progress, speed = 0, mediaLa
 
   return (
     <Modal
-      visible={visible}
+      visible={shouldShow}
       transparent
       animationType="fade"
       statusBarTranslucent

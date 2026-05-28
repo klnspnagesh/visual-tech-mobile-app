@@ -1441,7 +1441,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compdfkit-pdf (2.6.5):
+  - react-native-compdfkit-pdf (2.6.6):
     - ComPDFKit
     - ComPDFKit_Tools
     - DoubleConversion
@@ -3124,7 +3124,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 22bd119cb27aa28ff15a4e9311e1a53034c14eab
   react-native-blob-util: bc43a0827e67c3a62f31be4fc24435c063b6d491
   react-native-cameraroll: 1bb5fb6502fe53443bfef9683165e252b4c41537
-  react-native-compdfkit-pdf: 7b6d1ddb7c12f49ec85ba5a9b16be5d6751e485d
+  react-native-compdfkit-pdf: 275fe44028ca26e3ed146168f6f2c4c23d6bf484
   react-native-compressor: 5f3fbe545023227d6792d3450e17a52f92e1f050
   react-native-document-picker: a074a7bb8226a2fd8e06524f158e9a952ef093dc
   react-native-document-scanner-plugin: 5d69c8992408235b034a420c1a4069c7d92eecd8
