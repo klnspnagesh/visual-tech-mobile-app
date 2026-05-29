@@ -29,6 +29,7 @@ import Colors from '../../../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 
 const SectionHeaderItems = ({
@@ -242,7 +243,10 @@ const compactEquipmentMeta = [
 
     /* <-------- TagModal SECTION END -------------------------->*/
     return (
-        <View
+        <Animated.View
+            entering={FadeIn.duration(150)}
+            exiting={FadeOut.duration(150)}
+
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
                 isStickyCompact,
@@ -265,11 +269,11 @@ const compactEquipmentMeta = [
 
             {!isStickyCompact && section?.workflow_note &&
                 <View style={WorkFlowStyles.workorderLabelView}>
-                    <View>
+                    {/* <View> */}
                         <Text style={WorkFlowStyles.labelText(fontSize)}>
                             {section?.workflow_note}
                         </Text>
-                    </View>
+                    {/* </View> */}
 
                 </View>
             }
@@ -342,7 +346,7 @@ const compactEquipmentMeta = [
                 referenceType={notesTagsTypes.work_order_work_flow}
                 workflowTag={true}
             />)}
-        </View>
+        </Animated.View>
     )
 }
 

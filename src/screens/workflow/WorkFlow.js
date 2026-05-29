@@ -8,6 +8,8 @@ import {
   Pressable,
   Platform,
   useWindowDimensions,
+  UIManager,
+  LayoutAnimation,
 } from 'react-native';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import Colors from '../../utils/Colors';
@@ -42,6 +44,7 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
+const STICKY_THRESHOLD = 100;
 
 const WorkFlow = ({
   route,
@@ -254,6 +257,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const scrollDirectionRef = useRef(null);
     const sectionHasItemsRef = useRef({});
     const [compactStickyHeaderId, setCompactStickyHeaderId] = useState(null);
+    const [isStickyExpanded, setIsStickyExpanded] = useState(true);
 
     const { height: screenHeight } = useWindowDimensions();
     const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60;
@@ -474,6 +478,12 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
       compactStickyHeaderIdRef.current = nextId;
       setCompactStickyHeaderId(nextId);
+      if (
+        Platform.OS === 'android' &&
+        UIManager.setLayoutAnimationEnabledExperimental
+      ) {
+        UIManager.setLayoutAnimationEnabledExperimental(true);
+      }
     }, []);
 
     const viewabilityConfig = useRef({
@@ -498,6 +508,14 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       }
     }).current;
 
+    const animateStickyHeader = useCallback((expanded) => {
+      LayoutAnimation.configureNext(
+        LayoutAnimation.Presets.easeInEaseOut,
+      );
+
+      setIsStickyExpanded(expanded);
+    }, []);
+
     const handleSectionScroll = useCallback((event) => {
       const nextScrollY = event.nativeEvent.contentOffset.y;
       const deltaY = nextScrollY - lastScrollYRef.current;
@@ -509,15 +527,18 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       }
 
       const isScrollingDown = deltaY > 0;
-      scrollDirectionRef.current = isScrollingDown ? 'down' : 'up';
+      if (isScrollingDown !== (scrollDirectionRef.current === 'down')) {
+        scrollDirectionRef.current = isScrollingDown ? 'down' : 'up';
+        animateStickyHeader(isScrollingDown);
+      }
       lastScrollYRef.current = nextScrollY;
 
-      if (isScrollingDown && nextScrollY > 4) {
+      
+      if (nextScrollY > STICKY_THRESHOLD) {
         updateCompactStickyHeader(activeStickySectionIdRef.current);
-        return;
+      } else {
+        updateCompactStickyHeader(null);
       }
-
-      updateCompactStickyHeader(null);
     }, [updateCompactStickyHeader]);
 
 
@@ -535,8 +556,21 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
     const SectionRenderHeader = useCallback(({ section }) => {
       const sectionWfId = section?.wf?.work_order_workflow_id;
+
+    const isCurrentSticky =
+      compactStickyHeaderId === sectionWfId;
+ if (isCurrentSticky) {
+  return (
+    <View
+      style={{
+        height: isStickyExpanded ? 60 : 40,
+      }}
+    />
+  );
+}
       return (
-        <View key={sectionWfId}>
+        <View key={sectionWfId} 
+        >
           <SectionHeaderItems
             sectionWfId={sectionWfId}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
@@ -616,6 +650,38 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
     return (
       <>
+      {compactStickyHeaderId && (
+  <View
+    pointerEvents="box-none"
+    style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      // elevation: 999,
+      shadowColor: '#000',
+shadowOpacity: 0.12,
+shadowRadius: 6,
+shadowOffset: { width: 0, height: 2 },
+elevation: isStickyExpanded ? 3 : 8,
+backgroundColor: '#fff',
+    }
+    }>
+    <SectionHeaderItems
+      sectionWfId={compactStickyHeaderId}
+      workflowHeaderRouteParams={workflowHeaderRouteParams}
+      sono={sono}
+      navigation={navigation}
+      assignmentId={assignmentId}
+      isScrollingRef={isScrollingRef}
+      pressTimeoutRef={pressTimeoutRef}
+      isReadOnly={isReadOnly}
+      onReadOnlyPress={onReadOnlyPress}
+      isStickyCompact={isStickyExpanded}
+    />
+  </View>
+)}
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
             ref={sectionListRef}
@@ -623,13 +689,13 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             keyExtractor={keyExtractor}
             renderSectionHeader={SectionRenderHeader}
             renderItem={renderSectionItem}
-            extraData={compactStickyHeaderId}
+            // extraData={{compactStickyHeaderId}}
             initialNumToRender={8}
             maxToRenderPerBatch={4}
             windowSize={15}
             removeClippedSubviews={true}
             updateCellsBatchingPeriod={100}
-            stickySectionHeadersEnabled={true}
+            stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             scrollEventThrottle={16}
