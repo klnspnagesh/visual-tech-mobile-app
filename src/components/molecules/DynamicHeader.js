@@ -437,13 +437,16 @@ const DynamicHeader = ({
       return true;
     }
     const local_id = inpObj.uuid_uuid || await generateUuidGlobal();
-    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
-      setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-      // For a batch upload, only show the modal on the first file so it stays
-      // open across all files instead of flashing on/off once per file.
+      // For a batch, set the label and open the modal once on the first file only.
+      // Using "files" as the label for multi-file batches avoids the label
+      // flickering between "image" / "File" / etc. as each file uploads.
       if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
         setIsVideoUploading(true);
       }
       // Seed progress at the start of each file's slice so the ring never jumps back to 0.
@@ -451,6 +454,7 @@ const DynamicHeader = ({
       const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
       const batchShare = batchContext ? 1 / batchContext.total : 1;
       setUploadProgress(batchBase);
+      // EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
       const result = await uploadMediaToBlob(
         inpObj.file_path || inpObj.uri,
         {

@@ -188,7 +188,14 @@ await new Promise(resolve => setTimeout(resolve, 300));
 
   break;
  }
-case PickerTypes.PICKERAUDIO:
+case PickerTypes.PICKERAUDIO: {
+  // iOS cannot present a UIDocumentPickerViewController over a visible RN Modal.
+  // Dismiss the sheet first and wait for the dismiss animation before opening the picker.
+  if (Platform.OS === 'ios') {
+    handleAttachPickerModal();
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+
   res = await pick({
     type: [types.images, types.audio, types.video, types.pdf, types.plainText],
     allowMultiSelection: true,
@@ -207,68 +214,68 @@ case PickerTypes.PICKERAUDIO:
       'Maximum 10 files allowed. Extra files will be ignored.'
     );
 
-    res = res.slice(0, 10); 
+    res = res.slice(0, 10);
   }
 
-  const allowedTypes =['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+  const allowedTypes = ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+  const allowedExtensions = ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
 
-  const allowedExtensions =['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+  // Pre-filter so we know the valid batch size upfront for batchContext.
+  const validFiles = [];
+  const failedLabels = [];
+  for (const file of res) {
+    const mimeType = file.type || file.nativeType || '';
+    const ext = file.name?.split('.').pop()?.toLowerCase();
+    const isValid =
+      allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
+      (ext && allowedExtensions.includes(ext));
+    if (isValid) validFiles.push(file);
+    else failedLabels.push(`${file.name} (unsupported type)`);
+  }
 
-  setLoading(true);
+  // On iOS the sheet is already dismissed; only show the in-modal spinner on Android.
+  if (Platform.OS !== 'ios') setLoading(true);
 
-  //  wrap entire upload loop in a Promise
-  await new Promise(async (resolve) => {
-    const audioResults = { success: [], failed: [] };
+  const audioResults = { success: [], failed: [...failedLabels] };
 
-    for (const file of res) {
-      try {
-        const mimeType = file.type || file.nativeType || '';
-        const extension = file.name?.split('.').pop()?.toLowerCase();
-
-        const isValid =
-          allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
-          (extension && allowedExtensions.includes(extension));
-
-        if (!isValid) {
-          audioResults.failed.push(`${file.name} (unsupported type)`);
-          continue;
-        }
-
-        const [localCopy] = await keepLocalCopy({
-          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
-          destination: 'cachesDirectory',
-        });
-
-        await PostAttachmentMedia({
-          ...file,
-          uri: localCopy.localUri,
-          fileCopyUri: localCopy.localUri,
-        });
-
-        audioResults.success.push(file.name);
-      } catch (error) {
-        console.error(`Failed: ${file.name}`, error?.message);
-        audioResults.failed.push(file.name);
-      }
-    }
-
-    resolve(audioResults); //  resolves only after ALL files processed
-  }).then((audioResults) => {
-    setLoading(false); //  hide loader only after all done
-
-    if (audioResults.failed.length > 0) {
-      Alert.alert(
-        'Upload Summary',
-        `${audioResults.success.length} uploaded successfully.\n${audioResults.failed.length} failed: ${audioResults.failed.join(', ')}`,
+  for (let i = 0; i < validFiles.length; i++) {
+    const file = validFiles[i];
+    // batchContext lets handleimgChange keep the progress modal open for the
+    // whole batch instead of cycling it on/off for each individual file.
+    const batchCtx = validFiles.length > 1
+      ? { index: i, total: validFiles.length, isLast: i === validFiles.length - 1 }
+      : null;
+    try {
+      const [localCopy] = await keepLocalCopy({
+        files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+        destination: 'cachesDirectory',
+      });
+      await PostAttachmentMedia(
+        { ...file, uri: localCopy.localUri, fileCopyUri: localCopy.localUri },
+        batchCtx,
       );
+      audioResults.success.push(file.name);
+    } catch (error) {
+      console.error(`Failed: ${file.name}`, error?.message);
+      audioResults.failed.push(file.name);
     }
+  }
 
-    //  close modal only after everything is done
+  if (Platform.OS !== 'ios') {
+    setLoading(false);
     handleAttachPickerModal();
     closeModal();
-  });
+  }
+
+  if (audioResults.failed.length > 0) {
+    Alert.alert(
+      'Upload Summary',
+      `${audioResults.success.length} uploaded successfully.\n${audioResults.failed.length} failed: ${audioResults.failed.join(', ')}`,
+    );
+  }
 
   break;
+}
         case PickerTypes.PICKERVIDEO:
           handleVideoPageNavigation();
           break;
