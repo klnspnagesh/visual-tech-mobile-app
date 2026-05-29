@@ -19,7 +19,7 @@ import {
 } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
-import Environment from '../config/Environment';
+import Environment, { secretKeys } from '../config/Environment';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
@@ -86,7 +86,8 @@ export const shareFun = async (item,custId) => {
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+    // const secretKeyforPin = pdfSecretPin;
+  const secretKeyforPin = secretKeys?.secretPin;
   const encryptedPin = CryptoJS.AES.encrypt(Password, secretKeyforPin).toString();
   const encryptedUserName = CryptoJS.AES.encrypt(User, secretKeyforPin).toString();
 
