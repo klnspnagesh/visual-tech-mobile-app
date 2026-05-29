@@ -467,6 +467,15 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       }
     }, [processedWorkflows]);
 
+    useEffect(() => {
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+}, []);
+
     const updateCompactStickyHeader = useCallback((nextId) => {
       if (nextId && !sectionHasItemsRef.current[nextId]) {
         nextId = null;
@@ -478,12 +487,6 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
       compactStickyHeaderIdRef.current = nextId;
       setCompactStickyHeaderId(nextId);
-      if (
-        Platform.OS === 'android' &&
-        UIManager.setLayoutAnimationEnabledExperimental
-      ) {
-        UIManager.setLayoutAnimationEnabledExperimental(true);
-      }
     }, []);
 
     const viewabilityConfig = useRef({
