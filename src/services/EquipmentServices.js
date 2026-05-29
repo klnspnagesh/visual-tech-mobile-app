@@ -167,6 +167,7 @@ export const addEquipmentFun = async (
       unit_reference,
       equipment_id,
     } = inpObj || {};
+    const offline_created_date = new Date().toISOString();
 
     const offlineinpObj = {
       equipment_id: equipmentResponse?.equipment_id
@@ -190,7 +191,8 @@ export const addEquipmentFun = async (
       manufacture: getManufType(manufacturer_id)?.manufacturer_code,
       additionalFieldsObj,
       uuid_id: activeUuid,
-      interface_number: equipmentResponse?.interface_number
+      interface_number: equipmentResponse?.interface_number,
+      created_date: equipmentResponse?.created_date || offline_created_date
     };
     // Check if equipment exists locally before deciding to update
     const existingEquipment = await new Promise((resolve, reject) => {
