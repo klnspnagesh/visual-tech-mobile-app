@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { produce, original } from 'immer';
 import useWorkflowUIStore from './WorkflowUIStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 const useWorkflowDataStore = create((set, get) => ({
 
@@ -129,7 +130,7 @@ const useWorkflowDataStore = create((set, get) => ({
     updateWorkflow: (workflowId, updater) =>
     set(
         produce(draft => {
-            const wf = draft.workflowsById[workflowId];
+            const wf = draft.workflowsById[MathTruncStringHandler(workflowId)];
             if (!wf) return;
 
             // If updater is function → compute next state

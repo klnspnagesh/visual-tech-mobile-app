@@ -42,6 +42,7 @@ import { useAssignmentNotes } from '../workorderdetails/WorkorderContainer/Assig
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { notes_test_ids } from '../../utils/AutomationTestId';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -115,7 +116,7 @@ const Notes = ({route, navigation}) => {
     if (isEdited) {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = noteList.map(note => {
-        if (note.note_id.toString() === noteData?.id.toString()) {
+        if (MathTruncStringHandler(note.note_id) === MathTruncStringHandler(noteData?.id)) {
           return {...note, note: noteData?.note,created_date:noteData?.created_date,modified_date:noteData?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;
@@ -298,7 +299,7 @@ const Notes = ({route, navigation}) => {
     setSelectedNoteId2(noteObj?.id);
     if (isEdited) {
       const updatedNoteList = noteList.map(note => {
-        if (note.note_id.toString() === noteObj?.id.toString()) {
+        if (MathTruncStringHandler(note.note_id) === MathTruncStringHandler(noteObj?.id)) {
           return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;

@@ -122,7 +122,7 @@ const CustomerModal = ({
                       ) : (
                         <Avatar.Text
                           size={30}
-                          label={getNameInitials(primaryContact?.name)}
+                          label={getNameInitials(primary_contact_name)}
                           style={styles.avatar}
                           labelStyle={styles.labelStyles}
                         />
