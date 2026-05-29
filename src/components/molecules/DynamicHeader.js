@@ -425,6 +425,7 @@ const DynamicHeader = ({
     _selectedStep,
     _localinpObj,
     _companyId,
+    batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
       // Set modal visible immediately so it appears before the async chain runs
@@ -436,12 +437,24 @@ const DynamicHeader = ({
       return true;
     }
     const local_id = inpObj.uuid_uuid || await generateUuidGlobal();
-    EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
-      setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
+      // For a batch, set the label and open the modal once on the first file only.
+      // Using "files" as the label for multi-file batches avoids the label
+      // flickering between "image" / "File" / etc. as each file uploads.
+      if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
+        setIsVideoUploading(true);
+      }
+      // Seed progress at the start of each file's slice so the ring never jumps back to 0.
+      // e.g. file 1 of 3 starts at 0%, file 2 of 3 starts at 33%, file 3 starts at 66%.
+      const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+      const batchShare = batchContext ? 1 / batchContext.total : 1;
+      setUploadProgress(batchBase);
+      // EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
       const result = await uploadMediaToBlob(
         inpObj.file_path || inpObj.uri,
         {
@@ -450,7 +463,7 @@ const DynamicHeader = ({
           work_order_id: inpObj.work_order_id,
           uuid_uuid: local_id,
         },
-        p => setUploadProgress(p),
+        p => setUploadProgress(batchBase + batchShare * p),
       );
       if (result?.attachmentRecord) {
         const { attachmentRecord, sasUrl } = result;
@@ -474,7 +487,10 @@ const DynamicHeader = ({
     } finally {
       setSelectedDocPickerModalVisible(false);
       setCustAttachmentsModal(false);
-      resetLoadingStates();
+      // For a batch upload, only dismiss the modal after the last file.
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
     return true;
   };
