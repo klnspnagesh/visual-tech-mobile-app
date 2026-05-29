@@ -92,7 +92,7 @@ function fetchDetailsPageNotes(workorder) {
       tx => {
         tx.executeSql(
           'SELECT * FROM note WHERE  reference_id=? AND reference_type=?',
-          [MathTruncStringHandler(workorder), ViewType.WORK_ORDER],
+          [MathTruncStringHandler(workorder), notesTagsTypes.work_order],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {

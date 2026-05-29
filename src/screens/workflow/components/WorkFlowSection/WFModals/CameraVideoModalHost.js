@@ -41,13 +41,20 @@ const CameraVideoModalHost = ({ navigation }) => {
 const takePicture = useCallback(async (photo) => {
   if (!photo) return;
   try {
+    // Close the camera modal first so its iOS native dismiss animation can start.
+    // Then wait for the animation to finish before emitting the event that triggers
+    // the upload progress modal — presenting a new modal while the previous one is
+    // still mid-dismiss freezes iOS touch events.
+    closeCameraModal();
+    setCameraLoading(false);
+    if (Platform.OS === 'ios') {
+      await new Promise(resolve => setTimeout(resolve, 450));
+    }
     EventRegister.emit('CAMERA_PHOTO_TAKEN', {
       photo: { ...photo, uri: photo.path },
       type:  DocumentPickerTabs.IMAGE,
       stepId: activeStepId,
     });
-    closeCameraModal();
-    setCameraLoading(false);
   } catch (error) {
     setCameraLoading(false);
   }
