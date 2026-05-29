@@ -16,7 +16,7 @@ export const areAllRequiredStepsCompleted = (workflow) => {
 }
   
 
-export const itemValidation = (item, valid_email, valid_phoneNumber) => {
+export const itemValidation = (item, valid_email, valid_phoneNumber, validMaxMin) => {
       const errors = [];
       let Equipments = [];
       if(item.type === EquipmentWorkFlows_Values.Create_Equipment){
@@ -46,7 +46,7 @@ export const itemValidation = (item, valid_email, valid_phoneNumber) => {
         },
         {
           condition: item.type === EquipmentWorkFlows_Values.Add_Input_Field && 
-                    (!item.content_note || valid_email === false || valid_phoneNumber === false),
+                    (!item.content_note || valid_email === false || valid_phoneNumber === false || validMaxMin === false),
           message: EquipmentWorkFlows_Values.Value_Required
         },
         {

@@ -146,7 +146,7 @@ if(FromLibrary){
 
       // -------- COMMON CLEANUP --------
       if (specificStepItem == null) {
-        await deleteAttachment(attachName);
+        await deleteAttachment(attachName, attachmentItem);
       }
 
       TotalAttachmentsFilter(attachName);
