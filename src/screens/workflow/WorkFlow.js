@@ -487,8 +487,8 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
     }, []);
 
     const viewabilityConfig = useRef({
-      itemVisiblePercentThreshold: 1,
-      minimumViewTime: 50,
+      itemVisiblePercentThreshold: 50,
+      minimumViewTime: 100,
     }).current;
 
     const onViewableItemsChanged = useRef(({ viewableItems }) => {
