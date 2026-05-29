@@ -19,6 +19,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewFormUtils';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -501,7 +502,7 @@ const handleMediaCaptured = async (video, type) => {
 };
 
   const deleteAttachment = useCallback(
-    async attachName => {
+    async (attachName, attachmentItem) => {
       if (!attachName) return;
       const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
       if (!step) return;
@@ -554,6 +555,9 @@ const handleMediaCaptured = async (video, type) => {
         await completeStepRef.current(updatedItem);
       } else {
         await completeStepRef.current(stepUpdate);
+      }
+      if (attachmentItem?.file_type?.toLowerCase()?.includes('signature') && step?.signature_attribute?.master_form) {
+        await removeSignatureFromThegeneratedPdf(attachmentItem?.work_order_id, step, completeStepLevel, setWorkorderAttachments);
       }
 
       setShowWoListModal(false);
