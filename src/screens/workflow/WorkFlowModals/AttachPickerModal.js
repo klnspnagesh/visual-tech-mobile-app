@@ -153,17 +153,25 @@ await new Promise(resolve => setTimeout(resolve, 300));
   if (nonVideoAssets.length > 0) {
     setLoading(true);
     try {
-      for (const asset of nonVideoAssets) {
+      for (let i = 0; i < nonVideoAssets.length; i++) {
+        const asset = nonVideoAssets[i];
+        const batchCtx = nonVideoAssets.length > 1
+          ? { index: i, total: nonVideoAssets.length, isLast: i === nonVideoAssets.length - 1 }
+          : null;
         try {
           await PostAttachmentMedia({
             ...asset,
             fileCopyUri: asset.uri,
             name: asset.fileName,
-          });
+          }, batchCtx);
           results.success.push(asset.fileName || asset.name || 'file');
         } catch (error) {
           console.error(`Failed: ${asset.fileName}`, error?.message);
           results.failed.push(asset.fileName || asset.name || 'file');
+          // If a mid-batch upload fails, ensure the modal is dismissed on the last file
+          if (batchCtx?.isLast) {
+            onPrepareVideo?.(false);
+          }
         }
       }
     } finally {
@@ -280,7 +288,7 @@ case PickerTypes.PICKERAUDIO:
     }
   };
  
- const PostAttachmentMedia = async (item) => {
+ const PostAttachmentMedia = async (item, batchContext = null) => {
   const safeUri     = decodeURIComponent(item?.uri);
   const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
 
@@ -334,7 +342,7 @@ case PickerTypes.PICKERAUDIO:
     ...inpObj,
   };
   mediapicker === 'true' && handleMediaImg(inpObj);
-  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj);
+  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, undefined, batchContext);
 };
  
  
