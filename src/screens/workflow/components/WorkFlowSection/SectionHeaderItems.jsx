@@ -29,7 +29,6 @@ import Colors from '../../../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 
 const SectionHeaderItems = ({
@@ -252,10 +251,7 @@ const compactEquipmentMeta = [
     }
 
     return (
-        <Animated.View
-            entering={FadeIn.duration(150)}
-            exiting={FadeOut.duration(150)}
-
+        <View
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
                 isStickyCompact,
@@ -355,7 +351,7 @@ const compactEquipmentMeta = [
                 referenceType={notesTagsTypes.work_order_work_flow}
                 workflowTag={true}
             />)}
-        </Animated.View>
+        </View>
     )
 }
 
