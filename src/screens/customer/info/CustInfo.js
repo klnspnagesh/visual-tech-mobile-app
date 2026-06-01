@@ -779,13 +779,18 @@ const navigateToCommuncation = () => {
       </Pressable>
     )}
 
-          <Pressable
+          <Pressable 
+            testID={isInMemoryBoard 
+    ? customer_test_ids.customer_blue_memory_board 
+    : customer_test_ids.customer_memory_board}
+  accessibilityLabel={isInMemoryBoard 
+    ? customer_test_ids.customer_blue_memory_board 
+    : customer_test_ids.customer_memory_board}
+    accessible={true}
             onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
             {isInMemoryBoard ? (
               <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={customer_test_ids.customer_blue_memory_board}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_blue_memory_board} />
+                />
             ) : (
               <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
                 testID={customer_test_ids.customer_memory_board}
