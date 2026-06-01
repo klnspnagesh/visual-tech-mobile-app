@@ -854,7 +854,7 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
       reference_id: MathTruncStringHandler(matchedWorkflowStep?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
-      file_name: fileName,
+      display_name: matchedWorkflowStep?.name,
       pdf_exists: pdf_exists
     };
 
