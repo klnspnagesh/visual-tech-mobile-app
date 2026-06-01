@@ -405,6 +405,7 @@ export const WorkFlowStyles = StyleSheet.create({
     // marginTop: 4,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
+      minHeight: 22,
   },
   labelText: fontSize => ({
     color: Colors.grey35,

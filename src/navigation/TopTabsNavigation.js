@@ -291,6 +291,7 @@ const renderScene = useCallback(
         assignmentId={params?.assignmentId || params?.woObject?.assignmentId}
         navigation={navigation}
         customerNameField={customerNameField}
+        onGoToWorkflow={goToWorkflowTab}
         // isReadOnly={isReadOnly}
         // onReadOnlyPress={handleReadOnlyPress}
       />

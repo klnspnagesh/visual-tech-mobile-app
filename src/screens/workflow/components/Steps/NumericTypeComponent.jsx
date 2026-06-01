@@ -240,14 +240,10 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
     } catch (error) { }
   };
 
-  const formatDateUnit = (numeric_unit) => {
-    if (numeric_unit === 'Month/Day/Year') {
-      return 'MM/DD/YYYY';
-    } else if (numeric_unit === 'Day/Month/Year') {
-      return 'DD/MM/YYYY';
-    }
+  const validateMaxMinStepValue = (value) => {
+    const parts = value?.split('-');
+    return parts[0]?.trim()?.length > 0 && parts[1]?.trim()?.length > 0
   }
-
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
@@ -255,12 +251,15 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       const content = item?.content_note?.trim() ?? '';
       const isGeneralField = item?.numeric_type === 'General Fields';
 
-      const [valid_phoneNumber, valid_email] = await Promise.all([
+      const [valid_phoneNumber, valid_email, validMaxMin] = await Promise.all([
         isGeneralField && item?.numeric_unit === 'Phone number input'
           ? mobileNumberValidation(content)
           : true,
         isGeneralField && item?.numeric_unit === 'Email input'
           ? emailValidation(content)
+          : true,
+        isGeneralField && item?.numeric_unit === 'Max/Min input'
+          ? validateMaxMinStepValue(content)
           : true,
       ]);
   
@@ -268,6 +267,7 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
       item,
       valid_email,
       valid_phoneNumber,
+      validMaxMin,
     );
   
     AttachContentRules.push(...validationErrors);

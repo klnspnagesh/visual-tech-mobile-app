@@ -32,16 +32,17 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
                 </Pressable>
               </View>
               <View
-                style={styles.qtyInner}
-              >        
+                style={[styles.qtyInner, disable && styles.qtyInnerCompact]}
+              >
+                {!disable && (
                 <Pressable
-                  disabled={disable}
                   onPress={() => handleDecrement(item)}
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
                 >
                   <Icon name="remove" size={22} color={Colors.blue7} />
                 </Pressable>
+                )}
                 <TextInput
                   style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
                   value={value?.toString()}
@@ -59,14 +60,15 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
                     }
                   }}
                 />
+                {!disable && (
                 <Pressable
                   onPress={() => handleIncrement(item)}
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                  disabled={disable}
                 >
                   <Icon name="add" size={22} color={Colors.blue7} />
                 </Pressable>
+                )}
               </View>
             </View>
           )}
@@ -106,6 +108,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.blue7,
     borderWidth: 1.5,
     minWidth: scale(90),
+  },
+  qtyInnerCompact: {
+    minWidth: scale(40),
+    justifyContent: "center",
   },
   qtyInput: {
     // width: 32,

@@ -10,7 +10,7 @@ import {
   uploadMediaToBlob,
   uploadVideoToBlob,
 } from '../../../../services/AttachmentServices';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { generateUuidGlobal } from '../../../../services/Uuid';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import RNFS from 'react-native-fs';
@@ -19,6 +19,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewFormUtils';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -505,7 +506,7 @@ const handleMediaCaptured = async (video, type) => {
 };
 
   const deleteAttachment = useCallback(
-    async attachName => {
+    async (attachName, attachmentItem) => {
       if (!attachName) return;
       const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
       if (!step) return;
@@ -559,6 +560,9 @@ const handleMediaCaptured = async (video, type) => {
       } else {
         await completeStepRef.current(stepUpdate);
       }
+      if (attachmentItem?.file_type?.toLowerCase()?.includes('signature') && step?.signature_attribute?.master_form) {
+        await removeSignatureFromThegeneratedPdf(attachmentItem?.work_order_id, step, completeStepLevel, setWorkorderAttachments);
+      }
 
       setShowWoListModal(false);
       setActiveAttachment(null);
@@ -573,7 +577,7 @@ const handleMediaCaptured = async (video, type) => {
       );
       const workOrderId = step?.work_order_id || item?.work_order_id;
       if (workOrderId) {
-        useWorkOrderListStore.getState().getWoStatsBasedOnId(Number(workOrderId), { attachment: true });
+        useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(workOrderId), { attachment: true });
       }
     },
     [],  // ← no deps, uses refs

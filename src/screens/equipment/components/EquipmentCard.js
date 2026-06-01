@@ -58,7 +58,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
@@ -82,7 +82,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
+import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+
+const EMPTY_TAGS = [];
 
 const EquipmentCard = ({ 
   item,
@@ -107,7 +110,14 @@ const EquipmentCard = ({
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const navigation = useNavigation();
-  const [tagsArr, setTagsArr] = useState([]);
+  const equipId = String(item?.equipment_id ?? '');
+  const storeEntry = useEquipmentCardStore(state => state.byId[equipId]);
+  const tagsArr = storeEntry?.tags ?? EMPTY_TAGS;
+  const setTagsArr = useCallback(
+    tags => useEquipmentCardStore.getState().setTags(equipId, tags),
+    [equipId],
+  );
+
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     useState(false);
   const [DeleteTag, SetDeleteTag] = useState({});
@@ -124,7 +134,11 @@ const EquipmentCard = ({
 
   const [cardViewExpanded, setcardViewExpanded] = useState(true);
 
-  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
+  const isInMemoryBoard = storeEntry?.isInMemoryBoard ?? false;
+  const setIsInMemoryBoard = useCallback(
+    flag => useEquipmentCardStore.getState().setIsInMemoryBoard(equipId, flag),
+    [equipId],
+  );
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
   const [eqpDeleteItem, setEqpDeleteItem] = useState({});
   const [selectedEqpImage, setSelectedEqpImage] = useState({});
@@ -225,11 +239,11 @@ const EquipmentCard = ({
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData) {
       const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-      const currentWoId = Number(woId ?? route?.params?.sono);
-      const socketWoId = Number(socketData?.objects?.[0]?.work_order_id);
+      const currentWoId = MathTruncStringHandler(woId ?? route?.params?.sono);
+      const socketWoId = MathTruncStringHandler(socketData?.objects?.[0]?.work_order_id);
 
-      const currentEqId = Number(item?.equipment_id ?? route?.params?.equipment_id);
-      const socketEqId = Number(socketData?.objects?.[0]?.reference_id);
+      const currentEqId = MathTruncStringHandler(item?.equipment_id ?? route?.params?.equipment_id);
+      const socketEqId = MathTruncStringHandler(socketData?.objects?.[0]?.reference_id);
       if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
       if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
         getWoEquipmentAttachments(item);
@@ -271,14 +285,14 @@ const EquipmentCard = ({
   };
 
 
-      const checkMemoryBoard = async () => {
+      const checkMemoryBoard = useCallback( async () => {
       const flag = await findByEquipmentRcentViewExists(
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
       );
       setIsInMemoryBoard(flag);
-    };
+    }, [item]);
 
   const getWoEquipmentAttachments = async (item) => {
     try {

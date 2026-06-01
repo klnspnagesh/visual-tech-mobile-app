@@ -280,6 +280,8 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
   return (
     <View>
+      {(historyData?.length > 0 || fetchTrigger > 0) &&
+      <>
       <Pressable onPress={toggleExpanded}>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionHeaderLeft}>
@@ -388,7 +390,8 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
           )}
         </View>
       )}
-
+      </>
+}
       <ChartDateSelector
         visible={dateModalVisible}
         fromDate={fromDate}

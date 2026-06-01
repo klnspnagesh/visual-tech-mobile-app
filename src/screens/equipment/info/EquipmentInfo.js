@@ -246,7 +246,7 @@ const EquipmentInfo = ({route, navigation}) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
         note =>
-          Number(note.recent_view_id) !== recentViewId || Number(note.work_order_id) !== woId,
+          String(note.recent_view_id) !== recentViewId || String(note.work_order_id) !== woId,
       );
     });
     setIsInMemoryBoard(false);

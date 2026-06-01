@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import { SectionList, StyleSheet, Text } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, partsCostMethod, PARTSDETAILS } from '../../utils/constants';
-import SerialCatalogCard from './SerialCatalogCard';
+import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -55,10 +54,10 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     const deleteApiCallHandler = async (item) => {
         const delObj = {
-            wono: route?.params.sono,
-            itemNo: item.part_number,
-            line_item_id: item.line_item_id,
-            reference_id: route?.params.sono,
+            wono: route?.params?.sono,
+            itemNo: item?.part_number,
+            line_item_id: item?.line_item_id,
+            reference_id: route?.params?.sono,
             reference_type: notesTagsTypes.work_order,
         };
         
@@ -146,6 +145,16 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         });
             await serialCheck(item, partNumber, isEnterTotalCost)
         }
+    if(costMethod === "7" && item.matched) {
+            await stateUpdateHandler(item, partNumber);
+            RegistrySetCartCounter({
+            lineItemId: partNumber,
+            operation: 'DEC',
+            isChange: true,
+            costMethod: costMethod,
+        });
+            await serialCheck(item, partNumber)
+        }
     };
 
     const serialCheck = (item, partNumber, isEnterTotalCost) => {
@@ -158,31 +167,39 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     }
 
     const cartHandler = (item, lineItemId, costMethod) => {
-        if(RegistrycartCounter[lineItemId]?.count === 1 && !item.matched){
+        if(RegistrycartCounter[lineItemId]?.count === 1 && item.matched){
             deleteApiCallHandler({ line_item_id: lineItemId, part_number: item?.part_number });
         }
         RegistrySetCartCounter({
             lineItemId: lineItemId,
-            operation: item.matched ? "INC" : "DEC",
+            operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
         });
     }
 
     const stateUpdateHandler = (item, partNumber) => {
-        setFilteredData(prevData => prevData.find(section => section.line_item_id === partNumber)?.data.forEach(serialItem => {
-            if (serialItem.serialNo === item.serialNo) {
-                serialItem.matched = !serialItem.matched;
-            }
-        }) || prevData);
+        setFilteredData(prevData =>
+            prevData.map(section =>
+                section.line_item_id === partNumber
+                    ? {
+                          ...section,
+                          data: section.data.map(serialItem =>
+                              serialItem.serialNo === item.serialNo
+                                  ? { ...serialItem, matched: !serialItem.matched }
+                                  : serialItem
+                          ),
+                      }
+                    : section
+            )
+        );
     }
 
     const updateSerialChange = (prevState, partNumber, item, isEnterTotalCost) => {
         const partData = prevState?.[partNumber] || {};
-        const prevValue = partData?.[item?.serialNo]; // previous stored change
         const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
-        // If serial already stored and user clicks → remove (revert)
-        if (prevValue !== undefined) {
+
+        if (item?.matched) {
             const updatedPart = { ...partData };
             delete updatedPart[item?.serialNo];
 
@@ -206,7 +223,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 ...partData,
                 [item?.serialNo]: {
                     ...partData?.[item?.serialNo],
-                    checked: item?.matched,
+                    isChecked: !item?.matched,
                     ...costObject
                 },
             },
@@ -292,7 +309,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             }));
             return
         }
-        else if(Number(cost) <= item?.edit_cost) {
+        else if(Number(cost) < item?.edit_cost) {
             errorMessage = "edit cost must be greater than old cost";
             setDisableSave(true)
             RegistrySetPartSerialChecksApiData(prev => ({
@@ -364,35 +381,21 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}
-                        onToggleSerialParts={()=>onToggleSerialParts({partNumber: section?.line_item_id, isSerialExist:section?.data.length > 0})}
-                        toggleSerialsParts={toggleSerialsParts[section?.line_item_id]}
-                        disbleToggleSerialParts={section?.data.length < 1}
+                        onToggleSerialParts={() => onToggleSerialParts({partNumber: section?.line_item_id, isSerialExist:section?.data?.length > 0 })}
+                        isSerialOpen={toggleSerialsParts[section?.line_item_id]}
+                        disbleToggleSerialParts={section?.data?.length < 1}
                         screenName={screenName}
                         editingPartNumber={editingPartNumber}
                         setEditingPartNumber={setEditingPartNumber}
+                        serialData={section.data}
+                        partSerialChecksApiData={RegistrypartSerialChecksApiData}
+                        onSerialCheck={handleSerialCheck}
+                        onEditCost={handleEditCost}
+                        section={section}
+                        sectionId={section?.line_item_id}
                     />
                 )}
-                renderItem={({ item, section, index }) => {
-                    if (partsCostMethod.includes(section.cost_method) && toggleSerialsParts[section?.line_item_id]) {
-                        return (
-                            <View
-                                style={styles.renderItemContainer(index === section?.data?.length - 1)}>
-                                <SerialCatalogCard
-                                    serialNo={item?.serialNo}
-                                    isLastItem={index === section?.data?.length - 1}
-                                    checked={item.matched} //ref:  || item?.edit_cost
-                                    cost={item?.cost}
-                                    editCost={RegistrypartSerialChecksApiData?.[section?.line_item_id]?.[item?.serialNo]?.cost  ?? item?.edit_cost ?? ""}
-                                    defaultEditCost={item?.edit_cost}
-                                    onPress={() => handleSerialCheck(item, section?.line_item_id, section?.cost_method)}
-                                    onChangeText={(cost)=>handleEditCost(cost, item, section)}
-                                    costMethod={section?.cost_method}
-                                    costErrorMsg={RegistrypartSerialChecksApiData?.[section?.line_item_id]?.[item?.serialNo]?.errorMsg}
-                                />
-                            </View>
-                        );
-                    }
-                }}
+                renderItem={() => null}
                 stickySectionHeadersEnabled={false}
                 automaticallyAdjustKeyboardInsets={true}
                 keyboardShouldPersistTaps="handled"
@@ -429,20 +432,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 export default CartList
 
 const styles = StyleSheet.create({
-    renderItemContainer: (isIndexMatch) => ({
-        borderColor: '#ccc',
-        borderLeftWidth: 1.5,
-        marginLeft:4,
-        borderRightWidth: 1.5,
-        borderBottomWidth:
-            isIndexMatch ? 1.5 : 0,
-        borderBottomEndRadius:
-            isIndexMatch ? 8 : 0,
-        borderBottomStartRadius:
-            isIndexMatch ? 8 : 0,
-        borderTopWidth: 0,
-        paddingHorizontal: 16,
-    }),
     emptyText: {
         textAlign: 'center',
         marginTop: 20,

@@ -49,6 +49,7 @@ import { scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
  
 
 const Library = ({ route, navigation }) => {
@@ -137,7 +138,7 @@ const Library = ({ route, navigation }) => {
         const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
         const resultArr = Array.isArray(result) ? result : [];
         const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-          .map(a => ({ ...a, work_order_id: Number(woId) }));
+          .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
         const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
         const downloaded = await originalWoDownLoadAttachments(attachments, woId);
         await insertAttachmentLinks(links);
@@ -264,7 +265,7 @@ const Library = ({ route, navigation }) => {
     "media"
   );
  
-  const refId = Number(attachmentItem?.reference_id);
+  const refId = MathTruncStringHandler(attachmentItem?.reference_id);
  
   //  move zustand update to next frame (prevents lag)
   if (refId) {
@@ -370,7 +371,7 @@ const overrideItemLayout = useCallback(
       const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
       const resultArr = Array.isArray(result) ? result : [];
       const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-        .map(a => ({ ...a, work_order_id: Number(woId) }));
+        .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
       const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
       const newUpdatedAttachments = await originalWoDownLoadAttachments(attachments, woId);

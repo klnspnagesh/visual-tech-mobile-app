@@ -19,7 +19,7 @@ import {
 } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import Strings from '../../../../utils/Strings';
 
-import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings } from '../../WorkFlowUtils/viewFormUtils';
+import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
@@ -438,66 +438,6 @@ const getCachedSplitFields = async () => {
   return splitFieldCache;
 };
 
-  const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, _pdfContent, formSteps }) => {
-    try {
-      // Delete existing PDF for this step before uploading new one to prevent DB duplication
-      const pdf_exists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_type?.includes('application/pdf'));
-      const uuid = await generateUuiduuidv4();
-      const meta = {
-        work_order_id:  sono,
-        reference_id:   MathTruncHandler(matchedWorkflowStep?.workorder_step_id),
-        reference_type: notesTagsTypes.work_order_step,
-        uuid_uuid:      uuid,
-        display_name:   matchedWorkflowStep.name,
-        pdf_exists:     pdf_exists,
-      };
-      const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
-      if (!result) return;
-
-      const { attachmentRecord, sasUrl } = result;
-      const mergedAttachment = Object.assign({}, attachmentRecord, {
-        id:                 attachmentRecord?.attachment_id,
-        file_path:          `file://${filedPath}`,
-        original_file_path: sasUrl,
-        thumbnail:          sasUrl || `file://${filedPath}`,
-        'thumbnail-name':   fileName,
-        filename:           fileName,
-        file_type:          'application/pdf',
-      });
-      setWorkorderAttachments(prev => {
-        const index = prev?.findIndex(
-          attachment =>
-            (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
-        );
-        if (index !== -1) {
-          const updated = [...prev];
-          updated[index] = mergedAttachment;
-          return updated;
-        } else {
-          return [...prev, mergedAttachment];
-        }
-      });
-      const mergedBase = (mergedAttachment.filename || '').replace(/\.pdf$/i, '');
-      const withoutOldPdf = list =>
-        (list || []).filter(a => (a?.filename || a?.attachment_name || '').replace(/\.pdf$/i, '') !== mergedBase);
-
-      if (formSteps?.length > 0) {
-        for (const woItem of formSteps) {
-          if (woItem.step_complete === 0) {
-            await updateStepComplete(woItem?.workorder_step_id, false);
-            await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...withoutOldPdf(woItem.attachment_list), mergedAttachment] });
-          }
-        }
-      } else {
-        if (matchedWorkflowStep.step_complete === 0) {
-          await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
-          await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...withoutOldPdf(matchedWorkflowStep.attachment_list), mergedAttachment] });
-        }
-      }
-    } catch (err) {
-      console.error('Error uploading PDF attachment:', err);
-    }
-  };
 
   const onFormSubmit = async (formSteps) => {
   Keyboard.dismiss();
@@ -589,7 +529,7 @@ const getCachedSplitFields = async () => {
     // Defer all post-navigation work until every pending animation (modal dismiss,
     // screen transition) has finished. This keeps PdfComView immediately interactive.
     InteractionManager.runAfterInteractions(() => {
-      handlePdfAttachmentUpload({ matchedWorkflowStep, fileName, filedPath, pdfContent, formSteps });
+      handlePdfAttachmentUpload({ matchedWorkflowStep, fileName, filedPath, pdfContent, formSteps, sono, setWorkorderAttachments, completeStepLevel });
     });
 
 

@@ -465,7 +465,7 @@ const renderNameView = useCallback(
     const containerWidth =
       orientation === Varaitions.LANDSCAPE
         ? WINDOWWIDTH
-        : WINDOWWIDTH * 80/100;
+        : WINDOWWIDTH * 70/100;
         
  
     return (

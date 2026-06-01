@@ -24,6 +24,13 @@ import Strings from './src/utils/Strings';
 import RNShake from 'react-native-shake';
 import ShakeReportModal from './src/utils/ShakeReportModal';
 import { navigationRef } from './src/navigation/NavigationRef';
+import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
+import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
+import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
+import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
+
+if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
+
 
 LogBox.ignoreAllLogs();
 
@@ -72,7 +79,8 @@ const enabledTraining = useLoginDetailsStore(
   useEffect(() => {
     initialize();
   }, []);
-
+ useNetworkActivityDevTools();
+ useRozeniteSqlitePlugin({ adapters: __DEV__ ? [rozeniteSqliteAdapter] : [] });
   return (
     <>
       <StatusBar
