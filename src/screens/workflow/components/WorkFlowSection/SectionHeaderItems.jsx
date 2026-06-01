@@ -242,6 +242,15 @@ const compactEquipmentMeta = [
 
 
     /* <-------- TagModal SECTION END -------------------------->*/
+
+    // The sticky-header overlay can keep pointing at a workflow id for one
+    // render after that workflow/section is removed. In that window the store
+    // lookup returns undefined, so bail out instead of rendering a header
+    // (and child actions) against a missing section.
+    if (sectionWfId && !section) {
+        return null;
+    }
+
     return (
         <Animated.View
             entering={FadeIn.duration(150)}
