@@ -465,6 +465,7 @@ const numRows = Math.ceil(
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
     const imageSource = resolveImageSource(it, fileType);
+    const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
     return (
       <Pressable
@@ -482,7 +483,7 @@ const numRows = Math.ceil(
         <Image
           source={imageSource}
           style={styles.excelandText(iconSize)}
-          resizeMode="cover"
+          resizeMode={isSignature ? 'contain' : 'cover'}
           fadeDuration={0}
         />
         {it?._loading && (

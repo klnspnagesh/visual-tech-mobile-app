@@ -426,11 +426,12 @@ const overrideItemLayout = useCallback(
     // ---------- ITEM ----------
     const fileType = getFileCategory(item?.item?.file_type);
     if (!fileType) return null;
- 
+
     const imageSource = resolveImageSource(
       item?.item,
       fileType
     );
+    const isSignature = item?.item?.file_type?.toLowerCase() === 'signature';
  
 return (
   <View
@@ -457,7 +458,7 @@ return (
       >
         <Image
           source={imageSource}
-          resizeMode="cover"
+          resizeMode={isSignature ? 'contain' : 'cover'}
           style={{
             height: "100%",
             width: "100%",

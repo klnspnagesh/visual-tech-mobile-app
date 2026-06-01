@@ -331,6 +331,7 @@ const renderGalleryViewItem = useCallback(
     // };
 
     const imageSource = resolveImageSource(item, fileType);
+    const isSignature = item?.file_type?.toLowerCase() === 'signature';
     return (
       <View style={Workorderstyles.mediaimageLeft}>
         <Pressable
@@ -341,8 +342,8 @@ const renderGalleryViewItem = useCallback(
           <Image
             source={imageSource}
              style={styles.excelandText(iconSize,ITEM_SIZE)}
-            resizeMode="cover"
-          
+            resizeMode={isSignature ? 'contain' : 'cover'}
+
           />
         </Pressable>
       </View>

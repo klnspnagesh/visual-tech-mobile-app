@@ -482,6 +482,7 @@ const overrideItemLayout = useCallback(
       attachment,
       fileType
     );
+    const isSignature = attachment?.file_type?.toLowerCase() === 'signature';
 
     return (
       <View style={Workorderstyles.mediaimageLeft}>
@@ -502,6 +503,7 @@ const overrideItemLayout = useCallback(
           <Image
             source={imageSource}
             style={styles.excelandText(iconSize)}
+            resizeMode={isSignature ? 'contain' : 'cover'}
             fadeDuration={0}
   progressiveRenderingEnabled
           />
