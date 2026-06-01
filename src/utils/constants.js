@@ -1366,7 +1366,7 @@ export const numericUnitShortcuts = {
   'square mile': 'mi²',
   'square millimeter': 'mm²',
   'square meter': 'm²',
-  'square kilometer': 'mm²',
+  'square kilometer': 'km²',
   'cubic inches': 'in³',
   'cubic feet': 'ft³',
   'cubic mile': 'mi³',
