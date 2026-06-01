@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, View, Image, Text, Modal, Pressable } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
@@ -97,8 +97,19 @@ const SignatureScreen = ({
 }) => {
     const { iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
+    // The signature WebView mis-sizes its canvas (and silently drops touches)
+    // if it mounts before the Modal finishes presenting. Defer the canvas
+    // mount until the Modal's onShow fires so it lays out against final
+    // dimensions; reset when the Modal hides so it re-defers next open.
+    const [canvasReady, setCanvasReady] = useState(false);
     const ref = useRef();
     const insets = useSafeAreaInsets();
+
+    useEffect(() => {
+        if (!isVisible) {
+            setCanvasReady(false);
+        }
+    }, [isVisible]);
 
     // useWindowDimensions does NOT update inside a Modal on iOS when the device
     // rotates. HandleModeChange uses react-native-orientation-locker which fires
@@ -144,6 +155,7 @@ const SignatureScreen = ({
             animationType={ModalPositions.FADE}
             transparent={true}
             propagateSwipe={true}
+            onShow={() => setCanvasReady(true)}
             visible={isVisible}>
             <View style={styles.modalContainer(isLandscape)}>
                 <View style={[
@@ -199,19 +211,21 @@ const SignatureScreen = ({
                                 marginTop: 10,
                             }} pointerEvents={isLoading ? 'none' : 'auto'}
                         >
-                            <SignatureCanvas
-                                key={isLandscape ? 'landscape' : 'portrait'}
-                                ref={ref}
-                                onOK={handleSignature}
-                                onEmpty={handleEmpty}
-                                onClear={handleClear}
-                                autoClear={false}
-                                descriptionText="Sign here"
-                                clearText="Clear"
-                                confirmText="Save"
-                                webStyle={signatureWebStyle}
-                                penColor="black"
-                            />
+                            {canvasReady && (
+                                <SignatureCanvas
+                                    key={isLandscape ? 'landscape' : 'portrait'}
+                                    ref={ref}
+                                    onOK={handleSignature}
+                                    onEmpty={handleEmpty}
+                                    onClear={handleClear}
+                                    autoClear={false}
+                                    descriptionText="Sign here"
+                                    clearText="Clear"
+                                    confirmText="Save"
+                                    webStyle={signatureWebStyle}
+                                    penColor="black"
+                                />
+                            )}
                            
                        
                         </View>
