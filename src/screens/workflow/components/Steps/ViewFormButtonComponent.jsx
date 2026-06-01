@@ -276,6 +276,9 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
           // Delete old signature DB record before uploading new one to prevent duplication.
+          const _existingSignName = pendingSignatureIndex !== -1
+            ? (pendingOldSignature?.attachment_name || pendingOldSignature?.file_name || pendingOldSignature?.filename)
+            : null;
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
             {
@@ -284,7 +287,10 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
               file_type:      pendingFileType,
-              display_name:   `${item.name} Signature`,
+              ...(_existingSignName
+                ? { file_name: _existingSignName }
+                : { display_name: item.name }
+              ),
               signature_exists: pendingSignatureIndex !== -1
             },
           ).then(result => {

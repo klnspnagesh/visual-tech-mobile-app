@@ -159,7 +159,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      mergedObj.uuid_uuid || mergedObj.id,
-          display_name:   `${item.name} Signature`,
+          display_name:   item.name,
         };
         uploadMediaToBlob(localUri, meta, null).then(result => {
           if (!result) return;

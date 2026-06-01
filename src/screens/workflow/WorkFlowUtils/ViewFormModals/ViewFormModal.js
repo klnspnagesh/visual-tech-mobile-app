@@ -123,10 +123,12 @@ const getCachedSplitFields = async () => {
           caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
         }
 
-        const hasExistingPdf = item.attachment_list?.some((att) =>
+        const existingPdfAtt = item.attachment_list?.find((att) =>
             att?.file_type?.includes('application/pdf')
           );
- 
+        const hasExistingPdf = !!existingPdfAtt;
+        const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
+
         const response = await getPdfmapping_fields(
           sono,
           stepId,
@@ -141,7 +143,7 @@ const getCachedSplitFields = async () => {
           navigation,
           assignmentId
         );
- 
+
         if (response?.success && response?.data?.[0]) {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
@@ -154,7 +156,10 @@ const getCachedSplitFields = async () => {
             reference_type: notesTagsTypes.work_order_step,
             uuid_uuid:      uuid,
             file_type:      'application/pdf',
-            display_name:   item.name,
+            ...(existingPdfName
+              ? { file_name: existingPdfName }
+              : { display_name: item.name }
+            ),
             pdf_exists: hasExistingPdf,
           };
           const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
