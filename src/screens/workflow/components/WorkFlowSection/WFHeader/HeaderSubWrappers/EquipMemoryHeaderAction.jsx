@@ -139,7 +139,7 @@ const EquipMemoryHeaderAction = ({
      {/* Timer BUTTON */}
            {showTimer && 
              <WorkFlowTimer
-                woWorkflowId={section.work_order_workflow_id}
+                woWorkflowId={section?.work_order_workflow_id}
                 TimerObj={!!section?.is_started_workflow ? "running" : "start"}
                 handleClick={handleClick}
             />
