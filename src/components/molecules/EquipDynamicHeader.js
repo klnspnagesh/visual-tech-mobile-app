@@ -351,33 +351,40 @@ const handleimgChange = async (
   }
 };
 
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
     try {
-      setUploadMediaLabel('image');
+      setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
       setIsVideoUploading(true);
       setUploadProgress(0);
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route?.params?.equipmentId,
-          reference_type: notesTagsTypes.equipment,
-          work_order_id: route?.params?.sono,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        const local_id = Date.now().toString();
-        useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-          local_id,
-          isUploading: false,
-        });
+      for (let i = 0; i < photoArray.length; i++) {
+        const photo = photoArray[i];
+        const batchBase = (i / photoArray.length) * 100;
+        const batchShare = 1 / photoArray.length;
+        setUploadProgress(batchBase);
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route?.params?.equipmentId,
+            reference_type: notesTagsTypes.equipment,
+            work_order_id: route?.params?.sono,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          const local_id = Date.now().toString();
+          useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+            local_id,
+            isUploading: false,
+          });
+        }
       }
     } catch (error) {
       Alert.alert('Upload failed', error.message || 'Please try again.');

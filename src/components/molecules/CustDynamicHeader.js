@@ -253,30 +253,37 @@ const handleMediaCaptured = async (video, type) => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
  
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
     try {
-      setUploadMediaLabel('image');
+      setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
       setIsVideoUploading(true);
       setUploadProgress(0);
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route?.custItem,
-          reference_type: notesTagsTypes.customer,
-          work_order_id: 0,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        EventRegister.emit('EventListener for Customer Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
+      for (let i = 0; i < photoArray.length; i++) {
+        const photo = photoArray[i];
+        const batchBase = (i / photoArray.length) * 100;
+        const batchShare = 1 / photoArray.length;
+        setUploadProgress(batchBase);
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route?.custItem,
+            reference_type: notesTagsTypes.customer,
+            work_order_id: 0,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          EventRegister.emit('EventListener for Customer Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+          });
+        }
       }
     } catch (error) {
       Alert.alert('Upload failed', error.message || 'Please try again.');

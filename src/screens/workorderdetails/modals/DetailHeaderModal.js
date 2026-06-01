@@ -331,29 +331,32 @@ const DetailHeaderModal = ({
     }
     // Execute in background
   };
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
     try {
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route.sono ?? route?.custItem,
-          reference_type: route?.custItem ? 10 : 100,
-          work_order_id: route.sono ?? route?.wonum,
-        },
-        () => {},
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        const local_id = Date.now().toString();
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-          local_id,
-        });
+      for (const photo of photoArray) {
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route.sono ?? route?.custItem,
+            reference_type: route?.custItem ? 10 : 100,
+            work_order_id: route.sono ?? route?.wonum,
+          },
+          () => {},
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          const local_id = Date.now().toString();
+          EventRegister.emit('EventListener for Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+            local_id,
+          });
+        }
       }
     } catch (error) {
       Alert.alert('Upload failed', error.message || 'Please try again.');

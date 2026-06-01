@@ -246,37 +246,44 @@ const DynamicHeader = ({
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
     try {
-      setUploadMediaLabel('image');
+      setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
       setIsVideoUploading(true);
       setUploadProgress(0);
       const woOrRefId = route.sono || route?.wonum || route?.custItem;
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: woOrRefId,
-          reference_type: route?.custItem ? 10 : 100,
-          work_order_id: woOrRefId,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
-        if (
-          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
-          attachmentRecord?.reference_type === notesTagsTypes.work_order
-        ) {
-          useWorkOrderListStore.getState().getWoStatsBasedOnId(
-            attachmentRecord?.work_order_id, { attachment: true });
+      for (let i = 0; i < photoArray.length; i++) {
+        const photo = photoArray[i];
+        const batchBase = (i / photoArray.length) * 100;
+        const batchShare = 1 / photoArray.length;
+        setUploadProgress(batchBase);
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: woOrRefId,
+            reference_type: route?.custItem ? 10 : 100,
+            work_order_id: woOrRefId,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          EventRegister.emit('EventListener for Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+          });
+          if (
+            attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+            attachmentRecord?.reference_type === notesTagsTypes.work_order
+          ) {
+            useWorkOrderListStore.getState().getWoStatsBasedOnId(
+              attachmentRecord?.work_order_id, {attachment: true});
+          }
         }
       }
     } catch (error) {

@@ -38,11 +38,12 @@ const CameraVideoModalHost = ({ navigation }) => {
     !!activeStepData;
 
   // ── Camera handlers ───────────────────────────────────────────────────────
-const takePicture = useCallback(async (photo) => {
-  if (!photo) return;
+const takePicture = useCallback(async (photos) => {
+  const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+  if (!photoArray.length) return;
   try {
     // Close the camera modal first so its iOS native dismiss animation can start.
-    // Then wait for the animation to finish before emitting the event that triggers
+    // Then wait for the animation to finish before emitting the events that trigger
     // the upload progress modal — presenting a new modal while the previous one is
     // still mid-dismiss freezes iOS touch events.
     closeCameraModal();
@@ -50,11 +51,21 @@ const takePicture = useCallback(async (photo) => {
     if (Platform.OS === 'ios') {
       await new Promise(resolve => setTimeout(resolve, 450));
     }
-    EventRegister.emit('CAMERA_PHOTO_TAKEN', {
-      photo: { ...photo, uri: photo.path },
-      type:  DocumentPickerTabs.IMAGE,
-      stepId: activeStepId,
-    });
+    for (let i = 0; i < photoArray.length; i++) {
+      // Stagger each event by 25 ms so PostAttachmentMedia's generateUuidGlobal
+      // calls land in different milliseconds.  Without the gap every call fires
+      // within the same ms, DeviceInfo.getUniqueId() returns the cached value
+      // instantly, and all UUIDs end up identical — causing the alreadyExists
+      // check to reject every photo after the first.
+      if (i > 0) {
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+      EventRegister.emit('CAMERA_PHOTO_TAKEN', {
+        photo: {...photoArray[i], uri: photoArray[i].path},
+        type:  DocumentPickerTabs.IMAGE,
+        stepId: activeStepId,
+      });
+    }
   } catch (error) {
     setCameraLoading(false);
   }
