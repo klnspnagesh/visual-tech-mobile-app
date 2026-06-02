@@ -341,7 +341,7 @@ export const useWorkOrderListStore = create(
     upsertEquipmentById: (equipment, woId) =>
       set((state) => {
         if (!equipment || equipment.equipment_id == null) return;
-        const id = MathTruncStringHandler(equipment.equipment_id);
+        const id = String(MathTruncStringHandler(equipment.equipment_id));
 
         // When syncing offline equipment, uuid_id holds the old offline key.
         // Remove the stale UUID entry so it doesn't linger alongside the real server entry.

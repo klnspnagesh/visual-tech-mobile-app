@@ -1285,15 +1285,15 @@ const isGeneralTextInput =
                             <View style={styles.dateTimeSingleBox}>
                               {localDateAndTime?.selectedStartDate || localDateAndTime?.selectedStartTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedStartDate || 'M/D/Y'}
-                                  {'  '}
                                   {localDateAndTime?.selectedStartTime?.[0] || '--:--'}
-                                  {'  '}
+                                  {' '}
                                   {localDateAndTime?.selectedStartTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedStartDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Date(MM/DD/YYYY) &amp; Time
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
@@ -1307,15 +1307,15 @@ const isGeneralTextInput =
                             <View style={[styles.dateTimeSingleBox, styles.mb4]}>
                               {localDateAndTime?.selectedEndDate || localDateAndTime?.selectedEndTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedEndDate || 'M/D/Y'}
-                                  {'  '}
                                   {localDateAndTime?.selectedEndTime?.[0] || '--:--'}
-                                  {'  '}
+                                  {' '}
                                   {localDateAndTime?.selectedEndTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedEndDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Date(MM/DD/YYYY) &amp; Time
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
