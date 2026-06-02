@@ -526,13 +526,12 @@ const getCachedSplitFields = async () => {
     const {
       name: fileName,
       path: filedPath,
-      pdf: pdfContent = '',
     } = pdfData || {};
 
     // Defer all post-navigation work until every pending animation (modal dismiss,
     // screen transition) has finished. This keeps PdfComView immediately interactive.
     InteractionManager.runAfterInteractions(() => {
-      handlePdfAttachmentUpload({ matchedWorkflowStep, fileName, filedPath, pdfContent, formSteps, sono, setWorkorderAttachments, completeStepLevel });
+      handlePdfAttachmentUpload({ matchedWorkflowStep, fileName, filedPath, formSteps, sono, setWorkorderAttachments, completeStepLevel });
     });
 
 

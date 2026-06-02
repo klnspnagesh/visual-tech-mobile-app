@@ -100,7 +100,7 @@ const Library = ({ route, navigation }) => {
         // FileViewer.open(data.original_file_path)
         //   .then(() => {})
         //   .catch(error => {});
-        const fileName = data?.attachment_name || data?.filename || '';
+        const fileName = data?.attachment_name || data?.filename ||  data?.file_name || '';
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,

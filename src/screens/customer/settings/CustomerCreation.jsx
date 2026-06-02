@@ -181,7 +181,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     setCustomerName(defaultCustomer.name ?? '');
     setEmail(defaultCustomer.email ?? '');
     setTelephone(defaultCustomer.telephone ?? '');
-    setAddress(defaultCustomer.address ?? '');
+    setAddress([defaultCustomer?.address, defaultCustomer?.city, defaultCustomer?.state, defaultCustomer?.zip_code, defaultCustomer?.country].filter(Boolean).join(', '));
     setLatitude(defaultCustomer.latitude ?? '');
     setLongitude(defaultCustomer.longitude ?? '');
   }, [defaultCustomer]);
