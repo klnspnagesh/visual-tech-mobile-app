@@ -844,7 +844,7 @@ export const collectCompleteFormSteps = (steps = []) => {
   return result;
 };
 
-export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, _pdfContent, formSteps, sono, setWorkorderAttachments, completeStepLevel }) => {
+export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, formSteps, sono, setWorkorderAttachments, completeStepLevel }) => {
   try {
     // Delete existing PDF for this step before uploading new one to prevent DB duplication
     const pdf_exists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_type?.includes('application/pdf'));
@@ -1031,7 +1031,6 @@ export const removeSignatureFromThegeneratedPdf = async (
       matchedWorkflowStep: viewFormStep,
       fileName: newFileName,
       filedPath: newFilePath,
-      _pdfContent: updatedPdfBase64,
       formSteps: [],
       sono,
       setWorkorderAttachments,
