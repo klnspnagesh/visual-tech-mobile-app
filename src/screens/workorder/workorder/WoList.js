@@ -59,7 +59,7 @@ import {
 import 'react-native-get-random-values';
 import CryptoJS from 'crypto-js';
 import db from '../../../sqlDatabase/SqliteMainDb';
-import Environment, { mapsNavigation} from '../../../config/Environment';
+import Environment, { mapsNavigation, secretKeys} from '../../../config/Environment';
 import LocationIcon from '../../../assets/Images/location.svg';
 import WrenchIcon from '../../../assets/Images/WrenchOutline.svg';
 import MediaIcon from '../../../assets/Images/bookOutline.svg';
@@ -277,7 +277,7 @@ const HeaderName = () => {
       const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
   const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+    const secretKeyforPin = secretKeys?.secretPin;
 
       const encryptedPin = CryptoJS.AES.encrypt(
         Password,
@@ -833,13 +833,14 @@ const HeaderName = () => {
                 )}
                 <View style={{marginTop: 4}}>
                   <WoListAttachments
+                    assignId={assignId}
+                    woId={item?.work_order_id}
                     attachmentList={item?.attachments}
                     data={item}
                     imageViewExpanded={imageViewExpanded}
                     setimageViewExpanded={setimageViewExpanded}
                     navigation={navigation}
                     HandleAttachCount={HandleAttachCount}
-
                   />
                 </View>
               </View>

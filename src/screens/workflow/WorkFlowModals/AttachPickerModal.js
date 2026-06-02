@@ -6,9 +6,9 @@ import {
   Text,
   StyleSheet,
   Alert,
+  Platform,
 } from 'react-native';
 import { pick, keepLocalCopy, types } from '@react-native-documents/picker';
-import RNFS from 'react-native-fs';
 import {
   FlexProps,
   alignProps,
@@ -24,13 +24,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {PickerTypes} from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 import InternetConnectionCheck from '../../../components/molecules/InternetConnectionCheck';
-import {storeLocalDeviceAttachments} from '../../../services/LocalDeviceStorage';
-import {
-  compressImagefun,
-  compressVideoFun,
-  originalImageCompressFun,
-  originalVideoCompressFun,
-} from '../../../components/organisms/CompressFunction';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal, Uuid} from '../../../services/Uuid';
 import useIsConnected from '../../../components/atoms/useIsConnected';
@@ -38,8 +31,6 @@ import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbCompon
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 import { launchImageLibrary } from 'react-native-image-picker';
-import ImageResizer from 'react-native-image-resizer';
-import { useLoginDetailsStore } from '../../../store/globalStore';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
 
  
@@ -58,7 +49,11 @@ const AttachPickerModal = ({
   wonum,
   attachmentPicker,
   isVideoUploading,
-  uploadProgress
+  uploadProgress,
+  uploadSpeed = 0,
+  uploadMediaLabel = 'video',
+  compressionProgress = 0,
+  onPrepareVideo,
 }) => {
   const {sono, custNo} = route?.params ? route?.params : route;
  
@@ -70,8 +65,6 @@ const AttachPickerModal = ({
  
  
   const openDocumentPicker = async (type, mode) => {
-    const companyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
-
     try {
       //  Ask for permission first
       const granted = await requestPickerPermission(type);
@@ -84,73 +77,106 @@ await new Promise(resolve => setTimeout(resolve, 300));
           handleNextPageNavigation();
           break;
 
- case PickerTypes.DOCUMENT:
+ case PickerTypes.DOCUMENT: {
+  // Signal the header to show "Preparing video" in its VideoUploadProgressModal.
+  // State must live in the header — AttachPickerModal unmounts when the sheet
+  // closes, so any local state here would be destroyed before it could render.
+  // By setting this BEFORE launchImageLibrary, the header's modal is already
+  // rendered when the user returns from the gallery picker, covering the
+  // Android file-copy phase where launchImageLibrary blocks.
+  if (Platform.OS !== 'ios') onPrepareVideo?.(true);
+  handleAttachPickerModal();
+  if (Platform.OS === 'ios') {
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
   const galleryAttach = await launchImageLibrary({
     mediaType: 'mixed',
     selectionLimit: 10,
-    includeBase64: true,
+    includeBase64: false,
   });
 
-  const assets = galleryAttach.assets;
-  if (!assets || assets.length === 0) break;
-// ✅ HARD LIMIT ENFORCEMENT
-if (assets.length > 10) {
-  Alert.alert(
-    'Limit exceeded',
-    'Maximum 10 files allowed. Extra files will be ignored.'
-  );
+  if (galleryAttach.didCancel) {
+    onPrepareVideo?.(false);
+    break;
+  }
 
-  assets = assets.slice(0, 10); 
-}
+  // Filter out assets with no URI — these are cloud-only Google Photos that
+  // failed to load (common when offline and the photo is not downloaded to device)
+  const allAssets = galleryAttach.assets || [];
+  let assets = allAssets.filter(a => !!a?.uri);
+  const cloudSkipped = allAssets.length - assets.length;
 
-// small delay so iOS unmounts modal
-await new Promise(resolve => setTimeout(resolve, 300));
-  setLoading(true);
-
-  const results = { success: [], failed: [] };
-
-  try {
-    for (const asset of assets) {
-      try {
-        if (asset.type?.startsWith('image')) {
-          const resizedImage = await ImageResizer.createResizedImage(
-            asset.uri,
-            asset.width,
-            asset.height,
-            'JPEG',
-            80,
-            0
-          );
-
-          await PostAttachmentMedia(
-            {
-              ...asset,
-              uri: resizedImage.uri,
-              fileCopyUri: resizedImage.uri,
-              name: resizedImage.name,
-            },
-            companyId,
-          );
-        } else {
-          await PostAttachmentMedia(
-            {
-              ...asset,
-              uri: asset.uri,
-              fileCopyUri: asset.uri,
-              name: asset.fileName,
-            },
-            companyId,
-          );
-        }
-
-        results.success.push(asset.fileName || asset.name || 'file');
-      } catch (error) {
-        console.error(`Failed: ${asset.fileName}`, error?.message);
-        results.failed.push(asset.fileName || asset.name || 'file');
-      }
+  if (assets.length === 0) {
+    onPrepareVideo?.(false);
+    if (!isConnected && allAssets.length === 0) {
+      Alert.alert(
+        'No Photos Available',
+        'The selected photos could not be loaded. Please select only photos that are downloaded and stored on your device.',
+      );
     }
-  } finally {
-    setLoading(false);
+    break;
+  }
+
+  if (cloudSkipped > 0 && !isConnected) {
+    Alert.alert(
+      'Some Photos Skipped',
+      `${cloudSkipped} photo(s) were skipped because they are only available in Google Photos cloud and cannot be accessed offline. Only device-stored photos will be uploaded.`,
+    );
+  }
+
+  // Hard limit enforcement
+  if (assets.length > 10) {
+    Alert.alert('Limit exceeded', 'Maximum 10 files allowed. Extra files will be ignored.');
+    assets = assets.slice(0, 10);
+  }
+
+  const videoAssets    = assets.filter(a => a.type?.includes('video/'));
+  const nonVideoAssets = assets.filter(a => !a.type?.includes('video/'));
+
+  // Video assets: handleimgChange in the header takes over isVideoUploading
+  // from onPrepareVideo seamlessly — both set it to true.
+  for (const asset of videoAssets) {
+    await PostAttachmentMedia({
+      ...asset,
+      fileCopyUri: asset.uri,
+      name: asset.fileName,
+    });
+  }
+
+  // If no videos were selected (images only), reset the preparing state
+  if (videoAssets.length === 0) {
+    onPrepareVideo?.(false);
+  }
+
+  // Non-video assets: show loading spinner in-place
+  const results = { success: [], failed: [] };
+  if (nonVideoAssets.length > 0) {
+    setLoading(true);
+    try {
+      for (let i = 0; i < nonVideoAssets.length; i++) {
+        const asset = nonVideoAssets[i];
+        const batchCtx = nonVideoAssets.length > 1
+          ? { index: i, total: nonVideoAssets.length, isLast: i === nonVideoAssets.length - 1 }
+          : null;
+        try {
+          await PostAttachmentMedia({
+            ...asset,
+            fileCopyUri: asset.uri,
+            name: asset.fileName,
+          }, batchCtx);
+          results.success.push(asset.fileName || asset.name || 'file');
+        } catch (error) {
+          console.error(`Failed: ${asset.fileName}`, error?.message);
+          results.failed.push(asset.fileName || asset.name || 'file');
+          // If a mid-batch upload fails, ensure the modal is dismissed on the last file
+          if (batchCtx?.isLast) {
+            onPrepareVideo?.(false);
+          }
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (results.failed.length > 0) {
@@ -160,11 +186,16 @@ await new Promise(resolve => setTimeout(resolve, 300));
     );
   }
 
-  handleAttachPickerModal();
-  closeModal();
-
   break;
-case PickerTypes.PICKERAUDIO:
+ }
+case PickerTypes.PICKERAUDIO: {
+  // iOS cannot present a UIDocumentPickerViewController over a visible RN Modal.
+  // Dismiss the sheet first and wait for the dismiss animation before opening the picker.
+  if (Platform.OS === 'ios') {
+    handleAttachPickerModal();
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+
   res = await pick({
     type: [types.images, types.audio, types.video, types.pdf, types.plainText],
     allowMultiSelection: true,
@@ -183,71 +214,68 @@ case PickerTypes.PICKERAUDIO:
       'Maximum 10 files allowed. Extra files will be ignored.'
     );
 
-    res = res.slice(0, 10); 
+    res = res.slice(0, 10);
   }
 
-  const allowedTypes =['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+  const allowedTypes = ['image/', 'audio/', 'video/', 'application/pdf', 'text/plain'];
+  const allowedExtensions = ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
 
-  const allowedExtensions =['pdf', 'txt', 'jpg', 'jpeg', 'png', 'mp3', 'mp4', 'mov', 'wav'];
+  // Pre-filter so we know the valid batch size upfront for batchContext.
+  const validFiles = [];
+  const failedLabels = [];
+  for (const file of res) {
+    const mimeType = file.type || file.nativeType || '';
+    const ext = file.name?.split('.').pop()?.toLowerCase();
+    const isValid =
+      allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
+      (ext && allowedExtensions.includes(ext));
+    if (isValid) validFiles.push(file);
+    else failedLabels.push(`${file.name} (unsupported type)`);
+  }
 
-  setLoading(true);
+  // On iOS the sheet is already dismissed; only show the in-modal spinner on Android.
+  if (Platform.OS !== 'ios') setLoading(true);
 
-  //  wrap entire upload loop in a Promise
-  await new Promise(async (resolve) => {
-    const audioResults = { success: [], failed: [] };
+  const audioResults = { success: [], failed: [...failedLabels] };
 
-    for (const file of res) {
-      try {
-        const mimeType = file.type || file.nativeType || '';
-        const extension = file.name?.split('.').pop()?.toLowerCase();
-
-        const isValid =
-          allowedTypes.some(t => mimeType.startsWith(t) || mimeType === t) ||
-          (extension && allowedExtensions.includes(extension));
-
-        if (!isValid) {
-          audioResults.failed.push(`${file.name} (unsupported type)`);
-          continue;
-        }
-
-        const [localCopy] = await keepLocalCopy({
-          files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
-          destination: 'cachesDirectory',
-        });
-
-        await PostAttachmentMedia(
-          {
-            ...file,
-            uri: localCopy.localUri,
-            fileCopyUri: localCopy.localUri,
-          },
-          companyId,
-        );
-
-        audioResults.success.push(file.name);
-      } catch (error) {
-        console.error(`Failed: ${file.name}`, error?.message);
-        audioResults.failed.push(file.name);
-      }
-    }
-
-    resolve(audioResults); //  resolves only after ALL files processed
-  }).then((audioResults) => {
-    setLoading(false); //  hide loader only after all done
-
-    if (audioResults.failed.length > 0) {
-      Alert.alert(
-        'Upload Summary',
-        `${audioResults.success.length} uploaded successfully.\n${audioResults.failed.length} failed: ${audioResults.failed.join(', ')}`,
+  for (let i = 0; i < validFiles.length; i++) {
+    const file = validFiles[i];
+    // batchContext lets handleimgChange keep the progress modal open for the
+    // whole batch instead of cycling it on/off for each individual file.
+    const batchCtx = validFiles.length > 1
+      ? { index: i, total: validFiles.length, isLast: i === validFiles.length - 1 }
+      : null;
+    try {
+      const [localCopy] = await keepLocalCopy({
+        files: [{ uri: file.uri, fileName: file.name ?? 'fallbackName' }],
+        destination: 'cachesDirectory',
+      });
+      await PostAttachmentMedia(
+        { ...file, uri: localCopy.localUri, fileCopyUri: localCopy.localUri },
+        batchCtx,
       );
+      audioResults.success.push(file.name);
+    } catch (error) {
+      console.error(`Failed: ${file.name}`, error?.message);
+      audioResults.failed.push(file.name);
     }
+  }
 
-    //  close modal only after everything is done
+  if (Platform.OS !== 'ios') {
+    setLoading(false);
     handleAttachPickerModal();
     closeModal();
-  });
+  }
+
+  if (audioResults.failed.length > 0) {
+    Alert.alert(
+      'Upload Summary',
+      `${audioResults.success.length} uploaded successfully.\n${audioResults.failed.length} failed: ${audioResults.failed.join(', ')}`,
+    );
+  }
 
   break;
+}
         case PickerTypes.PICKERVIDEO:
           handleVideoPageNavigation();
           break;
@@ -267,92 +295,61 @@ case PickerTypes.PICKERAUDIO:
     }
   };
  
- const PostAttachmentMedia = async (item, companyId) => {
-  const uuidNo = await generateUuidGlobal();
-  const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-  let base64Content = '';
-  let base64Content_original = '';
-  const safeUri = decodeURIComponent(item?.uri);
+ const PostAttachmentMedia = async (item, batchContext = null) => {
+  const safeUri     = decodeURIComponent(item?.uri);
   const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
 
-  if (item?.type?.includes('image/')) {
-    base64Content = await compressImagefun(safeCopyUri);
-    base64Content_original = await originalImageCompressFun(safeCopyUri);
-  } else if (item?.type?.includes('video/')) {
+  if (item?.type?.includes('video/')) {
     await handleimg('Video_Gallery', {...item, path: safeUri});
     return;
-  } else {
-    try {
-      base64Content = await RNFS.readFile(safeUri, 'base64');
-    } catch (error) {}
   }
+
+  const uuidNo = await generateUuidGlobal();
 
   const localinpObj = {
-    file_type: item?.type,
-    filename: `${MathTruncHandler(selectedStep?.workorder_step_id)}_${item?.name.replace(/\s+/g, '_')}`,
-    content:
-      safeCopyUri?.includes('.doc') ||
-      safeCopyUri?.includes('.xls') ||
-      safeCopyUri?.includes('.txt')
-        ? safeCopyUri
-        : safeUri,
-    technician: typeof user === 'string' ? user : JSON.parse(user),
-    customer: custNo,
-    workorder: sono,
-    equipment: 0,
+    file_type:          item?.type,
+    filename:           `${MathTruncHandler(selectedStep?.workorder_step_id)}_${item?.name.replace(/\s+/g, '_')}`,
+    customer:           custNo,
+    workorder:          sono,
+    equipment:          0,
     workorder_workflow: selectedStep?.work_order_workflow_id,
-    workorder_step: MathTruncHandler(selectedStep?.workorder_step_id),
-    file_path: safeCopyUri,
-    compressed_uri: !item?.type?.includes('application/') && base64Content?.compressedUri,
+    workorder_step:     MathTruncHandler(selectedStep?.workorder_step_id),
+    file_path:          safeCopyUri,
   };
 
-  if (!item?.type?.includes('application/')) {
-    await storeLocalDeviceAttachments(
-      localinpObj.filename,
-      base64Content?.compressedUri,
-    );
-  }
-
   const inpObj = {
-    file_type: item?.type,
-    filename: `${reference_id ?? uuid_id}_${item?.name.replace(/[^\w.-]/g, '_')}`,
-    content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-    work_order_id: sono ? sono : wonum,
-    reference_id: reference_id,
+    file_type:      item?.type,
+    filename:       `${reference_id ?? uuid_id}_${item?.name.replace(/[^\w.-]/g, '_')}`,
+    work_order_id:  sono ? sono : wonum,
+    reference_id:   reference_id,
     reference_type: reference_type,
-    content_original: base64Content_original?.base64_original
-      ? base64Content_original?.base64_original
-      : '',
-    uuid_uuid: uuidNo,
-    id: uuidNo,
-    isConnected: isConnected,
-    created_date: `${new Date()}`,
+    uuid_uuid:      uuidNo,
+    id:             uuidNo,
+    isConnected:    isConnected,
+    created_date:   `${new Date()}`,
+    file_path:      safeCopyUri,
   };
 
   const ifFileExists = await checkWorkOrderAttachmentExists(
     inpObj.reference_id,
     inpObj.filename,
   );
-
   if (ifFileExists) {
-    //  throw so loop tracks it as failed
     throw new Error(`File already exists: ${item?.name}`);
   }
 
-  // Await handleimg so multi-image uploads are sequential — prevents concurrent
-  // SQLite writes, concurrent server POSTs, and race conditions in library state.
   const img = {
-    thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
+    thumbnail:       safeCopyUri,
     'thumbnail-name': inpObj.filename,
-    filename: inpObj?.filename,
-    file_path: safeCopyUri,
+    filename:        inpObj.filename,
+    file_path:       safeCopyUri,
     original_file_path: safeCopyUri,
-    file_type: inpObj?.file_type,
-    attachment_type: inpObj?.file_type,
+    file_type:       inpObj.file_type,
+    attachment_type: inpObj.file_type,
     ...inpObj,
   };
   mediapicker === 'true' && handleMediaImg(inpObj);
-  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, companyId);
+  await handleimg(img, {...inpObj, ...img}, selectedStep, localinpObj, undefined, batchContext);
 };
  
  
@@ -446,10 +443,7 @@ case PickerTypes.PICKERAUDIO:
             </View>
           </View>
         </Pressable>
-         <VideoUploadProgressModal
-          visible={isVideoUploading}
-          progress={uploadProgress}/>
-      </Modal>
+       </Modal>
     </View>
   );
 };

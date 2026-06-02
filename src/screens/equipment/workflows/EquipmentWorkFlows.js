@@ -47,6 +47,13 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import useWorkflowUIStore from '../../workflow/WorkflowStore/stores/WorkflowUIStore';
 import { getEquipInterfaceNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import CustomText from '../../../components/atoms/CustomText';
+
+const formatWorkOrderDate = d => {
+  if (!d) return '';
+  const m = typeof d === 'number' ? moment.unix(d) : moment(d);
+  return m.isValid() ? m.format('h:mm A [on] MM/DD/YY') : '';
+};
 
 const EquipmentWorkFlows = ({
   route,
@@ -232,19 +239,21 @@ useEffect(() => {
         </View>
       ) : (
         <View style={{marginTop:5}}>
-          <Search
-            onChangeText={text => searchFilterFunction(text)}
-            placeholder={Strings.SEARCH}
-            value={search}
-            width={SearchDimensions.WIDTH}
-            height={SearchDimensions.HEIGHT}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
-            borderBottomWidth={3}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
+          {workflowsFilter?.length > 5 && (
+            <Search
+              onChangeText={text => searchFilterFunction(text)}
+              placeholder={Strings.SEARCH}
+              value={search}
+              width={SearchDimensions.WIDTH}
+              height={SearchDimensions.HEIGHT}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              inputStyle={{fontFamily: FontsFamily.SOFIAPROMEDIUM}}
+              borderBottomWidth={3}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+            />
+          )}
           {workflows?.length > 0 ? (
             <View style={{flex: 1}}>
               {workflows.map((it, index) => (
@@ -277,54 +286,18 @@ useEffect(() => {
                   }}>
                   <View style={styles.bordertextView(orientation)}>
                     <View style={styles.nameanddate}>
-                      <View
-                        style={{
-                          flexDirection: 'row',
-                          width: '60%',
-                          overflow: 'hidden',
-                        }}>
-                        <View
-                          style={{
-                            flexDirection: 'row',
-                            width: '100%',
-                          }}>
-                          <View style={{width: 'auto', maxWidth: '50%'}}>
-                            <Text
-                              numberOfLines={1}
-                              style={{
-                                fontSize: increaseFontSize(
-                                  FontsValues.SMALLMEDIUM,
-                                  fontSize,
-                                ),
-                                color: Colors.black2,
-                                letterSpacing: LettersSpacing.NORMAL,
-                              }}>
-                              {it?.name}
-                            </Text>
-                          </View>
+                      <View>
+                        <CustomText
+                          // numberOfLines={1}
+                          txtStyle={styles.woNameText(fontSize, orientation)}
+                          text={
+                            it.name + ' #' + (it?.interface_number ? it.interface_number : it?.work_order_id)
+                          }
+                        />
 
-                          <View
-                            style={{
-                              width: 'auto',
-                              maxWidth: '50%',
-                              marginLeft: 5,
-                            }}>
-                            <Text
-                              numberOfLines={1}
-                              style={{
-                                fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
-                                color: Colors.black2,
-                                letterSpacing: LettersSpacing.NORMAL,
-                              }}>
-                              {it?.interface_number && it?.interface_number.trim() !== ''
-                                ? `#${it?.interface_number}`
-                                : `#${it?.work_order_id}`}
-                            </Text>
-                          </View>
-                        </View>
                       </View>
 
-                      <View style={{width: '40%', alignItems: 'flex-end'}}>
+                      <View>
                         <Text style={styles.dateView(fontSize)}>
                           {moment(it.created_date).format(
                             'h:mm A [on] MM/DD/YY',
@@ -336,6 +309,7 @@ useEffect(() => {
                     <View style={styles.woCustNameandstatusView}>
                       <View style={styles.wocustNameView}>
                         <Text style={styles.customerTextHeading(fontSize)}>
+                          Note :
                           <Text style={styles.customerText(fontSize)}>
                             {it?.description}
                           </Text>
@@ -415,4 +389,16 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     marginTop: 4,
   }),
+  woNameText: (fontSize, orientation) => ({
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
+    color: Colors.black2,
+    letterSpacing: LettersSpacing.NORMAL,
+    marginLeft: 5,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    width:
+      orientation === Varaitions.LANDSCAPE
+        ? (WINDOWWIDTH * 80) / 100
+        : (WINDOWWIDTH * 50) / 100,
+  }),
+
 });

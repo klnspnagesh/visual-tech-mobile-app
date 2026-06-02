@@ -444,6 +444,7 @@ export default {
 
   CUST_WO_HISTORY: 'CUST_WO_HISTORY',
   EQUIPMENT_INFO: 'EQUIPMENT_INFO',
+  CHART_FULLSCREEN: 'CHART_FULLSCREEN',
   EQUIPMENT_LIBRARY: 'EQUIPMENT_LIBRARY',
   EQUIPMENT_NOTES: 'EQUIPMENT_NOTES',
   CREATE_WORKORDER: 'CreateWorkOrderScreen',
@@ -504,6 +505,8 @@ export default {
   ACUNIT: 'Ac Unit',
   ASC: 'asc',
   DESC: 'desc',
+  MANUALSERROR:'Internal manuals failed to load. Use the AI manuals icon to auto-generate. Please note: This is not a guaranteed solution.',
+  AI_MANUALS_ERROR: 'AI manuals failed to load. Please try again later.',
 
   //PIN LOGIN
   PINLOGIN: 'Pin Login',
@@ -585,5 +588,5 @@ export default {
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
   NO_CUSTOMERS_FOUND : "No Customers Found",
-  ENTER_TO_BROWSE : "Enter Text to Browse Customers"
+  ENTER_TO_BROWSE : "search customers"
 };

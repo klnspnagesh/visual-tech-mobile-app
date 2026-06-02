@@ -7,8 +7,13 @@ import { MathTruncHandler, MathTruncStringHandler } from "../../../components/Ma
 import Strings from "../../../utils/Strings";
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { SubNavigation } from "../../../navigation/SubNavigation";
-import { ContentTypes, PDFCOMVIEW } from "../../../utils/constants";
+import { ContentTypes, notesTagsTypes, PDFCOMVIEW } from "../../../utils/constants";
 import { useLoginDetailsStore } from "../../../store/globalStore";
+import { getWoFlowStepAndType } from "../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
+import { generateUuiduuidv4 } from "../../../services/Uuid";
+import { uploadMediaToBlob } from "../../../services/AttachmentServices";
+import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 
 const executeSql = (query, params = []) =>
   new Promise((resolve, reject) => {
@@ -100,7 +105,10 @@ const preparePdfFile = async (mappings, wostepid, selectedstep) => {
   if (selectedstep?.attachment_list?.length > 0) {
     newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
   } else {
-    newFileName = `original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`;
+    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`);
+  }
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
   }
   const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -224,6 +232,8 @@ const fillStepFields = async ({
     }
   }
 };
+
+const replaceSpacesWithUnderscore = (fileName) => {   return fileName.replace(/ /g, '_'); };
 
 export const getPdfmapping_fields = async (
   workorderId,
@@ -400,7 +410,8 @@ export const getPdfmapping_fields = async (
           workorder_workflow: workorder_workflow_id,
           workflow_id,
           item: selectedstep,
-          assignmentId
+          assignmentId,
+          action: 'edit'
         },
       });
 
@@ -436,8 +447,8 @@ export const getSignFormMappings = async (
     const workOrderWorkflowStep = await getAll(
       'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ?',
       [
-        MathTruncHandler(sono) || 0,
-        MathTruncHandler(work_order_workflow_id) || 0,
+        MathTruncStringHandler(sono) || 0,
+        MathTruncStringHandler(work_order_workflow_id) || 0,
       ],
     );
 
@@ -461,8 +472,11 @@ export const getSignFormMappings = async (
         String(viewFormStep?.workorder_step_id),
     );
 
-const master_form = matchedViewFormStep?.choice_attribute['master_form']
+  let master_form = matchedViewFormStep?.choice_attribute['master_form']
 
+  if (typeof master_form === 'string') {
+    master_form = JSON.parse(master_form)
+  }
     // if (!matchedViewFormStep?.master_form?.length) return;
 
     const mappings = await getOne(
@@ -490,7 +504,10 @@ const master_form = matchedViewFormStep?.choice_attribute['master_form']
   if(viewFormStep?.attachment_list?.length > 0){
     newFileName = viewFormStep?.attachment_list?.[0]?.attachment_name || viewFormStep?.attachment_list?.[0]?.filename;
   }else{
-    newFileName = 'original_' + `${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`;
+    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`);
+  }
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
   }
   const newFilePath = `${folderPath}/${newFileName}`;
 
@@ -517,7 +534,7 @@ const master_form = matchedViewFormStep?.choice_attribute['master_form']
     .getFields()
     .filter(field => field.getName()?.includes('.'))
     .forEach(async field => {
-      const actual_name = field.getName();
+
       let fieldName = field.getName();
       let field_stepType;
 
@@ -826,3 +843,197 @@ export const collectCompleteFormSteps = (steps = []) => {
 
   return result;
 };
+
+export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, formSteps, sono, setWorkorderAttachments, completeStepLevel }) => {
+  try {
+    // Delete existing PDF for this step before uploading new one to prevent DB duplication
+    const pdf_exists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_type?.includes('application/pdf'));
+    const uuid = await generateUuiduuidv4();
+    const meta = {
+      work_order_id: sono,
+      reference_id: MathTruncStringHandler(matchedWorkflowStep?.workorder_step_id),
+      reference_type: notesTagsTypes.work_order_step,
+      uuid_uuid: uuid,
+      file_name: fileName,
+      pdf_exists: pdf_exists
+    };
+
+    const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
+
+    if (!result) return;
+
+    const { attachmentRecord, sasUrl } = result;
+    const mergedAttachment = Object.assign({}, attachmentRecord, {
+      id: attachmentRecord?.attachment_id,
+      file_path: `file://${filedPath}`,
+      original_file_path: sasUrl,
+      thumbnail: sasUrl || `file://${filedPath}`,
+      'thumbnail-name': fileName,
+      filename: fileName,
+      file_type: 'application/pdf',
+    });
+    setWorkorderAttachments(prev => {
+      const index = prev?.findIndex(
+        attachment =>
+          (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
+      );
+      if (index !== -1) {
+        const updated = [...prev];
+        updated[index] = mergedAttachment;
+        return updated;
+      } else {
+        return [...prev, mergedAttachment];
+      }
+    });
+    const mergedBase = (mergedAttachment.filename || '').replace(/\.pdf$/i, '');
+    const withoutOldPdf = list =>
+      (list || []).filter(a => (a?.filename || a?.attachment_name || '').replace(/\.pdf$/i, '') !== mergedBase);
+
+    if (formSteps?.length > 0) {
+      // for (const woItem of formSteps) {
+      const woItem = formSteps[0];
+      if (woItem.step_complete === 0) {
+        await updateStepComplete(woItem?.workorder_step_id, false);
+        await completeStepLevel({ ...woItem, step_complete: 1, attachment_list: [...withoutOldPdf(woItem.attachment_list), mergedAttachment] });
+      }
+      // }
+    } else {
+      if (matchedWorkflowStep.step_complete === 0) {
+        await updateStepComplete(matchedWorkflowStep?.workorder_step_id, false);
+        await completeStepLevel({ ...matchedWorkflowStep, step_complete: 1, attachment_list: [...withoutOldPdf(matchedWorkflowStep.attachment_list), mergedAttachment] });
+      }
+    }
+  } catch (err) {
+    console.error('Error uploading PDF attachment:', err);
+  }
+};
+
+export const removeSignatureFromThegeneratedPdf = async (
+  sono,
+  sinatureStep,
+  completeStepLevel,
+  setWorkorderAttachments
+) => {
+  const {
+    work_order_workflow_id,
+    workorder_step_id,
+  } = sinatureStep;
+  const workOrderWorkflowStep = await getAll(
+    'SELECT * FROM work_order_workflow_step WHERE work_order_id = ? AND work_order_workflow_id = ? AND work_order_workflow_step_id = ?',
+    [
+      MathTruncStringHandler(sono) || 0,
+      MathTruncStringHandler(work_order_workflow_id) || 0,
+      MathTruncStringHandler(workorder_step_id) || 0,
+    ],
+  );
+  if (!workOrderWorkflowStep?.length) return;
+  const stepAttribute = JSON.parse(workOrderWorkflowStep[0]?.attribute)
+  const WFStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
+  const formSteps = collectCompleteFormSteps(WFStepData);
+  const matchedWorkflowSteps = formSteps.map((item) => {
+    return useWorkflowDataStore.getState().stepsById[item?.workorder_step_id || item?.work_order_workflow_step_id];
+  })
+
+ if(matchedWorkflowSteps?.length <= 0 || matchedWorkflowSteps[0]?.attachment_list?.length <= 0) return;
+
+  let newFileName;
+  const viewFormStep = matchedWorkflowSteps[0]
+  const generatedAttachment = viewFormStep?.attachment_list?.[0];
+
+  newFileName = generatedAttachment?.attachment_name || generatedAttachment?.filename;
+
+  const folderName = 'ninepack';
+
+  const externalDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+
+  const folderPath = `${externalDir}/${folderName}`;
+
+  if (!newFileName?.toLowerCase().endsWith('.pdf')) {
+    newFileName = `${newFileName}.pdf`;
+  }
+  const newFilePath = `${folderPath}/${newFileName}`;
+
+  const fileExists = await RNFS.exists(newFilePath);
+
+  if (!fileExists) return;
+
+  const existingPdfDoc = await PDFDocument.load(
+    await RNFS.readFile(newFilePath, 'base64'),
+  );
+  const form = existingPdfDoc.getForm();
+  
+  form
+    .getFields()
+    .filter(field => field.getName()?.includes('.'))
+    .forEach(async field => {
+
+      let fieldName = field.getName();
+      let field_stepType;
+
+      if (fieldName?.includes('.')) {
+        const lastDotIndex = fieldName.lastIndexOf('.');
+        const fieldBase = fieldName.substring(0, lastDotIndex);
+        const fieldStepType = fieldName.substring(lastDotIndex + 1);
+
+        fieldName = fieldBase;
+        field_stepType = fieldStepType;
+      } else {
+        fieldName = fieldName;
+      }
+
+      if (field_stepType === 'Signature' && fieldName === stepAttribute?.[0]?.master_form_field) {
+        try {
+          const acro = typeof field.getAcroField === 'function' ? field.getAcroField() : field.acroField;
+
+          if (acro && typeof acro.getWidgets === 'function') {
+            const widgets = acro.getWidgets();
+
+            if (widgets && widgets.length > 0) {
+              const rect = widgets[0].getRectangle && widgets[0].getRectangle();
+
+              if (rect) {
+                const pages = existingPdfDoc.getPages();
+                const page = pages[0];
+
+                // Draw white rectangle to clear the signature
+                page.drawRectangle({
+                  x: rect.x,
+                  y: rect.y,
+                  width: rect.width,
+                  height: rect.height,
+                  color: rgb(1, 1, 1),
+                });
+
+                // Draw "SIGN HERE" label back
+                // page.drawText('SIGN HERE', {
+                //   x: rect.x + rect.width / 2 - 25,
+                //   y: rect.y + rect.height / 2 - 5,
+                //   size: 8,
+                //   color: rgb(0.6, 0.6, 0.6),
+                // });
+              }
+            }
+          }
+        } catch (err) {
+          console.error('Error removing signature:', err);
+        }
+      }
+
+    })
+
+    const pdfBytes = await existingPdfDoc.save();
+    const updatedPdfBase64 = Buffer.from(pdfBytes).toString('base64');
+
+ // Write the updated PDF back to the file
+    const finalPath = `${newFilePath}`; 
+    await RNFS.writeFile(finalPath, updatedPdfBase64, 'base64');
+    await handlePdfAttachmentUpload({
+      matchedWorkflowStep: viewFormStep,
+      fileName: newFileName,
+      filedPath: newFilePath,
+      formSteps: [],
+      sono,
+      setWorkorderAttachments,
+      completeStepLevel
+    });
+}

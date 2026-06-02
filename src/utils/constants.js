@@ -478,7 +478,7 @@ export const ChatScreen_Values = {
 
 export const Job = 'Job #000234';
 export const Telephone_Link = 'tel:1234567890';
-
+export const FULL_UPLOAD_TIMEOUT_MS = 600_000;           // 10 min for single-PUT
 export const Communications_Values = {
   neutralButton_label: 'Clear',
   neutralButton_textColor: 'green',
@@ -986,12 +986,17 @@ export const transactionType = {
   TYPE_ADD_WORK_FLOW: 'Add work_order_workflow',
   TYPE_EDIT_WORK_FLOW: 'Edit work_order_workflow',
   TYPE_ADD_WORK_FLOW_STEPS: 'Add work_order_workflow_steps',
+  TYPE_ADD_WORKORDER_WORKFLOW_NOTE: 'Add work_order_workflow_note',
   TYPE_EDIT_WORK_FLOW_STEPS: 'Edit work_order_workflow_steps',
   TYPE_ADD_ATTACHMENT: 'Add attachment',
   TYPE_EDIT_ATTACHMENT: 'Edit attachment',
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   UPDATE_WO_STATUS :'update work order status',
+  TYPE_ADD_CONTACT: 'Add Contact',
+  TYPE_EDIT_CONTACT: 'Edit Contact',
+  UPDATE_WO_PRIMARY_CONTACT :'update work order primary contact',
+  UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
@@ -1037,22 +1042,31 @@ export const workorderErrorModal = {
 };
 
 export const tableName = {
+  login: 'Login',
   equipment: 'equipment',
   Notes: 'Notes',
   work_order: 'work_order',
+  workflow_order: 'workflow_order',
   tags: 'tags',
+  contact: 'contact',
   work_order_workflow: 'work_order_workflow',
+  work_order_workflow_note: 'work_order_workflow_note',
   work_order_workflow_steps: 'work_order_workflow_steps',
   attachment: 'attachment',
   step_complete: 'step complete',
   workflow_complete: 'workflow_complete',
   memory_board_note: 'Memory Board Note',
   note_delete: 'Notes Delete',
+  tag_delete: 'Tag Delete',
+  mb_delete: 'Memory Board Note Delete',
   workorder_workflow_Delete: 'workorder_workflow Delete',
   TYPE_DELETE_ATTACHMENT:'Attachment Delete',
   TYPE_DELETE_EQUIPMENT:'Equipment Delete',
   work_order_equipment: 'work_order_equipment',
   update_workorder_status: 'update_workorder_status',
+  update_workorder_workflow_equipment: 'updateWoWfEquipment',
+  update_workorder_primary_contact: 'update_workorder_primary_contact',
+  update_customer_primary_contact: 'update_customer_primary_contact',
 };
 
 export const inputErrors = {
@@ -1352,7 +1366,7 @@ export const numericUnitShortcuts = {
   'square mile': 'mi²',
   'square millimeter': 'mm²',
   'square meter': 'm²',
-  'square kilometer': 'mm²',
+  'square kilometer': 'km²',
   'cubic inches': 'in³',
   'cubic feet': 'ft³',
   'cubic mile': 'mi³',

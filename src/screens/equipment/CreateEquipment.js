@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Keyboard, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, View } from 'react-native';
 import EquipmentInfoStyles from './info/EquipmentInfoStyles';
 import CreateEQHeader from './CreateEQHeader';
@@ -24,9 +24,9 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import {
-  PostAttachMediaAsync,
   UpdateWorkorderstep,
 } from '../../services/WorkFlowService';
+import { uploadMediaToBlob } from '../../services/AttachmentServices';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
@@ -219,13 +219,14 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
         const parsed = JSON.parse(raw);
         const originalFields = parsed.filter(item => !item?.additional);
 
-        const equipRequiredItems = originalFields?.filter(item =>
-          route?.params?.type === 'Add'
+        const equipRequiredItems = originalFields?.filter(item => {
+          if (!item?.master_field || item.master_field.trim() === '') return false;
+          return route?.params?.type === 'Add'
             ? item?.create && item?.required
             : route?.params?.type === 'Edit'
               ? item?.edit && item?.required
-              : false,
-        );
+              : false;
+        });
 
         const isValidationPassed = validateNotNull(inpObj, equipRequiredItems);
         if (!isValidationPassed) {
@@ -333,7 +334,15 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
               original_file_path: localfileattachmentsoriginal,
               isConnected: internetConnection,
             };
-            await PostAttachMediaAsync(EqImageInpObj);
+            await uploadMediaToBlob(
+              EqImageInpObj.file_path,
+              {
+                reference_id:   EqImageInpObj.reference_id,
+                reference_type: EqImageInpObj.reference_type,
+                work_order_id:  EqImageInpObj.work_order_id,
+                uuid_uuid:      EqImageInpObj.uuid_uuid,
+              },
+            );
           }
 
           if(route?.params?.pageName === ADD_WORKFLOW_PAGE){
@@ -341,7 +350,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
           handleScrollToTop();
-          if (route.params.pageName = 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
+          if (route?.params?.pageName === 'Customer') { EventRegister.emit('REFRESH_CUSTOMER_EQUIPMENTS'); }
           navigation.pop(2);
           // --- Navigate to Equipment Info ---
           clearAttachments();

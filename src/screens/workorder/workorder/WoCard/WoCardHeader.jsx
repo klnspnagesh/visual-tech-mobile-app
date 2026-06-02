@@ -12,6 +12,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
+import { HandleModeChange } from '../../../../utils/OrientationChange';
 
 
 
@@ -25,6 +26,8 @@ const WoCardHeader = ({
   item,
 }) => {
   const { fontSize, iconSize } = useFontSize();
+  const orientation = HandleModeChange();
+  const isLandscape = orientation === 'LANDSCAPE';
   const statusData = useLabourStore(state => state.statusData);
   const iconSizeValue = increaseIconSize(24, iconSize);
     const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
@@ -47,6 +50,11 @@ const WoCardHeader = ({
     updateWorkOrderField(assignId, 'isRecentViewExist', true);
   }, [assignId]);
 
+  let displayHeaderNumber = headerNumber;
+  if (!isLandscape && headerNumber?.length > 10) {
+    displayHeaderNumber = `${headerNumber.substring(0, 15)}...`;
+  }
+
   return (
     <View>
       <Pressable
@@ -57,21 +65,21 @@ const WoCardHeader = ({
         onPress={() => handleExpandCollapse(assignId)}>
         <View style={styles.namenumView}>
           <Text
-            numberOfLines={1}
+            numberOfLines={isLandscape ? 0 : 1}
             style={[
               styles.woNameText2(fontSize),
-              { flexShrink: 1 }
+              // { flexShrink: 1 }
             ]}
           >
             {name}
           </Text>
           <Text
-          testID={work_order_test_ids.work_order_card_interface_number}
-          accessible={true}
-          accessibilityLabel={work_order_test_ids.work_order_card_interface_number}
+            testID={work_order_test_ids.work_order_card_interface_number}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_card_interface_number}
             style={styles.woNameTextname(fontSize)}
-            numberOfLines={1}>
-            #{headerNumber}
+            numberOfLines={isLandscape ? 0 : 1}>
+            #{displayHeaderNumber}
           </Text>
         </View>
 
@@ -161,6 +169,7 @@ namenumView: {
     color: Colors.black2,
     letterSpacing: LettersSpacing.NORMAL,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 1,
   }),
   woNameTextname: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -168,6 +177,7 @@ namenumView: {
     letterSpacing: LettersSpacing.NORMAL,
     marginLeft: 4,
     fontFamily: FontsFamily.SOFIAPROBOLD,
+    flexShrink: 0,
   }),
 mBordView: {
   flexDirection: 'row',

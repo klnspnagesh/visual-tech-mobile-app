@@ -58,6 +58,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import AddIcon from '../../assets/Images/plus.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { equipment_test_ids } from '../../utils/AutomationTestId';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -71,34 +72,34 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     : route?.params?.custItem;
 
   const [WoData, setWoData] = useState(null);
-  const [workOrderList, setWorkOrderList] = React.useState([]);
-  const [woListforFilter, setWoListforFilter] = React.useState([]);
-  const [search, setSearch] = React.useState('');
-  const [loading, setLoading] = React.useState(true);
-  const [ColorModalVisible, setColorModalVisible] = React.useState(false);
-  const [eqptDataChanged, seteqptDataChanged] = React.useState(false);
-  const [ImageModalVisible, setImageModalVisible] = React.useState(false);
-  const [WoImage, SetWoImage] = React.useState('');
-  const [equipmentId, setEquipmentId] = React.useState('');
-  const [serviceId, setServiceId] = React.useState('');
-  const [workflowId, setWorkflowId] = React.useState('');
-  const [workOrderAttachments] = React.useState('');
-  const [woViewExpanded] = React.useState(true);
+  const [workOrderList, setWorkOrderList] = useState([]);
+  const [woListforFilter, setWoListforFilter] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [ColorModalVisible, setColorModalVisible] = useState(false);
+  const [eqptDataChanged, seteqptDataChanged] = useState(false);
+  const [ImageModalVisible, setImageModalVisible] = useState(false);
+  const [WoImage, SetWoImage] = useState('');
+  const [equipmentId, setEquipmentId] = useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [workflowId, setWorkflowId] = useState('');
+  const [workOrderAttachments] = useState('');
+  const [woViewExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
-    React.useState(false);
-  const [TagNameModalVisible, setTagNameModalVisible] = React.useState(false);
-  const [TagFullName, SetTagFullName] = React.useState({});
-  const [Wonum] = React.useState('');
-  const [tagsArr, setTagsArr] = React.useState([]);
-  const [settagViewExpanded] = React.useState(false);
-  const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [custEquipCount, setCustEquipCount] = React.useState(0);
-  const [uId, setUId] = React.useState(null);
+    useState(false);
+  const [TagNameModalVisible, setTagNameModalVisible] = useState(false);
+  const [TagFullName, SetTagFullName] = useState({});
+  const [Wonum] = useState('');
+  const [tagsArr, setTagsArr] = useState([]);
+  const [settagViewExpanded] = useState(false);
+  const [DeleteTag, SetDeleteTag] = useState({});
+  const [custEquipCount, setCustEquipCount] = useState(0);
+  const [uId, setUId] = useState(null);
   const scrollRef = useRef(null);
   const {cusEquipmentPosition, setCustomerEquipmentPosition} =
     useWorkflowContext();
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+  const [custNameFromdb, setcustNameFromdb] = useState('');
  const isConnected = useIsConnected();
   const searchFilterFunction = text => {
     const lowercaseText = text.toLowerCase();
@@ -165,8 +166,8 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     const count = await getCustomerEquipmentCount(custId);
     setCustEquipCount(count);
   };
-  const getWorkOrdersDetails = React.useCallback(async () => {
-    setLoading(true);
+  const getWorkOrdersDetails = React.useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const res = await getWorkorderDetailsasync(woId, user, custId);
     setUId(user);
@@ -180,9 +181,11 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
 
     setWoData(res);
 
-    setTimeout(() => {
-      setLoading(false);
-    }, 20);
+    if (showLoader) {
+      setTimeout(() => {
+        setLoading(false);
+      }, 20);
+    }
   }, [woId, custId, dynamicHeader, eqptData]);
 
   const handleClearAction = () => {
@@ -190,13 +193,16 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
     setEquipmentId('');
     setWorkflowId('');
   };
+  const hasLoadedRef = React.useRef(false);
   useFocusEffect(
     React.useCallback(() => {
       setServiceId('');
       setEquipmentId('');
       setWorkflowId('');
       setSearch('');
-      getWorkOrdersDetails();
+      const isFirstLoad = !hasLoadedRef.current;
+      hasLoadedRef.current = true;
+      getWorkOrdersDetails(isFirstLoad);
       getAllCustEquipCount();
       return () => {};
     }, [getWorkOrdersDetails]),
@@ -274,22 +280,22 @@ const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
   //   });
   // }, [loading]);
 
-  useLayoutEffect(() => {
-    if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
+  // useLayoutEffect(() => {
+  //   if (!scrollRef.current || cusEquipmentPosition.length === 0) return;
 
-    const matchingItem = cusEquipmentPosition.find(
-      item => item?.cust_id === custId,
-    );
+  //   const matchingItem = cusEquipmentPosition.find(
+  //     item => item?.cust_id === custId,
+  //   );
 
-    if (matchingItem && scrollRef.current) {
-      requestAnimationFrame(() => {
-        scrollRef.current?.scrollTo({
-          y: matchingItem.EquipmentlastScrollPosition,
-          animated: false,
-        });
-      });
-    }
-  }, [loading, cusEquipmentPosition, custId]);
+  //   if (matchingItem && scrollRef.current) {
+  //     requestAnimationFrame(() => {
+  //       scrollRef.current?.scrollTo({
+  //         y: matchingItem.EquipmentlastScrollPosition,
+  //         animated: false,
+  //       });
+  //     });
+  //   }
+  // }, [loading, cusEquipmentPosition, custId]);
 
   const handleScroll = useCallback(position => {
     setCustomerEquipmentPosition(prev => {
@@ -369,7 +375,11 @@ const closeSyncErrorModal = () => {
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
-            <View style={styles.backButtonView}>
+            <View style={styles.backButtonView} 
+            testID={equipment_test_ids.equipment_back_icon} 
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_back_icon}
+            >
               <Pressable onPress={handleBackButton}  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
@@ -394,7 +404,9 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
             <View style={styles.cameraIcon}>
-              <View>
+              <View   testID={equipment_test_ids.work_order_equipment_plus}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
           
                 <Pressable
                   style={({ pressed }) => ({
@@ -479,11 +491,12 @@ const closeSyncErrorModal = () => {
                 {workOrderList?.length > 0 ? (
                   <ScrollView
                     keyboardShouldPersistTaps="always"
-                    ref={scrollRef}
-                    onMomentumScrollEnd={event => {
-                      const scrollY = event.nativeEvent.contentOffset.y;
-                      handleScroll(scrollY);
-                    }}>
+                    // ref={scrollRef}
+                    // onMomentumScrollEnd={event => {
+                    //   const scrollY = event.nativeEvent.contentOffset.y;
+                    //   handleScroll(scrollY);
+                    // }}
+                    >
                     {workOrderList.map((item, index) => (
                       <EquipmentCard
                         key={index}

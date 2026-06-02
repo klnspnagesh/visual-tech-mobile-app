@@ -28,6 +28,7 @@ import {
   createworkorderUI_keys,
   getCountryCodeFromName,
   notesTagsTypes,
+  transactionType,
   workorderErrorModal,
 } from '../../../../utils/constants';
 import CreateWoSaveDiscardModal from '../modals/CreateWoSaveDiscardModal';
@@ -56,7 +57,6 @@ import WorkflowSaveLoader from '../../../workflow/WorkFlowModals/WorkflowSaveLoa
 
 import {
   creationTypes,
-  FontsValues,
   IconSizes,
   increaseFontSize,
   increaseIconSize,
@@ -112,10 +112,14 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getLicense } from '../../../login/pinStore';
+import {openMapsWithPriority } from '../../../../components/molecules/MapUtil';
+import MapModal from '../../../../components/molecules/MapModal';
+import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 
 let previousDate = new Date();
@@ -135,6 +139,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [customername, setcustomerName] = useState('');
   const [Technicianname, setTechnicianName] = useState('');
   const [customerContact, setcustomerContact] = useState('');
+  const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
@@ -166,6 +171,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [cityArry, setCityArry] =  useState([]);
   const [CityTypeObj, setCityTypeObj] = useState({});
   const [customerDefaultValue, setCustomerDefaultValue] = useState({});
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [mapLocation, setMapLocation] = useState(null);
 
   const ContextData = WorkOrderUseContext();
   const { subscribedPackages } = UseAppContext();
@@ -338,7 +345,11 @@ const roundUpToNextHalfHour = timeString => {
     const formattedscheduledTime = roundUpToNextHalfHour(
       CombinedScheduledTime.format('hh:mm A')
     );
-
+    const newWorkorder = route?.params?.type === transactionType?.TYPE_ADD || route?.params?.creation_type === 'Duplicate'
+    let existed_uuid = '';
+    if(!newWorkorder){
+      existed_uuid = await getUUidBasedOnId('work_order', 'work_order_id', route?.params?.sono);
+    }
     try {
       const additionalFieldsObj = getAddFields?.reduce((acc, field) => {
         acc[field?.master_field] = field?.value || '';
@@ -361,11 +372,11 @@ const roundUpToNextHalfHour = timeString => {
         call_type_code:
           workOrderData?.call_type_code ||
           defaultDropDownValues.default_call_type,
-        address: workOrderData.address || '',
-        city: workOrderData?.city || '',
-        state: workOrderData?.state || '',
-        zip_code: workOrderData?.zip_code || '',
-        country: workOrderData?.country || '',
+        address: workOrderData.address || customerDefaultValue?.address || '',
+        city: workOrderData?.city || customerDefaultValue?.city || '',
+        state: workOrderData?.state || customerDefaultValue?.state || '',
+        zip_code: workOrderData?.zip_code || customerDefaultValue?.zip_code || '',
+        country: workOrderData?.country || customerDefaultValue?.country || '',
         // reason: workOrderData?.reason || defaultDropDownValues.request_code,
         reason: workOrderData?.reason?.length > 0 ?  workOrderData?.reason : '',
         scheduled: formattedscheduledDate,
@@ -374,7 +385,9 @@ const roundUpToNextHalfHour = timeString => {
         contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
           ? customerContact?.contact_id ?? 0
           : 0,
-        uuid_id: uuid,
+        uuid_id: newWorkorder
+          ? uuid
+          : existed_uuid,
         show_on_grid: true,
         work_order_type:
           workOrderData?.work_order_type ||
@@ -393,7 +406,7 @@ const roundUpToNextHalfHour = timeString => {
         return sanitized;
       };
       const sanitizedInpObj = sanitizeInput(createWorkOrderData);
-      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);      
+      const res = await createWorkOrderasync(sanitizedInpObj, uuid, route);   
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
@@ -496,8 +509,10 @@ const roundUpToNextHalfHour = timeString => {
           }
         }
       }
-      const autoWkflwData = res?.data?.workOrderResponse?.data?.autoworkflows;
-      let result = null;
+      const automation_workflows = res?.data?.workOrderResponse?.data?.autoworkflows
+      const autoWkflwData = Array.isArray(automation_workflows)
+        ? automation_workflows : [];
+      
 
       autoWkflwData?.flatMap(async innerArray => {
         await insertWorkflowData(innerArray);
@@ -536,6 +551,11 @@ const roundUpToNextHalfHour = timeString => {
     });
   };
 
+  const onPrimaryContactUpdated = React.useCallback(async item => {
+    const formattedPhone = await fetchFormattedPhone(item);
+    setcustomerContact(prev => ({ ...prev, ...item, telephone: formattedPhone }));
+  }, []);
+
   const handleCustomerContacts = () => {
     SubNavigation({
       to: 'CustomerContacts',
@@ -543,6 +563,8 @@ const roundUpToNextHalfHour = timeString => {
       customerIdforContact: CustomerId,
       params: {
         getContactFromStorage,
+        onPrimaryContactUpdated,
+        primaryContactId: customerContact?.contact_id,
         customerIdforContact: CustomerId,
       },
     });
@@ -692,7 +714,6 @@ techItems = res?.data?.filter(item => idsArray.includes(item?.technician_code));
             for (let i = 0; i < rows.length; i++) {
               data.push(rows.item(i));
             }
-
             resolve(data);
           },
           (_, error) => {
@@ -919,11 +940,11 @@ const resolveScheduledDate = (scheduledValue) => {
               scheduled_time: creationType === creationTypes.DUPLICATE
                 ? ''
                 : formattedTime,
-              contact_id: workOrderDetails.contact_id > 0 ? workOrderDetails.contact_id : 0,
+              contact_id: workOrderDetails.contact_id ? workOrderDetails.contact_id : 0,
             });
  
             // 7️⃣ Fetch contact details if available
-            if (workOrderDetails.contact_id > 0) {
+            if (workOrderDetails.contact_id) {
               const Contactitem = await customerContactEdit(workOrderDetails.contact_id);
               const formattedPhone = await fetchFormattedPhone(Contactitem[0]);
               setcustomerContact(
@@ -1032,15 +1053,15 @@ const DivisionCountryPlace = useLoginDetailsStore.getState()?.[Strings.DIVISION_
     city: item?.city || '',
     state: item?.state || '',
     zip_code: item?.zip_code || '',
-    country: item?.country || DivisionCountryPlace,
+    country: item?.country || '',
     name: item?.name
   }));
 
   // 🔥 Now resolve the matching dropdown objects
 
   // 1. Country
-  const matchedCountry = countryArry?.find(c => 
-    c.country_name?.toLowerCase() === (item?.country || DivisionCountryPlace).toLowerCase()
+  const matchedCountry = countryArry?.find(c =>
+    c.country_name?.toLowerCase() === (item?.country || '').toLowerCase()
   );
   setCountryTypeObj(matchedCountry || {});
 
@@ -1220,7 +1241,7 @@ const handleChangeText = (value, item) => {
     }
 
     if (
-      !workOrderData.address &&
+      !(workOrderData.address || customerDefaultValue?.address) &&
       woShowHideValidation(ORIGINALWOMASTERFIELDS.ADDRESS)
     ) {
       setvalidationErrors(prevState => ({
@@ -1605,6 +1626,20 @@ const country = response.country
       </View>
     );
   };
+
+  const formatWoType = item =>
+    item?.['work_order_type_code']
+      ? item['work_order_type_description']
+        ? `${item['work_order_type_code']} - ${item['work_order_type_description']}`
+        : item['work_order_type_code']
+      : undefined;
+
+  const formatCallType = item =>
+    item?.['call_type_code']
+      ? item['call_type_name']
+        ? `${item['call_type_code']} - ${item['call_type_name']}`
+        : item['call_type_code']
+      : undefined;
 
   const handleBrowseDropdown = value => {
     setbrowseData(value);
@@ -2086,12 +2121,11 @@ const getCountryFromSponsor = async() =>{
   const insertStatesObj = {tableName:'state',objects:StatesListByCountryId};
   await insertOrReplaceBulkObjects(insertStatesObj);
   setStateArry(StatesListByCountryId);
-  setCountryTypeObj(countryObj);
    setvalidationErrors(prev => ({
       ...prev,
       country_Err: false,
     }));
-  return DivisionCountryPlace;
+  return '';
   }catch(err){}
 }
 
@@ -2234,6 +2268,11 @@ const getCountryFromSponsor = async() =>{
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
           (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit || item?.view))),
     );
+
+  const getFieldCharLength = (fieldName, defaultLength) => {
+    const field = showHideWoFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultLength;
+  };
 
   const handleDisabledField = fieldName => {
     return showHideWoFields?.some(
@@ -2563,6 +2602,65 @@ const personIcon = () => {
       />
     )
   }
+const handleMaps = async () => {
+  const location = await openMapsWithPriority({
+    workOrderData,
+    customerDefaultValue,
+  });
+
+  if (location) {
+    setMapLocation(location);
+    setMapModalVisible(true);
+  }
+};
+
+const handleMapSave = ({ city, state, zip, address, country }) => {
+  setWorkOrderData(prev => ({
+    ...prev,
+    city: city || '',
+    state: state || '',
+    zip_code: zip || '',
+    address: address || '',
+    country: country || '',
+  }));
+  const matchedCountry = country
+    ? countryArry?.find(c => c.country_name?.toLowerCase() === country.toLowerCase())
+    : null;
+  setCountryTypeObj(matchedCountry || {});
+  setStateTypeObj({});
+  setvalidationErrors(prev => ({
+    ...prev,
+    city_Err: false,
+    state_Err: false,
+    zip_code_Err: false,
+    address_Err: false,
+    country_Err: false,
+  }));
+  setdataChanged(true);
+  setMapModalVisible(false);
+};
+
+const locationIcon = () => {
+  return (
+    <Pressable
+      onPress={handleMaps}
+      hitSlop={{
+        top: 12,
+        bottom: 12,
+        left: 12,
+        right: 12,
+      }}>
+      <Icon
+        name={'location-outline'}
+        size={increaseIconSize(
+          IconSizes.SEMISMALL,
+          iconSize,
+        )}
+        color={'black'}
+      />
+    </Pressable>
+  );
+};
 
   const dateIcon = () => {
     return (
@@ -2672,7 +2770,7 @@ const personIcon = () => {
         multiline={multiline}
         keyboardType={keyboardType}
         isDisabled={isDisabled}
-        maxLength={100}
+        maxLength={item?.characterlength ? Number(item.characterlength) : 100}
       />
     );
 
@@ -2727,6 +2825,14 @@ const personIcon = () => {
 
   return (
     <>
+      {mapModalVisible && (
+        <MapModal
+          visible={mapModalVisible}
+          location={mapLocation}
+          onMapSave={handleMapSave}
+          onClose={() => setMapModalVisible(false)}
+        />
+      )}
       <View
         style={{
           flex: 1,
@@ -2868,7 +2974,7 @@ const personIcon = () => {
                         preferancesVisibilty={isCustNameFieldVisible}
                         isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) || route?.params?.type === 'Edit'}
                         rightIconRequire={true}
-                        LogoComponent={personIcon}
+                        maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.CUSTOMERNAME, 100)}
                       />
                     </View>
                   </Pressable>
@@ -2889,7 +2995,7 @@ const personIcon = () => {
                       placeholder={createworkorderUI_keys.Name_Placeholder}
                       value={workOrderData?.name}
                       editable={!Boolean(activeDropdownId)}
-                      maxLength={500}
+                      maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WORKORDERNAME, 500)}
                       label={
                         getFieldLabel(
                           ORIGINALWOMASTERFIELDS.WORKORDERNAME,
@@ -2901,11 +3007,13 @@ const personIcon = () => {
                       )}
                       errorBorder={validationErrors.name_Err}
                       onChangeText={text => handleFieldChange('name', text, 'name_Err')}
-                      preferancesVisibilty={isWoNameFieldVisible}
+                      preferancesVisibilty={isWoNameFieldVisible && customername !== 'COD'}
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WORKORDERNAME)}
                     />
 
                   {/* address View */}
+                  <Pressable onPress={handleMaps} disabled={Boolean(activeDropdownId) || !isAddressFieldVisible}>
+                    
                     <CustomTextInputField
                       onLayout={event => {
                         fieldRefs.current[
@@ -2916,10 +3024,15 @@ const personIcon = () => {
                         ] = event.nativeEvent.layout;
                       }}
                       placeholder={createworkorderUI_keys.Address_Placeholder}
-                    value={String(workOrderData.address) ? String(workOrderData.address) : customerDefaultValue?.
-                      address
+                    value={[
+                        workOrderData.address || customerDefaultValue?.address,
+                        CityTypeObj?.city_name || workOrderData?.city || customerDefaultValue?.city,
+                        StateTypeObj?.state_name || workOrderData?.state || customerDefaultValue?.state,
+                        (CityTypeObj?.zip_code || workOrderData?.zip_code || customerDefaultValue?.zip_code)?.toString(),
+                        CountryTypeObj?.country_name || workOrderData?.country || customerDefaultValue?.country,
+                      ].filter(Boolean).join(', ')
                     }
-                      editable={!Boolean(activeDropdownId)}
+                      editable={false}
                       label={
                         getFieldLabel(
                           ORIGINALWOMASTERFIELDS.ADDRESS,
@@ -2933,55 +3046,11 @@ const personIcon = () => {
                       onChangeText={text => handleFieldChange('address', text, 'address_Err')}
                       preferancesVisibilty={isAddressFieldVisible}
                       isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.ADDRESS)}
+                      LogoComponent={locationIcon}
+                       rightIconRequire={true}
+                    
                     />
-
-                {/* {isCustCountryFieldVisible && (
-                      <CustomSearchDropdown
-                        isLabelRequired={true}
-                        ref={dropdownRefs.country}
-                        data={countryArry}
-                        dropDownLabel={getFieldLabel(
-                          'country_name',
-                          createworkorderUI_keys.Country,
-                        )}
-                        // dropDownDescription={'country_name'}
-                        dropdownIdLabel={'country_name'}
-                        dropdownNameLabel={
-                          'country_name'
-                        }
-                        isHighlight={validationErrors.country_Err}
-                        isRequired={isFieldRequired(
-                          ORIGINALWOMASTERFIELDS.CUSTOMERCOUNTRY,
-                        )}
-                        value={CountryTypeObj?.country_name || workOrderData?.country}
-                        placeholder={
-                          createworkorderUI_keys.Country
-                        }
-                        activeDropdownId={activeDropdownId}
-                        setActiveDropdownId={setActiveDropdownId}
-                        openAbove={
-                          openAboveMap[
-                          createworkorderUI_keys.Country
-                          ]
-                        } // Pass it in
-                        onDropDownActive={label => {
-                          handleBgColorForDropDown(label);
-                          if (!label) {
-                            setDropdownScrollDisable(Boolean(label));
-                          }
-                          handleDropdownOpen(
-                            label,
-                            dropdownRefs.country,
-                          );
-                        }}
-                        onItemSelect={handleCountrySelect}
-                        pointerEvents={Boolean(activeDropdownId)}
-                        dropdownMargin={8}
-                        isDisabled={handleDisabledField('country_name')}
-                      />
-                  )} */}
-
-                  {/* city View */}
+                    </Pressable>
                   <CustomSearchDropdown
                     isLabelRequired={true}
                     ref={dropdownRefs.city}
@@ -3235,9 +3304,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.WOTYPE,
                     )}
-                    value={
-                      WorkOrderTypeObj?.['work_order_type_code']
-                    }
+                    value={formatWoType(WorkOrderTypeObj)}
                     placeholder={
                       'Search for work order types to display'
                     }
@@ -3275,6 +3342,7 @@ const personIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOTYPE)}
                     preferancesVisibilty={isWoTypeFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOTYPE, 100)}
                   />
 
                   {/* Status view */}
@@ -3335,6 +3403,7 @@ const personIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.WOSTATUS)}
                     preferancesVisibilty={isStatusFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOSTATUS, 50)}
                   />
 
                   {/* calltypestatus */}
@@ -3355,11 +3424,7 @@ const personIcon = () => {
                     isRequired={isFieldRequired(
                       ORIGINALWOMASTERFIELDS.CALLTYPECODE,
                     )}
-                    value={
-                      CallTypeObj?.[
-                      ORIGINALWOMASTERFIELDS.CALLTYPECODE
-                      ]
-                    }
+                    value={formatCallType(CallTypeObj)}
                     placeholder={
                       'Search for call types to display'
                     }
@@ -3396,6 +3461,7 @@ const personIcon = () => {
                     dropdownMargin={8}
                     isDisabled={handleDisabledField(ORIGINALWOMASTERFIELDS.CALLTYPECODE)}
                     preferancesVisibilty={isCallTypeFieldVisible}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.CALLTYPECODE, 100)}
                   />
 
                   {/* {reason view} */}
@@ -3439,6 +3505,7 @@ const personIcon = () => {
                       //   'request_code'
                       //   ]
                       // }
+                       maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOREASON, 150)}
                       placeholder={'Search for reasons to display'}
                       activeDropdownId={activeDropdownId}
                       setActiveDropdownId={setActiveDropdownId}
@@ -3496,7 +3563,7 @@ const personIcon = () => {
                     placeholder={createworkorderUI_keys.Description_Placeholder}
                     value={String(workOrderData?.description)}
                     editable={!Boolean(activeDropdownId)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WODESCRIPTION, 8000)}
                     showCounter={true}
                     label={
                       getFieldLabel(
@@ -3528,7 +3595,7 @@ const personIcon = () => {
                     accessibilityLabel={work_order_test_ids.work_order_work_comment}
                     placeholder={createworkorderUI_keys.Work_Comment_Placeholder}
                     value={String(workOrderData?.work_comment)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.WOCOMMENT, 8000)}
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
@@ -3562,7 +3629,7 @@ const personIcon = () => {
                     accessibilityLabel={work_order_test_ids.work_order_bill_comment}
                     placeholder={createworkorderUI_keys.Bill_Comment_Placeholder}
                     value={String(workOrderData?.bill_comment)}
-                    maxLength={8000}
+                    maxLength={getFieldCharLength(ORIGINALWOMASTERFIELDS.BILLCOMMENT, 8000)}
                     showCounter={true}
                     editable={!Boolean(activeDropdownId)}
                     label={
@@ -3674,6 +3741,7 @@ const personIcon = () => {
                               accessibilityLabel={work_order_test_ids.add_work_order_contact}>
                                     <Pressable
                                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+                                      testID={work_order_test_ids.create_work_order_accounting}
                                       onPress={handleCustomerContacts}
                                       disabled={Boolean(activeDropdownId)}>
                                       <AddIcon
@@ -3722,7 +3790,12 @@ const personIcon = () => {
                             <View style={CreateWoUiStyles.marginView}>
                         {customerContact ? (
                           <ContactCard
-                            item={customerContact}
+                            item={{
+                              ...customerContact,
+                              picture:
+                                storeContactsById[customerContact?.contact_id]?.picture ||
+                                customerContact?.picture,
+                            }}
                             size={{ avatar: 30, icon: 22, }}
                             onPressEdit={handleAllContactModal}
                             onLongPressDelete={handleContactDeleteModal}

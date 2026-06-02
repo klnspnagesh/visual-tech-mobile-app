@@ -68,6 +68,8 @@ const CustomSearchDropdown = forwardRef(
       shouldLoadAtEnd,
       preferancesVisibilty = true,
       fieldError,
+      getDisplayValue,
+      maxLength,
     },
     ref,
   ) => {
@@ -79,7 +81,7 @@ const CustomSearchDropdown = forwardRef(
     const textInputRef = useRef(null);
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
-    const [textInput, setTextInput] = useState('');
+    const [textInput, setTextInput] = useState(value ?? '');
     const [filteredData, setFilteredData] = useState(data);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
@@ -128,8 +130,8 @@ const CustomSearchDropdown = forwardRef(
         const lowerText = text.toLowerCase();
         const dropdownList = isTotalListFilter ? totalList : data;
         const filtered = dropdownList?.filter(item => {
-          const nameMatch = item[dropdownNameLabel]?.toLowerCase().includes(lowerText);
-          const descriptionMatch = item[dropDownDescription] && item[dropDownDescription]?.toLowerCase().includes(lowerText);
+          const nameMatch = item[dropdownNameLabel] != null && item[dropdownNameLabel].toString().toLowerCase().includes(lowerText);
+          const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
         });
         setFilteredData(filtered);
@@ -145,7 +147,9 @@ const CustomSearchDropdown = forwardRef(
 
     const itemSelectHandler = item => {
       onItemSelect(item);
-      setTextInput(item[dropdownNameLabel]);
+      const baseName = getDisplayValue ? getDisplayValue(item) : item[dropdownNameLabel];
+      const desc = item[dropDownDescription];
+      setTextInput(desc ? `${baseName} - ${desc}` : `${baseName}`);
       setActiveDropdownId(null);
       onDropDownActive(null);
       textInputRef.current?.blur();
@@ -220,6 +224,15 @@ const CustomSearchDropdown = forwardRef(
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}>
+          {!handleDropdown && textInput?.includes(' - ') ? (
+            <Text
+              onLayout={onLayout}
+              numberOfLines={1}
+              style={[styles.inputSearchStyle(fontSize, handleDropdown, isLabelRequired), styles.textDisplayStyle]}>
+              {textInput.split(' - ')[0]}
+              <Text style={{color: Colors.INGRAY}}>{' - ' + textInput.split(' - ').slice(1).join(' - ')}</Text>
+            </Text>
+          ) : (
           <TextInput
             onLayout={onLayout}
             value={textInput}
@@ -248,7 +261,9 @@ const CustomSearchDropdown = forwardRef(
             pointerEvents="box-none"
             showSoftInputOnFocus={allowKeyboard}
             editable={allowKeyboard}
+            maxLength={maxLength}
           />
+          )}
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
@@ -260,6 +275,11 @@ const CustomSearchDropdown = forwardRef(
             />
           </Pressable>
         </Pressable>
+        {/* {maxLength && (textInput?.length ?? 0) >= maxLength && (
+          <Text style={styles.charLimitWarning}>
+            Character limit reached ({maxLength} characters max)
+          </Text>
+        )} */}
         {handleDropdown && (
           <View style={{ position: 'relative' }}>
             <FlashList
@@ -467,6 +487,9 @@ const styles = StyleSheet.create({
   //     elevation: 5,
   //   };
   // },
+  textDisplayStyle: {
+    paddingVertical: Platform.OS === 'ios' ? 9 : 10,
+  },
   dropdownItem: {
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -482,6 +505,12 @@ const styles = StyleSheet.create({
   },
   errorTextColor: {
     color: 'red',
-  }
+  },
+  charLimitWarning: {
+    color: Colors.red,
+    fontSize: 13,
+    marginTop: 2,
+    marginLeft: 4,
+  },
 });
  

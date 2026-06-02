@@ -1,4 +1,4 @@
-import db from '../SqliteMainDb';
+﻿import db from '../SqliteMainDb';
 import {getWoAdditionalFieldsAync} from '../../services/CreateWoService';
 import {
   selectAllEquipmentTypes,
@@ -13,7 +13,7 @@ import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderLi
 import { findByRecordeRcentViewExists } from './MemoryBoardRepository';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import { getAttachmentByWoId } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 
@@ -91,8 +91,8 @@ function fetchDetailsPageNotes(workorder) {
     db.transaction(
       tx => {
         tx.executeSql(
-          'SELECT * FROM note WHERE  reference_id=?',
-          [MathTruncHandler(workorder)],
+          'SELECT * FROM note WHERE  reference_id=? AND reference_type=?',
+          [MathTruncStringHandler(workorder), notesTagsTypes.work_order],
           (_, res) => {
             const detailsPageNotes = [];
             for (let i = 0; i < res.rows.length; i++) {
@@ -432,13 +432,14 @@ export const getwoAttachmentDetails = async work_order_id => {
                 if (results.rows.item(i).path_url !== null) {
                   const item = results.rows.item(i);
                   const { file_type, path_url, id } = item;
+                  const isLocalPath = path_url && !path_url.startsWith('http');
 
-                  const isVideoFile = isVideo(file_type);
-                  let sasUrl = null;
-                  if (isVideoFile) {
-                    sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
-                    if (!sasUrl) continue;
-                  } 
+                  // const isVideoFile = isVideo(file_type);
+                  // let sasUrl = null;
+                  // if (isVideoFile) {
+                  //   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  //   if (!sasUrl) continue;
+                  // } 
 
                   attachmentArray.push({
                     attachment_name: item?.file_name,
@@ -452,12 +453,12 @@ export const getwoAttachmentDetails = async work_order_id => {
                     reference_id: item?.reference_id,
                     technician_id: item?.technician_id,
                     file_path: item?.path_url,
-                    original_file_path: isVideoFile ? sasUrl : item?.original_path_url,
+                    original_file_path: item?.original_path_url,
                     workorder_id: item?.work_order_id,
                     workorder_step_id: item?.workorder_step_id,
-                    workorder_workflow_id:
-                      item?.workorder_workflow_id,
-                      created_date: item?.created_date,
+                    workorder_workflow_id: item?.workorder_workflow_id,
+                    created_date: item?.created_date,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
@@ -833,7 +834,6 @@ export async function fetchOpenWoList() {
     const workOrdersToFetch = woList.filter(
       (wo) => !assignments[wo.assignment_id]
     );
-
     if (!workOrdersToFetch.length) return;
 
     const fetchedWorkOrders = await Promise.all(
@@ -853,7 +853,6 @@ export async function fetchOpenWoList() {
         }
       })
     );
-
     // Insert one by one (normalized)
     fetchedWorkOrders
       .filter(Boolean)
@@ -870,7 +869,6 @@ export async function fetchOpenWoList() {
 
 
 export async function insertSingleAssignmentWithDetails(wo) {
-
   const Tech_Id = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const assignment = wo?.workOrderResponse?.data?.assignmentData?.find(
     tech => tech.technician_code == Tech_Id
@@ -883,24 +881,24 @@ if (!assignment) {
     ...assignment,
     customer_id: wo?.workOrderResponse?.data?.customer_id || 0
   };
-
   const {
     addAssignmentWithDetails,
   } = useWorkOrderListStore.getState();
 
   try {
     const fetchedWorkOrder = await fetchDetails(
-      MathTruncHandler(woObject?.work_order_id),
+      MathTruncStringHandler(woObject?.work_order_id),
       woObject?.customer_id,
       woObject?.interface_number,
       woObject?.status || '',
       woObject?.assignment_id,
       woObject?.reference_type
     );
-
     if (fetchedWorkOrder) {
       addAssignmentWithDetails(fetchedWorkOrder);
+      return MathTruncStringHandler(woObject?.assignment_id);
     }
+    return null;
   } catch (error) {
     console.error(error, 'rightiejqtert>>>>>');
     throw error;
@@ -923,7 +921,7 @@ export const getadditionalFields = (wono, additionalFields) => {
               const updatedValue = workOrderDetails[fieldName] ?? '';
 
               return {...field, value: updatedValue};
-            });
+            })?.sort((a, b) => (a?.order ?? a?.field_id ?? Infinity) - (b?.order ?? b?.field_id ?? Infinity));
 
             resolve(updatedFields);
           } else {
@@ -969,7 +967,7 @@ export const getStatusData = async (newStatus) => {
 };
 
 
-const customerContactDetail = async contactId => {
+export const customerContactDetail = async contactId => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     return new Promise((resolve, reject) => {
@@ -1034,7 +1032,7 @@ export async function fetchDetails(
         ? await fetchTechnicians(woDetailsObj.technician_code, workorder)
         : isTaskLunch ? await fetchTaskTechnicians(interfaceNumber, 0) : [];
     const contactDetailItem =
-      woDetailsObj?.contact_id > 0
+      woDetailsObj?.contact_id
         ?
         await customerContactDetail(woDetailsObj?.contact_id)
           .then(Contactitem => [Contactitem[0]])
@@ -1226,4 +1224,29 @@ export const getOpenAssignDataViaWoid = async (workOrderId) => {
     });
   });
 };
-``
+
+export const getUUidBasedOnId = async (tableName, conditionKey, conditionValue) => {
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT uuid_id FROM ${tableName} WHERE ${conditionKey} = ? AND sponsor_id = ?`,
+          [conditionValue, loggedInSponsor],
+          (_, { rows }) => {
+            if (rows.length > 0) {
+              resolve(rows?.item(0)?.uuid_id);
+            } else {
+              resolve('');
+            }
+          },
+          (_, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

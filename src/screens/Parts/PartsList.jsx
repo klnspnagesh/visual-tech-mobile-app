@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import { Alert, SectionList, StyleSheet, Text } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, partsCostMethod, PARTSDETAILS } from '../../utils/constants';
-import SerialCatalogCard from './SerialCatalogCard';
+import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -42,9 +41,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }
     useEffect(() => {
         getInitialData();
-        ()=>{
-                handleBulkDataCartCounter({ type: 'RESET_CART'});
-        }
+        return () => {
+            handleBulkDataCartCounter({ type: 'RESET_CART' });
+        };
     }, [])
 
 
@@ -59,9 +58,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const deleteApiCallHandler = async (item) => {
         
         const delObj = {
-            wono: route?.params.sono,
-            itemNo: item.part_number,
-            reference_id: route?.params.sono,
+            wono: route?.params?.sono,
+            itemNo: item?.part_number,
+            reference_id: route?.params?.sono,
             line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
         };
@@ -73,7 +72,20 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             delete updatedState[item?.part_number];
             return updatedState;
         });
-            screenName==="Registry" &&setFilteredData(prevData => prevData.filter(section => section.part_number !== item.part_number));
+            if (screenName === "Registry") {
+                setFilteredData(prevData => prevData.filter(section => section.part_number !== item.part_number));
+            } else {
+                setFilteredData(prevData =>
+                    prevData.map(section =>
+                        section.part_number === item.part_number
+                            ? {
+                                  ...section,
+                                  data: section.data.map(serialItem => ({ ...serialItem, matched: false })),
+                              }
+                            : section
+                    )
+                );
+            }
             setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
         }
     };
@@ -83,8 +95,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             part_number: item.part_number,
             operation: 'ADD',
             description: item.description,
+            manufacturer_description: item.manufacturer_description,
             isChange: true,
             costMethod: item.cost_method,
+            net_price: item.net_price ?? item.unit_price ?? 0,
+            quantity_on_hand: item.quantity_on_hand,
+            manufacturer_code: item.manufacturer_code,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -136,6 +152,16 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         });
             await serialCheck(item, partNumber, isEnterTotalCost)
         }
+    if(costMethod === "7" && item.matched) {
+            stateUpdateHandler(item, partNumber);
+            setCartCounter({
+            part_number: partNumber,
+            operation: 'DEC',
+            isChange: true,
+            costMethod: costMethod,
+        });
+            serialCheck(item, partNumber)
+        }
     };
 
     const serialCheck = (item, partNumber, isEnterTotalCost) => {
@@ -147,12 +173,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }
 
     const cartHandler = (item, partNumber, costMethod, description = "") => {
-        if(cartCounter[partNumber]?.count === 1 && !item.matched){
+        if(cartCounter[partNumber]?.count === 1 && item.matched){
             deleteApiCallHandler({ part_number: partNumber });
         }
         setCartCounter({
             part_number: partNumber,
-            operation: item.matched ? "INC" : "DEC",
+            operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
              description,
@@ -160,37 +186,42 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }
 
     const stateUpdateHandler = (item, partNumber) => {
-        setFilteredData(prevData => prevData.find(section => section.part_number === partNumber)?.data.forEach(serialItem => {
-            if (serialItem.serialNo === item.serialNo) {
-                serialItem.matched = !serialItem.matched;
-            }
-        }) || prevData);
+        setFilteredData(prevData =>
+            prevData.map(section =>
+                section.part_number === partNumber
+                    ? {
+                          ...section,
+                          data: section.data.map(serialItem =>
+                              serialItem.serialNo === item.serialNo
+                                  ? { ...serialItem, matched: !serialItem.matched }
+                                  : serialItem
+                          ),
+                      }
+                    : section
+            )
+        );
     }
 
     const updateSerialChange = (prevState, partNumber, item, isEnterTotalCost) => {
         const partData = prevState?.[partNumber] || {};
-        const prevValue = partData?.[item?.serialNo]; // previous stored change
         const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
-        // If serial already stored and user clicks → remove (revert)
-        // if (prevValue !== undefined) {
-        //     const updatedPart = { ...partData };
-        //     delete updatedPart[item?.serialNo];
-            
-        //     // Remove partNumber if empty
-        //     if (Object.keys(updatedPart).length === 0) {
-        //         const updatedState = { ...prevState };
-        //         delete updatedState[partNumber];
-        
-        //         return updatedState;
-        //     }
-            
-        //     return {
-        //         ...prevState,
-        //         [partNumber]: updatedPart,
-        //     };
-        // }
 
-        // Add serial with its new value (opposite of initial item.checked)
+        if (item?.matched) {
+            const updatedPart = { ...partData };
+            delete updatedPart[item?.serialNo];
+
+            if (Object.keys(updatedPart).length === 0) {
+                const updatedState = { ...prevState };
+                delete updatedState[partNumber];
+                return updatedState;
+            }
+
+            return {
+                ...prevState,
+                [partNumber]: updatedPart,
+            };
+        }
+
         return {
             ...prevState,
             [partNumber]: {
@@ -361,58 +392,23 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
       onToggleSerialParts={() =>
         onToggleSerialParts({
           partNumber: section?.part_number,
-          isSerialExist: section?.data.length > 0,
+          isSerialExist: section?.data?.length > 0,
         })
       }
-      toggleSerialsParts={toggleSerialsParts[section?.part_number]}
-      disbleToggleSerialParts={section?.data.length < 1}
+      disbleToggleSerialParts={section?.data?.length < 1}
       screenName={screenName}
       editingPartNumber={editingPartNumber}
       setEditingPartNumber={setEditingPartNumber}
+      serialData={section.data}
+      isSerialOpen={toggleSerialsParts[section?.part_number]}
+      partSerialChecksApiData={partSerialChecksApiData}
+      onSerialCheck={handleSerialCheck}
+      onEditCost={handleEditCost}
+      section={section}
     />
   )}
 
-  renderItem={({ item, section, index }) => {
-    if (
-      partsCostMethod.includes(section.cost_method) &&
-      toggleSerialsParts[section?.part_number]
-    ) {
-      return (
-        <View
-          style={styles.renderItemContainer(
-            index === section?.data?.length - 1
-          )}>
-          <SerialCatalogCard
-            serialNo={item?.serialNo}
-            isLastItem={index === section?.data?.length - 1}
-            checked={item.matched}
-            cost={item?.cost}
-            editCost={
-              partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.cost ??
-              item?.edit_cost ??
-              ""
-            }
-            defaultEditCost={item?.edit_cost}
-            onPress={() =>
-              handleSerialCheck(
-                item,
-                section?.part_number,
-                section?.cost_method,
-                section?.description
-              )
-            }
-            onChangeText={(cost) =>
-              handleEditCost(cost, item, section)
-            }
-            costMethod={section?.cost_method}
-            costErrorMsg={
-              partSerialChecksApiData?.[section?.part_number]?.[item?.serialNo]?.errorMsg
-            }
-          />
-        </View>
-      );
-    }
-  }}
+  renderItem={() => null}
 
   stickySectionHeadersEnabled={false}
   automaticallyAdjustKeyboardInsets={true}
@@ -485,20 +481,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 export default PartsList
 
 const styles = StyleSheet.create({
-    renderItemContainer: (isIndexMatch) => ({
-        borderColor: '#ccc',
-        borderLeftWidth: 1.5,
-        borderRightWidth: 1.5,
-        marginLeft:4,
-        borderBottomWidth:
-            isIndexMatch ? 1.5 : 0,
-        borderBottomEndRadius:
-            isIndexMatch ? 8 : 0,
-        borderBottomStartRadius:
-            isIndexMatch ? 8 : 0,
-        borderTopWidth: 0,
-        paddingHorizontal: 16,
-    }),
     emptyText: {
         textAlign: 'center',
         marginTop: 20,

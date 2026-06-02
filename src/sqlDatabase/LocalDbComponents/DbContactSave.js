@@ -9,7 +9,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
       db.transaction(
         tx => {
             tx.executeSql(
-              'INSERT OR REPLACE INTO contact(sponsor_id, contact_id, name,created_date, modified_date, created_by, modified_by, telephone, email, note, telephone_2, active, picture, customer_id,first_name,last_name) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+              'INSERT OR REPLACE INTO contact(sponsor_id, contact_id, name,created_date, modified_date, created_by, modified_by, telephone, email, note, telephone_2, active, picture, customer_id,first_name,last_name,uuid_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
               [
                 custContact?.sponsor_id || sponsor_id,
                 onlineContact_id,
@@ -27,6 +27,7 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 custContact?.customer_id || 0,
                 custContact?.first_name || '',
                 custContact?.last_name || '',
+                custContact?.uuid || '',
               ],
               (_, results) => {
                 resolve(results);
@@ -35,6 +36,70 @@ export const DbContactSave = async (custContact, onlineContact_id, Type) => {
                 reject(error);
               },
             );
+        },
+        error => {
+          reject(error);
+        },
+      );
+    } catch (err) {
+      reject(err);
+    }
+  });
+};
+
+export const DbContactUpdate = async (custContact, contact_id) => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            `UPDATE contact SET 
+              sponsor_id = ?,
+              name = ?,
+              created_date = ?,
+              modified_date = ?,
+              created_by = ?,
+              modified_by = ?,
+              telephone = ?,
+              email = ?,
+              note = ?,
+              telephone_2 = ?,
+              active = ?,
+              picture = ?,
+              customer_id = ?,
+              first_name = ?,
+              last_name = ?,
+              contact_id = ?,
+              uuid_id = ?
+            WHERE contact_id = ?`,
+            [
+              custContact?.sponsor_id || sponsor_id,
+              custContact?.name || '',
+              custContact?.created_date || '',
+              custContact?.modified_date || '',
+              custContact?.created_by || 0,
+              custContact?.modified_by || 0,
+              custContact?.telephone || '',
+              custContact?.email || '',
+              custContact?.note || '',
+              custContact?.telephone_2 || '',
+              custContact?.active || '',
+              custContact?.picture || null,
+              custContact?.customer_id || 0,
+              custContact?.first_name || '',
+              custContact?.last_name || '',
+              custContact?.contact_id,
+              custContact?.uuid_id || '',
+              contact_id,
+            ],
+            (_, results) => {
+              resolve(results);
+            },
+            (_, error) => {
+              reject(error);
+            },
+          );
         },
         error => {
           reject(error);
@@ -119,5 +184,27 @@ export const updateCustomerContactId = (custId, contactId) => {
         reject(error);
       },
     );
+  });
+};
+
+export const getContactByContactId = (contactId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT uuid_id FROM contact WHERE contact_id = ?',
+        [contactId],
+        (_, { rows }) => {
+          if (rows.length > 0) {
+            resolve(rows?.item(0)?.uuid_id);
+          } else {
+            resolve('');
+          }
+
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
   });
 };

@@ -5,6 +5,7 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { fetchDetails } from './DbWorkOrderoffline';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 export const insertWOinAssignmentTable = async (
   presentWorkOrder,
@@ -263,10 +264,7 @@ export const insertWOinAssignmentTableOffline = async (
     assignmentsData.push(...techAssignments);
   }
 
-  return {
-    data: { workOrderResponse: { data: assignmentsData } },
-    success: true,
-  };
+  return assignmentsData;
 };
 
 export const deleteWoAssignment = async (technician, woId) => {
@@ -371,34 +369,35 @@ export const updateAssignments = async (asigData, client_id) => {
         // Iterate over the asigData array to update each record
         assignments.forEach(assignment => {
           tx.executeSql(
-            `UPDATE assignment 
-             SET 
-               sponsor_id = ?, 
-               status = ?, 
-               note = ?, 
-               scheduled = ?, 
-               scheduled_time = ?, 
-               transaction_id = ?, 
-               uuid_id = ?, 
-               technician_code = ?, 
-               interface_number = ?, 
+            `UPDATE assignment
+             SET
+               sponsor_id = ?,
+               status = ?,
+               note = ?,
+               scheduled = ?,
+               scheduled_time = ?,
+               transaction_id = ?,
+               uuid_id = ?,
+               technician_code = ?,
+               interface_number = ?,
                work_order_id = ?,
                assignment_id = ?
-             WHERE 
-               work_order_id = ?`,
+             WHERE
+               work_order_id = ? AND technician_code = ?`,
             [
               assignment.sponsor_id,
               assignment.status,
               assignment.note,
-              assignment.scheduled, // Assuming each assignment object has 'scheduled'
-              assignment.scheduled_time, // Assuming each assignment object has 'scheduled_time'
+              assignment.scheduled,
+              assignment.scheduled_time,
               assignment.transaction_id,
-              'test', // Assuming uuid_id is a fixed value 'test'
+              assignment.uuid_id ?? 'test',
               assignment.technician_code,
               assignment.interface_number,
               assignment.work_order_id,
-              assignment?.assignment_id,
-              client_id, // WHERE condition
+              assignment.assignment_id,
+              client_id,
+              String(assignment.technician_code ?? ''),
             ],
             () => {
               // Success callback (optional, handle as needed)

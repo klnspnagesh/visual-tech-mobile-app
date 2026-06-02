@@ -8,6 +8,8 @@ import {
   ScrollView,
   ActivityIndicator,
   Pressable,
+  Switch,
+  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import {
@@ -48,6 +50,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
+import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -59,6 +62,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const [transData, setTransData] = useState([]);
   const [progress, setProgress] = useState(0);
   const [currentMode, setCurrentMode] = useState('production');
+  const [forceOffline, setForceOfflineState] = useState(isForceOffline());
   const state = UseAppContext();
   const workOrderState = WorkOrderUseContext();
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
@@ -131,9 +135,9 @@ handleIsFromPinManager(true)
   };
 
   const handleSyncOfflineTransactionsButtonClick = () => {
-    // Run uploadTransactions in the background
     setTimeout(async () => {
-      await uploadTransactions(handleSyncComplete, handleSyncInProgress);
+      await uploadTransactions();
+      handleSyncComplete();
     }, 0);
   };
 
@@ -308,6 +312,24 @@ handleIsFromPinManager(true)
               />
             </View>
           </Pressable>
+
+          {/* DEV: Simulate Offline */}
+          {__DEV__ && Platform.OS === 'ios' && (
+            <View style={[styles.firstView, forceOffline && { backgroundColor: '#fff0f0', borderColor: 'tomato' }]}>
+              <CustomText
+                txtStyle={[styles.innerTextView(fontSize), forceOffline && { color: 'tomato' }]}
+                text={forceOffline ? 'Offline Simulation ON' : 'Simulate Offline'}
+              />
+              <Switch
+                value={forceOffline}
+                onValueChange={value => {
+                  setForceOffline(value);
+                  setForceOfflineState(value);
+                }}
+                trackColor={{ false: '#ccc', true: 'tomato' }}
+              />
+            </View>
+          )}
 
           {/* VERSION */}
                 <View style={styles.versionView}>

@@ -8,6 +8,7 @@ buildscript {
         kotlinVersion = "2.0.21"
         agp_version = '8.7.0'
         coroutines_version = "1.9.0" // ✅ add this line
+        googlePlayServicesLocationVersion = "21.0.1"
     }
     repositories {
         google()
@@ -45,6 +46,12 @@ allprojects {
      
         maven { url = 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
     }
+      configurations.all {
+        resolutionStrategy {
+            force "com.google.android.gms:play-services-location:21.0.1"
+            force "com.google.android.gms:play-services-base:18.5.0"
+            force "com.google.android.gms:play-services-tasks:18.1.0"
+        }
 }
-
+}
 apply plugin: "com.facebook.react.rootproject"

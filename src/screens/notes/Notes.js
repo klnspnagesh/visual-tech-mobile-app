@@ -5,6 +5,7 @@ import {
   Text,
   StyleSheet,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import {useFocusEffect, useIsFocused} from '@react-navigation/native';
 import Strings from '../../utils/Strings';
@@ -41,6 +42,7 @@ import { useAssignmentNotes } from '../workorderdetails/WorkorderContainer/Assig
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { notes_test_ids } from '../../utils/AutomationTestId';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const Notes = ({route, navigation}) => {
   const {
@@ -68,6 +70,8 @@ const Notes = ({route, navigation}) => {
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
 
   const {fontSize, iconSize} = useFontSize();
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
   const [WoData, setWoData] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -112,18 +116,18 @@ const Notes = ({route, navigation}) => {
     if (isEdited) {
       setSelectedNoteId2(noteData?.id);
       const updatedNoteList = noteList.map(note => {
-        if (note.note_id.toString() === noteData?.id.toString()) {
+        if (MathTruncStringHandler(note.note_id) === MathTruncStringHandler(noteData?.id)) {
           return {...note, note: noteData?.note,created_date:noteData?.created_date,modified_date:noteData?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;
         }
       });
       setNoteList(updatedNoteList);
-      upsertNotesById(updatedNoteList, sono);
+      !custnotes && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setSelectedNoteId2(noteData?.id);
-      upsertNotesById([mapSourceToTarget(instantnote)], sono);
+      !custnotes && upsertNotesById([mapSourceToTarget(instantnote)], sono);
       setNoteList(prevNotes => [...prevNotes, mapSourceToTarget(instantnote)]);
       setNoteListforFilter(prevNotes => [
         ...prevNotes,
@@ -239,7 +243,7 @@ const Notes = ({route, navigation}) => {
 
   const searchFilterFunction = text => {
     const searchResults = text
-      ? [...noteList].filter(item => {
+      ? noteListforFilter.filter(item => {
           const searchKeys = [Strings.NOTE, Strings.TITLE];
           return searchKeys.some(key => {
             const itemValue =
@@ -248,8 +252,8 @@ const Notes = ({route, navigation}) => {
           });
         })
       : noteListforFilter;
-    setNoteList(searchResults);
     setSearch(text);
+    setNoteList(searchResults);
   };
 
   const getdetailspageNotes = React.useCallback(() => {
@@ -295,21 +299,20 @@ const Notes = ({route, navigation}) => {
     setSelectedNoteId2(noteObj?.id);
     if (isEdited) {
       const updatedNoteList = noteList.map(note => {
-        if (note.note_id.toString() === noteObj?.id.toString()) {
+        if (MathTruncStringHandler(note.note_id) === MathTruncStringHandler(noteObj?.id)) {
           return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;
         }
       });
       setNoteList(updatedNoteList);
-     upsertNotesById(updatedNoteList, sono);
+      !custnotes && upsertNotesById(updatedNoteList, sono);
       setNoteListforFilter(updatedNoteList);
     } else {
       setNoteList(prev => {
         const updated = [targetObj, ...prev];
 
-        // IMPORTANT: use same updated array everywhere
-        upsertNotesById(updated, sono);
+        !custnotes && upsertNotesById(updated, sono);
         setNoteListforFilter(updated);
         return updated;
       })
@@ -320,7 +323,7 @@ const Notes = ({route, navigation}) => {
   const getcustomerpageNotes = React.useCallback(() => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT * FROM note WHERE reference_id =?',
+        'SELECT * FROM note WHERE reference_id =? ORDER BY COALESCE(modified_date, created_date) DESC',
         [custNo],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -451,8 +454,8 @@ const Notes = ({route, navigation}) => {
               >
                 <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                   <Text
-                    numberOfLines={1}
-                    style={styles.custname(fontSize, isCustomerNotes)}>{`${customerName} `}</Text>
+                    numberOfLines={isLandscape ? undefined : 1}
+                    style={styles.custname(fontSize, isCustomerNotes, isLandscape)}>{`${customerName} `}</Text>
 
                   {isCustomerNotes && (<Text
                     style={styles.workOrderText(
@@ -503,8 +506,20 @@ const Notes = ({route, navigation}) => {
         )}
       </View>
       <View style={NotesStyles.flaListView}>
+        {noteList?.length === 0 && search?.length > 0 && (
+          <View style={{justifyContent: 'center', alignItems: 'center', paddingTop: 32}}>
+            <Text>No notes found</Text>
+          </View>
+        )}
         <FlatList
-          data={noteList?.sort((a, b) => b.note_id - a.note_id)}
+          data={noteList?.slice().sort((a, b) => {
+            if (custnotes) {
+              const dateA = new Date(a.modified_date || a.created_date);
+              const dateB = new Date(b.modified_date || b.created_date);
+              return dateB - dateA;
+            }
+            return b.note_id - a.note_id;
+          })}
           keyExtractor={item => item.note_id}
           initialNumToRender={noteList?.length}
           renderItem={({item}) => (
@@ -578,21 +593,17 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.WEIGHT_800,
     color: Colors.INBLACK,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
+    flexShrink: 0,
     alignItems: alignProps.ITEMSCENTER,
   }),
-  custname: (fontSize, isCustomerNotes) => ({
-    // width: (WINDOWWIDTH * 50) / 100,
+  custname: (fontSize, isCustomerNotes, isLandscape) => ({
+    maxWidth: isLandscape ? undefined : isCustomerNotes ? (WINDOWWIDTH * 70) / 100 : (WINDOWWIDTH * 80) / 100,
     fontFamily: FontsFamily.SOFIAPRO,
     fontStyle: FontStyle.NORMAL,
     fontWeight: isCustomerNotes ? FontWeight.WEIGHT_800 : '',
     color: isCustomerNotes ? Colors.INBLACK : Colors.LibText,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
-    display: 'flex',
-    flex: 0,
-    flexGrow: 0,
+    flexShrink: 1,
     alignItems: alignProps.ITEMSCENTER,
   }),
 });

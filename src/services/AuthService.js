@@ -1,4 +1,4 @@
-import ReactNativeBlobUtil from 'react-native-blob-util';
+﻿import ReactNativeBlobUtil from 'react-native-blob-util';
 import NetInfo from '@react-native-community/netinfo';
 import {
   CONTENT_TYPE,
@@ -21,10 +21,11 @@ import {
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
   BottomTabValues,
+  tableName,
+  transactionType,
 } from '../utils/constants';
 import {
   getCurrentTimeWithOffset,
-  getLoginTimeStampStorageAsync,
   saveUserInLocalStorageAsync,
 } from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
@@ -33,15 +34,12 @@ import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import moment from 'moment';
 import Environment, { jiraURL } from '../config/Environment';
-import {storeLocalDeviceAttachments} from './LocalDeviceStorage';
-import {insertAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
-import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
-import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { getAttachmentSasUrlByPathUrl } from './AttachServices';
+export { getWoAttachmentsWithLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -54,23 +52,18 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
     deviceId: inpObj?.device_id
   };
   try {
-      await addTransactionInUUID(loginData, uuidNo);
 
       const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`;
 
-     const insertTran =  await insertTransactionFun(
-        'Login',
-        'Add',
-        0,
-        network,
-        uuidNo,
-        requestUrl,
-        loginData,
-        network
-      );
-   const getTran = await getTransactionIdFun(uuidNo);
-   const updateTran = await UpdateTransactionIdInUUID(
-        getTran[0].transaction_id, uuidNo);
+    const transaction_object = {
+      table_name: tableName?.login,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuidNo,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(loginData),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
     if (network) {
       const res = await ReactNativeBlobUtil.fetch(
           APIMETHODS.GET,
@@ -82,22 +75,17 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
           },
         )
         .then(resp => resp.json())
-        .then(async resJson => {
+        .then(resJson => {
           if (resJson?.success) {
-            await UpdateTransactionFun(
-              true,
-              resJson.data?.user_id,
-              uuidNo,
-              resJson?.data ? JSON.stringify(resJson?.data) : null
-            );
-
-            await UpdateTransactionInUUID(resJson?.data,
-              resJson?.data?.transLog?.transaction_id,
-              uuidNo
-            );
+            insertTransactionFromObject({
+              ...transaction_object,
+              server_transaction_id: resJson?.data?.transLog?.transaction_id,
+              server_sync: true,
+              server_id: resJson.data?.user_id,
+              transaction_data: JSON.stringify(resJson?.data)
+            }, null);
             setToken(resJson?.data.token);
             setAuthToken(resJson?.data?.token)
-            
           }
           return resJson;
         })
@@ -1002,129 +990,6 @@ export const downloadAttachmentsAsync = async requestData => {
   }
 };
 
-export const getWoThumbnails = async woNo => {
-  try {
-         const TechncianDate = await getLoginTimeStampStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
-    let modifiedDate = ''
-    if(TechncianDate) {
-      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
-    } else {
-      modifiedDate = ""
-    }
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl + `/attachment/getthumbnails/${Number(woNo)}`; // TODO : WO should consider
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getWoOriginalImages = async woNo => {
-  try {
-         const TechncianDate = await getLoginTimeStampStorageAsync(
-      Strings.FORMATTEDLOGINDATE,
-    );
-    let modifiedDate = null
-    if(TechncianDate) {
-      modifiedDate = `?modified_date=${encodeURIComponent(TechncianDate)}`;
-    } else {
-      modifiedDate = ""
-    }
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl +
-      `/attachment/getoriginalattachment/${Number(woNo)}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getWoAttachmentLinks = async woNo => {
-  try {
-
-
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    const url =
-      Environment.middleWareUrl +
-      `/Maintenance/attachment/links?workorder_id=${Number(woNo)}`;
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers,
-    });
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-
-    throw error;
-  }
-};
-export const getMediaOriginalImg = async id => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl + `/attachment/getbyattachment_id/${Number(id)}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
@@ -1254,83 +1119,6 @@ export const getSpecificUserDetails = id => {
   });
 };
 
-// export const originalWoDownLoadAttachments = async (inputList, woId) => {
-//   try {
-//     for (const attachment of inputList) {
-//       const localFileThumbnail = await storeLocalDeviceAttachments(
-//         attachment.filename,
-//         attachment.thumbnail_content,
-//       );
-
-//       const localFileOriginal = await storeLocalDeviceAttachments(
-//         attachment?.filename?.includes('original') ? attachment?.filename : 'original_' + attachment.filename,
-//         attachment.content,
-//       );
-
-//       const attachmentsUpload = await insertAttachment(
-//         attachment,
-//         localFileThumbnail,
-//         localFileOriginal,
-//       );
-//     }
-//   } catch (error) {
-//   }
-// };
-
-
-
-export const originalWoDownLoadAttachments = async (inputList, woId) => {
-  try {
-    const updatedList = [];
-    for (const attachment of inputList) {
-      if (isVideo(attachment?.file_type)) {
-        const sasUrl = await getAttachmentSasUrlByPathUrl(attachment?.path_url, attachment.attachment_id);
-        if(!sasUrl) continue;
-        await insertAttachment(
-          attachment,
-          attachment?.path_url,
-          sasUrl,
-        );
-        // ✅ Push video attachment to updatedList before continuing
-        const updatedAttachObj = {
-          ...attachment,
-          path_url: attachment?.path_url,
-          original_path_url: sasUrl,
-        };
-        updatedList.push(updatedAttachObj);
-        continue;
-      }
-
-      const localFileThumbnail = await storeLocalDeviceAttachments(
-        attachment.filename,
-        attachment.thumbnail_content,
-      );
-
-      const localFileOriginal = await storeLocalDeviceAttachments(
-        attachment?.filename?.includes('original')
-          ? attachment?.filename
-          : 'original_' + attachment.filename,
-        attachment.content,
-      );
-
-      const attachmentsUpload = await insertAttachment(
-        attachment,
-        localFileThumbnail,
-        localFileOriginal,
-      );
-
-      const updatedAttachObj = {
-        ...attachment,
-        path_url: localFileThumbnail,
-        original_path_url: localFileOriginal,
-      };
-      updatedList.push(updatedAttachObj);
-    }
-    return updatedList;
-  } catch (error) {
-    throw error;
-  }
-};
 export const getCustOriginalEquip = async customerData => {
   try {
     if (!Array.isArray(customerData) || customerData.length === 0) {
@@ -1383,28 +1171,26 @@ export const GetLicenseKeysFromAPI = async () => {
   return data?.data;
 };
 
-// Decrypt one key
+
+
 export const DecryptLicenseKeys = async (key) => {
   const res = await fetch(
-    `${Environment.middleWareUrl}/Maintenance/decrypt`,
+    `${Environment.middleWareUrl}/Maintenance/decrypt?content=${encodeURIComponent(key)}`,
     {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
         Authorization: `Bearer ${getToken()}`,
       },
-      body: JSON.stringify({ content: key }),
     }
   );
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
-
   if (!res.ok) {
-    throw new Error(data?.reason || 'Decrypt failed');
+    let reason = 'Decrypt failed';
+    try { reason = JSON.parse(text)?.reason || reason; } catch {}
+    throw new Error(reason);
   }
-
-  return data?.data;
+  return text;
 };
 
 // Decrypt all + store

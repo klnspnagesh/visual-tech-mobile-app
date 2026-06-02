@@ -37,11 +37,16 @@ import PasswordIcon from '../../assets/Images/Password.svg';
 import { scale } from '../../utils/Responsive';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ResetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
   const {handleClearPassword, handleHideResetPin,handlePinVerification, handleUsePasswordLoginHide,
-    handleIsFromPinManager,handleEnabledTraining} = state;
+    handleIsFromPinManager} = state;
+    const setLoginDetails = useLoginDetailsStore(
+  state => state.setLoginDetails
+);
+
   const {fontSize} = useFontSize();
   const userVerifyRef = useRef({newName: '', newEmail: ''});
   const newUserPassRef = useRef({newPassword: '', confirmPassword: ''});
@@ -300,7 +305,9 @@ const isWeakPassword = (password) => {
     setShowMessage('');
     handleClearPassword();
     handleHideResetPin();
-    await handleEnabledTraining(false);
+    setLoginDetails({
+  enabled_training: false,
+});
     handleLogout();
   };
 

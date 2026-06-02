@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -45,14 +45,18 @@ import db from '../../../sqlDatabase/SqliteMainDb';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import {ActivityIndicator, Avatar} from 'react-native-paper';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
+
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
+import CustomerCreation from './CustomerCreation';
 import { isTablet } from 'react-native-device-info';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { scale } from '../../../utils/Responsive';
+import SaveSVGIcon from '../../../assets/Images/AddIcon.svg';
 
 const AllCustomers = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -68,20 +72,42 @@ const [totalCount, setTotalCount] = useState(0);
 const [hasMore, setHasMore] = useState(true);
 const [loadingMore, setLoadingMore] = useState(false);
 const [menuVisible, setMenuVisible] = useState(false);
+const [createCustomerVisible, setCreateCustomerVisible] = useState(false);
 const [searchType, setSearchType] = useState('search');
 const [onCustomerPress, setOnCustomerPress] = useState(false);
 const [hasSearched, setHasSearched] = useState(false);
   const orientation = HandleModeChange();
+  const [defaultCustomer, setDefaultCustomer] = useState(null);
+    const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
 
   const searchDebounceRef = React.useRef(null);
 const DEBOUNCE_DELAY = 1200; // ms
 
+const getDefaultCustomer = () => {
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  db.transaction(tx => {
+    tx.executeSql(
+      `SELECT * FROM customer WHERE interface_number = '*' AND sponsor_id = ? AND name ='COD'`,
+      [sponsor_id],
+      (_tx, results) => {
+        if (results.rows.length > 0) {
+          const defaultcustomerData = results.rows.item(0);
+          setDefaultCustomer(defaultcustomerData);
+        }
+      },
+      (_tx, error) => {
+        console.error('Default customer query error:', error);
+      },
+    );
+  });
+};
  const getCustomersList = async () => {
   setLoading(true);
    try {
-     const response = await getAllExistedCustomers();
-     setCustomerList(response);
-     setFilteredCustomerList(response);
+     const allExistedCustomers = await getAllExistedCustomers();
+     const removeDefault = allExistedCustomers?.filter((customer)=> customer?.interface_number !== '*')
+     setCustomerList(removeDefault);
+     setFilteredCustomerList(removeDefault);
    } catch (e) {
      console.error('Initial customer load error:', e);
    } finally {
@@ -90,6 +116,7 @@ const DEBOUNCE_DELAY = 1200; // ms
 }
 
 useEffect(() => {
+  getDefaultCustomer();
   if(!isConnected){
     getCustomersList();
   }
@@ -222,10 +249,28 @@ const loadMoreCustomers = async () => {
   };
 
   const handleCustomerPress = useCallback(
-    async item => {
-      // setLoading(true);
-      setOnCustomerPress(true);
-      let updated_customer;
+  async (item, type = '') => {
+    if (!item) return;
+    if (type === 'default') {
+      try {
+        await Promise.all([
+          saveUserInLocalStorageAsync(item?.customer_id, 'CUST_ID'),
+          saveUserInLocalStorageAsync(null, 'CONTACT_ID'),
+        ]);
+
+        route?.params?.getUserFromStorage(item);
+
+        navigation.goBack();
+      } catch (error) {
+        console.log('Default customer error:', error);
+      }
+
+      return;
+    }
+
+    setOnCustomerPress(true);
+    let updated_customer;
+    try {
       if(isConnected){
       const custResponse = await customerInsertInLocalServer(item);
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -288,16 +333,19 @@ const loadMoreCustomers = async () => {
         } catch (err) {}
       }
 
-      try {
-        const primaryById = await getCustomerPrimaryContactbyId(
-          updated_customer.customer_id,
-        );
-        const primaryContactData = primaryById[0].contact_id || [];
-        const contactToSave = primaryContactData || null;
-        await Promise.all([
-          saveUserInLocalStorageAsync(updated_customer?.customer_id, 'CUST_ID'),
-          saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
-        ]);
+      const primaryById = await getCustomerPrimaryContactbyId(
+        updated_customer.customer_id,
+      );
+
+      const contactToSave = primaryById?.[0]?.contact_id || null;
+
+      await Promise.all([
+        saveUserInLocalStorageAsync(
+          updated_customer?.customer_id,
+          'CUST_ID',
+        ),
+        saveUserInLocalStorageAsync(contactToSave, 'CONTACT_ID'),
+      ]);
 
         route?.params?.getUserFromStorage(updated_customer);
         navigation.goBack();
@@ -456,11 +504,18 @@ const loadMoreCustomers = async () => {
         <View style={styles.addcust}>
           <Text style={styles.addcustText(fontSize)}>Add Customer</Text>
         </View>
-        <View style={styles.preogressIndicator}>
-          {onCustomerPress &&
+        {/* <View style={styles.preogressIndicator} /> */}
+        <Pressable
+          onPress={() => setCreateCustomerVisible(true)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={styles.plusIconWrapper}
+        >
+          {onCustomerPress ? (
             <ActivityIndicator size="small" color={Colors.blue7} />
-          }
-        </View>
+          ) : (
+            <SaveSVGIcon width={closeIconSize} height={closeIconSize} />
+          )}
+        </Pressable>
       </View>
 
       <View style={styles.blueLine} />
@@ -486,27 +541,7 @@ const loadMoreCustomers = async () => {
     />
   </View>
 
-  {/* Filter icon */}
-  {/* <Pressable onPress={openSearchModal} style={styles.iconWrapper}>
-    <Icon name="options-outline" size={26} color={Colors.black} />
-  
-  </Pressable> */}
-
-  {/* Search button */}
-  {/* <Pressable
-    testID={WorkOrderTestIds.allCustSearchButton}
-    onPress={() => getCustomerOnSearch(searchTerm)}
-    disabled={custSearchLoad}
-    style={styles.searchBtnWrapper}
-  >
-    <View style={styles.searchButton}>
-      {!custSearchLoad ? (
-        <Text style={styles.searchButtonText}>Search</Text>
-      ) : (
-        <ActivityIndicator size="small" color={Colors.white} />
-      )}
-    </View>
-  </Pressable> */}
+ 
 </View>
 
       {custSearchLoad ? (
@@ -552,6 +587,25 @@ ListFooterComponent={
         searchOptions={CustomerSearchOptions}
         selectedOption={searchType}
       /> */}
+      <CustomerCreation
+        visible={createCustomerVisible}
+        onClose={() => setCreateCustomerVisible(false)}
+        onSave={async (data) => {
+          setCreateCustomerVisible(false);
+          const customerObj = {
+            ...(defaultCustomer || {}),
+            customer_id: defaultCustomer?.customer_id,
+            name: data.customerName,
+            address: data.address,
+          };
+          await Promise.all([
+            saveUserInLocalStorageAsync(defaultCustomer?.customer_id, 'CUST_ID'),
+            saveUserInLocalStorageAsync(null, 'CONTACT_ID'),
+          ]);
+          route?.params?.getUserFromStorage(customerObj);
+          navigation.goBack();
+        }}
+      />
     </View>
   );
 };
@@ -568,12 +622,17 @@ const styles = StyleSheet.create({
   iconView: {
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    padding: 5,
   },
   addcust: {
     flex: 1,
     marginTop: 1,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
+    borderRadius: 8,
+    marginHorizontal: 6,
+    paddingVertical: 4,
   },
   addcustText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
@@ -642,12 +701,6 @@ searchInputWrapper: {
     backgroundColor: Colors.tochableColor ,
     height:30,width:30
   },
-  // nameText: {
-  //   fontWeight: '600',
-  //   color: '#222',
-  //   marginLeft: 5,
-  //   flexShrink: 1,
-  // },
   avatarView: {
     flex: 1,
     padding: 3,
@@ -688,8 +741,52 @@ searchInputStyle: {
 searchBtnWrapper: {
   marginLeft: 6,
 },
+defaultCustomerView: {
+borderWidth:1.5,
+marginTop:scale(4),
+flexDirection:'row',
+borderColor:Colors.blue7,
+padding:scale(2),
+//  paddingTop: scale(20),
+borderRadius:8,
+width:'95%',
+overflow:'hidden',
+},
+ribbon: {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  backgroundColor: Colors.blue7,
+  paddingHorizontal: 8,
+  height: 20,
+  justifyContent: 'center',
+  borderBottomLeftRadius: 4,
+},
+ribbonBody: {
+  justifyContent: 'center',
+  alignItems: 'center',
+},
+ribbonText: {
+  color: Colors.white,
+  fontSize: FontsValues.FONTSIZE13,
+  fontFamily: FontsFamily.SOFIAPROMEDIUM,
+  letterSpacing: 1,
+  paddingRight: 4,
+},
 custCardTextView:(orientation)=>({
 marginTop: 5,width: !isTablet() ? orientation === Varaitions.LANDSCAPE? '94%': '89%': '95%',
-})
+}),
+leftSection: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  flex: 1,
+},
+plusIconWrapper: {
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderRadius: 8,
+  padding: 5,
+},
+
 });
  

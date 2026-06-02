@@ -213,14 +213,7 @@ const loadMore = () => {
         />
       </View>
 
-      {Loading ? (
-        <View style={styles.loaderContainer}>
-          <Animated.View style={{ transform: [{ rotate: spin }] }}>
-            <Icon name="settings-sharp" size={55} color={Colors.blue7} />
-          </Animated.View>
-          <Text style={styles.loaderText}>Loading Parts...</Text>
-        </View>
-      ) : (
+      <View style={styles.listWrapper}>
         <PartsList
         data={filteredData}
         setFilteredData={setFilteredData}
@@ -231,7 +224,15 @@ const loadMore = () => {
           loadMore={loadMore}        
           loadingMore={loadingMore} 
         />
-      )}
+        {Loading && (
+          <View style={[StyleSheet.absoluteFillObject, styles.loaderContainer]}>
+            <Animated.View style={{ transform: [{ rotate: spin }] }}>
+              <Icon name="settings-sharp" size={55} color={Colors.blue7} />
+            </Animated.View>
+            <Text style={styles.loaderText}>Loading Parts...</Text>
+          </View>
+        )}
+      </View>
 
       {filterModal && (
         <PartsFilterModal
@@ -247,8 +248,11 @@ export default PartsScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#fff' },
-  loaderContainer: {
+  listWrapper: {
     flex: 1,
+  },
+  loaderContainer: {
+    backgroundColor: '#fff',
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
   },

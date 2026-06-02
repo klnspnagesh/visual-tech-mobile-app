@@ -779,13 +779,18 @@ const navigateToCommuncation = () => {
       </Pressable>
     )}
 
-          <Pressable
+          <Pressable 
+            testID={isInMemoryBoard 
+    ? customer_test_ids.customer_blue_memory_board 
+    : customer_test_ids.customer_memory_board}
+  accessibilityLabel={isInMemoryBoard 
+    ? customer_test_ids.customer_blue_memory_board 
+    : customer_test_ids.customer_memory_board}
+    accessible={true}
             onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
             {isInMemoryBoard ? (
               <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={customer_test_ids.customer_blue_memory_board}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_blue_memory_board} />
+                />
             ) : (
               <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
                 testID={customer_test_ids.customer_memory_board}
@@ -866,12 +871,12 @@ const navigateToCommuncation = () => {
         {/* Address */}
         {isAddressVisible && name && address?.trim() !== '' && (
           <Text style={styles.addressView(fontSize)}>
-            {address}
+            {`${address}\n${item?.state?.trim()} ${item?.city} ${item?.zip_code} ${item?.country}`}
           </Text>
         )}
 
         {/* Full Address */}
-        <View
+        {/* <View
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
@@ -881,7 +886,7 @@ const navigateToCommuncation = () => {
           <Text style={styles.addressView(fontSize)}>
             {getAddress(item)}
           </Text>
-        </View>
+        </View> */}
 
           <DynamicTagRow
             tags={equipTags}

@@ -81,7 +81,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
     { id: 20, title: 'Division', content: allTablesData.division },
     { id: 21, title: 'Work Order Type', content: allTablesData.work_order_type },
     { id: 22, title: 'master_Form', content: allTablesData?.master_form },
-    { id: 23, title: 'call_Type', content: allTablesData?.calltype },
+    { id: 23, title: 'call Type', content: allTablesData?.calltype },
     { id: 24, title: 'browse', content: allTablesData?.browse },
     { id: 25, title: 'reason', content: allTablesData?.reason },
     { id: 26, title: 'Recent View', content: allTablesData?.recent_view },
@@ -95,7 +95,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
   const titleImageMap = {
   'Attachment': AttachContentIcon,
   'browse': BrowseIcon,
-  'call_Type': PhoneIcon,
+  'call Type': PhoneIcon,
   'Customer': UserCircleIcon,
   'Contact': ContactsIcon,
   'Division': DivisionIcon,

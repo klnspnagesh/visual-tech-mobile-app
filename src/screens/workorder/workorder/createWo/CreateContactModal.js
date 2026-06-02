@@ -34,7 +34,7 @@ import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
 import { launchImageLibrary } from 'react-native-image-picker';
 import InternetConnectionCheck from '../../../../components/molecules/InternetConnectionCheck';
-import { DbContactSave } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
+import { DbContactSave, getContactByContactId } from '../../../../sqlDatabase/LocalDbComponents/DbContactSave';
 import {
   parsePhoneNumberFromString,
   isValidPhoneNumber,
@@ -56,13 +56,14 @@ import {
   PREFERENCES,
   referenceType,
   Varaitions,
+  tableName,
 } from '../../../../utils/constants';
 import { getSponsorCountry } from '../../../../services/LocalStorage';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getImageUri } from '../workOrderUtils/WorkOrderUtils';
 import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
-import UserAvatar from 'react-native-user-avatar';
+import {Avatar} from 'react-native-paper';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 
 const CancelIcon = require('../../../../assets/Images/AddMain.png');
@@ -72,10 +73,11 @@ import SaveSVGIcon from '../../../../assets/Images/save.svg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from '../../../../services/uuidOperations';
-import { getTransactionIdFun, insertTransactionFun, UpdateTransactionFun } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { insertTransactionFromObject, priorityValc } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import Environment from '../../../../config/Environment';
 import debounce from 'lodash.debounce';
 import { getCustDeatils } from '../../../../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import AttachmentDeleteModal from '../../modals/wolistimagemodal/AttachmentDeleteModal';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
@@ -98,6 +100,7 @@ const CreateContactModal = ({
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
+  const upsertContactById = useWorkOrderListStore(state => state.upsertContactById);
   const [loading, setLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -283,6 +286,10 @@ const CreateContactModal = ({
     try {
       const validate = handleValidation();
       if (!validate) return;
+      let existed_uuid = ''
+      if(editData?.contact_id){
+        existed_uuid = await getContactByContactId(editData?.contact_id);
+      }
       const uuidNo = await generateUuiduuidv4();
       const rawTelephone = phNum.replace(/[^\d]/g, '');
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
@@ -290,7 +297,7 @@ const CreateContactModal = ({
         device_local_db_id: 0,
         device_id: referenceType.device_id,
         action: APIMETHODS.POST,
-        uuid: uuidNo,
+        uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
         customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
         contact_id: editData?.contact_id ? editData.contact_id : 0,
@@ -305,26 +312,22 @@ const CreateContactModal = ({
         customer_interface_number: String(custDetails?.interface_number),
       };
       const network = await InternetConnectionCheck();
-      const Type = custdata.contact_id === 0 ? 'Add' : 'Edit';
+      const actionType = custdata.contact_id === 0 ? 'Add' : 'Edit';
 
       setLoading(true);
       let responseData;
       try {
-        await addTransactionInUUID(custdata, uuidNo);
 
         const requestUrl = `${Environment.ninePackUrl}/customer/contact/add`;
-        await insertTransactionFun(
-          'contact',
-          Type,
-          0,
-          network,
-          uuidNo,
-          requestUrl,
-          custdata,
-          network
-        );
-        const transId = await getTransactionIdFun(uuidNo);
-        await UpdateTransactionIdInUUID(transId[0].transaction_id, uuidNo);
+        const transaction_object = {
+          table_name: tableName?.contact,
+          transaction_type: actionType,
+          server_sync: false,
+          client_id: editData?.contact_id ? existed_uuid : uuidNo,
+          request_uri: requestUrl,
+          transaction_data: JSON.stringify(custdata),
+          priority: priorityValc(actionType),
+        }
 
         if (network) {
           try {
@@ -332,22 +335,18 @@ const CreateContactModal = ({
             if (responseData?.success) {
               custdata.contact_id = responseData?.data?.contact_id;
               custdata.name = responseData?.data?.name;
-
-              await UpdateTransactionFun(
-                true,
-                responseData?.data?.contact_id
-                  ? Number(responseData?.data?.contact_id)
-                  : 0,
-                uuidNo,
-                responseData?.data ? JSON.stringify(responseData?.data) : null
-              );
-
-              await UpdateTransactionInUUID(
-                responseData?.data,
-                transId[0].transaction_id,
-                uuidNo
+              await insertTransactionFromObject(
+                {
+                  ...transaction_object,
+                  server_transaction_id: responseData?.mobileTranslog?.transaction_id,
+                  server_sync: true,
+                  server_id: responseData?.data?.contact_id,
+                  interface_number: responseData?.data?.interface_number,
+                },
+                 null
               );
             } else {
+              await insertTransactionFromObject(transaction_object, null);
               throw new Error('Failed to save contact on the server.');
             }
           } catch (apiError) {
@@ -355,9 +354,10 @@ const CreateContactModal = ({
           }
         } else {
           try {
-            const getmaxContactId = await getContactId();
+            insertTransactionFromObject(transaction_object, null);
+            // const getmaxContactId = await getContactId();
             custdata.contact_id =
-              custdata.contact_id || getmaxContactId?.data || 0;
+              custdata.contact_id || transaction_object?.client_id || 0;
             responseData = {
               success: true,
               data: custdata,
@@ -374,7 +374,7 @@ const CreateContactModal = ({
               picture: custdata?.picture ? stripBase64Prefix(custdata?.picture) : null,
             },
             custdata.contact_id,
-            Type
+            actionType
           );
           if (setPrimaryContact) {
             setPrimaryContact(responseData?.data);
@@ -383,10 +383,9 @@ const CreateContactModal = ({
           console.error('💾 Local DB Save Error:', dbError);
         }
 
-        setNewContact({
-          ...custdata,
-          telephone: phNum,
-        });
+        const resolvedName = `${firstName} ${lastName}`.trim();
+        setNewContact({ ...custdata, telephone: phNum });
+        upsertContactById({ ...custdata, telephone: phNum, name: resolvedName }, null);
         resetFields();
         if (!setPrimaryContact) {
           closeModalAndNavigateBack();
@@ -456,11 +455,20 @@ const CreateContactModal = ({
     editData?.note,
   ]);
 
-  const getAvatarInitials = (item) => {
-    return item?.name?.trim()
-      ? item.name
-      : `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+      const getAvatarInitials = (item) => {
+    let name = item?.name?.trim();
+    if (!name) {
+      name = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+    }
+    if (!name) return '';
+    const parts = name.split(/\s+/);
+    const initials =
+      parts.length > 1
+        ? `${parts[0][0]}${parts[1][0]}`
+        : parts[0].substring(0, 2);
+    return initials.toUpperCase();
   };
+
 
   const resetFields = () => {
     setFirstName('');
@@ -564,7 +572,7 @@ const CreateContactModal = ({
   const fetchAndSetPreferences = async type => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.Contact);
-
+console.log('Fetched preferences for Contact:', response);
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
         console.warn('No preferences found for equipment.');
@@ -573,6 +581,7 @@ const CreateContactModal = ({
       let parsed;
       try {
         parsed = JSON.parse(raw);
+        console.log('Parsed contact_preferences:', parsed);
       } catch (err) {
         console.error('Failed to parse contact_preferences JSON:', err);
         return;
@@ -667,6 +676,11 @@ const CreateContactModal = ({
 
   const getFieldReq = (fieldName, defaultLabel) => {
     return handlerequiredField(fieldName, true)?.required || defaultLabel;
+  };
+
+  const getFieldMaxLength = (fieldName, defaultValue) => {
+    const field = showHideFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultValue;
   };
 
   const firstInputRef = React.useRef(null);
@@ -772,11 +786,11 @@ const CreateContactModal = ({
       );
     } else if (editContactModal) {
       avatarView = (
-        <UserAvatar
+        <Avatar.Text
           size={70}
-          name={getAvatarInitials(editData)}
-          bgColor="#dddddd"
-          textColor="black"
+          label={getAvatarInitials(editData)}
+          style={{ backgroundColor: '#dddddd' }}
+          labelStyle={{ color: 'black' }}
         />
       );
     } else {
@@ -922,6 +936,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleFirstNameChange}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME, 50)}
                         />
                       }
 
@@ -941,6 +956,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleLastNameChange}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTLASTNAME, 50)}
                         />
                       }
 
@@ -974,7 +990,7 @@ const CreateContactModal = ({
                               <Text style={{ color: 'red' }}> *</Text>
                             ) : null
                           }
-                          maxLength={14}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE, 14)}
                           errorBorder={validationErrors.PhoneErr}
                           onChangeText={(text) => {
                             setPhNum(text);
@@ -1010,6 +1026,7 @@ const CreateContactModal = ({
                           handleDisabledField={handleDisabledField}
                           isFieldVisible={isFieldVisible}
                           onChangeText={handleEmail}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL, 100)}
                             onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });
@@ -1034,6 +1051,7 @@ const CreateContactModal = ({
                           isFieldVisible={isFieldVisible}
                           onChangeText={handledescription}
                           counter={true}
+                          maxLength={getFieldMaxLength(ORIGINALCONTACTMASTERFIELDS.CONTACTNOTE, 1000)}
                           onFocus={()=>{
                             setTimeout(()=>{
                               scrollRef.current?.scrollToEnd({ animated: true });

@@ -69,6 +69,8 @@ import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import ContactDeleteModal from '../../workorderdetails/modals/ContactDeleteModal';
 import ContactCard from '../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import CreateWoSaveDiscardModal from '../../workorder/workorder/modals/CreateWoSaveDiscardModal';
+import { openMapsWithPriority } from '../../../components/molecules/MapUtil';
+import MapModal from '../../../components/molecules/MapModal';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
 import { getCitiesByStateId, getStatesByCountry, loadAllDropdownData } from '../../equipment/components/EquipDropDownAPI';
 import WorkOrderErrorModal from '../../workorder/workorder/modals/WorkOrderErrorModal';
@@ -116,6 +118,8 @@ const CustomerEditScreen = ({route, navigation}) => {
   const [contactDeleteModal, setContactDeleteModal] = useState(false);
   const [dataChanged, setdataChanged] = useState(false);
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [mapLocation, setMapLocation] = useState(null);
 
   // ✅ Dropdown Data
   const [countryArry, setCountryArry] = useState([]);
@@ -275,24 +279,24 @@ const CustomerEditScreen = ({route, navigation}) => {
  const handleAddDateConfirm = date => {
   const formattedDate = new Intl.DateTimeFormat('en-US').format(date);
 
-  const field = custAdditionalFields[selectedAddFieldDate?.index];
-
-  const updatedFields = custAdditionalFields.map((field, i) =>
-    i === selectedAddFieldDate?.index
+  const updatedFields = custAdditionalFields.map(field =>
+    field.field_id === selectedAddFieldDate?.field_id
       ? { ...field, value: formattedDate }
       : field
   );
 
+  const updatedField = updatedFields.find(f => f.field_id === selectedAddFieldDate?.field_id);
+
   setcustAdditionalFields(updatedFields);
 
-  if (field?.name) {
+  if (updatedField?.name) {
     setValidationErrors(prev => ({
       ...prev,
-      [field.name]: false,
+      [updatedField.name]: false,
     }));
 
     setModalErrors(prev =>
-      prev.filter(k => k !== field.name)
+      prev.filter(k => k !== updatedField.name)
     );
   }
 
@@ -302,7 +306,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
 
   const getSelectedFieldDate = () => {
-    const rawValue = custAdditionalFields?.[selectedAddFieldDate?.index]?.value;
+    const rawValue = custAdditionalFields?.find(f => f.field_id === selectedAddFieldDate?.field_id)?.value;
     if (rawValue) {
       const [month, day, year] = rawValue.split('/').map(Number);
       const parsedDate = new Date(year, month - 1, day);
@@ -416,6 +420,7 @@ const renderItemFun = ({ item, index }) => {
       multiline={multiline}
       keyboardType={keyboardType}
       isDisabled={isDisabled}
+      maxLength={item?.characterlength ? Number(item.characterlength) : 100}
     />
   );
 
@@ -815,6 +820,11 @@ const fetchFormattedPhone = async (contactList) => {
     );
   };
 
+  const getFieldCharLength = (fieldName, defaultLength) => {
+    const field = showHideFields?.find(item => item?.master_field === fieldName);
+    return field?.characterlength ? Number(field.characterlength) : defaultLength;
+  };
+
   const filteredAdditionalFields = custAdditionalFields?.filter((field)=>(
     field?.additional === true && (field?.edit === true || field?.view === true)
   ));
@@ -943,6 +953,57 @@ const fetchFormattedPhone = async (contactList) => {
 
   const zIndexHandler = id => (activeDropdownId === id ? 999 : 0);
 
+  const handleMaps = async () => {
+    const location = await openMapsWithPriority({
+      workOrderData: customerData,
+    });
+    if (location) {
+      setMapLocation(location);
+      setMapModalVisible(true);
+    }
+  };
+
+  const handleMapSave = ({ city, state, zip, address, country }) => {
+    setCustomerData(prev => ({
+      ...prev,
+      city: city || '',
+      state: state || '',
+      zip_code: zip || '',
+      address: address || '',
+      country: country || '',
+    }));
+    const matchedCountry = country
+      ? countryArry?.find(c => c.country_name?.toLowerCase() === country.toLowerCase())
+      : null;
+    setCountryTypeObj(matchedCountry || {});
+    setStateTypeObj({});
+    setCityTypeObj({});
+    setValidationErrors(prev => ({
+      ...prev,
+      city: false,
+      state: false,
+      zip_code: false,
+      address: false,
+      country: false,
+    }));
+    setdataChanged(true);
+    setMapModalVisible(false);
+  };
+
+  const locationIcon = () => {
+    return (
+      <Pressable
+        onPress={handleMaps}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+        <Icon
+          name={'location-outline'}
+          size={increaseIconSize(IconSizes.SEMISMALL, iconSize)}
+          color={'black'}
+        />
+      </Pressable>
+    );
+  };
+
   const dateIcon = () => {
     return (
         <Icon
@@ -1037,11 +1098,9 @@ const fetchFormattedPhone = async (contactList) => {
                         <CustomTextInputField  
                           placeholder={'Please enter customer name'}
                           placeholderTextColor={Colors.black}
-                          editable={!Boolean(activeDropdownId)}
+                          editable={customerData?.name !== 'COD' && !activeDropdownId}
                           value={customerData?.name}
-                            onChangeText={(text) =>
-                              handleInputChange(text, 'name')
-                            }
+                          onChangeText={customerData?.name === 'COD' ? 'COD' : (text) => handleInputChange(text, 'name')}
                           returnKeyType="done"
                           label='Customer Name'
                             required={isFieldRequired(
@@ -1049,7 +1108,8 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.name}
                 preferancesVisibilty={isCustomerNameFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}/>
+                isDisabled={customerData?.name === 'COD' || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME, 100)}/>
               )}
 
               <View>
@@ -1073,7 +1133,8 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.telephone}
                 preferancesVisibilty={isPhoneNumFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}/>
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE, 14)}/>
                 )}
               </View>
 
@@ -1095,58 +1156,37 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.email}
                 preferancesVisibilty={isEmailFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}/>
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}
+                maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL, 100)}/>
                 )}
 
                 {/* Address */}
                 {isAddressFieldVisible && (
-                   <CustomTextInputField  
+                  <Pressable
+                    onPress={handleMaps}
+                    disabled={Boolean(activeDropdownId)}
+                  >     
+                   <CustomTextInputField
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
-                          editable={!Boolean(activeDropdownId)}
+                          editable={false}
                           value={customerData?.address || ''}
                           onChangeText={text => handleInputChange(text, 'address')}
                           label={handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)?.name ||
-                         'Address'}  leftIconRequire={true}
-                          LogoComponent={PersonsIcon}
+                         'Address'}
+                          rightIconRequire={true}
+                          LogoComponent={locationIcon}
                           required={isFieldRequired(
                   ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
                 )}
                 errorBorder={validationErrors.address}
                 preferancesVisibilty={isAddressFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}/>
+                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}
+                onPress={handleMaps}
+                />
+                </Pressable>
                 )}
 
-                {/* Country
-                {isCustCountryFieldVisible && (
-                    <CustomSearchDropdown
-                      isLabelRequired={true}
-                      ref={dropdownRefs.country}
-                      data={countryArry}
-                      dropDownLabel={
-                        handleMatchedMasterField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)?.name ||
-                        'Country'
-                      }
-                      dropdownIdLabel={'country_name'}
-                      dropdownNameLabel={'country_name'}
-                      isHighlight={validationErrors.country}
-                      isRequired={isFieldRequired(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)}
-                      value={CountryTypeObj?.country_name || customerData?.country}
-                      placeholder={'Country'}
-                      activeDropdownId={activeDropdownId}
-                      setActiveDropdownId={setActiveDropdownId}
-                      openAbove={openAboveMap['Country']}
-                      onDropDownActive={label => {
-                        handleBgColorForDropDown(label);
-                        if (!label) setDropdownScrollDisable(false);
-                        handleDropdownOpen(label, dropdownRefs.country);
-                      }}
-                      onItemSelect={handleCountrySelect}
-                      pointerEvents={Boolean(activeDropdownId)}
-                      dropdownMargin={8}
-                      isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERCOUNTRY)}
-                    />
-                )} */}
                
                 {/* City */}
                 {isCustCityFieldVisible && (
@@ -1328,6 +1368,15 @@ const fetchFormattedPhone = async (contactList) => {
           {/* <View style={{marginBottom:20}} /> */}
         </View>
       {/* </ScrollView> */}
+
+      {mapModalVisible && (
+        <MapModal
+          visible={mapModalVisible}
+          location={mapLocation}
+          onMapSave={handleMapSave}
+          onClose={() => setMapModalVisible(false)}
+        />
+      )}
 
       {editContactModal && <CreateContactModal
         handleModalContact={() => {

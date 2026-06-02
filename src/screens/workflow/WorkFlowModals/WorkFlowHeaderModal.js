@@ -27,7 +27,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import SharingOptionsModal from '../../workorder/workorder/modals/SharingOptionsModal';
 import CryptoJS from 'crypto-js';
-import Environment from '../../../config/Environment';
+import Environment, { secretKeys } from '../../../config/Environment';
 
 import ShareIcon from '../../../assets/Images/share.svg';
 import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
@@ -116,14 +116,21 @@ const WorkFlowHeaderModal = ({
     }
   }, [title]);
 
+
+  const handleSharePress = async item => {
+  await shareOptionModalFun(item);
+  handleWorkFlowHeaderModal();
+};
+
   const shareOptionModalFun = async item => {
     const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
     const company =  useLoginDetailsStore.getState()?.[Strings.COMPANYID];
     const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
 
-const pdfSecretPin = getLicense('pdF_SECRET_PIN');
-    const secretKeyforPin = pdfSecretPin;
+// const pdfSecretPin = getLicense('pdF_SECRET_PIN');
+   const secretKeyforPin = secretKeys?.secretPin;
+    // const secretKeyforPin = pdfSecretPin;
 
     const encryptedPin = CryptoJS.AES.encrypt(
       Password,
@@ -194,6 +201,20 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                     </View>
                   )
                 }
+                   <Pressable
+                testID={workflows_test_ids.workflow_share}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_share}
+                  onPress={() => {
+                    shareOptionModalFun(item);
+                    handleWorkFlowHeaderModal();
+                  }}>
+                  <View style={ToggleSwitchStyles.headerModal}>
+                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
+                    <Text style={styles.shareText(fontSize)}>Share</Text>
+                  </View>
+                </Pressable>
+
 
                 <View
                   style={ToggleSwitchStyles.headerModal}
@@ -265,20 +286,7 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
                   </Pressable>
                 </View>
 
-                <Pressable
-                testID={workflows_test_ids.workflow_share}
-                accessible={true}
-                accessibilityLabel={workflows_test_ids.workflow_share}
-                  onPress={() => {
-                    shareOptionModalFun(item);
-                    handleWorkFlowHeaderModal();
-                  }}>
-                  <View style={ToggleSwitchStyles.headerModal}>
-                    <ShareIcon width={iconSizeValue} height={iconSizeValue} />
-                    <Text style={styles.shareText(fontSize)}>Share</Text>
-                  </View>
-                </Pressable>
-
+             
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({
@@ -302,13 +310,6 @@ const pdfSecretPin = getLicense('pdF_SECRET_PIN');
           </View>
         </Pressable>
 
-        {/* <AddWorkFlowModal
-        handleAddWorkFlowModal={() => SetAddWorkFlowModalVisible(false)}
-        handleAddWorkFlowCloseModal={AddWorkFlowModalVisible}
-        handleWorkFlowHeaderModal={handleWorkFlowHeaderModal}
-        navigation={navigation}
-        route={route}
-      /> */}
       </Modal>
       {workFlowStatusModalVisible && <WoStatusUpdateModal
         modalVisible={workFlowStatusModalVisible}

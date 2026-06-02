@@ -15,7 +15,7 @@ import {
   ModalPositions,
 } from '../../utils/Values';
 import { isTablet } from 'react-native-device-info';
-import { workflows_test_ids } from '../../utils/AutomationTestId';
+import { update_modal_test_ids, workflows_test_ids } from '../../utils/AutomationTestId';
 
 const CameraModal = ({
   handleCameraModal,
@@ -100,9 +100,9 @@ const device = cameraFlip ? frontCamera : backCamera;
                 };
                 await takePicture(imageData);
               })
-              .catch(err => { });
+              .catch(() => { setloading(false); });
           })
-          .catch(error => {});
+          .catch(() => { setloading(false); });
       } catch (error) {
         console.error('Error capturing photo:', error);
       } finally {
@@ -135,7 +135,8 @@ const device = cameraFlip ? frontCamera : backCamera;
             outputOrientation="preview"
             zoom={1}
           />
-         <Pressable
+         <Pressable 
+         testID={update_modal_test_ids.cancel} accessible={true} accessibilityLabel={update_modal_test_ids.cancel}
     style={styles.closeButton}
     onPress={() => {
       setcameraSwitch(false);

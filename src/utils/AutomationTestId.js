@@ -68,10 +68,12 @@ export const equipment_test_ids = {
   add_fields_equipment_date: 'add_fields_equipment_date',
   equipment_memory_board_preview: 'equipment_memory_board_preview',
   equipment_add_to_memory_board: 'equipment_add_to_memory_board',
+  equipment_add_to_memory_board_blue: 'equipment_add_to_memory_board_blue',
   equipment_back_icon: 'equipment_back_icon',
   equipment_info_overlay: 'equipment_info_overlay',
   equipment_icon: 'equipment_icon',
   equipment_create:'equipment_create',
+  equipment_add_tag: 'equipment_add_tag',
 }
  
  
@@ -126,6 +128,7 @@ export const workflows_test_ids = {
   workflow_add_equipment: 'workflow_add_equipment',
   workflow_memory_board_preview: 'workflow_memory_board_preview',
   workflow_memory_board_add: 'workflow_memory_board_add',
+  workflow_memory_board_save_button: 'workflow_memory_board_save_button',
   workflow_form: 'workflow_form',
   workflow_timer_button: 'workflow_timer_button',
   workflow_title: 'workflow_title',
@@ -139,9 +142,8 @@ export const workflows_test_ids = {
  
 export const login_test_ids = {
   user_name_input: 'login_user_name_input',
-  password_input: 'login_password_input',
+  password_input: 'login_password_input', 
   nine_pack_logo: 'login_nine_pack_logo',
-  password_input_1 : 'passwordInput1',
 };
  
 export const notes_test_ids = {
@@ -200,3 +202,8 @@ export const labor_test_ids = {
   labor_details_add_parts: 'labor_details_add_parts_button',
   labor_details_miscellaneous: 'labor_details_miscellaneous_button',
 };
+
+export const update_modal_test_ids = {
+navigate_to: 'navigate_to',
+cancel:'cancel',
+}

@@ -59,6 +59,7 @@ const WoStatusUpdateModal = ({
   assignmentId,
   handleNewStatusPush,
   handleWorkFlowHeaderModal,
+  onGoToWorkflow,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const [allStatus, setallStatus] = useState([]);
@@ -157,8 +158,9 @@ const WoStatusUpdateModal = ({
           setLoading(false);
         } else {
           handleCloseModal();
-          handleWorkFlowHeaderModal();
+          handleWorkFlowHeaderModal?.();
           handleModal(!modalVisible);
+          onGoToWorkflow?.();
           EventRegister.emit(
             'EventListener for work order status change',
             newstatus,

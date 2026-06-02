@@ -38,12 +38,39 @@ export const storeLocalDeviceAttachments = async (
   }
 };
  
+export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) => {
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+  const folderPath = `${baseDir}/ninepack`;
+  await RNFS.mkdir(folderPath);
+  const filePath = `${folderPath}/${fileName}`;
+  const exists = await RNFS.exists(filePath);
+  if (!exists) {
+    await RNFS.downloadFile({ fromUrl: thumbSasUrl, toFile: filePath }).promise;
+  }
+  return filePath;
+};
+
+export const downloadAttachmentToCache = async (sasUrl, fileName) => {
+  const baseDir =
+    Platform.OS === 'android'
+      ? RNFS.ExternalDirectoryPath
+      : RNFS.DocumentDirectoryPath;
+  const folderPath = `${baseDir}/ninepack`;
+  await RNFS.mkdir(folderPath);
+  const filePath = `${folderPath}/${fileName}`;
+  const exists = await RNFS.exists(filePath);
+  if (!exists) {
+    await RNFS.downloadFile({ fromUrl: sasUrl, toFile: filePath }).promise;
+  }
+  return filePath;
+};
 
 export const ReadFilesFromLocalStorage = async filepath => {
   try {
-    // Remove file:// prefix if present
 
-    // Decode any %20 etc.
     let localPath = decodeURIComponent(filepath);
     localPath = filepath.startsWith('file://')
       ? filepath.replace('file://', '')

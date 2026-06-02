@@ -40,10 +40,10 @@ import {
 import Strings from '../../utils/Strings';
 import {
   checkForExistedTransaction,
-  getTransactionIdFun,
-  insertTransactionFun,
-  UpdateReqBodyInTransaction,
+  insertTransactionFromObject,
+  priorityValc,
   UpdateReqBodyInTransactionBasedOnClientId,
+  updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted,
 } from '../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import DraggableFlatList from 'react-native-draggable-flatlist';
 import {
@@ -53,6 +53,8 @@ import {
   action,
   notesTagsTypes,
   referenceType,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import { WorkFlowModalStyles } from './WorkFlowModals/WorkFlowModalStyles';
 import Colors from '../../utils/Colors';
@@ -102,7 +104,7 @@ import Environment from '../../config/Environment';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import Search from '../workorder/search/Search';
 import { useWorkflowContext } from './WorkflowContext';
-import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathTruncHandler';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
@@ -313,7 +315,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
       db.transaction(function (tx) {
         tx.executeSql(
-          'SELECT * FROM work_Flows WHERE sponsor_id= ? ORDER BY workflow_name COLLATE NOCASE ASC',
+          'SELECT *, TRIM(workflow_name) AS workflow_name FROM work_Flows WHERE sponsor_id= ? ORDER BY TRIM(workflow_name) COLLATE NOCASE ASC',
           [loggedInSponsor],
           (_, results) => {
             const rows = results.rows;
@@ -419,14 +421,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
       // 1️⃣ Collect workflow IDs to remove
       const removeIds = willBeRemovedWorkflows?.map(
-        (w) => MathTruncHandler(w.work_order_workflow_id)
+        (w) => MathTruncStringHandler(w.work_order_workflow_id)
       );
 
       // 2️⃣ Handle removal operations (DB cleanup / sync)
       // const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const removalPromises = willBeRemovedWorkflows.map(async (workflow, index) => {
         const uuidNO = await generateUuidGlobal();
-         forEachRemoveWorkflows(workflow, uuidNO);
+        await forEachRemoveWorkflows(workflow, uuidNO);
       });
       await Promise.all(removalPromises);
 
@@ -450,10 +452,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     } else {
       const result = await insertDataOffline(selectedWorkflows, sono, user);
       newWorkflowIds = result?.newWorkflowIds || [];
+      workflowResponse = result?.response || null;
     }
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
       const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(Number(sono), {
+        getWoStatsBasedOnId(MathTruncStringHandler(sono), {
         workflow: true,
         ...(removeIds.length > 0 && { attachment: true }),
       });
@@ -503,7 +506,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           uuid: await generateUuidGlobal(),
           reference_type: notesTagsTypes.work_order_work_flow,
           data: {
-            workorder_id: wono,
+            workorder_id: MathTruncHandler(wono),
             workflows: [],
             line_numbers: [],
           },
@@ -529,28 +532,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           let hasErrors = false;
           let response
         if (request_body?.data?.workflows.length > 0) {
-           addTransactionInUUID(request_body, request_body?.uuid);
-           insertTransactionFun(
-            'work_order_workflow',
-            'Add',
-            0,
-            false,
-            request_body?.uuid,
-            requestUrl,
-            request_body,
-            isConnected,
-          );
-
-          const transId = await getTransactionIdFun(request_body?.uuid);
-          request_body.device_local_db_id = transId[0]?.transaction_id;
-           UpdateTransactionIdInUUID(
-            transId[0].transaction_id, // Client-TransactionId
-            request_body?.uuid,
-          );
-           UpdateReqBodyInTransaction(
-            transId[0].transaction_id,
-            JSON.stringify(request_body),
-          );
+          request_body.device_local_db_id = 0;
           let newWorkflowIds = [];
           
           if (isConnected) {
@@ -558,7 +540,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               request_body,
               request_body?.uuid,
               isConnected,
-              transId,
             );
             hasErrors = response?.workflow?.workflowErrors?.length > 0;
             newWorkflowIds = response?.workflow?.workflowData.map(
@@ -581,7 +562,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 { id: techcode, sponsor: loggedInSponsor },
                 wono,
                 selOptions,
-                isConnected,
               );
 
             newWorkflowIds = result?.workflowData?.map(
@@ -663,6 +643,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     return new Promise(async (resolve, reject) => {
       try {
         let newWorkflowIds = [];
+        let result = {};
         const requestUrl =
           Environment.ninePackUrl +
           '/workorder_workflow/addWorkflowSumamryUuid';
@@ -699,50 +680,37 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           request_body.data.workflows.push(workflow_object);
           let transData;
 
-          transData = await insertTransactionFun(
-            'work_order_workflow',
-            'Add',
-            0,
-            false,
-            data?.uuid_id,
-            requestUrl,
-            request_body,
-            isConnected,
-          );
+          const transaction_object = {
+            table_name: tableName?.work_order_workflow,
+            transaction_type: transactionType.TYPE_ADD,
+            server_sync: false,
+            client_id: data?.uuid_id,
+            request_uri: requestUrl,
+            transaction_data: JSON.stringify(request_body),
+            priority: priorityValc(transactionType.TYPE_ADD),
+          }
+          const transactionResultId = await insertTransactionFromObject(transaction_object, null);
           request_body = {
             ...request_body,
-            transaction_id: transData.transaction_id,
+            transaction_id: transactionResultId,
           };
-          await addTransactionInUUID(request_body, data?.uuid_id);
           
           try {
-            const result = await addWorkflowSummaryFromUuid(
+             result = await addWorkflowSummaryFromUuid(
               request_body,
               { id: techcode, sponsor: sponsor_id },
               sono,
               selOptions,
-              data?.uuid_id,
-              isConnected,
             );
             const woWfIds = result?.workflowData?.map((i)=> i?.work_order_workflow_id)
             newWorkflowIds = [...newWorkflowIds, ...woWfIds]
-            await Promise.all(
-              result?.workflowData.map(async workflowData => {
-                try {
-                  await addWorkflowFromDb(sono, workflowData?.WoWorkflow?.work_order_workflow_id);
-                  // if (addedWorkflow?.length > 0) {
-                  //   updatedWorkflows.push(addedWorkflow[0]);
-                  // }
-                } catch (err) { }
-              }),
-            );
           } catch (err) {
             reject(err);
           }
         }
         navigation.goBack();
         setSpinnerSave(false);
-        resolve({newWorkflowIds});
+        resolve({newWorkflowIds, response: result});
       } catch (error) {
         reject(error);
       }
@@ -764,8 +732,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           return;
         }
 
-        const workflow_id = MathTruncHandler(rawWorkflowId);
-        const work_order_workflow_id = MathTruncHandler(rawWorkOrderWorkflowId);
+        const workflow_id = MathTruncStringHandler(rawWorkflowId);
+        const work_order_workflow_id = MathTruncStringHandler(rawWorkOrderWorkflowId);
 
         deleteWorkFlowAsync(
           workflow_id,
@@ -783,7 +751,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
          DeleteTransactionforWorkFlowDeleteTag(work_order_workflow_id);
 
-        Promise.all([
+         updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(work_order_workflow_id);
+
+        // Attachments and notes rely on a subquery against work_order_workflow_step,
+        // so they must complete before steps are deleted.
+        await Promise.all([
           deleteAttachmentsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
             notesTagsTypes.work_order_step,
@@ -792,6 +764,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             work_order_workflow_id,
             notesTagsTypes.work_order_step,
           ),
+        ]).catch(_error => { });
+
+        await Promise.all([
           deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
           ),
@@ -869,6 +844,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               route?.params?.sono,
               workflow.work_order_workflow_id,
               noteValue,
+              true //hasWoWfId
             );
           } catch (error) { }
         } else {

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+﻿import React, { useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage, storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getEqptManualsBase64,
@@ -43,10 +43,12 @@ import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from
 import FileViewer from 'react-native-file-viewer';
 import Colors from '../../../utils/Colors';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
+import { scale } from '../../../utils/Responsive';
+import NetInfo from '@react-native-community/netinfo';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -72,6 +74,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
   const [manualPressed, setManualPressed] = React.useState(false);
+  const [aiManualsError, setAiManualsError] = React.useState(false);
 
   const funExpand = item => {
     switch (item) {
@@ -144,10 +147,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
 
   const showPdfFun = async data => {
-    const path = data?.path_url || data?.file_path;
-    // FileViewer.open(path)
-    //   .then(() => {})
-    //   .catch(error => {});
+    const path = data?.local_file_path || data?.original_file_path;
     try {
       SubNavigation({
         to: PDFCOMVIEW,
@@ -161,24 +161,24 @@ const EquipmentLibrary = ({ route, navigation }) => {
     } catch (err) {}
   };
 
-  React.useEffect(() => {
-    const getImageBase64 = async () => {
-      const images = [];
-      for (const attachment of galleryAttachments) {
-        const imagePath = attachment.original_path_url;
-        try {
-          const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
-          attachment.thumbnail = response;
-          images.push(response);
-        } catch (error) {
-          images.push(null);
-        }
-      }
-      setLoading(false);
-    };
+  // React.useEffect(() => {
+  //   const getImageBase64 = async () => {
+  //     const images = [];
+  //     for (const attachment of galleryAttachments) {
+  //       const imagePath = attachment.original_path_url;
+  //       try {
+  //         const response = await ReactNativeBlobUtil.fs.readFile(imagePath, 'base64');
+  //         attachment.thumbnail = response;
+  //         images.push(response);
+  //       } catch (error) {
+  //         images.push(null);
+  //       }
+  //     }
+  //     setLoading(false);
+  //   };
 
-    getImageBase64();
-  }, [galleryAttachments]);
+  //   getImageBase64();
+  // }, [galleryAttachments]);
 
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
@@ -186,67 +186,92 @@ const EquipmentLibrary = ({ route, navigation }) => {
     db.transaction(tx => {
       tx.executeSql(
        `
-  SELECT  
+  SELECT
     a.id,
     a.path_url,
     a.original_path_url,
+    a.thumbnail_url,
     a.file_name,
     a.file_type,
     a.created_date,
-    al.reference_id,
-    al.reference_type,
-    al.is_primary
+    MAX(al.reference_id) AS reference_id,
+    MAX(al.reference_type) AS reference_type,
+    MAX(al.is_primary) AS is_primary
   FROM attachment_link al
   INNER JOIN attachment a
-    ON CAST(a.id AS INTEGER) = al.attachment_id
+    ON (
+      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
+      OR a.id = al.attachment_id
+    )
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
+  GROUP BY a.id
   `,
   [
     MathTruncHandler(route.params.equipmentId),
     notesTagsTypes.equipment,
   ],
         async (_, results) => {
-          if (results.rows.length > 0) {
-            let woEqptAttachments = [];
+          try {
+            if (results.rows.length > 0) {
+              let woEqptAttachments = [];
 
-            for (let i = 0; i < results.rows.length; i++) {
-              let rowItem = results.rows.item(i);
+              for (let i = 0; i < results.rows.length; i++) {
+                let rowItem = results.rows.item(i);
 
-              const isVideoFile = isVideo(rowItem?.file_type);
-              let sasUrl = null;
-              let content_type_compressed = null;
-              if (isVideoFile) {
-                sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                if(!sasUrl) continue;
-              } else {
-                content_type_compressed = await ReadFilesFromLocalStorage(rowItem?.path_url);
-              }
+                const isVideoFile = isVideo(rowItem?.file_type);
+                const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
+                let sasUrl = null;
+                if (isVideoFile) {
+                  if (!isLocalPath) {
+                    // Remote video — needs a SAS URL for playback
+                    try {
+                      sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                    } catch (_e) {
+                      // network unavailable — skip remote video
+                    }
+                    if (!sasUrl) continue;
+                  }
+                  // Local (offline-uploaded) videos skip SAS fetch; use local path below
+                }
               woEqptAttachments.push({
-                attachment_name: rowItem?.file_name,
-                attachment_type: rowItem?.file_type,
-                company_id: rowItem?.sponsor_id,
-                customer_id: rowItem?.reference_id,
-                equipment_id: rowItem?.equipment_id,
-                file_type: rowItem?.file_type,
-                id: rowItem?.id,
-                reference_type: rowItem?.reference_type,
-                reference_id: rowItem?.reference_id,
-                technician_id: rowItem?.technician_id,
-                thumbnail: `data:${rowItem.file_type};base64,${content_type_compressed}`,
-                file_path: rowItem?.path_url,
-                original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
-                workorder_id: rowItem?.work_order_id,
-                workorder_step_id: rowItem?.workorder_step_id,
-                workorder_workflow_id: rowItem?.workorder_workflow_id,
-              });
-              // woEqptAttachments.push(results.rows.item(i));
-            }
+  attachment_name: rowItem?.file_name,
+  attachment_type: rowItem?.file_type,
+  company_id: rowItem?.sponsor_id,
+  customer_id: rowItem?.reference_id,
+  equipment_id: rowItem?.equipment_id,
+  file_type: rowItem?.file_type,
+  id: rowItem?.id,
+  reference_type: rowItem?.reference_type,
+  reference_id: rowItem?.reference_id,
+  technician_id: rowItem?.technician_id,
 
-            setGalleryAttachments(woEqptAttachments);
-            setLoading(false);
-          } else {
+  // local cached file only
+  local_file_path: isLocalPath
+    ? rowItem?.path_url
+    : null,
+
+  thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
+
+  // original file
+  original_file_path: isVideoFile
+    ? (isLocalPath ? (rowItem?.original_path_url || rowItem?.path_url) : sasUrl)
+    : rowItem?.original_path_url,
+
+  workorder_id: rowItem?.work_order_id,
+  workorder_step_id: rowItem?.workorder_step_id,
+  workorder_workflow_id: rowItem?.workorder_workflow_id,
+});
+                // woEqptAttachments.push(results.rows.item(i));
+              }
+
+              setGalleryAttachments(woEqptAttachments);
+            }
+          } catch (_err) {
+            // no-op — fall through to finally
+          } finally {
             setLoading(false);
           }
         },
@@ -296,7 +321,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
       ){
       return;
     }
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    if (!isConnected) {
+      setEquipmentManuals({
+        manuals: [],
+      })
+      return;
+    }
     setEquipmentManuals({});
+    setAiManualsError(false);
     setManualsLoading(true);
     const alternateMfg = getAlternateManufacturer();
     let eqptManuals = await getEqptManualsAsync(manufacturecode, modalnumber, alternateMfg ? alternateMfg : manufacturecode, 1);
@@ -321,21 +354,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const loadAiManuals = async () => {
     try {
       setManualsLoading(true);
+      setAiManualsError(false);
       const aiManualsResponse = await getEquipmentManuals(
         manufacturecode,
         modalnumber,
       );
-      if (aiManualsResponse?.success) {
+      if (aiManualsResponse?.success && aiManualsResponse?.manuals?.length > 0) {
         setEquipmentManuals({
-        equipment_id: route?.params?.equipmentId,
-        database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
-        manuals: aiManualsResponse?.manuals,
-        total_count: aiManualsResponse?.total_count
-      })
+          equipment_id: route?.params?.equipmentId,
+          database_type: aiManualsResponse?.database || aiManualsResponse?.source || '',
+          manuals: aiManualsResponse?.manuals,
+          total_count: aiManualsResponse?.total_count,
+        });
+      } else {
+        setAiManualsError(true);
       }
       setManualsLoading(false);
     } catch (error) {
-      console.error('Error loading AI manuals:', error);
+      setAiManualsError(true);
+      setManualsLoading(false);
     }
   };
 
@@ -367,7 +404,7 @@ const NavigateToImage = (it, index, list) => {
   if (isPdf(it?.file_type)) {
     showPdfFun(it);
   } else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-    FileViewer.open(it?.path_url || it?.file_path).catch(() => {});
+    FileViewer.open(it?.local_file_path || it?.original_file_path).catch(() => {});
   } else {
     navigation.navigate("WoListImageScreen", {
       activeObject: it,
@@ -474,6 +511,8 @@ const renderAttachmentItem = useCallback(
               source={imageSource}
               style={styles.excelandText(iconSize)}
               resizeMode="cover"
+              fadeDuration={0}
+  progressiveRenderingEnabled
             />
           </Pressable>
         </View>
@@ -532,7 +571,7 @@ const renderAttachmentItem = useCallback(
             onToggle={isExpanded => setdExpanded(isExpanded)}>
             <CollapseHeader>
               <Pressable
-                onPress={() => funExpand(LibraryCategories.dExpanded)}>
+                onPress={() => funExpand(LibraryCategories.DOCS)}>
                 <View style={EquipmentLibraryStyles.mainIconTxt}>
                   <View style={EquipmentLibraryStyles.iconTxt}>
                     <Image
@@ -551,7 +590,7 @@ const renderAttachmentItem = useCallback(
             </CollapseHeader>
             <CollapseBody>
               <View>
-                {GalleryExpanded && (
+                {dExpanded && (
                 <View style={Workorderstyles.imagesView}>
                   <FlatList
                     contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}
@@ -598,7 +637,7 @@ const renderAttachmentItem = useCallback(
 
             <CollapseBody>
               {ManualsExpanded && (
-                <View style={{padding: 5}}>
+                <View style={{padding:scale(4)}}>
                   {equipmentManuals?.manuals?.length > 0 && (
                     <>
                       <Text style={styles.manualTypeText(fontSize)}>
@@ -642,26 +681,23 @@ const renderAttachmentItem = useCallback(
                       </Text>
                     </View>
                   )}
-                  {/* Show retry button if fetch failed and no manuals loaded */}
-                  {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && (
+                  {/* Show message if no manuals loaded */}
+                  {!manualsLoading && equipmentManuals?.manuals?.length <= 0 && !aiManualsError && (
                     <View style={styles.retryContainer}>
                       <Text style={styles.retryText(fontSize)}>
-                        Failed to load manuals. You can get them from AI manuals.
+                    {Strings.MANUALSERROR}
                       </Text>
                     </View>
                   )}
-                  {/*load more button*/}
-                  {/* {!manualsLoading && equipmentManuals?.manuals?.length > 0 && equipmentManuals?.manuals?.length < equipmentManuals?.total_count && (
+                  {/* Show error when AI manuals fetch returned no results */}
+                  {!manualsLoading && aiManualsError && (
                     <View style={styles.retryContainer}>
-                      <Pressable
-                        onPress={loadMoreManuals}
-                        style={styles.retryButton}>
-                        <Text style={styles.retryButtonText(fontSize)}>
-                          load more
-                        </Text>
-                      </Pressable>
+                      <Text style={styles.retryText(fontSize)}>
+                       {Strings.AI_MANUALS_ERROR}
+                      </Text>
                     </View>
-                  )} */}
+                  )}
+               
                 </View>
               )}
             </CollapseBody>
@@ -718,19 +754,19 @@ const styles = StyleSheet.create({
   retryContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 15,
-    marginTop: 10,
+
+    // paddingVertical: 15,
+    // marginTop: 10,
   },
   retryText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.gray6,
-    marginLeft: 14,
+    textAlign: 'center',
   }),
   retryButton: {
-    // backgroundColor: Colors.lightGrey,
-    paddingHorizontal: 20,
-    paddingVertical: 8,
+     paddingHorizontal: scale(6),
+    // paddingVertical: 8,
     borderRadius: 5,
   },
   retryButtonText: fontSize => ({

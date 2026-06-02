@@ -1,23 +1,11 @@
 import React from 'react';
 import {View, Modal, Text, StyleSheet, Alert,Pressable} from 'react-native';
-import {
-  pick,
-  pickImages,
-  keepLocalCopy,
-  types,
-} from '@react-native-documents/picker';
 import { launchImageLibrary } from 'react-native-image-picker';
-import RNFS from 'react-native-fs';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../../utils/Colors';
 import {useFontSize} from '../../../../components/FontSizeContext';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../../../../components/organisms/CompressFunction';
 import Strings from '../../../../utils/Strings';
 import {PickerTypes, WINDOWWIDTH} from '../../../../utils/constants';
-import {storeLocalDeviceAttachments} from '../../../../services/LocalDeviceStorage';
 import Loader from '../../../../utils/Loader';
 import {
   FlexProps,
@@ -31,6 +19,7 @@ import {
 import { requestPickerPermission } from '../../../../components/Permissions/permissionPickerHelper';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
+import { compressImagefun } from '../../../../components/organisms/CompressFunction';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -50,58 +39,41 @@ const openDocumentPicker = async type => {
     const granted = await requestPickerPermission(type);
     if (!granted) return;
 
-    let res;
-
     switch (type) {
       case PickerTypes.PICKERIMAGE:
-        // Open camera or gallery next page
         handleNextPageNavigation();
         break;
 
-case PickerTypes.DOCUMENT: {
-  try {
-    const result = await launchImageLibrary({
-      mediaType: 'photo',
-      selectionLimit: 1, // set >1 for multiple
-      quality: 1,
-    });
+      case PickerTypes.DOCUMENT: {
+        try {
+          const result = await launchImageLibrary({
+            mediaType: 'photo',
+            selectionLimit: 1,
+            quality: 1,
+            includeBase64: false,
+          });
 
-    if (result.didCancel) return;
+          if (result.didCancel) return;
+          if (result.errorCode) {
+            Alert.alert('Error', result.errorMessage || 'Image picker error');
+            return;
+          }
 
-    if (result.errorCode) {
-      Alert.alert(
-        'Error',
-        result.errorMessage || 'Image picker error',
-      );
-      return;
-    }
+          const asset = result.assets?.[0];
+          if (!asset?.uri) return;
 
-
-    const asset = result.assets?.[0];
-    if (!asset?.uri) return;
-
-    // Normalize file object
-    const file = {
-      uri: asset.uri,
-      name:
-        asset.fileName ??
-        `image_${Date.now()}.${asset.type?.split('/')[1] || 'jpg'}`,
-      type: asset.type || 'image/jpeg',
-      size: asset.fileSize,
-      fileCopyUri: asset.uri,
-    };
-
-    await PostAttachmentMedia(file, companyId);
-  } catch (error) {
-    console.error('Image picker exception:', error);
-    Alert.alert(
-      'Unexpected error',
-      'Something went wrong while selecting the image. Please try again.',
-    );
-  }
-
-  break;
-}
+          await PostAttachmentMedia({
+            uri: asset.uri,
+            name: asset.fileName ?? `image_${Date.now()}.${asset.type?.split('/')[1] || 'jpg'}`,
+            type: asset.type || 'image/jpeg',
+            fileCopyUri: asset.uri,
+          });
+        } catch (error) {
+          console.error('Image picker exception:', error);
+          Alert.alert('Unexpected error', 'Something went wrong while selecting the image.');
+        }
+        break;
+      }
 
       default:
         console.warn('Unknown picker type:', type);
@@ -116,72 +88,31 @@ case PickerTypes.DOCUMENT: {
   };
 
 
-  const PostAttachmentMedia = async (item, companyId) => {
+  const PostAttachmentMedia = async (item) => {
     try {
       setLoading(true);
-      let base64Content = '';
-      let base64Content_original = '';
-      let compressedUri = '';
-      let Original_compressedUri = '';
-      if (item.type.includes('image/')) {
-        base64Content = await compressImagefun(item.fileCopyUri);
-        base64Content_original = await originalImageCompressFun(
-          item.fileCopyUri,
-        );
-      } else {
-        try {
-          base64Content = await RNFS.readFile(item.uri, 'base64');
-        } catch (error) {}
-      }
+      const uri = decodeURIComponent(item.fileCopyUri || item.uri);
 
-      const localinpObj = {
-        file_type: item.type,
-        filename: item.name,
-        content:
-          item.fileCopyUri.includes('.doc') ||
-          item.fileCopyUri.includes('.xls') ||
-          item.fileCopyUri.includes('.txt')
-            ? item.fileCopyUri
-            : item.uri,
-        equipment: 0,
-        file_path: item.fileCopyUri,
-        compressed_uri:
-          !item.type.includes('application/') && base64Content?.compressedUri,
-      };
+      const compressed = await compressImagefun(uri);
+      const base64Uri = `data:${item.type || 'image/jpeg'};base64,${compressed?.base64}`;
 
-      let localfileattachmentscompressed = '';
-      if (!item.type.includes('application/')) {
-        localfileattachmentscompressed = await storeLocalDeviceAttachments(
-          localinpObj.filename,
-          base64Content?.compressedUri,
-        );
-      }
-
-      const inpObj = {
-        file_type: item?.type,
-        filename: item.name,
-        content: base64Content?.base64 ? base64Content?.base64 : base64Content,
-        content_original: base64Content_original?.base64_original
-          ? base64Content_original?.base64_original
-          : '',
-            created_date:`${new Date()}`
-      };
-
-      let img = {
-        thumbnail: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content_original}`,
-        'thumbnail-name': inpObj.filename,
-        filename: inpObj.filename,
-        file_path: item.fileCopyUri,
-        original_file_path: item.fileCopyUri,
-        file_type: inpObj?.file_type,
+      const img = {
+        thumbnail:          base64Uri,
+        'thumbnail-name':   item.name,
+        filename:           item.name,
+        file_path:          uri,
+        original_file_path: uri,
+        file_type:          item.type,
       };
 
       handleimg(img);
-      setLoading(false);
       handleAttachPickerModal();
       closeModal();
-    } catch (error) {}
+    } catch (error) {
+      console.error('[AttachPickerContactModal] PostAttachmentMedia:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

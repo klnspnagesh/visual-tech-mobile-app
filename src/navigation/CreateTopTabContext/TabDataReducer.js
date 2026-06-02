@@ -20,20 +20,6 @@ export const initialState = {
   equipmentManuals:{},
   fetchFlag: false,
   fetchOdrFlag: false,
-  removeWorkflowModalData: {
-    isOpen: false,
-    selectedResponse: '',
-    removedWorkflows: '',
-    proceedButtonCallbackHandler: () => {},
-    cancelButtonCallbackHandler:() => {}
-  },
-  yesOrNoModalData: {
-    isOpen: false,
-    isLoadingOrCheck: false,
-    isAddOrRemoveText: false,
-    workFlowAdding: null,
-  },
-  yesOrNoModalData:{isOpen:false, isLoadingOrCheck:false, isAddOrRemoveText:false, workFlowAdding:null},
   isInMemoryBoard:false,
 
 /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
@@ -103,19 +89,6 @@ export const tabDataReducer = (state, action) => {
         ...state,
         expandedSteps: action.payload,
       };
-    case 'SET_REMOVED_MODAL_DATA':
-      return {
-        ...state,
-        removeWorkflowModalData: {
-          ...state.removeWorkflowModalData,
-          ...action.payload,
-        },
-      };
-    case 'YES_OR_NO_MODAL_DATA':
-      return {
-        ...state,
-        yesOrNoModalData:{...state.yesOrNoModalData,...action.payload},
-      }
     case 'SET_EQUP_ATTACH':
       return {...state, eqptWoAttachments: action.payload};
     case 'RESET_STATE':
@@ -138,7 +111,7 @@ export const tabDataReducer = (state, action) => {
     
 
     case "SET_CART_COUNTER": {
-      const { part_number, description, operation, quantity, isChange, costMethod } = action.payload;
+      const { part_number, description, manufacturer_description, operation, quantity, isChange, costMethod, net_price, quantity_on_hand, manufacturer_code } = action.payload;
 
       // If part does not exist, create structure
       const currentItem = state.cartCounter[part_number] || { count: 0, description };
@@ -168,10 +141,14 @@ export const tabDataReducer = (state, action) => {
             description: description ?? currentItem.description, // keep old if not provided
             isChange: isChange ?? currentItem.isChange ?? false,
             costMethod:costMethod ?? currentItem.costMethod,
+            net_price: net_price ?? currentItem.net_price,
+            quantity_on_hand: quantity_on_hand ?? currentItem.quantity_on_hand,
+            manufacturer_code: manufacturer_code ?? currentItem.manufacturer_code,
+            manufacturer_description: manufacturer_description ?? currentItem.manufacturer_description,
           },
         },
       };
-    }   
+    }
     case "SET_CART_COUNTER_BATCH":
       if(action.payload?.type === "RESET_CART") {
 
@@ -189,7 +166,7 @@ export const tabDataReducer = (state, action) => {
           }
         };
       }
-      break;
+      return state;
     
     case "SET_PART_SERIAL_CHECKS_API_DATA": 
         const updatedData =
@@ -253,7 +230,7 @@ export const tabDataReducer = (state, action) => {
           }
         };
       }
-      break;
+      return state;
     
     case "REGISTRY_SET_PART_SERIAL_CHECKS_API_DATA": 
         const registryUpdatedData =

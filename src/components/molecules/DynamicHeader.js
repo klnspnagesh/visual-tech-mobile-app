@@ -1,4 +1,4 @@
-import React, {useState,useEffect, useMemo, useRef} from 'react';
+﻿import React, {useState,useEffect, useMemo, useRef} from 'react';
 import {
   View,
   Text,
@@ -30,7 +30,6 @@ import {
   Status,
   notesTagsTypes,
   TOP_CUST_TABS_NAVIGATION,
-  DocumentPickerTabs,
   WORK_ORDER_DETAILS,
   APIMETHODS,
   CONTENT_TYPE,
@@ -54,16 +53,9 @@ import {
 import db from '../../sqlDatabase/SqliteMainDb';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {
-  compressImagefun,
-  originalImageCompressFun,
-} from '../organisms/CompressFunction';
 import VideoModal from '../../screens/workflow/VideoModal';
-import {Video} from 'react-native-compressor';
-import {PostAttachMediaAsync} from '../../services/WorkFlowService';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import {storeLocalDeviceAttachments} from '../../services/LocalDeviceStorage';
-import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -77,14 +69,13 @@ import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
-import { getAttachmentSasUrlByPathUrl, postVideoAttachByUrl, postVideoAttachForBlob, uploadLargeVideoToAzure } from '../../services/AttachServices';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import useWorkOrderDetailsStore from '../../screens/workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
+import { MathTruncStringHandler } from '../MathTruncHandler';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -101,8 +92,8 @@ const DynamicHeader = ({
   customerNameField,
   isReadOnly,
   onReadOnlyPress,
+  onGoToWorkflow,
 }) => {
-  const {handleAttachmentTable} = WorkOrderUseContext();
   const {fontSize, iconSize} = useFontSize();
   const woStatus = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId]?.status,
@@ -127,7 +118,9 @@ const DynamicHeader = ({
   const [videoSwitch, setVideoSwitch] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadSpeed, setUploadSpeed] = useState(0);
+  const [compressionProgress, setCompressionProgress] = useState(0);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
   const [workOrderName, setWorkOrderName] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
@@ -240,35 +233,56 @@ const DynamicHeader = ({
   };
 
   const handleTakeaPhoto = () => {
-    setcameraModalVisible(!cameraModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setcameraLoading(false);
+    setTimeout(() => setcameraModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const handleTakeaVideo = () => {
-    setvideoModalVisible(!videoModalVisible);
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
+    setSelectedDocPickerModalVisible(false);
+    setCustAttachmentsModal(false);
+    setcameraLoading(false);
+    setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
   const takePicture = async photo => {
-    if (photo) {
-      try {
-        const uri = photo.path;
-        const base64Compressed = await compressImagefun(uri);
-        const base64Original = await originalImageCompressFun(uri);
-        const reqBody = {
-          ...photo,
-          base64: base64Original?.base64_original,
-          base64Compressed: base64Compressed?.base64,
-          uri: photo.path,
-        };
-        const res = await PostAttachmentMedia(
-          reqBody,
-          DocumentPickerTabs.IMAGE,
-        );
-        setcameraModalVisible(false);
-      } catch (error) {}
+    if (!photo) return;
+    setcameraModalVisible(false);
+    try {
+      setUploadMediaLabel('image');
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      const woOrRefId = route.sono || route?.wonum || route?.custItem;
+      const result = await uploadMediaToBlob(
+        photo.path,
+        {
+          reference_id: woOrRefId,
+          reference_type: route?.custItem ? 10 : 100,
+          work_order_id: woOrRefId,
+        },
+        p => setUploadProgress(p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+        });
+        if (
+          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+          attachmentRecord?.reference_type === notesTagsTypes.work_order
+        ) {
+          useWorkOrderListStore.getState().getWoStatsBasedOnId(
+            attachmentRecord?.work_order_id, { attachment: true });
+        }
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      resetLoadingStates();
     }
   };
 
@@ -321,253 +335,75 @@ const DynamicHeader = ({
 
   
   const resetLoadingStates = () => {
+    setcameraLoading(false);
     setIsVideoUploading(false);
     setUploadProgress(0);
     setUploadSpeed(0);
+    setCompressionProgress(0);
   };
 
   const handleMediaCaptured = async (video, type) => {
+    if (type !== 'video') return;
 
-    // Declared outside try so finally can delete them even on failure
-    let originalUri;
-    let uploadUri;
+    setvideoModalVisible(false);
+    setVideoSwitch(false);
+    setUploadMediaLabel('video');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+
+    const originalUri = decodeURIComponent(video.path);
+    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+
+    const up = { current: 0, target: 0 };
+    let currentSpeed = 0;
+    const smoother = setInterval(() => {
+      if (up.current < up.target) {
+        const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
+        up.current = Math.min(up.current + step, up.target);
+        setUploadProgress(Math.min(99, Math.round(up.current)));
+        setUploadSpeed(currentSpeed);
+      }
+    }, 80);
 
     try {
-      if (type !== 'video') return;
+      const result = await uploadVideoToBlob(
+        originalUri,
+        {
+          reference_id:   MathTruncStringHandler(woOrRefId),
+          reference_type: route?.custItem ? notesTagsTypes.customer : notesTagsTypes.work_order,
+          work_order_id:  MathTruncStringHandler(woOrRefId),
+          maxSizeMB: 1000,
+        },
+        {
+          onProgress: p => { up.target = p; },
+          onSpeed:    s => { currentSpeed = s; },
+          onCompressionProgress: p => setCompressionProgress(p),
+        },
+      );
 
-      // Close the camera modal first so its native layer is removed on iOS
-      // before the progress modal tries to render on top.
-      setvideoModalVisible(false);
-      setVideoSwitch(false);
+      const { attachmentRecord, sasUrl } = result;
+      EventRegister.emit('EventListener for Library add', {
+        ...attachmentRecord,
+        file_path:          attachmentRecord?.path_url,
+        original_file_path: sasUrl,
+        id:                 attachmentRecord?.attachment_id,
+      });
 
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-
-      // ── 1. Resolve file path + size check ───────────────────────────────
-      let fileSizeMB;
-      try {
-        originalUri = decodeURIComponent(video.path);
-        const stat = await RNFS.stat(originalUri);
-        fileSizeMB = stat.size / (1024 * 1024);
-      } catch (e) {
-        console.error('[Step 1] Failed to stat video file:', e);
-        throw new Error(`Could not read video file: ${e.message}`);
+      if (
+        attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+        attachmentRecord?.reference_type === notesTagsTypes.work_order
+      ) {
+        useWorkOrderListStore.getState().getWoStatsBasedOnId(
+          attachmentRecord?.work_order_id,
+          { attachment: true },
+        );
       }
-
-      if (fileSizeMB > 1000) {
-        Alert.alert('Video too large', 'Please record shorter video (max ~1.00GB).');
-        resetLoadingStates();
-        return;
-      }
-
-      // ── 2. Compression (runs for any video > 5 MB) ───────────────────────
-      uploadUri = originalUri;
-      if (fileSizeMB > 80) {
-        try {
-          uploadUri = await Video.compress(originalUri, {
-            compressionMethod: 'auto',
-            quality: 'low',
-          });
-          await RNFS.stat(uploadUri.startsWith('file://') ? uploadUri.slice(7) : uploadUri);
-
-        } catch (e) {
-          console.error('[Step 2] Video compression failed:', e);
-          throw new Error(`Video compression failed: ${e.message}`);
-        }
-      }
-
-      // ── 3. Generate filename ─────────────────────────────────────────────
-      const uuid = await generateUuidGlobal();
-      const woOrRefId = route.sono || route?.wonum || route?.custItem;
-      const fileName = `${woOrRefId}_${uuid}_video.mp4`;
-
-      // ── 4. Get SAS upload URL ────────────────────────────────────────────
-      let upload_url, blob_url, filename;
-      try {
-        const responseData = await postVideoAttachByUrl(fileName, uuid);
-        ({ upload_url, blob_url, filename } = responseData);
-        if (!upload_url) throw new Error('No upload URL returned from server');
-      } catch (e) {
-        console.error('[Step 4] Failed to get SAS upload URL:', e);
-        throw new Error(`Failed to get upload URL: ${e.message}`);
-      }
-
-      // ── 5. Direct upload to Azure (0 → 90%) ─────────────────────────────
-const up = { current: 0, target: 0 };
-let speedLastWritten = 0;
-let speedLastTime    = Date.now();
-let currentSpeed     = 0;
-
-const uploadSmoother = setInterval(() => {
-  if (up.current < up.target) {
-    const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
-    up.current = Math.min(up.current + step, up.target);
-
-    // prevent early 100
-    setUploadProgress(Math.min(99, Math.round(up.current)));
-    setUploadSpeed(currentSpeed);
-  }
-}, 80);
-
-try {
-  const filePath = uploadUri.startsWith('file://')
-    ? uploadUri.replace('file://', '')
-    : uploadUri;
-
-  const task = ReactNativeBlobUtil.fetch(
-    'PUT',
-    upload_url,
-    {
-      'Content-Type': 'application/octet-stream',
-      'x-ms-blob-type': 'BlockBlob',
-    },
-    ReactNativeBlobUtil.wrap(filePath),
-  );
-
-  // 🔥 REAL PROGRESS (mapped to 0–90) + live speed
-  task.uploadProgress((written, total) => {
-    const now     = Date.now();
-    const elapsed = (now - speedLastTime) / 1000;
-    const delta   = written - speedLastWritten;
-    if (elapsed >= 1 && delta > 0) {
-      currentSpeed     = delta / elapsed;
-      speedLastWritten = written;
-      speedLastTime    = now;
-    }
-    if (total > 0) {
-      const percent = (written / total) * 90;
-      up.target = percent;
-    }
-  });
-
-  const resp = await task;
-
-  if (resp?.respInfo?.status !== 201) {
-    const text = typeof resp?.text === 'function'
-      ? await resp.text()
-      : '';
-    throw new Error(`Upload failed [${resp?.respInfo?.status}]: ${text}`);
-  }
-
-  // ensure progress reaches 90 smoothly
-  up.target = 90;
-
-} catch (e) {
-  console.error('[Step 5] Upload failed:', e);
-  throw new Error(`Video upload to storage failed: ${e.message}`);
-} finally {
-  clearInterval(uploadSmoother);
-}
-
-      // ── 6. Register in backend (90 → 96%) ───────────────────────────────
-      setUploadProgress(90);
-      const attachmentData = {
-        file_type: 'video/mp4',
-        filename: filename,
-        work_order_id: Number(woOrRefId),
-        reference_id: Number(woOrRefId),
-        reference_type: route?.custItem ? 10 : 100,
-        uuid_uuid: uuid,
-        created_date: `${new Date()}`,
-        attachment_id: 0,
-        path_url: blob_url,
-        device_local_db_id: '2',
-        action: APIMETHODS.POST,
-      };
-
-      // Slowly creep 90 → 95 so the bar doesn't freeze while API call runs
-      let fakeP = 90;
-      const registerTicker = setInterval(() => {
-        fakeP = Math.min(fakeP + Math.max(0.2, (99 - fakeP) * 0.15), 99);
-        setUploadProgress(Math.round(fakeP));
-      }, 500);
-
-      let res;
-      try {
-        res = await postVideoAttachForBlob(attachmentData, uuid);
-      } catch (e) {
-        console.error('[Step 6] Failed to register attachment in backend:', e);
-        throw new Error(`Failed to save attachment record: ${e.message}`);
-      } finally {
-        clearInterval(registerTicker);
-      }
-      setUploadProgress(100);
-
-      if (!res?.success) {
-        throw new Error(res?.message || 'Failed to save attachment record');
-      }
-
-      if (res?.success) {
-        const attachmentRecord      = res?.data?.attachment;
-        const attachmentlinkRecords = res?.data?.attachment_link;
-
-        // ── 7. Duplicate check ─────────────────────────────────────────────
-        try {
-          const ifFileExists = await checkWorkOrderAttachmentExists(
-            attachmentRecord.reference_id,
-            attachmentRecord.file_name,
-          );
-          if (ifFileExists) {
-            Alert.alert('File Already Exists!');
-            resetLoadingStates();
-            return;
-          }
-        } catch (e) {
-          console.warn('[Step 7] Duplicate check failed (continuing):', e);
-        }
-
-        // ── 8. Get SAS read URL (96 → 100%) ───────────────────────────────
-        let sasUrl = null;
-        try {
-          sasUrl = await getAttachmentSasUrlByPathUrl(
-            attachmentRecord?.path_url,
-            attachmentRecord?.attachment_id,
-          );
-        } catch (e) {
-          console.warn('[Step 8] Failed to get SAS read URL:', e);
-        }
-
-        // ── 9. Save locally + emit event ──────────────────────────────────
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
-
-        try {
-          await insertAttachment(
-            attachmentRecord,
-            attachmentRecord?.path_url,
-            sasUrl,
-          );
-        } catch (e) {
-          console.error('[Step 9] insertAttachment failed:', e);
-        }
-
-        if (Array.isArray(attachmentlinkRecords)) {
-          for (const attachLink of attachmentlinkRecords) {
-            try {
-              await insertAttachmentLink(attachLink);
-            } catch (e) {
-              console.error('[Step 9] insertAttachmentLink failed:', e);
-            }
-          }
-        }
-
-        if (attachmentRecord?.reference_type === notesTagsTypes.work_order_step || attachmentRecord?.reference_type === notesTagsTypes.work_order) {
-          const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-          getWoStatsBasedOnId(attachmentRecord?.work_order_id, { attachment: true });
-        }
-      }
-
     } catch (error) {
       console.error('Video upload failed:', error);
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
-      // Always clean up local temp files — even on failure
-      if (originalUri) await RNFS.unlink(originalUri).catch(() => {});
-      if (uploadUri && uploadUri !== originalUri) await RNFS.unlink(uploadUri).catch(() => {});
+      clearInterval(smoother);
+      await RNFS.unlink(originalUri).catch(() => {});
       resetLoadingStates();
     }
   };
@@ -583,161 +419,80 @@ try {
     stopRecordingHandler()
   };
 
-  const handlenoteImageFun = async (
-    img,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    executeInBackground(
-      {},
-      img,
-      localfileattachmentscompressed,
-      localfileattachmentsoriginal,
-      conpanyId,
-    );
-  };
-
-  const executeInBackground = async (
-    {},
-    inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
-  ) => {
-    try {
-      setcameraModalVisible(false);
-      setvideoModalVisible(false);
-      setcameraLoading(false);
-      setVideoSwitch(false);
-      const tempInpObj = {...inpObj, local_id: Date.now().toString()};
-
-      // Emit immediately so UI updates fast
-      setTimeout(() => {
-        EventRegister.emit('EventListener for Library add', tempInpObj);
-      }, 0);
-
-      const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-
-      // Build final object with real attachment_id
-      const finalInpObj = {
-        ...inpObj,
-        id: res?.data?.attachment?.attachResponses?.attachment_id,
-        local_id: tempInpObj.local_id,
-      };
-
-      // Emit again so UI can update that item
-      EventRegister.emit('EventListener for Library add', finalInpObj);
-
-      // handleWorkFlowHeaderModal();
-      if (res.success) {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (error) {
-      return false;
-    }
-  };
-
-  const PostAttachmentMedia = async (data, type) => {
-    if (!data?.uri) {
-      return;
-    }
-    const conpanyId = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
-    const fileName = data?.uri ? data?.uri.split('/').pop() : '';
-    const mimeType = data.uri.startsWith('/9j/') ? 'image/jpeg' : 'image/png';
-    const uuid_id = await generateUuidGlobal();
-    const imageObj = {
-      base64: data.base64,
-      fileType: type === DocumentPickerTabs.IMAGE ? mimeType : 'video/mp4',
-      fileName: fileName,
-    };
-
-    const inpObj = {
-      file_type: imageObj.fileType,
-      filename:
-        (route.sono ? route.sono : route?.custItem) + '_' + imageObj.fileName,
-      content: imageObj.base64,
-      work_order_id: route.sono ? route.sono : route?.wonum,
-      reference_id: route.sono ? route.sono : route?.custItem,
-      reference_type: route?.custItem ? 10 : 100,
-      uuid_uuid: uuid_id,
-      isConnected: isConnected,
-      id: uuid_id,
-      created_date:`${new Date()}`
-    };
-    const ifFileExists = await checkWorkOrderAttachmentExists(
-      inpObj.reference_id,
-      inpObj.filename,
-    );
-    if (ifFileExists) {
-      Alert.alert('File Already Exsits!');
-      return;
-    } else {
-      const localfileattachmentsoriginal = await storeLocalDeviceAttachments(
-        'original_' + inpObj.filename,
-        inpObj.content,
-      );
-      const localfileattachmentscompressed = await storeLocalDeviceAttachments(
-        inpObj.filename,
-        data.base64Compressed,
-      );
-      let attachmentData = {
-        ...inpObj,
-        thumbnail: `data:${inpObj.file_type};base64,${data.base64Compressed}`,
-        'thumbnail-name': inpObj.filename,
-        // thumbnail_original: `data:${inpObj.file_type};base64,${inpObj.content}`,
-        attachment_name: inpObj.filename,
-        file_path: localfileattachmentscompressed,
-        original_file_path: localfileattachmentsoriginal,
-      };
-
-      handlenoteImageFun(
-        attachmentData,
-        localfileattachmentscompressed,
-        localfileattachmentsoriginal,
-        conpanyId,
-      );
-    }
-    // Execute in background
-  };
-
   const handleimgChange = async (
-    img,
+    _img,
     inpObj,
-    selectedStep,
-    localinpObj,
-    companyId,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
+    batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-     await handleMediaCaptured(inpObj, 'video');
+      // Set modal visible immediately so it appears before the async chain runs
+      setUploadMediaLabel('video');
+      setIsVideoUploading(true);
+      setUploadProgress(0);
+      setCompressionProgress(0);
+      handleMediaCaptured(inpObj, 'video');
       return true;
     }
-    const newObj = {
-      ...inpObj,
-      created_by: localinpObj?.technician,
-      modified_by: localinpObj?.technician,
-      created_date: '',
-      modified_date: '',
-    };
-    const tempInpObj = { ...inpObj, local_id: Date.now().toString() };
-    EventRegister.emit('EventListener for Library add', tempInpObj);
-
-    const res = await PostAttachMediaAsync(inpObj, handleAttachmentTable);
-    if (res.success) {
-      const serverImgObj = res?.data?.attachment?.attachResponses;
-      const serverObj = {
-        ...inpObj,
-        id: serverImgObj?.attachment_id,
-        local_id: tempInpObj.local_id,  // replace UUID id with real server attachment_id
-      };
-      EventRegister.emit('EventListener for Library add', serverObj);
+    const local_id = inpObj.uuid_uuid || await generateUuidGlobal();
+    try {
+      const ft = inpObj?.file_type || inpObj?.type || '';
+      // For a batch, set the label and open the modal once on the first file only.
+      // Using "files" as the label for multi-file batches avoids the label
+      // flickering between "image" / "File" / etc. as each file uploads.
+      if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
+        setIsVideoUploading(true);
+      }
+      // Seed progress at the start of each file's slice so the ring never jumps back to 0.
+      // e.g. file 1 of 3 starts at 0%, file 2 of 3 starts at 33%, file 3 starts at 66%.
+      const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+      const batchShare = batchContext ? 1 / batchContext.total : 1;
+      setUploadProgress(batchBase);
+      // EventRegister.emit('EventListener for Library add', { ...inpObj, local_id, uuid_uuid: local_id });
+      const result = await uploadMediaToBlob(
+        inpObj.file_path || inpObj.uri,
+        {
+          reference_id: inpObj.reference_id,
+          reference_type: inpObj.reference_type,
+          work_order_id: inpObj.work_order_id,
+          uuid_uuid: local_id,
+        },
+        p => setUploadProgress(batchBase + batchShare * p),
+      );
+      if (result?.attachmentRecord) {
+        const { attachmentRecord, sasUrl } = result;
+        EventRegister.emit('EventListener for Library add', {
+          ...attachmentRecord,
+          file_path: attachmentRecord?.path_url,
+          original_file_path: sasUrl,
+          id: attachmentRecord?.attachment_id,
+          local_id,
+        });
+        if (
+          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+          attachmentRecord?.reference_type === notesTagsTypes.work_order
+        ) {
+          useWorkOrderListStore.getState().getWoStatsBasedOnId(
+            attachmentRecord?.work_order_id, { attachment: true });
+        }
+      }
+    } catch (error) {
+      Alert.alert('Upload failed', error.message || 'Please try again.');
+    } finally {
+      setSelectedDocPickerModalVisible(false);
+      setCustAttachmentsModal(false);
+      // For a batch upload, only dismiss the modal after the last file.
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
-    setSelectedDocPickerModalVisible(false);
-    setCustAttachmentsModal(false);
     return true;
-    // handleWorkFlowHeaderModal();
   };
 
 
@@ -768,7 +523,7 @@ const getTitleConfig = () => {
   const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? route?.sono : interfaceNumber;
   return {
     onPress: onPressHandler,
-    labelPrefix:` ${ route?.woName ? route?.woName : "Work Order" ?? route?.customerName}`,
+    labelPrefix: ` ${route?.woName ?? route?.customerName ?? 'Work Order'}`,
     labelSuffix: `#${headerNumber}`,
   };
 };
@@ -1056,6 +811,7 @@ const closeSyncErrorModal = () => {
         status={statusData}
         showHideFields={showHideFields}
         assignmentId={assignmentId}
+        onGoToWorkflow={onGoToWorkflow}
       />
 
       {(selectedDocPickerModalVisible || custAttachmentsModal) && (<AttachPickerModal
@@ -1077,6 +833,18 @@ const closeSyncErrorModal = () => {
         isVideoUploading={isVideoUploading}
         uploadProgress={uploadProgress}
         uploadSpeed={uploadSpeed}
+        uploadMediaLabel={uploadMediaLabel}
+        compressionProgress={compressionProgress}
+        onPrepareVideo={preparing => {
+          if (preparing) {
+            setUploadMediaLabel('video');
+            setIsVideoUploading(true);
+            setUploadProgress(0);
+            setCompressionProgress(0);
+          } else {
+            setIsVideoUploading(false);
+          }
+        }}
       />)}
 
       {cameraModalVisible && (<CameraModal
@@ -1112,6 +880,8 @@ const closeSyncErrorModal = () => {
   visible={isVideoUploading}
   progress={uploadProgress}
   speed={uploadSpeed}
+  mediaLabel={uploadMediaLabel}
+  compressionProgress={compressionProgress}
 />
  {messageModalVisible &&
              <PartsCancelDiscardModal

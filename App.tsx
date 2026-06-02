@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Alert, LogBox, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Navigation from './src/navigation/Navigation';
@@ -21,21 +21,48 @@ import { LogoutNavigation } from './src/navigation/SubNavigation';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import RNFS from 'react-native-fs';
 import Strings from './src/utils/Strings';
+import RNShake from 'react-native-shake';
+import ShakeReportModal from './src/utils/ShakeReportModal';
+import { navigationRef } from './src/navigation/NavigationRef';
+import { useNetworkActivityDevTools } from '@rozenite/network-activity-plugin';
+import { useRozeniteSqlitePlugin } from '@rozenite/sqlite-plugin';
+import { rozeniteSqliteAdapter } from './src/sqlDatabase/RozeniteSqliteAdapter';
+import { setupDevOfflineMode } from './src/utils/DevOfflineMode';
+
+if (__DEV__ && Platform.OS === 'ios') { setupDevOfflineMode(); }
+
 
 LogBox.ignoreAllLogs();
 
 function AppContent() {
-  const {isenabledTraining,handleEnabledTraining,handleUsePasswordLoginHide,handleIsFromPinManager} = UseAppContext();
+  
+
+    const setLoginDetails = useLoginDetailsStore(
+  state => state.setLoginDetails
+);
+const enabledTraining = useLoginDetailsStore(
+  state => state.enabled_training
+);
+
+
+  const {handleUsePasswordLoginHide,handleIsFromPinManager, isPinVerified} = UseAppContext();
+  const [shakeVisible, setShakeVisible] = useState(false);
+  const [shakeEnabled, setShakeEnabled] = useState(true);
+
+  useEffect(() => {
+    if (!isPinVerified || !shakeEnabled) return;
+    const subscription = RNShake.addListener(() => setShakeVisible(true));
+    return () => subscription.remove();
+  }, [isPinVerified, shakeEnabled]);
 
 
    const initialize = async () => {
     await initEnvironment();
-    const enableTrainingValue = useLoginDetailsStore.getState()?.enabled_training;
     const isUpdated = await checkAppUpdate();
     if(isUpdated){
      await clearAllTableData();
          await clearAsyncStorageExceptMode();
-         await handleEnabledTraining(false);
+         await setLoginDetails({enabled_training: false,});
          await LogoutNavigation({ to: Strings.AUTHPAGE, params: '' });
              try { await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); } catch {}
              try {
@@ -52,7 +79,8 @@ function AppContent() {
   useEffect(() => {
     initialize();
   }, []);
-
+ useNetworkActivityDevTools();
+ useRozeniteSqlitePlugin({ adapters: __DEV__ ? [rozeniteSqliteAdapter] : [] });
   return (
     <>
       <StatusBar
@@ -66,7 +94,7 @@ function AppContent() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           
 
- {isenabledTraining && ( 
+ {enabledTraining && ( 
   <View
     style={{
       backgroundColor: 'transparent',
@@ -98,6 +126,15 @@ function AppContent() {
           </FontSizeProvider>
         </GestureHandlerRootView>
       </KeyboardProvider>
+      {shakeVisible && isPinVerified && (
+        <ShakeReportModal
+          visible={shakeVisible}
+          onClose={() => setShakeVisible(false)}
+          navigation={navigationRef}
+          shakeEnabled={shakeEnabled}
+          setShakeEnabled={setShakeEnabled}
+        />
+      )}
     </>
   );
 }

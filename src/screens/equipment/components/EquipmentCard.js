@@ -27,6 +27,7 @@ import {
   APPLICATIONSLASH,
   notesTagsTypes,
   PDF,
+  PDFCOMVIEW,
   Varaitions,
   WINDOWWIDTH,
 } from '../../../utils/constants';
@@ -49,7 +50,6 @@ import {
 import { WoListImageScreen } from '../../workorder/modals/wolistimagemodal/WoListImageScreen';
 import FileViewer from 'react-native-file-viewer';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
-import { ReadFilesFromLocalStorage } from '../../../services/LocalDeviceStorage';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { DeleteAttachmnetById, getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -58,7 +58,7 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 
 import MemoryBoardIcon from '../../../assets/Images/MemoryBoard.svg';
 import BlueMemoryBoardIcon from '../../../assets/Images/BlueMemoryBoard.svg';
-import { MathTruncHandler } from '../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import EquipinfoIcon from '../../../assets/Images/EqptInfo.svg';
 import EquipPieIcon from '../../../assets/Images/Chart_Filled.svg'
 import EquipInfoModal from '../modals/EquipInfoModal'; 
@@ -82,7 +82,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
+import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+
+const EMPTY_TAGS = [];
 
 const EquipmentCard = ({ 
   item,
@@ -107,7 +110,14 @@ const EquipmentCard = ({
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const navigation = useNavigation();
-  const [tagsArr, setTagsArr] = useState([]);
+  const equipId = String(item?.equipment_id ?? '');
+  const storeEntry = useEquipmentCardStore(state => state.byId[equipId]);
+  const tagsArr = storeEntry?.tags ?? EMPTY_TAGS;
+  const setTagsArr = useCallback(
+    tags => useEquipmentCardStore.getState().setTags(equipId, tags),
+    [equipId],
+  );
+
   const [DeleteTagModalVisible, setDeleteTagModalVisible] =
     useState(false);
   const [DeleteTag, SetDeleteTag] = useState({});
@@ -124,7 +134,11 @@ const EquipmentCard = ({
 
   const [cardViewExpanded, setcardViewExpanded] = useState(true);
 
-  const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
+  const isInMemoryBoard = storeEntry?.isInMemoryBoard ?? false;
+  const setIsInMemoryBoard = useCallback(
+    flag => useEquipmentCardStore.getState().setIsInMemoryBoard(equipId, flag),
+    [equipId],
+  );
   const [eqpDeletemodalVisible, setEqpDeleteModalVisible] = useState(false);
   const [eqpDeleteItem, setEqpDeleteItem] = useState({});
   const [selectedEqpImage, setSelectedEqpImage] = useState({});
@@ -225,11 +239,11 @@ const EquipmentCard = ({
     const { fetchFlag, workOrderData } = getFlagForSocketRender();
     if (fetchFlag && workOrderData) {
       const socketData = Array.isArray(workOrderData) ? workOrderData[0] : workOrderData
-      const currentWoId = Number(woId ?? route?.params?.sono);
-      const socketWoId = Number(socketData?.objects?.[0]?.work_order_id);
+      const currentWoId = MathTruncStringHandler(woId ?? route?.params?.sono);
+      const socketWoId = MathTruncStringHandler(socketData?.objects?.[0]?.work_order_id);
 
-      const currentEqId = Number(item?.equipment_id ?? route?.params?.equipment_id);
-      const socketEqId = Number(socketData?.objects?.[0]?.reference_id);
+      const currentEqId = MathTruncStringHandler(item?.equipment_id ?? route?.params?.equipment_id);
+      const socketEqId = MathTruncStringHandler(socketData?.objects?.[0]?.reference_id);
       if (currentWoId !== socketWoId || currentEqId !== socketEqId) return;
       if (socketData?.tableName === "attachment" && socketData?.objects[0]?.reference_type === notesTagsTypes.equipment) {
         getWoEquipmentAttachments(item);
@@ -256,7 +270,7 @@ const EquipmentCard = ({
   };
 
     const handleNewTagPush = tag => {
-    pageName === "equipment"  && getEquipmentTags();
+    getEquipmentTags();
     setServiceId('');
   };
   const handleClearAction = () => {
@@ -271,14 +285,14 @@ const EquipmentCard = ({
   };
 
 
-      const checkMemoryBoard = async () => {
+      const checkMemoryBoard = useCallback( async () => {
       const flag = await findByEquipmentRcentViewExists(
         10,
         item?.equipment_id,
         notesTagsTypes.equipment,
       );
       setIsInMemoryBoard(flag);
-    };
+    }, [item]);
 
   const getWoEquipmentAttachments = async (item) => {
     try {
@@ -294,23 +308,18 @@ const EquipmentCard = ({
                   Array.from({ length: results.rows.length }).map(
                     async (_, i) => {
                       const row = results.rows.item(i);
-
-                      const content_type_compressed =
-                        await ReadFilesFromLocalStorage(row.path_url);
-                      const content_type_original =
-                        await ReadFilesFromLocalStorage(row.original_path_url);
+                      const isLocalPath = row.path_url && !row.path_url.startsWith('http');
 
                       return {
-                        file_path: row.path_url,
-                        original_file_path: row.original_path_url,
-                        attachment_name: row.file_name,
-                        file_type: row.file_type,
-                        thumbnail: `data:${row.file_type};base64,${content_type_compressed}`,
-                        thumbnail_original: `data:${row.file_type};base64,${content_type_original}`,
-                        attachment_id: row.id,
-                        reference_type: row.reference_type,
-                        reference_id: row.reference_id,
-                      };
+  local_file_path: isLocalPath ? row.path_url : null,
+  original_file_path: row.original_path_url,
+  attachment_name: row.file_name,
+  file_type: row.file_type,
+  thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
+  attachment_id: row.id,
+  reference_type: row.reference_type,
+  reference_id: row.reference_id,
+};
                     },
                   ),
                 );
@@ -567,18 +576,23 @@ const EquipmentCard = ({
     } catch (error) { }
   };
   const showPdfFun = async data => {
-    if (data?.file_type?.includes(PDF)) {
-      FileViewer.open(data?.original_file_path)
-        .then(() => { })
-        .catch(error => { });
-    }
+    const path = data?.local_file_path || data?.original_file_path;
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation: navigation,
+      params: {
+        fileName: data?.attachment_name || '',
+        filePath: path,
+        action: 'view',
+      },
+    });
   };
   const NavigateToImage = (it, index) => {
     if (it?.file_type?.startsWith(APPLICATIONSLASH)) {
       showPdfFun(it);
       AttachmentCloseModal()
     }  else if (isText(it?.file_type) || isDoc(it?.file_type)) {
-          FileViewer.open(it?.path_url || it?.file_path)
+          FileViewer.open(it?.local_file_path || it?.original_file_path)
             .then(() => { })
             .catch(error => { });
         } 
@@ -795,7 +809,10 @@ const handleEquipNav = () => {
 
 
   const addTagButton = (
-    <Pressable
+    <Pressable 
+    testID={equipment_test_ids.equipment_add_tag}
+      accessible={true}
+      accessibilityLabel={equipment_test_ids.equipment_add_tag}
       onPress={() => {
         setColorModalVisible(true);
         setServiceId(woId || route?.params?.sono);
@@ -865,11 +882,11 @@ const goToEquipLink = async () => {
 };
   return (
     <>
-    <View style={EquipmentStyles.equipViewDetails}>
-      <Pressable
+    <View style={EquipmentStyles.equipViewDetails}
         testID={equipment_test_ids.equipment_card}
         accessible={true}
-        accessibilityLabel={equipment_test_ids.equipment_card}
+        accessibilityLabel={equipment_test_ids.equipment_card}>
+      <Pressable
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
@@ -885,7 +902,7 @@ const goToEquipLink = async () => {
             <View
               style={{
                 flexDirection: 'row',
-                width: orientation === Varaitions.LANDSCAPE ? '75%' : '55%',
+                width: orientation === Varaitions.LANDSCAPE ? '90%' : '80%',
               }}>
               <Text
                 style={EquipmentStyles.EqHeaderText(fontSize)}
@@ -910,13 +927,13 @@ const goToEquipLink = async () => {
               pointerEvents={
                 statusData?.complete_status == 1 ? 'none' : 'auto'
               }>
-                <Pressable onPress={goToEquipLink} style ={styles.touchWrapper}>
+                {/* <Pressable onPress={goToEquipLink} style ={styles.touchWrapper}>
                    <EquipPieIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
                       //  style={{marginRight:5}}
                     />
-                </Pressable>
+                </Pressable> */}
       
                 <View style={EquipmentStyles.memoView}>
                   {currentMode !== 'production' &&
@@ -930,7 +947,11 @@ const goToEquipLink = async () => {
 }
              </View>
                      {isInMemoryBoard ? (
-                <View style={EquipmentStyles.memoView}>
+                <View style={EquipmentStyles.memoView} 
+                testID={equipment_test_ids.equipment_add_to_memory_board_blue}
+                 accessible={true}
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
+                >
                   <Pressable
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
@@ -945,7 +966,9 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable
+                <Pressable  testID={equipment_test_ids.equipment_memory_board}
+                 accessible={true}
+                 accessibilityLabel={equipment_test_ids.equipment_memory_board} 
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}

@@ -2,14 +2,18 @@ import {Platform, Alert} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {v4 as uuidv4} from 'uuid';
 import db from '../sqlDatabase/SqliteMainDb';
+import { tableName, transactionType } from '../utils/constants';
+import { generateUuidV32 } from './Uuid';
+import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
+import Environment from '../config/Environment';
+import { MathTruncStringHandler } from '../components/MathTruncHandler';
+import { updateWorkflowNote } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const addWorkflowSummaryFromUuid = async (
   body,
   token,
   sono,
   selOptions,
-  uuid,
-  isConnected,
 ) => {
   let mobileTranslog;
   let workflowData = [];
@@ -91,7 +95,11 @@ async function addWorkflow(data, token, uuid, sono) {
         workflow?.line_number
       );
 
-      const workflowId = workflowEntry.insertId;
+      // if note added for the newly added workflows in offline
+      if (workflow?.note?.trim()?.length > 0) {
+        updateWorkflowNote(sono, workflow?.uuid_id, workflow?.note, true);
+      }
+      const workflowId = workflow?.workflow_id;
 
       const steps = await getWorkflowSteps(workflow?.workflow_id);
 
@@ -388,6 +396,7 @@ const getAttributeWorkFlowStepWithWfId = (workflow_id, workflow_step_id) => {
             let item = rows.item(i);
             attributes.push({
               ...item,
+              signature_attributes: JSON.parse(item?.signature_attributes),
               step_required: item.step_required === 1,
               note_required: item.note_required === 1,
               image_required: item.image_required === 1,

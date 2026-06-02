@@ -47,7 +47,6 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
   const videoRef = useRef(null);
   const insets = useSafeAreaInsets();
   const currentRef = useRef(0);
- 
   const bufferedRef = useRef(0);
   const [paused, setPaused] = useState(true);
   const [duration, setDuration] = useState(0);
@@ -138,9 +137,9 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
     };
   }, [fullscreen, paused]);
  
-  // useEffect(() => {
-  //   if (!isActive) setPaused(true);
-  // }, [isActive]);
+  useEffect(() => {
+    if (!isActive) setPaused(true);
+  }, [isActive]);
  
   const toggleFullscreen = useCallback(() => {
     const next = !fullscreen;
@@ -194,40 +193,63 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       return next;
     });
  
-  const source = useMemo(() => {
-    if(Object.hasOwn(activeObject, "original_file_path")) {
-      if (!activeObject?.original_file_path) return null;
-    }
-    if(Object.hasOwn(activeObject, "original_path_url")) {
-      if (!activeObject?.original_path_url) return null;
-    }
- 
-    let uri = activeObject?.original_file_path?.trim() ?? activeObject?.original_path_url?.trim();
- 
-    if (Platform.OS === "android") {
-      uri = uri.replace(/^file:\/+/, "file://");
-      uri = uri.replace(/^content:\/+/, "content://");
-      if (uri.startsWith("/") && !uri.startsWith("file://"))
-        uri = `file://${uri}`;
-    }
- 
-    if (
-      Platform.OS === "ios" &&
-      uri.startsWith("/") &&
-      !uri.startsWith("file://")
-    )
- 
-      if (uri) {
-        setHasError(false);
-        setIsLoading(true);
-        setPaused(true);
-      }
-    // uri = `file://${uri}`;
- 
- 
- 
-    return { uri };
-  }, [activeObject]);
+// Gate: don't compute (and thus don't load) the source until this page
+// is first made active. Adjacent pre-mounted pages would otherwise all
+// issue network requests simultaneously, starving the current video.
+const [sourceReady, setSourceReady] = useState(false);
+// Tracks when a local-file attempt failed (e.g. file deleted after data wipe)
+// so the next source computation falls back to the remote SAS URL.
+const [localFailed, setLocalFailed] = useState(false);
+
+useEffect(() => {
+  if (isActive && !sourceReady) setSourceReady(true);
+}, [isActive]);
+
+// Reset local-failed flag whenever the item changes
+useEffect(() => {
+  setLocalFailed(false);
+}, [activeObject]);
+
+const source = useMemo(() => {
+  if (!sourceReady) return null;
+
+  // Prefer a local file path (original_path_url stores the locally-cached
+  // copy from originalWoDownLoadAttachments or the post-upload local copy).
+  const candidates = [
+    activeObject?.original_file_path?.trim(),
+    activeObject?.file_path?.trim(),
+    activeObject?.original_path_url?.trim(),
+    activeObject?.path_url?.trim(),
+  ].filter(Boolean);
+
+  const localPath = candidates.find(p =>
+    p.startsWith("file://") ||
+    p.startsWith("content://") ||
+    (p.startsWith("/") && !p.startsWith("//"))
+  );
+  const remotePath = candidates.find(p => p.startsWith("http"));
+
+  // After a data wipe the local copy may be gone — fall back to streaming.
+  let uri = (!localFailed && localPath) ? localPath : (remotePath || localPath || candidates[0]);
+  if (!uri) return null;
+
+  if (Platform.OS === "android") {
+    uri = uri.replace(/^file:\/+/, "file://");
+    uri = uri.replace(/^content:\/+/, "content://");
+    if (uri.startsWith("/") && !uri.startsWith("file://"))
+      uri = `file://${uri}`;
+  }
+
+  return { uri };
+}, [activeObject, sourceReady, localFailed]);
+
+useEffect(() => {
+  if (source) {
+    setHasError(false);
+    setIsLoading(true);
+    setPaused(true);
+  }
+}, [source]);
  
   const retryVideo = useCallback(() => {
     setHasError(false);
@@ -365,7 +387,13 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       playWhenInactive
       ignoreSilentSwitch="ignore"
       controls={false}
- 
+      bufferConfig={{
+        minBufferMs: 1000,
+        maxBufferMs: 5000,
+        bufferForPlaybackMs: 500,
+        bufferForPlaybackAfterRebufferMs: 1000,
+      }}
+
       onLoadStart={() => setIsLoading(true)}
  
       onLoad={(e) => {
@@ -390,8 +418,26 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
       }}
  
       onError={() => {
-        setHasError(true);
-        setIsLoading(false);
+        const currentUri = source?.uri;
+        const isLocalUri = currentUri && (
+          currentUri.startsWith("file://") ||
+          currentUri.startsWith("content://") ||
+          (currentUri.startsWith("/") && !currentUri.startsWith("//"))
+        );
+        const hasRemote = [
+          activeObject?.original_file_path,
+          activeObject?.file_path,
+          activeObject?.original_path_url,
+          activeObject?.path_url,
+        ].some(p => p?.startsWith("http"));
+
+        if (isLocalUri && hasRemote && !localFailed) {
+          // Local copy is gone (e.g. after data wipe) — retry with remote URL
+          setLocalFailed(true);
+        } else {
+          setHasError(true);
+          setIsLoading(false);
+        }
       }}
     />
   );
@@ -602,7 +648,16 @@ const VideoComponent = memo(({ activeObject, onToggleFullscreen, isActive }) => 
  
             <View style={styles.bottomControls}>
               <Pressable
-                onPress={() => setPaused((p) => !p)}
+                onPress={() => {
+                  if (hasEnded) {
+                    videoRef.current?.seek(0);
+                    currentRef.current = 0;
+                    setHasEnded(false);
+                    setPaused(false);
+                  } else {
+                    setPaused((p) => !p);
+                  }
+                }}
                 hitSlop={20}
               >
                 <Icon

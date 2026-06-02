@@ -172,6 +172,7 @@ const AddEditNoteNewModal = React.memo(({
               title: '',
             };
             const response = await addWorkFlowNotesAsync(
+              item?.uuid_id,
               noteId,
               isCustomerNotes === true ? custNo : sono,
               sono || 0,
@@ -228,6 +229,7 @@ const AddEditNoteNewModal = React.memo(({
               };
 
               const offlineData = await addWorkFlowNotesAsync(
+                item?.uuid_id,
                 noteId,
                 isCustomerNotes === true ? custNo : sono,
                 sono ? sono : 0,
@@ -236,7 +238,9 @@ const AddEditNoteNewModal = React.memo(({
                   : notesTagsTypes.work_order,
 
                 requestBody,
-                isCustomerNotes,
+                isCustomerNotes === true
+                  ? notesTagsTypes.customer
+                  : notesTagsTypes.work_order,
                 custNo,
                 identifier,
                 uuidNo,
@@ -249,7 +253,7 @@ const AddEditNoteNewModal = React.memo(({
   const userdetails = {
               fullname: offlineData?.data?.notesResponse?.userDetails?.first_name + ' ' + offlineData?.data?.notesResponse?.userDetails?.last_name,
               user_id: offlineData?.data?.notesResponse?.userDetails?.user_id,
-              technician_id: offlineData?.data?.notesResponse?.technician_id,
+              technician_code: offlineData?.data?.notesResponse?.userDetails?.technician_code || offlineData?.data?.notesResponse?.technician_id,
             }
               res = {
                 data: {
@@ -401,6 +405,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           item?.note_id ? item?.note_id : noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -427,6 +432,7 @@ const AddEditNoteNewModal = React.memo(({
       } else {
         const uuidNo = await generateUuidGlobal();
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -490,6 +496,7 @@ const AddEditNoteNewModal = React.memo(({
       setNoteLoading(true);
       if (isConnected && (flag || isEdited)) {
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
           sono || 0,
@@ -514,6 +521,7 @@ const AddEditNoteNewModal = React.memo(({
         const uuidNo = await generateUuidGlobal();
 
         const res = await addWorkFlowNotesAsync(
+          item?.uuid_id,
           noteId,
           isCustomerNotes === true ? custNo : sono,
 
@@ -556,6 +564,7 @@ const AddEditNoteNewModal = React.memo(({
       reference_type: res.reference_type || '',
       wrk_ord_nbr: res.work_order_id || null,
       modified_date: res?.modified_date || '',
+      uuid_id: res?.uuid_id
     };
   }
 

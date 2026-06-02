@@ -8,6 +8,7 @@ import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WF
 import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { getFeatureFlags } from '../../login/pinStore';
+import { MathTruncStringHandler } from '../../../components/MathTruncHandler';
 
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
   const updateStep = useWorkflowDataStore.getState().updateStep; 
@@ -75,7 +76,7 @@ export const deleteWorkflowEquipFun = async (
   assignmentId
 ) => {
     const stepsById = useWorkflowDataStore.getState().stepsById;
-  const equip_Id = Number(equipId);
+  const equip_Id = MathTruncStringHandler(equipId);
   const workflowSteps = await getWorkflowStepsForEquipment(equipId, woWfId, sono);
   for (const step of workflowSteps) {
     const workorder_step_id = step?.work_order_workflow_step_id;
@@ -91,7 +92,7 @@ export const deleteWorkflowEquipFun = async (
   updateWorkflowArray(
     woWfId,
     "Equipments",
-    list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
+    list => list.filter(eq => MathTruncStringHandler(eq.equipment_id) !== equip_Id)
   );
 
 
@@ -102,11 +103,11 @@ export const deleteWfEquipFun = async (
   woWfId,
   sono,
 ) => {
-  const equip_Id = Number(equipId);
+  const equip_Id = MathTruncStringHandler(equipId);
   updateWorkflowArray(
     woWfId,
     "Equipments",
-    list => list.filter(eq => Number(eq.equipment_id) !== equip_Id)
+    list => list.filter(eq => MathTruncStringHandler(eq.equipment_id) !== equip_Id)
   );
 
     // const deleteEquipmentById = useWorkOrderListStore.getState().deleteEquipmentById;

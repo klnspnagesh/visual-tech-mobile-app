@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+﻿import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -17,13 +17,13 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import { WorkOrderUseContext } from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useWebSocket } from '../../WebSocket/WebSocketContext';
-import { getAttachmentByWoId, getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentDetailsByFilenameForCustomer } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { EventRegister } from 'react-native-event-listeners';
 import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachServices';
+import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
@@ -100,55 +100,78 @@ const numColumns = Math.max(
   const getCustomerAttachments = React.useCallback(() => {
     setLoading(true);
     db.transaction(tx => {
-tx.executeSql(getAttachmentByWoId,
-            [
-    route?.params?.custItem,
-    notesTagsTypes.customer,
-  ],
-            async(_, resultSet) => {
-              const custAttachments = [];
+      // LEFT JOIN with the customer filter inside ON so al.* is NULL when no
+      // matching link exists. WHERE keeps:
+      //   1. Attachments found via attachment_link (work-order → customer)
+      //   2. Attachments uploaded directly to customer that may not have a link yet
+      tx.executeSql(
+        `SELECT
+           a.id, a.path_url, a.original_path_url,a.thumbnail_url, a.file_name, a.file_type,
+           COALESCE(al.reference_type, a.reference_type) AS reference_type,
+           COALESCE(al.reference_id,   a.reference_id)   AS reference_id,
+           a.created_date, a.work_order_id,
+           MAX(al.is_primary) AS is_primary
+         FROM attachment a
+         LEFT JOIN attachment_link al
+           ON (CAST(a.id AS INTEGER) = al.attachment_id OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
+           AND al.reference_id   = ?
+           AND al.reference_type = ?
+         WHERE al.attachment_id IS NOT NULL
+            OR (a.reference_id = ? AND a.reference_type = ?)
+         GROUP BY a.id
+         ORDER BY a.created_date ASC`,
+        [route?.params?.custItem, notesTagsTypes.customer,
+         route?.params?.custItem, notesTagsTypes.customer],
+        async (_, resultSet) => {
+          const custAttachments = [];
 
-              for (let i = 0; i < resultSet.rows.length; i++) {
-                const rowItem = resultSet.rows.item(i);
-                const isVideoFile = isVideo(rowItem?.file_type);
-                let sasUrl = null;
-                if (isVideoFile) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                  if(!sasUrl) continue;
-                }
+          for (let i = 0; i < resultSet.rows.length; i++) {
+            const rowItem = resultSet.rows.item(i);
+            const isVideoFile = isVideo(rowItem?.file_type);
+            const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
 
-                custAttachments.push({
-                  attachment_name: rowItem?.file_name,
-                  attachment_type: rowItem?.file_type,
-                  company_id: rowItem?.sponsor_id,
-                  customer_id: rowItem?.reference_id,
-                  equipment_id: rowItem?.equipment_id,
-                  file_type: rowItem?.file_type,
-                  id: rowItem?.id,
-                  reference_type: rowItem?.reference_type,
-                  reference_id: rowItem?.reference_id,
-                  technician_id: rowItem?.technician_id,
-                  file_path: rowItem?.path_url,
-                  original_file_path: isVideoFile ? sasUrl : rowItem?.original_path_url,
-                  workorder_id: rowItem?.work_order_id,
-                  workorder_step_id: rowItem?.workorder_step_id,
-                  workorder_workflow_id: rowItem?.workorder_workflow_id,
-                  created_date: rowItem?.created_date,
-                });
-              }
-              setGalleryAttachments(custAttachments);
-              setLoading(false);
-            },
-            (tx, error) => {
-              setLoading(false);
-            },
-          );
+            // let sasUrl = null;
+            // if (!isLocalPath && rowItem?.path_url) {
+            //   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
+            //   if (isVideoFile && !sasUrl) continue;
+            // }
+
+            const resolvedUrl = rowItem?.original_path_url;
+
+            custAttachments.push({
+  attachment_name: rowItem?.file_name,
+  attachment_type: rowItem?.file_type,
+  file_type: rowItem?.file_type,
+  id: rowItem?.id,
+  reference_type: rowItem?.reference_type,
+  reference_id: rowItem?.reference_id,
+
+  // local cached path only
+  local_file_path: isLocalPath
+    ? rowItem?.path_url
+    : null,
+
+  // original file
+  original_file_path: resolvedUrl,
+
+  // IMPORTANT
+  thumbnail_url: rowItem?.thumbnail_url || resolvedUrl,
+
+  workorder_id: rowItem?.work_order_id,
+  created_date: rowItem?.created_date,
+});
+          }
+          setGalleryAttachments(custAttachments);
+          setLoading(false);
         },
-        (tx, error) => {
+        (_, error) => {
           setLoading(false);
         },
       );
-    // });
+    },
+    (_, error) => {
+      setLoading(false);
+    });
   }, [
     route?.params?.custItem,
     route?.params?.wonum,
@@ -160,6 +183,16 @@ tx.executeSql(getAttachmentByWoId,
       'EventListener for Customer Library add',
       newStatus => {
         setGalleryAttachments(prevState => {
+          // Replace the optimistic entry by local_id (first emit → final emit)
+          if (newStatus?.local_id != null) {
+            const idx = prevState.findIndex(item => item?.local_id === newStatus.local_id);
+            if (idx >= 0) {
+              const updated = [...prevState];
+              updated[idx] = newStatus;
+              return updated;
+            }
+          }
+          // Deduplicate by uuid_uuid
           if (newStatus?.uuid_uuid != null) {
             const exists = prevState.some(item => item?.uuid_uuid === newStatus?.uuid_uuid);
             if (exists) {
@@ -469,6 +502,8 @@ const overrideItemLayout = useCallback(
           <Image
             source={imageSource}
             style={styles.excelandText(iconSize)}
+            fadeDuration={0}
+  progressiveRenderingEnabled
           />
         </Pressable>
       </View>

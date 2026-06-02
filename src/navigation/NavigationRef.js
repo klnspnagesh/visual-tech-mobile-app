@@ -1,6 +1,7 @@
-import * as React from 'react';
-export const navigationRef = React.createRef();
+import { createNavigationContainerRef } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const navigationRef = createNavigationContainerRef();
 
 const NAV_HISTORY_KEY = 'NAVIGATION_HISTORY';
 
@@ -15,7 +16,7 @@ export const addToHistory = async (screenName, params = {}) => {
 };
 
 export function navigate(name, params) {
-  navigationRef.current?.navigate(name, params);
+  navigationRef.navigate(name, params);
 }
 
 export const getHistory = async () => {

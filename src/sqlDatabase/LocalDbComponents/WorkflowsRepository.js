@@ -3,17 +3,21 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   notesTagsTypes,
+  tableName,
+  transactionType,
 } from '../../utils/constants';
 import db from '../SqliteMainDb';
 import {workflowUpDateStep} from '../../services/WorkFlowService';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {generateUuiduuidv4} from '../../services/Uuid';
+import {generateUuiduuidv4, generateUuidV32} from '../../services/Uuid';
 import Strings from '../../utils/Strings';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import Environment from '../../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getEquipmentById } from './DbEquipmentCreation';
+import NetInfo from '@react-native-community/netinfo';
+import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -1074,16 +1078,28 @@ export const getRequiredNonCompletedWorkflowSteps = (
   });
 };
 
-export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
+export const updateWorkflowNote = async (workOrderId, woWorkflowId, note, hasWoWfId) => {
   try {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/upDateWorkflowNote';
     const requestBody = {
-      workOrderId: MathTruncHandler(workOrderId),
-      woWorkflowId: MathTruncHandler(woWorkflowId),
+      workOrderId: MathTruncStringHandler(workOrderId),
+      woWorkflowId: MathTruncStringHandler(woWorkflowId),
       note: note,
     };
-    const res = await ReactNativeBlobUtil.fetch(
+    const uuid = await generateUuidV32();
+    const transaction_object = {
+      table_name: tableName?.work_order_workflow_note,
+      transaction_type: transactionType.TYPE_ADD,
+      server_sync: false,
+      client_id: uuid,
+      request_uri: requestUrl,
+      transaction_data: JSON.stringify(requestBody),
+      priority: priorityValc(transactionType.TYPE_ADD),
+    }
+    if (isConnected) {
+      const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
         requestUrl,
         {
@@ -1094,14 +1110,32 @@ export const updateWorkflowNote = async (workOrderId, woWorkflowId, note) => {
         JSON.stringify(requestBody),
       )
 
-      .then(resp => {
-        resp.json();
-      })
-      .catch(err => {
-        throw err;
-      });
-
-    return res;
+        .then(resp => {
+          const response = resp.json();
+          if (response?.success) {
+            insertTransactionFromObject(
+              {
+                ...transaction_object,
+                server_sync: true,
+                server_id: woWorkflowId,
+              },
+              null
+            );
+          } else {
+            insertTransactionFromObject(transaction_object, null);
+          }
+          return response;
+        })
+        .catch(err => {
+          throw err;
+        });
+      return res;
+    } else {
+      if (hasWoWfId) {
+        insertTransactionFromObject(transaction_object, null);
+      }
+      return {};
+    }
   } catch (error) {
     throw error;
   }
@@ -1219,6 +1253,28 @@ const getCount = async (workOrderId, stepComplete) => {
   });
 };
 
+export const getLabelWorkflowsByEquipmentId = (equipmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT work_order_id, label_workflow FROM work_order_workflow WHERE equipment_id = ?',
+        [MathTruncStringHandler(equipmentId)],
+        (_, results) => {
+          const map = {};
+          for (let i = 0; i < results.rows.length; i++) {
+            const row = results.rows.item(i);
+            if (row.label_workflow) {
+              map[String(row.work_order_id)] = row.label_workflow;
+            }
+          }
+          resolve(map);
+        },
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
 export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,
@@ -1247,12 +1303,30 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
                  WHERE work_order_workflow_id = ?
                ) 
                AND reference_type = ?`,
-              [MathTruncStringHandler(work_order_workflow_id), reference_type],
-              (_, attachmentResultSet) =>
-                resolve({
-                  attachmentLinkRowsAffected: linkResultSet.rowsAffected,
-                  attachmentRowsAffected: attachmentResultSet.rowsAffected,
-                }),
+              [MathTruncStringHandler(work_order_workflow_id), reference_type], 
+              (_, attachmentResultSet) => {
+                // Mark any pending attachment transactions as server_sync = 1
+                // if their transaction_data.reference_id matches a step being deleted
+                tx.executeSql(
+                  `UPDATE Transactions
+                   SET server_sync = 1
+                   WHERE server_sync = 0
+                   AND table_name = 'attachment'
+                   AND (
+                     CAST(json_extract(transaction_data, '$.reference_id') AS INTEGER)
+                       IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?)
+                     OR CAST(json_extract(transaction_data, '$.reference_id') AS TEXT)
+                       IN (SELECT CAST(work_order_workflow_step_id AS TEXT) FROM work_order_workflow_step WHERE work_order_workflow_id = ?)
+                   )`,
+                  [MathTruncStringHandler(work_order_workflow_id), MathTruncStringHandler(work_order_workflow_id)],
+                  (_, syncResultSet) =>
+                    resolve({
+                      attachmentLinkRowsAffected: linkResultSet.rowsAffected,
+                      attachmentRowsAffected: attachmentResultSet.rowsAffected,
+                    }),
+                  (_, error) => reject(error),
+                );
+              },
               (_, error) => reject(error),
             );
           },

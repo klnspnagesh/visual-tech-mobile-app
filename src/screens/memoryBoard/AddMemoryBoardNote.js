@@ -40,6 +40,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -180,10 +181,29 @@ const AddMemoryBoardNote = ({
             Alert.alert(
               'Error',
               'Failed to add memory board note. Backend server return false.',
+               [
+    {
+      text: 'OK',
+      onPress: () => {
+        setLoading(false);
+      },
+    },
+  ]
             );
           }
         } else {
-          Alert.alert('Warning', 'This memory board note already exists.');
+          Alert.alert(
+  'Warning',
+  'This memory board note already exists.',
+  [
+    {
+      text: 'OK',
+      onPress: () => {
+        setLoading(false);
+      },
+    },
+  ]
+);
         }
       } else {
         setDescriptionError(true);
@@ -289,7 +309,10 @@ const AddMemoryBoardNote = ({
                   disabled={loading}
                
                 />
-                <DynamicButton
+                <DynamicButton 
+                testID = {workflows_test_ids.workflow_memory_board_save_button}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_memory_board_save_button}
                   title={Strings.SAVE}
                   Icon={SaveIcon}
                   btnSizeValue={iconSizeValue}

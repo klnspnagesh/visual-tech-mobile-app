@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, TextInput, Platform } from 'react-native'
-import React, { forwardRef } from 'react'
+import { StyleSheet, Text, View, TextInput, Platform, Pressable } from 'react-native'
+import React, { forwardRef, useState } from 'react'
 import Colors from '../utils/Colors';
 import { FontsFamily, FontsValues } from '../utils/Values';
 const CustomTextInputField = forwardRef((
@@ -27,8 +27,10 @@ const CustomTextInputField = forwardRef((
          leftPrefix,
         valueLength,
         showCounter = false,
-        WorkFlowCustomTextInput = false
+        WorkFlowCustomTextInput = false,
     }, ref) => {
+
+    const [hasTyped, setHasTyped] = useState(false);
 
     if (!preferancesVisibilty) return null;
     
@@ -55,7 +57,8 @@ const counterText =
                 {label}: {required && <Text style={styles.requiredIconColor}>*</Text>}
             </Text>
             }
-            <View style={styles.fieldBoxView(errorBorder, isDisabled,WorkFlowCustomTextInput)}>
+            <View
+                style={getFieldBoxStyle(errorBorder, isDisabled, WorkFlowCustomTextInput)}>
                 {leftPrefix && (  // <-- ADD THIS BLOCK
         <Text style={styles.prefixText}>{leftPrefix}</Text>
     )}
@@ -67,7 +70,7 @@ const counterText =
                         multiline={multiline}
                         value={value}
                         placeholder={placeholder}
-                        onChangeText={onChangeText}
+                        onChangeText={(text) => { setHasTyped(true); onChangeText(text); }}
                         style={styles.inputText}
                         editable={editable}
                         placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
@@ -92,13 +95,28 @@ const counterText =
                     </Text>
                 )}
             </View>
-            {/* </TouchableWithoutFeedback> */}
-            {/* {error && <Text style={{ color: "#f00", fontSize: 12 }}>{errorMessage}</Text>} */}
+            {hasTyped && maxLength && (value?.length ?? 0) >= maxLength && (
+                <Text style={styles.charLimitWarning}>
+                    Character limit reached ({maxLength} characters max)
+                </Text>
+            )}
         </View>
     )
 })
  
  
+const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => ({
+    flexDirection: 'row',
+    borderColor: WorkFlowCustomTextInput ? Colors.bgColor : errorBorder ? Colors.red : '#ccc',
+    borderWidth: errorBorder ? 1.5 : 1,
+    borderRadius: 8,
+    backgroundColor: isDisabled ? Colors.gray5 : undefined,
+    position: 'relative',
+    ...(Platform.OS === 'ios' && { minHeight: 30, 
+        // paddingTop: 6,
+         paddingVertical: 10, alignSelf:"center", }),
+});
+
 export default CustomTextInputField;
 const styles = StyleSheet.create({
     labelText: {
@@ -109,23 +127,8 @@ const styles = StyleSheet.create({
         marginVertical: 4,
     },
     requiredIconColor: {
-        color: "#f00"
+        color: Colors.red,
     },
-    fieldBoxView: (errorBorder, isDisabled,WorkFlowCustomTextInput) => ({
-        flexDirection: "row",
-        borderColor: WorkFlowCustomTextInput
-        ? Colors.bgColor
-        : errorBorder
-        ? "#f00"
-        : "#ccc",
-        borderWidth: 1,
-        borderRadius: 8,
-        backgroundColor: isDisabled ? Colors.gray5 : '',
-        position: 'relative',
-         minHeight: Platform.OS ==='ios' && 40,
-                paddingTop:Platform.OS ==='ios' && 6,
-                paddingVertical:Platform.OS ==='ios' &&10
-    }),
     rightIconView: {
         alignSelf: 'center',
         marginRight: 12,
@@ -142,6 +145,9 @@ const styles = StyleSheet.create({
     prefixText: {
     fontSize: 14,
     alignSelf: 'center',
+    ...Platform.select({
+        ios:{paddingTop:5}
+    }),
     paddingLeft: 8,
     color: Colors.black,
 },
@@ -150,8 +156,13 @@ const styles = StyleSheet.create({
         bottom: 4,
         right: 8,
         fontSize: 11,
-        // color: isNearLimit ? '#f00' : '#888',
-         color:  '#888',
+        color: '#888',
         fontFamily: FontsFamily.SOFIAPRO,
+    },
+    charLimitWarning: {
+        color: Colors.red,
+        fontSize: FontsValues.FONTSIZE13,
+        marginTop: 2,
+        marginLeft: 4,
     },
 });

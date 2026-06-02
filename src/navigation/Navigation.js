@@ -1,6 +1,7 @@
 import React from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {navigationRef} from './NavigationRef';
 import Login from '../screens/login/Login';
 import BottomtabsNavigation from './BottomtabsNavigation';
 import ForgetPassword from '../screens/login/ForgetPassword';
@@ -66,6 +67,7 @@ import SupportChats from '../screens/workorderdetails/modals/SupportChats';
 
 import DbTransaction from '../sqlDatabase/LocalDbComponents/DbTransaction';
 import EquipmentInfo from '../screens/equipment/info/EquipmentInfo';
+import ChartFullScreen from '../screens/charts/ChartFullScreen';
 import EquipmentLibrary from '../screens/equipment/library/EquipmentLibrary';
 import EquipmentNotes from '../screens/equipment/notes/EquipmentNotes';
 import EquipmentWorkFlows from '../screens/equipment/workflows/EquipmentWorkFlows';
@@ -380,6 +382,13 @@ const HomepageStack = () => (
       }}
     />
     <Stack.Screen
+      name={Strings.CHART_FULLSCREEN}
+      component={ChartFullScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
       name={Strings.WOLISTIMAGESCREEN}
       component={WoListImageScreen}
       options={{
@@ -540,14 +549,10 @@ const HomepageStack = () => (
 );
 
 const Navigation = () => {
-  
-  
   const [isReady, setIsReady] = React.useState(false);
 
   const {isPinVerified} = UseAppContext();
 
-
-  // Load saved navigation state and check user when app starts
   React.useEffect(() => {
     const prepare = async () => {
       setIsReady(true);
@@ -557,12 +562,12 @@ const Navigation = () => {
 
   if (!isReady) return null; // or splash
 
-
   return (
     <>
       {isPinVerified ? (
         <NavigationContainer
           key={'app'}
+          ref={navigationRef}
           >
           <Stack.Navigator    screenOptions={{
           headerShown: false,
