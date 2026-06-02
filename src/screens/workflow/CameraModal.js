@@ -256,7 +256,7 @@ const CameraModal = ({
               <View style={styles.sideControl}>
                 {capturedPhotos.length > 0 && (
                   <Pressable style={styles.doneButton} onPress={handleDone}>
-                    <Text style={styles.doneText}>
+                    <Text style={styles.doneText} numberOfLines={1}>
                       Done ({capturedPhotos.length})
                     </Text>
                   </Pressable>
@@ -348,11 +348,10 @@ const styles = StyleSheet.create({
   controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: scale(20),
   },
   sideControl: {
-    width: scale(76),
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

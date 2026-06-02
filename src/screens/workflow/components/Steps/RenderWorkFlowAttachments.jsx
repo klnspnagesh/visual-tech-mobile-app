@@ -268,7 +268,11 @@ const RenderWorkFlowAttachments = ({route,
       'CAMERA_PHOTO_TAKEN',
       async ({ photo, type, stepId }) => {
         if (stepId !== itemRef.current.workorder_step_id) return;
-        await PostAttachmentMedia(photo, type);
+        try {
+          await PostAttachmentMedia(photo, type);
+        } catch (e) {
+          console.error('[CAMERA_PHOTO_TAKEN] unhandled error:', e);
+        }
       },
     );
     const videoListener = EventRegister.addEventListener(
@@ -326,6 +330,11 @@ const PostAttachmentMedia = async (data, _type) => {
     uploadMediaToBlob(resolvedUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
       if (!result) {
         useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+        const { stepsById, updateStep } = useWorkflowDataStore.getState();
+        const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+        updateStep(item.workorder_step_id, { attachment_list: curList.filter(att => att?.id !== uuid) });
+        attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
+        setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
         return;
       }
       const { attachmentRecord, sasUrl } = result;
@@ -364,6 +373,12 @@ const PostAttachmentMedia = async (data, _type) => {
       setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
     }).catch(e => {
       useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+      // Remove the optimistic placeholder so a failed upload doesn't leave a broken thumbnail
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+      updateStep(item.workorder_step_id, { attachment_list: curList.filter(att => att?.id !== uuid) });
+      attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
+      setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
       console.error('[PostAttachmentMedia] blob upload error:', e);
     });
   } catch (error) {

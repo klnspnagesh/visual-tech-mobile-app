@@ -13,8 +13,7 @@ import {
   ModalPositions,
   increaseIconSize,
 } from '../../../utils/Values';
-import { SubNavigation } from '../../../navigation/SubNavigation';
-import { TAGSEARCH,DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
+import { DocumentPickerTabs, ORIGINALWOMASTERFIELDS } from '../../../utils/constants';
 import MediaAddModal from './MediaAddModal';
 
 import WoStatusUpdateModal from '../../workflow/WorkFlowModals/WoStatusUpdateModal';
@@ -22,7 +21,6 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import AttachPickerModal from '../../workflow/WorkFlowModals/AttachPickerModal';
 import CameraModal from '../../workflow/CameraModal';
 import VideoModal from '../../workflow/VideoModal';
-import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { uploadMediaToBlob, uploadVideoToBlob } from '../../../services/AttachmentServices';
 
@@ -43,10 +41,8 @@ import {checkWorkOrderAttachmentExists} from '../../../sqlDatabase/LocalDbCompon
 import StatusIcon from '../../../assets/Images/Status.svg';
 import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
-import GlobalSearchIcons from '../../../assets/Images/global_search.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
-import { getLicense } from '../../login/pinStore';
 
 
 const DetailHeaderModal = ({
@@ -54,9 +50,7 @@ const DetailHeaderModal = ({
   handleWorkflowHeaderCloseModal,
   navigation,
   route,
-  isSearch,
   handleNewStatusPush,
-  title,
   reference_id,
   reference_type,
   wonum,
@@ -88,7 +82,6 @@ const DetailHeaderModal = ({
   const [videoModalVisible, setvideoModalVisible] = React.useState(false);
   const [videoSwitch, setVideoSwitch] = React.useState(false);
   const [sharingModal, setSharingModal] = React.useState(false);
-  const [contentState, setContentState] = React.useState(false);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   const uuid_id = Uuid();
@@ -110,15 +103,6 @@ const DetailHeaderModal = ({
     handleWorkFlowHeaderModal();
   };
 
-  const handleAttachModal = () => {
-    setSelectedDocPickerModalVisible(!selectedDocPickerModalVisible);
-    setCustAttachmentsModal(!custAttachmentsModal);
-  };
-  const handleAddMediaModal = () => {
-    setaddMediaModalVisible(true);
-    handleWorkFlowHeaderModal();
-  };
-
   const handleTakeaPhoto = () => {
     setSelectedDocPickerModalVisible(false);
     setCustAttachmentsModal(false);
@@ -137,7 +121,7 @@ const DetailHeaderModal = ({
         setRecVideo(true);
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: error => {
+          onRecordingError: () => {
             setRecVideo(false);
           },
           onRecordingFinished: video => {
@@ -223,11 +207,11 @@ const DetailHeaderModal = ({
   };
 
   const executeInBackground = async (
-    { },
+    _ctx,
     inpObj,
-    localfileattachmentscompressed,
-    localfileattachmentsoriginal,
-    conpanyId,
+    _localfileattachmentscompressed,
+    _localfileattachmentsoriginal,
+    _conpanyId,
   ) => {
     try {
       setcameraModalVisible(false);
@@ -266,6 +250,7 @@ const DetailHeaderModal = ({
 
       return !!result?.attachmentRecord;
     } catch (error) {
+      EventRegister.emit('EventListener for Library add', { local_id: tempInpObj.local_id, _remove: true });
       return false;
     }
   };
@@ -335,10 +320,10 @@ const DetailHeaderModal = ({
     const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
     if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      for (const photo of photoArray) {
+    for (let i = 0; i < photoArray.length; i++) {
+      try {
         const result = await uploadMediaToBlob(
-          photo.path,
+          photoArray[i].path,
           {
             reference_id: route.sono ?? route?.custItem,
             reference_type: route?.custItem ? 10 : 100,
@@ -357,9 +342,9 @@ const DetailHeaderModal = ({
             local_id,
           });
         }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
     }
   };
 
@@ -380,23 +365,29 @@ const DetailHeaderModal = ({
     EventRegister.emit('EventListener for Library add', { ...inpObj, local_id });
 
     if (inpObj?.type?.includes('video/')) {
-      const result = await uploadVideoToBlob(
-        inpObj.file_path || inpObj.uri,
-        {
-          reference_id:   inpObj.reference_id,
-          reference_type: inpObj.reference_type,
-          work_order_id:  inpObj.work_order_id,
-          uuid_uuid:      inpObj.uuid_uuid,
-        },
-      );
-      if (result?.attachmentRecord) {
-        EventRegister.emit('EventListener for Library add', {
-          ...inpObj, local_id, id: result.attachmentRecord.attachment_id,
-        });
+      try {
+        const result = await uploadVideoToBlob(
+          inpObj.file_path || inpObj.uri,
+          {
+            reference_id:   inpObj.reference_id,
+            reference_type: inpObj.reference_type,
+            work_order_id:  inpObj.work_order_id,
+            uuid_uuid:      inpObj.uuid_uuid,
+          },
+        );
+        if (result?.attachmentRecord) {
+          EventRegister.emit('EventListener for Library add', {
+            ...inpObj, local_id, id: result.attachmentRecord.attachment_id,
+          });
+        }
+      } catch (error) {
+        EventRegister.emit('EventListener for Library add', { local_id, _remove: true });
+        Alert.alert('Upload failed', error.message || 'Please try again.');
+      } finally {
+        setSelectedDocPickerModalVisible(false);
+        setCustAttachmentsModal(false);
+        handleWorkFlowHeaderModal();
       }
-      setSelectedDocPickerModalVisible(false);
-      setCustAttachmentsModal(false);
-      handleWorkFlowHeaderModal();
       return;
     }
 
@@ -422,6 +413,7 @@ const DetailHeaderModal = ({
         });
       }
     } catch (error) {
+      EventRegister.emit('EventListener for Library add', { local_id, _remove: true });
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
       setSelectedDocPickerModalVisible(false);

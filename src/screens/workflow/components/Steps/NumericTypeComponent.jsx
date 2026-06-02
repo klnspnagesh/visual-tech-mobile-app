@@ -240,13 +240,6 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
     } catch (error) { }
   };
 
-  const formatDateUnit = (numeric_unit) => {
-    if (numeric_unit === 'Month/Day/Year') {
-      return 'MM/DD/YYYY';
-    } else if (numeric_unit === 'Day/Month/Year') {
-      return 'DD/MM/YYYY';
-    }
-  }
 
   const validateMaxMinStepValue = (value) => {
     const parts = value?.split('-');
@@ -838,6 +831,15 @@ const isGeneralTextInput =
   }, [item, route, sono, openAttachNoteModal]);
   // ─────────────────────────────────────────────────────────────────────────
 
+
+  const formatDateUnit = (numeric_unit) => {
+    if (numeric_unit === 'Month/Day/Year') {
+      return 'MM/DD/YYYY';
+    } else if (numeric_unit === 'Day/Month/Year') {
+      return 'DD/MM/YYYY';
+    }
+  }
+ 
   return (
     <>
 

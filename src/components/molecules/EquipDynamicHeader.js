@@ -20,29 +20,22 @@ import {
 } from '../../utils/Values';
 import {
   ADDEQUIPMENT,
-  APIMETHODS,
   CREATEEQUIPMENT,
-  Status,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import SoStatusModal from './SoStatusModal';
-import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
-import {generateUuidGlobal} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
-import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
 import useIsConnected from '../atoms/useIsConnected';
 import RNFS from 'react-native-fs';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -52,21 +45,13 @@ import {MathTruncHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
-import { useLoginDetailsStore } from '../../store/globalStore';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 
-const formatSpeed = (bps) => {
-  if (!bps || bps <= 0) return null;
-  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
-  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
-  return '< 1 KB/s';
-};
 
 const EquipDynamicHeader = ({
   route,
   navigation,
-  title,
   scrName,
   libraryProp,
   navigateToDuplicateScreen,
@@ -81,8 +66,7 @@ const EquipDynamicHeader = ({
   });
   const [isInSelection, setIsInSelection] = React.useState(false);
   
-  const [action, setAction] = React.useState(false ? action : true);
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
 
@@ -168,7 +152,7 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
 
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: (err) => {
+          onRecordingError: (_err) => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
@@ -268,15 +252,6 @@ const handleMediaCaptured = async (video, type) => {
     stopRecordingHandler()
   };
 
-  const getCustItem = (params, route) => {
-    if (params?.route?.custItem) {
-      return params?.route?.custNo
-        ? params?.route?.custNo
-        : params?.route?.custItem;
-    }
-    return route?.params?.route?.params?.custNo;
-  };
-
   const handleBackButton = () => {
     navigation.goBack();
   };
@@ -345,6 +320,7 @@ const handleimgChange = async (
       });
     }
   } catch (error) {
+    useEquipmentAttachmentStore.getState().removeAttachment(local_id);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
     resetLoadingStates();
@@ -355,15 +331,15 @@ const handleimgChange = async (
     const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
     if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      for (let i = 0; i < photoArray.length; i++) {
-        const photo = photoArray[i];
-        const batchBase = (i / photoArray.length) * 100;
-        const batchShare = 1 / photoArray.length;
-        setUploadProgress(batchBase);
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
         const result = await uploadMediaToBlob(
           photo.path,
           {
@@ -385,12 +361,11 @@ const handleimgChange = async (
             isUploading: false,
           });
         }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
-      resetLoadingStates();
     }
+    resetLoadingStates();
   };
 
   const switchCameraFun = () => {

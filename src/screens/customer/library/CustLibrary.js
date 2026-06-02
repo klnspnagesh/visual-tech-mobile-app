@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import CustLibraryStyles from './CustLibraryStyles';
 import Strings from '../../../utils/Strings';
-import { FlexProps, IconSizes, increaseIconSize, LibraryCategories } from '../../../utils/Values';
+import { FlexProps, IconSizes, increaseIconSize } from '../../../utils/Values';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {notesTagsTypes, PDF, PDFCOMVIEW} from '../../../utils/constants';
 import db from '../../../sqlDatabase/SqliteMainDb';
@@ -23,7 +23,6 @@ import Loader from '../../../utils/Loader';
 import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isDoc, isPdf, isText, isVideo } from '../../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { filterAttachmentsByType, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import ImageFilled from '../../../assets/Images/Galleryimg.png';
@@ -42,8 +41,8 @@ const CustLibrary = ({ route, navigation }) => {
   const [dExpanded, setdExpanded] = useState(true);
 
   const [loading, setLoading] = useState(true);
-  const [WoImage, SetWoImage] = useState('');
-  const [imageindex, setImageindex] = useState(0);
+  const [, SetWoImage] = useState('');
+  const [, setImageindex] = useState(0);
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
@@ -127,7 +126,6 @@ const numColumns = Math.max(
 
           for (let i = 0; i < resultSet.rows.length; i++) {
             const rowItem = resultSet.rows.item(i);
-            const isVideoFile = isVideo(rowItem?.file_type);
             const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
 
             // let sasUrl = null;
@@ -164,7 +162,7 @@ const numColumns = Math.max(
           setGalleryAttachments(custAttachments);
           setLoading(false);
         },
-        (_, error) => {
+        (_, _error) => {
           setLoading(false);
         },
       );
@@ -183,6 +181,14 @@ const numColumns = Math.max(
       'EventListener for Customer Library add',
       newStatus => {
         setGalleryAttachments(prevState => {
+          if (!newStatus) return prevState;
+          // Remove optimistic placeholder when upload fails
+          if (newStatus._remove && newStatus.local_id) {
+            return prevState.filter(item =>
+              item?.id !== newStatus.local_id &&
+              item?.local_id !== newStatus.local_id
+            );
+          }
           // Replace the optimistic entry by local_id (first emit → final emit)
           if (newStatus?.local_id != null) {
             const idx = prevState.findIndex(item => item?.local_id === newStatus.local_id);
@@ -214,7 +220,7 @@ const numColumns = Math.max(
   }, [getFlagForSocketRender]);
 
   const setSocketUpdate = React.useCallback(
-    async (fetchFlag, workOrderData) => {
+    async (_fetchFlag, workOrderData) => {
       if (Array.isArray(workOrderData) && workOrderData.length > 0) {
         const [firstEntry] = workOrderData;
         if (
@@ -303,7 +309,7 @@ const numColumns = Math.max(
   };
 
   const removeAttachment = (attachName, options = {}) => {
-    const { updateIndex } = options;
+    const { updateIndex: _updateIndex } = options;
 
     if (!attachName) return;
 
@@ -421,7 +427,7 @@ const numColumns = Math.max(
 ]);
 
 const overrideItemLayout = useCallback(
-  (layout, item, index, maxColumns) => {
+  (layout, item, _index, maxColumns) => {
     if (!item) return;
 
     if (item.type === "header") {

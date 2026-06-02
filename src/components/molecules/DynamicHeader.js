@@ -250,16 +250,16 @@ const DynamicHeader = ({
     const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
     if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      const woOrRefId = route.sono || route?.wonum || route?.custItem;
-      for (let i = 0; i < photoArray.length; i++) {
-        const photo = photoArray[i];
-        const batchBase = (i / photoArray.length) * 100;
-        const batchShare = 1 / photoArray.length;
-        setUploadProgress(batchBase);
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
         const result = await uploadMediaToBlob(
           photo.path,
           {
@@ -285,12 +285,11 @@ const DynamicHeader = ({
               attachmentRecord?.work_order_id, {attachment: true});
           }
         }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
-      resetLoadingStates();
     }
+    resetLoadingStates();
   };
 
   const isConnected = useIsConnected();
@@ -318,7 +317,7 @@ const DynamicHeader = ({
 
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: (err) => {
+          onRecordingError: () => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
