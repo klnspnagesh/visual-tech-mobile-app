@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: '85%',
+    flex: 1,
     alignItems: 'center',
   },
   cameraIcon: {
