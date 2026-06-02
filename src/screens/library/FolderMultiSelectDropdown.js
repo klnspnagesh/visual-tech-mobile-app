@@ -1,0 +1,539 @@
+import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../utils/Colors';
+import { FontsFamily } from '../../utils/Values';
+import { moderateScale, scale } from '../../utils/Responsive';
+import { getWorkFlowFoldersAsync } from '../../services/WorkflowFolderServices';
+import WfWrenchIcon from '../../assets/Images/WfWrench.svg';
+import SubfolderFillIcon from '../../assets/Images/SubfolderFill.svg';
+import Search from '../workorder/search/Search';
+import DynamicButton from '../../components/DynamicButton';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import SaveIcon from '../../assets/Images/save.svg';
+import RefreshIcon from '../../assets/Images/Refresh.svg';
+
+// Icons should not grow much in landscape — cap at 30% above the design size.
+const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
+
+// Returns only items whose entire ancestor chain is not collapsed.
+const getVisibleItems = (allItems, collapsedFolders) => {
+  if (!collapsedFolders.size) return allItems;
+  const parentMap = new Map(allItems.map(item => [item.id, item.parentId]));
+  return allItems.filter(item => {
+    let pid = item.parentId;
+    while (pid != null) {
+      if (collapsedFolders.has(pid)) return false;
+      pid = parentMap.get(pid);
+    }
+    return true;
+  });
+};
+
+const BOTTOM_BUTTONS_H = scale(60);
+
+const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, onCancel }, ref) => {
+  const { height: windowHeight } = useWindowDimensions();
+  const wrapperRef = useRef(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [searchBarHeight, setSearchBarHeight] = useState(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [wrapperPageY, setWrapperPageY] = useState(0);
+  const [itemCounts, setItemCounts] = useState(new Map());
+  const [allItems, setAllItems] = useState([]);
+  const [collapsedFolders, setCollapsedFolders] = useState(new Set());
+  const [isLoading, setIsLoading] = useState(false);
+  const isSearchFocusedRef = useRef(false);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open]);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', e => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+
+  const fetchFolders = useCallback(() => {
+    setIsLoading(true);
+    getWorkFlowFoldersAsync()
+      .then(data => setAllItems(Array.isArray(data) ? data : []))
+      .catch(() => setAllItems([]))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const effectiveMaxListH = useMemo(() => {
+    const dropdownTopY = wrapperPageY + searchBarHeight + scale(4);
+    const available = windowHeight - keyboardHeight - dropdownTopY - BOTTOM_BUTTONS_H - scale(8);
+    return Math.max(available, scale(80));
+  }, [keyboardHeight, wrapperPageY, searchBarHeight, windowHeight]);
+
+  const visibleItems = useMemo(
+    () => getVisibleItems(allItems, collapsedFolders),
+    [allItems, collapsedFolders],
+  );
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return visibleItems;
+    return visibleItems.filter(item => item?.name?.toLowerCase().includes(q));
+  }, [visibleItems, searchQuery]);
+
+  const handleSearchChange = useCallback((text) => {
+    setSearchQuery(text);
+    setOpen(true);
+  }, []);
+
+  const handleOpen = useCallback(() => {
+    setOpen(true);
+    if (!isLoading && allItems.length === 0) fetchFolders();
+  }, [isLoading, allItems.length, fetchFolders]);
+
+  const handleReset = useCallback(() => {
+    setSearchQuery('');
+    setOpen(true);
+    fetchFolders();
+  }, [fetchFolders]);
+
+
+
+  useImperativeHandle(ref, () => ({
+    removeItem: (id) => {
+      setItemCounts(prev => {
+        const next = new Map(prev);
+        next.delete(id);
+        return next;
+      });
+    },
+    openDropdown: () => {
+      setOpen(true);
+      if (!isLoading && allItems.length === 0) fetchFolders();
+    },
+  }));
+
+  const handleSave = useCallback(() => {
+    isSearchFocusedRef.current = false;
+    Keyboard.dismiss();
+    setOpen(false);
+    onSelectionChange?.(
+      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
+    );
+    setItemCounts(new Map());
+    setSearchQuery('');
+  }, [itemCounts, onSelectionChange]);
+
+  const handleCancel = useCallback(() => {
+    isSearchFocusedRef.current = false;
+    Keyboard.dismiss();
+    setItemCounts(new Map());
+    setOpen(false);
+    onCancel?.();
+  }, [onCancel]);
+
+  const addItem = useCallback(id => {
+    setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
+  }, []);
+
+  const incrementItem = useCallback(id => {
+    setItemCounts(prev => { const next = new Map(prev); next.set(id, (next.get(id) ?? 0) + 1); return next; });
+  }, []);
+
+  const decrementItem = useCallback(id => {
+    setItemCounts(prev => {
+      const next = new Map(prev);
+      const cur = next.get(id) ?? 0;
+      cur <= 1 ? next.delete(id) : next.set(id, cur - 1);
+      return next;
+    });
+  }, []);
+
+  const deleteItem = useCallback(id => {
+    setItemCounts(prev => { const next = new Map(prev); next.delete(id); return next; });
+  }, []);
+
+  const toggleFolder = useCallback(id => {
+    setCollapsedFolders(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }, []);
+
+  const renderListItem = useCallback(({ item }) => {
+    const isFolder = item.type === 'folder' || item.type === 'subfolder';
+    const wfKey = `wf_${item.id}`;
+    const count = isFolder ? 0 : (itemCounts.get(wfKey) ?? 0);
+    const stepCount = !isFolder ? (item.step_count ?? 0) : null;
+    const indent = item.depth * scale(10);
+    if (isFolder) {
+      const isCollapsed = collapsedFolders.has(item.id);
+      return (
+        <Pressable
+          onPress={() => item.hasChildren && toggleFolder(item.id)}
+          style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
+        >
+          {item.type === 'subfolder'
+            ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
+            : <Icon name="folder-outline" size={iconSize(14)} color={Colors.black} style={styles.rowIcon} />
+          }
+          <View style={{ flex: 1 }}>
+            <Text style={styles.folderName}>{item.name}</Text>
+            {!!item.description && (
+              <Text style={styles.folderDesc}>{item.description}</Text>
+            )}
+          </View>
+          {item.hasChildren && (
+            <Icon
+              name={isCollapsed ? 'chevron-forward' : 'chevron-down'}
+              size={iconSize(14)}
+              color={Colors.blue_6}
+              style={styles.chevronIcon}
+            />
+          )}
+        </Pressable>
+      );
+    }
+
+    return (
+      <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
+        <View style={styles.fileLeft}>
+          <WfWrenchIcon width={iconSize(22)} height={iconSize(22)} style={styles.rowIcon} />
+          <View style={styles.fileNameRow}>
+            <Text style={styles.fileName} >{item.name}</Text>
+            {stepCount !== null && stepCount > 0 && (
+              <Text style={styles.stepLabel}>{`${stepCount} step${stepCount !== 1 ? 's' : ''}`}</Text>
+            )}
+          </View>
+        </View>
+        <View style={styles.counterWrapper}>
+          {count === 0 ? (
+            <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}>
+              <Icon name="add" size={iconSize(18)} color={Colors.white} />
+            </Pressable>
+          ) : (
+            <View style={styles.counterRow}>
+              <Pressable onPress={() => deleteItem(wfKey)} style={styles.trashBtn} hitSlop={8}>
+                <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
+              </Pressable>
+              <View style={styles.qtyBox}>
+                <Pressable
+                  onPress={() => decrementItem(wfKey)}
+                  style={styles.qtyBtn}
+                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                >
+                  <Icon name="remove" size={iconSize(16)} color={Colors.blue7} />
+                </Pressable>
+                <Text style={styles.qtyText}>{count}</Text>
+                <Pressable
+                  onPress={() => incrementItem(wfKey)}
+                  style={styles.qtyBtn}
+                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+                >
+                  <Icon name="add" size={iconSize(16)} color={Colors.blue7} />
+                </Pressable>
+              </View>
+            </View>
+          )}
+        </View>
+      </View>
+    );
+  }, [itemCounts, collapsedFolders, addItem, incrementItem, decrementItem, deleteItem, toggleFolder]);
+
+
+
+  const measureWrapper = useCallback(() => {
+    wrapperRef.current?.measure((_x, _y, _w, _h, _px, pageY) => {
+      setWrapperPageY(pageY);
+    });
+  }, []);
+
+  return (
+    <View ref={wrapperRef} onLayout={measureWrapper} style={[styles.wrapper, open && { height: searchBarHeight + scale(4) + effectiveMaxListH + BOTTOM_BUTTONS_H }]}>
+
+      <View
+        style={styles.searchRow}
+        onLayout={e => setSearchBarHeight(e.nativeEvent.layout.height)}
+      >
+        <View style={{ flex: 1 }}>
+          <Search
+            value={searchQuery}
+            onChangeText={handleSearchChange}
+            onFocus={() => { isSearchFocusedRef.current = true; handleOpen(); }}
+            onBlur={() => { isSearchFocusedRef.current = false; }}
+            placeholder="Search folders and files…"
+            backgroundColor={Colors.white}
+            inputStyle={{
+              fontFamily: FontsFamily.SOFIAPROMEDIUM,
+              fontSize: 15,
+              height: 42,
+            }}
+            borderWidth={1}
+            borderColor={Colors.shadowColor}
+            borderBottomWidth={4}
+            borderBottomColor={Colors.shadowColor}
+            isIconVisible={true}
+          />
+        </View>
+        <Pressable onPress={handleReset} style={styles.resetBtn} hitSlop={8}>
+          <RefreshIcon width={iconSize(20)} height={iconSize(20)} />
+        </Pressable>
+      </View>
+      {/* Inline dropdown — always below the input, never affected by keyboard position */}
+      {open && (
+        <View
+          style={[styles.dropdown, { top: searchBarHeight + scale(4) }]}
+        >
+          <View style={{ height: effectiveMaxListH }}>
+            {isLoading ? (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>Loading…</Text>
+              </View>
+            ) : filteredItems.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No results found</Text>
+              </View>
+            ) : (
+              <FlashList
+                data={filteredItems}
+                renderItem={renderListItem}
+                keyExtractor={item => String(item.id)}
+                estimatedItemSize={scale(44)}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={true}
+              />
+            )}
+          </View>
+          <View style={styles.bottomButtons}>
+            <DynamicButton
+              title={'Cancel'}
+              Icon={CloseMainIcon}
+              btnSizeValue={24}
+              onPress={handleCancel}
+            />
+            <DynamicButton
+              title="Save"
+              Icon={SaveIcon}
+              btnSizeValue={24}
+              onPress={handleSave}
+              disabled={filteredItems.length === 0}
+            />
+          </View>
+          </View>
+
+      )}
+    </View>
+  );
+});
+
+export default FolderMultiSelectDropdown;
+
+const styles = StyleSheet.create({
+  wrapper: {
+    marginHorizontal: scale(10),
+    marginVertical: scale(6),
+    zIndex: 999,
+  },
+
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+    marginHorizontal: scale(2),
+  },
+  resetBtn: {
+    padding: scale(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  searchInput: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: scale(13),
+    color: Colors.gray1,
+    paddingVertical: scale(2),
+  },
+  badge: {
+    backgroundColor: Colors.blue7,
+    borderRadius: scale(10),
+    minWidth: scale(20),
+    height: scale(20),
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: scale(4),
+  },
+
+  // ── Dropdown panel ──
+  dropdown: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    zIndex: 999,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: 'rgba(200, 200, 210, 0.5)',
+    borderRadius: scale(10),
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 20,
+    overflow: 'hidden',
+  },
+
+  listContainer: {
+  },
+  // ── Empty state ──
+  emptyContainer: {
+    paddingVertical: scale(20),
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: scale(13),
+    color: Colors.gray3,
+  },
+
+  // ── Folder row ──
+  folderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.gray5,
+    marginHorizontal: scale(6),
+    marginVertical: scale(2),
+    borderRadius: scale(6),
+    paddingVertical: scale(7),
+    paddingRight: scale(8),
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  rowIcon: {
+    marginRight: scale(8),
+  },
+  chevronIcon: {
+    marginLeft: scale(4),
+  },
+  folderName: {
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontSize: scale(12),
+    color: Colors.black,
+    letterSpacing: 0.5,
+  },
+  folderDesc: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: scale(10),
+    color: Colors.gray2,
+    marginTop: scale(1),
+  },
+
+  // ── File row ──
+  fileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingRight: scale(12),
+    paddingVertical: scale(8),
+    backgroundColor: Colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  fileLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    marginRight: scale(8),
+  },
+  fileNameRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(6),
+    flexWrap: 'wrap',
+  },
+  fileName: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: scale(13),
+    color: Colors.gray1,
+    letterSpacing: 0.2,
+    flexShrink: 1,
+  },
+  stepLabel: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: scale(10),
+    // color: Colors.blue_6,
+    marginTop: scale(2),
+    backgroundColor: Colors.gray5,
+    alignSelf: 'flex-start',
+    paddingHorizontal: scale(6),
+    paddingVertical: scale(2),
+    borderRadius: scale(4),
+  },
+
+  // ── Counter ──
+  counterWrapper: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  addButton: {
+    width: scale(26),
+    height: scale(26),
+    borderRadius: scale(13),
+    backgroundColor: Colors.blue7,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  counterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(5),
+  },
+  trashBtn: {
+    borderWidth: 1.5,
+    borderColor: Colors.blue7,
+    borderRadius: scale(8),
+    padding: scale(4),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  qtyBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.blue7,
+    borderRadius: scale(8),
+    backgroundColor: Colors.white,
+    minWidth: scale(76),
+  },
+  qtyBtn: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: scale(5),
+    paddingHorizontal: scale(2),
+  },
+  qtyText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: scale(13),
+    color: Colors.black,
+    textAlign: 'center',
+    minWidth: scale(22),
+  },
+
+  // ── Bottom action buttons ──
+  bottomButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    borderTopColor: Colors.gray5,
+    marginBottom: scale(8),
+  },
+});
