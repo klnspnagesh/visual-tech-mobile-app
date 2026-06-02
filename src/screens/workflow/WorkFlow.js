@@ -36,7 +36,12 @@ import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 import WorkflowModalHost from './components/WorkFlowSection/WFModals/WorkflowModalHost';
 import WorkflowFooterSection from './components/WorkFlowSection/WFFooter/WorkflowFooterSection';
 import { KeyboardAvoidingView, useKeyboardHandler } from 'react-native-keyboard-controller';
-import { runOnJS } from 'react-native-reanimated';
+import Animated, {
+  runOnJS,
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
@@ -44,12 +49,13 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
 const STICKY_THRESHOLD = 100;
-// Pinned-overlay heights for the expanded / collapsed compact header.
-const STICKY_EXPANDED_H = 60;
-const STICKY_COLLAPSED_H = 40;
-// Sustained scroll distance (px) before the overlay is allowed to flip between
-// its expanded and collapsed heights. Stops micro direction-jitter from
-// bouncing the header height ("dancing up/down").
+// Collapsed height of the pinned header. The in-list spacer and the collapsed
+// pinned overlay are both this tall, so they align with no gap. The overlay
+// animates between this and its full measured height (clipping the rest).
+const STICKY_COMPACT_H = 52;
+// Sustained scroll distance (px) in one direction before the pinned header is
+// allowed to flip between compact (scrolling down) and full (scrolling up).
+// Stops micro direction-jitter from bouncing the morph.
 const EXPAND_HYSTERESIS = 24;
 
 const WorkFlow = ({
@@ -263,25 +269,70 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     const scrollDirectionRef = useRef(null);
     const sectionHasItemsRef = useRef({});
     const prevItemCountRef = useRef(0);
+    // Measured full (non-pinned) in-list header height per workflow id. When
+    // that header collapses into the short compact pinned overlay, the
+    // difference is added back as top padding so downstream content doesn't
+    // jump (see stickyTopCompensation below).
+    const fullHeaderHeightsRef = useRef({});
     const [compactStickyHeaderId, setCompactStickyHeaderId] = useState(null);
-    const [isStickyExpanded, setIsStickyExpanded] = useState(true);
 
     // ---- Sticky-header handoff state ---------------------------------------
     // wfIds in render order, kept in sync with processedWorkflows. Used to
     // enforce a monotonic (direction-locked) handoff so the active section
     // can't ping-pong at a boundary.
     const sectionOrderRef = useRef([]);
-    // Mirror of isStickyExpanded readable from the (non-reactive) scroll handler.
-    const stickyExpandedRef = useRef(true);
-    // Signed, sustained scroll distance for the expand/collapse hysteresis.
-    const dirAccumRef = useRef(0);
-    // Actual measured height of the pinned overlay. The in-list spacer that
-    // stands in for the pinned header is sized to exactly this, so the overlay
-    // covers the spacer with no gap or overlap regardless of compact/full mode.
-    const [overlayMeasuredH, setOverlayMeasuredH] = useState(0);
 
-    const { height: screenHeight } = useWindowDimensions();
+    // ---- Pinned-header morph (UI-thread, Reanimated) -----------------------
+    // expandProgress: 0 = collapsed, 1 = full. Driven from the scroll handler but
+    // animated on the UI thread, so the height change never re-renders React or
+    // re-lays-out the list. The overlay is a SINGLE layer whose content is just
+    // clipped to the animated height (no crossfade → nothing can ghost), and it
+    // floats over the list (the in-list spacer is a fixed constant → no async
+    // per-section measuring → no gaps).
+    const expandProgress = useSharedValue(0);
+    // Measured heights of the single overlay layer: collapsed = title +
+    // equipment-name block, full = the complete header. These only size the
+    // floating overlay, so a stale frame can't open a gap in the list.
+    const overlayCollapsedH = useSharedValue(STICKY_COMPACT_H);
+    const overlayFullH = useSharedValue(STICKY_COMPACT_H);
+    // Current morph target (0/1) and a per-direction accumulator for hysteresis.
+    const expandTargetRef = useRef(0);
+    const expandAccumRef = useRef(0);
+
+    // Container height: animate (clip) between the measured collapsed and full
+    // heights, all on the UI thread.
+    const stickyOverlayAnimatedStyle = useAnimatedStyle(() => {
+      // +6 accounts for the header card's top padding so the equipment-name line
+      // isn't clipped at the bottom of the collapsed view.
+      const collapsed = Math.max(overlayCollapsedH.value + 6, 1);
+      const full = Math.max(overlayFullH.value, collapsed);
+      return {
+        height: collapsed + (full - collapsed) * expandProgress.value,
+      };
+    });
+
+    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const EXTRA_OFFSET = Platform.OS === 'ios' ? 0 : 60;
+    const isLandscape = screenWidth > screenHeight;
+
+    // On an orientation change every measured height (in-list full header,
+    // overlay collapsed/full) is from the old orientation, and the pinned
+    // section can't re-measure while it's a spacer. So unpin and clear the
+    // caches: the section's full header re-renders and re-measures fresh, then
+    // re-pins on the next scroll with correct heights — no stale-height jump or
+    // gap after rotating. Keyed on isLandscape so it fires on rotation only,
+    // not on keyboard-driven height changes.
+    useEffect(() => {
+      fullHeaderHeightsRef.current = {};
+      overlayCollapsedH.value = STICKY_COMPACT_H;
+      overlayFullH.value = STICKY_COMPACT_H;
+      expandProgress.value = 0;
+      expandTargetRef.current = 0;
+      expandAccumRef.current = 0;
+      compactStickyHeaderIdRef.current = null;
+      setCompactStickyHeaderId(null);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLandscape]);
 
     const restoreScrollPosition = useCallback(() => {
       if (scrollYBeforeKeyboard.current < 0) return; // nothing to restore
@@ -584,16 +635,6 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       }
     }).current;
 
-    const animateStickyHeader = useCallback((expanded) => {
-      // NOTE: no LayoutAnimation here. configureNext arms a *global* animation
-      // for the next native layout commit, which then animates the
-      // full-header→spacer swap during a sticky handoff — that produced the
-      // transient white gap (and, on Android, the "blank until I scroll" bug).
-      // Flipping the state directly keeps the swap instant and gap-free.
-      stickyExpandedRef.current = expanded;
-      setIsStickyExpanded(expanded);
-    }, []);
-
     const handleSectionScroll = useCallback((event) => {
       const nextScrollY = event.nativeEvent.contentOffset.y;
       const deltaY = nextScrollY - lastScrollYRef.current;
@@ -605,22 +646,27 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       }
       lastScrollYRef.current = nextScrollY;
 
-      // Expand/collapse hysteresis: accumulate sustained scroll in one
-      // direction and only flip the overlay height once it crosses the band,
-      // so micro direction-jitter can't bounce the header (the "dancing").
       const isScrollingDown = deltaY > 0;
       scrollDirectionRef.current = isScrollingDown ? 'down' : 'up';
-      if (Math.sign(deltaY) === Math.sign(dirAccumRef.current)) {
-        dirAccumRef.current += deltaY;
+
+      // Pinned-header morph: collapse while scrolling down, expand while
+      // scrolling up. We accumulate sustained scroll in one direction and only
+      // flip past EXPAND_HYSTERESIS so jitter can't bounce it. The flip just
+      // animates a Reanimated shared value — the height runs on the UI thread
+      // and never re-renders the list, so scrolling stays smooth.
+      if (Math.sign(deltaY) === Math.sign(expandAccumRef.current)) {
+        expandAccumRef.current += deltaY;
       } else {
-        dirAccumRef.current = deltaY;
+        expandAccumRef.current = deltaY;
       }
+      const desiredTarget = isScrollingDown ? 0 : 1;
       if (
-        Math.abs(dirAccumRef.current) > EXPAND_HYSTERESIS &&
-        isScrollingDown !== stickyExpandedRef.current
+        Math.abs(expandAccumRef.current) > EXPAND_HYSTERESIS &&
+        expandTargetRef.current !== desiredTarget
       ) {
-        animateStickyHeader(isScrollingDown);
-        dirAccumRef.current = 0;
+        expandTargetRef.current = desiredTarget;
+        expandProgress.value = withTiming(desiredTarget, { duration: 180 });
+        expandAccumRef.current = 0;
       }
 
       // Direction-locked sticky handoff.
@@ -630,7 +676,6 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         updateCompactStickyHeader(null);
       }
     }, [
-      animateStickyHeader,
       resolveStickySection,
       updateCompactStickyHeader,
     ]);
@@ -653,24 +698,25 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       const isCurrentSticky = compactStickyHeaderId === sectionWfId;
 
       // While a section is pinned, its real in-list header is replaced by a
-      // spacer sized to the *measured* overlay height (falling back to the
-      // nominal heights until the overlay has been measured once). Matching the
-      // spacer to the overlay is what keeps the pinned header flush against the
-      // first item — no white gap, no overlap.
+      // fixed-height spacer matching the *collapsed* overlay height. It never
+      // changes as the overlay morphs (the overlay just grows on top), so the
+      // list never re-lays-out mid-scroll. The collapsed overlay sits flush on
+      // this spacer — no gap, no overlap.
       if (isCurrentSticky) {
-        return (
-          <View
-            style={{
-              height:
-                overlayMeasuredH ||
-                (isStickyExpanded ? STICKY_EXPANDED_H : STICKY_COLLAPSED_H),
-            }}
-          />
-        );
+        return <View style={{ height: STICKY_COMPACT_H }} />;
       }
 
       return (
-        <View key={sectionWfId}>
+        <View
+          key={sectionWfId}
+          onLayout={e => {
+            // Record this section's full header height so we can compensate
+            // for the collapse when it becomes the compact pinned overlay.
+            const h = e.nativeEvent.layout.height;
+            if (sectionWfId && h > 0) {
+              fullHeaderHeightsRef.current[sectionWfId] = h;
+            }
+          }}>
           <SectionHeaderItems
             sectionWfId={sectionWfId}
             workflowHeaderRouteParams={workflowHeaderRouteParams}
@@ -687,8 +733,6 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       );
     }, [
       compactStickyHeaderId,
-      isStickyExpanded,
-      overlayMeasuredH,
       isReadOnly,
       navigation,
       onReadOnlyPress,
@@ -750,45 +794,74 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
       sono,
     ]);
 
+    // When a section is pinned, its tall full header (F) is replaced in-list by
+    // the fixed compact spacer (STICKY_COMPACT_H). That removes (F - compact) of
+    // content height above the viewport, which would shift everything below up
+    // ("the whole list jumps"). We add exactly that back as top padding: both
+    // edits sit above the viewport, so visible content stays put. The value is
+    // stable while a section is pinned (it doesn't depend on the morph), so the
+    // list never re-lays-out as the header expands/collapses.
+    const pinnedFullHeaderH = compactStickyHeaderId
+      ? fullHeaderHeightsRef.current[compactStickyHeaderId] || 0
+      : 0;
+    const stickyTopCompensation =
+      pinnedFullHeaderH > 0
+        ? Math.max(0, pinnedFullHeaderH - STICKY_COMPACT_H)
+        : 0;
+
     return (
       <>
       {compactStickyHeaderId && (
-  <View
+  <Animated.View
     pointerEvents="box-none"
-    style={{
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      zIndex: 999,
-      // elevation: 999,
-      shadowColor: '#000',
-shadowOpacity: 0.12,
-shadowRadius: 6,
-shadowOffset: { width: 0, height: 2 },
-elevation: isStickyExpanded ? 3 : 8,
-backgroundColor: '#fff',
-    }
-    }
-    onLayout={e => {
-      // Feed the real overlay height back to the in-list spacer so the two
-      // always match (no gap / no overlap).
-      const h = e.nativeEvent.layout.height;
-      setOverlayMeasuredH(prev => (Math.abs(prev - h) > 0.5 ? h : prev));
-    }}>
-    <SectionHeaderItems
-      sectionWfId={compactStickyHeaderId}
-      workflowHeaderRouteParams={workflowHeaderRouteParams}
-      sono={sono}
-      navigation={navigation}
-      assignmentId={assignmentId}
-      isScrollingRef={isScrollingRef}
-      pressTimeoutRef={pressTimeoutRef}
-      isReadOnly={isReadOnly}
-      onReadOnlyPress={onReadOnlyPress}
-      isStickyCompact={isStickyExpanded}
-    />
-  </View>
+    style={[
+      {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 999,
+        shadowColor: '#000',
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+        elevation: 4,
+        backgroundColor: '#fff',
+      },
+      stickyOverlayAnimatedStyle,
+    ]}>
+    {/* Single layer, clipped to the animated height. The header content is
+        ordered title → equipment name → tags/note; collapsing clips below the
+        equipment name, expanding reveals the rest. Same content throughout, so
+        nothing crossfades and nothing can ghost. */}
+    <View style={styles.stickyClip}>
+      <View
+        onLayout={e => {
+          const h = e.nativeEvent.layout.height;
+          if (h > 0) {
+            overlayFullH.value = h;
+          }
+        }}>
+        <SectionHeaderItems
+          sectionWfId={compactStickyHeaderId}
+          workflowHeaderRouteParams={workflowHeaderRouteParams}
+          sono={sono}
+          navigation={navigation}
+          assignmentId={assignmentId}
+          isScrollingRef={isScrollingRef}
+          pressTimeoutRef={pressTimeoutRef}
+          isReadOnly={isReadOnly}
+          onReadOnlyPress={onReadOnlyPress}
+          inStickyOverlay={true}
+          onCollapsedLayout={h => {
+            if (h > 0) {
+              overlayCollapsedH.value = h;
+            }
+          }}
+        />
+      </View>
+    </View>
+  </Animated.View>
 )}
         <View style={styles.flexContainer} collapsable={false}>
           <SectionList
@@ -799,10 +872,10 @@ backgroundColor: '#fff',
             renderItem={renderSectionItem}
             // extraData={{compactStickyHeaderId}}
             initialNumToRender={8}
-            maxToRenderPerBatch={4}
-            windowSize={15}
+            maxToRenderPerBatch={8}
+            windowSize={21}
             removeClippedSubviews={false}
-            updateCellsBatchingPeriod={100}
+            updateCellsBatchingPeriod={50}
             stickySectionHeadersEnabled={false}
             showsVerticalScrollIndicator={false}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -812,10 +885,11 @@ backgroundColor: '#fff',
             viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{ 
-              flexGrow: workflows.length === 0 ? 1 : 0, 
-              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1 
-              : screenHeight * 0.27 
+            contentContainerStyle={{
+              flexGrow: workflows.length === 0 ? 1 : 0,
+              paddingTop: stickyTopCompensation,
+              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1
+              : screenHeight * 0.27
             }}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
@@ -851,6 +925,7 @@ export default WorkFlow;
 
 const styles = StyleSheet.create({
   flexContainer:{flex:1},
+  stickyClip: { height: '100%', overflow: 'hidden' },
   checkbox: { backgroundColor: 'red' },
   indicator: {
     width: 5,
