@@ -1,5 +1,16 @@
-import React, {useRef} from 'react';
-import {View, Modal,StyleSheet, Platform, Pressable} from 'react-native';
+import React, {useRef, useState} from 'react';
+import {
+  View,
+  Modal,
+  StyleSheet,
+  Platform,
+  Pressable,
+  ScrollView,
+  Image,
+  Text,
+  Alert,
+  Animated,
+} from 'react-native';
 import {
   Camera,
   useCameraDevices,
@@ -9,13 +20,16 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
-import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
+import {ModalPositions} from '../../utils/Values';
+import {isTablet} from 'react-native-device-info';
+import {scale} from '../../utils/Responsive';
 import {
-  ModalPositions,
-} from '../../utils/Values';
-import { isTablet } from 'react-native-device-info';
-import { update_modal_test_ids, workflows_test_ids } from '../../utils/AutomationTestId';
+  update_modal_test_ids,
+  workflows_test_ids,
+} from '../../utils/AutomationTestId';
+
+const MAX_PHOTOS = 10;
 
 const CameraModal = ({
   handleCameraModal,
@@ -31,83 +45,123 @@ const CameraModal = ({
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
   const {hasPermission} = useCameraPermission();
+  const [capturedPhotos, setCapturedPhotos] = useState([]);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const flashOpacity = useRef(new Animated.Value(0)).current;
 
-const getCameraByPosition = (position) => {
-  if (!devices) return null;
+  const getCameraByPosition = position => {
+    if (!devices) return null;
+    const allDevices = Object.values(devices).flatMap(d =>
+      d?.devices ? d.devices : [d],
+    );
+    let camera = allDevices.find(
+      d =>
+        d.position === position &&
+        d.physicalDevices?.length === 1 &&
+        d.physicalDevices[0] === 'wide-angle-camera' &&
+        d.minZoom <= 1,
+    );
+    if (!camera)
+      camera = allDevices.find(d => d.position === position && d.minZoom <= 1);
+    if (!camera) camera = allDevices.find(d => d.position === position);
+    return camera || null;
+  };
 
-  // Convert devices object to array
-  const allDevices = Object.values(devices).flatMap(d => d?.devices ? d.devices : [d]);
+  const backCamera = getCameraByPosition('back');
+  const frontCamera = getCameraByPosition('front');
+  const device = cameraFlip ? frontCamera : backCamera;
 
-  // Try to find wide-angle camera
-let camera = allDevices.find(
-  d =>
-    d.position === position &&
-    d.physicalDevices?.length === 1 &&  // only 1 lens
-    d.physicalDevices[0] === 'wide-angle-camera' &&
-    d.minZoom <= 1
-);
-
-  // Fallback: pick first camera with minZoom <= 1
-  if (!camera) {
-    camera = allDevices.find(d => d.position === position && d.minZoom <= 1);
-  }
-
-  // Last fallback: pick first camera with matching position
-  if (!camera) {
-    camera = allDevices.find(d => d.position === position);
-  }
-
-  return camera || null;
-};
-
-// Usage
-const backCamera = getCameraByPosition('back');
-const frontCamera = getCameraByPosition('front');
-const device = cameraFlip ? frontCamera : backCamera;
   const format = useCameraFormat(device, [
-    { fps: 60 },
-    { autoFocusSystem: 'phase-detection' },
-    { photoResolution: 'max' }, // Max resolution for sharp photos
-    { videoResolution: 'max' },
+    {fps: 60},
+    {autoFocusSystem: 'phase-detection'},
+    {photoResolution: 'max'},
+    {videoResolution: 'max'},
   ]);
 
-  // Capture photo with high resolution and auto focus
-  const capturePhoto = async () => {
-    if (cameraRef.current) {
-      try {
-        setloading(true);
-        const photo = await cameraRef.current.takePhoto({
-          qualityPrioritization: 'quality',
-          flash: 'off',
-          enableShutterSound: true,
-        });
-        Exif.getExif(photo.path)
-          .then(exifData => {
+  const triggerFlash = () => {
+    flashOpacity.setValue(1);
+    Animated.timing(flashOpacity, {
+      toValue: 0,
+      duration: 200,
+      useNativeDriver: true,
+    }).start();
+  };
 
-            ImageResizer.createResizedImage(
-              photo.path,
-              exifData?.ImageWidth,
-              exifData?.ImageHeight,
-              'JPEG',
-              80,
-              cameraFlip ? (Platform.OS === 'ios' || isTablet() ? 0 : exifData?.Orientation >= 5 ? -90 : 0) : 0,
-            ) // 0 = no forced rotation
-              .then(async resizedImage => {
-                const imageData = {
-                  path: resizedImage?.uri,
-                  name: resizedImage?.name,
-                  size: resizedImage?.size,
-                };
-                await takePicture(imageData);
-              })
-              .catch(() => { setloading(false); });
-          })
-          .catch(() => { setloading(false); });
-      } catch (error) {
-        console.error('Error capturing photo:', error);
-      } finally {
-        setcameraSwitch(false);
-      }
+  const capturePhoto = async () => {
+    if (!cameraRef.current || isCapturing) return;
+    if (capturedPhotos.length >= MAX_PHOTOS) {
+      Alert.alert('Limit reached', `Maximum ${MAX_PHOTOS} photos allowed.`);
+      return;
+    }
+
+    setIsCapturing(true);
+    triggerFlash();
+
+    try {
+      // Android: takeSnapshot grabs the live preview frame instantly (zero
+      // sensor-pipeline delay). iOS: takeSnapshot is unsupported, so we fall
+      // back to takePhoto with 'balanced' priority to reduce latency.
+      const photo = Platform.OS === 'android'
+        ? await cameraRef.current.takeSnapshot({quality: 85})
+        : await cameraRef.current.takePhoto({
+            qualityPrioritization: 'balanced',
+            flash: 'off',
+            enableShutterSound: true,
+          });
+
+      const resized = await ImageResizer.createResizedImage(
+        photo.path,
+        photo.width  || 4000,
+        photo.height || 3000,
+        'JPEG',
+        85,
+        // outputOrientation="preview" on <Camera> corrects iOS orientation.
+        // Android front camera still needs the -90 mirror fix.
+        cameraFlip && Platform.OS === 'android' && !isTablet() ? -90 : 0,
+      );
+
+      setCapturedPhotos(prev => [
+        ...prev,
+        {path: resized.uri, name: resized.name, size: resized.size},
+      ]);
+    } catch (error) {
+      console.error('Capture error:', error);
+    } finally {
+      setIsCapturing(false);
+    }
+  };
+
+  const removePhoto = index => {
+    setCapturedPhotos(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleDone = () => {
+    if (capturedPhotos.length === 0) return;
+    setcameraSwitch(false);
+    takePicture(capturedPhotos);
+  };
+
+  const handleClose = () => {
+    if (capturedPhotos.length > 0) {
+      Alert.alert(
+        'Discard Photos',
+        `Discard ${capturedPhotos.length} captured photo${capturedPhotos.length > 1 ? 's' : ''}?`,
+        [
+          {text: 'Cancel', style: 'cancel'},
+          {
+            text: 'Discard',
+            style: 'destructive',
+            onPress: () => {
+              setCapturedPhotos([]);
+              setcameraSwitch(false);
+              handleCameraModal();
+            },
+          },
+        ],
+      );
+    } else {
+      setcameraSwitch(false);
+      handleCameraModal();
     }
   };
   if (device == null || !hasPermission) return <View />;
@@ -135,25 +189,81 @@ const device = cameraFlip ? frontCamera : backCamera;
             outputOrientation="preview"
             zoom={1}
           />
-         <Pressable 
-         testID={update_modal_test_ids.cancel} accessible={true} accessibilityLabel={update_modal_test_ids.cancel}
-    style={styles.closeButton}
-    onPress={() => {
-      setcameraSwitch(false);
-      handleCameraModal();
-    }}>
-    <Icon name="close" size={28} color={Colors.white} />
-  </Pressable>
- 
 
-  <Pressable testID={workflows_test_ids.workflow_camera_capture} accessible={true} accessibilityLabel={workflows_test_ids.workflow_camera_capture} style={styles.captureButton} onPress={capturePhoto}>
-    <View style={styles.innerCircle} />
-  </Pressable>
- 
+          {/* Shutter flash overlay */}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.flashOverlay, {opacity: flashOpacity}]}
+          />
 
-  <Pressable style={styles.switchButton} onPress={switchCameraFun}>
-    <Icon name="camera-reverse" size={30} color={Colors.white} />
-    </Pressable>
+          {/* Close button */}
+          <Pressable
+            testID={update_modal_test_ids.cancel}
+            accessible={true}
+            accessibilityLabel={update_modal_test_ids.cancel}
+            style={styles.closeButton}
+            onPress={handleClose}>
+            <Icon name="close" size={scale(28)} color={Colors.white} />
+          </Pressable>
+
+          {/* Bottom bar */}
+          <View style={styles.bottomArea}>
+            {/* Thumbnail strip */}
+            {capturedPhotos.length > 0 && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.thumbnailStrip}
+                contentContainerStyle={styles.thumbnailContent}>
+                {capturedPhotos.map((photo, index) => (
+                  <View key={index} style={styles.thumbnailWrapper}>
+                    <Image
+                      source={{uri: photo.path}}
+                      style={styles.thumbnail}
+                    />
+                    <Pressable
+                      style={styles.removeButton}
+                      onPress={() => removePhoto(index)}
+                      hitSlop={{top: scale(4), bottom: scale(4), left: scale(4), right: scale(4)}}>
+                      <Icon name="close-circle" size={scale(18)} color={Colors.white} />
+                    </Pressable>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
+
+            {/* Controls row: [flip] [capture] [done] */}
+            <View style={styles.controlsRow}>
+              <View style={styles.sideControl}>
+                <Pressable style={styles.flipButton} onPress={switchCameraFun}>
+                  <Icon name="camera-reverse" size={scale(28)} color={Colors.white} />
+                </Pressable>
+              </View>
+
+              <Pressable
+                testID={workflows_test_ids.workflow_camera_capture}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_camera_capture}
+                style={[
+                  styles.captureButton,
+                  isCapturing && styles.captureDisabled,
+                ]}
+                onPress={capturePhoto}>
+                <View style={styles.innerCircle} />
+              </Pressable>
+
+              <View style={styles.sideControl}>
+                {capturedPhotos.length > 0 && (
+                  <Pressable style={styles.doneButton} onPress={handleDone}>
+                    <Text style={styles.doneText} numberOfLines={1}>
+                      Done ({capturedPhotos.length})
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          </View>
+
           {loading && (
             <View style={styles.loaderContainer}>
               <Loader />
@@ -167,54 +277,117 @@ const device = cameraFlip ? frontCamera : backCamera;
 
 export default CameraModal;
 
+const THUMB = scale(58);
+const CAPTURE_OUTER = scale(68);
+const CAPTURE_INNER = scale(54);
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: 'black',
   },
   preview: {
-  flex: 1,
-  width: '100%',
-  height: '100%',
-  resizeMode: 'contain',  // ensures the preview keeps its sensor aspect ratio
-},
-  // Close button at top-right
+    flex: 1,
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+  },
+  flashOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'white',
+    zIndex: 5,
+  },
   closeButton: {
     position: 'absolute',
-    top: 40,
-    right: 20,
+    top: scale(40),
+    right: scale(16),
     backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 20,
-    padding: 8,
+    borderRadius: scale(20),
+    padding: scale(8),
     zIndex: 10,
   },
-  captureButton: {
+  bottomArea: {
     position: 'absolute',
-    bottom: 30,
-    alignSelf: 'center',
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 5,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingBottom: Platform.OS === 'ios' ? scale(30) : scale(18),
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    zIndex: 10,
+  },
+  thumbnailStrip: {
+    height: THUMB + scale(10),
+    marginBottom: scale(8),
+  },
+  thumbnailContent: {
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(5),
+    gap: scale(8),
+    alignItems: 'center',
+  },
+  thumbnailWrapper: {
+    width: THUMB,
+    height: THUMB,
+  },
+  thumbnail: {
+    width: THUMB,
+    height: THUMB,
+    borderRadius: scale(6),
+    borderWidth: 1.5,
+    borderColor: Colors.white,
+  },
+  // Badge stays inside the thumbnail so the ScrollView never clips it
+  removeButton: {
+    position: 'absolute',
+    top: scale(2),
+    right: scale(2),
+    backgroundColor: 'rgba(0,0,0,0.65)',
+    borderRadius: scale(10),
+  },
+  controlsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scale(20),
+  },
+  sideControl: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  captureButton: {
+    width: CAPTURE_OUTER,
+    height: CAPTURE_OUTER,
+    borderRadius: CAPTURE_OUTER / 2,
+    borderWidth: scale(5),
     borderColor: Colors.white,
     justifyContent: 'center',
     alignItems: 'center',
   },
+  captureDisabled: {
+    opacity: 0.45,
+  },
   innerCircle: {
-    width: 55,
-    height: 55,
-    borderRadius: 27.5,
+    width: CAPTURE_INNER,
+    height: CAPTURE_INNER,
+    borderRadius: CAPTURE_INNER / 2,
     backgroundColor: Colors.white,
   },
-  // Switch button at bottom-right corner
-  switchButton: {
-    position: 'absolute',
-    bottom: 40,
-    right: 30,
+  flipButton: {
     backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 30,
-    padding: 10,
+    borderRadius: scale(30),
+    padding: scale(10),
   },
+  doneButton: {
+    backgroundColor: Colors.white,
+    borderRadius: scale(18),
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(7),
+  },
+  doneText: {
+    color: '#1a1a1a',
+    fontWeight: '700',
+    fontSize: scale(13),
+    },
   loaderContainer: {
     position: 'absolute',
     top: 0,
