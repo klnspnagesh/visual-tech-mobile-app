@@ -106,6 +106,8 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   const [startTimeModalIsVisible, setStartTimeModalIsVisible] = useState(false);
   const [endTimeModalIsVisible, setEndTimeModalIsVisible] = useState(false);
   const [endDateModalIsVisible, setEndDateModalIsVisible] = useState(false);
+  const [startDateTimeModalVisible, setStartDateTimeModalVisible] = useState(false);
+  const [endDateTimeModalVisible, setEndDateTimeModalVisible] = useState(false);
   const [genericFieldError, setGenericFieldError] = useState({
       phoneNumber: '',
       email: '',
@@ -790,6 +792,102 @@ const onKeyboardClose = () => {
     onKeyboardClose();
   }
 
+  const openStartDateTimeModal = () => {
+    setStartDateTimeModalVisible(true);
+    onKeyboardClose();
+  }
+
+  const openEndDateTimeModal = () => {
+    setEndDateTimeModalVisible(true);
+    onKeyboardClose();
+  }
+
+  const selectedStartDateTimeFun = (date) => {
+    const formattedDate = moment(date).format('M/D/Y');
+    const formattedTime = moment(date).format('hh:mm A');
+    const timeParts = formattedTime.split(' ');
+
+    const next = {
+      ...localDateAndTime,
+      selectedStartDate: formattedDate,
+      selectedStartTime: timeParts,
+    };
+
+    if (next.selectedEndDate) {
+      const startMoment = moment(formattedDate, 'M/D/Y');
+      const endMoment = moment(next.selectedEndDate, 'M/D/Y');
+      if (startMoment.isValid() && endMoment.isValid() && startMoment.isAfter(endMoment)) {
+        setShowMessage('Start date must be before end date');
+        setStartDateTimeModalVisible(false);
+        setMessageModalVisible(true);
+        return;
+      }
+    }
+
+    if (next.selectedEndTime && next.selectedEndDate && formattedDate === next.selectedEndDate) {
+      const startMoment = moment(formattedTime, 'hh:mm A');
+      const endMoment = moment(next.selectedEndTime.join(' '), 'hh:mm A');
+      if (startMoment.isValid() && endMoment.isValid() && startMoment.isSameOrAfter(endMoment)) {
+        setShowMessage('Start time must be earlier than end time');
+        setStartDateTimeModalVisible(false);
+        setMessageModalVisible(true);
+        return;
+      }
+    }
+
+    setLocalDateAndTime(next);
+    const contents =
+      (formattedDate) + ',' +
+      (next.selectedEndDate || '') + ',' +
+      (timeParts[0] + '-' + timeParts[1]) + ',' +
+      (next.selectedEndTime ? next.selectedEndTime[0] + '-' + next.selectedEndTime[1] : '');
+    addinputFunction({ ...item, content_note: contents }, contents, '');
+    setStartDateTimeModalVisible(false);
+  };
+
+  const selectedEndDateTimeFun = (date) => {
+    const formattedDate = moment(date).format('M/D/Y');
+    const formattedTime = moment(date).format('hh:mm A');
+    const timeParts = formattedTime.split(' ');
+
+    const next = {
+      ...localDateAndTime,
+      selectedEndDate: formattedDate,
+      selectedEndTime: timeParts,
+    };
+
+    if (next.selectedStartDate) {
+      const startMoment = moment(next.selectedStartDate, 'M/D/Y');
+      const endMoment = moment(formattedDate, 'M/D/Y');
+      if (startMoment.isValid() && endMoment.isValid() && endMoment.isBefore(startMoment)) {
+        setShowMessage('End date must be after start date');
+        setEndDateTimeModalVisible(false);
+        setMessageModalVisible(true);
+        return;
+      }
+    }
+
+    if (next.selectedStartTime && next.selectedStartDate && formattedDate === next.selectedStartDate) {
+      const startMoment = moment(next.selectedStartTime.join(' '), 'hh:mm A');
+      const endMoment = moment(formattedTime, 'hh:mm A');
+      if (startMoment.isValid() && endMoment.isValid() && endMoment.isSameOrBefore(startMoment)) {
+        setShowMessage('End time must be later than start time');
+        setEndDateTimeModalVisible(false);
+        setMessageModalVisible(true);
+        return;
+      }
+    }
+
+    setLocalDateAndTime(next);
+    const contents =
+      (next.selectedStartDate || '') + ',' +
+      (formattedDate) + ',' +
+      (next.selectedStartTime ? next.selectedStartTime[0] + '-' + next.selectedStartTime[1] : '') + ',' +
+      (timeParts[0] + '-' + timeParts[1]);
+    addinputFunction({ ...item, content_note: contents }, contents, '');
+    setEndDateTimeModalVisible(false);
+  };
+
   const KeyboradCloseForTimeOrDate = () => {
     Keyboard.dismiss();
     setSeperateTimeModalIsVisible(true);
@@ -1182,125 +1280,48 @@ const isGeneralTextInput =
                     )}
                   {item?.numeric_type === 'Date/Time' &&
                     item?.numeric_unit === 'Date Range' && (
-                      <View>
-                        <View
-                          style={styles.dateRangeContainer}>
+                      <View style={styles.dateRangeFieldsColumn}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={openStartTimeModal}>
-                            <View
-                              style={styles.dateLongShort}>
-                              {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
-                                <Text
-                                  style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedStartTime[0]}
-                                </Text>
-                              ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Time
-                                </Text>
-                              )}
-                            </View>
-                          </Pressable>
-                          <View
-                            style={WorkFlowStyles.dateAndTime}>
-                            {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
-                              <Text
-                                style={styles.selectStartTime}>
-                                {localDateAndTime?.selectedStartTime[1]}
-                              </Text>
-                            ) : (
-                              <Text
-                                style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                AM/PM
-                              </Text>
-                            )}
-                          </View>
-                          <View
-                            style={styles.selectStartTime}>
-                            <Text
-                              style={[styles.selectStartTimeMedium, { paddingHorizontal: 10 }]}>
-                              To
-                            </Text>
-                          </View>
-                          <Pressable
-                            disabled={statusData?.complete_status == 1}
-                            onPress={openEndTimeModal}>
-                            <View
-                              style={styles.dateLongShort}>
-                              {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
-                                <Text
-                                  style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedEndTime[0]}
-                                </Text>
-                              ) : (
-                                <Text
-                                  style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Time
-                                </Text>
-                              )}
-                            </View>
-                          </Pressable>
-                        </View>
-                        {/* Second Line */}
-                        <View style={WorkFlowStyles.dateTimeMainView}>
-                          <View style={WorkFlowStyles.dateAndTime}>
-                            {localDateAndTime?.selectedEndTime &&
-                            localDateAndTime?.selectedEndTime.length === 2 ? (
-                              <Text style={styles.selectStartTime}>
-                                {localDateAndTime?.selectedEndTime[1]}
-                              </Text>
-                            ) : (
-                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                AM/PM
-                              </Text>
-                            )}
-                          </View>
-                          <View style={styles.contentCenterWithML10}>
-                            <Text style={styles.selectStartTimeMedium}>On</Text>
-                          </View>
-  
-                          <Pressable
-                            onPress={openStartDateModal}>
-                            <View
-                              style={[styles.selectStartDate, styles.ml10]}>
-                              {localDateAndTime?.selectedStartDate ? (
+                            onPress={openStartDateTimeModal}>
+                            <View style={styles.dateTimeSingleBox}>
+                              {localDateAndTime?.selectedStartDate || localDateAndTime?.selectedStartTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedStartDate}
+                                  {localDateAndTime?.selectedStartTime?.[0] || '--:--'}
+                                  {' '}
+                                  {localDateAndTime?.selectedStartTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedStartDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Date (M/D/Y)
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                          <View style={styles.contentCenterWithML10}>
-                            <Text style={styles.selectStartTime}>And</Text>
+                          <View style={styles.dateRangeToLabelView}>
+                          <Text style={styles.dateRangeToLabel}>To</Text>
                           </View>
-                        </View>
-                        {/* Third Line */}
-                        <View style={WorkFlowStyles.dateTimeMainView}>
                           <Pressable
-                            onPress={openEndDateModal} style={styles.marginTop5}>
-                            <View
-                              style={[styles.selectStartDate, styles.ml10, styles.mb4]}>
-                              {localDateAndTime?.selectedEndDate ? (
+                            disabled={statusData?.complete_status == 1}
+                            onPress={openEndDateTimeModal}>
+                            <View style={[styles.dateTimeSingleBox, styles.mb4]}>
+                              {localDateAndTime?.selectedEndDate || localDateAndTime?.selectedEndTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedEndDate}
+                                  {localDateAndTime?.selectedEndTime?.[0] || '--:--'}
+                                  {' '}
+                                  {localDateAndTime?.selectedEndTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedEndDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Date (M/D/Y)
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                        </View>
                       </View>
                     )}
                   {/* added new */}
@@ -2044,6 +2065,58 @@ const isGeneralTextInput =
                   }}
                 />)}
 
+                {startDateTimeModalVisible && (
+                  <DateTimePickerModal
+                    isVisible={startDateTimeModalVisible}
+                    mode="datetime"
+                    modalPropsIOS={styles.modalPropsIOS}
+                    backdropStyleIOS={styles.backdropStyleIOS}
+                    pickerStyleIOS={styles.pickerStyleIOS}
+                    pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                    pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                    date={(() => {
+                      try {
+                        const d = localDateAndTime?.selectedStartDate;
+                        const t = localDateAndTime?.selectedStartTime?.join(' ');
+                        if (d && t) {
+                          const m = moment(`${d} ${t}`, 'M/D/Y hh:mm A');
+                          if (m.isValid()) return m.toDate();
+                        }
+                        return new Date();
+                      } catch { return new Date(); }
+                    })()}
+                    onConfirm={selectedStartDateTimeFun}
+                    themeVariant="light"
+                    onCancel={() => setStartDateTimeModalVisible(false)}
+                  />
+                )}
+
+                {endDateTimeModalVisible && (
+                  <DateTimePickerModal
+                    isVisible={endDateTimeModalVisible}
+                    mode="datetime"
+                    modalPropsIOS={styles.modalPropsIOS}
+                    backdropStyleIOS={styles.backdropStyleIOS}
+                    pickerStyleIOS={styles.pickerStyleIOS}
+                    pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+                    pickerComponentStyleIOS={styles.pickerComponentStyleIOS(orientation)}
+                    date={(() => {
+                      try {
+                        const d = localDateAndTime?.selectedEndDate;
+                        const t = localDateAndTime?.selectedEndTime?.join(' ');
+                        if (d && t) {
+                          const m = moment(`${d} ${t}`, 'M/D/Y hh:mm A');
+                          if (m.isValid()) return m.toDate();
+                        }
+                        return new Date();
+                      } catch { return new Date(); }
+                    })()}
+                    onConfirm={selectedEndDateTimeFun}
+                    themeVariant="light"
+                    onCancel={() => setEndDateTimeModalVisible(false)}
+                  />
+                )}
+
                 {messageModalVisible && (<ShowMessageModal
                           handleMessageModal={() => {
                             setMessageModalVisible(false);
@@ -2173,7 +2246,21 @@ const styles = StyleSheet.create({
   },
   ml10: { marginLeft: 10 },
   mb4: { marginBottom: 4 },
-  dateRangeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 3, marginBottom: 4 },
+  dateRangeContainer: { flexDirection: 'row', alignItems: 'center', marginTop: 3, marginBottom: 4 },
+  dateRangeFieldsColumn: { alignItems: 'flex-start', marginTop: 3, marginBottom: 4 },
+  dateRangeToLabel: { marginVertical: 6, fontSize: 15, fontFamily: FontsFamily.SOFIAPROMEDIUM},
+  dateRangeToLabelView: {width: 260, alignItems: 'center'},
+  dateTimeSingleBox: {
+    height: 36,
+    width: 260,
+    paddingHorizontal: 2,
+    borderWidth: 1,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    borderColor: Colors.bgColor,
+  },
   newDataRangeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 4 },
   contentCenterWithRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   dateTimeContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 3 },

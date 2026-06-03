@@ -161,7 +161,7 @@ return (
       disabled={true}
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row' }}>
-          <Text style={styles.footerText} numberOfLines={1}>
+          <Text style={styles.footerText} numberOfLines={2}>
             {referenceTypeLabels[originalRefType]} : {MathTruncStringHandler(originalRefId)}
           </Text>
           <View style={{ marginLeft: 5,flexDirection:'row' }}>  

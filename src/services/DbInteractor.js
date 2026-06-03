@@ -226,6 +226,11 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
       await updateWorkorderEquipment(data?.data?.equipmentResponse, transID);
       await UpdateTransactionInUUID(data, transID, clientId);
+      const workOrderId = request_uri?.split('/')?.at(-2);
+      if (workOrderId) {
+        const { upsertEquipmentById } = useWorkOrderListStore.getState();
+        upsertEquipmentById(data?.data?.equipmentResponse, workOrderId);
+      }
       break;
 
     case transactionType.TYPE_ADD_WORKORDER_EQUIPMENT:

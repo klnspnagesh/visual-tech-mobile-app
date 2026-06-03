@@ -91,7 +91,7 @@ import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
 import { handleBulkEquipmentSaveDeleteOfline } from '../../../../services/EquipmentServices';
@@ -1503,10 +1503,13 @@ scrollToOriginal();
           || route?.params?.woName?.trim()
           || '';
       };
-      
       const response_assignment = res?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
         item?.technician_code == Tech_Id
       )
+      const response_assignment_id = response_assignment?.assignment_id ||
+              route?.params?.woObject?.assignmentId ||
+              route?.params?.assignmentId ||
+              0;
       const woName = getWorkOrderName();
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
@@ -1521,10 +1524,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
-            assignmentId: response_assignment?.assignment_id ||
-              route?.params?.woObject?.assignmentId ||
-              route?.params?.assignmentId ||
-              0,
+            assignmentId: MathTruncStringHandler(response_assignment_id),
           }
           const readOnlyParams = await getReadOnlyParams(subscribedPackages, obj?.assignmentId, obj?.sono);
 
