@@ -156,7 +156,7 @@ android {
     }
     externalNativeBuild {
         cmake {
-            version "3.31.0"
+            version "3.22.1"
             buildStagingDirectory = new File("C:/cmk/app")
         }
     }
