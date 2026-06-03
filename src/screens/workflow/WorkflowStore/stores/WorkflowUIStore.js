@@ -44,6 +44,11 @@ const useWorkflowUIStore = create(set => ({
     onCancel: null,
   },
 
+  // Pending status trigger — survives lazy-tab mount (set before WorkflowModalHost exists)
+  pendingStatusTrigger: null,
+  setPendingStatusTrigger: (status) => set({ pendingStatusTrigger: status }),
+  clearPendingStatusTrigger: () => set({ pendingStatusTrigger: null }),
+
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
 
@@ -184,6 +189,7 @@ const useWorkflowUIStore = create(set => ({
   clearUI: () =>
     set({
       loading: false,
+      pendingStatusTrigger: null,
       initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},
