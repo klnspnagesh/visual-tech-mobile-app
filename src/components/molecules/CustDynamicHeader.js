@@ -12,7 +12,6 @@ import {
   FontsValues,
   FontsFamily,
   FlexProps,
-  JustifyContentProps,
   increaseFontSize,
   alignProps,
 } from '../../utils/Values';
@@ -24,9 +23,7 @@ import {
   ADDEQUIPMENT,
   NOTES,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
-  APIMETHODS,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -35,33 +32,23 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
-import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
-import { generateUuidGlobal } from '../../services/Uuid';
 import { customer_test_ids } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
-import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { useLoginDetailsStore } from '../../store/globalStore';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
-const formatSpeed = (bps) => {
-  if (!bps || bps <= 0) return null;
-  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
-  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
-  return '< 1 KB/s';
-};
 
 const CustDynamicHeader = ({route, navigation, title}) => {
   const [customerTotalData, setcustomerTotalData] = useState([]);
@@ -78,7 +65,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const orientation = HandleModeChange();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
@@ -118,7 +105,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         await cameraRef.current.startRecording({
           flash: 'off',
           videoCodec: 'h265',
-          onRecordingError: (err) => {
+          onRecordingError: () => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
@@ -254,37 +241,43 @@ const handleMediaCaptured = async (video, type) => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
  
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel('image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route?.custItem,
-          reference_type: notesTagsTypes.customer,
-          work_order_id: 0,
-          display_name: route?.custName,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        EventRegister.emit('EventListener for Customer Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route?.custItem,
+            reference_type: notesTagsTypes.customer,
+            work_order_id: 0,
+            display_name: route?.custName,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          EventRegister.emit('EventListener for Customer Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+          });
+        }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
-      resetLoadingStates();
     }
+    resetLoadingStates();
   };
   const handleimgChange = async (
     _img,
@@ -332,6 +325,7 @@ const handleMediaCaptured = async (video, type) => {
         });
       }
     } catch (error) {
+      EventRegister.emit('EventListener for Customer Library add', { local_id, _remove: true });
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
       resetLoadingStates();
@@ -390,7 +384,6 @@ const expandAllCustomersHandle = () => {
       custItem,
       custName,
       customerDesc,
-      status,
       params,
       assignmentId
     } = route || {};

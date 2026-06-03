@@ -160,6 +160,13 @@ const Library = ({ route, navigation }) => {
       newAttachment => {
         setWorkorderAttachments(prev => {
           if (!newAttachment) return prev;
+          // Remove optimistic placeholder when upload fails
+          if (newAttachment._remove && newAttachment.local_id) {
+            return prev.filter(item =>
+              item?.id !== newAttachment.local_id &&
+              item?.local_id !== newAttachment.local_id
+            );
+          }
           const existsIndex = prev.findIndex(item =>
             (item?.id && item.id === newAttachment.id) ||
             ((item.id || item.attachment_id) === newAttachment.local_id) ||
