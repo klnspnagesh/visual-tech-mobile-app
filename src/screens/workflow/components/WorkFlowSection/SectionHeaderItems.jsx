@@ -42,6 +42,8 @@ const SectionHeaderItems = ({
     isReadOnly,
     onReadOnlyPress,
     isStickyCompact = false,
+    inStickyOverlay = false,
+    onCollapsedLayout,
 }) => {
     const section = useWorkflowDataStore(
         state => (sectionWfId ? state.workflowsById[sectionWfId] : null)
@@ -255,78 +257,122 @@ const compactEquipmentMeta = [
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
                 isStickyCompact,
+                inStickyOverlay,
             )}>
-            <SectionHeaderMainRow
-                section={section}
-                sectionWfId={sectionWfId}
-                workflowHeaderRouteParams={workflowHeaderRouteParams}
-                headerExpandHandler={headerExpandHandler}
-                completeStepLevel={completeStepLevel}
-                navigation={navigation}
-                sono={sono}
-                statusData={statusData}
-                assignmentId={assignmentId}
-                isScrollingRef={isScrollingRef}
-                pressTimeoutRef={pressTimeoutRef}
-                isReadOnly={isReadOnly}
-                onReadOnlyPress={onReadOnlyPress}
-            />
-
-            {!isStickyCompact && section?.workflow_note &&
-                <View style={WorkFlowStyles.workorderLabelView}>
-                    {/* <View> */}
-                        <Text style={WorkFlowStyles.labelText(fontSize)}>
-                            {section?.workflow_note}
-                        </Text>
-                    {/* </View> */}
-
-                </View>
-            }
-
-            {!isStickyCompact && (
-                <DynamicTagRow
-                    tags={section?.tags}
-                    expanded={expanded}
-                    setExpanded={setExpanded}
-                    showDots={showDots}
-                    setShowDots={setShowDots}
-                    scrollWidth={scrollWidth}
-                    iconStyle={Workorderstyles.iconHorizontal}
-                    onLongPressTag={handlerLongClick}
-                    leadingComponent={addTagButton}
-                />
-            )}
-            {hasEquipment && (
-                isStickyCompact ? (
-                    <View style={styles.compactEquipmentRow}>
-                        <Text
-                            style={styles.compactEquipmentTitle(fontSize)}
-                            numberOfLines={1}>
-                            {compactEquipmentTitle}
-                        </Text>
-                        {!!compactEquipmentMeta && (
-                            <Text
-                                style={styles.compactEquipmentMeta(fontSize)}
-                                numberOfLines={1}>
-                                {compactEquipmentMeta}
-                            </Text>
+            {inStickyOverlay ? (
+                <>
+                    {/* Collapsed sticky view = title + equipment name. The overlay
+                        clips just below this block; tags / note sit underneath and
+                        are revealed as it expands. Single layer, consistent
+                        content — nothing to crossfade, so it can't ghost. */}
+                    <View
+                        onLayout={e =>
+                            onCollapsedLayout?.(e.nativeEvent.layout.height)
+                        }>
+                        <SectionHeaderMainRow
+                            section={section}
+                            sectionWfId={sectionWfId}
+                            workflowHeaderRouteParams={workflowHeaderRouteParams}
+                            headerExpandHandler={headerExpandHandler}
+                            completeStepLevel={completeStepLevel}
+                            navigation={navigation}
+                            sono={sono}
+                            statusData={statusData}
+                            assignmentId={assignmentId}
+                            isScrollingRef={isScrollingRef}
+                            pressTimeoutRef={pressTimeoutRef}
+                            isReadOnly={isReadOnly}
+                            onReadOnlyPress={onReadOnlyPress}
+                        />
+                        {hasEquipment && (
+                            <View style={styles.compactEquipmentRow}>
+                                <Text
+                                    style={styles.compactEquipmentTitle(fontSize)}
+                                    numberOfLines={1}>
+                                    {compactEquipmentTitle}
+                                </Text>
+                                {!!compactEquipmentMeta && (
+                                    <Text
+                                        style={styles.compactEquipmentMeta(fontSize)}
+                                        numberOfLines={1}>
+                                        {compactEquipmentMeta}
+                                    </Text>
+                                )}
+                            </View>
                         )}
                     </View>
-                ) : (
-                <View style={styles.paddingH8}>
-                    <EquipmentCard
-                        key={equipmentItem?.equipment_id}
-                        item={equipmentItem}
-                        section={section}
-                        navigation={navigation}
-                        route={{params: workflowHeaderRouteParams, pageName: 'workflows' }}
-                        equipmentUpdate={equipmentUpdate}
-                        referencetype={'workflows'}
-                        work_order_workflow_id={section?.work_order_workflow_id}
-                        deleteProp={equipmentDeleteProp?.workflow}
+                    {section?.workflow_note && (
+                        <View style={WorkFlowStyles.workorderLabelView}>
+                            <Text style={WorkFlowStyles.labelText(fontSize)}>
+                                {section?.workflow_note}
+                            </Text>
+                        </View>
+                    )}
+                    <DynamicTagRow
+                        tags={section?.tags}
+                        expanded={expanded}
+                        setExpanded={setExpanded}
+                        showDots={showDots}
+                        setShowDots={setShowDots}
+                        scrollWidth={scrollWidth}
+                        iconStyle={Workorderstyles.iconHorizontal}
+                        onLongPressTag={handlerLongClick}
+                        leadingComponent={addTagButton}
                     />
-                </View>
-                )
+                </>
+            ) : (
+                <>
+                    <SectionHeaderMainRow
+                        section={section}
+                        sectionWfId={sectionWfId}
+                        workflowHeaderRouteParams={workflowHeaderRouteParams}
+                        headerExpandHandler={headerExpandHandler}
+                        completeStepLevel={completeStepLevel}
+                        navigation={navigation}
+                        sono={sono}
+                        statusData={statusData}
+                        assignmentId={assignmentId}
+                        isScrollingRef={isScrollingRef}
+                        pressTimeoutRef={pressTimeoutRef}
+                        isReadOnly={isReadOnly}
+                        onReadOnlyPress={onReadOnlyPress}
+                    />
+
+                    {section?.workflow_note &&
+                        <View style={WorkFlowStyles.workorderLabelView}>
+                            <Text style={WorkFlowStyles.labelText(fontSize)}>
+                                {section?.workflow_note}
+                            </Text>
+                        </View>
+                    }
+
+                    <DynamicTagRow
+                        tags={section?.tags}
+                        expanded={expanded}
+                        setExpanded={setExpanded}
+                        showDots={showDots}
+                        setShowDots={setShowDots}
+                        scrollWidth={scrollWidth}
+                        iconStyle={Workorderstyles.iconHorizontal}
+                        onLongPressTag={handlerLongClick}
+                        leadingComponent={addTagButton}
+                    />
+                    {hasEquipment && (
+                        <View style={styles.paddingH8}>
+                            <EquipmentCard
+                                key={equipmentItem?.equipment_id}
+                                item={equipmentItem}
+                                section={section}
+                                navigation={navigation}
+                                route={{params: workflowHeaderRouteParams, pageName: 'workflows' }}
+                                equipmentUpdate={equipmentUpdate}
+                                referencetype={'workflows'}
+                                work_order_workflow_id={section?.work_order_workflow_id}
+                                deleteProp={equipmentDeleteProp?.workflow}
+                            />
+                        </View>
+                    )}
+                </>
             )}
 
 
@@ -362,9 +408,13 @@ const styles = StyleSheet.create({
     addequipmentimg: { paddingRight: 10 },
     addquipment: { marginTop: 2, flexDirection: 'row', alignItems: 'center', right: 9 },
 
-    sectionHeaderContainerStyles: (flag, isStickyCompact) => ({
+    sectionHeaderContainerStyles: (flag, isStickyCompact, inStickyOverlay) => ({
         backgroundColor: '#fff',
-        elevation: 4,
+        // Inside the pinned overlay the outer overlay provides the single
+        // shadow. Carrying elevation/shadow here too makes Android composite a
+        // dark box while the crossfade animates opacity, and stacks shadows
+        // during the fade — so drop them when rendered in the overlay.
+        elevation: inStickyOverlay ? 0 : 4,
         margin: 4,
         marginTop: 0,
         marginBottom: flag || isStickyCompact ? 0 : 8,
@@ -376,12 +426,14 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: flag && !isStickyCompact ? 0 : 8,
         borderBottomRightRadius: flag && !isStickyCompact ? 0 : 8,
         ...Platform.select({
-            ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 3.84,
-            },
+            ios: inStickyOverlay
+                ? {}
+                : {
+                      shadowColor: '#000',
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.25,
+                      shadowRadius: 3.84,
+                  },
         }),
     }),
     justifyAlignCenter: {

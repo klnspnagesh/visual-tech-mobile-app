@@ -51,6 +51,7 @@ import { useNavigation } from "@react-navigation/native";
 import { SubNavigation } from "../../../../navigation/SubNavigation";
 import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
+import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -298,7 +299,7 @@ export const WoListImageScreen = memo((props) => {
           }
 
           const type = referenceTypeLabels[reference_type];
-          const id = Number(reference_id);
+          const id = MathTruncStringHandler(reference_id);
 
           if (!type || !id) return;
 
