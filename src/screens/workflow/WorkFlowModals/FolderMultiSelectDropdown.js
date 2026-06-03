@@ -38,7 +38,7 @@ const getVisibleItems = (allItems, collapsedFolders) => {
 
 const BOTTOM_BUTTONS_H = scale(60);
 
-const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, onCancel }, ref) => {
+const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, onItemDeleted }, ref) => {
   const { height: windowHeight } = useWindowDimensions();
   const wrapperRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,6 +50,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const [allItems, setAllItems] = useState([]);
   const [collapsedFolders, setCollapsedFolders] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
+  const [additionOrder, setAdditionOrder] = useState([]);
   const isSearchFocusedRef = useRef(false);
 
   useEffect(() => {
@@ -96,6 +97,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
 
   const handleOpen = useCallback(() => {
     setOpen(true);
+    setAdditionOrder([]);
     if (!isLoading && allItems.length === 0) fetchFolders();
   }, [isLoading, allItems.length, fetchFolders]);
 
@@ -104,7 +106,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     removeItem: (id) => {
       setItemCounts(prev => {
         const next = new Map(prev);
-        next.delete(id);
+        const cur = next.get(id) ?? 0;
+        cur <= 1 ? next.delete(id) : next.set(id, cur - 1);
         return next;
       });
     },
@@ -118,23 +121,16 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     isSearchFocusedRef.current = false;
     Keyboard.dismiss();
     setOpen(false);
+    setAdditionOrder([]);
     onSelectionChange?.(
       Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
     );
-    setItemCounts(new Map());
     setSearchQuery('');
   }, [itemCounts, onSelectionChange]);
 
-  const handleCancel = useCallback(() => {
-    isSearchFocusedRef.current = false;
-    Keyboard.dismiss();
-    setItemCounts(new Map());
-    setOpen(false);
-    onCancel?.();
-  }, [onCancel]);
-
   const addItem = useCallback(id => {
     setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
+    setAdditionOrder(prev => [...prev, id]);
   }, []);
 
   const incrementItem = useCallback(id => {
@@ -151,7 +147,22 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }, []);
 
   const deleteItem = useCallback(id => {
-    setItemCounts(prev => { const next = new Map(prev); next.delete(id); return next; });
+    setItemCounts(prev => {
+      const removedCount = prev.get(id) ?? 0;
+      const next = new Map(prev);
+      next.delete(id);
+      if (removedCount > 0) onItemDeleted?.(id, removedCount);
+      return next;
+    });
+  }, [onItemDeleted]);
+
+  const handleRemoveLatest = useCallback(() => {
+    setAdditionOrder(prev => {
+      if (prev.length === 0) return prev;
+      const lastId = prev[prev.length - 1];
+      setItemCounts(c => { const next = new Map(c); next.delete(lastId); return next; });
+      return prev.slice(0, -1);
+    });
   }, []);
 
   const toggleFolder = useCallback(id => {
@@ -278,12 +289,13 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             isIconVisible={true}
 
           />
-       {itemCounts.size > 0 && (
+       {open && (itemCounts.size > 0 || additionOrder.length > 0) && (
   <View style={styles.searchRightActions} pointerEvents="box-none">
     <Pressable
-      onPress={handleCancel}
-      style={styles.searchActionBtn}
+      onPress={handleRemoveLatest}
+      style={[styles.searchActionBtn, additionOrder.length === 0 && styles.searchActionBtnDisabled]}
       hitSlop={4}
+      disabled={additionOrder.length === 0}
     >
       <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
     </Pressable>
@@ -306,14 +318,11 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         <View
           style={[styles.dropdown, { top: searchBarHeight + scale(4) }]}
         >
+          {console.log(filteredItems,'')}
           <View style={{ height: effectiveMaxListH }}>
             {isLoading ? (
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>Loading…</Text>
-              </View>
-            ) : filteredItems.length === 0 ? (
-              <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No results found</Text>
               </View>
             ) : (
               <FlashList
@@ -323,6 +332,12 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 estimatedItemSize={scale(44)}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
+                extraData={itemCounts}
+                ListEmptyComponent={
+                  <View style={styles.emptyContainer}>
+                    <Text style={styles.emptyText}>No folders or files found.</Text>
+                  </View>
+                 }
               />
             )}
           </View>

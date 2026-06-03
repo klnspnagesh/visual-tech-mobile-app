@@ -546,7 +546,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               isConnected,
             );
             hasErrors = response?.workflow?.workflowErrors?.length > 0;
-            newWorkflowIds = response?.workflow?.workflowData.map(
+            newWorkflowIds = response?.workflow?.workflowData?.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
             resolve({ newWorkflowIds, hasErrors, response });
@@ -707,7 +707,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               selOptions,
             );
             const woWfIds = result?.workflowData?.map((i)=> i?.work_order_workflow_id)
-            newWorkflowIds = [...newWorkflowIds, ...woWfIds]
+            newWorkflowIds = [...newWorkflowIds, ...(woWfIds ?? [])]
           } catch (err) {
             reject(err);
           }
@@ -895,14 +895,37 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const handleFolderSave = async (selectedItems) => {
     const workflowItems = (selectedItems ?? []).filter(item => item.id?.startsWith('wf_'));
+    if (workflowItems.length === 0) {
+      setModalVisible2(true);
+      return;
+    }
     const newOptions = [];
+    const allUuidsToRemove = new Set();
+    const allPrevSavedToRemove = [];
     let batchSeq = 0;
     for (const item of workflowItems) {
       const workflowId = parseInt(item.id.replace('wf_', ''), 10);
       const workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
       if (workflow) {
-        const alreadyInList = combinedWorkflowsRef.current.filter(wf => wf.workflow_id === workflowId).length;
-        const toAdd = Math.max(0, (item.count || 1) - alreadyInList);
+        const existingItems = combinedWorkflowsRef.current.filter(wf => wf.workflow_id === workflowId);
+        const alreadyInList = existingItems.length;
+        const desiredCount = item.count || 1;
+        const toAdd = Math.max(0, desiredCount - alreadyInList);
+        const toRemove = Math.max(0, alreadyInList - desiredCount);
+
+        if (toRemove > 0) {
+          // Remove newly selected items first (no server sync needed), then previously saved ones
+          const newlySelected = existingItems.filter(wf => !wf.work_order_workflow_id);
+          const prevSaved = existingItems.filter(wf => wf.work_order_workflow_id);
+          const numFromNew = Math.min(toRemove, newlySelected.length);
+          newlySelected.slice(0, numFromNew).forEach(wf => {
+            if (wf.uuid_id) allUuidsToRemove.add(wf.uuid_id);
+          });
+          prevSaved.slice(0, toRemove - numFromNew).forEach(wf => {
+            allPrevSavedToRemove.push(wf);
+          });
+        }
+
         for (let i = 0; i < toAdd; i++) {
           const baseUuid = await generateUuidGlobal();
           const seq = batchSeq++;
@@ -920,16 +943,55 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         }
       }
     }
+
+    const removeWoIds = new Set(allPrevSavedToRemove.map(wf => wf.work_order_workflow_id));
+
+    if (allUuidsToRemove.size > 0 || removeWoIds.size > 0) {
+      combinedWorkflowsRef.current = combinedWorkflowsRef.current.filter(
+        wf => !allUuidsToRemove.has(wf.uuid_id) && !removeWoIds.has(wf.work_order_workflow_id),
+      );
+    }
+
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map((wf, index) => ({
       ...wf,
       line_number: index + 1,
     }));
-    if (newOptions.length === 0) {
-      setModalVisible2(true);
-      return;
+
+    const hasChanges = newOptions.length > 0 || allUuidsToRemove.size > 0 || removeWoIds.size > 0;
+    if (!hasChanges) return;
+
+    setselectedWorkFlow(prev => [
+      ...prev.filter(wf => !allUuidsToRemove.has(wf.uuid_id)),
+      ...newOptions,
+    ]);
+
+    if (allPrevSavedToRemove.length > 0) {
+      setPreviousSelecetedWorkflows(prev =>
+        prev.filter(wf => !removeWoIds.has(wf.work_order_workflow_id)),
+      );
+      setWillBeRemovedWorkflows(prev => [...prev, ...allPrevSavedToRemove]);
     }
-    setselectedWorkFlow(prev => [...prev, ...newOptions]);
+
+    if (allUuidsToRemove.size > 0 || removeWoIds.size > 0) {
+      setUnSelectingItem(true);
+    }
   };
+
+  const handleDropdownItemDeleted = useCallback((id, count) => {
+    const workflowId = parseInt(id.replace('wf_', ''), 10);
+    const toRemoveUuids = new Set(
+      selectedWorkflows
+        .filter(wf => wf.workflow_id === workflowId)
+        .slice(0, count)
+        .map(wf => wf.uuid_id)
+    );
+    if (toRemoveUuids.size === 0) return;
+    setselectedWorkFlow(prev => prev.filter(wf => !toRemoveUuids.has(wf.uuid_id)));
+    combinedWorkflowsRef.current = combinedWorkflowsRef.current
+      .filter(wf => !toRemoveUuids.has(wf.uuid_id))
+      .map((wf, index) => ({ ...wf, line_number: index + 1 }));
+    setUnSelectingItem(true);
+  }, [selectedWorkflows]);
 
   function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
     const filterLock = workflowList.filter(workflow => workflow.uuid_id !== uuid_id);
@@ -938,9 +1000,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     combinedWorkflowsRef.current = target;
     folderDropdownRef.current?.removeItem('wf_' + targetId);
     setUnSelectingItem(true);
-    if (target.length === 0) {
-      folderDropdownRef.current?.openDropdown();
-    }
   }
   const takeAction = useCallback(
     action => {
@@ -982,9 +1041,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setUnSelectingItem(true);
     // Update any other states if necessary
     setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
-    if (deletedWFArr.length === 0) {
-      folderDropdownRef.current?.openDropdown();
-    }
   }, []);
   const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
     combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
@@ -1367,11 +1423,8 @@ const HandleWrkflwErrClose = () => {
                 ref={folderDropdownRef}
                 onSelectionChange={handleFolderSave}
                 onOpenChange={setIsFolderDropdownOpen}
-                onCancel={() => {
-                  if (combinedWorkflowsRef.current.length === 0) {
-                    folderDropdownRef.current?.openDropdown();
-                  }
-                }}
+                onCancel={() => {}}
+                onItemDeleted={handleDropdownItemDeleted}
               />
             </View>
           )}
@@ -1399,7 +1452,7 @@ const HandleWrkflwErrClose = () => {
         keyExtractor={(item, _index) =>
           item.work_order_workflow_id
             ? item.work_order_workflow_id.toString()
-            : item?.uuid_id.toString()
+            : item?.uuid_id?.toString()
         }        
         onDragEnd={onDragEnd}
         keyboardShouldPersistTaps="handled"
