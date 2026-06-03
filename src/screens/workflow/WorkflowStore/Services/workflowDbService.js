@@ -43,7 +43,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
           fetchWOEquipmentDetails(wfId),
         ]);
         const workflow_parse = safeParse(woworkflowitem.attribute, [{}])[0] || {};
-        
+
 
         // -----------------------------------------------------------------
         // 1. Initialise the workflow entry
@@ -200,6 +200,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
             workflow_parse?.notification_email_list || [],
           workflow_team_id_list: workflow_parse?.team_id_list || [],
           workflow_category: workflow_parse?.category || 0,
+          workflow_required: workflow_parse?.workflow_required === true,
           work_order_label: woworkflowitem?.label_workflow,
           workflow_note: woworkflowitem?.note,
           isInMemoryBoard: flag,
@@ -481,6 +482,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         workflowParse?.notification_email_list || [],
       workflow_team_id_list: workflowParse?.team_id_list || [],
       workflow_category: workflowParse?.category || 0,
+      workflow_required: workflowParse?.workflow_required === true,
       work_order_label: woworkflowitem?.label_workflow,
       workflow_note: woworkflowitem?.note,
       isInMemoryBoard: flag,
@@ -699,6 +701,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
           workflow_notification_email_list: workflow_parse.notification_email_list || [],
           workflow_team_id_list: workflow_parse.team_id_list || [],
           workflow_category: workflow_parse.category || 0,
+          workflow_required: workflow_parse?.workflow_required === true,
           work_order_label: woworkflowitem.label_workflow || woworkflowitem.label,
           workflow_note: woworkflowitem.note,
           isInMemoryBoard: flag,

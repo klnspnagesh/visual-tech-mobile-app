@@ -760,7 +760,7 @@ export const insertWorkflowData = async (dataArray) => {
           const w = data?.WoWorkflow || {};
 
           const insertQuery = `
-            INSERT INTO work_order_workflow (
+            INSERT OR REPLACE INTO work_order_workflow (
               workflow_id,
               work_order_workflow_id,
               work_order_id,
