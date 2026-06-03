@@ -839,7 +839,6 @@ export const insertAttachmentLink = async attachmentLinkData => {
                 insertQuery,
                 insertValues,
                 () => {
-                  console.log('attachment_link inserted');
                 },
                 (_, error) => {
                   console.error('attachment_link insert failed', error);
@@ -864,7 +863,6 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
   try {
     const requestUrl =
       Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
-    console.log('[DeleteAttachmnetById] START - isConnected:', isConnected, '| attachId:', attachId, '| uuidNo:', uuidNo, '| URL:', requestUrl);
     const actionType = transactionType.TYPE_DELETE
     const transactionData = {Attachment: `Delete${attachId}`}
     const transaction_object = {
@@ -885,7 +883,6 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
       const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
         .then(resp => resp.json())
         .then(async resJson => {
-          console.log('[DeleteAttachmnetById] API response:', JSON.stringify(resJson));
           if (resJson.success) {
             await insertTransactionFromObject({
               ...transaction_object,
@@ -905,7 +902,6 @@ export const DeleteAttachmnetById = async (isConnected, uuidNo, attachId) => {
 
       return res;
     }else{
-      console.log('[DeleteAttachmnetById] OFFLINE - queuing transaction for later sync');
       insertTransactionFromObject(transaction_object, null, isConnected);
     }
   } catch (error) {
@@ -942,7 +938,6 @@ export const DeleteAttachmentFromDb = (
   attachment_name,
 ) => {
   try {
-    console.log('[DeleteAttachmentFromDb] params:', { attachId, reference_type, reference_id, reference_id_truncated: MathTruncHandler(reference_id), attachment_name });
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
@@ -953,7 +948,6 @@ export const DeleteAttachmentFromDb = (
           [reference_type, MathTruncHandler(reference_id), attachment_name],
           (_, results) => {
             const success = results?.rowsAffected > 0;
-            console.log('[DeleteAttachmentFromDb] rowsAffected:', results?.rowsAffected, '| success:', success);
             resolve(success);
           },
           (_, error) => {
@@ -972,14 +966,12 @@ export const DeleteAttachmentFromDb = (
 
 export const DeleteAttachmentByIdFromDb = (attachId) => {
   const truncated = MathTruncHandler(attachId);
-  console.log('[DeleteAttachmentByIdFromDb] attachId:', attachId, '| truncated:', truncated);
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
         `DELETE FROM attachment WHERE id = ?`,
         [truncated],
         (_, results) => {
-          console.log('[DeleteAttachmentByIdFromDb] rowsAffected:', results?.rowsAffected);
           resolve(results?.rowsAffected > 0);
         },
         (_, error) => {
@@ -993,7 +985,6 @@ export const DeleteAttachmentByIdFromDb = (attachId) => {
 };
 
 export const DeleteAttachmentLinkFromDb = (attachId) => {
-  console.log('[DeleteAttachmentLinkFromDb] attachId raw:', attachId, '| truncated:', MathTruncHandler(attachId));
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
@@ -1003,7 +994,6 @@ export const DeleteAttachmentLinkFromDb = (attachId) => {
         `,
         [MathTruncHandler(attachId)],
         (_, result) => {
-          console.log('[DeleteAttachmentLinkFromDb] rowsAffected:', result.rowsAffected);
           resolve(result.rowsAffected > 0);
         },
         (_, err) => {

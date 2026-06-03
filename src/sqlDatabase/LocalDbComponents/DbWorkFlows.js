@@ -58,7 +58,7 @@ export const insertWorkFlowlistFn = async (workflows) => {
       );
     },
     error => console.error('❌ Batch UPSERT work_Flows failed:', error.message),
-    () => console.log('✅ Batch UPSERT work_Flows completed successfully')
+    () => {}
   );
 };
 

@@ -69,7 +69,7 @@ export const openMapWithDestination = async (fullAddress) => {
       await Linking.openURL(supported ? geoUrl : webFallback);
     }
   } catch (error) {
-    console.log('Map open error:', error);
+    console.error('Map open error:', error);
     Linking.openURL(`${mapsNavigation.locationUrl}${destination}`);
   }
 };
@@ -111,7 +111,7 @@ export const openMapsFromSponsor = async (sponsor) => {
     if (lat && lng) {
       finalLat = lat;
       finalLng = lng;
-      try { await getMapsFromLatitudeLongitude(lat, lng); } catch (e) { console.log('Geo API failed:', e); }
+      try { await getMapsFromLatitudeLongitude(lat, lng); } catch (e) { console.error('Geo API failed:', e); }
     } else if (address) {
       try {
         const geoAddressData = await getMapsFromAddress(address);
@@ -122,7 +122,7 @@ export const openMapsFromSponsor = async (sponsor) => {
           finalLng = lngFromApi;
         }
       } catch (e) {
-        console.log('Geo Address API failed:', e);
+        console.error('Geo Address API failed:', e);
       }
     }
 
@@ -144,7 +144,7 @@ export const openMapsFromSponsor = async (sponsor) => {
       Alert.alert('Error', 'Unable to open maps');
     }
   } catch (err) {
-    console.log('MAP ERROR', err);
+    console.error('MAP ERROR', err);
     Alert.alert('Error', 'Something went wrong while opening maps');
   }
 };
@@ -187,13 +187,13 @@ export const openMapsWithPriority = async ({ workOrderData, customerDefaultValue
       const lng = geoData?.longitude;
       if (lat && lng) return { lat, lng, address };
     } catch (e) {
-      console.log('Geo failed:', e);
+      console.error('Geo failed:', e);
     }
 
     Alert.alert('No Location', 'Could not resolve coordinates for this address');
     return null;
   } catch (err) {
-    console.log('MAP ERROR', err);
+    console.error('MAP ERROR', err);
     return null;
   }
 };

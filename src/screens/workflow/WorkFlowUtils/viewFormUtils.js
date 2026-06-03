@@ -847,14 +847,19 @@ export const collectCompleteFormSteps = (steps = []) => {
 export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName, filedPath, formSteps, sono, setWorkorderAttachments, completeStepLevel }) => {
   try {
     // Delete existing PDF for this step before uploading new one to prevent DB duplication
-    const pdf_exists = matchedWorkflowStep?.attachment_list?.some(a => a?.file_type?.includes('application/pdf'));
+    const existingPdfAtt = matchedWorkflowStep?.attachment_list?.find(a => a?.file_type?.includes('application/pdf'));
+    const pdf_exists = !!existingPdfAtt;
+    const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
     const uuid = await generateUuiduuidv4();
     const meta = {
       work_order_id: sono,
       reference_id: MathTruncStringHandler(matchedWorkflowStep?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
-      file_name: fileName,
+      ...(existingPdfName
+        ? { file_name: existingPdfName }
+        : { display_name: matchedWorkflowStep?.name }
+      ),
       pdf_exists: pdf_exists
     };
 

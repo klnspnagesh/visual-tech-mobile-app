@@ -955,7 +955,7 @@ const resolveScheduledDate = (scheduledValue) => {
               setiscontactEmpty(false);
             }
           },
-          _error => console.log('SQLite query error')
+          _error => console.error('SQLite query error')
         );
       });
     } else {
@@ -2492,7 +2492,7 @@ const handleStateSelect = async (item) => {
   }));
  
   } catch (err) {
-    console.log('Error fetching cities:', err);
+    console.error('Error fetching cities:', err);
   }
 };
 
@@ -2540,7 +2540,7 @@ stateList = stateObj;
       }
     }
   } catch (err) {
-    console.log('Error fetching state/country:', err);
+    console.error('Error fetching state/country:', err);
   }
 };
 
@@ -2585,7 +2585,7 @@ const handleZipBasedcityStateSelect = async (item) => {
       }
     }
   } catch (err) {
-    console.log("Error fetching state/country:", err);
+    console.error("Error fetching state/country:", err);
   }
 };
 

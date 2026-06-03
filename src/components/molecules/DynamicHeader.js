@@ -266,6 +266,7 @@ const DynamicHeader = ({
             reference_id: woOrRefId,
             reference_type: route?.custItem ? 10 : 100,
             work_order_id: woOrRefId,
+            display_name: route?.woName,
           },
           p => setUploadProgress(batchBase + batchShare * p),
         );
@@ -379,6 +380,7 @@ const DynamicHeader = ({
           reference_type: route?.custItem ? notesTagsTypes.customer : notesTagsTypes.work_order,
           work_order_id:  MathTruncStringHandler(woOrRefId),
           maxSizeMB: 1000,
+          display_name: route?.woName,
         },
         {
           onProgress: p => { up.target = p; },
@@ -468,6 +470,7 @@ const DynamicHeader = ({
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id,
           uuid_uuid: local_id,
+          display_name: route?.woName,
         },
         p => setUploadProgress(batchBase + batchShare * p),
       );
