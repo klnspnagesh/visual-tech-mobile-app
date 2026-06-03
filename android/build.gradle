@@ -54,11 +54,3 @@ allprojects {
 }
 }
 apply plugin: "com.facebook.react.rootproject"
-
-// Redirect library build dirs to short paths to avoid Windows 260-char limit
-gradle.afterProject { proj ->
-    if (!proj.is(proj.rootProject) && proj.extensions.findByName('android') != null && !proj.plugins.hasPlugin('com.android.application')) {
-        def h = Integer.toUnsignedString(proj.name.hashCode(), 36)
-        proj.layout.buildDirectory.set(new File("C:/cmk/lb/${h}"))
-    }
-}
