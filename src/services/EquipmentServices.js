@@ -526,29 +526,19 @@ export const getEqptManualsAsync = async (manufacturecode, modalnumber, alt_mfg,
   }
 };
 
-export const getEqptManualsBase64 = async (manufacturecode, modalnumber, path, manualPageNo) => {
-  try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/Manuals/GetModelsBytes?path=${path}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch contacts');
-    }
-
-    const resJson = await response.json();
-    return resJson;
-  } catch (error) {
-    throw error;
+export const getEqptManualsBase64 = async (manufacturecode, modalnumber, path) => {
+  const url = `${Environment.middleWareUrl}/Manuals/GetModelsBytes?path=${path}`;
+  // Stream directly to disk — avoids ResponseBody.bytes() OOM on large PDFs.
+  const res = await ReactNativeBlobUtil
+    .config({ fileCache: true, appendExt: 'pdf' })
+    .fetch(APIMETHODS.GET, url, {
+      Authorization: `${BEARER_VALUE} ${getToken()}`,
+    });
+  if (res.respInfo.status >= 400) {
+    res.flush();
+    throw new Error('Failed to fetch manual');
   }
+  return res.path();
 };
 
 export const getViewEqptManualsAsync = async (
