@@ -57,7 +57,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
  const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadSpeed, setUploadSpeed] = useState(0);
   const [compressionProgress, setCompressionProgress] = useState(0);
-  const [, setcollapsableValue] = useState(true);
+  const [collapsableValue, setcollapsableValue] = useState(true);
   const [detailsHeaderModalVisable, setDetailsHeaderModalVisable] =
     useState(false);
   const [cameraLoading, setcameraLoading] = useState(false);
@@ -68,7 +68,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const {fontSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
-  const [, setLibraryExpanded] = useState(true);
+  const [libraryExpanded, setLibraryExpanded] = useState(true);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
   const [uploadMediaLabel, setUploadMediaLabel] = useState('video');
