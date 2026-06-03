@@ -499,6 +499,7 @@ const renderAttachmentItem = useCallback(
       };
 
       const imageSource = resolveImageSource(item, fileType);
+      const isSignature = item?.file_type?.toLowerCase() === 'signature';
 
       return (
         <View style={Workorderstyles.mediaimageLeft}>
@@ -510,7 +511,7 @@ const renderAttachmentItem = useCallback(
             <Image
               source={imageSource}
               style={styles.excelandText(iconSize)}
-              resizeMode="cover"
+              resizeMode={isSignature ? 'contain' : 'cover'}
               fadeDuration={0}
   progressiveRenderingEnabled
             />

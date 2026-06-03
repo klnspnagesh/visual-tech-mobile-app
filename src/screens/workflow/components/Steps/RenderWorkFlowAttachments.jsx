@@ -159,6 +159,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      mergedObj.uuid_uuid || mergedObj.id,
+          display_name:   item.name,
         };
         uploadMediaToBlob(localUri, meta, null).then(result => {
           if (!result) return;
@@ -202,6 +203,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
+          display_name:   item?.name,
         };
         const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File';
         useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
@@ -320,6 +322,7 @@ const PostAttachmentMedia = async (data, _type) => {
       reference_id:   MathTruncHandler(item?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid:      uuid,
+      display_name:   item?.name,
     };
 
     useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
@@ -461,6 +464,7 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   MathTruncHandler(itemRef.current?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         work_order_id:  sonoRef.current,
+        display_name:   itemRef.current?.name,
       },
       {
         onProgress: p => { up.target = p; },

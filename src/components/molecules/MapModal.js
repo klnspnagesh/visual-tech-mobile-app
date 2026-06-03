@@ -229,7 +229,6 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
     setSaving(true);
     try {
       const geoData = await getMapsFromLatitudeLongitude(pos.latitude, pos.longitude);
-      console.log(geoData, "flfnsdghdsfvsdfbdf")
       if(!geoData?.country) {
         Alert.alert("Please Select Valid Address")
         return

@@ -572,7 +572,6 @@ const CreateContactModal = ({
   const fetchAndSetPreferences = async type => {
     try {
       const response = await getDynamicPreferences(PREFERENCES.Contact);
-console.log('Fetched preferences for Contact:', response);
       const raw = response?.[0]?.contact_preferences;
       if (!raw) {
         console.warn('No preferences found for equipment.');
@@ -581,7 +580,6 @@ console.log('Fetched preferences for Contact:', response);
       let parsed;
       try {
         parsed = JSON.parse(raw);
-        console.log('Parsed contact_preferences:', parsed);
       } catch (err) {
         console.error('Failed to parse contact_preferences JSON:', err);
         return;

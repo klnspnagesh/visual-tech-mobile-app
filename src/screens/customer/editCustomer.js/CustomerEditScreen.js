@@ -191,7 +191,7 @@ const CustomerEditScreen = ({route, navigation}) => {
         setStateArry(stateList);
     
       } catch (e) {
-        console.log('Error loading states', e);
+        console.error('Error loading states', e);
       }
     setStateArry(filteredStates);
     setCityArry([]); // Clear cities
@@ -228,7 +228,7 @@ const CustomerEditScreen = ({route, navigation}) => {
 
     setCityArry(cityList);
   } catch (err) {
-    console.log('Error fetching cities:', err);
+    console.error('Error fetching cities:', err);
   }
 
 

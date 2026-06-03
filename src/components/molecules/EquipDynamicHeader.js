@@ -226,6 +226,7 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   MathTruncHandler(route?.params?.equipmentId),
         reference_type: notesTagsTypes.equipment,
         work_order_id:  MathTruncHandler(route?.params?.sono),
+        display_name:   route?.params?.equipObj?.note,
       },
       {
         onProgress: p => { up.target = p; },
@@ -330,6 +331,7 @@ const handleimgChange = async (
         reference_type: inpObj.reference_type,
         work_order_id: inpObj.work_order_id,
         uuid_uuid: inpObj.uuid_uuid,
+        display_name: route?.params?.equipObj?.note,
       },
       p => setUploadProgress(p),
     );
@@ -364,6 +366,7 @@ const handleimgChange = async (
           reference_id: route?.params?.equipmentId,
           reference_type: notesTagsTypes.equipment,
           work_order_id: route?.params?.sono,
+          display_name: route?.params?.equipObj?.note,
         },
         p => setUploadProgress(p),
       );

@@ -123,10 +123,12 @@ const getCachedSplitFields = async () => {
           caliculation_data = await getWoCaliculations(Number(interfacenumber), formattedCalcFields);
         }
 
-        const hasExistingPdf = item.attachment_list?.some((att) =>
+        const existingPdfAtt = item.attachment_list?.find((att) =>
             att?.file_type?.includes('application/pdf')
           );
- 
+        const hasExistingPdf = !!existingPdfAtt;
+        const existingPdfName = existingPdfAtt?.attachment_name || existingPdfAtt?.file_name || existingPdfAtt?.filename;
+
         const response = await getPdfmapping_fields(
           sono,
           stepId,

@@ -35,7 +35,7 @@ import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/Lo
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, isAllStepsChecked, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
@@ -116,8 +116,8 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                       <View>
                         <Text style={styles.titleOfModal(fontSize)}>
                           {requiredCount > 0
-                            ? 'Required Steps Exist'
-                            : 'Open Steps Remaining'}
+                            ? 'Required Workflows Exist'
+                            : 'Open Workflows Remaining'}
                         </Text>
                       </View>
                       <View>
@@ -162,14 +162,12 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                       {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
                         <Pressable
                           onPress={() => {
-                            !isAllStepsChecked
-                              ? viewRemaingOpenStepsFun(true, 0, wflows)
-                              : viewRemaingOpenStepsFun(false, 0, wflows);
+                            viewRemaingOpenStepsFun(false, 0, wflows);
                             onClose(assignmentId);
                           }}>
                           <View style={styles.remainStepsSub}>
                             <Text style={styles.cancelTxt(fontSize)}>
-                              View Remaining Workflows
+                              {requiredCount > 0 ? 'View Required Workflows' : 'View Remaining Workflows'}
                             </Text>
                           </View>
                         </Pressable>

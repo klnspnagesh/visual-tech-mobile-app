@@ -277,6 +277,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
     {firstRow?.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
   const imageSource = resolveImageSource(it, fileType);
+  const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
     <Pressable
@@ -287,6 +288,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
       />
     </Pressable>
@@ -321,6 +323,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
               {rowItems.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
   const imageSource = resolveImageSource(it, fileType);
+  const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
     <Pressable
@@ -333,6 +336,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
       />
     </Pressable>

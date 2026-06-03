@@ -203,7 +203,7 @@ const getCustomerOnSearch = async (value, isManual = false) => {
     setTotalCount(res?.count || 0);
     setHasMore(res?.data?.length === PAGE_SIZE);
   } catch (error) {
-    console.log('Search API error:', error);
+    console.error('Search API error:', error);
   } finally {
     setCustSearchLoad(false);
   }
@@ -262,7 +262,7 @@ const loadMoreCustomers = async () => {
 
         navigation.goBack();
       } catch (error) {
-        console.log('Default customer error:', error);
+        console.error('Default customer error:', error);
       }
 
       return;
