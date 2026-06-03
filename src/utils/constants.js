@@ -1383,6 +1383,8 @@ export const numericUnitShortcuts = {
   'amps': 'A',
   'phase': '𝜑',
   'volts': 'v',
+  'volts (ac)': 'V - AC',
+  'volts (dc)': 'V - DC',
   'microfarads': 'µF',
   'decibels': 'dB',
   'frequency': '𝑓',
