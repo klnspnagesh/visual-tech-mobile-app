@@ -19,7 +19,7 @@ import ViewFormIconRed from '../../../../assets/Images/ViewFormIconRed.svg';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
-import { getPdfmapping_fields } from '../viewFormUtils';
+import { getPdfmapping_fields, handlePdfAttachmentUpload } from '../viewFormUtils';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
@@ -143,54 +143,22 @@ const getCachedSplitFields = async () => {
           navigation,
           assignmentId
         );
-
+ 
         if (response?.success && response?.data?.[0]) {
           const pdfData = response.data[0];
           const fileName = pdfData.name;
           const filedPath = pdfData.path;
-          const _pdfContent = pdfData.pdf || '';
-          const uuid = await generateUuiduuidv4();
-          const meta = {
-            work_order_id:  sono,
-            reference_id:   MathTruncHandler(wostepid),
-            reference_type: notesTagsTypes.work_order_step,
-            uuid_uuid:      uuid,
-            file_type:      'application/pdf',
-            ...(existingPdfName
-              ? { file_name: existingPdfName }
-              : { display_name: item.name }
-            ),
-            pdf_exists: hasExistingPdf,
-          };
-          const result = await uploadMediaToBlob(`file://${filedPath}`, meta, null);
-          if (result) {
-            const { attachmentRecord, sasUrl } = result;
-            const mergedAttachment = Object.assign({}, attachmentRecord, {
-              id:                 attachmentRecord?.attachment_id,
-              file_path:          `file://${filedPath}`,
-              original_file_path: sasUrl,
-              thumbnail:          sasUrl || `file://${filedPath}`,
-              'thumbnail-name':   fileName,
-              filename:           fileName,
-              file_type:          'application/pdf',
-            });
-            setWorkorderAttachments(prev => {
-              const index = prev?.findIndex(
-                attachment =>
-                  (attachment?.filename || attachment?.attachment_name) === mergedAttachment.filename
-              );
-              if (index !== -1) {
-                const updated = [...prev];
-                updated[index] = mergedAttachment;
-                return updated;
-              } else {
-                return [...prev, mergedAttachment];
-              }
-            });
-            if (item.step_complete === 0) {
-              await completeStepLevel({ ...item, step_complete: 1, attachment_list: [...item.attachment_list, mergedAttachment] }, false);
-            }
-          }
+
+          handlePdfAttachmentUpload({
+            matchedWorkflowStep: item,
+            fileName,
+            filedPath,
+            formSteps: [],
+            sono,
+            setWorkorderAttachments,
+            completeStepLevel
+          });
+
         }
       } catch (err) {
         console.error('Form submission failed:', err);
