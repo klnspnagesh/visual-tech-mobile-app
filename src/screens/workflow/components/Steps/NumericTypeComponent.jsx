@@ -1370,122 +1370,48 @@ const isGeneralTextInput =
 
                   {item?.numeric_type === 'Date/Time' &&
                     item?.numeric_unit === 'Time' && (
-                      <View>
-                        <View
-                          style={styles.dateTimeContainer}>
+                      <View style={styles.dateRangeFieldsColumn}>
                           <Pressable
-                            onPress={openStartTimeModal}>
-                            <View
-                              style={styles.dateLongShort}>
-                              {localDateAndTime?.selectedStartTime &&
-                              localDateAndTime?.selectedStartTime.length === 2 ? (
+                            disabled={statusData?.complete_status == 1}
+                            onPress={openStartDateTimeModal}>
+                            <View style={styles.dateTimeSingleBox}>
+                              {localDateAndTime?.selectedStartDate || localDateAndTime?.selectedStartTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedStartTime[0]}
+                                  {localDateAndTime?.selectedStartTime?.[0] || '--:--'}
+                                  {' '}
+                                  {localDateAndTime?.selectedStartTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedStartDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Time
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                          <View style={WorkFlowStyles.dateAndTime}>
-                            {localDateAndTime?.selectedStartTime &&
-                            localDateAndTime?.selectedStartTime.length === 2 ? (
-                              <Text style={styles.selectStartTime}>
-                                {localDateAndTime?.selectedStartTime[1]}
-                              </Text>
-                            ) : (
-                              <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                AM/PM
-                              </Text>
-                            )}
-                          </View>
-                          <View style={styles.alignJustifyCenters}>
-                            <Text style={[styles.selectStartTimeMedium, styles.ph5]}>To</Text>
+                          <View style={styles.dateRangeToLabelView}>
+                            <Text style={styles.dateRangeToLabel}>To</Text>
                           </View>
                           <Pressable
-                            onPress={openEndTimeModal}>
-                            <View
-                              style={styles.dateLongShort}>
-                              {localDateAndTime?.selectedEndTime &&
-                              localDateAndTime?.selectedEndTime.length === 2 ? (
+                            disabled={statusData?.complete_status == 1}
+                            onPress={openEndDateTimeModal}>
+                            <View style={[styles.dateTimeSingleBox, styles.mb4]}>
+                              {localDateAndTime?.selectedEndDate || localDateAndTime?.selectedEndTime?.length === 2 ? (
                                 <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedEndTime[0]}
+                                  {localDateAndTime?.selectedEndTime?.[0] || '--:--'}
+                                  {' '}
+                                  {localDateAndTime?.selectedEndTime?.[1] || ''}
+                                  {' on '}
+                                  {localDateAndTime?.selectedEndDate || 'M/D/Y'}
                                 </Text>
                               ) : (
                                 <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  Input Time
+                                  Input Time &amp; Date(MM/DD/YYYY)
                                 </Text>
                               )}
                             </View>
                           </Pressable>
-                        </View>
-                        {/* Second Line */}
-                        <View style={styles.mt4}>
-                          <View style={WorkFlowStyles.dateTimeMainView}>
-                            <View style={WorkFlowStyles.dateAndTime}>
-                              {localDateAndTime?.selectedEndTime &&
-                                localDateAndTime?.selectedEndTime.length === 2 ? (
-                                <Text style={styles.selectStartTime}>
-                                  {localDateAndTime?.selectedEndTime[1]}
-                                </Text>
-                              ) : (
-                                <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                  AM/PM
-                                </Text>
-                              )}
-                            </View>
-  
-                          <View
-                            style={styles.contentCenterWithML10}>
-                            <Text
-                              style={styles.selectStartTimeMedium}>
-                              On
-                            </Text>
-                          </View>
-  
-                            <Pressable
-                              onPress={openStartDateModal}>
-                              <View
-                                style={[styles.selectStartDate, styles.ml10]}>
-                                {localDateAndTime?.selectedStartDate ? (
-                                  <Text style={styles.selectStartTime}>
-                                    {localDateAndTime?.selectedStartDate}
-                                  </Text>
-                                ) : (
-                                  <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                    Input Date (M/D/Y)
-                                  </Text>
-                                )}
-                              </View>
-                            </Pressable>
-                            <View style={styles.contentCenterWithML10}>
-                              <Text style={styles.selectStartTimeMedium}>And</Text>
-                            </View>
-                          </View>
-                        </View>
-                        {/* Third Line */}
-                        <View style={[styles.mb4, styles.mt4]}>
-                          <View style={WorkFlowStyles.dateTimeMainView}>
-                            <Pressable
-                              disabled={statusData?.complete_status == 1}
-                              onPress={openEndDateModal}>
-                              <View
-                                style={[styles.selectStartDate, styles.ml10]}>
-                                {localDateAndTime?.selectedEndDate ? (
-                                  <Text style={styles.selectStartTime}>
-                                    {localDateAndTime?.selectedEndDate}
-                                  </Text>
-                                ) : (
-                                  <Text style={[styles.selectStartTime, styles.selectStartDataTxtColor]}>
-                                    Input Date (M/D/Y)
-                                  </Text>
-                                )}
-                              </View>
-                            </Pressable>
-                          </View>
-                        </View>
                       </View>
                     )}
                 </View>
