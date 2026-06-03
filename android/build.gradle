@@ -4,7 +4,7 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 35
         targetSdkVersion = 35
-        ndkVersion = "27.2.12479018"
+        ndkVersion = "27.1.12297006"
         kotlinVersion = "2.0.21"
         agp_version = '8.7.0'
         coroutines_version = "1.9.0" // ✅ add this line
@@ -54,3 +54,11 @@ allprojects {
 }
 }
 apply plugin: "com.facebook.react.rootproject"
+
+// Redirect library build dirs to short paths to avoid Windows 260-char limit
+gradle.afterProject { proj ->
+    if (!proj.is(proj.rootProject) && proj.extensions.findByName('android') != null && !proj.plugins.hasPlugin('com.android.application')) {
+        def h = Integer.toUnsignedString(proj.name.hashCode(), 36)
+        proj.layout.buildDirectory.set(new File("C:/cmk/lb/${h}"))
+    }
+}
