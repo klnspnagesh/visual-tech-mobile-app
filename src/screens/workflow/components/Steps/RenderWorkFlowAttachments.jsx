@@ -266,8 +266,11 @@ const RenderWorkFlowAttachments = ({route,
   useEffect(() => {
     const photoListener = EventRegister.addEventListener(
       'CAMERA_PHOTO_TAKEN',
-      async ({ photo, type, stepId }) => {
+      async ({ photo, type, stepId, batchIndex = 0 }) => {
         if (stepId !== itemRef.current.workorder_step_id) return;
+        if (batchIndex > 0) {
+          await new Promise(resolve => setTimeout(resolve, batchIndex * 30));
+        }
         try {
           await PostAttachmentMedia(photo, type);
         } catch (e) {

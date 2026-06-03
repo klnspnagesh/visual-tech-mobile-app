@@ -51,23 +51,12 @@ const takePicture = useCallback(async (photos) => {
     await new Promise(resolve => setTimeout(resolve, 450));
   }
   for (let i = 0; i < photoArray.length; i++) {
-    // Stagger each event by 25 ms so PostAttachmentMedia's generateUuidGlobal
-    // calls land in different milliseconds.  Without the gap every call fires
-    // within the same ms, DeviceInfo.getUniqueId() returns the cached value
-    // instantly, and all UUIDs end up identical — causing the alreadyExists
-    // check to reject every photo after the first.
-    if (i > 0) {
-      await new Promise(resolve => setTimeout(resolve, 25));
-    }
-    try {
-      EventRegister.emit('CAMERA_PHOTO_TAKEN', {
-        photo: {...photoArray[i], uri: photoArray[i].path},
-        type:  DocumentPickerTabs.IMAGE,
-        stepId: activeStepId,
-      });
-    } catch (error) {
-      console.error(`[takePicture] failed to emit photo ${i + 1}:`, error);
-    }
+    EventRegister.emit('CAMERA_PHOTO_TAKEN', {
+      photo: {...photoArray[i], uri: photoArray[i].path},
+      type:  DocumentPickerTabs.IMAGE,
+      stepId: activeStepId,
+      batchIndex: i,
+    });
   }
 }, [activeStepId, closeCameraModal, setCameraLoading]);
 

@@ -20,7 +20,6 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
 import Loader from '../../utils/Loader';
-import Exif from 'react-native-exif';
 import ImageResizer from 'react-native-image-resizer';
 import {ModalPositions} from '../../utils/Values';
 import {isTablet} from 'react-native-device-info';
@@ -99,26 +98,26 @@ const CameraModal = ({
     triggerFlash();
 
     try {
-      const photo = await cameraRef.current.takePhoto({
-        qualityPrioritization: 'quality',
-        flash: 'off',
-        enableShutterSound: true,
-      });
+      // Android: takeSnapshot grabs the live preview frame instantly (zero
+      // sensor-pipeline delay). iOS: takeSnapshot is unsupported, so we fall
+      // back to takePhoto with 'balanced' priority to reduce latency.
+      const photo = Platform.OS === 'android'
+        ? await cameraRef.current.takeSnapshot({quality: 85})
+        : await cameraRef.current.takePhoto({
+            qualityPrioritization: 'balanced',
+            flash: 'off',
+            enableShutterSound: true,
+          });
 
-      const exifData = await Exif.getExif(photo.path).catch(() => null);
       const resized = await ImageResizer.createResizedImage(
         photo.path,
-        exifData?.ImageWidth || 4000,
-        exifData?.ImageHeight || 3000,
+        photo.width  || 4000,
+        photo.height || 3000,
         'JPEG',
-        80,
-        cameraFlip
-          ? Platform.OS === 'ios' || isTablet()
-            ? 0
-            : exifData?.Orientation >= 5
-            ? -90
-            : 0
-          : 0,
+        85,
+        // outputOrientation="preview" on <Camera> corrects iOS orientation.
+        // Android front camera still needs the -90 mirror fix.
+        cameraFlip && Platform.OS === 'android' && !isTablet() ? -90 : 0,
       );
 
       setCapturedPhotos(prev => [
