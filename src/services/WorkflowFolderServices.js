@@ -10,9 +10,9 @@ export const getWorkFlowFoldersAsync = async () => {
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-      const url =`https://vt-middleware-dev.whiteocean-bada6c42.eastus.azurecontainerapps.io/api/Maintenance/WorkflowFolderGet?view=mobile`
-      // Environment.middleWareUrl +
-      // `/Maintenance/WorkflowFolderGet`;
+      const url =
+       Environment.middleWareUrl +
+       `/Maintenance/WorkflowFolderGet?view=mobile`;
 
     const response = await fetch(url, {
       method: APIMETHODS.GET,
@@ -23,7 +23,6 @@ export const getWorkFlowFoldersAsync = async () => {
       const resJson = await response.json();
 
       const data = resJson?.data;
-      console.log(data,'yhrgbfugbefjehnfjebf')
 
       return Array.isArray(data) ? data : [];
     } else {

@@ -9,17 +9,15 @@ import {
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Colors from '../../utils/Colors';
-import { FontsFamily } from '../../utils/Values';
-import { moderateScale, scale } from '../../utils/Responsive';
-import { getWorkFlowFoldersAsync } from '../../services/WorkflowFolderServices';
-import WfWrenchIcon from '../../assets/Images/WfWrench.svg';
-import SubfolderFillIcon from '../../assets/Images/SubfolderFill.svg';
-import Search from '../workorder/search/Search';
-import DynamicButton from '../../components/DynamicButton';
-import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-import SaveIcon from '../../assets/Images/save.svg';
-import RefreshIcon from '../../assets/Images/Refresh.svg';
+import Colors from '../../../utils/Colors';
+import { FontsFamily } from '../../../utils/Values';
+import { moderateScale, scale } from '../../../utils/Responsive';
+import { getWorkFlowFoldersAsync } from '../../../services/WorkflowFolderServices';
+import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
+import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
+import Search from '../../workorder/search/Search';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -100,13 +98,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setOpen(true);
     if (!isLoading && allItems.length === 0) fetchFolders();
   }, [isLoading, allItems.length, fetchFolders]);
-
-  const handleReset = useCallback(() => {
-    setSearchQuery('');
-    setOpen(true);
-    fetchFolders();
-  }, [fetchFolders]);
-
 
 
   useImperativeHandle(ref, () => ({
@@ -266,7 +257,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         style={styles.searchRow}
         onLayout={e => setSearchBarHeight(e.nativeEvent.layout.height)}
       >
-        <View style={{ flex: 1 }}>
+        <View style={styles.searchContainer}>
           <Search
             value={searchQuery}
             onChangeText={handleSearchChange}
@@ -278,17 +269,37 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
               fontFamily: FontsFamily.SOFIAPROMEDIUM,
               fontSize: 15,
               height: 42,
+              paddingEnd: scale(82),
             }}
             borderWidth={1}
             borderColor={Colors.shadowColor}
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
+
           />
+       {itemCounts.size > 0 && (
+  <View style={styles.searchRightActions} pointerEvents="box-none">
+    <Pressable
+      onPress={handleCancel}
+      style={styles.searchActionBtn}
+      hitSlop={4}
+    >
+      <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
+    </Pressable>
+
+    <View style={styles.searchDivider} />
+
+    <Pressable
+      onPress={handleSave}
+      style={styles.searchActionBtn}
+      hitSlop={4}
+    >
+      <AddIconSvg width={iconSize(24)} height={iconSize(24)} />
+    </Pressable>
+  </View>
+)}
         </View>
-        <Pressable onPress={handleReset} style={styles.resetBtn} hitSlop={8}>
-          <RefreshIcon width={iconSize(20)} height={iconSize(20)} />
-        </Pressable>
       </View>
       {/* Inline dropdown — always below the input, never affected by keyboard position */}
       {open && (
@@ -315,21 +326,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
               />
             )}
           </View>
-          <View style={styles.bottomButtons}>
-            <DynamicButton
-              title={'Cancel'}
-              Icon={CloseMainIcon}
-              btnSizeValue={24}
-              onPress={handleCancel}
-            />
-            <DynamicButton
-              title="Save"
-              Icon={SaveIcon}
-              btnSizeValue={24}
-              onPress={handleSave}
-              disabled={filteredItems.length === 0}
-            />
-          </View>
           </View>
 
       )}
@@ -351,6 +347,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: scale(6),
     marginHorizontal: scale(2),
+  },
+  searchContainer: {
+    flex: 1,
+    position: 'relative',
+  },
+  searchRightActions: {
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    bottom: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchDivider: {
+    width: 1,
+    height: scale(40),
+    width:2,
+    backgroundColor: Colors.shadowColor,
+    marginHorizontal: scale(5),
+  },
+  searchActionBtn: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: scale(3),
+  },
+  searchActionBtnDisabled: {
+    opacity: 0.35,
   },
   resetBtn: {
     padding: scale(6),
@@ -512,7 +535,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.blue7,
     borderRadius: scale(8),
     backgroundColor: Colors.white,
-    minWidth: scale(76),
+    minWidth: scale(60),
   },
   qtyBtn: {
     flex: 1,
@@ -529,11 +552,5 @@ const styles = StyleSheet.create({
     minWidth: scale(22),
   },
 
-  // ── Bottom action buttons ──
-  bottomButtons: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    borderTopColor: Colors.gray5,
-    marginBottom: scale(8),
-  },
+
 });
