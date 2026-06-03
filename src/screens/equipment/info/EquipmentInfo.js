@@ -238,7 +238,7 @@ const EquipmentInfo = ({route, navigation}) => {
       const res = await getWorkordersByEquipment(specificEquipment?.interface_number);
       setWorkordersData(res);
     } catch (err) {
-      console.log('getWorkorders error', err);
+      console.error('getWorkorders error', err);
     }
   };
 

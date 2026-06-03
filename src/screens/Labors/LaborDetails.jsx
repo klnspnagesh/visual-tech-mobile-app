@@ -134,7 +134,7 @@ const LaborDetails = ({ navigation }) => {
     title={Strings.ADDPARTS}
     Icon={LaborIcon}  // or PartIcon if you have a specific icon
     btnSizeValue={btnSizeValue}
-    onPress={() => console.log('Add Parts pressed')}
+    onPress={() => {}}
     style={{
       container: styles.cancelButton,
       text: styles.buttonText2,
@@ -149,7 +149,7 @@ const LaborDetails = ({ navigation }) => {
     title={Strings.MISCELLANEOUS}
     Icon={MiscIcon}
     btnSizeValue={btnSizeValue}
-    onPress={() => console.log('Misc pressed')}
+    onPress={() => {}}
     style={{
       container: styles.cancelButton,
       text: styles.buttonText2,

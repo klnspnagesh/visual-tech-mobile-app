@@ -125,7 +125,7 @@ export const getChildrenStepCompletionList = async (childrenIds = []) => {
                     attr.step_complete === 1 || attr.step_complete === true;
                 }
               } catch (e) {
-                console.log("Invalid JSON:", e);
+                console.error("Invalid JSON:", e);
               }
             }
 

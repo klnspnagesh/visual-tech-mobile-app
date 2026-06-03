@@ -172,7 +172,6 @@ const verifyData = workflowStepId => {
             try {
               const parsed = JSON.parse(field);
             } catch (err) {
-              console.log('Raw value:', field); // Log the raw JSON for debugging
             }
           } else {
           }

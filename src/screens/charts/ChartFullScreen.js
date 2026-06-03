@@ -110,7 +110,7 @@ const ChartFullScreen = ({route, navigation}) => {
 
         }
       })
-      .catch(err => console.log('Reports fetch error', err))
+      .catch(err => console.error('Reports fetch error', err))
       .finally(() => setLoading(false));
   }, [equipmentId, fetchTrigger]);
 
