@@ -162,6 +162,8 @@ android {
     }
 }
 
+layout.buildDirectory.set(new File("C:/cmk/app-build"))
+
 dependencies {
     implementation("com.facebook.react:react-android")
     implementation 'com.google.android.play:app-update:2.1.0'
