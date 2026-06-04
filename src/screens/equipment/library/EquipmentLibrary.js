@@ -27,6 +27,7 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 import { useFontSize } from '../../../components/FontSizeContext';
 import useEquipmentAttachmentStore from './EquipmentAttachmentStore';
 import AttachmentDeleteModal from '../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import {
   getEqptManualsAsync,
   getEqptManualsBase64,
@@ -96,13 +97,25 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const openManuals = async (manual) => {
     try {
-      if (manual?.manual_link) {
+      let manualBase64;
+      const safeFileName = manual?.manual_name
+        ?.replace(/[\/\\?%*:|"<>]/g, '-')
+        ?.replace(/\s+/g, '_');
+        if (manual?.manual_link) {
           setManualPressed(true);
-          const localFilePath = await getEqptManualsBase64(
+        const finalFileName = safeFileName?.endsWith('.pdf')
+          ? safeFileName
+          : `${safeFileName}.pdf`;
+          manualBase64 = await getEqptManualsBase64(
             manual?.manufacturer_code,
             manual?.model_code,
             manual?.manual_link
           );
+         
+        const localFilePath = await storeLocalDeviceAttachments(
+          finalFileName,
+          manualBase64,
+        );
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
