@@ -1,8 +1,9 @@
-import { View, Pressable, Platform, StyleSheet } from "react-native";
+import { View, Pressable, Platform, StyleSheet, Keyboard } from "react-native";
 import React from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
+import { useWorkflowContext } from "../../WorkflowContext";
 
 
 const RecursiveStep = React.memo(
@@ -17,10 +18,17 @@ const RecursiveStep = React.memo(
     const hasChildren = node.children?.length > 0;
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
     const toggleStep = useWorkflowUIStore(state => state.toggleStep);
+    const { focusedInputStepId } = useWorkflowContext();
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <Pressable onPress={() => toggleStep(node.id)}>
+        <Pressable onPress={() => {
+          if (focusedInputStepId.current === String(node.id)) {
+            Keyboard.dismiss();
+            return;
+          }
+          toggleStep(node.id);
+        }}>
           <View
             pointerEvents={
               jobStatus === "Completed" ? "none" : "auto"

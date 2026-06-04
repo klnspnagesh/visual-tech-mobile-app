@@ -106,7 +106,7 @@ const WorkflowNoteItem = ({
     setNotesHistoryModalVisible(true);
   };
 
-  EsLintIssue && handleOpenModal();
+  void (EsLintIssue && handleOpenModal);
 
   const handleCloseModal = item2 => {
     setSelectedItemId('');
@@ -281,7 +281,10 @@ const styles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 2,
     width: '99%',
-    borderRadius: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    padding: 8,
   },
   imageHW: {height:30,width:30},
   mT5:{ marginTop: 5 }

@@ -1,4 +1,4 @@
-import {TextInput, StyleSheet, View} from 'react-native';
+import {TextInput, StyleSheet, View, Pressable} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {SearchStyles} from './SearchStyles';
@@ -77,9 +77,10 @@ const Search = ({
         placeholderTextColor={placeholderTextColor || Colors.searchColor}
         style={[SearchStyles.searchInput, inputStyle, inputContainerStyle]}
         onBlur={onBlur}
-        returnKeyType="search" 
+        returnKeyType="search"
         onSubmitEditing={onSubmitEditing}
         onFocus={onFocus}
+        autoFocus={false}
       />
     </View>
   );

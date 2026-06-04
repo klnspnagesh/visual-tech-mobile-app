@@ -138,6 +138,12 @@ export const workflows_test_ids = {
   workflow_step_mode: 'workflow_step_mode',
   workflow_share: 'workflow_share',
   workflow_search: 'workflow_search',
+  workflow_add:'workflow_add',
+  workflow_folder_close:'workflow_folder_close',
+  workflow_note_add:'workflow_note_add',
+  workflow_note_edit:'workflow_note_edit',
+  workflow_equip_Info:'workflow_equip_Info',
+  workflow_remove_eqpt:'workflow_remove_eqpt',
 };
  
 export const login_test_ids = {

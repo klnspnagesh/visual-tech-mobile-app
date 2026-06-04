@@ -9,7 +9,6 @@ import {
   Image,
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -144,10 +143,10 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     >
       <KeyboardAvoidingView
         style={styles.keyboardView}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
       >
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={styles.container}>
 
           {/* Drag handle */}
@@ -238,6 +237,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
+  },
+
+  backdrop: {
+    flex: 1,
   },
 
   container: {
@@ -403,7 +406,7 @@ const styles = StyleSheet.create({
   },
 
   saveButton: {
-    marginTop: scale(12),
+    // marginTop: scale(12),
     // backgroundColor: Colors.blue7 || '#1A73E8',
     paddingVertical: scale(4),
     borderRadius: scale(8),
