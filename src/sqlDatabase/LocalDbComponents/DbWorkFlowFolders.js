@@ -8,10 +8,6 @@ import Strings from '../../utils/Strings';
 
 
 export const insertWorkFlowFolders = async () => {
-    Alert.alert(
-      'Syncing Workflow Folders',
-      'Fetching latest workflow folders from server and updating local database.'
-    );
   try {
     const { isConnected } = await NetInfo.fetch();
 
