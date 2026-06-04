@@ -45,7 +45,7 @@ const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const statusData = useLabourStore(state => state.statusData);
-  const { focusedStepViewRef } = useWorkflowContext();
+  const { focusedStepViewRef, focusedInputStepId } = useWorkflowContext();
   const stepViewRef = useRef(null);
   const [startDateModalIsVisible, setStartDateModalIsVisible] = useState(false);
 
@@ -677,6 +677,7 @@ const onBlurTextInput = () => {
 
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.delete(id);
+  focusedInputStepId.current = null;
 
   debouncedAddInputFunction(item, textInputValue, '');
 };
@@ -686,6 +687,7 @@ const onFocusTextInput = () => {
 
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.add(id);
+  focusedInputStepId.current = id;
 };
 
 const onBlurInput = () => {
