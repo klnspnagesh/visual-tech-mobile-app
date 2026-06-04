@@ -775,8 +775,9 @@ export const insertWorkflowData = async (dataArray) => {
               uuid_id,
               workflow_complete,
               modified_by,
-              modified_date
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              modified_date,
+              response_workflow_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `;
 
           const insertParams = [
@@ -794,7 +795,8 @@ export const insertWorkflowData = async (dataArray) => {
             w.uuid_id ?? null,
             Number(w.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
-            w.modified_date ?? data.modified_date ?? null
+            w.modified_date ?? data.modified_date ?? null,
+            w.response_workflow_id ?? data.response_workflow_id ?? null
           ];
           tx.executeSql(
             insertQuery,

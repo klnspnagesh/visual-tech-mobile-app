@@ -84,6 +84,7 @@ import {
   getWorkflowCompleteOnWorkorderWorkflowId,
 } from '../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import WorningCancelDeleteModal from './WorkFlowModals/WorningCancelDeleteModal';
+import BulkDeletePreviewModal from './WorkFlowModals/BulkDeletePreviewModal';
 import WorningNotSelectedModal from './WorkFlowModals/WorningNotSelectedModal';
 import WorkflowSaveLoader from './WorkFlowModals/WorkflowSaveLoader';
 import { useFontSize } from '../../components/FontSizeContext';
@@ -167,7 +168,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [equipSelectModal, setEquipSelectModal] = useState(false);
   const [equipmentSelected, setEquipmentSelected] = useState(false);
   const [specificNoteWorkflow, setSpecificNoteWorkflow] = useState({});
+  const [bulkDeleteModalVisible, setBulkDeleteModalVisible] = useState(false);
+  const [bulkDeleteWorkflows, setBulkDeleteWorkflows] = useState([]);
   const specificEquipWorkflowRef = useRef({});
+  const bulkDeleteItemRef = useRef(null);
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -238,7 +242,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   async function getNotesAndAttachmentsInfo(previousSeleceted) {
     return await Promise.all(
       previousSeleceted.map(async item => {
-        const { label, work_order_workflow_id, note, workflow_id, selected_equipment } = item;
+        const { label, work_order_workflow_id, note, workflow_id, selected_equipment, response_workflow_id } = item;
         const [
           notesCount,
           attachmentsCount,
@@ -279,7 +283,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           workflow_id,
           isAttachContent,
           equipmentResultValue,
-          selected_equipment
+          selected_equipment,
+          response_workflow_id,
         };
       }),
     );
@@ -933,6 +938,38 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setModalVisible(true);
   }, []);
 
+  const getRecursiveWorkflowsToDelete = useCallback(item => {
+    const all = combinedWorkflowsRef.current;
+    const result = [item];
+    const visited = new Set([parseInt(item.work_order_workflow_id, 10)]);
+    const queue = [parseInt(item.work_order_workflow_id, 10)];
+    while (queue.length > 0) {
+      const currentId = queue.shift();
+      all.forEach(wf => {
+        const respId = parseInt(wf.response_workflow_id, 10);
+        const wfId = parseInt(wf.work_order_workflow_id, 10);
+        if (respId && respId === currentId && !visited.has(wfId)) {
+          visited.add(wfId);
+          result.push(wf);
+          queue.push(wfId);
+        }
+      });
+    }
+    return result;
+  }, []);
+
+  const confirmBulkDelete = useCallback(() => {
+    const item = bulkDeleteItemRef.current;
+    setBulkDeleteModalVisible(false);
+    bulkDeleteItemRef.current = null;
+    if (!item) return;
+    if (item.isAttachContent) {
+      worningBeforeDeleteWorkflow(item);
+    } else {
+      removeWorkflows(item, combinedWorkflowsRef.current);
+    }
+  }, [worningBeforeDeleteWorkflow, removeWorkflows]);
+
   const removeWorkflows = useCallback((rec, combined) => {
     // Filter out the workflow to be removed
     const deletedWFArr = combined
@@ -1060,9 +1097,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     const onDelete = () => {
       if (hasWorkOrderId) {
-        return !isAttached
-          ? removeWorkflows(item, combinedWorkflowsRef?.current)
-          : worningBeforeDeleteWorkflow(item);
+        const recursive = getRecursiveWorkflowsToDelete(item);
+        if (recursive.length > 1) {
+          bulkDeleteItemRef.current = item;
+          setBulkDeleteWorkflows(recursive);
+          setBulkDeleteModalVisible(true);
+        } else {
+          return !isAttached
+            ? removeWorkflows(item, combinedWorkflowsRef?.current)
+            : worningBeforeDeleteWorkflow(item);
+        }
       } else {
         return filterWorkflowById(
           selectedWorkflows,
@@ -1603,6 +1647,15 @@ const HandleWrkflwErrClose = () => {
         customerId={route?.params?.custNo}
         handleEquipSelection={handleEquipSelection}
       />}
+      <BulkDeletePreviewModal
+        visible={bulkDeleteModalVisible}
+        workflows={bulkDeleteWorkflows}
+        onCancel={() => {
+          setBulkDeleteModalVisible(false);
+          bulkDeleteItemRef.current = null;
+        }}
+        onConfirm={confirmBulkDelete}
+      />
       {openNoteModal && (<AddEditNoteNewModal
         NoteModalVisible={openNoteModal}
         handleNoteModal={closeAddEditNoteModal}
