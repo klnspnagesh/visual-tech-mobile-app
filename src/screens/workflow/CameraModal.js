@@ -41,6 +41,7 @@ const CameraModal = ({
   setcameraSwitch,
   loading,
   setloading,
+  singleCapture = false,
 }) => {
   const cameraRef = useRef(null);
   const devices = useCameraDevices();
@@ -120,10 +121,14 @@ const CameraModal = ({
         cameraFlip && Platform.OS === 'android' && !isTablet() ? -90 : 0,
       );
 
-      setCapturedPhotos(prev => [
-        ...prev,
-        {path: resized.uri, name: resized.name, size: resized.size},
-      ]);
+      const captured = {path: resized.uri, name: resized.name, size: resized.size};
+
+      if (singleCapture) {
+        setcameraSwitch(false);
+        takePicture(captured);
+      } else {
+        setCapturedPhotos(prev => [...prev, captured]);
+      }
     } catch (error) {
       console.error('Capture error:', error);
     } finally {

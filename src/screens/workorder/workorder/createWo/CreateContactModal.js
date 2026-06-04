@@ -1090,6 +1090,7 @@ const CreateContactModal = ({
             setcameraSwitch={setcameraSwitch}
             loading={cameraLoading}
             setloading={setcameraLoading}
+            singleCapture={true}
           />
         )}
 

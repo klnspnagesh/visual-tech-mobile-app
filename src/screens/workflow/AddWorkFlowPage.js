@@ -172,6 +172,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [bulkDeleteWorkflows, setBulkDeleteWorkflows] = useState([]);
   const specificEquipWorkflowRef = useRef({});
   const bulkDeleteItemRef = useRef(null);
+  const bulkDeleteWorkflowsRef = useRef([]);
   const combinedWorkflowsRef = useRef([]);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -959,16 +960,25 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   }, []);
 
   const confirmBulkDelete = useCallback(() => {
-    const item = bulkDeleteItemRef.current;
+    const workflowsToDelete = bulkDeleteWorkflowsRef.current;
     setBulkDeleteModalVisible(false);
     bulkDeleteItemRef.current = null;
-    if (!item) return;
-    if (item.isAttachContent) {
-      worningBeforeDeleteWorkflow(item);
-    } else {
-      removeWorkflows(item, combinedWorkflowsRef.current);
-    }
-  }, [worningBeforeDeleteWorkflow, removeWorkflows]);
+    bulkDeleteWorkflowsRef.current = [];
+    if (!workflowsToDelete.length) return;
+
+    const idsToRemove = new Set(
+      workflowsToDelete.map(wf => MathTruncHandler(wf.work_order_workflow_id)),
+    );
+
+    const remaining = combinedWorkflowsRef.current
+      .filter(wf => !idsToRemove.has(MathTruncHandler(wf.work_order_workflow_id)))
+      .map((wf, index) => ({ ...wf, line_number: index + 1 }));
+
+    combinedWorkflowsRef.current = remaining;
+    setPreviousSelecetedWorkflows(remaining);
+    setUnSelectingItem(true);
+    setWillBeRemovedWorkflows(prev => [...prev, ...workflowsToDelete]);
+  }, []);
 
   const removeWorkflows = useCallback((rec, combined) => {
     // Filter out the workflow to be removed
@@ -1100,6 +1110,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
         const recursive = getRecursiveWorkflowsToDelete(item);
         if (recursive.length > 1) {
           bulkDeleteItemRef.current = item;
+          bulkDeleteWorkflowsRef.current = recursive;
           setBulkDeleteWorkflows(recursive);
           setBulkDeleteModalVisible(true);
         } else {

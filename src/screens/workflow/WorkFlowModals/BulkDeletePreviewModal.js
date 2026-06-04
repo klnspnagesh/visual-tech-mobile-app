@@ -67,7 +67,7 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 style={styles.btn}
               />
               <DynamicButton
-                title={'Okay'}
+                title={Strings.DELETE}
                 Icon={DeleteIcon}
                 btnSizeValue={18}
                 onPress={onConfirm}
