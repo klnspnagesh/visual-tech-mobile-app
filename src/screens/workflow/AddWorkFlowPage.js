@@ -111,6 +111,7 @@ import AddEditNoteNewModal from '../notes/AddEditNoteNewModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import FolderMultiSelectDropdown from './WorkFlowModals/FolderMultiSelectDropdown';
+import useAddWorkflowSelectionStore from './WorkFlowModals/AddWorkflowSelectionStore';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import EquipmentEditIcon from '../../assets/Images/EqptEdit.svg';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
@@ -124,6 +125,22 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   } = useTabData();
 
   const batchUpdateWorkflows = useWorkflowAsyncStore(state => state.batchUpdateWorkflows);
+  const {
+    combinedWorkflows,
+    willBeRemovedWorkflows,
+    preNotesEdit,
+    init: initWorkflowStore,
+    applyFolderChanges: storeApplyFolderChanges,
+    removeByUuids: storeRemoveByUuids,
+    removeByWoWfIds: storeRemoveByWoWfIds,
+    updateNote: storeUpdateNote,
+    updateNoteByUuid: storeUpdateNoteByUuid,
+    updateEquipment: storeUpdateEquipment,
+    reorder: storeReorder,
+    clear: storeClear,
+    getFolderCounts,
+    getSelectedWorkflows,
+  } = useAddWorkflowSelectionStore();
   const {fontSize, iconSize} = useFontSize();
   
   const {sono} = route?.params;
@@ -132,30 +149,22 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredWorkflows, setFilteredWorkflows] = useState([]);
   const [internetConnection, setinternetConnection] = useState(false);
-  const [selectedWorkflows, setselectedWorkFlow] = useState([]);
   const [delworkflowId, setdelWorkflowId] = useState('');
   const [delworkordWrkflowId, setworkordWrkflowId] = useState('');
   const [deleteobj, setdeleteobj] = useState('');
   const [DeleteWorkFlowModalVisible, SetDeleteWorkFlowModalVisible] = useState(false);
-  const [previousSelecetedWorkflows, setPreviousSelecetedWorkflows] = useState([]);
-  const [newdragarray, setnewdragarray] = useState([]);
-  const [willBeRemovedWorkflows, setWillBeRemovedWorkflows] = useState([]);
-  const [allSelectedWorkflows, setAllSelectedWorkflows] = useState([]);
   const [isModalVisible, setModalVisible] = useState(false);
   const [isModalVisible2, setModalVisible2] = useState(false);
   const [workflowIsOnWorkOrderModalVisible, setWorkflowIsOnWorkOrderModalVisible] = useState(false);
   const [optinalSelected, setOptinalSelected] = useState(null);
-  const [isAddedExist, setisAddedExist] = useState(false);
   const [optDelete, setOptDelete] = useState(null);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [isFolderDropdownOpen, setIsFolderDropdownOpen] = useState(false);
   const [indicatorLoad, setIndicatorLoad] = useState(false);
   const [trigger, setTrigger] = useState(false);
-  const [preNotesEdit, setPreNotesEdit] = useState({});
-  const [isArrowDown, setIsArrowDown] = useState(false);
-   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
-  const [workflowErrorsModal , setWorkflowErrorsModal] = useState(false)
-  const [workflowErrorData , setWorkFlowErrorData] = useState([])
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [workflowErrorsModal, setWorkflowErrorsModal] = useState(false);
+  const [workflowErrorData, setWorkFlowErrorData] = useState([]);
   const [unSelectingItem, setUnSelectingItem] = useState(false);
   const [openNoteModal, setOpenNoteModal] = useState(false);
   const [equipSelectModal, setEquipSelectModal] = useState(false);
@@ -164,8 +173,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [eqptInfoModalVisible, setEqptInfoModalVisible] = useState(false);
   const [selectedEquipInfo, setSelectedEquipInfo] = useState(null);
   const [shouldAutoOpenDropdown, setShouldAutoOpenDropdown] = useState(false);
+  const dropdownCountsInitialized = useRef(false);
   const specificEquipWorkflowRef = useRef({});
-  const combinedWorkflowsRef = useRef([]);
   const folderDropdownRef = useRef(null);
   const scrollToBottomRef = useRef(null);
   const isAnyInputFocused = useRef(false);
@@ -185,8 +194,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
       const prev = await getNotesAndAttachmentsInfo(basicInfo);
 
-      setPreviousSelecetedWorkflows(prev);
-      combinedWorkflowsRef.current = [...combinedWorkflowsRef.current, ...prev];
+      initWorkflowStore(prev);
 
       if (prev.length === 0) {
         setShouldAutoOpenDropdown(true);
@@ -196,6 +204,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     fetchData();
     setIndicatorLoad(false);
   }, [sono]);
+
+  useEffect(() => () => storeClear(), []);
 
 
   useEffect(() => {
@@ -269,8 +279,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           stepCompleteValue ||
           memoryBoardValue > 0 ||
           tagValue > 0 ||
-          (equipmentResultValue != null &&
-            Number(equipmentResultValue) !== 0) ||
           workflowCompleteValue;
 
         return {
@@ -286,28 +294,6 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     );
   }
 
-  useEffect(() => {
-    const fetchData = async () => {
-      setisAddedExist(
-        previousSelecetedWorkflows.length === 0 &&
-        selectedWorkflows.length === 0,
-      );
-
-      if (
-        !(
-          previousSelecetedWorkflows.length === 0 &&
-          selectedWorkflows.length === 0
-        )
-      ) {
-        setAllSelectedWorkflows(
-          previousSelecetedWorkflows.concat(selectedWorkflows),
-        );
-      }
-      isAddedExist && setAllSelectedWorkflows([]);
-    };
-
-    fetchData();
-  }, [isAddedExist, previousSelecetedWorkflows, selectedWorkflows]);
 
 
   const localdbaddWorkFlows = async () => {
@@ -366,6 +352,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
   }, [shouldAutoOpenDropdown, specificWorkFlow.length]);
 
+  useEffect(() => {
+    if (dropdownCountsInitialized.current || combinedWorkflows.length === 0) return;
+    dropdownCountsInitialized.current = true;
+    folderDropdownRef.current?.initializeCounts(getFolderCounts());
+  }, [combinedWorkflows]);
+
 
 
   const handleLineNumberUpdate = async (newdragarray) => {
@@ -417,7 +409,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   const PostWorkFlows = async (overrideSelectedWorkflows = null) => {
-    const workflowsToPost = overrideSelectedWorkflows ?? selectedWorkflows;
+    const workflowsToPost = overrideSelectedWorkflows ?? getSelectedWorkflows();
     try {
     let  hasErrors = [];
       await handleScrollStorage(0);
@@ -466,12 +458,13 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       });
     }
     // 5️⃣ Batch update
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: newdragarray, removeIds, assignmentId });
+    const latestWorkflows = useAddWorkflowSelectionStore.getState().combinedWorkflows;
+    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit, combinedLineData: latestWorkflows, removeIds, assignmentId });
     if(workflowsToPost?.length > 0){
-      await addEquipmentForNewWorkorderWorkflows(combinedWorkflowsRef.current, workflowResponse, sono, assignmentId);
+      await addEquipmentForNewWorkorderWorkflows(latestWorkflows, workflowResponse, sono, assignmentId);
     }
-    await updateEquipmentForExistedWorkorderWorkflows(combinedWorkflowsRef.current, sono, assignmentId, route?.params?.custNo);
-    handleLineNumberUpdate(newdragarray);
+    await updateEquipmentForExistedWorkorderWorkflows(latestWorkflows, sono, assignmentId, route?.params?.custNo);
+    if (dragOccurredRef.current) handleLineNumberUpdate(latestWorkflows);
   } catch (error) {
     console.error("❌ Error inside PostWorkFlows main block:>>>>>>", error);
   }
@@ -490,7 +483,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     _user,
   ) => {
     const techcode = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const filteredLines = combinedWorkflowsRef.current
+    const latestWorkflows = useAddWorkflowSelectionStore.getState().combinedWorkflows;
+    const filteredLines = latestWorkflows
       .filter(item => item.work_order_workflow_id && item.line_number)
       .map(item => ({
         work_order_workflow_id: item.work_order_workflow_id,
@@ -600,7 +594,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     try{
     const techcode = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-    const filteredLines = combinedWorkflowsRef.current
+    const offlineWorkflows = useAddWorkflowSelectionStore.getState().combinedWorkflows;
+    const filteredLines = offlineWorkflows
       .filter(item => (item.work_order_workflow_id || item?.uuid_id) && item.line_number)
       .map(item => ({
         work_order_workflow_id: item?.work_order_workflow_id || item?.uuid_id,
@@ -609,10 +604,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
     bulkUpdateUsers(filteredLines);
 
-    for (let i = 0; i < combinedWorkflowsRef.current?.length; i++) {
+    for (let i = 0; i < offlineWorkflows.length; i++) {
       const wflowId =
-        combinedWorkflowsRef.current[i]?.work_order_workflow_id ||
-        combinedWorkflowsRef.current[i]?.uuid_id;
+        offlineWorkflows[i]?.work_order_workflow_id ||
+        offlineWorkflows[i]?.uuid_id;
 
       const transaction = await checkForExistedTransaction(wflowId);
       if (transaction !== null) {
@@ -624,16 +619,16 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               ?.filter(item => item?.work_order_workflow_id === wflowId)
               ?.map(item => ({
                 ...item,
-                line_number: combinedWorkflowsRef.current[i]?.line_number,
+                line_number: offlineWorkflows[i]?.line_number,
               })),
             workflows: transaction?.data?.workflows?.map((wf, idx) => {
               if (idx === 0) {
                 return {
                   ...wf,
-                  line_number: combinedWorkflowsRef.current[i]?.line_number,
+                  line_number: offlineWorkflows[i]?.line_number,
                 };
               }
-              return wf; // keep other workflows unchanged
+              return wf;
             }),
           },
         };
@@ -794,13 +789,12 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
   const handleButtonClick = async () => {
     const dragOccurred = dragOccurredRef.current;
-    const foundRecords = combinedWorkflowsRef.current?.filter(
+    const foundRecords = combinedWorkflows?.filter(
       workflow =>
         workflow.type === 'selected' ||
-        preNotesEdit.hasOwnProperty(
-          workflow.work_order_workflow_id?.toString(),
-        ),
+        Object.hasOwn(preNotesEdit, workflow.work_order_workflow_id?.toString() ?? ''),
     );
+    const selectedWorkflows = getSelectedWorkflows();
     setModalVisible2(
       !dragOccurred &&
       selectedWorkflows.length === 0 &&
@@ -827,12 +821,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   };
 
   const performActionIfRecordsFound = () => {
-    const foundRecords = combinedWorkflowsRef.current?.filter(
+    const foundRecords = combinedWorkflows?.filter(
       workflow =>
         workflow.type === 'selected' ||
-        preNotesEdit.hasOwnProperty(
-          workflow.work_order_workflow_id?.toString(),
-        ),
+        Object.hasOwn(preNotesEdit, workflow.work_order_workflow_id?.toString() ?? ''),
     );
     if (foundRecords?.length > 0) {
       foundRecords.forEach(workflow => {
@@ -873,23 +865,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       ...opt,
       uuid_id: await generateUuidGlobal(),
       type: 'selected',
-      line_number: combinedWorkflowsRef.current.length + 1,
+      line_number: 0,
     };
-    
-    combinedWorkflowsRef.current.push(option);
-
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
-      (workflow, index) => ({
-        ...workflow,
-        line_number: index + 1,
-      }),
-    );
-    setselectedWorkFlow(prevSelectedWorkflows => [
-      ...prevSelectedWorkflows,
-      option,
-    ]);
-
-    
+    useAddWorkflowSelectionStore.getState().addWorkflows([option]);
     setWorkflowIsOnWorkOrderModalVisible(false);
   };
 
@@ -899,112 +877,74 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       setModalVisible2(true);
       return;
     }
-    const newOptions = [];
-    const allUuidsToRemove = new Set();
-    const allPrevSavedToRemove = [];
+    const toAdd = [];
+    const uuidsToRemove = new Set();
+    const woWfIdsToRemove = new Set();
     let batchSeq = 0;
+    const current = useAddWorkflowSelectionStore.getState().combinedWorkflows;
+
     for (const item of workflowItems) {
       const workflowId = parseInt(item.id.replace('wf_', ''), 10);
       const workflow = specificWorkFlow.find(wf => wf.workflow_id === workflowId);
-      if (workflow) {
-        const existingItems = combinedWorkflowsRef.current.filter(wf => wf.workflow_id === workflowId);
-        const alreadyInList = existingItems.length;
-        const desiredCount = item.count || 1;
-        const toAdd = Math.max(0, desiredCount - alreadyInList);
-        const toRemove = Math.max(0, alreadyInList - desiredCount);
+      if (!workflow) continue;
 
-        if (toRemove > 0) {
-          // Remove newly selected items first (no server sync needed), then previously saved ones
-          const newlySelected = existingItems.filter(wf => !wf.work_order_workflow_id);
-          const prevSaved = existingItems.filter(wf => wf.work_order_workflow_id);
-          const numFromNew = Math.min(toRemove, newlySelected.length);
-          newlySelected.slice(0, numFromNew).forEach(wf => {
-            if (wf.uuid_id) allUuidsToRemove.add(wf.uuid_id);
-          });
-          prevSaved.slice(0, toRemove - numFromNew).forEach(wf => {
-            allPrevSavedToRemove.push(wf);
-          });
-        }
+      const existingItems = current.filter(wf => wf.workflow_id === workflowId);
+      const alreadyInList = existingItems.length;
+      const desiredCount = item.count || 1;
+      const numToAdd = Math.max(0, desiredCount - alreadyInList);
+      const numToRemove = Math.max(0, alreadyInList - desiredCount);
 
-        for (let i = 0; i < toAdd; i++) {
-          const baseUuid = await generateUuidGlobal();
-          const seq = batchSeq++;
-          // When multiple UUIDs are generated in the same millisecond they collide;
-          // appending the batch sequence to all but the first guarantees uniqueness.
-          const uuid_id = seq === 0 ? baseUuid : baseUuid.slice(0, 28) + String(seq).padStart(4, '0');
-          const option = {
-            ...workflow,
-            uuid_id,
-            type: 'selected',
-            line_number: combinedWorkflowsRef.current.length + 1,
-          };
-          combinedWorkflowsRef.current.push(option);
-          newOptions.push(option);
-        }
+      if (numToRemove > 0) {
+        const newlySelected = existingItems.filter(wf => !wf.work_order_workflow_id);
+        const prevSaved = existingItems.filter(wf => wf.work_order_workflow_id);
+        const numFromNew = Math.min(numToRemove, newlySelected.length);
+        newlySelected.slice(0, numFromNew).forEach(wf => { if (wf.uuid_id) uuidsToRemove.add(wf.uuid_id); });
+        prevSaved.slice(0, numToRemove - numFromNew).forEach(wf => woWfIdsToRemove.add(String(wf.work_order_workflow_id)));
+      }
+
+      for (let i = 0; i < numToAdd; i++) {
+        const baseUuid = await generateUuidGlobal();
+        const seq = batchSeq++;
+        const uuid_id = seq === 0 ? baseUuid : baseUuid.slice(0, 28) + String(seq).padStart(4, '0');
+        toAdd.push({ ...workflow, uuid_id, type: 'selected', line_number: 0 });
       }
     }
 
-    const removeWoIds = new Set(allPrevSavedToRemove.map(wf => wf.work_order_workflow_id));
-
-    if (allUuidsToRemove.size > 0 || removeWoIds.size > 0) {
-      combinedWorkflowsRef.current = combinedWorkflowsRef.current.filter(
-        wf => !allUuidsToRemove.has(wf.uuid_id) && !removeWoIds.has(wf.work_order_workflow_id),
-      );
-    }
-
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map((wf, index) => ({
-      ...wf,
-      line_number: index + 1,
-    }));
-
-    const hasChanges = newOptions.length > 0 || allUuidsToRemove.size > 0 || removeWoIds.size > 0;
+    const hasChanges = toAdd.length > 0 || uuidsToRemove.size > 0 || woWfIdsToRemove.size > 0;
     if (!hasChanges) return;
 
-    setselectedWorkFlow(prev => [
-      ...prev.filter(wf => !allUuidsToRemove.has(wf.uuid_id)),
-      ...newOptions,
-    ]);
+    storeApplyFolderChanges({ toAdd, uuidsToRemove, woWfIdsToRemove });
 
-    if (allPrevSavedToRemove.length > 0) {
-      setPreviousSelecetedWorkflows(prev =>
-        prev.filter(wf => !removeWoIds.has(wf.work_order_workflow_id)),
-      );
-      setWillBeRemovedWorkflows(prev => [...prev, ...allPrevSavedToRemove]);
-    }
-
-    if (allUuidsToRemove.size > 0 || removeWoIds.size > 0) {
+    if (uuidsToRemove.size > 0 || woWfIdsToRemove.size > 0) {
       setUnSelectingItem(true);
     }
   };
 
   const handleDropdownItemDeleted = useCallback((id, count) => {
     const workflowId = parseInt(id.replace('wf_', ''), 10);
-    const toRemoveUuids = new Set(
-      selectedWorkflows
-        .filter(wf => wf.workflow_id === workflowId)
-        .slice(0, count)
-        .map(wf => wf.uuid_id)
-    );
-    if (toRemoveUuids.size === 0) return;
-    setselectedWorkFlow(prev => prev.filter(wf => !toRemoveUuids.has(wf.uuid_id)));
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current
-      .filter(wf => !toRemoveUuids.has(wf.uuid_id))
-      .map((wf, index) => ({ ...wf, line_number: index + 1 }));
+    const all = useAddWorkflowSelectionStore.getState().combinedWorkflows;
+    const matching = all.filter(wf => wf.workflow_id === workflowId);
+    const newlySelected = matching.filter(wf => !wf.work_order_workflow_id);
+    const prevSaved = matching.filter(wf => wf.work_order_workflow_id);
+    const numToRemove = Math.min(count, matching.length);
+    const numFromNew = Math.min(numToRemove, newlySelected.length);
+    const uuidsToRemove = new Set(newlySelected.slice(0, numFromNew).map(wf => wf.uuid_id));
+    const woWfIdsToRemove = new Set(prevSaved.slice(0, numToRemove - numFromNew).map(wf => String(wf.work_order_workflow_id)));
+    if (uuidsToRemove.size === 0 && woWfIdsToRemove.size === 0) return;
+    storeApplyFolderChanges({ toAdd: [], uuidsToRemove, woWfIdsToRemove });
     setUnSelectingItem(true);
-  }, [selectedWorkflows]);
+  }, [storeApplyFolderChanges]);
 
-  function filterWorkflowById(workflowList, targetId, uuid_id, combinedList) {
-    const filterLock = workflowList.filter(workflow => workflow.uuid_id !== uuid_id);
-    const target = combinedList.filter(workflow => workflow.uuid_id !== uuid_id);
-    setselectedWorkFlow(filterLock);
-    combinedWorkflowsRef.current = target;
+  function filterWorkflowById(targetId, uuid_id) {
+    storeRemoveByUuids(new Set([uuid_id]));
     folderDropdownRef.current?.removeItem('wf_' + targetId);
     setUnSelectingItem(true);
   }
+
   const takeAction = useCallback(
     action => {
       if (action === 'DELETE') {
-        removeWorkflows(optDelete, combinedWorkflowsRef.current);
+        removeWorkflows(optDelete);
       }
       setModalVisible(false);
     },
@@ -1016,110 +956,40 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     setModalVisible(true);
   }, []);
 
-  const removeWorkflows = useCallback((rec, combined) => {
-    // Filter out the workflow to be removed
-    const deletedWFArr = combined
-      .filter(
-        item =>
-          MathTruncHandler(item?.work_order_workflow_id) !==
-          MathTruncHandler(rec?.work_order_workflow_id),
-      )
-      .map((item, index) => ({
-        ...item,
-        line_number: index + 1,
-      }));
-    // Find the removed workflows
-    const removedWorkflowsArr = combinedWorkflowsRef.current.filter(
-      item =>
-        MathTruncHandler(item?.work_order_workflow_id) ===
-        MathTruncHandler(rec?.work_order_workflow_id),
-    );
-
-    combinedWorkflowsRef.current = deletedWFArr;
-    setPreviousSelecetedWorkflows(deletedWFArr);
+  const removeWorkflows = useCallback((rec) => {
+    storeRemoveByWoWfIds(new Set([String(rec.work_order_workflow_id)]));
     folderDropdownRef.current?.removeItem('wf_' + rec.workflow_id);
     setUnSelectingItem(true);
-    // Update any other states if necessary
-    setWillBeRemovedWorkflows(prev => [...prev, ...removedWorkflowsArr]);
-  }, []);
-  const addNoteToWorkflow2 = (_workflowId, note, flag, uuidid) => {
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
-      (workflow, index) => ({
-        ...workflow,
-        line_number: index + 1,
-        ...(workflow.uuid_id === uuidid && {
-          [flag ? 'notes' : 'note']: note,
-        }),
-      }),
-    );
-    const updater = flag ? setPreviousSelecetedWorkflows : setselectedWorkFlow;
-    updater(prevWorkflows => {
-      return prevWorkflows.map(workflow => {
-        if (workflow.uuid_id === uuidid) {
-          return {
-            ...workflow,
-            [flag ? 'notes' : 'note']: note,
-          };
-        }
-        return workflow;
-      });
-    });
+  }, [storeRemoveByWoWfIds]);
+  const addNoteToWorkflow2 = (_workflowId, note, _flag, uuidid) => {
+    storeUpdateNoteByUuid(uuidid, note);
     editNotesByWorkOrderWorkflowIdAtWorkflowLevel(_workflowId, note, sono);
     updateWorkflowNote(sono, _workflowId, note);
   };
 
-  
-
-  async function updateNotes(workOrderWorkflowId, newNotes) {
-    setPreNotesEdit(prev => ({
-      ...prev,
-      [workOrderWorkflowId]: newNotes,
-    }));
-  }
   function getNotes(workOrderWorkflowId) {
-    return preNotesEdit[workOrderWorkflowId];
+    return useAddWorkflowSelectionStore.getState().preNotesEdit[String(workOrderWorkflowId)];
   }
 
   function updateNotesByWorkflowId(workOrderWorkflowId, newNotes) {
-    updateNotes(workOrderWorkflowId, newNotes);
-    combinedWorkflowsRef.current = combinedWorkflowsRef.current.map(
-      (workflow, index) => ({
-        ...workflow,
-        line_number: index + 1,
-        ...(MathTruncHandler(workflow.work_order_workflow_id) ===
-          MathTruncHandler(workOrderWorkflowId) && {
-          note: newNotes,
-        }),
-      }),
-    );
-
-    setPreviousSelecetedWorkflows(prevWorkflows =>
-      prevWorkflows.map(workflow =>
-        MathTruncHandler(workflow.work_order_workflow_id) ===
-          MathTruncHandler(workOrderWorkflowId)
-          ? { ...workflow, note: newNotes }
-          : workflow,
-      ),
-    );
+    storeUpdateNote(workOrderWorkflowId, newNotes);
   }
 
 
   const renderItem = ({ item, drag, isActive }) => {
     const hasWorkOrderId = !!item?.work_order_workflow_id;
-    const isAttached = item?.isAttachContent;
+    const isAttached =
+      item?.isAttachContent ||
+      !!item?.note ||
+      Object.keys(item?.selected_equipment || {}).length > 0;
 
     const onDelete = () => {
       if (hasWorkOrderId) {
         return !isAttached
-          ? removeWorkflows(item, combinedWorkflowsRef?.current)
+          ? removeWorkflows(item)
           : worningBeforeDeleteWorkflow(item);
       } else {
-        return filterWorkflowById(
-          selectedWorkflows,
-          item?.workflow_id,
-          item?.uuid_id,
-          combinedWorkflowsRef.current
-        );
+        return filterWorkflowById(item?.workflow_id, item?.uuid_id);
       }
     };
 
@@ -1148,24 +1018,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     }
 
     const handleRemoveEquipment = () => {
-      try {
-        const updatedItem = { ...item, selected_equipment: {} }
-        const existedWorkflows = combinedWorkflowsRef.current;
-        const updated = existedWorkflows?.map(wf => {
-          const isMatch = wf?.uuid_id
-            ? wf.uuid_id === item?.uuid_id
-            : wf?.work_order_workflow_id ===
-            item?.work_order_workflow_id;
-          return isMatch
-            ? updatedItem
-            : wf
-        });
-        // item.selected_equipment = {};
-        combinedWorkflowsRef.current = updated;
-        setEquipmentSelected(false);
-        setTimeout(() => setEquipmentSelected(true), 0);
-      } catch (err) {
-      }
+      storeUpdateEquipment(item, {});
+      setEquipmentSelected(true);
     }
 
     const onNoteChange = newNote => {
@@ -1177,9 +1031,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     };
 
     const labelText = hasWorkOrderId ? item?.label : item?.workflow_name;
-    const iconColor = hasWorkOrderId ? (isAttached ? '#C5C5C5' : 'black') : 'black';
+    const iconColor = isAttached ? '#C5C5C5' : 'black';
     const trashIconStyle = hasWorkOrderId ? styles.trashblur : styles.trashnoblur;
-    const labelStyle = hasWorkOrderId
+    const labelStyle = hasWorkOrderId || isAttached
       ? styles.labeltxt(isAttached, fontSize)
       : styles.selectedopts(fontSize);
 
@@ -1215,22 +1069,34 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
                <View style={{width: 22, height: 22}}>
                 {Object?.keys(item?.selected_equipment || {}).length === 0 ? (
-                  <Pressable onPress={equipDropdownPress}>
+                  <Pressable onPress={equipDropdownPress} 
+                   testID={workflows_test_ids.workflow_add_equipment}
+                   accessible={true}
+                   accessibilityLabel={"workflow_add_equipment"}>
                     <EquipmentAddIcon width={22} height={22} />
                   </Pressable>
                 ) : (
-                  <Pressable onPress={equipDropdownPress}>
+                  <Pressable onPress={equipDropdownPress} 
+                   testID={workflows_test_ids.workflow_edit_equipment}
+                   accessible={true}
+                   accessibilityLabel={"workflow_edit_equipment"}>
                     <EquipmentEditIcon width={22} height={22} />
                   </Pressable>
                 )}
                </View>
                 <View style={{width: 22,height: 22}}>
               {item?.note ? (
-                  <Pressable onPress={openAddEditNoteModal}>
+                  <Pressable onPress={openAddEditNoteModal}    
+                  testID = {workflows_test_ids.workflow_note_edit}
+                  accessible={true}
+                  accessibilityLabel={"workflow_note_edit"}>
                     <EditPencil width={22} height={22} />
                   </Pressable>
               ) : (
-                  <Pressable onPress={openAddEditNoteModal}>
+                  <Pressable onPress={openAddEditNoteModal} 
+                   testID = {workflows_test_ids.workflow_note_add}
+                   accessible={true}
+                   accessibilityLabel={"workflow_note_add"}>
                     <Notepad width={22} height={22} />
                   </Pressable>
               )}
@@ -1254,7 +1120,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 : ''}
             </Text>
             {(item?.selected_equipment?.serial_number || item?.selected_equipment?.model_number) && (
-              <View style={styles.equipCardRow}>
+              <View>
                        {item?.selected_equipment?.model_number ? (
                   <Text style={styles.equipCardDetail(fontSize)}>
                     Model: {item?.selected_equipment?.model_number}
@@ -1269,13 +1135,25 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
               </View>
             )}
           </View>
-          <Pressable style={styles.equipCardRemove} onPress={() => {
+
+
+          <Pressable style={styles.equipCardRemove} 
+          onPress={() => {
             setSelectedEquipInfo(item?.selected_equipment);
             setEqptInfoModalVisible(true);
-          }}>
+          }}
+            testID = {workflows_test_ids.workflow_equip_Info}
+            accessible={true}
+            accessibilityLabel={"workflow_equip_Info"}>
             <EquipinfoIcon width={increaseIconSize(IconSizes.SEMILARGE, iconSize)} height={increaseIconSize(IconSizes.SEMILARGE, iconSize)} />
           </Pressable>
-          <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
+
+
+          <Pressable style={styles.equipCardRemove} 
+           onPress={handleRemoveEquipment}
+           testID = {workflows_test_ids.workflow_remove_eqpt}
+           accessible={true}
+           accessibilityLabel={"workflow_remove_eqpt"}>
             <Icon name="trash" size={increaseIconSize(IconSizes.SEMILARGE, iconSize)} color={Colors.black2} />
           </Pressable>
         </View>
@@ -1288,19 +1166,8 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
 
   const onDragEnd = ({ data }) => {
-    const updatedData = data.map((item, index) => ({
-      ...item,
-      line_number: index + 1,
-    }));
-    const newSelectedWorkflows = updatedData.filter(
-      item => item.type === 'selected',
-    );
-    setselectedWorkFlow(newSelectedWorkflows);
-    combinedWorkflowsRef.current = updatedData;
-    setnewdragarray(updatedData);
-
+    storeReorder(data);
     dragOccurredRef.current = true;
-    
   };
 
 
@@ -1325,24 +1192,9 @@ const HandleWrkflwErrClose = () => {
 }
 
   const handleEquipSelection = (item) => {
-    const existedWorkflows = combinedWorkflowsRef.current;
-    const updated = existedWorkflows?.map(wf => {
-      const isMatch = wf?.uuid_id
-        ? wf.uuid_id === specificEquipWorkflowRef?.current?.uuid_id
-        : wf?.work_order_workflow_id ===
-        specificEquipWorkflowRef?.current?.work_order_workflow_id;
-      return isMatch
-        ? {
-          ...wf,
-          selected_equipment: item
-        }
-        : wf
-    });
-    // setselectedWorkFlow(updated)
+    storeUpdateEquipment(specificEquipWorkflowRef.current, item);
     specificEquipWorkflowRef.current = {};
-    combinedWorkflowsRef.current = updated;
-    setEquipmentSelected(false);
-    setTimeout(() => setEquipmentSelected(true), 0);
+    setEquipmentSelected(true);
   };
 
   const closeEquipSelectionModal = () => {
@@ -1431,7 +1283,7 @@ const HandleWrkflwErrClose = () => {
           <View style={{flex:1}}>
             
                    
-  {combinedWorkflowsRef?.current?.length > 0 && (
+  {combinedWorkflows?.length > 0 && (
     <View style={{flex:1}}>
         <View style={styles.workflowName}>
       <View style={styles.workflowNameSub}>
@@ -1440,14 +1292,14 @@ const HandleWrkflwErrClose = () => {
         </Text>
         <View style={styles.workflowCountBadge}>
           <Text style={styles.workflowCountText(fontSize)}>
-            ({combinedWorkflowsRef.current.length})
+            ({combinedWorkflows.length})
           </Text>
         </View>
       </View>
         </View>
       <DraggableFlatList
         ref={scrollToBottomRef}
-        data={combinedWorkflowsRef.current}
+        data={combinedWorkflows}
         renderItem={renderItem}
         keyExtractor={(item, _index) =>
           item.work_order_workflow_id
@@ -1553,6 +1405,7 @@ const HandleWrkflwErrClose = () => {
           handlecloseModal={() => setEqptInfoModalVisible(false)}
           navigation={navigation}
           equipmentData={selectedEquipInfo}
+          hideOpenButton
           handleEquipNav={() => {
             setEqptInfoModalVisible(false);
             SubNavigation({
@@ -1655,14 +1508,6 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     marginTop: 1,
   }),
-  optionworkflowName: fontSize => ({
-    width: '95%',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    letterSpacing: 0.5,
-    color: Colors.black3,
-    marginTop: 1,
-  }),
   addIconView: {paddingLeft: 15, paddingRight: 3},
   contentText1: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -1685,45 +1530,7 @@ const styles = StyleSheet.create({
   },
   subView: {flexDirection: 'row', justifyContent: 'space-between', padding: 5,},
   mainView: {flex: 1, backgroundColor: Colors.white},
-  dropdownContainer: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: Colors.D2D6D3,
-    borderRadius: 8,
-    backgroundColor: Colors.white,
-    height: 40,
-    // marginLeft: 4,
-  },
-  inputSearchStyle: (fontSize, handleDropdown, isLabelRequired) => ({
-    flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.black,
-  textAlign: 'center',       // ← add this
-    textAlignVertical: 'center',
-    maxHeight: 40,
-}),
-  entireNoteView: {
-    position: 'relative',
-    marginLeft: 8,
-    padding: 4,
-    paddingRight: 56
-  },
-  noteText: (fontSize) => ({
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    color: Colors.black,
-  }),
-  editNoteIcons: {
-    position: 'absolute',
-    right: 4,
-    top: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
+
   selectedWorkflowCard: {
     flex: 1,
     // paddingHorizontal: scale(2),
@@ -1755,11 +1562,6 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     color: Colors.Icon_black,
   }),
-  equipCardRow: {
-    // flexDirection: 'row',
-    // gap: 10,
-    // marginTop: 2,
-  },
   equipCardDetail: (fontSize) => ({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),

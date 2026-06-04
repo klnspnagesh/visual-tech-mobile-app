@@ -18,6 +18,9 @@ import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
 import Search from '../../workorder/search/Search';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
+import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import NetInfo from '@react-native-community/netinfo';
+import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -38,6 +41,82 @@ const getVisibleItems = (allItems, collapsedFolders) => {
 
 const BOTTOM_BUTTONS_H = scale(60);
 
+// Fix (re-render): memoized sub-component — only re-renders when its own props change,
+// so toggling one folder does not repaint every visible row.
+const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
+  <Pressable
+    onPress={() => item.hasChildren && toggleFolder(item.id)}
+    style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
+  >
+    {item.type === 'subfolder'
+      ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
+      : <Icon name="folder-outline" size={iconSize(16)} color={Colors.black} style={styles.rowIcon} />
+    }
+    <View style={{ flex: 1 }}>
+      <Text style={styles.folderName}>{item.name}</Text>
+      {!!item.description && (
+        <Text style={styles.folderDesc}>{item.description}</Text>
+      )}
+    </View>
+    {item.hasChildren && (
+      <Icon
+        name={isCollapsed ? 'chevron-forward' : 'chevron-down'}
+        size={iconSize(16)}
+        // color={Colors.blue_6}
+        style={styles.chevronIcon}
+      />
+    )}
+  </Pressable>
+));
+
+// Fix (re-render): memoized sub-component — only re-renders when count or handlers change.
+const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem, decrementItem, deleteItem }) => {
+  const stepCount = item.step_count ?? 0;
+  return (
+    <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
+      <View style={styles.fileLeft}>
+        <WfWrenchIcon width={iconSize(22)} height={iconSize(22)} style={styles.rowIcon} />
+        <View style={styles.fileNameRow}>
+          <Text style={styles.fileName}>{item.name}</Text>
+          {stepCount > 0 && (
+            <Text style={styles.stepLabel}>{`${stepCount} step${stepCount !== 1 ? 's' : ''}`}</Text>
+          )}
+        </View>
+      </View>
+      <View style={styles.counterWrapper}>
+        {count === 0 ? (
+          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}>
+            <Icon name="add" size={iconSize(18)} color={Colors.white} />
+          </Pressable>
+        ) : (
+          <View style={styles.counterRow}>
+            <Pressable onPress={() => deleteItem(wfKey)} style={styles.trashBtn} hitSlop={8}>
+              <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
+            </Pressable>
+            <View style={styles.qtyBox}>
+              <Pressable
+                onPress={() => decrementItem(wfKey)}
+                style={styles.qtyBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              >
+                <Icon name="remove" size={iconSize(16)} color={Colors.blue7} />
+              </Pressable>
+              <Text style={styles.qtyText}>{count}</Text>
+              <Pressable
+                onPress={() => incrementItem(wfKey)}
+                style={styles.qtyBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+              >
+                <Icon name="add" size={iconSize(16)} color={Colors.blue7} />
+              </Pressable>
+            </View>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+});
+
 const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, onItemDeleted }, ref) => {
   const { height: windowHeight } = useWindowDimensions();
   const wrapperRef = useRef(null);
@@ -51,11 +130,16 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const [collapsedFolders, setCollapsedFolders] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
   const [additionOrder, setAdditionOrder] = useState([]);
+  const [modifiedItems, setModifiedItems] = useState(new Set());
+  const originalCountsRef = useRef(new Map());
   const isSearchFocusedRef = useRef(false);
+  const itemCountsRef = useRef(itemCounts);
+  itemCountsRef.current = itemCounts; // always latest, no stale closure
 
+  // Fix (re-render): onOpenChange added to deps to avoid stale closure
   useEffect(() => {
     onOpenChange?.(open);
-  }, [open]);
+  }, [open, onOpenChange]);
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', e => {
@@ -65,12 +149,20 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     return () => { show.remove(); hide.remove(); };
   }, []);
 
-  const fetchFolders = useCallback(() => {
+  const fetchFolders = useCallback(async () => {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    console.log(isConnected,'uehfuhbufbgufs')
     setIsLoading(true);
-    getWorkFlowFoldersAsync()
-      .then(data => setAllItems(Array.isArray(data) ? data : []))
-      .catch(() => setAllItems([]))
-      .finally(() => setIsLoading(false));
+    if(isConnected) {
+      getWorkFlowFoldersAsync()
+        .then(data => setAllItems(Array.isArray(data) ? data : []))
+        .catch(() => setAllItems([]))
+        .finally(() => setIsLoading(false));
+    }else{
+      const offlineData = await getWorkflowFolderData();
+      setAllItems(offlineData || []);
+      setIsLoading(false)
+    }
   }, []);
 
   const effectiveMaxListH = useMemo(() => {
@@ -87,7 +179,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return visibleItems;
-    return visibleItems.filter(item => item?.name?.toLowerCase().includes(q));
+    // Fix (crash): added ?. before includes — prevents TypeError when item.name is null/undefined
+    return visibleItems.filter(item => item?.name?.toLowerCase()?.includes(q));
   }, [visibleItems, searchQuery]);
 
   const handleSearchChange = useCallback((text) => {
@@ -97,11 +190,10 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
 
   const handleOpen = useCallback(() => {
     setOpen(true);
-    setAdditionOrder([]);
     if (!isLoading && allItems.length === 0) fetchFolders();
   }, [isLoading, allItems.length, fetchFolders]);
 
-
+  // Fix (re-render): deps array added so handle is not recreated on every render
   useImperativeHandle(ref, () => ({
     removeItem: (id) => {
       setItemCounts(prev => {
@@ -115,13 +207,20 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setOpen(true);
       if (!isLoading && allItems.length === 0) fetchFolders();
     },
-  }));
+    initializeCounts: (countsMap) => {
+      const newMap = countsMap instanceof Map ? new Map(countsMap) : new Map();
+      setItemCounts(newMap);
+      originalCountsRef.current = new Map(newMap);
+    },
+  }), [isLoading, allItems.length, fetchFolders]);
 
   const handleSave = useCallback(() => {
+    originalCountsRef.current = new Map(itemCounts);
     isSearchFocusedRef.current = false;
     Keyboard.dismiss();
     setOpen(false);
     setAdditionOrder([]);
+    setModifiedItems(new Set());
     onSelectionChange?.(
       Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
     );
@@ -135,6 +234,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
 
   const incrementItem = useCallback(id => {
     setItemCounts(prev => { const next = new Map(prev); next.set(id, (next.get(id) ?? 0) + 1); return next; });
+    setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
   const decrementItem = useCallback(id => {
@@ -144,25 +244,28 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       cur <= 1 ? next.delete(id) : next.set(id, cur - 1);
       return next;
     });
+    setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
   const deleteItem = useCallback(id => {
+    const removedCount = itemCountsRef.current.get(id) ?? 0;
     setItemCounts(prev => {
-      const removedCount = prev.get(id) ?? 0;
       const next = new Map(prev);
       next.delete(id);
-      if (removedCount > 0) onItemDeleted?.(id, removedCount);
       return next;
     });
+    setModifiedItems(prev => new Set([...prev, id]));
+    if (removedCount > 0) onItemDeleted?.(id, removedCount);
   }, [onItemDeleted]);
 
   const handleRemoveLatest = useCallback(() => {
-    setAdditionOrder(prev => {
-      if (prev.length === 0) return prev;
-      const lastId = prev[prev.length - 1];
-      setItemCounts(c => { const next = new Map(c); next.delete(lastId); return next; });
-      return prev.slice(0, -1);
-    });
+    setItemCounts(new Map(originalCountsRef.current));
+    setAdditionOrder([]);
+    setModifiedItems(new Set());
+    setSearchQuery('');
+    isSearchFocusedRef.current = false;
+    Keyboard.dismiss();
+    setOpen(prev => !prev);
   }, []);
 
   const toggleFolder = useCallback(id => {
@@ -173,87 +276,37 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     });
   }, []);
 
+
   const renderListItem = useCallback(({ item }) => {
-    const isFolder = item.type === 'folder' || item.type === 'subfolder';
+    const isFolder = item?.type === 'folder' || item?.type === 'subfolder';
     const wfKey = `wf_${item.id}`;
     const count = isFolder ? 0 : (itemCounts.get(wfKey) ?? 0);
-    const stepCount = !isFolder ? (item.step_count ?? 0) : null;
-    const indent = item.depth * scale(10);
+    const indent = (item.depth ?? 0) * scale(10);
+
     if (isFolder) {
-      const isCollapsed = collapsedFolders.has(item.id);
       return (
-        <Pressable
-          onPress={() => item.hasChildren && toggleFolder(item.id)}
-          style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
-        >
-          {item.type === 'subfolder'
-            ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
-            : <Icon name="folder-outline" size={iconSize(14)} color={Colors.black} style={styles.rowIcon} />
-          }
-          <View style={{ flex: 1 }}>
-            <Text style={styles.folderName}>{item.name}</Text>
-            {!!item.description && (
-              <Text style={styles.folderDesc}>{item.description}</Text>
-            )}
-          </View>
-          {item.hasChildren && (
-            <Icon
-              name={isCollapsed ? 'chevron-forward' : 'chevron-down'}
-              size={iconSize(14)}
-              color={Colors.blue_6}
-              style={styles.chevronIcon}
-            />
-          )}
-        </Pressable>
+        <FolderRow
+          item={item}
+          indent={indent}
+          isCollapsed={collapsedFolders.has(item.id)}
+          toggleFolder={toggleFolder}
+        />
       );
     }
 
     return (
-      <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
-        <View style={styles.fileLeft}>
-          <WfWrenchIcon width={iconSize(22)} height={iconSize(22)} style={styles.rowIcon} />
-          <View style={styles.fileNameRow}>
-            <Text style={styles.fileName} >{item.name}</Text>
-            {stepCount !== null && stepCount > 0 && (
-              <Text style={styles.stepLabel}>{`${stepCount} step${stepCount !== 1 ? 's' : ''}`}</Text>
-            )}
-          </View>
-        </View>
-        <View style={styles.counterWrapper}>
-          {count === 0 ? (
-            <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}>
-              <Icon name="add" size={iconSize(18)} color={Colors.white} />
-            </Pressable>
-          ) : (
-            <View style={styles.counterRow}>
-              <Pressable onPress={() => deleteItem(wfKey)} style={styles.trashBtn} hitSlop={8}>
-                <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
-              </Pressable>
-              <View style={styles.qtyBox}>
-                <Pressable
-                  onPress={() => decrementItem(wfKey)}
-                  style={styles.qtyBtn}
-                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                >
-                  <Icon name="remove" size={iconSize(16)} color={Colors.blue7} />
-                </Pressable>
-                <Text style={styles.qtyText}>{count}</Text>
-                <Pressable
-                  onPress={() => incrementItem(wfKey)}
-                  style={styles.qtyBtn}
-                  hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-                >
-                  <Icon name="add" size={iconSize(16)} color={Colors.blue7} />
-                </Pressable>
-              </View>
-            </View>
-          )}
-        </View>
-      </View>
+      <FileRow
+        item={item}
+        indent={indent}
+        count={count}
+        wfKey={wfKey}
+        addItem={addItem}
+        incrementItem={incrementItem}
+        decrementItem={decrementItem}
+        deleteItem={deleteItem}
+      />
     );
   }, [itemCounts, collapsedFolders, addItem, incrementItem, decrementItem, deleteItem, toggleFolder]);
-
-
 
   const measureWrapper = useCallback(() => {
     wrapperRef.current?.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -261,18 +314,28 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     });
   }, []);
 
+
+  const handleSearchBarLayout = useCallback(e => {
+    setSearchBarHeight(e.nativeEvent.layout.height);
+  }, []);
+
+  const handleFocusSearchBarFocus = () => {
+    isSearchFocusedRef.current = true;
+    handleOpen();
+  }
+
   return (
     <View ref={wrapperRef} onLayout={measureWrapper} style={[styles.wrapper, open && { height: searchBarHeight + scale(4) + effectiveMaxListH + BOTTOM_BUTTONS_H }]}>
 
       <View
         style={styles.searchRow}
-        onLayout={e => setSearchBarHeight(e.nativeEvent.layout.height)}
+        onLayout={handleSearchBarLayout}
       >
         <View style={styles.searchContainer}>
           <Search
             value={searchQuery}
             onChangeText={handleSearchChange}
-            onFocus={() => { isSearchFocusedRef.current = true; handleOpen(); }}
+            onFocus={handleFocusSearchBarFocus}
             onBlur={() => { isSearchFocusedRef.current = false; }}
             placeholder="Search folders and files…"
             backgroundColor={Colors.white}
@@ -287,30 +350,32 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             borderBottomWidth={4}
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
-
           />
-       {open && (itemCounts.size > 0 || additionOrder.length > 0) && (
-  <View style={styles.searchRightActions} pointerEvents="box-none">
-    <Pressable
-      onPress={handleRemoveLatest}
-      style={[styles.searchActionBtn, additionOrder.length === 0 && styles.searchActionBtnDisabled]}
-      hitSlop={4}
-      disabled={additionOrder.length === 0}
-    >
-      <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
-    </Pressable>
+          {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
+            <View style={styles.searchRightActions} pointerEvents="box-none">
+              <Pressable
+                onPress={handleRemoveLatest}
+                style={[styles.searchActionBtn, (additionOrder.length === 0 && modifiedItems.size === 0) && styles.searchActionBtnDisabled]}
+                hitSlop={4}
+                disabled={additionOrder.length === 0 && modifiedItems.size === 0}
+                testID = {workflows_test_ids.workflow_folder_close}
+                
+              >
+                <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
+              </Pressable>
 
-    <View style={styles.searchDivider} />
+              <View style={styles.searchDivider} />
 
-    <Pressable
-      onPress={handleSave}
-      style={styles.searchActionBtn}
-      hitSlop={4}
-    >
-      <AddIconSvg width={iconSize(24)} height={iconSize(24)} />
-    </Pressable>
-  </View>
-)}
+              <Pressable
+                onPress={handleSave}
+                style={styles.searchActionBtn}
+                hitSlop={4}
+                testID = {workflows_test_ids.workflow_add}
+              >
+                <AddIconSvg width={iconSize(24)} height={iconSize(24)} />
+              </Pressable>
+            </View>
+          )}
         </View>
       </View>
       {/* Inline dropdown — always below the input, never affected by keyboard position */}
@@ -318,7 +383,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         <View
           style={[styles.dropdown, { top: searchBarHeight + scale(4) }]}
         >
-          {console.log(filteredItems,'')}
           <View style={{ height: effectiveMaxListH }}>
             {isLoading ? (
               <View style={styles.emptyContainer}>
@@ -337,12 +401,11 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                   <View style={styles.emptyContainer}>
                     <Text style={styles.emptyText}>No folders or files found.</Text>
                   </View>
-                 }
+                }
               />
             )}
           </View>
-          </View>
-
+        </View>
       )}
     </View>
   );
@@ -376,9 +439,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   searchDivider: {
-    width: 1,
+    width: 2,
     height: scale(40),
-    width:2,
     backgroundColor: Colors.shadowColor,
     marginHorizontal: scale(5),
   },
@@ -390,28 +452,6 @@ const styles = StyleSheet.create({
   searchActionBtnDisabled: {
     opacity: 0.35,
   },
-  resetBtn: {
-    padding: scale(6),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  searchInput: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: scale(13),
-    color: Colors.gray1,
-    paddingVertical: scale(2),
-  },
-  badge: {
-    backgroundColor: Colors.blue7,
-    borderRadius: scale(10),
-    minWidth: scale(20),
-    height: scale(20),
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: scale(4),
-  },
-
-  // ── Dropdown panel ──
   dropdown: {
     position: 'absolute',
     left: 0,
@@ -429,9 +469,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
 
-  listContainer: {
-  },
-  // ── Empty state ──
   emptyContainer: {
     paddingVertical: scale(20),
     alignItems: 'center',
@@ -508,7 +545,6 @@ const styles = StyleSheet.create({
   stepLabel: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     fontSize: scale(10),
-    // color: Colors.blue_6,
     marginTop: scale(2),
     backgroundColor: Colors.gray5,
     alignSelf: 'flex-start',
@@ -566,6 +602,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     minWidth: scale(22),
   },
-
-
 });

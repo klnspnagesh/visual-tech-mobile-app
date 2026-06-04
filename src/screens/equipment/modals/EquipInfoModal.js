@@ -32,8 +32,9 @@ const EquipInfoModal = ({
   handlecloseModal,
   handleModal,
   equipmentData,
-  handleEquipNav
-}) => {   
+  handleEquipNav,
+  hideOpenButton = false,
+}) => {
   const { width, height } = useWindowDimensions();
   const orientation = HandleModeChange();
   const { iconSize } = useFontSize();
@@ -197,13 +198,15 @@ const modalHeight = useMemo(() => {
                 style={{ container: styles.btn, text: styles.btnText }}
               />
 
-              <DynamicButton
-                title="Open"
-                Icon={EqptIcon}
-                btnSizeValue={btnSizeValue}
-                onPress={handleEquipNav}
-                style={{ container: styles.btn, text: styles.btnText }}
-              />
+              {!hideOpenButton && (
+                <DynamicButton
+                  title="Open"
+                  Icon={EqptIcon}
+                  btnSizeValue={btnSizeValue}
+                  onPress={handleEquipNav}
+                  style={{ container: styles.btn, text: styles.btnText }}
+                />
+              )}
             </View>
 
           </View>
