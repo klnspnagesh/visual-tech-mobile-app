@@ -73,6 +73,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
+import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 
 const Login = ({ navigation }) => {
 
@@ -169,6 +170,7 @@ const Login = ({ navigation }) => {
 
     try {
        UserData();
+       insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
 
