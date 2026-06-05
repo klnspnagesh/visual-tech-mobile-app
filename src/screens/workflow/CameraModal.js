@@ -123,6 +123,7 @@ const CameraModal = ({
 
       const captured = {path: resized.uri, name: resized.name, size: resized.size};
 
+
       if (singleCapture) {
         setcameraSwitch(false);
         takePicture(captured);

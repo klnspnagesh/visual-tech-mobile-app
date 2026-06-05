@@ -269,6 +269,7 @@ const EquipmentWorkFlows = ({
               <TouchableHighlight
                 activeOpacity={0.6}
                 underlayColor={Colors.tochableColor}
+                disabled={true}
                 onPress={() => handleCardPress(item)}>
                 <View>
                   {/* Header — WoCardHeader */}

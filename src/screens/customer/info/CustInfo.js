@@ -83,6 +83,76 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 
+const HeaderRightIcons = React.memo(({
+  mapUrl,
+  iconSizeValue,
+  iconColor,
+  subscribedPackages,
+  isInMemoryBoard,
+  setMemoryBoardPreview,
+  setAddMemoryBoardModalVisible,
+  navigateToCommuncation,
+  onPhonePress,
+}) => {
+  const handleMapPress = useCallback(() => {
+    if (mapUrl) Linking.openURL(mapUrl);
+  }, [mapUrl]);
+
+  const handleChatPress = useCallback(() => {
+    navigateToCommuncation();
+  }, [navigateToCommuncation]);
+
+  const handleMemoryToggle = useCallback(() => {
+    setMemoryBoardPreview(prev => !prev);
+  }, [setMemoryBoardPreview]);
+
+  const handleAddMemory = useCallback(() => {
+    setAddMemoryBoardModalVisible(true);
+  }, [setAddMemoryBoardModalVisible]);
+
+  return (
+    <View style={styles.rightContainer}>
+      <View style={styles.iconRow}>
+        <Pressable style={styles.iconBtn} onPress={handleMapPress} disabled={!mapUrl}>
+          <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
+        </Pressable>
+
+        {subscribedPackages?.hasCommunications && (
+          <Pressable style={styles.iconBtn} onPress={onPhonePress}>
+            <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
+          </Pressable>
+        )}
+
+        {subscribedPackages?.hasCommunications && (
+          <Pressable style={styles.iconBtn} onPress={handleChatPress}>
+            <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+          </Pressable>
+        )}
+
+        <Pressable onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
+          {isInMemoryBoard ? (
+            <BlueMemoryBoardIcon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              testID={customer_test_ids.customer_blue_memory_board}
+              accessible={true}
+              accessibilityLabel={customer_test_ids.customer_blue_memory_board}
+            />
+          ) : (
+            <MemoryBoardIcon
+              width={iconSizeValue}
+              height={iconSizeValue}
+              testID={customer_test_ids.customer_memory_board}
+              accessible={true}
+              accessibilityLabel={customer_test_ids.customer_memory_board}
+            />
+          )}
+        </Pressable>
+      </View>
+    </View>
+  );
+});
+
 const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender } = useWebSocket();
@@ -684,15 +754,19 @@ const fetchFormattedPhone = async (contactList) => {
   throw new Error('Unable to make phone call');
 }
 };
-const navigateToCommuncation = () => {
-        navigation.navigate(BOTTOM_TAB_NAVIGATION, {
-          screen: Strings.COMMUNICATION,
-          params: {
-            ConArr: [],
-            sono: sono,
-          },
-        })
-  }
+const navigateToCommuncation = useCallback(() => {
+    navigation.navigate(BOTTOM_TAB_NAVIGATION, {
+      screen: Strings.COMMUNICATION,
+      params: {
+        ConArr: [],
+        sono: sono,
+      },
+    });
+  }, [navigation, sono]);
+
+  const onPhonePress = useCallback(() => {
+    phoneLink(customerData?.[0]?.telephone);
+  }, [customerData]);
 
 
   const handleTagPress = () => {
@@ -720,90 +794,13 @@ const navigateToCommuncation = () => {
     );
 
   const formatPhoneNumber = (phone) => {
+    if (!phone || typeof phone !== 'string') return phone ?? '';
     return phone.replace(
       /(\d{3})(\d{3})(\d{4})/,
       (_, areaCode, prefix, lineNumber) =>
         `${areaCode}-${prefix}-${lineNumber}`
     );
   };
-
-  const HeaderRightIcons = React.memo(({
-    mapUrl,
-    iconSizeValue,
-    iconColor,
-    subscribedPackages,
-    customerData,
-    isInMemoryBoard,
-    MemoryBoardPreview,
-    setMemoryBoardPreview,
-    setAddMemoryBoardModalVisible,
-    navigateToCommuncation,
-  }) => {
-
-    const handleMapPress = useCallback(() => {
-      if (mapUrl) Linking.openURL(mapUrl);
-    }, [mapUrl]);
-
-    const handlePhonePress = useCallback(() => {
-      phoneLink(customerData?.[0]?.telephone);
-    }, [customerData]);
-
-    const handleChatPress = useCallback(() => {
-      navigateToCommuncation();
-    }, [navigateToCommuncation]);
-
-    const handleMemoryToggle = useCallback(() => {
-      setMemoryBoardPreview(prev => !prev);
-    }, []);
-
-    const handleAddMemory = useCallback(() => {
-      setAddMemoryBoardModalVisible(true, customerData);
-    }, [customerData]);
-
-    return (
-   <View style={styles.rightContainer}>
-  <View style={styles.iconRow}>
-    <Pressable style={styles.iconBtn} onPress={handleMapPress} disabled={!mapUrl}  >
-      <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
-    </Pressable>
-
-    {subscribedPackages?.hasCommunications && (
-      <Pressable style={styles.iconBtn} onPress={handlePhonePress}>
-        <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
-      </Pressable>
-    )}
-
-    {subscribedPackages?.hasCommunications && (
-      <Pressable style={styles.iconBtn} onPress={handleChatPress}>
-        <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-      </Pressable>
-    )}
-
-          <Pressable 
-            testID={isInMemoryBoard 
-    ? customer_test_ids.customer_blue_memory_board 
-    : customer_test_ids.customer_memory_board}
-  accessibilityLabel={isInMemoryBoard 
-    ? customer_test_ids.customer_blue_memory_board 
-    : customer_test_ids.customer_memory_board}
-    accessible={true}
-            onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
-            {isInMemoryBoard ? (
-              <BlueMemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                />
-            ) : (
-              <MemoryBoardIcon width={iconSizeValue} height={iconSizeValue}
-                testID={customer_test_ids.customer_memory_board}
-                accessible={true}
-                accessibilityLabel={customer_test_ids.customer_memory_board}
-              />
-            )}
-          </Pressable>
-  </View>
-</View>
-    );
-  });
-
 
 
 
@@ -853,7 +850,7 @@ const navigateToCommuncation = () => {
         </View>
 
         {/* Phone */}
-        {isPhoneVisible && name && telephone?.trim() !== '' && (
+        {isPhoneVisible && name && !!telephone?.trim() && (
           <Text style={styles.addressView(fontSize)}>
             {formatPhoneNumber(telephone)}
           </Text>
@@ -871,7 +868,7 @@ const navigateToCommuncation = () => {
         {/* Address */}
         {isAddressVisible && name && address?.trim() !== '' && (
           <Text style={styles.addressView(fontSize)}>
-            {`${address}\n${item?.state?.trim()} ${item?.city} ${item?.zip_code} ${item?.country}`}
+            {`${address}\n${[item?.city, item?.state?.trim(), item?.zip_code, item?.country].filter(Boolean).join(', ')}`}
           </Text>
         )}
 
@@ -956,9 +953,8 @@ const navigateToCommuncation = () => {
                   iconSizeValue={iconSizeValue}
                   iconColor={iconColor}
                   subscribedPackages={subscribedPackages}
-                  customerData={customerData}
+                  onPhonePress={onPhonePress}
                   isInMemoryBoard={isInMemoryBoard}
-                  MemoryBoardPreview={MemoryBoardPreview}
                   setMemoryBoardPreview={setMemoryBoardPreview}
                   setAddMemoryBoardModalVisible={setAddMemoryBoardModalVisible}
                   navigateToCommuncation={navigateToCommuncation}
@@ -1114,7 +1110,7 @@ const navigateToCommuncation = () => {
                       MathTruncHandler(b.note_id) -
                       MathTruncHandler(a.note_id),
                   )
-                  .slice(0, 3)}
+                  }
                 keyExtractor={item => MathTruncHandler(item.note_id)}
                 // contentContainerStyle={{ gap: 10, marginTop: 10 }}
                 renderItem={({ item }) => (
