@@ -82,12 +82,13 @@ const numColumns = Math.max(
   const showPdfFun = async dataObj => {
     try {
       if (dataObj?.file_type.includes(PDF)) {
+        const attachmentName = dataObj?.attachment_name || dataObj?.filename ||  dataObj?.file_name || '';
         // FileViewer.open(dataObj?.original_file_path).catch(() => {});
         SubNavigation({
           to: PDFCOMVIEW,
           navigation: navigation,
           params: {
-            fileName: dataObj?.attachment_name,
+            fileName: attachmentName,
             filePath: dataObj?.original_file_path,
             action: 'view',
           },
