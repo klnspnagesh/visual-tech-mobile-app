@@ -95,7 +95,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT *
-         FROM time_sheet
+         FROM activity
          WHERE work_order_id = ? and assignment_id = ?
          ORDER BY work_order_timesheet_id DESC`,
         [sono, assignmentId],
@@ -140,7 +140,7 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
     db.transaction(tx => {
       tx.executeSql(
         `SELECT is_started_workflow
-          FROM time_sheet
+          FROM activity
           WHERE reference_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
@@ -211,7 +211,7 @@ export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
     return new Promise((resolve, reject) => {
         db.transaction((tx) => {
             tx.executeSql(
-                `SELECT is_started_workflow FROM time_sheet WHERE reference_id = ? and assignment_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
+                `SELECT is_started_workflow FROM activity WHERE reference_id = ? and assignment_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
                 [Number(sono), Number(assignmentId)],
                 (_, results) => {
                     if (results.rows.length > 0) {
@@ -333,7 +333,7 @@ export const getUpdatedDataTime = (obj) => {
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {
       tx.executeSql(
-        `select * from time_sheet
+        `select * from activity
          WHERE work_order_timesheet_id = ?`,
         [obj],
         (_, result) => {
@@ -356,7 +356,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
       tx.executeSql(
         `
         SELECT status
-        FROM time_sheet
+        FROM activity
         WHERE (reference_type != 120)
           AND assignment_id = ?
           AND work_order_id = ?
@@ -393,7 +393,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
               t.work_order_id,
               a.interface_number AS assignment_interface_number,
               wo.customer_id AS customer_id
-            FROM time_sheet t
+            FROM activity t
             LEFT JOIN assignment a
               ON a.assignment_id = t.assignment_id
              AND a.work_order_id = t.work_order_id
@@ -402,7 +402,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
             WHERE t.reference_type != 120
               AND t.work_order_timesheet_id = (
                 SELECT MAX(t2.work_order_timesheet_id)
-                FROM time_sheet t2
+                FROM activity t2
                 WHERE t2.reference_type != 120
                   AND t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id

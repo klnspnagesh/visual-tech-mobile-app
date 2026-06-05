@@ -222,8 +222,8 @@ export async function fetchBasicWorkflowsInfoByServiceOrderId(id) {
         tx => {
 
           tx.executeSql(
-            `SELECT workflow_id, work_order_workflow_id, label_workflow as label, 
-              note, line_number, equipment_id
+            `SELECT workflow_id, work_order_workflow_id, label_workflow as label,
+              note, line_number, equipment_id, response_workflow_id
               FROM work_order_workflow
               WHERE work_order_id = ? AND sponsor_id = ?
               ORDER BY line_number ASC`,

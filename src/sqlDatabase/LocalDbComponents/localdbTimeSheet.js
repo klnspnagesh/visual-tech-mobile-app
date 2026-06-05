@@ -22,7 +22,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
     db.transaction(tx => {
       tx.executeSql(
         `
-        INSERT INTO time_sheet (
+        INSERT INTO activity (
           work_order_timesheet_id,
           assignment_id,
           work_order_id,
@@ -112,13 +112,13 @@ export const upsertTimeSheet = async (data) => {
   } = data;
 
   const deactivateOthersQuery = `
-    UPDATE time_sheet
+    UPDATE activity
     SET is_started_workflow = 0
     WHERE reference_id != ?
   `;
 
   const upsertQuery = `
-    INSERT INTO time_sheet (
+    INSERT INTO activity (
       work_order_timesheet_id,
       work_order_id,
       sponsor_id,

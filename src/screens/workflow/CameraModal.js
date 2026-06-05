@@ -120,9 +120,10 @@ const CameraModal = ({
         // Android front camera still needs the -90 mirror fix.
         cameraFlip && Platform.OS === 'android' && !isTablet() ? -90 : 0,
       );
- 
+
       const captured = {path: resized.uri, name: resized.name, size: resized.size};
- 
+
+
       if (singleCapture) {
         setcameraSwitch(false);
         takePicture(captured);

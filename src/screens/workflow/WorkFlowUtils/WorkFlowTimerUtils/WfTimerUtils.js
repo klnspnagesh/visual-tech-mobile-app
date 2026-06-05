@@ -38,9 +38,9 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
     assignmentid: assignmentId || '',
   };
   const changeFun = await statusChangeApi(apiBody);
-  if (changeFun?.timesheet) {
+  if (changeFun?.activity) {
     setLabourStatus({currentLabourStatus: 'Started' || ''});
-    const res = await upsertTimeSheet(changeFun?.timesheet);
+    const res = await upsertTimeSheet(changeFun?.activity);
   }
   await updateStatusForWorkOrderAndAssignment(
     sono,
