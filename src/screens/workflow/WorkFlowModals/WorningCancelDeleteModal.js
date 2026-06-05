@@ -60,7 +60,7 @@ const WorningCancelDeleteModal = ({
                     {'This workflow has information attached to it,'}
                   </Text>
                   <Text
-                    numberOfLines={1}
+                    // numberOfLines={1}
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>

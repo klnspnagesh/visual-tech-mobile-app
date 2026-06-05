@@ -12,10 +12,10 @@ export const insertWorkFlowFolders = async () => {
     const { isConnected } = await NetInfo.fetch();
 
     if (!isConnected) {
-      Alert.alert(
-        'No Internet',
-        'You are currently offline. Please check your connection and try again.'
-      );
+      // Alert.alert(
+      //   'No Internet',
+      //   'You are currently offline. Please check your connection and try again.'
+      // );
       return;
     }
 
