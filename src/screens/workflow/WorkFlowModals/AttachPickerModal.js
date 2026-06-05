@@ -78,6 +78,23 @@ await new Promise(resolve => setTimeout(resolve, 300));
           break;
 
  case PickerTypes.DOCUMENT: {
+  // When offline on Android, Google Photos (if set as cloud media provider) will
+  // show its own "Can't load some Photos" error while browsing the picker. Warn
+  // the user with instructions to disable cloud media from within the picker.
+  if (!isConnected && Platform.OS === 'android') {
+    const proceed = await new Promise(resolve => {
+      Alert.alert(
+        'Cloud Photos Unavailable',
+        'You\'re offline. To avoid errors, open the gallery ⋮ menu → Settings → Cloud media settings → "None".',
+        [
+          { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+          { text: 'Open Gallery', onPress: () => resolve(true) },
+        ],
+      );
+    });
+    if (!proceed) break;
+  }
+
   // Signal the header to show "Preparing video" in its VideoUploadProgressModal.
   // State must live in the header — AttachPickerModal unmounts when the sheet
   // closes, so any local state here would be destroyed before it could render.
@@ -106,9 +123,28 @@ await new Promise(resolve => setTimeout(resolve, 300));
   let assets = allAssets.filter(a => !!a?.uri);
   const cloudSkipped = allAssets.length - assets.length;
 
+  // When offline, also filter out cloud-backed assets whose URIs come from
+  // Google Photos cloud (not locally downloaded). These have URIs like
+  // content://com.google.android.apps.photos.contentprovider/...
+  // Accessing them offline causes Google Photos to show its own error dialog.
+  const isGooglePhotosCloudUri = uri =>
+    typeof uri === 'string' && uri.includes('com.google.android.apps.photos');
+  let cloudMediaSkipped = 0;
+  if (!isConnected && Platform.OS === 'android') {
+    const filtered = assets.filter(a => !isGooglePhotosCloudUri(a.uri));
+    cloudMediaSkipped = assets.length - filtered.length;
+    assets = filtered;
+  }
+
   if (assets.length === 0) {
     onPrepareVideo?.(false);
-    if (!isConnected && allAssets.length === 0) {
+    const totalSkipped = cloudSkipped + cloudMediaSkipped;
+    if (!isConnected && totalSkipped > 0) {
+      Alert.alert(
+        'Files Not Available Offline',
+        'The selected files are only available in Google Photos cloud and cannot be accessed without an internet connection.\n\nTo use locally stored files, go to your device Settings and change "Cloud media settings" to "None".',
+      );
+    } else if (!isConnected && allAssets.length === 0) {
       Alert.alert(
         'No Photos Available',
         'The selected photos could not be loaded. Please select only photos that are downloaded and stored on your device.',
@@ -117,10 +153,11 @@ await new Promise(resolve => setTimeout(resolve, 300));
     break;
   }
 
-  if (cloudSkipped > 0 && !isConnected) {
+  if ((cloudSkipped > 0 || cloudMediaSkipped > 0) && !isConnected) {
+    const totalSkipped = cloudSkipped + cloudMediaSkipped;
     Alert.alert(
-      'Some Photos Skipped',
-      `${cloudSkipped} photo(s) were skipped because they are only available in Google Photos cloud and cannot be accessed offline. Only device-stored photos will be uploaded.`,
+      'Some Files Skipped',
+      `${totalSkipped} file(s) were skipped because they are only available in Google Photos cloud and cannot be accessed offline.\n\nTo avoid this, go to your device Settings and change "Cloud media settings" to "None".`,
     );
   }
 
