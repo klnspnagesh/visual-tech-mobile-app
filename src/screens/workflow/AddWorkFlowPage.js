@@ -980,7 +980,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     const hasWorkOrderId = !!item?.work_order_workflow_id;
     const isAttached =
       item?.isAttachContent ||
-      !!item?.note ||
+      // !!item?.note ||
       Object.keys(item?.selected_equipment || {}).length > 0;
 
     const onDelete = () => {
