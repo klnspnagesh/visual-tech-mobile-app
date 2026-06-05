@@ -185,9 +185,29 @@ const useWorkflowAsyncStore = create(() => ({
           }
 
           // 6) REBUILD workflowsById (normalize keys to strings)
+          // Before overwriting, capture non-empty array fields that were written
+          // by updateWorkflowArray (e.g. Equipments) and are absent from draft.workflows.
+          const savedArrayFields = {};
+          for (const [id, wf] of Object.entries(draft.workflowsById)) {
+            const arrays = {};
+            for (const [k, v] of Object.entries(wf)) {
+              if (Array.isArray(v) && v.length > 0) arrays[k] = [...v];
+            }
+            if (Object.keys(arrays).length > 0) savedArrayFields[id] = arrays;
+          }
+
           draft.workflowsById = Object.fromEntries(
             draft.workflows.map((w) => [String(w.work_order_workflow_id), w])
           );
+
+          // Restore arrays that draft.workflows had empty but workflowsById had populated.
+          for (const [id, arrays] of Object.entries(savedArrayFields)) {
+            const wf = draft.workflowsById[id];
+            if (!wf) continue;
+            for (const [k, v] of Object.entries(arrays)) {
+              if (!Array.isArray(wf[k]) || wf[k].length === 0) wf[k] = v;
+            }
+          }
 
           // 7) PRECOMPUTE RENDER ORDER by line_number (stable tie-breaker)
           const sorted = [...draft.workflows].sort((a, b) => {
