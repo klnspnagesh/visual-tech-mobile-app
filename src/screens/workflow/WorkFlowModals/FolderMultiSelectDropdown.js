@@ -21,6 +21,7 @@ import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import NetInfo from '@react-native-community/netinfo';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
+import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
@@ -131,6 +132,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const [isLoading, setIsLoading] = useState(false);
   const [additionOrder, setAdditionOrder] = useState([]);
   const [modifiedItems, setModifiedItems] = useState(new Set());
+  const [workflowIsOnWorkOrderModalVisible, setWorkflowIsOnWorkOrderModalVisible] = useState(false);
+  const [pendingIncrementKey, setPendingIncrementKey] = useState(null);
   const originalCountsRef = useRef(new Map());
   const isSearchFocusedRef = useRef(false);
   const itemCountsRef = useRef(itemCounts);
@@ -237,6 +240,23 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
+  // The workflow is already on the work order — confirm before adding it again.
+  const requestIncrement = useCallback(id => {
+    setPendingIncrementKey(id);
+    setWorkflowIsOnWorkOrderModalVisible(true);
+  }, []);
+
+  const closeWorkflowIsOnWorkOrderModal = useCallback(() => {
+    setWorkflowIsOnWorkOrderModalVisible(false);
+    setPendingIncrementKey(null);
+  }, []);
+
+  const confirmIncrement = useCallback(id => {
+    if (id) incrementItem(id);
+    setWorkflowIsOnWorkOrderModalVisible(false);
+    setPendingIncrementKey(null);
+  }, [incrementItem]);
+
   const decrementItem = useCallback(id => {
     setItemCounts(prev => {
       const next = new Map(prev);
@@ -301,12 +321,12 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         count={count}
         wfKey={wfKey}
         addItem={addItem}
-        incrementItem={incrementItem}
+        incrementItem={requestIncrement}
         decrementItem={decrementItem}
         deleteItem={deleteItem}
       />
     );
-  }, [itemCounts, collapsedFolders, addItem, incrementItem, decrementItem, deleteItem, toggleFolder]);
+  }, [itemCounts, collapsedFolders, addItem, requestIncrement, decrementItem, deleteItem, toggleFolder]);
 
   const measureWrapper = useCallback(() => {
     wrapperRef.current?.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -407,6 +427,12 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
           </View>
         </View>
       )}
+      <WorkflowIsOnWorkOrderModal
+        isVisible={workflowIsOnWorkOrderModalVisible}
+        onClose={closeWorkflowIsOnWorkOrderModal}
+        optinalSelected={pendingIncrementKey}
+        handleOptionSelect={confirmIncrement}
+      />
     </View>
   );
 });
