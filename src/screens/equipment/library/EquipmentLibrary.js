@@ -148,12 +148,13 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const showPdfFun = async data => {
     const path = data?.local_file_path || data?.original_file_path;
+    const fileName = data?.attachment_name || data?.filename ||  data?.file_name || '';
     try {
       SubNavigation({
         to: PDFCOMVIEW,
         navigation: navigation,
         params: {
-          fileName: data?.attachment_name || '',
+          fileName: fileName,
           filePath: path,
           action: 'view',
         },
