@@ -42,6 +42,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const [email, setEmail] = useState('');
   const [telephone, setTelephone] = useState('');
   const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [addrState, setAddrState] = useState('');
+  const [zipCode, setZipCode] = useState('');
+  const [country, setCountry] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [errors, setErrors] = useState(EMPTY_ERRORS);
@@ -53,11 +57,20 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const locationIconSize = useMemo(() => increaseIconSize(20, iconSize), [iconSize]);
   const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
 
+  const addressDisplay = useMemo(
+    () => [address, city, addrState, zipCode, country].filter(Boolean).join(', '),
+    [address, city, addrState, zipCode, country],
+  );
+
   const resetFields = useCallback(() => {
     setCustomerName('');
     setEmail('');
     setTelephone('');
     setAddress('');
+    setCity('');
+    setAddrState('');
+    setZipCode('');
+    setCountry('');
     setLatitude('');
     setLongitude('');
     setErrors(EMPTY_ERRORS);
@@ -74,10 +87,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     const nameErr = customerName.trim() === '';
     const emailErr = email.trim() === '' || !EMAIL_REGEX.test(email.trim());
     const telephoneErr = telephone.trim() === '' || !PHONE_REGEX.test(telephone.trim());
-    const addressErr = address.trim() === '' || address.trim().length < 5;
+    const addressErr = addressDisplay.trim() === '' || addressDisplay.trim().length < 5;
     setErrors({ customerName: nameErr, email: emailErr, telephone: telephoneErr, address: addressErr });
     return !nameErr && !emailErr && !telephoneErr && !addressErr;
-  }, [customerName, email, telephone, address]);
+  }, [customerName, email, telephone, addressDisplay]);
 
   const handleSave = useCallback(() => {
     Keyboard.dismiss();
@@ -86,8 +99,12 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     resetFields();
   }, [validate, onSave, customerName, email, telephone, address, latitude, longitude, resetFields]);
 
-  const handleMapSave = useCallback(({ address: mapAddress, latitude: lat, longitude: lng }) => {
-    if (mapAddress) setAddress(mapAddress);
+  const handleMapSave = useCallback(({ address: mapAddress, city: mapCity, state: mapStateVal, zip: mapZip, country: mapCountry, latitude: lat, longitude: lng }) => {
+    if (mapAddress !== undefined) setAddress(mapAddress);
+    if (mapCity !== undefined) setCity(mapCity);
+    if (mapStateVal !== undefined) setAddrState(mapStateVal);
+    if (mapZip !== undefined) setZipCode(mapZip);
+    if (mapCountry !== undefined) setCountry(mapCountry);
     if (lat) setLatitude(String(lat));
     if (lng) setLongitude(String(lng));
     setMapModalVisible(false);
@@ -113,6 +130,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
   const handleAddressChange = useCallback((t) => {
     setAddress(t);
+    setCity('');
+    setAddrState('');
+    setZipCode('');
+    setCountry('');
     setErrors(prev => ({ ...prev, address: false }));
   }, []);
 
@@ -129,10 +150,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   }, [telephone]);
 
   const handleAddressBlur = useCallback(() => {
-    if (address.trim() !== '' && address.trim().length < 5) {
+    if (addressDisplay.trim() !== '' && addressDisplay.trim().length < 5) {
       setErrors(prev => ({ ...prev, address: true }));
     }
-  }, [address]);
+  }, [addressDisplay]);
 
   const LocationIcon = useCallback(() => (
     <Pressable onPress={openMapModal} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -147,9 +168,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
   const mapLocation = useMemo(
     () => latitude && longitude
-      ? { lat: parseFloat(latitude), lng: parseFloat(longitude), address }
+      ? { lat: parseFloat(latitude), lng: parseFloat(longitude), address: addressDisplay }
       : undefined,
-    [latitude, longitude, address],
+    [latitude, longitude, addressDisplay],
   );
 
   const getDefaultCustomer = useCallback(() => {
@@ -181,7 +202,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     setCustomerName(defaultCustomer.name ?? '');
     setEmail(defaultCustomer.email ?? '');
     setTelephone(defaultCustomer.telephone ?? '');
-    setAddress([defaultCustomer?.address, defaultCustomer?.city, defaultCustomer?.state, defaultCustomer?.zip_code, defaultCustomer?.country].filter(Boolean).join(', '));
+    setAddress(defaultCustomer.address || '');
+    setCity(defaultCustomer.city || '');
+    setAddrState(defaultCustomer.state || '');
+    setZipCode(defaultCustomer.zip_code || '');
+    setCountry(defaultCustomer.country || '');
     setLatitude(defaultCustomer.latitude ?? '');
     setLongitude(defaultCustomer.longitude ?? '');
   }, [defaultCustomer]);
@@ -254,7 +279,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 <CustomTextInputField
                   label="Address"
                   errorBorder={errors.address}
-                  value={address}
+                  value={addressDisplay}
                   onChangeText={handleAddressChange}
                   onBlur={handleAddressBlur}
                   placeholder="Please enter address"

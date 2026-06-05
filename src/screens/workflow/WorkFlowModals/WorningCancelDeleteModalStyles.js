@@ -50,7 +50,7 @@ export const WorningCancelDeleteModalStyles = StyleSheet.create({
   },
   custdescTxtStyle: fontSize => ({
     letterSpacing: LettersSpacing.NORMAL,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     color: Colors.black3,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
