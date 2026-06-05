@@ -103,6 +103,8 @@ export const modal_test_ids = {
   multi_modal_ai_icon: 'multi_modal_ai_icon',
   share_modal_close: 'share_modal_close_icon',
   tag_cancel: 'tag_cancel_button',
+  workflow_folder_discard_changes: 'workflow_folder_discard_changes',
+  workflow_folder_edit_changes: 'workflow_folder_edit_changes',
 }
  
  

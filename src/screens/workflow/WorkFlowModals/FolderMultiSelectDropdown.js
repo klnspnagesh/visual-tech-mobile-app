@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -26,6 +27,32 @@ import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
 
+const sortTreeAlphabetically = (items) => {
+  const byParent = new Map();
+  for (const item of items) {
+    const key = item.parentId ?? null;
+    if (!byParent.has(key)) byParent.set(key, []);
+    byParent.get(key).push(item);
+  }
+  for (const group of byParent.values()) {
+    group.sort((a, b) => {
+      const aIsFolder = a.type === 'folder' || a.type === 'subfolder' ? 0 : 1;
+      const bIsFolder = b.type === 'folder' || b.type === 'subfolder' ? 0 : 1;
+      if (aIsFolder !== bIsFolder) return aIsFolder - bIsFolder;
+      return (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' });
+    });
+  }
+  const result = [];
+  const final = (parentId) => {
+    for (const child of (byParent.get(parentId) ?? [])) {
+      result.push(child);
+      final(child.id);
+    }
+  };
+  final(null);
+  return result;
+};
+
 // Returns only items whose entire ancestor chain is not collapsed.
 const getVisibleItems = (allItems, collapsedFolders) => {
   if (!collapsedFolders.size) return allItems;
@@ -47,7 +74,8 @@ const BOTTOM_BUTTONS_H = scale(60);
 const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
   <Pressable
     onPress={() => item.hasChildren && toggleFolder(item.id)}
-    style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
+    // style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
+        style={[styles.folderRow, { paddingLeft: scale(6) }]}
   >
     {item.type === 'subfolder'
       ? <SubfolderFillIcon width={iconSize(16)} height={iconSize(16)} style={styles.rowIcon} />
@@ -158,12 +186,12 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setIsLoading(true);
     if(isConnected) {
       getWorkFlowFoldersAsync()
-        .then(data => setAllItems(Array.isArray(data) ? data : []))
+        .then(data => setAllItems(sortTreeAlphabetically(Array.isArray(data) ? data : [])))
         .catch(() => setAllItems([]))
         .finally(() => setIsLoading(false));
     }else{
       const offlineData = await getWorkflowFolderData();
-      setAllItems(offlineData || []);
+      setAllItems(sortTreeAlphabetically(offlineData || []));
       setIsLoading(false)
     }
   }, []);
@@ -215,7 +243,16 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setItemCounts(newMap);
       originalCountsRef.current = new Map(newMap);
     },
-  }), [isLoading, allItems.length, fetchFolders]);
+    hasUnsavedChanges: () => additionOrder.length > 0 || modifiedItems.size > 0,
+    discardChanges: () => {
+      setItemCounts(new Map(originalCountsRef.current));
+      setAdditionOrder([]);
+      setModifiedItems(new Set());
+      setSearchQuery('');
+      setOpen(false);
+      Keyboard.dismiss();
+    },
+  }), [isLoading, allItems.length, fetchFolders, additionOrder, modifiedItems]);
 
   const handleSave = useCallback(() => {
     originalCountsRef.current = new Map(itemCounts);
@@ -371,31 +408,34 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             borderBottomColor={Colors.shadowColor}
             isIconVisible={true}
           />
-          {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
+         
             <View style={styles.searchRightActions} pointerEvents="box-none">
-              <Pressable
-                onPress={handleRemoveLatest}
-                style={[styles.searchActionBtn, (additionOrder.length === 0 && modifiedItems.size === 0) && styles.searchActionBtnDisabled]}
-                hitSlop={4}
-                disabled={additionOrder.length === 0 && modifiedItems.size === 0}
-                testID = {workflows_test_ids.workflow_folder_close}
-                
-              >
-                <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
-              </Pressable>
+              {(open || additionOrder.length > 0) && (
+                <Pressable
+                  onPress={handleRemoveLatest}
+                  style={[styles.searchActionBtn]}
+                  hitSlop={4}
+                  testID={workflows_test_ids.workflow_folder_close}
+                >
+                  <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
+                </Pressable>
+              )}
 
+            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
               <View style={styles.searchDivider} />
-
+            )}
+            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
               <Pressable
                 onPress={handleSave}
                 style={styles.searchActionBtn}
                 hitSlop={4}
-                testID = {workflows_test_ids.workflow_add}
+                testID={workflows_test_ids.workflow_add}
               >
                 <AddIconSvg width={iconSize(24)} height={iconSize(24)} />
               </Pressable>
+            )}
             </View>
-          )}
+          
         </View>
       </View>
       {/* Inline dropdown — always below the input, never affected by keyboard position */}
@@ -406,7 +446,11 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
           <View style={{ height: effectiveMaxListH }}>
             {isLoading ? (
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>Loading…</Text>
+                   <ActivityIndicator
+                     size="small"
+                     color={Colors.blue7}
+                     style={styles.loader}
+                   />   
               </View>
             ) : (
               <FlashList
@@ -496,8 +540,10 @@ const styles = StyleSheet.create({
   },
 
   emptyContainer: {
-    paddingVertical: scale(20),
+    flex:1,
+    minHeight: scale(150),
     alignItems: 'center',
+    justifyContent:'center',
   },
   emptyText: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -628,4 +674,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     minWidth: scale(22),
   },
+  loader: {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  justifyContent: 'center',
+  alignItems: 'center',
+},
 });

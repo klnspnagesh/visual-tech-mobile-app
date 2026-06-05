@@ -534,6 +534,7 @@ export default {
   EMAILSTRING: 'EMAIL',
   PINMANAGER: 'PinManager',
   CANCEL: 'Cancel',
+  KEEPEDITING: 'Keep Editing',
 
   //WorkOrder Media
   MEDIA_FIRST_NAME: 'Please enter first name',
