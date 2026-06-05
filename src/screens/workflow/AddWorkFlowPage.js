@@ -96,7 +96,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { disableBackButton, enableBackButton } from '../../utils/BackButtonHandler';
-import { workflows_test_ids } from '../../utils/AutomationTestId';
+import { modal_test_ids, workflows_test_ids } from '../../utils/AutomationTestId';
 import useWorkflowAsyncStore from './WorkflowStore/stores/WorkflowAsyncStore';
 
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
@@ -117,9 +117,12 @@ import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import EquipmentEditIcon from '../../assets/Images/EqptEdit.svg';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
 import EquipInfoModal from '../equipment/modals/EquipInfoModal';
-import { scale } from '../../utils/Responsive';
+import { moderateScale, scale } from '../../utils/Responsive';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
+import DynamicButton from '../../components/DynamicButton';
+import CloseMainIcon from '../../assets/Images/CloseMain.svg';
+import EditMainIcon from '../../assets/Images/EditPencil.svg';
 const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const {
     setWorkorderAttachments
@@ -176,6 +179,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [eqptInfoModalVisible, setEqptInfoModalVisible] = useState(false);
   const [selectedEquipInfo, setSelectedEquipInfo] = useState(null);
   const [shouldAutoOpenDropdown, setShouldAutoOpenDropdown] = useState(false);
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const dropdownCountsInitialized = useRef(false);
   const specificEquipWorkflowRef = useRef({});
   const bulkDeleteItemRef = useRef(null);
@@ -1228,10 +1232,14 @@ const closeSyncErrorModal = () => {
 const handleBackButton = () => {
   if (spinnerSave) {
     disableBackButton(navigation);
-  } else {
-    enableBackButton(navigation);
-    navigation.goBack();
+    return;
   }
+  if (folderDropdownRef.current?.hasUnsavedChanges()) {
+    setDiscardModalVisible(true);
+    return;
+  }
+  enableBackButton(navigation);
+  navigation.goBack();
 }
 const HandleWrkflwErrClose = () => {
   navigation.goBack();
@@ -1386,11 +1394,11 @@ const HandleWrkflwErrClose = () => {
       </KeyboardAvoidingView>
       <KeyboardDoneOverlay/>
       {spinnerSave && (<Modal
-      visible={spinnerSave}     
-      transparent
-            >
-              <View></View>
-               </Modal>)}
+        visible={spinnerSave}
+        transparent
+      >
+        <View></View>
+      </Modal>)}
       <DeleteWorkFlowModal
         handleDeleteWorkFlowModal={() => SetDeleteWorkFlowModalVisible(false)}
         handleDeleteWorkflowCloseModal={DeleteWorkFlowModalVisible}
@@ -1498,6 +1506,59 @@ const HandleWrkflwErrClose = () => {
         }}
         isEdited={Boolean(specificNoteWorkflow?.note)}
       />)}
+      <Modal
+        animationType="fade"
+        transparent
+        visible={discardModalVisible}
+        supportedOrientations={['portrait', 'landscape']}
+        onRequestClose={() => setDiscardModalVisible(false)}
+      >
+        <Pressable
+          style={styles.discardOverlay}
+          onPress={() => setDiscardModalVisible(false)}
+        >
+          <View style={styles.discardCard}>
+            <Text style={styles.discardTitle}>Discard Changes</Text>
+            <Text style={styles.discardMessage}>
+              You have unsaved workflow selections. Going back will discard them.
+            </Text>
+            <View style={styles.discardActions}>
+              <DynamicButton
+                testID={modal_test_ids.workflow_folder_discard_changes}
+                accessible={true}
+                accessibilityLabel={modal_test_ids.workflow_folder_discard_changes}
+                title={Strings.DISCARD}
+                Icon={CloseMainIcon}
+                btnSizeValue={18}
+                onPress={() => {
+                  setDiscardModalVisible(false);
+                  folderDropdownRef.current?.discardChanges();
+                  enableBackButton(navigation);
+                  navigation.goBack();
+                }}
+                style={{
+                  container: styles.btn,
+                  text: styles.btnText,
+                }}
+              />
+
+              <DynamicButton
+                testID={modal_test_ids.workflow_folder_edit_changes}
+                accessible={true}
+                accessibilityLabel={modal_test_ids.workflow_folder_edit_changes}
+                title={Strings.KEEPEDITING}
+                Icon={EditMainIcon}
+                btnSizeValue={18}
+                onPress={() => setDiscardModalVisible(false)}
+                style={{
+                  container: styles.btn,
+                  text: styles.btnText,
+                }}
+              />
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   );
 };
@@ -1626,5 +1687,53 @@ const styles = StyleSheet.create({
   equipCardRemove: {
     paddingHorizontal: 10,
     paddingVertical: 8,
+  },
+  discardOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: scale(24),
+  },
+  discardCard: {
+    backgroundColor: Colors.white,
+    borderRadius: scale(12),
+    padding: scale(20),
+    width: '100%',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+  },
+  discardTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: scale(16),
+    color: Colors.black,
+    marginBottom: scale(8),
+  },
+  discardMessage: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.gray1,
+    marginBottom: scale(20),
+    lineHeight: scale(19),
+  },
+  discardActions: {
+    flexDirection: 'row',
+    gap: scale(10),
+  },
+      btn: {
+        borderRadius: moderateScale(8),
+        borderWidth: 1,
+        borderColor: Colors.gray4,
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'row',
+      },
+        btnText: {
+    fontSize: 14,
+    fontFamily:
+      FontsFamily.SOFIAPROMEDIUM,
   },
 });
