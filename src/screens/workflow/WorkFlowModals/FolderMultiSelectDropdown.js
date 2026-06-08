@@ -391,6 +391,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         <View style={styles.searchContainer}>
           <Search
             value={searchQuery}
+            width={'100%'}
             onChangeText={handleSearchChange}
             onFocus={handleFocusSearchBarFocus}
             onBlur={() => { isSearchFocusedRef.current = false; }}
@@ -510,9 +511,9 @@ const styles = StyleSheet.create({
   },
   searchDivider: {
     width: 2,
-    height: scale(40),
+    height: 40,
     backgroundColor: Colors.shadowColor,
-    marginHorizontal: scale(5),
+    marginHorizontal: 5,
   },
   searchActionBtn: {
     justifyContent: 'center',
@@ -572,7 +573,7 @@ const styles = StyleSheet.create({
   },
   folderName: {
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
-    fontSize: scale(12),
+    fontSize: 14,
     color: Colors.black,
     letterSpacing: 0.5,
   },
@@ -609,19 +610,19 @@ const styles = StyleSheet.create({
   },
   fileName: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: scale(13),
+    fontSize: 13,
     color: Colors.gray1,
     letterSpacing: 0.2,
     flexShrink: 1,
   },
   stepLabel: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: scale(10),
-    marginTop: scale(2),
+    fontSize: 10,
+    marginTop: 2,
     backgroundColor: Colors.gray5,
     alignSelf: 'flex-start',
-    paddingHorizontal: scale(6),
-    paddingVertical: scale(2),
+    paddingHorizontal: 6,
+    paddingVertical: 4,
     borderRadius: scale(4),
   },
 
@@ -631,9 +632,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   addButton: {
-    width: scale(26),
-    height: scale(26),
-    borderRadius: scale(13),
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     backgroundColor: Colors.blue7,
     justifyContent: 'center',
     alignItems: 'center',
@@ -641,13 +642,13 @@ const styles = StyleSheet.create({
   counterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(5),
+    gap: 5,
   },
   trashBtn: {
     borderWidth: 1.5,
     borderColor: Colors.blue7,
-    borderRadius: scale(8),
-    padding: scale(4),
+    borderRadius: 8,
+    padding: 4,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -656,23 +657,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: Colors.blue7,
-    borderRadius: scale(8),
+    borderRadius: 8,
     backgroundColor: Colors.white,
-    minWidth: scale(60),
+    minWidth: 80,
   },
   qtyBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: scale(5),
-    paddingHorizontal: scale(2),
+    paddingVertical: 5,
+    paddingHorizontal: 2,
   },
   qtyText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: scale(13),
+    fontSize:14,
     color: Colors.black,
     textAlign: 'center',
-    minWidth: scale(22),
+    minWidth: 15,
   },
   loader: {
   position: 'absolute',
