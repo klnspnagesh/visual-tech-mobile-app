@@ -12,7 +12,7 @@ import { useLoginDetailsStore } from "../../../store/globalStore";
 import { getWoFlowStepAndType } from "../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import useWorkflowDataStore from "../WorkflowStore/stores/WorkflowDataStore";
 import { generateUuiduuidv4 } from "../../../services/Uuid";
-import { uploadMediaToBlob } from "../../../services/AttachmentServices";
+import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from "../../../services/AttachmentServices";
 import { updateStepComplete } from "../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 
 const executeSql = (query, params = []) =>
@@ -93,7 +93,7 @@ const buildFieldMaps = (localFields, calculationFields, remoteFields) => ({
   ),
 });
 
-const preparePdfFile = async (mappings, wostepid, selectedstep) => {
+const preparePdfFile = async (mappings, wostepid, selectedstep, signaturePdfFileName) => {
   const baseDir =
     Platform.OS === 'android'
       ? RNFS.ExternalDirectoryPath
@@ -102,10 +102,15 @@ const preparePdfFile = async (mappings, wostepid, selectedstep) => {
   const folderPath = `${baseDir}/ninepack`;
   const originalPath = `${folderPath}/original_${mappings?.name}`;
   let newFileName;
-  if (selectedstep?.attachment_list?.length > 0) {
+  if(signaturePdfFileName){
+    newFileName = signaturePdfFileName;
+  } else if (selectedstep?.attachment_list?.length > 0) {
     newFileName = selectedstep?.attachment_list?.[0]?.attachment_name || selectedstep?.attachment_list?.[0]?.filename;
   } else {
-    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(wostepid)}_${mappings?.name}`);
+    const fileBase = sanitizeDisplayName(selectedstep?.name) || String(selectedstep?.workorder_step_id);
+    const timestamp = getFileTimestamp();
+    const fileName = `${fileBase}_${timestamp}.pdf`;
+    newFileName = replaceSpacesWithUnderscore(fileName);
   }
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
@@ -247,7 +252,8 @@ export const getPdfmapping_fields = async (
   calculationFields,
   remoteFields,
   navigation,
-  assignmentId
+  assignmentId,
+  signaturePdfFileName = null
 ) => {
   try {
     const [sponsor_id, techCode, division_id] = await Promise.all([
@@ -360,6 +366,7 @@ export const getPdfmapping_fields = async (
         mappings,
         wostepid,
         selectedstep,
+        signaturePdfFileName,
       );
 
       const pdfDoc = await PDFDocument.load(
@@ -504,7 +511,10 @@ export const getSignFormMappings = async (
   if(viewFormStep?.attachment_list?.length > 0){
     newFileName = viewFormStep?.attachment_list?.[0]?.attachment_name || viewFormStep?.attachment_list?.[0]?.filename;
   }else{
-    newFileName = replaceSpacesWithUnderscore(`original_${MathTruncStringHandler(matchedViewFormStep?.woStepId)}_${mappings?.name}`);
+    const fileBase = sanitizeDisplayName(viewFormStep?.name) || String(viewFormStep?.workorder_step_id);
+    const timestamp = getFileTimestamp();
+    const fileName = `${fileBase}_${timestamp}.pdf`;
+    newFileName = replaceSpacesWithUnderscore(fileName);
   }
   if (!newFileName?.toLowerCase().endsWith('.pdf')) {
     newFileName = `${newFileName}.pdf`;
@@ -856,10 +866,7 @@ export const handlePdfAttachmentUpload = async ({ matchedWorkflowStep, fileName,
       reference_id: MathTruncStringHandler(matchedWorkflowStep?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid: uuid,
-      ...(existingPdfName
-        ? { file_name: existingPdfName }
-        : { display_name: matchedWorkflowStep?.name }
-      ),
+      file_name: fileName,
       pdf_exists: pdf_exists
     };
 

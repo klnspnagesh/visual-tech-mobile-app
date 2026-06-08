@@ -23,7 +23,7 @@ import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 // Strip NTFS-illegal chars: < > : " / \ | ? * and anything else non-safe
-const sanitizeDisplayName = name => {
+export const sanitizeDisplayName = name => {
   if (!name) return '';
   return String(name)
     .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
@@ -35,7 +35,7 @@ const sanitizeDisplayName = name => {
 };
 
 // Returns a compact timestamp with milliseconds: YYYYMMDD_HHmmssSSS
-const getFileTimestamp = () => {
+export const getFileTimestamp = () => {
   const d = new Date();
   const p2 = n => String(n).padStart(2, '0');
   const p3 = n => String(n).padStart(3, '0');
