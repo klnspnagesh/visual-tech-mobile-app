@@ -10,7 +10,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
+import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import {
   getAttachmentId,
   DeleteAttachmnetById,
@@ -55,6 +55,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
+    let signaturePdfNames = [];
     // Captured for deferred execution after modal closes
     let pendingStepUpdate = null;
     let pendingDataFlag = false;
@@ -70,10 +71,19 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       // Generate UUID and get company ID
       const uuidNo = await generateUuidGlobal();
       const currentAttachments = item?.attachment_list || [];
+      const fileType = 'Signature';
+      const existed_Signature = currentAttachments.find(
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
+      );
 
       // Create signature object
-      const filename = `signature_${MathTruncStringHandler(selectedSignatureStep?.workorder_step_id)}.png`;
-      const fileType = 'Signature';
+      const fileBase = sanitizeDisplayName(item?.name) || String(item?.workorder_step_id);
+      const timestamp = getFileTimestamp();
+      const displayName = `${fileBase}_${timestamp}.png`;
+      const filename = existed_Signature 
+      ? (existed_Signature?.attachment_name || existed_Signature?.file_name || existed_Signature?.filename)
+      : displayName;
+      
       const signatureObj = {
         file_type: fileType,
         filename,
@@ -179,6 +189,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
 
               try {
+                signaturePdfNames.push(pdfResult?.fileName)
                 // Generate UUID for the PDF attachment
                 const pdfUuid = await generateUuidGlobal();
                 // Create PDF attachment object
@@ -276,9 +287,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
           // Delete old signature DB record before uploading new one to prevent duplication.
-          const _existingSignName = pendingSignatureIndex !== -1
-            ? (pendingOldSignature?.attachment_name || pendingOldSignature?.file_name || pendingOldSignature?.filename)
-            : null;
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
             {
@@ -287,10 +295,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
               file_type:      pendingFileType,
-              ...(_existingSignName
-                ? { file_name: _existingSignName }
-                : { display_name: item.name }
-              ),
+              file_name: pendingSignatureAttachment?.filename ,
               signature_exists: pendingSignatureIndex !== -1
             },
           ).then(result => {
@@ -350,7 +355,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
       if (item?.signature_attribute?.master_form) {
         matchedWorkflowSteps?.length > 0
-          ? onFormSubmit(matchedWorkflowSteps)
+          ? onFormSubmit(matchedWorkflowSteps, signaturePdfNames[0])
           : (setShowMessage(
             'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
           ),
@@ -445,7 +450,7 @@ const getCachedSplitFields = async () => {
 };
 
 
-  const onFormSubmit = async (formSteps) => {
+  const onFormSubmit = async (formSteps, signaturePdfFileName = null) => {
   Keyboard.dismiss();
   setLoading(true);
 
@@ -516,7 +521,8 @@ const getCachedSplitFields = async () => {
       calculationFields,
       remoteFields,
       navigation,
-      assignmentId
+      assignmentId,
+      signaturePdfFileName
     );
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
