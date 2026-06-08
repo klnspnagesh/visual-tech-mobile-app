@@ -281,7 +281,7 @@ const EquipmentWorkFlows = ({
                         {item.name}
                       </Text>
                       <Text
-                        numberOfLines={1}
+                        // numberOfLines={1}
                         style={Workorderstyles.woNameTextname(fontSize)}>
                         #{item.interface_number}
                       </Text>
@@ -368,6 +368,7 @@ const styles = StyleSheet.create({
   },
   nameNumRow: {
     flexDirection: 'row',
+    flexWrap:'wrap',
     flex: 1,
     alignItems: 'center',
     marginRight: scale(8),
