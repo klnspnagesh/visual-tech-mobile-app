@@ -201,7 +201,7 @@ const CustSettings = ({route, navigation}) => {
                         {item.name}
                       </Text>
                       <Text
-                        numberOfLines={1}
+                        // numberOfLines={1}
                         style={Workorderstyles.woNameTextname(fontSize)}>
                         #{item.interface_number || item.work_order_id}
                       </Text>
@@ -288,6 +288,7 @@ const styles = StyleSheet.create({
   },
   nameNumRow: {
     flexDirection: 'row',
+    flexWrap:'wrap',
     flex: 1,
     alignItems: 'center',
     marginRight: scale(8),
