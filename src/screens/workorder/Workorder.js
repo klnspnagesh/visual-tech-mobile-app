@@ -15,6 +15,7 @@ import {
   insertAttachmentLinks,
   originalWoDownLoadAttachments,
   processEquipmentAttachments,
+  processStepInstructionAttachments,
 } from '../../services/AttachmentServices';
 
 import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
@@ -35,6 +36,7 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
@@ -269,6 +271,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               processEquipmentAttachments(equipmentList, workorderId);
             } catch { }
           }
+
+          try {
+            const stepList = await getWorkflowStepsWithAttachments();
+            processStepInstructionAttachments(stepList);
+          } catch { }
 
           /* -------- device info -------- */
           const deviceName =

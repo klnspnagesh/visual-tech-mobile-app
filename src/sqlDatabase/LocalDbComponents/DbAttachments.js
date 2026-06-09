@@ -440,6 +440,56 @@ export const getAttachmentDetails = async (
     }
   });
 };
+export const getStepInstructionAttachments = async (workflow_step_id) => {
+  if (!workflow_step_id) return [];
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+        tx.executeSql(
+          getAttachmentByWoId,
+          [MathTruncStringHandler(workflow_step_id), notesTagsTypes.work_flow_step],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, id } = attachment;
+                const isVideoFile = isVideo(file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
+                let sasUrl = null;
+                if (isVideoFile && !isLocalPath) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if (!sasUrl) sasUrl = attachment.original_path_url || null;
+                  if (!sasUrl) continue;
+                }
+                if (path_url !== null) {
+                  attachmentArray.push({
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? (sasUrl || path_url) : attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    attachment_id: attachment.id,
+                    work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
+                  });
+                }
+              }
+            }
+            resolve(attachmentArray);
+          },
+          error => { reject(error); },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export const getAttachmentDetailsByFilename = async (
   work_order_id,
   work_order_workflow_id,

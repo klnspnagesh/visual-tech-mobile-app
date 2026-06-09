@@ -381,6 +381,16 @@ export const WoListImageScreen = memo((props) => {
               };
             },
           },
+          'Work Flow Step': {
+            sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
+                  FROM workflow_step ws
+                  LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
+                  WHERE ws.workflow_step_id = ?`,
+            parse: (r) => ({
+              name: r.step_name || 'Step Instruction',
+              obj: { ...r },
+            }),
+          },
         };
 
           const conf = queries[type];

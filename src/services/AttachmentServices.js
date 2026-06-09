@@ -1225,6 +1225,27 @@ export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
   }
 };
 
+export const processStepInstructionAttachments = async (stepList) => {
+  if (!stepList?.length) return;
+
+  await Promise.all(
+    stepList.map(async item => {
+      const step_id = MathTruncStringHandler(item?.workflow_step_id);
+      try {
+        const result = await getWoAttachmentsWithLinks(step_id, notesTagsTypes.work_flow_step);
+        const resultArr = Array.isArray(result) ? result : [];
+        const attachments = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
+        const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+        if (!attachments.length && !links.length) return;
+        await insertAttachmentLinks(links);
+        await originalWoDownLoadAttachments(attachments);
+      } catch (err) {
+        console.error('step instruction attachment error:', step_id, err);
+      }
+    }),
+  );
+};
+
 export const processEquipmentAttachments = async (equipmentList) => {
   if (!equipmentList?.length) return;
 
