@@ -114,16 +114,25 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
       </View>
       <View style={styles.counterWrapper}>
         {count === 0 ? (
-          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}>
-            <Icon name="add" size={iconSize(18)} color={Colors.white} />
+          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_add_button}>
+            <Icon name="add" size={iconSize(18)} color={Colors.white} 
+            />
           </Pressable>
         ) : (
           <View style={styles.counterRow}>
-            <Pressable onPress={() => deleteItem(wfKey)} style={styles.trashBtn} hitSlop={8}>
-              <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
-            </Pressable>
+              <Pressable
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_trash_icon}
+                onPress={() => deleteItem(wfKey)}
+                style={styles.trashBtn} hitSlop={8}>
+                <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
+              </Pressable>
             <View style={styles.qtyBox}>
               <Pressable
+               accessible={true}
+               accessibilityLabel={workflows_test_ids.workflow_decrement}
                 onPress={() => decrementItem(wfKey)}
                 style={styles.qtyBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
@@ -132,6 +141,8 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
               </Pressable>
               <Text style={styles.qtyText}>{count}</Text>
               <Pressable
+               accessible={true}
+               accessibilityLabel={workflows_test_ids. workflow_increment}
                 onPress={() => incrementItem(wfKey)}
                 style={styles.qtyBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}

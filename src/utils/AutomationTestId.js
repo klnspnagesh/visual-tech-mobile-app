@@ -146,6 +146,10 @@ export const workflows_test_ids = {
   workflow_note_edit:'workflow_note_edit',
   workflow_equip_Info:'workflow_equip_Info',
   workflow_remove_eqpt:'workflow_remove_eqpt',
+  workflow_add_button:'workflow_add_button',
+  workflow_increment:'workflow_increment',
+  workflow_decrement:'workflow_decrement',
+  workflow_trash_icon:'workflow_trash_icon'
 };
  
 export const login_test_ids = {

@@ -142,11 +142,17 @@ const AllTechnicians = ({route, navigation}) => {
 
   const filterTechnicians = text => {
     setSearchText(text);
-    const filteredList = technicianList.filter(item =>
-      item?.name.toLowerCase().includes(text.toLowerCase()),
-    );
-    setFilteredTechnicianList(filteredList);
   };
+
+  useEffect(() => {
+    if (searchText.length > 0) {
+      setFilteredTechnicianList(
+        technicianList.filter(item =>
+          item?.name.toLowerCase().includes(searchText.toLowerCase()),
+        ),
+      );
+    }
+  }, [technicianList, searchText]);
 
   const uniqueTechnicians = (list) => {
   const seen = new Set();

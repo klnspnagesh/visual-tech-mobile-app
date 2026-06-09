@@ -4,9 +4,11 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableWithoutFeedback,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -51,6 +53,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   const [defaultCustomer, setDefaultCustomer] = useState(null);
   const [mapModalVisible, setMapModalVisible] = useState(false);
+
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
 
   const iconSizeValue = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
   const headerFontSize = useMemo(() => increaseFontSize(FontsValues.MEDIUM, fontSize), [fontSize]);
@@ -228,10 +233,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
             <View style={StyleSheet.absoluteFillObject} />
           </TouchableWithoutFeedback>
 
-          <View style={styles.centerWrapper}>
+          <View style={[styles.centerWrapper, isLandscape && styles.centerWrapperLandscape]}>
             <View style={styles.modalCard}>
 
-              <View style={styles.header}>
+              <View style={[styles.header, isLandscape && styles.headerLandscape]}>
                 <Text style={styles.headerText(headerFontSize)}>
                   Create Customer
                 </Text>
@@ -240,7 +245,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 </Pressable>
               </View>
 
-              <View style={styles.body}>
+              <ScrollView
+                style={isLandscape && { maxHeight: height * 0.75 }}
+                keyboardShouldPersistTaps="handled"
+              >
+              <View style={[styles.body, isLandscape && styles.bodyLandscape]}>
 
                 <CustomTextInputField
                   label="Customer Name"
@@ -304,6 +313,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 </View>
 
               </View>
+              </ScrollView>
             </View>
           </View>
         </SafeAreaView>
@@ -334,6 +344,9 @@ const styles = StyleSheet.create({
     width: '90%',
     // maxWidth: 480,
   },
+  centerWrapperLandscape: {
+    width: '70%',
+  },
   modalCard: {
     borderRadius: 10,
     overflow: 'hidden',
@@ -349,7 +362,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: scale(10),
-    paddingVertical:scale(6)
+    paddingVertical: scale(6),
+  },
+  headerLandscape: {
+    paddingVertical: scale(3),
   },
   headerText: (fontSize) => ({
     color: Colors.black,
