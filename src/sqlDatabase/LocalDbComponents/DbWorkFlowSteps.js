@@ -17,7 +17,6 @@ export const localdbStepSummary = async (stepsSummary) => {
 
   const items = workOrderStepsSummary?.data?.stepsSummary || [];
   if (!items.length) {
- 
     return;
   }
 
@@ -156,6 +155,25 @@ export const localdbStepSummary = async (stepsSummary) => {
     );
 
   }
+};
+
+export const getWorkflowStepsWithAttachments = () => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT DISTINCT workflow_step_id FROM work_order_workflow_step WHERE workflow_step_id IS NOT NULL AND workflow_step_id != 0',
+        [],
+        (_, results) => {
+          const steps = [];
+          for (let i = 0; i < results.rows.length; i++) {
+            steps.push(results.rows.item(i));
+          }
+          resolve(steps);
+        },
+        (_, error) => { reject(error); return true; }
+      );
+    });
+  });
 };
 
 const verifyData = workflowStepId => {

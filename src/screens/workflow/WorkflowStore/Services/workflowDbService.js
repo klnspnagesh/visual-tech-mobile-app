@@ -3,7 +3,7 @@
 // ──────────────────────────────────────────────────────────────────────
 import { MathTruncHandler, MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { getIsStartedWfByWoWfId } from "../../../../services/StatusChangeService";
-import { getAttachmentDetails } from "../../../../sqlDatabase/LocalDbComponents/DbAttachments";
+import { getAttachmentDetails, getStepInstructionAttachments } from "../../../../sqlDatabase/LocalDbComponents/DbAttachments";
 import { getnotesDetails } from "../../../../sqlDatabase/LocalDbComponents/DbNotes";
 import { gettagDetails } from "../../../../sqlDatabase/LocalDbComponents/DbTags";
 import {
@@ -275,7 +275,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         const choiceRes = safeParse(wostepitem?.choice_attribute, []);
         const choiceResdata = safeParse(wostepitem?.choice_result, {});
 
-        const [notesDetails, attachmentDetails] = await Promise.all([
+        const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
           getnotesDetails(
             sono,
             wostepitem.work_order_workflow_id,
@@ -286,6 +286,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
             wostepitem.work_order_workflow_id,
             wostepitem.work_order_workflow_step_id
           ),
+          getStepInstructionAttachments(stepMeta?.workflow_step_id).catch(() => []),
         ]);
         const step_choice = choiceRes.map((choice) => ({
           choice_id: choice?.workflow_step_choice_id,
@@ -332,6 +333,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           integration_field: stepMeta?.integration_field,
           notification_contacts: stepMeta?.notification_contacts,
           attachment_list: attachmentDetails,
+          step_instruction_list: instructionDetails,
           notes: notesDetails,
           content_note: wostepitem.content_note,
           choice_result: choiceResdata?.choice_result,
@@ -570,9 +572,10 @@ export const fetchIncompleteNormalizedWorkflows = async (
             const choiceRes = safeParse(wostepitem.choice_attribute, []);
             const choiceResdata = safeParse(wostepitem.choice_result, {});
 
-            const [notesDetails, attachmentDetails] = await Promise.all([
+            const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
               getnotesDetails(workOrderID, wfId, wostepitem.work_order_workflow_step_id),
               getAttachmentDetails(workOrderID, wfId, wostepitem.work_order_workflow_step_id),
+              getStepInstructionAttachments(stepAttr?.workflow_step_id).catch(() => []),
             ]);
 
             const step_choice = choiceRes.map(c => ({
@@ -622,6 +625,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
               integration_field: stepAttr.integration_field,
               notification_contacts: stepAttr.notification_contacts,
               attachment_list: attachmentDetails,
+              step_instruction_list: instructionDetails,
               notes: notesDetails,
               content_note: wostepitem.content_note,
               choice_result: choiceResdata?.choice_result,
@@ -791,9 +795,10 @@ export const fetchNonCompletedNormalizedWorkflows = async (
             const choiceList = safeParse(item.choice_attribute, []);
             const choiceResult = safeParse(item.choice_result, {});
 
-            const [notes, attachments] = await Promise.all([
+            const [notes, attachments, instructionDetails] = await Promise.all([
               getnotesDetails(workOrderID, wfId, item.work_order_workflow_step_id),
               getAttachmentDetails(workOrderID, wfId, item.work_order_workflow_step_id),
+              getStepInstructionAttachments(stepAttr?.workflow_step_id).catch(() => []),
             ]);
 
             const step_choice = choiceList.map((c) => ({
@@ -848,6 +853,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
 
               notes,
               attachment_list: attachments,
+              step_instruction_list: instructionDetails,
               content_note: item.content_note,
 
               choice_result: choiceResult?.choice_result,
@@ -1004,9 +1010,10 @@ export const fetchSeriesChildrenNormalized = async (
         // ❌ Important: skip self-parent
         if (stepId === parentStepId) return;
 
-        const [notesDetails, attachmentDetails] = await Promise.all([
+        const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
           getnotesDetails(sono, workflowId, stepId),
-          getAttachmentDetails(sono, workflowId, stepId)
+          getAttachmentDetails(sono, workflowId, stepId),
+          getStepInstructionAttachments(attr?.workflow_step_id).catch(() => []),
         ]);
 
         const step_choice = choiceRes.map(c => ({
@@ -1073,6 +1080,7 @@ export const fetchSeriesChildrenNormalized = async (
 
           // attachments + notes
           attachment_list: attachmentDetails,
+          step_instruction_list: instructionDetails,
           notes: notesDetails,
           content_note: step.content_note,
 
@@ -1138,7 +1146,7 @@ export const buildWOStepObject = async (
   const choiceRes = safeParse(wostepitem?.choice_attribute, []);
   const choiceResdata = safeParse(wostepitem?.choice_result, {});
 
-  const [notesDetails, attachmentDetails] = await Promise.all([
+  const [notesDetails, attachmentDetails, instructionDetails] = await Promise.all([
     getnotesDetails(
       sono,
       wostepitem.work_order_workflow_id,
@@ -1149,6 +1157,7 @@ export const buildWOStepObject = async (
       wostepitem.work_order_workflow_id,
       wostepitem.work_order_workflow_step_id
     ),
+    getStepInstructionAttachments(workflowstepsres[0]?.workflow_step_id).catch(() => []),
   ]);
 
   const step_choice = (Array.isArray(choiceRes) ? choiceRes : []).map((choice) => ({
@@ -1197,6 +1206,7 @@ export const buildWOStepObject = async (
     integration_field: workflowstepsres[0]?.integration_field,
     notification_contacts: workflowstepsres[0]?.notification_contacts,
     attachment_list: attachmentDetails,
+    step_instruction_list: instructionDetails,
     notes: notesDetails,
     content_note: wostepitem.content_note,
     choice_result: choiceResdata?.choice_result,
