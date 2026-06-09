@@ -1701,7 +1701,7 @@ const country = response.country
       true,
     );
 
-    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YYYY') : '';
   };
 
   const scheduledDateFun = () => {

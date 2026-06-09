@@ -203,7 +203,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   }),
