@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
-    maxWidth: 480,
+    // maxWidth: 480,
   },
   modalCard: {
     borderRadius: 10,
@@ -348,7 +348,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: scale(16),
+    paddingHorizontal: scale(10),
+    paddingVertical:scale(6)
   },
   headerText: (fontSize) => ({
     color: Colors.black,

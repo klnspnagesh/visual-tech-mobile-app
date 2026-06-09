@@ -28,7 +28,12 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids } from '../../../../utils/AutomationTestId';
+import DynamicButton from '../../../../components/DynamicButton';
+import Strings from '../../../../utils/Strings';
+import { moderateScale } from '../../../../utils/Responsive';
 
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
@@ -136,14 +141,30 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 />
               </View>
               <View style={styles.buttonsView}>
-                <Pressable style={styles.btnView} onPress={closeModal}>
-                  <Text style={styles.textStyle}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.btnView}
-                  onPress={downloadQRCode}>
-                  <Text style={styles.textStyle}>Download</Text>
-                </Pressable>
+
+
+
+
+                  <DynamicButton
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      onPress={closeModal}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
+
+                    <DynamicButton
+                      title={"Download"}
+                      Icon={DownloadIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={downloadQRCode}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
               </View>
             </View>
           </View>
@@ -192,16 +213,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'black',
   },
-  btnView: {
-    width: '45%',
-    borderBottomWidth: 3,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    height: 35,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-  },
   textStyle: {
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -211,6 +222,19 @@ const styles = StyleSheet.create({
     width: increaseIconSize(20, iconSize),
     marginLeft: 5,
   }),
+      btn: {
+        borderRadius: moderateScale(8),
+        borderWidth: 1,
+        borderColor: Colors.gray4,
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'row',
+      },
+    btnText: {
+      fontSize: 14,
+      fontFamily:
+        FontsFamily.SOFIAPROMEDIUM,
+    },
 });
 
 export default QRGenerateModal;

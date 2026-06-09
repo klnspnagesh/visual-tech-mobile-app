@@ -117,7 +117,7 @@ import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
 import EquipmentEditIcon from '../../assets/Images/EqptEdit.svg';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
 import EquipInfoModal from '../equipment/modals/EquipInfoModal';
-import { moderateScale, scale } from '../../utils/Responsive';
+import { moderateScale, responsiveFont, scale } from '../../utils/Responsive';
 import { WorkFlowStyles } from './WorkFlowStyles';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import DynamicButton from '../../components/DynamicButton';
@@ -1365,7 +1365,7 @@ const HandleWrkflwErrClose = () => {
         keyboardShouldPersistTaps="handled"
         // automaticallyAdjustKeyboardInsets={true}
         style={{marginBottom:30}}
-        contentContainerStyle={{paddingHorizontal: 4, paddingTop: 6}}
+        contentContainerStyle={{paddingTop: 6}}
         onContentSizeChange={(contentWidth, contentHeight) => {
             if(unSelectingItem){
               setUnSelectingItem(false);
@@ -1517,7 +1517,7 @@ const HandleWrkflwErrClose = () => {
           style={styles.discardOverlay}
           onPress={() => setDiscardModalVisible(false)}
         >
-          <View style={styles.discardCard}>
+          <Pressable style={styles.discardCard} onPress={() => {}}>
             <Text style={styles.discardTitle}>Discard Changes</Text>
             <Text style={styles.discardMessage}>
               You have unsaved workflow selections. Going back will discard them.
@@ -1556,7 +1556,7 @@ const HandleWrkflwErrClose = () => {
                 }}
               />
             </View>
-          </View>
+          </Pressable>
         </Pressable>
       </Modal>
     </View>
@@ -1574,7 +1574,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noteTitle: {width: '45%'},
-  workflowNameSub: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8},
+  workflowNameSub: {flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: scale(6)},
   workflowName: {flexDirection: 'row', width: '100%', alignSelf: 'center'},
   workflowCountBadge: {
     alignItems: 'center',
@@ -1650,7 +1650,6 @@ const styles = StyleSheet.create({
 
   selectedWorkflowCard: {
     flex: 1,
-    // paddingHorizontal: scale(2),
     borderWidth: 2,
     borderRadius: 6,
     marginBottom: scale(4),
@@ -1697,8 +1696,8 @@ const styles = StyleSheet.create({
   },
   discardCard: {
     backgroundColor: Colors.white,
-    borderRadius: scale(12),
-    padding: scale(20),
+    borderRadius: 10,
+    padding: scale(10),
     width: '100%',
     elevation: 8,
     shadowColor: '#000',
@@ -1708,9 +1707,10 @@ const styles = StyleSheet.create({
   },
   discardTitle: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: scale(16),
+    fontSize: 16,
     color: Colors.black,
     marginBottom: scale(8),
+    textAlign: 'left',
   },
   discardMessage: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
@@ -1718,12 +1718,14 @@ const styles = StyleSheet.create({
     color: Colors.gray1,
     marginBottom: scale(20),
     lineHeight: scale(19),
+    textAlign: 'center',
   },
   discardActions: {
     flexDirection: 'row',
     gap: scale(10),
   },
       btn: {
+        flex: 1,
         borderRadius: moderateScale(8),
         borderWidth: 1,
         borderColor: Colors.gray4,
