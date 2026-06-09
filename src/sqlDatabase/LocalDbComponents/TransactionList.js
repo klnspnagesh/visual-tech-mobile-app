@@ -14,9 +14,10 @@ import {FontsFamily, FontsValues} from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import {useFontSize} from '../../components/FontSizeContext';
 import JSONTree from 'react-native-json-tree';
-import Clipboard from '@react-native-clipboard/clipboard';
 import Icon from 'react-native-vector-icons/Ionicons';
+import ShareIcon from '../../assets/Images/share.svg';
 import RNFS from 'react-native-fs';
+import RNShare from 'react-native-share';
 import FileViewer from 'react-native-file-viewer';
 
 export default function TransactionList({item}) {
@@ -189,14 +190,38 @@ const requestStoragePermission = async () => {
     }
   };
 
-  // ✅ Copy JSON to clipboard
-  const handleCopy = () => {
+  const deepParseJson = (value) => {
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (
+        (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+        (trimmed.startsWith('[') && trimmed.endsWith(']'))
+      ) {
+        try { return deepParseJson(JSON.parse(trimmed)); } catch { return value; }
+      }
+      return value;
+    }
+    if (Array.isArray(value)) return value.map(deepParseJson);
+    if (value !== null && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, deepParseJson(v)]));
+    return value;
+  };
+
+  const handleShare = async () => {
     try {
-      const formattedData = JSON.stringify(cleanedItem, null, 2);
-      Clipboard.setString(formattedData);
-      Alert.alert('Copied!', 'Transaction data copied to clipboard.');
+      const formattedData = JSON.stringify(sortObjectKeys(deepParseJson(cleanedItem)), null, 2);
+      const fileName = `transaction_${item?.server_id ?? item?.client_id ?? 'log'}.txt`;
+      const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      await RNFS.writeFile(filePath, formattedData, 'utf8');
+      await RNShare.open({
+        url: `file://${filePath}`,
+        type: 'text/plain',
+        filename: fileName,
+        failOnCancel: false,
+      });
     } catch (error) {
-      Alert.alert('Error', 'Failed to copy data.');
+      console.error(error);
+      Alert.alert('Error', 'Failed to share data.');
     }
   };
 
@@ -220,9 +245,9 @@ const requestStoragePermission = async () => {
 
           <View style={{flexDirection: 'row'}}>
             <Pressable
-              onPress={handleCopy}
+              onPress={handleShare}
               style={{marginRight: 10, marginTop: 4}}>
-              <Icon name="copy-outline" size={22} color={Colors.black} />
+              <ShareIcon width={22} height={22} />
             </Pressable>
             {/* <TouchableOpacity onPress={handleExportCSV} style={{marginTop: 4}}>
               <Icon name="download-outline" size={22} color={Colors.black} />
