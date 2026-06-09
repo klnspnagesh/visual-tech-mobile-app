@@ -104,7 +104,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
   return (
     <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
       <View style={styles.fileLeft}>
-        <WfWrenchIcon width={iconSize(22)} height={iconSize(22)} style={styles.rowIcon} />
+        <WfWrenchIcon width={24} height={24} style={styles.rowIcon} />
         <View style={styles.fileNameRow}>
           <Text style={styles.fileName}>{item.name}</Text>
           {stepCount > 0 && (
@@ -114,16 +114,25 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
       </View>
       <View style={styles.counterWrapper}>
         {count === 0 ? (
-          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}>
-            <Icon name="add" size={iconSize(18)} color={Colors.white} />
+          <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_add_button}>
+            <Icon name="add" size={iconSize(18)} color={Colors.white} 
+            />
           </Pressable>
         ) : (
           <View style={styles.counterRow}>
-            <Pressable onPress={() => deleteItem(wfKey)} style={styles.trashBtn} hitSlop={8}>
-              <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
-            </Pressable>
+              <Pressable
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_trash_icon}
+                onPress={() => deleteItem(wfKey)}
+                style={styles.trashBtn} hitSlop={8}>
+                <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
+              </Pressable>
             <View style={styles.qtyBox}>
               <Pressable
+               accessible={true}
+               accessibilityLabel={workflows_test_ids.workflow_decrement}
                 onPress={() => decrementItem(wfKey)}
                 style={styles.qtyBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
@@ -132,6 +141,8 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
               </Pressable>
               <Text style={styles.qtyText}>{count}</Text>
               <Pressable
+               accessible={true}
+               accessibilityLabel={workflows_test_ids. workflow_increment}
                 onPress={() => incrementItem(wfKey)}
                 style={styles.qtyBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
@@ -400,8 +411,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             inputStyle={{
               fontFamily: FontsFamily.SOFIAPROMEDIUM,
               fontSize: 15,
-              height: 42,
-              paddingEnd: scale(82),
+              height: 41,
+              // paddingEnd: scale(82),
             }}
             borderWidth={1}
             borderColor={Colors.shadowColor}
@@ -418,7 +429,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                   hitSlop={4}
                   testID={workflows_test_ids.workflow_folder_close}
                 >
-                  <CloseMainIcon width={iconSize(24)} height={iconSize(24)} />
+                  <CloseMainIcon width={24} height={24} />
                 </Pressable>
               )}
 
@@ -431,8 +442,9 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 style={styles.searchActionBtn}
                 hitSlop={4}
                 testID={workflows_test_ids.workflow_add}
+                
               >
-                <AddIconSvg width={iconSize(24)} height={iconSize(24)} />
+                <AddIconSvg width={iconSize(24)} height={24} style={{marginRight:6}}/>
               </Pressable>
             )}
             </View>
@@ -486,7 +498,7 @@ export default FolderMultiSelectDropdown;
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginHorizontal: scale(10),
+    marginHorizontal: scale(4),
     marginVertical: scale(6),
     zIndex: 999,
   },
@@ -494,8 +506,8 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scale(6),
-    marginHorizontal: scale(2),
+    // gap: scale(6),
+    // marginHorizontal: scale(2),
   },
   searchContainer: {
     flex: 1,
@@ -518,6 +530,7 @@ const styles = StyleSheet.create({
   searchActionBtn: {
     justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
     padding: scale(3),
   },
   searchActionBtnDisabled: {
@@ -531,7 +544,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderWidth: 1,
     borderColor: 'rgba(200, 200, 210, 0.5)',
-    borderRadius: scale(10),
+    borderRadius: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.18,
@@ -548,7 +561,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: scale(13),
+    fontSize: 14,
     color: Colors.gray3,
   },
 
@@ -559,8 +572,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray5,
     marginHorizontal: scale(6),
     marginVertical: scale(2),
-    borderRadius: scale(6),
-    paddingVertical: scale(7),
+    borderRadius: 6,
+    paddingVertical: scale(4),
     paddingRight: scale(8),
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
@@ -590,7 +603,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingRight: scale(12),
-    paddingVertical: scale(8),
+    paddingVertical: scale(4),
     backgroundColor: Colors.white,
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
@@ -616,14 +629,15 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   stepLabel: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 10,
     marginTop: 2,
     backgroundColor: Colors.gray5,
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: scale(4),
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius:4,
+    marginLeft:4
   },
 
   // ── Counter ──
