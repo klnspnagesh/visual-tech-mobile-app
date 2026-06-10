@@ -55,7 +55,6 @@
   "CREATE TABLE IF NOT EXISTS activity(work_order_timesheet_id INTEGER PRIMARY KEY,assignment_id INTEGER,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, is_started_workflow BOOLEAN, uuid_id character varying(200), is_departed VARCHAR(10))",
   "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);",
 
-   "CREATE TABLE IF NOT EXISTS workflow_folder(workflow_folder_data TEXT,sponsor_id INTEGER);",
-   "CREATE TABLE IF NOT EXISTS type(type VARCHAR(50),type_id INTEGER PRIMARY KEY)"
+   "CREATE TABLE IF NOT EXISTS workflow_folder(workflow_folder_data TEXT,sponsor_id INTEGER);"
   ]
 }
