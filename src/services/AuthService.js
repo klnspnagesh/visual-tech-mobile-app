@@ -131,12 +131,12 @@ export const middlewareloginAsync = async (clientCode, integrationCode) => {
   }
 };
 
-export const loginUserDataAsync = async () => {
+export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
 
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
-        Environment.ninePackUrl + `/workorder/getUserData`,
+        Environment.ninePackUrl + `/workorder/getUserData?sponsorId=${sponsorId}&userId=${userId}`,
         {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,

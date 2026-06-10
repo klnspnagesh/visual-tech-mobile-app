@@ -146,9 +146,9 @@ const Login = ({ navigation }) => {
   };
 
 
-  const UserData = async () => {
+  const UserData = async (userId, sponsorId) => {
     try {
-      const response = await loginUserDataAsync();
+      const response = await loginUserDataAsync(userId, sponsorId);
       setUserDetails(response.data);
       insertUser(response.data);
     } catch (error) {}
@@ -166,10 +166,10 @@ const Login = ({ navigation }) => {
   // -----------------------------
   // 1️⃣ onLoginSuccessApiHandlers
   // -----------------------------
-  const onLoginSuccessApiHandlers = async () => {
+  const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
 
     try {
-       UserData();
+       UserData(userId, sponsorId);
        insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
@@ -206,19 +206,13 @@ const Login = ({ navigation }) => {
   // -----------------------------
   // 2️⃣ Run login tasks directly (no background fetch)
   // -----------------------------
-  const runOnLoginSuccessDirectly = async () => {
-    await onLoginSuccessApiHandlers();
-    // if (Platform.OS === 'android' && scheduleLoginSuccess) {
-    //   await scheduleLoginSuccess(); // just schedule future tasks
-    // }
-  };
 
   // -----------------------------
   // 3️⃣ createTable
   // -----------------------------
-  const createTable = async () => {
+  const createTable = async (userId, sponsorId) => {
     try {
-      await runOnLoginSuccessDirectly();
+      await onLoginSuccessApiHandlers(userId, sponsorId);
 
       const res = await workorderListAsync();
       if (!res?.data) throw new Error('workorderListAsync returned no data');
@@ -251,6 +245,8 @@ const Login = ({ navigation }) => {
     }
 
     const responseData = res?.data;
+    const userId = responseData?.user_id;
+    const sponsorId = responseData?.sponsor;
   // 🔹 update context
   handleSetInitialLogin(true);
     const storageData = {
@@ -286,7 +282,7 @@ const Login = ({ navigation }) => {
     setisvalid(false);
 
     // Run DB and inserts safely
-    await createTable();
+    await createTable(userId, sponsorId);
     // Navigation
     if (!hasPin) {
       SubNavigation({ to: 'PinLogin', params: username, navigation });
