@@ -180,6 +180,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [eqptInfoModalVisible, setEqptInfoModalVisible] = useState(false);
   const [selectedEquipInfo, setSelectedEquipInfo] = useState(null);
   const [shouldAutoOpenDropdown, setShouldAutoOpenDropdown] = useState(false);
+  const [collapsedItems, setCollapsedItems] = useState({});
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const dropdownCountsInitialized = useRef(false);
   const specificEquipWorkflowRef = useRef({});
@@ -1036,6 +1037,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
 
   const renderItem = ({ item, drag, isActive }) => {
+    const itemKey = item?.work_order_workflow_id || item?.uuid_id;
+    const isCollapsed = collapsedItems[itemKey] || false;
+    const toggleCollapsed = () =>
+      setCollapsedItems(prev => ({ ...prev, [itemKey]: !prev[itemKey] }));
+
     const hasWorkOrderId = !!item?.work_order_workflow_id;
     const isAttached =
       item?.isAttachContent ||
@@ -1112,7 +1118,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
-            <View style={styles.findByIdView}>
+            <Pressable style={styles.findByIdView} onPress={toggleCollapsed}>
               <Pressable
                 accessible={true}
                 accessibilityLabel={'workflowDelete'}
@@ -1122,16 +1128,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 <Icon
                   name="trash"
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  color={iconColor}
+                  // color={iconColor}
                   style={trashIconStyle}
                 />
               </Pressable>
-              {/* <View> */}
-                <Text key={labelText} style={labelStyle}>
+                <Text key={labelText} style={[labelStyle, {flex: 1}]}>
                   {labelText}
                 </Text>
-              {/* </View> */}
-            </View>
+            </Pressable>
             <View style={styles.inputNoteNoblur}>
 
                <View style={{width: 22, height: 22}}>
@@ -1170,14 +1174,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 </View>
             </View>
           </View>
-              {item?.note && (
+          {!isCollapsed && item?.note && (
             <View style={{padding:scale(4),paddingLeft: scale(6)}}>
               <Text style={WorkFlowStyles.labelText(fontSize)}>
                 {item?.note}
               </Text>
             </View>
           )}
-      {Object.keys(item?.selected_equipment || {}).length > 0 && (
+      {!isCollapsed && Object.keys(item?.selected_equipment || {}).length > 0 && (
         <View style={styles.equipCardContainer}>
           <View style={styles.equipCardInfo}>
             <Text style={styles.equipCardTitle(fontSize)}>
