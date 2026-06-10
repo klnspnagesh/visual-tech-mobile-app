@@ -882,11 +882,11 @@ const goToEquipLink = async () => {
 };
   return (
     <>
-    <View style={EquipmentStyles.equipViewDetails}
+    <View style={EquipmentStyles.equipViewDetails}>
+      <Pressable
         testID={equipment_test_ids.equipment_card}
         accessible={true}
-        accessibilityLabel={equipment_test_ids.equipment_card}>
-      <Pressable
+        accessibilityLabel={equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={handleEquipNav}
         onLongPress={() => {
@@ -937,7 +937,12 @@ const goToEquipLink = async () => {
       
                 <View style={EquipmentStyles.memoView}>
                   {currentMode !== 'production' &&
-                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
+                 <Pressable 
+                      testID={equipment_test_ids.equipment_info_icon}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_info_icon}
+                 onPress={handleEquipInfoPress} 
+                 style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -947,12 +952,11 @@ const goToEquipLink = async () => {
 }
              </View>
                      {isInMemoryBoard ? (
-                <View style={EquipmentStyles.memoView} 
-                testID={equipment_test_ids.equipment_add_to_memory_board_blue}
-                 accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
-                >
+                <View style={EquipmentStyles.memoView}>
                   <Pressable
+                    testID={equipment_test_ids.equipment_add_to_memory_board_blue}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({ ...item, type: 'EQUIPMENT' });
@@ -966,9 +970,10 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable  testID={equipment_test_ids.equipment_memory_board}
+                <Pressable  
+                 testID={equipment_test_ids.equipment_add_to_memory_board}
                  accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_memory_board} 
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board} 
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}

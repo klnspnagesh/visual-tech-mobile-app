@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
 
   partName: {
     flex: 1,
-    fontSize: scale(14),
+    fontSize: 14,
     fontFamily: FontsFamily?.SOFIAPROBOLD,
     marginRight: scale(6),
   },
