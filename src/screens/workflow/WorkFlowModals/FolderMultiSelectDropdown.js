@@ -11,7 +11,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
-import { FontsFamily } from '../../../utils/Values';
+import { FontsFamily, FontsValues } from '../../../utils/Values';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { getWorkFlowFoldersAsync } from '../../../services/WorkflowFolderServices';
 import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
@@ -632,7 +632,7 @@ const styles = StyleSheet.create({
   },
   fileName: {
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: 13,
+    fontSize: FontsValues.SMALLSEMI,
     color: Colors.gray1,
     letterSpacing: 0.2,
     flexShrink: 1,

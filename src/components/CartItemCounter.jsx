@@ -107,10 +107,10 @@ const styles = StyleSheet.create({
     borderRadius:10,
     borderColor: Colors.blue7,
     borderWidth: 1.5,
-    minWidth: scale(90),
+    minWidth: 90,
   },
   qtyInnerCompact: {
-    minWidth: scale(40),
+    minWidth: 40,
     justifyContent: "center",
   },
   qtyInput: {

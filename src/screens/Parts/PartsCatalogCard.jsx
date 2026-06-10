@@ -74,7 +74,7 @@ const PartsCatalogCard = ({
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
           <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-            <Icon name="information-circle-outline" size={30} color={"#222"} />
+            <Icon name="information-circle-outline" size={29} color={"#222"} />
           </Pressable>
           {product?.cost_method === "4" &&
             <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
