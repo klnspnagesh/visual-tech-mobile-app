@@ -65,6 +65,12 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   0
 );
 
+  useEffect(() => {
+    if (cartModalVisible && totalPartsCount === 0) {
+      setCartModalVisible(false);
+    }
+  }, [totalPartsCount, cartModalVisible]);
+
 
 const handleSerialPartdata = (partNumber, item) => {
   

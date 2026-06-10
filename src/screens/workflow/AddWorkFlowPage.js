@@ -103,6 +103,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { processStepInstructionAttachments } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import EquipmentSelectionModal from '../equipment/modals/EquipmentSelectionModal';
 import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorderWorkflows } from '../../services/EquipmentServices';
@@ -179,6 +180,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const [eqptInfoModalVisible, setEqptInfoModalVisible] = useState(false);
   const [selectedEquipInfo, setSelectedEquipInfo] = useState(null);
   const [shouldAutoOpenDropdown, setShouldAutoOpenDropdown] = useState(false);
+  const [collapsedItems, setCollapsedItems] = useState({});
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const dropdownCountsInitialized = useRef(false);
   const specificEquipWorkflowRef = useRef({});
@@ -553,13 +555,28 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             newWorkflowIds = response?.workflow?.workflowData?.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
-            resolve({ newWorkflowIds, hasErrors, response });
             if (response?.success) {
-                const result = await insertWorkflowData( 
+                const result = await insertWorkflowData(
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-                // resolve({ result, newWorkflowIds });
+                // Download attachments before resolving so batchUpdateWorkflows
+                // reads them from SQLite and populates the store automatically.
+                try {
+                  const newStepIds = [];
+                  for (const wf of (response?.workflow?.workflowData ?? [])) {
+                    for (const step of (wf?.Steps ?? [])) {
+                      const stepId = step?.workflow_step_id;
+                      if (stepId) {
+                        newStepIds.push({ workflow_step_id: stepId });
+                      }
+                    }
+                  }
+                  if (newStepIds.length > 0) {
+                    await processStepInstructionAttachments(newStepIds);
+                  }
+                } catch {}
+                resolve({ newWorkflowIds, hasErrors, response });
               } else {
               reject('Workflow API failed');
             }
@@ -1020,6 +1037,11 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
 
   const renderItem = ({ item, drag, isActive }) => {
+    const itemKey = item?.work_order_workflow_id || item?.uuid_id;
+    const isCollapsed = collapsedItems[itemKey] || false;
+    const toggleCollapsed = () =>
+      setCollapsedItems(prev => ({ ...prev, [itemKey]: !prev[itemKey] }));
+
     const hasWorkOrderId = !!item?.work_order_workflow_id;
     const isAttached =
       item?.isAttachContent ||
@@ -1096,7 +1118,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
-            <View style={styles.findByIdView}>
+            <Pressable style={styles.findByIdView} onPress={toggleCollapsed}>
               <Pressable
                 accessible={true}
                 accessibilityLabel={'workflowDelete'}
@@ -1106,16 +1128,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 <Icon
                   name="trash"
                   size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                  color={iconColor}
+                  // color={iconColor}
                   style={trashIconStyle}
                 />
               </Pressable>
-              {/* <View> */}
-                <Text key={labelText} style={labelStyle}>
+                <Text key={labelText} style={[labelStyle, {flex: 1}]}>
                   {labelText}
                 </Text>
-              {/* </View> */}
-            </View>
+            </Pressable>
             <View style={styles.inputNoteNoblur}>
 
                <View style={{width: 22, height: 22}}>
@@ -1154,14 +1174,14 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
                 </View>
             </View>
           </View>
-              {item?.note && (
+          {!isCollapsed && item?.note && (
             <View style={{padding:scale(4),paddingLeft: scale(6)}}>
               <Text style={WorkFlowStyles.labelText(fontSize)}>
                 {item?.note}
               </Text>
             </View>
           )}
-      {Object.keys(item?.selected_equipment || {}).length > 0 && (
+      {!isCollapsed && Object.keys(item?.selected_equipment || {}).length > 0 && (
         <View style={styles.equipCardContainer}>
           <View style={styles.equipCardInfo}>
             <Text style={styles.equipCardTitle(fontSize)}>

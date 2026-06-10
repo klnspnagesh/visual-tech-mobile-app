@@ -246,7 +246,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
 
               <ScrollView
-                style={isLandscape && { maxHeight: height * 0.75 }}
+                style={isLandscape && { maxHeight: height * 0.55 }}
                 keyboardShouldPersistTaps="handled"
               >
               <View style={[styles.body, isLandscape && styles.bodyLandscape]}>
@@ -297,23 +297,23 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 />
                 {errors.address && <Text style={styles.errorMsg}>{address.trim() === '' ? 'Address is required' : 'Address must be at least 5 characters'}</Text>}
 
-                <View style={styles.footer}>
-                  <DynamicButton
-                    title="Cancel"
-                    Icon={CloseSVGIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleClose}
-                  />
-                  <DynamicButton
-                    title="Save"
-                    Icon={SaveSVGIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleSave}
-                  />
-                </View>
-
               </View>
               </ScrollView>
+
+              <View style={styles.footer}>
+                <DynamicButton
+                  title="Cancel"
+                  Icon={CloseSVGIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleClose}
+                />
+                <DynamicButton
+                  title="Save"
+                  Icon={SaveSVGIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleSave}
+                />
+              </View>
             </View>
           </View>
         </SafeAreaView>
@@ -389,6 +389,8 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 18,
+    paddingHorizontal: scale(12),
+    paddingVertical: scale(10),
+    backgroundColor: Colors.white,
   },
 });
