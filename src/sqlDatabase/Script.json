@@ -56,6 +56,5 @@
   "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);",
 
    "CREATE TABLE IF NOT EXISTS workflow_folder(workflow_folder_data TEXT,sponsor_id INTEGER);"
-
   ]
 }

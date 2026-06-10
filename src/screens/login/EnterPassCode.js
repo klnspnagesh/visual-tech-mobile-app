@@ -40,8 +40,6 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { processStepInstructionAttachments } from '../../services/AttachmentServices';
-import { getWorkflowStepsWithAttachments, localdbStepSummary } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { setPrefrences, setToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
@@ -139,15 +137,9 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const getbackgroundDBdata=async ()=>{
-
  const res = await getModifiedWoByDate(0);
             await insertOrReplaceBulkObjects(res);
             await getAllTagMaintanceData();
-            try {
-              await localdbStepSummary();
-              const stepList = await getWorkflowStepsWithAttachments();
-              processStepInstructionAttachments(stepList);
-            } catch { }
   }
   const setZustandPreferences = async () => {
     const preferenceTypes = {
