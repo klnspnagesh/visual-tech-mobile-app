@@ -9,7 +9,7 @@ import {
 import Colors from '../../utils/Colors';
 import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
-import BarCodeIcon from '../../assets/Images/Qr_code.svg';
+import BarCodeIcon from '../../assets/Images/Bar_code_outline.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
@@ -79,9 +79,9 @@ const PartsCatalogCard = ({
           {product?.cost_method === "4" &&
             <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
               <BarCodeIcon
-                width={28}
-                height={28}
-                style={{ color: 'red' }}
+                width={24}
+                height={24}
+                style={{ marginTop:3}}
               />
             </Pressable>
           }

@@ -238,6 +238,9 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   // Fix (re-render): deps array added so handle is not recreated on every render
   useImperativeHandle(ref, () => ({
     removeItem: (id) => {
+      const origCur = originalCountsRef.current.get(id) ?? 0;
+      if (origCur <= 1) originalCountsRef.current.delete(id);
+      else originalCountsRef.current.set(id, origCur - 1);
       setItemCounts(prev => {
         const next = new Map(prev);
         const cur = next.get(id) ?? 0;
@@ -254,7 +257,13 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setItemCounts(newMap);
       originalCountsRef.current = new Map(newMap);
     },
-    hasUnsavedChanges: () => additionOrder.length > 0 || modifiedItems.size > 0,
+    hasUnsavedChanges: () => {
+      if (itemCounts.size !== originalCountsRef.current.size) return true;
+      for (const [id, count] of itemCounts) {
+        if (originalCountsRef.current.get(id) !== count) return true;
+      }
+      return false;
+    },
     discardChanges: () => {
       setItemCounts(new Map(originalCountsRef.current));
       setAdditionOrder([]);
@@ -263,7 +272,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setOpen(false);
       Keyboard.dismiss();
     },
-  }), [isLoading, allItems.length, fetchFolders, additionOrder, modifiedItems]);
+  }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems]);
 
   const handleSave = useCallback(() => {
     originalCountsRef.current = new Map(itemCounts);
