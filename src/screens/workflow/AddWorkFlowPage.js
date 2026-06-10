@@ -103,6 +103,7 @@ import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import WorkflowErrorAlert from './WorkflowErrorAlert';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { processStepInstructionAttachments } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import EquipmentSelectionModal from '../equipment/modals/EquipmentSelectionModal';
 import { addEquipmentForNewWorkorderWorkflows, updateEquipmentForExistedWorkorderWorkflows } from '../../services/EquipmentServices';
@@ -553,13 +554,28 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             newWorkflowIds = response?.workflow?.workflowData?.map(
               wf => wf.WoWorkflow?.work_order_workflow_id,
             );
-            resolve({ newWorkflowIds, hasErrors, response });
             if (response?.success) {
-                const result = await insertWorkflowData( 
+                const result = await insertWorkflowData(
                   response?.workflow?.workflowData,
                   response?.workflow?.workflowData,
                 );
-                // resolve({ result, newWorkflowIds });
+                // Download attachments before resolving so batchUpdateWorkflows
+                // reads them from SQLite and populates the store automatically.
+                try {
+                  const newStepIds = [];
+                  for (const wf of (response?.workflow?.workflowData ?? [])) {
+                    for (const step of (wf?.Steps ?? [])) {
+                      const stepId = step?.workflow_step_id;
+                      if (stepId) {
+                        newStepIds.push({ workflow_step_id: stepId });
+                      }
+                    }
+                  }
+                  if (newStepIds.length > 0) {
+                    await processStepInstructionAttachments(newStepIds);
+                  }
+                } catch {}
+                resolve({ newWorkflowIds, hasErrors, response });
               } else {
               reject('Workflow API failed');
             }
