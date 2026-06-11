@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text } from 'react-native';
+import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -13,10 +13,11 @@ import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import PartsTableView from './PartsTableView';
 
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
-  loadingMore }) => {
+  loadingMore,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -228,7 +229,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 ...partData,
                 [item?.serialNo]: {
                     ...partData?.[item?.serialNo],
-                    checked: item?.matched,
+                    isChecked: !item?.matched,
                     ...costObject
                 },
             },
@@ -369,6 +370,44 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         // }
     }
 
+    //  Only addition: show "hi" when grid mode is active
+if (viewMode === 'grid') {
+    return (
+        <View style={{ flex: 1 }}>
+            <PartsTableView
+                data={data}
+                RegistrycartCounter={cartCounter}
+                handleAddPress={handleAddPress}
+                handleIncrement={handleIncrement}
+                handleDecrement={handleDecrement}
+                handleManualChange={handleManualChange}
+                onDeletePress={onDeletePress}
+                editingPartNumber={editingPartNumber}
+                setEditingPartNumber={setEditingPartNumber}
+                navigateToPartsDetails={navigateToPartsDetails}
+                hasSearched={hasSearched}
+                isSearching={isSearching}
+                screenName={screenName}
+                onSerialCheck={handleSerialCheck}
+                partSerialChecksApiData={partSerialChecksApiData}
+                onEditCost={handleEditCost}
+            />
+            {partsDeleteModal && (
+                <ContactDeleteModal
+                    isDeleteModal={partsDeleteModal}
+                    closeModal={() => setPartsDeleteModal(false)}
+                    handleDeleteItem={onConfirmDeletePart}
+                    deleteText={'Are you sure you want to delete the Part?'}
+                    deleteProgress={deleteLoading}
+                    deleteButtonText={Strings.DELETE}
+                    deleteProgressButtonText={Strings.DELETING}
+                    deleteCartLoader={deleteLoading}
+                />
+            )}
+        </View>
+    );
+    }
+
     return (
         <>
             <SectionList
@@ -478,7 +517,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     )
 }
 
-export default PartsList
+export default React.memo(PartsList)
 
 const styles = StyleSheet.create({
     emptyText: {
@@ -487,6 +526,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: Colors.gray1,
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    },
+    gridContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     contantStyle: {
         marginTop: 10,

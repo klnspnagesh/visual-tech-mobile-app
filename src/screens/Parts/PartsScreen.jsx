@@ -7,7 +7,6 @@ import {
   Easing,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {
@@ -23,9 +22,10 @@ import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsList from './PartsList';
+import PartsSearch from './PartsSearch';
 
 const PartsScreen = ({ navigation, route }) => {
-  const { handleBulkDataCartCounter, cartCounter, partSerialChecksApiData } = useTabData();
+  const { handleBulkDataCartCounter, cartCounter, partSerialChecksApiData, partsViewMode, setPartsViewMode } = useTabData();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -35,7 +35,9 @@ const PartsScreen = ({ navigation, route }) => {
 const [hasSearched, setHasSearched] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false); 
+  const viewMode = partsViewMode;
+  const setViewMode = setPartsViewMode;
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
@@ -70,8 +72,8 @@ const [hasSearched, setHasSearched] = useState(false);
         isChange: false,
         costMethod: item.cost_method || '',
       };
+      }
       return acc;
-    }
     }, {});
     // handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
@@ -165,21 +167,21 @@ const searchFilterFunction = useCallback((text) => {
 
   }, []);
 
-  const handleBarcodeScanned = async (barcode) => {
+  const handleBarcodeScanned = useCallback(async (barcode) => {
     setPage(1);
     setHasMore(true);
     getPartsList(barcode, 1);
     setSearch(barcode);
-  };
+  }, []);
 
   // ✅ load more
-const loadMore = () => {
-  if (Loading || loadingMore || !hasMore) return;
+  const loadMore = useCallback(() => {
+    if (Loading || loadingMore || !hasMore) return;
 
-  const nextPage = page + 1;
-  setPage(nextPage);
-  getPartsList(search, nextPage);
-};
+    const nextPage = page + 1;
+    setPage(nextPage);
+    getPartsList(search, nextPage);
+  }, [Loading, loadingMore, hasMore, page, search]);
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -196,20 +198,12 @@ const loadMore = () => {
         disableSave={disableSave}
       />
       <View style={styles.searchView}>
-        <Search
+        {/*  Pass viewMode and setViewMode down to PartsSearch */}
+        <PartsSearch
           onChangeText={searchFilterFunction}
           value={search}
-          placeholder={Strings.CatalogSearch}
-          borderWidth={1}
-          borderColor={Colors.gray4}
-          elevation={5}
-          width={'100%'}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.white}
-          inputStyle={styles.containerStyle}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
         />
       </View>
 
@@ -223,6 +217,7 @@ const loadMore = () => {
   hasSearched={hasSearched}
           loadMore={loadMore}        
           loadingMore={loadingMore} 
+            viewMode={viewMode}
         />
         {Loading && (
           <View style={[StyleSheet.absoluteFillObject, styles.loaderContainer]}>
@@ -236,8 +231,8 @@ const loadMore = () => {
 
       {filterModal && (
         <PartsFilterModal
-          filterModal={filterModal}
-          setfilterModal={setfilterModal}
+          visible={filterModal}
+          onClose={() => setfilterModal(false)}
         />
       )}
     </View>
@@ -272,7 +267,7 @@ const styles = StyleSheet.create({
   searchView: {
     marginTop: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 7,
+    paddingHorizontal: 10,
   },
   contantStyle: {
     marginTop: 10,

@@ -5,22 +5,94 @@ import {
   View,
   Pressable,
 } from 'react-native';
+import { Checkbox } from 'react-native-paper';
 import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../utils/Responsive';
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  handleManualChange, onDeletePress, value, item, disable,setEditingPartNumber,editingPartNumber   }) => {
+
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description }) => {
+
+  if (isSerialPart) {
+    return (
+      <View style={[styles.container, containerStyle]}>
+        <View style={[styles.serialFloating, floatingStyle]}>
+          {serialData.map((serialItem, idx) => (
+            <View
+              key={serialItem.serialNo ?? idx}
+              style={[styles.serialCheckRow, idx < serialData.length - 1 && styles.serialCheckRowBorder]}
+            >
+              <Checkbox
+                color={Colors.blue7}
+                uncheckedColor="#dcdcdc"
+                status={serialItem.matched ? 'checked' : 'unchecked'}
+                onPress={() => onSerialCheck?.(serialItem, partNumber, costMethod, description)}
+              />
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <View style={styles.floatingContainer}>
+    <View style={[styles.container, containerStyle]}>
+      <View style={[styles.floatingContainer, floatingStyle]}>
 
           {value === 0 && editingPartNumber !== item.part_number ? (
             <Pressable
               disabled={disable}
-              onPress={()=>handleAddPress(item)} 
-                style={styles.animatedWrapper}>
-              <Icon name="add" size={24} color={Colors.white}  />
+              onPress={() => handleAddPress(item)}
+              style={styles.animatedWrapper}>
+              <Icon name="add" size={24} color={Colors.white} />
             </Pressable>
+          ) : vertical ? (
+            <View style={styles.verticalLayout}>
+              <View style={styles.deleteContainerVertical}>
+                <Pressable
+                  onPress={() => onDeletePress(item)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Icon name="trash-outline" size={20} color={Colors.black} />
+                </Pressable>
+              </View>
+              <View style={[styles.qtyInner, disable && styles.qtyInnerCompact]}>
+                {!disable && (
+                  <Pressable
+                    onPress={() => handleDecrement(item)}
+                    style={styles.qtyButtonFull}
+                    hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+                  >
+                    <Icon name="remove" size={22} color={Colors.blue7} />
+                  </Pressable>
+                )}
+                <TextInput
+                  style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
+                  value={value?.toString()}
+                  onChangeText={(text) => handleManualChange(item, text)}
+                  keyboardType="number-pad"
+                  maxLength={4}
+                  returnKeyType="done"
+                  editable={!disable}
+                  onFocus={() => setEditingPartNumber(item.part_number)}
+                  onBlur={() => {
+                    setEditingPartNumber(null);
+                    if (!value) {
+                      handleManualChange(item, '0');
+                    }
+                  }}
+                />
+                {!disable && (
+                  <Pressable
+                    onPress={() => handleIncrement(item)}
+                    style={styles.qtyButtonFull}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Icon name="add" size={22} color={Colors.blue7} />
+                  </Pressable>
+                )}
+              </View>
+            </View>
           ) : (
             <View style={{flexDirection:'row'}}>
               <View style={styles.deleteContainer}>
@@ -54,7 +126,6 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement,  ha
                   onFocus={() => setEditingPartNumber(item.part_number)}
                   onBlur={() => {
                     setEditingPartNumber(null);
- 
                     if (!value) {
                       handleManualChange(item, '0');
                     }
@@ -88,6 +159,19 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
   },
+  serialFloating: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  serialCheckRow: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: scale(4),
+  },
+  serialCheckRowBorder: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#dcdcdc',
+  },
   animatedWrapper: {
     overflow: 'hidden',
     justifyContent: JustifyContentProps.CONTENTCENTER,
@@ -97,7 +181,19 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     backgroundColor: Colors.blue7,
     borderColor: "transparent",
-    // borderWidth: 1.5,
+  },
+  verticalLayout: {
+    flexDirection:'row',
+    alignItems: 'center',
+    gap: scale(4),
+  },
+  deleteContainerVertical: {
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: scale(4),
+    borderRadius: 10,
+    borderColor: Colors.blue7,
   },
   qtyInner: {
     flexDirection: "row",
@@ -107,14 +203,12 @@ const styles = StyleSheet.create({
     borderRadius:10,
     borderColor: Colors.blue7,
     borderWidth: 1.5,
-    minWidth: 90,
+    minWidth: 75,
   },
   qtyInnerCompact: {
-    minWidth: 40,
     justifyContent: "center",
   },
   qtyInput: {
-    // width: 32,
     textAlign: 'center',
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
@@ -131,9 +225,9 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal:2,
   },
-   deleteContainer: {
+  deleteContainer: {
     borderWidth: 1.5,
-    marginRight: scale(8),
+    marginRight: 8,
     justifyContent: 'center',
     alignItems: 'center',
     padding: scale(4),

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { SectionList, StyleSheet, Text } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -13,9 +13,10 @@ import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import PartsTableView from './PartsTableView';
 
 
-const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave }) => {
+const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -363,6 +364,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     return (
         <>
+          {viewMode === 'list' ? (
             <SectionList
                 sections={data}
                 renderSectionHeader={({ section }) => (
@@ -407,6 +409,29 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                     <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
                 )}
             />
+          ): (
+                    data?.length === 0 ? (
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>
+                                {screenName === "Registry" ? "No cart items" : "No Parts Found"}
+                            </Text>
+                        </View>
+                    ) : (
+                        <PartsTableView
+                            data={data}
+                            RegistrycartCounter={RegistrycartCounter}
+                            handleIncrement={handleIncrement}
+                            handleDecrement={handleDecrement}
+                            handleAddPress={handleAddPress}
+                            handleManualChange={handleManualChange}
+                            onDeletePress={onDeletePress}
+                            editingPartNumber={editingPartNumber}
+                            setEditingPartNumber={setEditingPartNumber}
+                            navigateToPartsDetails={navigateToPartsDetails}
+                            counterKeyField="line_item_id"
+                        />
+  )
+          )}
             {barcodeScannerVisible && (<BarcodeScanner
                 visible={barcodeScannerVisible}
                 onClose={handleCloseScanner}
@@ -445,4 +470,10 @@ const styles = StyleSheet.create({
         alignSelf: alignProps.SELFCENTER,
         paddingBottom: 20,
     },
+    emptyContainer: {
+  flex: 1,
+//   justifyContent: 'center',
+//   alignItems: 'center',
+  marginTop: 20,
+},
 });

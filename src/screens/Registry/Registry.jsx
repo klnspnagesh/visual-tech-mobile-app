@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import CartIcon from '../../assets/Images/Cart.svg';
+import ListIcon from '../../assets/Images/RowView.svg';
+import GridIcon from '../../assets/Images/TableView.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
@@ -20,15 +22,14 @@ import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
-// import PartsList from '../Parts/PartsList';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { scale } from '../../utils/Responsive';
+import { registry_test_ids } from '../../utils/AutomationTestId';
 
 const Registry = ({ navigation, route }) => {
-  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter } = useTabData()
+  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = useTabData()
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const { iconSize } = useFontSize();
@@ -45,6 +46,8 @@ const Registry = ({ navigation, route }) => {
   const [saveLoading, setSaveLoading] = useState(false)
   const [disableSave, setDisableSave] = useState(false);
   const [hideSaveIcon, setHideSaveIcon] = useState(false)
+  const viewMode = partsViewMode;
+  const setViewMode = setPartsViewMode;
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -154,7 +157,7 @@ const prepopulateCart = (apiData) => {
 
 
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
-    (acc, curr) => acc + curr?.count,
+    (acc, curr) => acc + (curr?.count || 0),
     0
   );
 
@@ -228,7 +231,7 @@ const handleSerialPartdata = (lineItemId, item) => {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 
-  Object.entries(RegistrypartSerialChecksApiData?.[lineItemId]).forEach(([serialNo, value]) => {
+  Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
     
     const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost  };
     if (value) {
@@ -249,6 +252,29 @@ const handleSerialPartdata = (lineItemId, item) => {
   }
 }
 
+
+  const renderViewToggle = () => (
+    <View style={styles.viewToggle}>
+      <Pressable
+        testID={registry_test_ids.registry_list}
+        accessible={true}
+        accessibilityLabel={registry_test_ids.registry_list}
+        onPress={() => setViewMode('list')}
+        style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
+      >
+        <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
+      </Pressable>
+      <Pressable
+       testID={registry_test_ids.registry_grid}
+       accessible={true}
+       accessibilityLabel={registry_test_ids.registry_grid}
+        onPress={() => setViewMode('grid')}
+        style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
+      >
+        <GridIcon width={24} height={24} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
+      </Pressable>
+    </View>
+  );
 
       const onRefresh =  () => {
   setIsRefresh(true);
@@ -280,17 +306,18 @@ useEffect(()=>{
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-        {hideSaveIcon && (
-  <Pressable onPress={handleSave}>
-    {saveLoading ? (
-      <ActivityIndicator size="small" color={Colors.blue7} />
-    ) : (
-      <SaveIcon width={26} height={26} />
-    )}
-  </Pressable>
-)}
+
+       
+        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center' }}>
+
+          {renderViewToggle()}
+          {hideSaveIcon && (
             <Pressable
+              onPress={handleSave}>
+              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
+            </Pressable>
+          )}
+          <Pressable
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>
@@ -304,6 +331,7 @@ useEffect(()=>{
         onRefresh={onRefresh}
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
+        viewMode={viewMode} 
         />
 
       
@@ -333,6 +361,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     // padding: 10,
+    // paddingHorizontal:scale(4),    paddingHorizontal:scale(4),
     backgroundColor: Colors.INWHITE,
     // marginTop:32
   },
@@ -340,8 +369,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal:scale(8),
-    marginTop:scale(4),
+    paddingHorizontal:8,
+    marginTop:4,
   },
   headerLeft: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -356,6 +385,29 @@ const styles = StyleSheet.create({
   addButton: {
     borderRadius: 20,
   },
-  emptyCartText:{ fontSize: 16, color: '#666' },
-  emptyCartContainer:{ flex:1,justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER }
+  toggleBtn: {
+  width: 38,
+  height: 36,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 6,
+  backgroundColor: 'transparent',
+},
+
+toggleBtnActive: {
+  backgroundColor: Colors.white,
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.12,
+  shadowRadius: 2,
+  elevation: 2,
+},
+
+viewToggle: {
+  flexDirection: 'row',
+  backgroundColor: '#E0E0E0',
+  borderRadius: 8,
+  padding: 3,
+  gap: 2,
+},
 });
