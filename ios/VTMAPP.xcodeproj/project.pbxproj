@@ -141,6 +141,7 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				EE126133D58C0468C0C75F46 /* [CP] Embed Pods Frameworks */,
 				8DBE67209ECD33615384EA9D /* [CP] Copy Pods Resources */,
+				AA11BB22CC33DD44EE55FF66 /* Set Version from .env */,
 			);
 			buildRules = (
 			);
@@ -251,14 +252,33 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-resources.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		AA11BB22CC33DD44EE55FF66 /* Set Version from .env */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/../.env",
+			);
+			name = "Set Version from .env";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\nENV_FILE=\"$SRCROOT/../.env\"\nif [ ! -f \"$ENV_FILE\" ]; then\n  echo \"warning: .env not found at $ENV_FILE, skipping version injection\"\n  exit 0\nfi\nVERSION=$(grep '^VERSION=' \"$ENV_FILE\" | head -n1 | cut -d '=' -f2 | tr -d ' \"\\r')\nif [ -z \"$VERSION\" ]; then\n  echo \"warning: VERSION not set in .env, skipping version injection\"\n  exit 0\nfi\nINFO_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleShortVersionString $VERSION\" \"$INFO_PLIST\"\necho \"Set CFBundleShortVersionString to $VERSION\"\n";
 		};
 		EE126133D58C0468C0C75F46 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -268,9 +288,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-VTMAPP/Pods-VTMAPP-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -300,7 +324,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
@@ -335,7 +359,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				INFOPLIST_FILE = VTMAPP/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
@@ -443,10 +467,7 @@
 					"-DFOLLY_MOBILE=1",
 					"-DFOLLY_USE_LIBCPP=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -464,7 +485,7 @@
 				CODE_SIGN_ENTITLEMENTS = VTMAPP/VTMAPP.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = YWUX229LS4;
 				ENABLE_BITCODE = NO;
 				EXCLUDED_ARCHS = "";
@@ -807,10 +828,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -879,10 +897,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;

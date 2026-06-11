@@ -113,6 +113,14 @@ const WorkflowNoteItem = ({
     setNotesHistoryModalVisible(false);
   };
 
+  const extractDescription = raw => {
+    if (!raw) return raw;
+    const match = raw.match(/^\["([\s\S]*)"(?:\s*\|[\s\S]*)?\]$/);
+    return match ? match[1] : raw;
+  };
+
+  const extractedNote = extractDescription(item?.note || item?.content)
+
   return (
     <>
       <View
@@ -198,21 +206,21 @@ const WorkflowNoteItem = ({
           {notesViewExpanded === true && (
             <View style={styles.custContentView}>
               <View style={WoDetailsStyles.NotesDetailMainView}>
-                {item?.content ? (
+                {extractedNote ? (
                   numberOfLinesTwo ? (
                     <Text
                       style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   ) : (
                     <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   )
                 ) : (
                   <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                    {item?.note}
+                    {extractedNote}
                   </Text>
                 )}
               </View>
@@ -239,7 +247,7 @@ const WorkflowNoteItem = ({
       {noteDeleteModal && (<WorkflowNoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        content={item?.content || item?.note}
+        content={extractedNote}
         navigation={navigation}
         onClose={handleCloseModal}
         referenceId={item?.reference_id}

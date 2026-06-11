@@ -155,6 +155,13 @@ useEffect(() => {
   fetchUser();
 }, [userDetailsObj]);
 
+  const extractDescription = raw => {
+    if (!raw) return raw;
+    const match = raw.match(/^\["([\s\S]*)"(?:\s*\|[\s\S]*)?\]$/);
+    return match ? match[1] : raw;
+  };
+  const extractedNote = extractDescription(item?.note || item?.content)
+
   return (
     <View>
       <View
@@ -242,7 +249,7 @@ useEffect(() => {
                         fontSize,
                         orientation,
                       )}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   ) : (
                     <Text
@@ -250,7 +257,7 @@ useEffect(() => {
                         fontSize,
                         orientation,
                       )}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   )
                 ) : numberOfLinesTwo === true ? (
@@ -259,7 +266,7 @@ useEffect(() => {
                       fontSize,
                       orientation,
                     )}>
-                    {item?.note}
+                    {extractedNote}
                   </Text>
                 ) : (
                   <Text
@@ -267,7 +274,7 @@ useEffect(() => {
                       fontSize,
                       orientation,
                     )}>
-                    {item?.note}
+                    {extractedNote}
                   </Text>
                 )}
               </View>
@@ -302,7 +309,7 @@ useEffect(() => {
           when={when}
           owner={item?.owner}
           noteId={item?.note_id}
-          content={item?.note}
+          content={extractedNote}
           navigation={navigation}
           params={params}
           onClose={handleCloseModal}

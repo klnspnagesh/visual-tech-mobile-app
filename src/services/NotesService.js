@@ -8,6 +8,7 @@ import {
   referenceType,
   tableName,
   transactionType,
+  notesTagsTypes,
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import {
@@ -25,6 +26,7 @@ import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import {MathTruncHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
+import { updateWoColumnsBasedOnNote } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -139,7 +141,11 @@ export const addWorkFlowNotesAsync = async (
         ];
 
         insertOrUpdateNotesToDb(InputNoteitem, identifier, customerId);
-        
+        const refType = resJson?.data?.notesResponse?.reference_type
+        const woId = resJson?.data?.notesResponse?.work_order_id
+        if (refType === notesTagsTypes.work_order || refType === notesTagsTypes.work_order_workflow_step) {
+          await updateWoColumnsBasedOnNote(resJson?.data?.notesResponse, woId);
+        }
       }else{
          await insertTransactionFromObject(transaction_object, null, isConnected);
       }
@@ -160,6 +166,11 @@ export const addWorkFlowNotesAsync = async (
         MathTruncHandler(referenceId),
         user_details
       );
+
+        const woId = res?.data?.notesResponse?.workorder_id
+        if (ReferenceType == notesTagsTypes.work_order || ReferenceType == notesTagsTypes.work_order_workflow_step) {
+          await updateWoColumnsBasedOnNote(res?.data?.notesResponse, woId);
+        }
       return res;
     }
   } catch (error) {
@@ -187,6 +198,7 @@ export const offlinenote = async (
           modified_date: new Date().toISOString(),
           note: inpObj.content,
           title: inpObj.title,
+          type: inpObj?.type || '',
           transId: transId[0]?.transaction_id,
           uuid_id: uuid,
           reference_id: referenceId,
@@ -212,6 +224,7 @@ export const offlinenote = async (
             note_id: res[0]?.note_id,
             modified_date: res[0]?.modified_date,
             title: res[0]?.title,
+            type: res[0]?.type,
             uuid_id: res[0]?.uuid_id,
             workorder_id: res[0]?.workorder_id,
             reference_type: res[0]?.reference_type,
@@ -451,4 +464,54 @@ export const getNotesBasedOnIds = async (
   } catch (error) {
     // Handle error if needed
   }
+};
+
+export const getNotesTypes = async () => {
+  try {
+    const headers = {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `Bearer ${getToken()}`,
+    };
+      const url =
+       Environment.middleWareUrl +
+       `/Maintenance/Type/List`;
+
+    const response = await fetch(url, {
+      method: APIMETHODS.GET,
+      headers: headers,
+    });
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json();
+    return responseData;
+  } catch (error) {
+    // Handle error if needed
+  }
+};
+
+export const getSelectedNoteTypeFromDb = async (noteId, refId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT type FROM note WHERE note_id = ? AND reference_id = ?`,
+        [noteId, refId],
+        async (_, {rows}) => {
+
+          if(rows?.length > 0){
+            const data = await rows.raw()
+            const type = data[0]?.type
+            resolve(type)
+          } else{
+            resolve("")
+          }
+        },
+        (_, error) => {
+          reject(error);
+        },
+      );
+    });
+  });
 };
