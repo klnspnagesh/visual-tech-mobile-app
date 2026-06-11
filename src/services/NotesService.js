@@ -24,7 +24,7 @@ import {
 import {UpdateTransactionTransactionUploader} from './DbInteractor';
 import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
-import {MathTruncHandler} from '../components/MathTruncHandler';
+import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import { updateWoColumnsBasedOnNote } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
@@ -136,6 +136,7 @@ export const addWorkFlowNotesAsync = async (
             modified_date: resJson?.data?.notesResponse?.modified_date,
             transId: transactionId,
             note_id: resJson?.data?.notesResponse?.note_id,
+            sub_reference_id: resJson?.data?.notesResponse?.sub_reference_id,
             userDetails: JSON.stringify(resJson?.data?.notesResponse?.userDetails),
           },
         ];
@@ -191,6 +192,11 @@ export const offlinenote = async (
 ) => {
   return new Promise(async (resolve, reject) => {
     try {
+      const isNoteEdit = id !== 0 && id !== undefined && id !== null;
+      let noteobject;
+      if(isNoteEdit){
+        noteobject = await getSelectedNoteTypeFromDb(id, referenceId);
+      }
       const InputNoteitem = [
         {
           id: uuid,
@@ -204,8 +210,9 @@ export const offlinenote = async (
           reference_id: referenceId,
           reference_type: referenceType,
           transaction_id: transId,
-          note_id: id !== 0 && id !== undefined && id !== null ? id : uuid,
-          userDetails: JSON.stringify(userDetails)
+          note_id: isNoteEdit ? id : uuid,
+          userDetails: JSON.stringify(userDetails),
+          sub_reference_id: isNoteEdit ? noteobject?.sub_reference_id : uuid,
         },
       ];
 
@@ -497,15 +504,14 @@ export const getSelectedNoteTypeFromDb = async (noteId, refId) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT type FROM note WHERE note_id = ? AND reference_id = ?`,
-        [noteId, refId],
+        [MathTruncStringHandler(noteId), MathTruncStringHandler(refId)],
         async (_, {rows}) => {
 
           if(rows?.length > 0){
             const data = await rows.raw()
-            const type = data[0]?.type
-            resolve(type)
+            resolve(data[0])
           } else{
-            resolve("")
+            resolve({})
           }
         },
         (_, error) => {

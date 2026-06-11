@@ -1264,7 +1264,6 @@ export const updateWoColumnsBasedOnNote = async (noteObj, workOrderId) => {
 
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
-        // Step 1: Get current work_order row
         tx.executeSql(
           'SELECT * FROM work_order WHERE work_order_id = ?',
           [MathTruncStringHandler(workOrderId)],
@@ -1276,28 +1275,30 @@ export const updateWoColumnsBasedOnNote = async (noteObj, workOrderId) => {
             }
 
             const existingValue = workOrder[columnToUpdate] || '';
-            // Step 2: Check if note_id already exists in the column
-            const noteIdTag = `id : ${noteObj?.note_id}`;
-            const noteIdExists = existingValue.includes(noteIdTag);
-            let updatedValue;
-            const newEntry = `${noteObj?.note} | id : ${noteObj?.note_id}`;
 
-            if (noteIdExists) {
-              const regex = new RegExp(`[^\\n]*\\|\\s*id\\s*:\\s*${noteObj?.note_id}`);
-              updatedValue = existingValue.replace(regex, newEntry).replace(/\n+/g, ' ').trim();
+            // Check if sub_reference_id already exists
+            const subRefTag = `${noteObj?.sub_reference_id} [`;
+            const subRefExists = existingValue.includes(subRefTag);
+
+            const newEntry = `${noteObj?.sub_reference_id} ${noteObj?.note}`;
+            let updatedValue;
+
+            if (subRefExists) {
+              const regex = new RegExp(
+                `${noteObj?.sub_reference_id}\\s\\[[^\\]]*\\]`
+              );
+              updatedValue = existingValue.replace(regex, newEntry).trim();
             } else {
               updatedValue = existingValue
                 ? `${existingValue} ${newEntry}`
                 : newEntry;
             }
 
-            // Step 3: Update the column
             tx.executeSql(
               `UPDATE work_order SET ${columnToUpdate} = ? WHERE work_order_id = ?`,
               [updatedValue, MathTruncStringHandler(workOrderId)],
-              (_, result) =>{
-                if(result?.rowsAffected > 0){
-                  // Step 4: look up the assignment id(s) for this work order
+              (_, result) => {
+                if (result?.rowsAffected > 0) {
                   tx.executeSql(
                     'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
                     [MathTruncStringHandler(workOrderId)],

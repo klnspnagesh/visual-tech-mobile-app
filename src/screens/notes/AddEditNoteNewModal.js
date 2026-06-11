@@ -176,8 +176,8 @@ const AddEditNoteNewModal = React.memo(({
       setSelectedTypeValue(item?.type || '')
     } else {
       const storedType = await getSelectedNoteTypeFromDb(item?.note_id || item?.id, item?.reference_id);
-      setSelectedTypeValue(storedType || '')
-      setExistedNoteType(storedType || '');
+      setSelectedTypeValue(storedType?.type || '')
+      setExistedNoteType(storedType?.type || '');
     }
   }
 

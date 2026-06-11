@@ -1568,6 +1568,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
                     requestUrl,
                     clientId,
                     transaction_data,
+                    transData?.transaction_id,
                   ),
                 );
               }
@@ -1730,13 +1731,14 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
   requestUrl,
   clientId,
   transaction_data,
+  transaction_id,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'step complete'`,
-          [transaction_data, requestUrl, clientId],
+          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'step complete' AND transaction_id = ?`,
+          [transaction_data, requestUrl, clientId, transaction_id],
           (_, results) => {
             resolve(results);
           },
@@ -2462,6 +2464,7 @@ const getUnsyncStepComplete = async (clientUuid, serverId) => {
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 );
               } else {
                 continue; // Skip this iteration
