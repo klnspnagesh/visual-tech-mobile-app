@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { SectionList, StyleSheet, Text } from 'react-native';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -13,9 +13,10 @@ import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import PartsTableView from './PartsTableView';
 
 
-const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave }) => {
+const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
@@ -45,12 +46,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
 
     const handleIncrement = (item) =>
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: item.cost_method });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? '') });
 
     const handleDecrement = (item) =>
         RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? '') });
 
     const deleteApiCallHandler = async (item) => {
         const delObj = {
@@ -93,7 +94,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             operation: 'ADD',
             description: item.description,
             isChange: true,
-            costMethod: item.cost_method,
+            costMethod: String(item.cost_method ?? ''),
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -103,7 +104,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: 0,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
             });
         }
 
@@ -114,7 +115,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: num,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
             });
         }
     };
@@ -125,33 +126,34 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     };
 
     const handleSerialCheck = async (item, partNumber, costMethod) => {
-        const isEnterTotalCost = costMethod === "7" && !item.matched;
+        const strCostMethod = String(costMethod ?? '');
+        const isEnterTotalCost = strCostMethod === "7" && !item.matched;
 
-        if(costMethod !== "7" ) {
+        if(strCostMethod !== "7" ) {
         await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod)
+        await cartHandler(item, partNumber, strCostMethod)
         await serialCheck(item, partNumber)
     }
-    if(costMethod === "7" && !item.matched) {
-        
+    if(strCostMethod === "7" && !item.matched) {
+
             await stateUpdateHandler(item, partNumber);
-            // await cartHandler(item, partNumber, costMethod)
+            // await cartHandler(item, partNumber, strCostMethod)
             RegistrySetCartCounter({
             lineItemId: partNumber,
             operation: 'ADD',
             // description: item.description,
             isChange: true,
-            costMethod: costMethod,
+            costMethod: strCostMethod,
         });
             await serialCheck(item, partNumber, isEnterTotalCost)
         }
-    if(costMethod === "7" && item.matched) {
+    if(strCostMethod === "7" && item.matched) {
             await stateUpdateHandler(item, partNumber);
             RegistrySetCartCounter({
             lineItemId: partNumber,
             operation: 'DEC',
             isChange: true,
-            costMethod: costMethod,
+            costMethod: strCostMethod,
         });
             await serialCheck(item, partNumber)
         }
@@ -184,7 +186,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 section.line_item_id === partNumber
                     ? {
                           ...section,
-                          data: section.data.map(serialItem =>
+                          data: (section.data || []).map(serialItem =>
                               serialItem.serialNo === item.serialNo
                                   ? { ...serialItem, matched: !serialItem.matched }
                                   : serialItem
@@ -349,7 +351,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                     data.line_item_id === section?.line_item_id
                         ? {
                                 ...data,
-                                data: data.data.map(serialItem =>
+                                data: (data.data || []).map(serialItem =>
                                     serialItem.serialNo === item.serialNo
                                         ? { ...serialItem, matched: Number(cost) > 0 }
                                         : serialItem
@@ -363,6 +365,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     return (
         <>
+          {viewMode === 'list' ? (
             <SectionList
                 sections={data}
                 renderSectionHeader={({ section }) => (
@@ -383,7 +386,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         navigateToPartsDetails={navigateToPartsDetails}
                         onToggleSerialParts={() => onToggleSerialParts({partNumber: section?.line_item_id, isSerialExist:section?.data?.length > 0 })}
                         isSerialOpen={toggleSerialsParts[section?.line_item_id]}
-                        disbleToggleSerialParts={section?.data?.length < 1}
+                        disbleToggleSerialParts={!(section?.data?.length > 0)}
                         screenName={screenName}
                         editingPartNumber={editingPartNumber}
                         setEditingPartNumber={setEditingPartNumber}
@@ -407,6 +410,33 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                     <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
                 )}
             />
+          ): (
+                    data?.length === 0 ? (
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>
+                                {screenName === "Registry" ? "No cart items" : "No Parts Found"}
+                            </Text>
+                        </View>
+                    ) : (
+                        <PartsTableView
+                            data={data}
+                            RegistrycartCounter={RegistrycartCounter}
+                            handleIncrement={handleIncrement}
+                            handleDecrement={handleDecrement}
+                            handleAddPress={handleAddPress}
+                            handleManualChange={handleManualChange}
+                            onDeletePress={onDeletePress}
+                            editingPartNumber={editingPartNumber}
+                            setEditingPartNumber={setEditingPartNumber}
+                            navigateToPartsDetails={navigateToPartsDetails}
+                            counterKeyField="line_item_id"
+                            onSerialCheck={handleSerialCheck}
+                            partSerialChecksApiData={RegistrypartSerialChecksApiData}
+                            onEditCost={handleEditCost}
+                            screenName={screenName}
+                        />
+  )
+          )}
             {barcodeScannerVisible && (<BarcodeScanner
                 visible={barcodeScannerVisible}
                 onClose={handleCloseScanner}
@@ -445,4 +475,10 @@ const styles = StyleSheet.create({
         alignSelf: alignProps.SELFCENTER,
         paddingBottom: 20,
     },
+    emptyContainer: {
+  flex: 1,
+//   justifyContent: 'center',
+//   alignItems: 'center',
+  marginTop: 20,
+},
 });

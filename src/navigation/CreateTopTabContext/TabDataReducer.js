@@ -30,7 +30,8 @@ eqptScanLoading:false,
 cartCounter:{},
 partSerialChecksApiData:{},
 RegistrycartCounter:{},
-RegistrypartSerialChecksApiData:{}
+RegistrypartSerialChecksApiData:{},
+partsViewMode: 'list',
 }
 
 
@@ -239,6 +240,9 @@ export const tabDataReducer = (state, action) => {
           : action.payload;
       return { ...state, RegistrypartSerialChecksApiData: registryUpdatedData };
     
+
+    case 'SET_PARTS_VIEW_MODE':
+      return { ...state, partsViewMode: action.payload };
 
     default:
       return state;

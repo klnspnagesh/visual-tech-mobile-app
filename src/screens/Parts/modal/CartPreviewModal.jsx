@@ -20,9 +20,10 @@ import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
+import SerialCatalogCard from '../SerialCatalogCard';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter } = useTabData();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData } = useTabData();
   const [search, setSearch] = useState('');
   const [partslogo, setPartslogo] = useState(null);
   const [editingPartNumber, setEditingPartNumber] = useState(null);
@@ -84,9 +85,48 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     [handleBulkDataCartCounter]
   );
 
+  const handleSerialToggle = useCallback((serialNo, partNumber, costMethod) => {
+    const isCurrentlyChecked = partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
+    setPartSerialChecksApiData(prev => {
+      const partData = prev?.[partNumber] || {};
+      if (isCurrentlyChecked) {
+        const updatedPart = { ...partData };
+        delete updatedPart[serialNo];
+        if (Object.keys(updatedPart).length === 0) {
+          const updated = { ...prev };
+          delete updated[partNumber];
+          return updated;
+        }
+        return { ...prev, [partNumber]: updatedPart };
+      }
+      return { ...prev, [partNumber]: { ...partData, [serialNo]: { ...partData[serialNo], isChecked: true } } };
+    });
+    setCartCounter({
+      part_number: partNumber,
+      operation: isCurrentlyChecked ? 'DEC' : 'INC',
+      isChange: true,
+      costMethod,
+    });
+  }, [partSerialChecksApiData, setPartSerialChecksApiData, setCartCounter]);
+
+  const handleSerialCostEdit = useCallback((cost, serialNo, partNumber) => {
+    setPartSerialChecksApiData(prev => ({
+      ...prev,
+      [partNumber]: {
+        ...prev?.[partNumber],
+        [serialNo]: {
+          ...prev?.[partNumber]?.[serialNo],
+          isChecked: Number(cost) > 0,
+          cost,
+        },
+      },
+    }));
+  }, [setPartSerialChecksApiData]);
+
   const renderItem = useCallback(({ item }) => {
     const price = ((item.net_price ?? 0) * item.count).toFixed(2);
     const stock = item.quantity_on_hand;
+    const serialEntries = Object.entries(partSerialChecksApiData?.[item.part_number] ?? {});
 
     return (
       <View style={styles.itemCard}>
@@ -130,9 +170,27 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             </View>
           </View>
         </View>
+        {serialEntries.length > 0 && (
+          <View style={styles.serialContainer}>
+            {serialEntries.map(([serialNo, data], index) => (
+              <SerialCatalogCard
+                key={serialNo}
+                serialNo={serialNo}
+                isLastItem={index === serialEntries.length - 1}
+                checked={data?.isChecked}
+                cost={data?.cost}
+                editCost={data?.cost ?? ''}
+                onPress={() => handleSerialToggle(serialNo, item.part_number, item.costMethod)}
+                onChangeText={(cost) => handleSerialCostEdit(cost, serialNo, item.part_number)}
+                costMethod={item.costMethod}
+                costErrorMsg={data?.errorMsg}
+              />
+            ))}
+          </View>
+        )}
       </View>
     );
-  }, [partslogo, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber]);
+  }, [partslogo, partSerialChecksApiData, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber, handleSerialToggle, handleSerialCostEdit]);
 
   return (
     <Modal
@@ -428,5 +486,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     height: 42,
     marginTop: 2,
+  },
+
+  serialContainer: {
+    marginTop: scale(8),
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    paddingTop: scale(6),
+    borderWidth: 0.5,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    overflow: 'hidden',
   },
 });

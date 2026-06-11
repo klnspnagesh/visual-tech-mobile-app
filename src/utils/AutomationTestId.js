@@ -220,3 +220,9 @@ export const update_modal_test_ids = {
 navigate_to: 'navigate_to',
 cancel:'cancel',
 }
+
+
+export const registry_test_ids = {
+  registry_list: 'registry_list',
+  registry_grid: 'registry_grid',
+};

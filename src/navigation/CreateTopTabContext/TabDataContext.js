@@ -200,6 +200,10 @@ const setcontactDisplayObj = contactDisplayObj => {
     dispatch({type:"REGISTRY_SET_PART_SERIAL_CHECKS_API_DATA", payload})
   }
 
+  const setPartsViewMode = (mode) => {
+    dispatch({ type: 'SET_PARTS_VIEW_MODE', payload: mode });
+  };
+
 const contextValue = {
       ...state,
       setworkflows,
@@ -240,6 +244,7 @@ const contextValue = {
       RegistrySetCartCounter,
       RegistryHandleBulkDataCartCounter,
       RegistrySetPartSerialChecksApiData,
+      setPartsViewMode,
 
 }
   return (
