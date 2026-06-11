@@ -108,7 +108,7 @@ const prepopulateCart = (apiData) => {
       description: item.description || "",
       // optional: other fields if needed
       isChange: false,
-      costMethod: item.cost_method || '',
+      costMethod: String(item.cost_method || ''),
       lineItemId: item.line_item_id,
       part_number: item.part_number
     };
@@ -227,7 +227,7 @@ setHideSaveIcon(false)
 };
 
 const handleSerialPartdata = (lineItemId, item) => {
-  if(partsCostMethod.includes(item.costMethod)) {
+  if(partsCostMethod.includes(String(item.costMethod))) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 

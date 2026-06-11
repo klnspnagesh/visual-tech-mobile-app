@@ -46,15 +46,15 @@ const PartsCatalogCard = ({
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
   const description = product?.description;
-  const netPrice = product?.net_price ?? product?.unit_price ?? 0;
+  const netPrice = Number(product?.net_price ?? product?.unit_price ?? 0);
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
-  const isCostMethod = partsCostMethod.includes(product?.cost_method)
+  const isCostMethod = partsCostMethod.includes(String(product?.cost_method))
 
 
   const price =
     product?.line_item_count === value
-      ? product?.extended_price
+      ? Number(product?.extended_price ?? 0)
       : netPrice * value;
 
   return (
@@ -174,6 +174,10 @@ const PartsCatalogCard = ({
 
       {isCostMethod && isSerialOpen && serialData?.length > 0 && (
         <View style={styles.serialContainer}>
+          <View style={styles.serialHeader}>
+            <Text style={styles.serialHeaderText}>Serial Parts</Text>
+          
+          </View>
           {serialData.map((item, index) => {
             const serialKey = sectionId ?? section?.part_number;
             return (
@@ -225,6 +229,26 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
     marginBottom: 10,
     overflow: 'hidden',
+  },
+  serialHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: '#f5f5f5',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#ccc',
+  },
+  serialHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
+    color: Colors.blue7,
+  },
+  serialHeaderCount: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    color: Colors.DEFAULTGREEN,
   },
 
   cameraIconWrapper: {

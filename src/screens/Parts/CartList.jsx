@@ -46,12 +46,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
 
     const handleIncrement = (item) =>
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: item.cost_method });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? '') });
 
     const handleDecrement = (item) =>
         RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? '') });
 
     const deleteApiCallHandler = async (item) => {
         const delObj = {
@@ -94,7 +94,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             operation: 'ADD',
             description: item.description,
             isChange: true,
-            costMethod: item.cost_method,
+            costMethod: String(item.cost_method ?? ''),
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -104,7 +104,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: 0,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
             });
         }
 
@@ -115,7 +115,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: num,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
             });
         }
     };
@@ -126,33 +126,34 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     };
 
     const handleSerialCheck = async (item, partNumber, costMethod) => {
-        const isEnterTotalCost = costMethod === "7" && !item.matched;
+        const strCostMethod = String(costMethod ?? '');
+        const isEnterTotalCost = strCostMethod === "7" && !item.matched;
 
-        if(costMethod !== "7" ) {
+        if(strCostMethod !== "7" ) {
         await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod)
+        await cartHandler(item, partNumber, strCostMethod)
         await serialCheck(item, partNumber)
     }
-    if(costMethod === "7" && !item.matched) {
-        
+    if(strCostMethod === "7" && !item.matched) {
+
             await stateUpdateHandler(item, partNumber);
-            // await cartHandler(item, partNumber, costMethod)
+            // await cartHandler(item, partNumber, strCostMethod)
             RegistrySetCartCounter({
             lineItemId: partNumber,
             operation: 'ADD',
             // description: item.description,
             isChange: true,
-            costMethod: costMethod,
+            costMethod: strCostMethod,
         });
             await serialCheck(item, partNumber, isEnterTotalCost)
         }
-    if(costMethod === "7" && item.matched) {
+    if(strCostMethod === "7" && item.matched) {
             await stateUpdateHandler(item, partNumber);
             RegistrySetCartCounter({
             lineItemId: partNumber,
             operation: 'DEC',
             isChange: true,
-            costMethod: costMethod,
+            costMethod: strCostMethod,
         });
             await serialCheck(item, partNumber)
         }
@@ -185,7 +186,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 section.line_item_id === partNumber
                     ? {
                           ...section,
-                          data: section.data.map(serialItem =>
+                          data: (section.data || []).map(serialItem =>
                               serialItem.serialNo === item.serialNo
                                   ? { ...serialItem, matched: !serialItem.matched }
                                   : serialItem
@@ -350,7 +351,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                     data.line_item_id === section?.line_item_id
                         ? {
                                 ...data,
-                                data: data.data.map(serialItem =>
+                                data: (data.data || []).map(serialItem =>
                                     serialItem.serialNo === item.serialNo
                                         ? { ...serialItem, matched: Number(cost) > 0 }
                                         : serialItem
@@ -385,7 +386,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         navigateToPartsDetails={navigateToPartsDetails}
                         onToggleSerialParts={() => onToggleSerialParts({partNumber: section?.line_item_id, isSerialExist:section?.data?.length > 0 })}
                         isSerialOpen={toggleSerialsParts[section?.line_item_id]}
-                        disbleToggleSerialParts={section?.data?.length < 1}
+                        disbleToggleSerialParts={!(section?.data?.length > 0)}
                         screenName={screenName}
                         editingPartNumber={editingPartNumber}
                         setEditingPartNumber={setEditingPartNumber}
@@ -429,6 +430,10 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             setEditingPartNumber={setEditingPartNumber}
                             navigateToPartsDetails={navigateToPartsDetails}
                             counterKeyField="line_item_id"
+                            onSerialCheck={handleSerialCheck}
+                            partSerialChecksApiData={RegistrypartSerialChecksApiData}
+                            onEditCost={handleEditCost}
+                            screenName={screenName}
                         />
   )
           )}

@@ -192,7 +192,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 section.part_number === partNumber
                     ? {
                           ...section,
-                          data: section.data.map(serialItem =>
+                          data: (section.data || []).map(serialItem =>
                               serialItem.serialNo === item.serialNo
                                   ? { ...serialItem, matched: !serialItem.matched }
                                   : serialItem
@@ -358,7 +358,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     data.part_number === section?.part_number
                         ? {
                                 ...data,
-                                data: data.data.map(serialItem =>
+                                data: (data.data || []).map(serialItem =>
                                     serialItem.serialNo === item.serialNo
                                         ? { ...serialItem, matched: Number(cost) > 0 }
                                         : serialItem
@@ -434,7 +434,7 @@ if (viewMode === 'grid') {
           isSerialExist: section?.data?.length > 0,
         })
       }
-      disbleToggleSerialParts={section?.data?.length < 1}
+      disbleToggleSerialParts={!(section?.data?.length > 0)}
       screenName={screenName}
       editingPartNumber={editingPartNumber}
       setEditingPartNumber={setEditingPartNumber}

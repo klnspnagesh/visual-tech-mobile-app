@@ -5,10 +5,12 @@ import {
   ScrollView,
   StyleSheet,
   TextInput,
+  Pressable,
   useWindowDimensions,
 } from 'react-native';
+// import Icon from 'react-native-vector-icons/Ionicons';
 import { Checkbox } from 'react-native-paper';
-import { scale, isTablet } from '../../utils/Responsive';
+import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
@@ -48,6 +50,11 @@ const PartsTableView = ({
 
   const [rowHeights, setRowHeights] = useState({});
   const [serialRowHeights, setSerialRowHeights] = useState({});
+  const [expandedPart, setExpandedPart] = useState(null);
+
+  const toggleExpand = useCallback((key) => {
+    setExpandedPart(prev => (prev === key ? null : key));
+  }, []);
 
   const handleRowLayout = useCallback((key, height) => {
     setRowHeights(prev => {
@@ -69,22 +76,23 @@ const PartsTableView = ({
   }, []);
 
   const renderSerialRows = (item) => {
+    const serialId = item?.[counterKeyField];
     return (
       <View style={styles.serialContainer}>
         {item.data.map((serialItem, si) => {
           const isLastSerial = si === item.data.length - 1;
           const serialKey = serialItem.serialNo ?? si;
           const editCostVal =
-            partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.cost ??
+            partSerialChecksApiData?.[serialId]?.[serialItem.serialNo]?.cost ??
             serialItem.edit_cost ?? '';
           const errorMsg =
-            partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.errorMsg;
+            partSerialChecksApiData?.[serialId]?.[serialItem.serialNo]?.errorMsg;
 
           return (
             <View
               key={serialKey}
               style={[!isLastSerial && styles.serialRowBorder]}
-              onLayout={(e) => handleSerialRowLayout(item.part_number, serialKey, e.nativeEvent.layout.height)}
+              onLayout={(e) => handleSerialRowLayout(item?.[counterKeyField]?.toString(), serialKey, e.nativeEvent.layout.height)}
             >
               <View style={styles.serialRow}>
                 <View style={styles.serialContent}>
@@ -168,27 +176,41 @@ const PartsTableView = ({
               {/* Rows */}
               {safeData.length > 0 && (
                 safeData.map((item, index) => {
-                  const key = item?.part_number?.toString() ?? String(index);
+                  const key = item?.[counterKeyField]?.toString() ?? String(index);
                   const isSerialPart =
                     partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
                   const isLast = index === safeData.length - 1;
 
+                  const isExpanded = expandedPart === key;
                   return (
                     <View
                       key={key}
                       style={[styles.itemContainer, isLast && styles.lastItemContainer]}
                       onLayout={(e) => handleRowLayout(key, e.nativeEvent.layout.height)}
                     >
-                      <View style={styles.rowContent}>
-                        <Text style={styles.partNumber}>{item?.part_number}</Text>
-                        <Text
-                          style={[styles.description, { width: descWidth }]}
-                          onPress={() => navigateToPartsDetails?.(item)}
-                        >
-                          {item?.description}
-                        </Text>
-                      </View>
-                      {isSerialPart && renderSerialRows(item)}
+                      {isSerialPart ? (
+                        <Pressable style={styles.rowContent} onPress={() => toggleExpand(key)}>
+                          <Text style={styles.chevron}>{isExpanded ? '▲' : '▼'}</Text>
+                          <Text style={styles.partNumber}>{item?.part_number}</Text>
+                          <Text
+                            style={[styles.description, { width: descWidth }]}
+                            onPress={() => navigateToPartsDetails?.(item)}
+                          >
+                            {item?.description}
+                          </Text>
+                        </Pressable>
+                      ) : (
+                        <View style={styles.rowContent}>
+                          <Text style={styles.partNumber}>{item?.part_number}</Text>
+                          <Text
+                            style={[styles.description, { width: descWidth }]}
+                            onPress={() => navigateToPartsDetails?.(item)}
+                          >
+                            {item?.description}
+                          </Text>
+                        </View>
+                      )}
+                      {isSerialPart && isExpanded && renderSerialRows(item)}
                     </View>
                   );
                 })
@@ -199,7 +221,7 @@ const PartsTableView = ({
           {/* RIGHT: sticky cart column — never scrolls horizontally */}
           <View style={[styles.cartSection, safeData.length === 0 && { borderLeftWidth: 0 }]}>
             {safeData.map((item, index) => {
-              const key = item?.part_number?.toString() ?? String(index);
+              const key = item?.[counterKeyField]?.toString() ?? String(index);
               const counterKey = item?.[counterKeyField];
               const qty = RegistrycartCounter?.[counterKey]?.count || 0;
               const isSerialPart =
@@ -209,6 +231,7 @@ const PartsTableView = ({
 
               if (isSerialPart) {
                 const partSerialHeights = serialRowHeights[key] ?? {};
+                const isExpanded = expandedPart === key;
                 return (
                   <View
                     key={key}
@@ -236,7 +259,7 @@ const PartsTableView = ({
                         disable
                       />
                     </View>
-                    {item.data.map((serialItem, si) => {
+                    {isExpanded && item.data.map((serialItem, si) => {
                       const serialKey = serialItem.serialNo ?? si;
                       const itemH = partSerialHeights[serialKey];
                       return (
@@ -253,7 +276,7 @@ const PartsTableView = ({
                               color={Colors.blue7}
                               uncheckedColor="#dcdcdc"
                               status={serialItem.matched ? 'checked' : 'unchecked'}
-                              onPress={() => onSerialCheck?.(serialItem, key, item.cost_method, item.description)}
+                              onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
                             />
                           </View>
                         </View>
@@ -454,9 +477,39 @@ const styles = StyleSheet.create({
   },
 
 
+  chevron: {
+    fontSize: 12,
+    color: '#888',
+    marginLeft: 6,
+  },
+
   serialContainer: {
-    marginHorizontal: scale(4),
+    marginHorizontal: 4,
+    marginBottom: 10,
     overflow: 'hidden',
+  },
+
+  serialHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: '#f5f5f5',
+    // borderBottomWidth: 0.5,
+    borderBottomColor: '#ccc',
+  },
+
+  serialHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap:7
+  },
+
+  serialHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
+    color: Colors.black,
   },
 
   serialRow: {
@@ -466,13 +519,12 @@ const styles = StyleSheet.create({
   },
 
   serialRowBorder: {
-    // borderBottomWidth: 1,
     borderBottomColor: '#c0c0c0',
   },
 
   serialContent: {
     flex: 1,
-  padding: 6,
+    padding: 6,
   },
 
   serialNo: {
