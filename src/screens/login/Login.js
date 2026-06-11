@@ -26,6 +26,7 @@ import Strings from '../../utils/Strings';
 import {
   ENTERPASSCODE,
   equipmentAssignArr,
+  FALLBACK_TYPE_OPTIONS,
   FORGET_PASSWORD,
   inputErrors,
   loadingMessages,
@@ -163,7 +164,7 @@ const Login = ({ navigation }) => {
     if(allNotesTypes?.data?.length > 0){
       setNoteTypeList(allNotesTypes?.data)
     } else {
-      setNoteTypeList([])
+      setNoteTypeList(FALLBACK_TYPE_OPTIONS || [])
     }
     
   }

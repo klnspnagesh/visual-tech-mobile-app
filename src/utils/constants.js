@@ -1441,3 +1441,5 @@ export const numericUnitShortcuts = {
 };
  
 export const partsCostMethod = ["4", "7"] 
+
+export const FALLBACK_TYPE_OPTIONS = ["Wo Comment", "Work Comment", "Bill Comment"];
