@@ -186,6 +186,7 @@ export const UpdateWorkorderstepsInput = async inpObj => {
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      return;
     }
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
@@ -1307,6 +1308,7 @@ export const workflowUpDateStep = async (
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      return {};
     }
 
     if (isConnected) {
