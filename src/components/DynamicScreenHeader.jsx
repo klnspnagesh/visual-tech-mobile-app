@@ -1,5 +1,5 @@
-import { Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator, Alert} from 'react-native'
-import React, { useEffect, useRef, useState } from 'react'
+import {Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
+import React, {useEffect, useState} from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
@@ -246,8 +246,8 @@ const handleSerialPartdata = (partNumber, item) => {
                  {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
             </View>
             </Pressable>
+          </View>
 
-          
         </View>
         {messageModalVisible &&
              <PartsCancelDiscardModal
@@ -266,7 +266,7 @@ const handleSerialPartdata = (partNumber, item) => {
           }
       </View> 
       
-    </View>
+
 
     
     {headerTitle === 'Parts Catalog' && (
@@ -296,29 +296,11 @@ const styles = StyleSheet.create({
     color: Colors.black,
     letterSpacing: 0.5
   },
- rightsideView: {
-  flexDirection: FlexProps.DIRECTIONROW,
-  justifyContent: JustifyContentProps.SPACEBETWEEN,
- },
-cartBadge: {
-  position: 'absolute',
-  top: -9,      
-  right: -8,
-  backgroundColor:Colors.red,
-  borderRadius: 8,
-  maxWidth: 50,
-  height: 16,
-  justifyContent: JustifyContentProps.CONTENTCENTER,
-  alignItems: alignProps.ITEMSCENTER,
-  paddingHorizontal: 3,
-},
-cartBadgeText: {
-  color: Colors.white,
-  fontSize: 10,
-  fontWeight: 'bold',
-  textAlign: 'center',
-},
-padding8: {
+  rightsideView: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+  },
+  padding8: {
     padding: 5,
     marginRight:5
 },

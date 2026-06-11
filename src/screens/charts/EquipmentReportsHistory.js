@@ -115,6 +115,17 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
     [historyData],
   );
 
+  const hasChartData = useMemo(
+    () =>
+      allWorkOrders.some(
+        record =>
+          record.chart_fields &&
+          typeof record.chart_fields === 'object' &&
+          Object.values(record.chart_fields).some(v => v !== null && v !== undefined),
+      ),
+    [allWorkOrders],
+  );
+
   const extraFieldKeys = useMemo(() => {
     const keySet = new Set();
     historyData.forEach(record => {
@@ -280,7 +291,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
   return (
     <View>
-      {(historyData?.length > 0 || fetchTrigger > 0) &&
+      {hasChartData && (historyData?.length > 0 || fetchTrigger > 0) &&
       <>
       <Pressable onPress={toggleExpanded}>
         <View style={styles.sectionHeader}>
