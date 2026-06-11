@@ -1250,3 +1250,82 @@ export const getUUidBasedOnId = async (tableName, conditionKey, conditionValue) 
     throw error;
   }
 };
+
+export const updateWoColumnsBasedOnNote = async (noteObj, workOrderId) => {
+  try {
+    const columnMap = {
+      'Wo Comment': 'description',
+      'Work Comment': 'work_comment',
+      'Bill Comment': 'bill_comment',
+    };
+
+    const columnToUpdate = columnMap[noteObj?.type];
+    if (!columnToUpdate) return;
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        // Step 1: Get current work_order row
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE work_order_id = ?',
+          [MathTruncStringHandler(workOrderId)],
+          (_, { rows }) => {
+            const workOrder = rows.item(0);
+            if (!workOrder) {
+              reject(new Error('Work order not found'));
+              return;
+            }
+
+            const existingValue = workOrder[columnToUpdate] || '';
+            // Step 2: Check if note_id already exists in the column
+            const noteIdTag = `id : ${noteObj?.note_id}`;
+            const noteIdExists = existingValue.includes(noteIdTag);
+            let updatedValue;
+            const newEntry = `${noteObj?.note} | id : ${noteObj?.note_id}`;
+
+            if (noteIdExists) {
+              const regex = new RegExp(`[^\\n]*\\|\\s*id\\s*:\\s*${noteObj?.note_id}`);
+              updatedValue = existingValue.replace(regex, newEntry).replace(/\n+/g, ' ').trim();
+            } else {
+              updatedValue = existingValue
+                ? `${existingValue} ${newEntry}`
+                : newEntry;
+            }
+
+            // Step 3: Update the column
+            tx.executeSql(
+              `UPDATE work_order SET ${columnToUpdate} = ? WHERE work_order_id = ?`,
+              [updatedValue, MathTruncStringHandler(workOrderId)],
+              (_, result) =>{
+                if(result?.rowsAffected > 0){
+                  // Step 4: look up the assignment id(s) for this work order
+                  tx.executeSql(
+                    'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
+                    [MathTruncStringHandler(workOrderId)],
+                    (_, { rows }) => {
+                      const { updateWorkOrderField } = useWorkOrderListStore.getState();
+                      for (let i = 0; i < rows.length; i++) {
+                        const assignmentId = rows.item(i)?.assignment_id;
+                        updateWorkOrderField(assignmentId, columnToUpdate, updatedValue);
+                      }
+                      resolve(result);
+                    },
+                    (_, error) => {
+                      reject(error);
+                      return true;
+                    },
+                  );
+                } else {
+                  resolve(result);
+                }
+              },
+              (_, error) => reject(error),
+            );
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};

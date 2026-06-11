@@ -69,11 +69,12 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
 import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
+import { getNotesTypes } from '../../services/NotesService';
 
 const Login = ({ navigation }) => {
 
@@ -90,6 +91,9 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
+  const {
+  setNoteTypeList,
+} = useNoteTypeList();
   const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
     setUserDetails, handleSubscribedPackages } =
     UseAppContext();
@@ -154,6 +158,16 @@ const Login = ({ navigation }) => {
     } catch (error) {}
   };
 
+  const getNoteTypeListHandler = async () => {
+    const allNotesTypes = await getNotesTypes();
+    if(allNotesTypes?.data?.length > 0){
+      setNoteTypeList(allNotesTypes?.data)
+    } else {
+      setNoteTypeList([])
+    }
+    
+  }
+
   const getUserId = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
     const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
@@ -173,6 +187,7 @@ const Login = ({ navigation }) => {
        insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
+       getNoteTypeListHandler()
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       const equipAndManufacture = await getMaintenanceData();
