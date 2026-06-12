@@ -22,15 +22,14 @@ import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from '.
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
-// Strip NTFS-illegal chars: < > : " / \ | ? * and anything else non-safe
+// Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
+// Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
 export const sanitizeDisplayName = name => {
   if (!name) return '';
   return String(name)
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
     .replace(/[ .]+$/, '')
-    .replace(/[^a-zA-Z0-9_\-]/g, '_')
-    .replace(/_+/g, '_')
-    .replace(/^_|_$/g, '')
+    .trim()
     .slice(0, 60);
 };
 
@@ -39,7 +38,7 @@ export const getFileTimestamp = () => {
   const d = new Date();
   const p2 = n => String(n).padStart(2, '0');
   const p3 = n => String(n).padStart(3, '0');
-  return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${p3(d.getMilliseconds())}`;
+  return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${p3(d.getMilliseconds())}`;
 };
 
 export const insertAttachmentLinks = async (links) => {
