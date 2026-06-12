@@ -88,6 +88,7 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const [id, setId] = useState(null);
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
+  const setAllCollapsesFalse = useWorkOrderDetailsStore(state => state.setAllCollapsesFalse);
   const statusData = useLabourStore(state => state.statusData);
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
@@ -157,6 +158,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   }
   
   useEffect(() => {
+    setAllCollapsesFalse();
+  }, [sono, setAllCollapsesFalse]);
+
+  useEffect(() => {
     userIdHandler()
     setInitialLoading(true);
     const showInst = EventRegister.addEventListener(
@@ -166,7 +171,7 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
       },
     );
 
-    return () => { 
+    return () => {
         EventRegister.removeEventListener(showInst);
     };
   }, []);

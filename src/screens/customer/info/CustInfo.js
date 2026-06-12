@@ -82,6 +82,7 @@ import DynamicTagRow from '../../../components/DynamicTagRow';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
+import useCustInfoStore from './CustInfoStore';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -154,19 +155,19 @@ const HeaderRightIcons = React.memo(({
 });
 
 const CustInfo = ({ route, navigation }) => {
+  const collapseStates = useCustInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
+  const setCollapseState = useCustInfoStore(state => state.setCollapseState);
+  const setAllCollapsesFalse = useCustInfoStore(state => state.setAllCollapsesFalse);
+
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
-  const [DetailsExpanded, setDetailsExpanded] = React.useState(true);
   const [DeleteTag, SetDeleteTag] = React.useState({});
-  const [ContactExpanded, setContactExpanded] = React.useState(true);
-  const [NotesExpanded, setNotesExpanded] = React.useState(true);
-  const [EquipmentsExpanded, setEquipmentsExpanded] = React.useState(false);
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
   const [TechniciansExpanded, setTechniciansExpanded] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
-  const [additionalFields, setAdditionalFields] = React.useState(true);
   const [customerData, setCustomerData] = React.useState([]);
   const [customerNotesData, setCustomerNotesData] = React.useState([]);
   const [customerAdditionalFields, setcustomerAdditionalFields] =
@@ -257,19 +258,19 @@ const CustInfo = ({ route, navigation }) => {
   const funExpand = item => {
     switch (item) {
       case Strings.WODETAILSDETAILS:
-        setDetailsExpanded(!DetailsExpanded);
+        setCollapseState('info', !collapseStates.info);
         break;
       case Strings.WODETAILSNOTES:
-        setNotesExpanded(!NotesExpanded);
+        setCollapseState('notes', !collapseStates.notes);
         break;
       case Strings.WODETAILSEQUIPMENTS:
-        setEquipmentsExpanded(!EquipmentsExpanded);
+        setCollapseState('equipments', !collapseStates.equipments);
         break;
       case Strings.WODETAILSCOMMUNICATIONS:
         setCommunicationsExpanded(!CommunicationsExpanded);
         break;
       case 'Additional Fields':
-        setAdditionalFields(!additionalFields);
+        setCollapseState('additionalFields', !collapseStates.additionalFields);
         break;
       case Strings.WODETAILSTECHNICIANS:
         setTechniciansExpanded(!TechniciansExpanded);
@@ -284,13 +285,14 @@ const CustInfo = ({ route, navigation }) => {
 
   const showCustomerDetailsHandle = React.useCallback(
     async newStatus => {
-      setDetailsExpanded(newStatus);
-      setContactExpanded(newStatus);
-      setAdditionalFields(newStatus);
-      setNotesExpanded(newStatus);
+      setAllCollapsesState(newStatus);
     },
-    [DetailsExpanded, ContactExpanded, additionalFields, NotesExpanded],
+    [setAllCollapsesState],
   );
+
+  React.useEffect(() => {
+    setAllCollapsesFalse();
+  }, [route?.params?.custItem, setAllCollapsesFalse]);
 
   React.useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -939,7 +941,7 @@ const navigateToCommuncation = useCallback(() => {
           {/* ================= INFO SECTION ================= */}
           <View>
             <Pressable 
-            onPress={() => setDetailsExpanded(!DetailsExpanded)} 
+            onPress={() => setCollapseState('info', !collapseStates.info)} 
             style={styles.touchWrapper}>
               <View style={styles.headerRow}>
                 {/* //Icon */}
@@ -962,7 +964,7 @@ const navigateToCommuncation = useCallback(() => {
               </View>
             </Pressable>
 
-            {DetailsExpanded && (
+            {!collapseStates.info && (
               <>
                 <View style={{paddingHorizontal:scale(4)}}>
                   {customerData?.map((item, index) => (
@@ -980,7 +982,7 @@ const navigateToCommuncation = useCallback(() => {
           {isContactVisible && (
             <View style={{marginTop:scale(2)}}>
               <Pressable 
-              onPress={() => setContactExpanded(!ContactExpanded)}
+              onPress={() => setCollapseState('contacts', !collapseStates.contacts)}
               style={styles.touchWrapper}>
                 <View style={styles.headerRow}>
 
@@ -1002,7 +1004,7 @@ const navigateToCommuncation = useCallback(() => {
                 </View>
               </Pressable>
 
-              {ContactExpanded && (
+              {!collapseStates.contacts && (
                 <>
                   {/* Primary */}
                   <Text style={styles.subHeader(fontSize)}>Primary Contact</Text>
@@ -1066,10 +1068,6 @@ const navigateToCommuncation = useCallback(() => {
           )}
 
           <AdditionalFields
-            additionalFields={!additionalFields}
-            setAdditionalFields={() => setAdditionalFields(!additionalFields)}
-            navigation={navigation}
-            funExpand={funExpand}
             additionalFieldsRes={customerAdditionalFields}
             custDetails={true}
           />
@@ -1077,7 +1075,7 @@ const navigateToCommuncation = useCallback(() => {
           {/* ================= NOTES ================= */}
           <View>
             <Pressable 
-            onPress={() => setNotesExpanded(!NotesExpanded)}
+            onPress={() => setCollapseState('notes', !collapseStates.notes)}
              style={styles.touchWrapper}>
                   <View style={styles.headerRow}>
                     <View style={styles.leftHeader}>
@@ -1102,7 +1100,7 @@ const navigateToCommuncation = useCallback(() => {
                   </View>
             </Pressable>
 
-            {NotesExpanded && (
+            {!collapseStates.notes && (
               <FlatList
                 data={customerNotesData
                   ?.sort(

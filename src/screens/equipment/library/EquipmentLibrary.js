@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useMemo } from 'react';
+﻿import React, { useCallback, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -49,6 +49,7 @@ import LibraryStyles from '../../library/LibraryStyles';
 import MoleculeIcon from '../../../assets/Images/Molecule.svg';
 import { scale } from '../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
+import { EventRegister } from 'react-native-event-listeners';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -75,6 +76,26 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [alternateManufacturer, setAlternateManufacturer] = React.useState([]);
   const [manualPressed, setManualPressed] = React.useState(false);
   const [aiManualsError, setAiManualsError] = React.useState(false);
+
+  const showEquipLibraryHandle = useCallback(
+    (newStatus) => {
+      setGalleryExpanded(newStatus);
+      setdExpanded(newStatus);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const showInst = EventRegister.addEventListener(
+      'EXPANDED_LIBRARY',
+      newStatus => {
+        showEquipLibraryHandle(newStatus);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [showEquipLibraryHandle]);
 
   const funExpand = item => {
     switch (item) {

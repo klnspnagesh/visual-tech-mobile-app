@@ -68,15 +68,19 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../../../utils/Responsive';
 import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { EventRegister } from 'react-native-event-listeners';
+import useEquipInfoStore from './EquipInfoStore';
 
 const EquipmentInfo = ({route, navigation}) => {
   let orientation = HandleModeChange();
   const statusData = useLabourStore(state => state.statusData);
+  const collapseStates = useEquipInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useEquipInfoStore(state => state.setAllCollapsesState);
+  const setCollapseState = useEquipInfoStore(state => state.setCollapseState);
+  const setAllCollapsesFalse = useEquipInfoStore(state => state.setAllCollapsesFalse);
   const equipmentPreferences = useAuthStore.getState().preferences.equipment;
   const [ColorModalVisible, setColorModalVisible] = useState(false);
   const [additionalFields, setAdditionalFields] = useState([]);
-  const [eqptAdditionalFields, seteqptAdditionalFields] = useState(true);
-  const [infoExpanded, setinfoExpanded] = useState(true);
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] =
     useState(false);
   const [isInMemoryBoard, setIsInMemoryBoard] = useState(false);
@@ -156,6 +160,27 @@ const EquipmentInfo = ({route, navigation}) => {
     }, 100);
     gettagDetails();
   }, [data?.equipment_id, sono, route, isFocused, ColorModalVisible]);
+
+  useEffect(() => {
+    setAllCollapsesFalse();
+  }, [route?.params?.equipObj, setAllCollapsesFalse]);
+
+  useEffect(() => {
+    const expandAllEquipmentDetailsHandle = () => {
+      const allCollapsed = Object.values(collapseStates).every(v => v === true);
+      const newState = !allCollapsed;
+      setAllCollapsesState(newState);
+    };
+    const showInst = EventRegister.addEventListener(
+      'EXPANDED_ALL_EQUIPMENT_DETAILS',
+      newStatus => {
+        setAllCollapsesState(newStatus);
+      },
+    );
+    return () => {
+      EventRegister.removeEventListener(showInst);
+    };
+  }, [setAllCollapsesState]);
 
   const getAdditionalFieldsFun = useCallback(async () => {
   if (!data?.equipment_type) return;
@@ -299,7 +324,7 @@ const EquipmentInfo = ({route, navigation}) => {
     return (
       <View style={styles.EquipView}>
         <View>
-          {eqptAdditionalFields === true && (
+          {!collapseStates.additionalFields === true && (
             <View style={styles.addFieldsUi}>
               <Text
                 style={{
@@ -324,7 +349,7 @@ const EquipmentInfo = ({route, navigation}) => {
         </View>
       </View>
     );
-  }, [eqptAdditionalFields, fontSize]);
+  }, [!collapseStates.additionalFields, fontSize]);
 
   const handleNewTagPush = tag => {
     setEquipTags(prevTags => [...prevTags, tag]);
@@ -441,7 +466,7 @@ const EquipmentInfo = ({route, navigation}) => {
           <View>
             <Pressable
               onPress={() => {
-                setinfoExpanded(!infoExpanded);
+                setCollapseState('info', !collapseStates.info);
               }}>
               <View
                 style={{
@@ -490,7 +515,7 @@ const EquipmentInfo = ({route, navigation}) => {
               </View>
             </Pressable>
 
-            {infoExpanded === true && (
+            {!collapseStates.info === true && (
               <View>
                 <View style={{flexDirection: 'row',marginTop:4}}>
                   <View
@@ -627,7 +652,7 @@ const EquipmentInfo = ({route, navigation}) => {
             )}
             {filteredAdditionalFields?.length > 0 && (<Pressable
               onPress={() => {
-                seteqptAdditionalFields(!eqptAdditionalFields);
+                setCollapseState('additionalFields', !collapseStates.additionalFields);
               }}>
               <View style={styles.addViewStyle}>
                 <AddFieldsIcon width={iconSizeValue} height={iconSizeValue} />
