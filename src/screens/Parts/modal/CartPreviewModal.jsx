@@ -14,7 +14,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import Search from '../../workorder/search/Search';
@@ -23,7 +23,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData } = useTabData();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData } = usePartsStore();
   const [search, setSearch] = useState('');
   const [partslogo, setPartslogo] = useState(null);
   const [editingPartNumber, setEditingPartNumber] = useState(null);
@@ -86,7 +86,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   );
 
   const handleSerialToggle = useCallback((serialNo, partNumber, costMethod) => {
-    const isCurrentlyChecked = partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
+    const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
     setPartSerialChecksApiData(prev => {
       const partData = prev?.[partNumber] || {};
       if (isCurrentlyChecked) {
@@ -107,7 +107,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
       isChange: true,
       costMethod,
     });
-  }, [partSerialChecksApiData, setPartSerialChecksApiData, setCartCounter]);
+  }, [setPartSerialChecksApiData, setCartCounter]);
 
   const handleSerialCostEdit = useCallback((cost, serialNo, partNumber) => {
     setPartSerialChecksApiData(prev => ({
@@ -252,7 +252,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}
-            contentContainerStyle={{ flexGrow: 1,marginTop:scale(8) }}
+            contentContainerStyle={{ flexGrow: 1, marginTop: scale(4) }}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No parts added yet</Text>
@@ -317,14 +317,14 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#ccc',
     alignSelf: 'center',
-    marginVertical: scale(10),
+    marginVertical: scale(6),
   },
 
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(10),
+    marginBottom: scale(6),
   },
 
   title: {
@@ -370,8 +370,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "#ccc",
     borderRadius: scale(8),
-    marginBottom: scale(10),
-    padding: scale(10),
+    marginBottom: scale(6),
+    padding: scale(8),
     backgroundColor: Colors.white,
   },
 

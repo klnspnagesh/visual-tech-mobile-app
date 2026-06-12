@@ -63,7 +63,8 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { workflows_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import useRegistryStore from '../../store/RegistryStore';
+import usePartsStore from '../../store/PartsStore';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
@@ -125,7 +126,8 @@ const DynamicHeader = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-  const { RegistrycartCounter,handleBulkDataCartCounter} = useTabData();
+  const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
+  const { handleBulkDataCartCounter } = usePartsStore();
 
   const HeaderName = () => {
     
@@ -653,7 +655,7 @@ const closeSyncErrorModal = () => {
 
   const handleDiscard = () => {
     setMessageModalVisible(false);
-     handleBulkDataCartCounter({ type: 'RESET_CART' });
+    RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
     navigation.goBack();
   };
 
@@ -730,7 +732,7 @@ const closeSyncErrorModal = () => {
         </View>
         
         {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
-        <RenderTitleAction/>
+        {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader}

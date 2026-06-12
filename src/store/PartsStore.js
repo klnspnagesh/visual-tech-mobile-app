@@ -1,0 +1,63 @@
+import { create } from 'zustand';
+
+const usePartsStore = create((set) => ({
+  cartCounter: {},
+  partSerialChecksApiData: {},
+  partsViewMode: 'list',
+
+  setCartCounter: (payload) => set((state) => {
+    const {
+      part_number, description, manufacturer_description, operation, quantity,
+      isChange, costMethod, net_price, quantity_on_hand, manufacturer_code,
+    } = payload;
+
+    const currentItem = state.cartCounter[part_number] || { count: 0, description };
+    const currentQty = currentItem.count;
+
+    if (operation === 'REMOVE') {
+      const { [part_number]: _, ...rest } = state.cartCounter;
+      return { cartCounter: rest };
+    }
+
+    let newQty = currentQty;
+    if (operation === 'ADD') newQty = 1;
+    else if (operation === 'INC') newQty = currentQty + 1;
+    else if (operation === 'DEC') newQty = Math.max(0, currentQty - 1);
+    else if (operation === 'INPUT') newQty = Math.max(0, quantity);
+
+    return {
+      cartCounter: {
+        ...state.cartCounter,
+        [part_number]: {
+          count: newQty,
+          description: description ?? currentItem.description,
+          isChange: isChange ?? currentItem.isChange ?? false,
+          costMethod: costMethod ?? currentItem.costMethod,
+          net_price: net_price ?? currentItem.net_price,
+          quantity_on_hand: quantity_on_hand ?? currentItem.quantity_on_hand,
+          manufacturer_code: manufacturer_code ?? currentItem.manufacturer_code,
+          manufacturer_description: manufacturer_description ?? currentItem.manufacturer_description,
+        },
+      },
+    };
+  }),
+
+  handleBulkDataCartCounter: (payload) => set((state) => {
+    if (payload?.type === 'RESET_CART') return { cartCounter: {} };
+    if (payload?.type === 'BULK_DATA') {
+      return { cartCounter: { ...state.cartCounter, ...payload.data } };
+    }
+    return {};
+  }),
+
+  setPartSerialChecksApiData: (payload) => set((state) => {
+    const updated = typeof payload === 'function'
+      ? payload(state.partSerialChecksApiData)
+      : payload;
+    return { partSerialChecksApiData: updated };
+  }),
+
+  setPartsViewMode: (mode) => set({ partsViewMode: mode }),
+}));
+
+export default usePartsStore;

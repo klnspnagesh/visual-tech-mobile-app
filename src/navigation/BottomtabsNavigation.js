@@ -52,6 +52,7 @@ import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoff
 import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '../services/AttachmentServices';
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -318,6 +319,9 @@ if (!beforeLockTime) {
             tabBarButton: props => (
               <Pressable
                 {...props}
+                  testID={reusable_component_test_ids.bottomtab_media_center}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.bottomtab_media_center}
                 onPress={() => {
                   SubNavigation({
                     to: BOTTOM_TAB_NAVIGATION,

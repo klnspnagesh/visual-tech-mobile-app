@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,7 +17,8 @@ import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import useRegistryStore from '../../store/RegistryStore';
+import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
@@ -29,7 +30,8 @@ import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 
 const Registry = ({ navigation, route }) => {
-  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = useTabData()
+  const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
+  const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const { iconSize } = useFontSize();
@@ -55,11 +57,14 @@ const Registry = ({ navigation, route }) => {
     setProposalViewExpanded(shouldExpandAll);
   };
 
+  const showRegistryCollapseHandleRef = useRef(showRegistryCollapseHandle);
+  showRegistryCollapseHandleRef.current = showRegistryCollapseHandle;
+
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_REGISTRY',
       _newStatus => {
-        showRegistryCollapseHandle();
+        showRegistryCollapseHandleRef.current();
       },
     );
     return () => {
@@ -276,20 +281,20 @@ const handleSerialPartdata = (lineItemId, item) => {
     </View>
   );
 
-      const onRefresh =  () => {
-  setIsRefresh(true);
-  try {
-     getPartsinCartList(false);
-  } finally {
-    setIsRefresh(false);
-  }
-};
+  const onRefresh = async () => {
+    setIsRefresh(true);
+    try {
+      await getPartsinCartList(false);
+    } finally {
+      setIsRefresh(false);
+    }
+  };
 useEffect(()=>{
   const hasChanges = Object.values(RegistrycartCounter || {}).some(
     item => item?.isChange === true
   );
   setHideSaveIcon(hasChanges)
-}, [RegistrycartCounter, hideSaveIcon])
+}, [RegistrycartCounter])
 
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>

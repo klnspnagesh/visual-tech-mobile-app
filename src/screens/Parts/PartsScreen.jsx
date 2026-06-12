@@ -20,12 +20,12 @@ import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import { getPartsDataAync } from '../../services/PartsService';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import usePartsStore from '../../store/PartsStore';
 import PartsList from './PartsList';
 import PartsSearch from './PartsSearch';
 
 const PartsScreen = ({ navigation, route }) => {
-  const { handleBulkDataCartCounter, cartCounter, partSerialChecksApiData, partsViewMode, setPartsViewMode } = useTabData();
+  const { partsViewMode, setPartsViewMode } = usePartsStore();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -95,7 +95,7 @@ const [hasSearched, setHasSearched] = useState(false);
 
       const res = await getPartsDataAync(PartsObj, pageNo, 20);
 
-      const filteredArray = res?.filter(
+      const filteredArray = (res ?? []).filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
           item.manufacturer_description?.trim() !== '',
@@ -120,18 +120,6 @@ const [hasSearched, setHasSearched] = useState(false);
       setLoading(false);
       setLoadingMore(false);
       stopRotation();
-    }
-  };
-
-  const handleCartResponse = (res) => {
-    if (res?.length > 0) {
-      
-      setFilteredData(res);
-      prepopulateCart(res);
-
-    } else {
-      setFilteredData([]);
-      handleBulkDataCartCounter({ type: 'RESET_CART' });
     }
   };
 
@@ -211,7 +199,7 @@ const searchFilterFunction = useCallback((text) => {
         <PartsList
         data={filteredData}
         setFilteredData={setFilteredData}
-        screenName={"screenName"}
+        screenName={"Parts"}
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}

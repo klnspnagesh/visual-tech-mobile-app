@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { SectionList, StyleSheet, Text, View } from 'react-native';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import useRegistryStore from '../../store/RegistryStore';
+import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
@@ -31,7 +32,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [editingPartNumber, setEditingPartNumber] = useState(null);
     
 
-    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, handleBulkDataCartCounter } = useTabData();
+    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter } = useRegistryStore();
+    const { handleBulkDataCartCounter } = usePartsStore();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -81,8 +83,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const filterCheck = (data, item) => {
         const updatedData = data.filter(section => section.line_item_id !== item.line_item_id)
         if(updatedData.length === 0){
-             handleBulkDataCartCounter({ type: 'RESET_CART' });
-              return updatedData;
+            RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+            return updatedData;
         }
 
         return updatedData;
