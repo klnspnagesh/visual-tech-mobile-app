@@ -285,7 +285,7 @@ const PartsTableView = ({
                             <Checkbox
                               color={Colors.blue7}
                               uncheckedColor="#dcdcdc"
-                              status={serialItem.matched ? 'checked' : 'unchecked'}
+                              status={partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked ? 'checked' : 'unchecked'}
                               onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
                             />
                           </View>
@@ -496,7 +496,7 @@ const styles = StyleSheet.create({
 
   serialContainer: {
     marginHorizontal: 4,
-    marginBottom: 10,
+    marginBottom: 4,
     overflow: 'hidden',
   },
 
@@ -530,13 +530,14 @@ const styles = StyleSheet.create({
   },
 
   serialRowBorder: {
-    borderBottomWidth: 1,
+    // borderBottomWidth: 1,
     borderBottomColor: '#c0c0c0',
   },
 
   serialContent: {
     flex: 1,
-     paddingHorizontal: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
   },
 
   serialNo: {

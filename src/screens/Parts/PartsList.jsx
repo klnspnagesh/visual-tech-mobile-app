@@ -133,35 +133,34 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     };
 
     const handleSerialCheck = async (item, partNumber, costMethod, description) => {
-        const isEnterTotalCost = costMethod === "7" && !item.matched;
+        const isCurrentlyChecked = !!partSerialChecksApiData?.[partNumber]?.[item.serialNo]?.isChecked;
+        const effectiveItem = { ...item, matched: isCurrentlyChecked };
+        const isEnterTotalCost = costMethod === "7" && !isCurrentlyChecked;
 
         if(costMethod !== "7" ) {
-        await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod, description)
-        await serialCheck(item, partNumber)
-    }
-    if(costMethod === "7" && !item.matched) {
-        
-            await stateUpdateHandler(item, partNumber);
-            // await cartHandler(item, partNumber, costMethod)
-            setCartCounter({
-            part_number: partNumber,
-            operation: 'ADD',
-            // description: item.description,
-            isChange: true,
-            costMethod: costMethod,
-        });
-            await serialCheck(item, partNumber, isEnterTotalCost)
+            await stateUpdateHandler(effectiveItem, partNumber);
+            await cartHandler(effectiveItem, partNumber, costMethod, description)
+            await serialCheck(effectiveItem, partNumber)
         }
-    if(costMethod === "7" && item.matched) {
-            stateUpdateHandler(item, partNumber);
+        if(costMethod === "7" && !isCurrentlyChecked) {
+            await stateUpdateHandler(effectiveItem, partNumber);
             setCartCounter({
-            part_number: partNumber,
-            operation: 'DEC',
-            isChange: true,
-            costMethod: costMethod,
-        });
-            serialCheck(item, partNumber)
+                part_number: partNumber,
+                operation: 'ADD',
+                isChange: true,
+                costMethod: costMethod,
+            });
+            await serialCheck(effectiveItem, partNumber, isEnterTotalCost)
+        }
+        if(costMethod === "7" && isCurrentlyChecked) {
+            stateUpdateHandler(effectiveItem, partNumber);
+            setCartCounter({
+                part_number: partNumber,
+                operation: 'DEC',
+                isChange: true,
+                costMethod: costMethod,
+            });
+            serialCheck(effectiveItem, partNumber)
         }
     };
 

@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import { partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
@@ -126,6 +127,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const renderItem = useCallback(({ item }) => {
     const price = ((item.net_price ?? 0) * item.count).toFixed(2);
     const stock = item.quantity_on_hand;
+    const isSerialPart = partsCostMethod.includes(String(item.costMethod));
     const serialEntries = Object.entries(partSerialChecksApiData?.[item.part_number] ?? {});
 
     return (
@@ -153,20 +155,22 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             <Text style={styles.infoText}>Part # : {item.part_number}</Text>
             <View style={styles.priceQtyRow}>
               <Text style={styles.priceText}>${price}</Text>
-              <View style={styles.counterWrapper}>
-                <CartItemCounter
-                  handleAddPress={handleIncrement}
-                  handleDecrement={handleDecrement}
-                  handleIncrement={handleIncrement}
-                  handleManualChange={handleManualChange}
-                  onDeletePress={handleRemove}
-                  item={item}
-                  value={item.count}
-                  disable={false}
-                  editingPartNumber={editingPartNumber}
-                  setEditingPartNumber={setEditingPartNumber}
-                />
-              </View>
+              {!isSerialPart && (
+                <View style={styles.counterWrapper}>
+                  <CartItemCounter
+                    handleAddPress={handleIncrement}
+                    handleDecrement={handleDecrement}
+                    handleIncrement={handleIncrement}
+                    handleManualChange={handleManualChange}
+                    onDeletePress={handleRemove}
+                    item={item}
+                    value={item.count}
+                    disable={false}
+                    editingPartNumber={editingPartNumber}
+                    setEditingPartNumber={setEditingPartNumber}
+                  />
+                </View>
+              )}
             </View>
           </View>
         </View>
@@ -252,7 +256,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}
-            contentContainerStyle={{ flexGrow: 1, marginTop: scale(4) }}
+            contentContainerStyle={{ flexGrow: 1, marginTop: scale(2) }}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No parts added yet</Text>
@@ -317,14 +321,14 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#ccc',
     alignSelf: 'center',
-    marginVertical: scale(6),
+    marginVertical: scale(4),
   },
 
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(6),
+    marginBottom: scale(4),
   },
 
   title: {
