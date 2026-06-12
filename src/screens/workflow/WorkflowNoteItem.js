@@ -34,6 +34,7 @@ const getInitials = name =>
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const WorkflowNoteItem = ({
   item,
@@ -113,13 +114,7 @@ const WorkflowNoteItem = ({
     setNotesHistoryModalVisible(false);
   };
 
-  const extractDescription = raw => {
-    if (!raw) return raw;
-    const match = raw.match(/^\["([\s\S]*)"(?:\s*\|[\s\S]*)?\]$/);
-    return match ? match[1] : raw;
-  };
-
-  const extractedNote = extractDescription(item?.note || item?.content)
+  const extractedNote = extractNoteDescription(item?.note || item?.content)
 
   return (
     <>
@@ -254,6 +249,7 @@ const WorkflowNoteItem = ({
         referenceType={item?.reference_type}
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
+        wholeNoteItem={item}
       />)}
 
       {isNoteModalVisible && (<AddEditNoteNewModal

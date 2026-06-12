@@ -19,7 +19,8 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import { Varaitions } from '../../../utils/constants';
+import { notesTagsTypes, Varaitions } from '../../../utils/constants';
+import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
@@ -31,6 +32,14 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
     const uuidNo = await generateUuidGlobal();
             // if (res) {
     await props?.removeNoteForStep(noteId, referenceId, referenceType);
+
+    const refType = props?.wholeNoteItem?.reference_type
+    if (refType == notesTagsTypes.work_order || refType == notesTagsTypes.work_order_workflow_step) {
+      await updateWoColumnsBasedOnNoteDelete(
+        props?.wholeNoteItem,
+        props?.wholeNoteItem?.work_order_id || props?.wholeNoteItem?.wrk_ord_nbr || props?.params?.sono
+      );
+    }
     // }
     let res = await deleteNoteAsync(noteId, uuidNo);
     let res2 = await deleteNoteOffline(noteId);
