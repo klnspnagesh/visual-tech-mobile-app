@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
@@ -31,7 +31,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData,handleBulkDataCartCounter } = useTabData();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -81,7 +81,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         section.part_number === item.part_number
                             ? {
                                   ...section,
-                                  data: section.data.map(serialItem => ({ ...serialItem, matched: false })),
+                                  data: (section.data || []).map(serialItem => ({ ...serialItem, matched: false })),
                               }
                             : section
                     )

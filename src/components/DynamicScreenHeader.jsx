@@ -1,5 +1,5 @@
 import {Dimensions, StyleSheet, Text,View,Pressable, ActivityIndicator} from 'react-native'
-import React, {useEffect, useState} from 'react'
+import React, {useEffect, useMemo, useState} from 'react'
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps } from '../utils/Values'
 import Colors from '../utils/Colors'
 import ArrowIcon from '../assets/Images/arrow.svg';
@@ -8,7 +8,7 @@ import BarCodeIcon from '../assets/Images/Bar_code_outline.svg';
 import CartIcon from '../assets/Images/Cart.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import { useFontSize } from './FontSizeContext';
-import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
+import usePartsStore from '../store/PartsStore';
 import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
 import Strings from '../utils/Strings';
@@ -28,7 +28,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const isSmallScreen = width < 375;
   const titleSize = isSmallScreen ? 18 : 20;
 
-  const { cartCounter, RegistrycartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter} = useTabData();
+  const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
@@ -60,10 +60,10 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   }
 
 
-  const totalPartsCount = Object.values(cartCounter || {}).reduce(
-  (acc, curr) => acc + (curr?.count || 0),
-  0
-);
+  const totalPartsCount = useMemo(
+    () => Object.values(cartCounter || {}).reduce((acc, curr) => acc + (curr?.count || 0), 0),
+    [cartCounter]
+  );
 
   useEffect(() => {
     if (cartModalVisible && totalPartsCount === 0) {

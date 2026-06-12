@@ -8,7 +8,7 @@ import {
   Pressable,
   useWindowDimensions,
 } from 'react-native';
-// import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { Checkbox } from 'react-native-paper';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import CartItemCounter from '../../components/CartItemCounter';
@@ -16,11 +16,11 @@ import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 
-const PART_WIDTH = scale(110);
+const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
 const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
-const ROW_HEIGHT = isTablet() ? scale(40) : 60;
+const ROW_HEIGHT = isTablet() ? 50 : 60;
 
 const PartsTableView = ({
   data = [],
@@ -43,7 +43,14 @@ const PartsTableView = ({
 }) => {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
-  const descWidth = isLandscape ? width * 0.6 : DESC_WIDTH;
+  // scrollAreaWidth = container inner width minus the sticky cart column
+  // subtract 2×scale(8) for container margin and 2 for container borderWidth
+  const scrollAreaWidth = width - 2 * scale(8) - 2 - CART_COL_WIDTH;
+  const descWidth = isTablet()
+    ? scrollAreaWidth - PART_WIDTH - 20  // 20 = rowContent paddingHorizontal×2
+    : isLandscape
+    ? width * 0.6
+    : DESC_WIDTH;
 
   const headerScrollRef = useRef(null);
   const contentScrollRef = useRef(null);
@@ -135,7 +142,7 @@ const PartsTableView = ({
           showsHorizontalScrollIndicator={false}
           style={styles.horizontalScroll}
         >
-          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT }]}>
+          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + 20 }]}>
             <Text style={styles.headerPart}>Part Number</Text>
             <Text style={[styles.headerDesc, { width: descWidth }]}>Description</Text>
           </View>
@@ -190,9 +197,10 @@ const PartsTableView = ({
                     >
                       {isSerialPart ? (
                         <Pressable style={styles.rowContent} onPress={() => toggleExpand(key)}>
-                          <Text style={styles.chevron}>{isExpanded ? '▲' : '▼'}</Text>
+                          <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={14} color="black" style={styles.chevron} />
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
+                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }]}
                             onPress={() => navigateToPartsDetails?.(item)}
                           >
@@ -203,6 +211,8 @@ const PartsTableView = ({
                         <View style={styles.rowContent}>
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
+                            // numberOfLines={1}
+                            ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }]}
                             onPress={() => navigateToPartsDetails?.(item)}
                           >
@@ -359,7 +369,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: '#f2f2f2',
     alignItems: 'center',
-    paddingHorizontal: scale(10),
+    paddingHorizontal: 10,
   },
 
   headerPart: {
@@ -388,12 +398,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     height: ROW_HEIGHT,
-    paddingHorizontal: scale(10),
+    paddingHorizontal: 10,
   },
 
   partNumber: {
     width: PART_WIDTH,
     fontSize: 14,
+    marginLeft:5
   },
 
   description: {
@@ -429,7 +440,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: scale(5),
-    paddingVertical: scale(10),
+    paddingVertical: 0,
   },
 
   serialCartCell: {
@@ -478,9 +489,9 @@ const styles = StyleSheet.create({
 
 
   chevron: {
-    fontSize: 12,
-    color: '#888',
-    marginLeft: 6,
+    fontSize: 18,
+    color: 'black',
+    // marginLeft: 6,
   },
 
   serialContainer: {
@@ -519,16 +530,17 @@ const styles = StyleSheet.create({
   },
 
   serialRowBorder: {
+    borderBottomWidth: 1,
     borderBottomColor: '#c0c0c0',
   },
 
   serialContent: {
     flex: 1,
-    padding: 6,
+     paddingHorizontal: 10,
   },
 
   serialNo: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
     color: '#222',
   },
@@ -536,20 +548,22 @@ const styles = StyleSheet.create({
   costRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: scale(8),
-    paddingVertical: scale(6),
-    gap: scale(6),
+    paddingHorizontal: 10,
+    marginTop:4
+    // marginHorizontal: scale(8),
+    // paddingVertical: scale(6),
+    // gap: scale(6),
   },
 
   costInput: {
     borderWidth: 1,
     borderColor: '#dcdcdc',
     borderRadius: 8,
-    fontSize: 16,
+    fontSize: isTablet() ? responsiveFont(8) : 16,
     fontWeight: '500',
     color: '#222',
-    padding: 6,
-    width: scale(100),
+    // padding: isTablet() ? 4 : 6,
+    width: isTablet() ? 100 : scale(100),
   },
 
   costInputError: {
@@ -557,9 +571,10 @@ const styles = StyleSheet.create({
   },
 
   costLabel: {
-    fontSize: 16,
+    fontSize: isTablet() ? responsiveFont(8) : 16,
     fontWeight: '700',
     color: '#222',
+    marginLeft:4
   },
 
   costError: {

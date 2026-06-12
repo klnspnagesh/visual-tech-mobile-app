@@ -89,7 +89,6 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode }) 
         onClose={closeFilter}
         partsData={partsData}
         onApply={(filters) => {
-          console.log('Applied filters:', filters);
           closeFilter();
         }}
       />

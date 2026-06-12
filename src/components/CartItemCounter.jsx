@@ -184,14 +184,14 @@ const styles = StyleSheet.create({
   },
   verticalLayout: {
     flexDirection:'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
     gap: scale(4),
   },
   deleteContainerVertical: {
     borderWidth: 1.5,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: scale(4),
+    paddingHorizontal: scale(4),
     borderRadius: 10,
     borderColor: Colors.blue7,
   },

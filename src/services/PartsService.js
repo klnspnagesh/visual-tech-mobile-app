@@ -136,7 +136,6 @@ export const getRegistryDataAync = async (interfaceNumber) => {
         throw new Error('Failed to fetch registry');
       }
       const resJson = await response.json();
-      console.log(resJson,'resJsonresJsonakshgd')
       return resJson;
     } else {
 
@@ -179,7 +178,6 @@ export const deletePartApi = async ({
     );
  
     const resJson = await response.json();
-console.log(resJson,'resJsonresJsonresJson')
     return resJson; // 🔴 FIXED (you were returning undefined "json")
   } catch (error) {
     return { success: false, error: error.message };

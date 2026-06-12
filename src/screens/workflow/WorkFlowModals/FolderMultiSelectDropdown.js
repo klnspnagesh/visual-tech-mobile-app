@@ -193,7 +193,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
 
   const fetchFolders = useCallback(async () => {
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    console.log(isConnected,'uehfuhbufbgufs')
     setIsLoading(true);
     if(isConnected) {
       getWorkFlowFoldersAsync()
