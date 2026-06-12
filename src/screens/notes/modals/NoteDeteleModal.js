@@ -14,11 +14,12 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Varaitions} from '../../../utils/constants';
+import {notesTagsTypes, Varaitions} from '../../../utils/constants';
 import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { scale } from '../../../utils/Responsive';
+import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize,iconSize} = useFontSize();
@@ -26,6 +27,15 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
   const orientation = HandleModeChange();
   const deleteNote = async noteId => {
     const uuidNo = await generateUuidGlobal();
+
+    const refType = props?.wholeNoteItem?.reference_type
+    if (refType == notesTagsTypes.work_order || refType == notesTagsTypes.work_order_workflow_step) {
+      await updateWoColumnsBasedOnNoteDelete(
+        props?.wholeNoteItem,
+        props?.wholeNoteItem?.work_order_id || props?.wholeNoteItem?.wrk_ord_nbr || props?.params?.sono
+      );
+    }
+
     const res = await deleteNoteAsync(noteId, uuidNo);
     await deleteNoteOffline(noteId);
 

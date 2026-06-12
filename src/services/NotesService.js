@@ -26,7 +26,7 @@ import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import { updateWoColumnsBasedOnNote } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { updateWoColumnsBasedOnNoteAddEdit } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -145,7 +145,7 @@ export const addWorkFlowNotesAsync = async (
         const refType = resJson?.data?.notesResponse?.reference_type
         const woId = resJson?.data?.notesResponse?.work_order_id
         if (refType === notesTagsTypes.work_order || refType === notesTagsTypes.work_order_workflow_step) {
-          await updateWoColumnsBasedOnNote(resJson?.data?.notesResponse, woId);
+          await updateWoColumnsBasedOnNoteAddEdit(resJson?.data?.notesResponse, woId);
         }
       }else{
          await insertTransactionFromObject(transaction_object, null, isConnected);
@@ -170,7 +170,7 @@ export const addWorkFlowNotesAsync = async (
 
         const woId = res?.data?.notesResponse?.workorder_id
         if (ReferenceType == notesTagsTypes.work_order || ReferenceType == notesTagsTypes.work_order_workflow_step) {
-          await updateWoColumnsBasedOnNote(res?.data?.notesResponse, woId);
+          await updateWoColumnsBasedOnNoteAddEdit(res?.data?.notesResponse, woId);
         }
       return res;
     }
@@ -503,7 +503,7 @@ export const getSelectedNoteTypeFromDb = async (noteId, refId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT type FROM note WHERE note_id = ? AND reference_id = ?`,
+        `SELECT * FROM note WHERE note_id = ? AND reference_id = ?`,
         [MathTruncStringHandler(noteId), MathTruncStringHandler(refId)],
         async (_, {rows}) => {
 
