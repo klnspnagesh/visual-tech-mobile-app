@@ -65,7 +65,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: scale(10),
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(4),
   },
   title: {
     fontSize: 16,
@@ -76,7 +77,7 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(8),
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical:scale(6)
+    paddingVertical: scale(3)
   },
   textInput: {
     borderWidth: 1,
