@@ -141,6 +141,7 @@ const NoteEditDeleteModal = ({
         navigation={navigation}
         params={params}
         onClose={onClose}
+        wholeNoteItem={item}
       />
       </Modal>
     

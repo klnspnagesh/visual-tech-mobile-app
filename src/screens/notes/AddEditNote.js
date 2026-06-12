@@ -950,6 +950,7 @@ const AddEditNote = ({navigation, route}) => {
         content={item?.content}
         navigation={navigation}
         navBack={true}
+        wholeNoteItem={item}
       />
     </View>
   );

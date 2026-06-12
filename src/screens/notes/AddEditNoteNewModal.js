@@ -52,6 +52,7 @@ import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
+import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -151,7 +152,7 @@ const AddEditNoteNewModal = React.memo(({
 
   useEffect(() => {
     getWorkOrdersDetails();
-    setDiscription(flag ? '' : extractDescription(item?.content || item?.note));
+    setDiscription(flag ? '' : extractNoteDescription(item?.content || item?.note));
     if (!flag && isEdited) {
       setStampVisibility(parseStampVisibility(item?.content || item?.note));
     }
@@ -167,7 +168,7 @@ const AddEditNoteNewModal = React.memo(({
   useEffect(() => {
     if (isConnected && item !== undefined) {
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
-      setDiscription(extractDescription(item?.content ? item?.content : item?.note));
+      setDiscription(extractNoteDescription(item?.content ? item?.content : item?.note));
     }
   }, []);
 
@@ -207,30 +208,26 @@ const AddEditNoteNewModal = React.memo(({
       .map(part => part.text);
   };
 
-  // Reverses completeDescriptionWithDateAndTime — pulls the original text back out
-  // of `["<text>" | <stamp parts>]` so the input shows only what the user typed.
-  const extractDescription = (raw) => {
-    if (!raw) return raw;
-    const match = raw.match(/^\["([\s\S]*)"(?:\s*\|[\s\S]*)?\]$/);
-    return match ? match[1] : raw;
-  };
-
   // Looks at a saved stamped note and decides which toggles were on when it was saved,
   // so re-opening it for editing restores the same Tech Code / Name / Date / Time state.
   const parseStampVisibility = (raw) => {
-    const result = {techCode: false, name: false, date: false, time: false};
+    const result = { techCode: false, name: false, date: false, time: false };
     if (!raw) return result;
 
-    const match = raw.match(/^\["[\s\S]*"\s*\|\s*([\s\S]*)\]$/);
-    if (!match) return result; // plain note with no stamp → everything off
+    // handles both ["Descfirst" | 99 | SCOTT HEIER] and "Descfirst" | 99 | SCOTT HEIER
+    const cleaned = raw.trim().replace(/^\[/, '').replace(/\]$/, '');
 
-    const parts = match[1].split('|').map(p => p.trim()).filter(Boolean);
+    const match = cleaned.match(/^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/);
+    if (!match) return result;
+
+    const afterNote = match[1] || match[2];
+    const parts = afterNote.split('|').map(p => p.trim()).filter(Boolean);
+
     const dateRe = /^\d{1,2}\/\d{1,2}\/\d{4}$/;
     const timeRe = /^\d{1,2}:\d{2}\s*(AM|PM)$/i;
     const techId = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? '');
     const techName = String(useLoginDetailsStore.getState()?.[Strings.TECH_NAME] ?? '');
 
-    // Date/time are unambiguous by format; the rest are techCode then name (build order).
     const leftovers = [];
     parts.forEach(p => {
       if (timeRe.test(p)) result.time = true;
@@ -284,7 +281,7 @@ const AddEditNoteNewModal = React.memo(({
           let res;
           if (isConnected && (flag || isEdited)) {
             const requestBody = {
-              content: isCustomerNotes === true ? discription : completeDescriptionWithDateAndTime(discription),
+              content: (isCustomerNotes === true || !selectedTypeValue) ? discription : completeDescriptionWithDateAndTime(discription),
               title: '',
               type: selectedTypeValue,
             };
@@ -340,7 +337,7 @@ const AddEditNoteNewModal = React.memo(({
             if (discription !== item?.content) {
               const uuidNo = await generateUuidGlobal();
               const requestBody = {
-                content: isCustomerNotes === true ? discription : completeDescriptionWithDateAndTime(discription),
+                content: (isCustomerNotes === true || !selectedTypeValue) ? discription : completeDescriptionWithDateAndTime(discription),
                 title: title,
                 technician: user,
                 type: selectedTypeValue, 
@@ -516,7 +513,7 @@ const AddEditNoteNewModal = React.memo(({
 
     if (!error) {
       const requestBody = {
-        content: completeDescriptionWithDateAndTime(discription),
+        content: selectedTypeValue ? completeDescriptionWithDateAndTime(discription) : discription,
         title: name,
         type: selectedTypeValue,
         technician: user,
@@ -607,7 +604,7 @@ const AddEditNoteNewModal = React.memo(({
 
     if (!error) {
       const requestBody = {
-        content: completeDescriptionWithDateAndTime(discription),
+        content: selectedTypeValue ? completeDescriptionWithDateAndTime(discription) : discription,
         title: name,
         type: selectedTypeValue,
         technician: user,
