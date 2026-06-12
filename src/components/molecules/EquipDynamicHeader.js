@@ -393,11 +393,8 @@ const handleimgChange = async (
   }, []);
 
   const expandAllEquipmentDetailsHandle = useCallback(() => {
-    const allCollapsed = Object.values(collapseStates).every(v => v === true);
-    const newState = !allCollapsed;
-    setAllCollapsesState(newState);
-    EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', newState);
-  }, [collapseStates, setAllCollapsesState]);
+    EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', true);
+  }, []);
 
   return (
     <View style={{width: '100%'}}>

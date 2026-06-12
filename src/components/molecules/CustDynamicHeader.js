@@ -372,11 +372,8 @@ const toggleLibraryExpand = useCallback(() => {
 }, []);
 
 const expandAllCustomersHandle = useCallback(() => {
-  const allCollapsed = Object.values(collapseStates).every(v => v === true);
-  const newState = !allCollapsed;
-  setAllCollapsesState(newState);
-  EventRegister.emit('EXPANDED_ALL_CUSTOMERS', newState);
-}, [collapseStates, setAllCollapsesState]);
+  EventRegister.emit('EXPANDED_ALL_CUSTOMERS', true);
+}, []);
 
   const handleBackPress = () => {
     const {

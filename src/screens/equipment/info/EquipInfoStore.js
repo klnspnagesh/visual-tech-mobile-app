@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import Strings from '../../../utils/Strings';
 
 const useEquipInfoStore = create((set) => ({
+  headerToggleState: true, // true = expand all, false = collapse all
   collapseStates: {
     info: false,
     additionalFields: false,
@@ -37,13 +38,31 @@ const useEquipInfoStore = create((set) => ({
     notes: isCollapsed,
   }}),
 
-  setAllCollapsesFalse: () => set({ collapseStates: {
-    info: false,
-    additionalFields: false,
-    workorders: false,
-    tags: false,
-    notes: false,
-  }}),
+  setAllCollapsesFalse: () => set({
+    headerToggleState: true,
+    collapseStates: {
+      info: false,
+      additionalFields: false,
+      workorders: false,
+      tags: false,
+      notes: false,
+    }
+  }),
+
+  toggleHeaderState: () => set((state) => {
+    const newHeaderState = !state.headerToggleState;
+    const collapseValue = newHeaderState ? false : true;
+    return {
+      headerToggleState: newHeaderState,
+      collapseStates: {
+        info: collapseValue,
+        additionalFields: collapseValue,
+        workorders: collapseValue,
+        tags: collapseValue,
+        notes: collapseValue,
+      }
+    };
+  }),
 }));
 
 export default useEquipInfoStore;

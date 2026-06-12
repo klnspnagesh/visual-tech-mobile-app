@@ -166,21 +166,17 @@ const EquipmentInfo = ({route, navigation}) => {
   }, [route?.params?.equipObj, setAllCollapsesFalse]);
 
   useEffect(() => {
-    const expandAllEquipmentDetailsHandle = () => {
-      const allCollapsed = Object.values(collapseStates).every(v => v === true);
-      const newState = !allCollapsed;
-      setAllCollapsesState(newState);
-    };
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_EQUIPMENT_DETAILS',
-      newStatus => {
-        setAllCollapsesState(newStatus);
+      () => {
+        const toggleHeaderState = useEquipInfoStore.getState().toggleHeaderState;
+        toggleHeaderState();
       },
     );
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [setAllCollapsesState]);
+  }, []);
 
   const getAdditionalFieldsFun = useCallback(async () => {
   if (!data?.equipment_type) return;

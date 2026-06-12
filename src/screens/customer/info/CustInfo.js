@@ -284,10 +284,11 @@ const CustInfo = ({ route, navigation }) => {
   const iconSizeValue = increaseIconSize(24, iconSize);
 
   const showCustomerDetailsHandle = React.useCallback(
-    async newStatus => {
-      setAllCollapsesState(newStatus);
+    async () => {
+      const toggleHeaderState = useCustInfoStore.getState().toggleHeaderState;
+      toggleHeaderState();
     },
-    [setAllCollapsesState],
+    [],
   );
 
   React.useEffect(() => {

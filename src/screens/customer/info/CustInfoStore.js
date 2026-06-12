@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 const useCustInfoStore = create((set) => ({
+  headerToggleState: true, // true = expand all, false = collapse all
   collapseStates: {
     info: false,
     contacts: false,
@@ -38,14 +39,33 @@ const useCustInfoStore = create((set) => ({
     equipments: isCollapsed,
   }}),
 
-  setAllCollapsesFalse: () => set({ collapseStates: {
-    info: false,
-    contacts: false,
-    additionalFields: false,
-    tags: false,
-    notes: false,
-    equipments: false,
-  }}),
+  setAllCollapsesFalse: () => set({
+    headerToggleState: true,
+    collapseStates: {
+      info: false,
+      contacts: false,
+      additionalFields: false,
+      tags: false,
+      notes: false,
+      equipments: false,
+    }
+  }),
+
+  toggleHeaderState: () => set((state) => {
+    const newHeaderState = !state.headerToggleState;
+    const collapseValue = newHeaderState ? false : true;
+    return {
+      headerToggleState: newHeaderState,
+      collapseStates: {
+        info: collapseValue,
+        contacts: collapseValue,
+        additionalFields: collapseValue,
+        tags: collapseValue,
+        notes: collapseValue,
+        equipments: collapseValue,
+      }
+    };
+  }),
 }));
 
 export default useCustInfoStore;

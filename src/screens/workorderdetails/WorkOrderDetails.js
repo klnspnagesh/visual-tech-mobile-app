@@ -141,16 +141,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   }, [ ]);
 
 
-  const showWorkOrderDetailsHandle =  (_newStatus=true) => {
-    const toggleCollapse = useWorkOrderDetailsStore.getState().toggleCollapse;
-    toggleCollapse(Strings.WODETAILSDETAILS);
-    toggleCollapse(Strings.WODETAILSCONTACTS);
-    toggleCollapse(Strings.WODETAILSNOTES);
-    toggleCollapse(Strings.WODETAILSEQUIPMENTS);
-    toggleCollapse(Strings.WODETAILSCOMMUNICATIONS);
-    toggleCollapse(Strings.WODETAILSTECHNICIANS);
-    toggleCollapse(Strings.WODETAILSADDITIONALFIELDS);
-  };
+  const showWorkOrderDetailsHandle = useCallback(() => {
+    const toggleHeaderState = useWorkOrderDetailsStore.getState().toggleHeaderState;
+    toggleHeaderState();
+  }, []);
 
   const userIdHandler = async() => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID]
@@ -166,8 +160,8 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
     setInitialLoading(true);
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_WORKORDER_DETAILS',
-      _newStatus => {
-        showWorkOrderDetailsHandle(_newStatus);
+      () => {
+        showWorkOrderDetailsHandle();
       },
     );
 

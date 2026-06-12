@@ -205,6 +205,7 @@ const searchFilterFunction = (text) => {
     return (
       <>
         <Collapse
+          key={`contacts-${collapseStates[Strings.WODETAILSCONTACTS]}`}
           isExpanded={!collapseStates[Strings.WODETAILSCONTACTS]}
           onToggle={() => toggleCollapse(Strings.WODETAILSCONTACTS)}>
           <CollapseHeader>
