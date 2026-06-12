@@ -38,6 +38,7 @@ import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import useCustInfoStore from '../../screens/customer/info/CustInfoStore';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
@@ -51,6 +52,9 @@ import { scale } from '../../utils/Responsive';
 
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  const collapseStates = useCustInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
+
   const [customerTotalData, setcustomerTotalData] = useState([]);
   const [RecVideo, setRecVideo] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
@@ -343,22 +347,7 @@ const handleMediaCaptured = async (video, type) => {
     setcameraLoading(false);
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
-const toggleLibraryExpand = () => {
-  setLibraryExpanded(prev => {
-    const newValue = !prev;
-    EventRegister.emit('EXPANDED_LIBRARY', newValue);
-    return newValue;
-  });
-};
-const expandAllCustomersHandle = () => {
-  setcollapsableValue(prev => {
-    const newValue = !prev;
-    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', newValue);
-    return newValue;
-  });
-};
- 
- 
+
   const getActionOnHeader = async () => {
     if (title === 'Library') {
       setDetailsHeaderModalVisable(true);
@@ -373,8 +362,19 @@ const expandAllCustomersHandle = () => {
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
- 
- 
+
+const toggleLibraryExpand = useCallback(() => {
+  setLibraryExpanded(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_LIBRARY', newValue);
+    return newValue;
+  });
+}, []);
+
+const expandAllCustomersHandle = useCallback(() => {
+  EventRegister.emit('EXPANDED_ALL_CUSTOMERS', true);
+}, []);
+
   const handleBackPress = () => {
     const {
       from_screen,
@@ -451,6 +451,10 @@ const expandAllCustomersHandle = () => {
       expandAllCustomersHandle();
     }
   }, [title, toggleLibraryExpand, expandAllCustomersHandle]);
+
+const showCustomerDetailsHandle = useCallback((newStatus) => {
+  setAllCollapsesState(newStatus);
+}, [setAllCollapsesState]);
  
  
 const renderNameView = useCallback(

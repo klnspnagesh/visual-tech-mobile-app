@@ -134,8 +134,7 @@ const DynamicHeader = ({
   }
   return route?.customerName ?? route?.woObject?.Customer?.name;
 };
-  const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
-   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isLunchTask = useMemo(() => {
     return Boolean(
       route?.woObject?.isTaskLunch ??
@@ -219,8 +218,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', detailsFieldsExpand);
-    setDetailsFieldsExpand(!detailsFieldsExpand)
+    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
   };
     const expandAllMediaHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);

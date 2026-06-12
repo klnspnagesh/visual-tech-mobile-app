@@ -20,29 +20,43 @@ import {useFontSize} from '../../../components/FontSizeContext';
 
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import useCustInfoStore from '../../customer/info/CustInfoStore';
 
 const AdditionalFields = ({
   additionalFields,
-  // setAdditionalFields,
-  // funExpand,
+  setAdditionalFields,
   additionalFieldsRes,
   custDetails
 }) => {
   const {fontSize, iconSize} = useFontSize();
-  const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
-  const toggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
+  const woCollapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
+  const woToggleCollapse = useWorkOrderDetailsStore(state => state.toggleCollapse);
+  const custCollapseStates = useCustInfoStore(state => state.collapseStates);
+  const custSetCollapseState = useCustInfoStore(state => state.setCollapseState);
+
+  const collapseStates = custDetails ? custCollapseStates : woCollapseStates;
   const iconSizeValue = increaseIconSize(24, iconSize);
   const filteredAdditionalFields = additionalFieldsRes?.filter((field)=>(
     field?.additional === true && field?.view === true &&
        field?.value?.trim() !== ''
 ));
+
+  const isExpanded = custDetails ? !collapseStates.additionalFields : !collapseStates[Strings.WODETAILSADDITIONALFIELDS];
+  const handleToggle = custDetails ? () => custSetCollapseState('additionalFields', !collapseStates.additionalFields) : () => woToggleCollapse(Strings.WODETAILSADDITIONALFIELDS);
+
   return (
     <Collapse
-      isExpanded={!collapseStates[Strings.WODETAILSADDITIONALFIELDS]}
-      onToggle={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}>
+      isExpanded={isExpanded}
+      onToggle={handleToggle}>
       <CollapseHeader>
         {filteredAdditionalFields?.length > 0 && (<Pressable
-          onPress={() => toggleCollapse(Strings.WODETAILSADDITIONALFIELDS)}
+          onPress={() => {
+            if (custDetails) {
+              custSetCollapseState('additionalFields', !collapseStates.additionalFields);
+            } else {
+              woToggleCollapse(Strings.WODETAILSADDITIONALFIELDS);
+            }
+          }}
           style={WoDetailsStyles.collapseHeaderView}>
           <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
             <View style={WoDetailsStyles.iconTxtView}>

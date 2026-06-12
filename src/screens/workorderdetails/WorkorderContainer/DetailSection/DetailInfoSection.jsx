@@ -419,6 +419,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     return (
       <>
         <Collapse
+          key={`info-${collapseStates[Strings.WODETAILSDETAILS]}`}
           isExpanded={!collapseStates[Strings.WODETAILSDETAILS]}
           onToggle={() => toggleCollapse(Strings.WODETAILSDETAILS)}>
           <CollapseHeader>

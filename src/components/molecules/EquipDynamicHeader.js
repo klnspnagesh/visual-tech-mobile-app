@@ -1,4 +1,4 @@
-﻿import React, { useRef } from 'react';
+﻿import React, { useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -36,6 +36,8 @@ import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
 import useIsConnected from '../atoms/useIsConnected';
 import RNFS from 'react-native-fs';
+import {EventRegister} from 'react-native-event-listeners';
+import useEquipInfoStore from '../../screens/equipment/info/EquipInfoStore';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
@@ -57,6 +59,8 @@ const EquipDynamicHeader = ({
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
+  const collapseStates = useEquipInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useEquipInfoStore(state => state.setAllCollapsesState);
 
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -378,6 +382,20 @@ const handleimgChange = async (
     setVideoSwitch(!videoSwitch);
   };
 
+  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
+
+  const toggleLibraryExpand = useCallback(() => {
+    setLibraryExpanded(prev => {
+      const newValue = !prev;
+      EventRegister.emit('EXPANDED_LIBRARY', newValue);
+      return newValue;
+    });
+  }, []);
+
+  const expandAllEquipmentDetailsHandle = useCallback(() => {
+    EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', true);
+  }, []);
+
   return (
     <View style={{width: '100%'}}>
       <View style={{width: '100%'}}>
@@ -391,7 +409,7 @@ const handleimgChange = async (
               <ArrowIcon width={28} height={28} />
             </Pressable>
           </View>
-          <View style={styles.titleView}>
+          <Pressable style={styles.titleView} onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -415,7 +433,7 @@ const handleimgChange = async (
                 )}
               </View>
             </View>
-          </View>
+          </Pressable>
           <View style={styles.cameraIcon}>
             <View>
               {route?.pageName === 'equipmentList' ||

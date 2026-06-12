@@ -199,6 +199,7 @@ useEffect(() => {
   return (
     <>
       <Collapse
+        key={`equipment-${collapseStates[Strings.WODETAILSEQUIPMENTS]}`}
         isExpanded={!collapseStates[Strings.WODETAILSEQUIPMENTS]}
         onToggle={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}>
         <CollapseHeader>
