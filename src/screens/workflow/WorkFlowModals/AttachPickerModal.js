@@ -170,31 +170,26 @@ await new Promise(resolve => setTimeout(resolve, 300));
   const videoAssets    = assets.filter(a => a.type?.includes('video/'));
   const nonVideoAssets = assets.filter(a => !a.type?.includes('video/'));
 
-  // Video assets: handleimgChange in the header takes over isVideoUploading
-  // from onPrepareVideo seamlessly — both set it to true.
-  for (const asset of videoAssets) {
-    await PostAttachmentMedia({
-      ...asset,
-      fileCopyUri: asset.uri,
-      name: asset.fileName,
-    });
-  }
-
-  // If no videos were selected (images only), reset the preparing state
-  if (videoAssets.length === 0) {
-    onPrepareVideo?.(false);
-  }
-
-  // Non-video assets: show loading spinner in-place
+  // Combine all assets into a single batch queue for unified progress tracking.
+  // This ensures the modal stays open for the entire upload (videos + images),
+  // not closing after videos finish.
+  const batchAssets = [...videoAssets, ...nonVideoAssets];
   const results = { success: [], failed: [] };
-  if (nonVideoAssets.length > 0) {
-    setLoading(true);
+
+  if (batchAssets.length > 0) {
+    // Show loading only for non-video assets (videos show progress modal via isVideoUploading)
+    if (nonVideoAssets.length > 0) {
+      setLoading(true);
+    }
+
     try {
-      for (let i = 0; i < nonVideoAssets.length; i++) {
-        const asset = nonVideoAssets[i];
-        const batchCtx = nonVideoAssets.length > 1
-          ? { index: i, total: nonVideoAssets.length, isLast: i === nonVideoAssets.length - 1 }
+      for (let i = 0; i < batchAssets.length; i++) {
+        const asset = batchAssets[i];
+        // Batch context: index and total span the ENTIRE batch (videos + images)
+        const batchCtx = batchAssets.length > 1
+          ? { index: i, total: batchAssets.length, isLast: i === batchAssets.length - 1 }
           : null;
+
         try {
           await PostAttachmentMedia({
             ...asset,
@@ -212,7 +207,16 @@ await new Promise(resolve => setTimeout(resolve, 300));
         }
       }
     } finally {
-      setLoading(false);
+      if (nonVideoAssets.length > 0) {
+        setLoading(false);
+      }
+      // Reset preparing state only after all files (videos + images) are done
+      if (batchAssets.length > 0) {
+        const hasFailedOrCompleted = results.success.length + results.failed.length === batchAssets.length;
+        if (hasFailedOrCompleted) {
+          onPrepareVideo?.(false);
+        }
+      }
     }
   }
 
@@ -337,7 +341,7 @@ case PickerTypes.PICKERAUDIO: {
   const safeCopyUri = decodeURIComponent(item?.fileCopyUri || item?.uri);
 
   if (item?.type?.includes('video/')) {
-    await handleimg('Video_Gallery', {...item, path: safeUri});
+    await handleimg('Video_Gallery', {...item, path: safeUri}, selectedStep, undefined, undefined, batchContext);
     return;
   }
 
