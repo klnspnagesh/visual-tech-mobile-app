@@ -96,16 +96,20 @@ const imageSourceCache = new Map();
 const normalizeUri = uri => {
   if (!uri) return null;
 
+  // Encode literal spaces so iOS NSURLSession doesn't reject the URL
+  // (a bare space in a path causes URLWithString: to return nil, breaking Image loads)
+  const safe = uri.replace(/ /g, '%20');
+
   if (
-    uri.startsWith('http://') ||
-    uri.startsWith('https://') ||
-    uri.startsWith('file://') ||
-    uri.startsWith('data:')
+    safe.startsWith('http://') ||
+    safe.startsWith('https://') ||
+    safe.startsWith('file://') ||
+    safe.startsWith('data:')
   ) {
-    return uri;
+    return safe;
   }
 
-  return `file://${uri}`;
+  return `file://${safe}`;
 };
 
 export const resolveImageSource = (

@@ -300,26 +300,34 @@ const handleimgChange = async (
     return true;
   }
 
-  const local_id = Date.now().toString();
+  const local_id = inpObj.uuid_uuid || Date.now().toString();
   const tempObj = { ...inpObj, local_id, id: local_id, isUploading: true };
   useEquipmentAttachmentStore.getState().addOrUpdateAttachment(tempObj);
-  setSelectedDocPickerModalVisible(false);
 
   try {
     const ft = inpObj?.file_type || inpObj?.type || '';
-    setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-    setIsVideoUploading(true);
-    setUploadProgress(0);
+    // Only set label and open modal on the first file of a batch
+    if (!batchContext || batchContext.index === 0) {
+      const batchLabel = batchContext && batchContext.total > 1
+        ? 'files'
+        : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+      setUploadMediaLabel(batchLabel);
+      setIsVideoUploading(true);
+    }
+    // Each file gets its own slice of the progress ring
+    const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+    const batchShare = batchContext ? 1 / batchContext.total : 1;
+    setUploadProgress(batchBase);
     const result = await uploadMediaToBlob(
       inpObj.file_path || inpObj.uri,
       {
         reference_id: inpObj.reference_id,
         reference_type: inpObj.reference_type,
         work_order_id: inpObj.work_order_id,
-        uuid_uuid: inpObj.uuid_uuid,
+        uuid_uuid: local_id,
         display_name: route?.params?.equipObj?.note,
       },
-      p => setUploadProgress(p),
+      p => setUploadProgress(batchBase + batchShare * p),
     );
     if (result?.attachmentRecord) {
       const { attachmentRecord, sasUrl } = result;
@@ -336,8 +344,13 @@ const handleimgChange = async (
     useEquipmentAttachmentStore.getState().removeAttachment(local_id);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    resetLoadingStates();
+    setSelectedDocPickerModalVisible(false);
+    // Only dismiss the progress modal after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
+  return true;
 };
 
   const takePicture = async photos => {

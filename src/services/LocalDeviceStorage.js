@@ -48,7 +48,9 @@ export const downloadThumbnailAttachmentToCache = async (thumbSasUrl, fileName) 
   const filePath = `${folderPath}/${fileName}`;
   const exists = await RNFS.exists(filePath);
   if (!exists) {
-    await RNFS.downloadFile({ fromUrl: thumbSasUrl, toFile: filePath }).promise;
+    // Encode literal spaces so iOS NSURLSession doesn't reject the URL
+    const safeUrl = thumbSasUrl.replace(/ /g, '%20');
+    await RNFS.downloadFile({ fromUrl: safeUrl, toFile: filePath }).promise;
   }
   return filePath;
 };

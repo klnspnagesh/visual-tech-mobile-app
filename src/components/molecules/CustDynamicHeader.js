@@ -305,24 +305,32 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       await handleMediaCaptured(inpObj, 'video', batchContext);
       return true;
     }
-    const local_id = Date.now().toString();
-    EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
-    setDetailsHeaderModalVisable(false);
+    const local_id = inpObj.uuid_uuid || Date.now().toString();
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
-      setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
+      // Only set label and open modal on first file of a batch
+      if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
+        setIsVideoUploading(true);
+      }
+      // Each file gets its own slice of the progress ring
+      const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+      const batchShare = batchContext ? 1 / batchContext.total : 1;
+      setUploadProgress(batchBase);
+      EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
       const result = await uploadMediaToBlob(
         inpObj.file_path || inpObj.uri,
         {
           reference_id: inpObj.reference_id,
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id ?? 0,
-          uuid_uuid: inpObj.uuid_uuid,
+          uuid_uuid: local_id,
           display_name: route?.custName,
         },
-        p => setUploadProgress(p),
+        p => setUploadProgress(batchBase + batchShare * p),
       );
       if (result?.attachmentRecord) {
         const { attachmentRecord, sasUrl } = result;
@@ -339,8 +347,13 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       EventRegister.emit('EventListener for Customer Library add', { local_id, _remove: true });
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
-      resetLoadingStates();
+      setDetailsHeaderModalVisable(false);
+      // Only dismiss the progress modal after the last file in a batch
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
+    return true;
   };
  
   const handleTakeaPhoto = () => {
