@@ -11,7 +11,7 @@ import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, 
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, syncNestedStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -128,14 +128,22 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
   };
 
-  const updateReqStatusForYesOrNo = (stepItem) => {
+  const updateReqStatusForYesOrNo = async (stepItem) => {
     if (!isConnected) return;
+  const uuidNo = await generateUuiduuidv4();
+console.log(item, 'efbsvdbb>>>>>>');
+    const isAutomatedNestedStep = !item?.isParentStep && Number(item?.work_order_workflow_id) === 0;
+    const effectiveWorkflowId = isAutomatedNestedStep
+      ? MathTruncHandler(item?.parent_work_order_workflow_id)
+      : MathTruncHandler(stepItem?.work_order_workflow_id);
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
       workorder_id: MathTruncHandler(sono),
-      workorder_workflow_id: MathTruncHandler(stepItem?.work_order_workflow_id),
+      workorder_workflow_id: effectiveWorkflowId,
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
+      uuid_id: uuidNo,
+      isRecursiveStep: isAutomatedNestedStep,
     });
   };
 
@@ -143,9 +151,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     try {
       if (response?.success === true) {
         useWorkflowUIStore.getState().updateRadioModal({ isLoading: false });
+        console.log('[insertWorkFlowForYes] steps array:', response);
         await updateLocalDbWorkOrderStep(stepToUpdate?.workorder_step_id, '', response?.data?.choice_result);
         await bulkUpdateUsers(response?.updated_workflows);
         const result = await insertWorkflowData(response?.workflow_response, response?.workflow_response[0]?.Steps);
+        const wowfId = stepToUpdate?.work_order_workflow_id;
+        for (const stepResult of (response?.steps || [])) {
+          const serverStep = stepResult?.steps_inserted?.[0];
+          if (!serverStep?.work_order_workflow_step_id || !serverStep?.workflow_step_id) { continue; }
+          await syncNestedStepId(wowfId, serverStep.workflow_step_id, serverStep.work_order_workflow_step_id);
+        }
+
         return { updatedWorkflows: response?.updated_workflows, newWFData: result?.results };
       }
     } catch (err) {
@@ -196,7 +212,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       });
     }
 
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+    await batchUpdateWorkflows({ sono, newWorkflowIds: [...newWorkflowIds, item.work_order_workflow_id], preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
   };
 
   // ─── Offline path (or online with no automation) ─────────────────────────────

@@ -86,10 +86,35 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             Number(loggedInSponsor),
           ],
           (_tx, RES) => {
-            const workordersteparray = [];
+            const allSteps = [];
             for (let i = 0; i < RES.rows.length; i++) {
-              workordersteparray.push(RES.rows.item(i));
+              allSteps.push(RES.rows.item(i));
             }
+console.log(allSteps);
+            const nestedWorkflowStepIds = new Set();
+            for (const step of allSteps) {
+              try {
+                const choiceAttr = JSON.parse(step.choice_attribute);
+                if (!Array.isArray(choiceAttr)) { continue; }
+                for (const choice of choiceAttr) {
+                  if (!Array.isArray(choice.reference_object)) { continue; }
+                  for (const ref of choice.reference_object) {
+                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                      for (const id of ref.reference_ids) {
+                        nestedWorkflowStepIds.add(Number(id));
+                      }
+                    }
+                  }
+                }
+              } catch {
+                // unparseable choice_attribute — skip
+              }
+            }
+
+            const workordersteparray = nestedWorkflowStepIds.size > 0
+              ? allSteps.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
+              : allSteps;
+console.log(workordersteparray, 'filtered steps');
             resolve(workordersteparray);
           },
           (_tx, error) => {
@@ -120,10 +145,10 @@ export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, st
           ],
           async (_tx, RES) => {
             const row = RES.rows.length ? RES.rows.item(0) : null;
-            await buildWOStepObject(sono, row).then((step) => { 
+            if (!row) { resolve(null); return; }
+            await buildWOStepObject(sono, row).then((step) => {
               resolve(step);
             });
-            // resolve(row);
           },
           (_tx, error) => {
             reject(error);
@@ -2179,6 +2204,24 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
     } catch (err) {
       reject(err);
     }
+  });
+};
+
+export const syncNestedStepId = (work_order_workflow_id, workflow_step_id, newWorkOrderStepId) => {
+  console.log('[syncNestedStepId] wowfId:', work_order_workflow_id, 'wfStepId:', workflow_step_id, 'newId:', newWorkOrderStepId);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET work_order_workflow_step_id = ? WHERE workflow_step_id = ? AND work_order_workflow_id = ?',
+        [
+          MathTruncStringHandler(newWorkOrderStepId),
+          MathTruncStringHandler(workflow_step_id),
+          MathTruncStringHandler(work_order_workflow_id),
+        ],
+        (_, res) => { console.log('[syncNestedStepId] rowsAffected:', res.rowsAffected); resolve(res); },
+        (_, err) => { console.log('[syncNestedStepId] error:', err); reject(err); return false; },
+      );
+    });
   });
 };
 

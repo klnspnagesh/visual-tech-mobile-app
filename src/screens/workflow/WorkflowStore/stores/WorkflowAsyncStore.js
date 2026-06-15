@@ -95,6 +95,10 @@ const useWorkflowAsyncStore = create(() => ({
       const hasLineData = lineMap.size > 0;
 
       // --------------- APPLY IN ONE STATE UPDATE ----------------
+      console.log('[batchUpdate] mergedStepsByWfId keys:', Object.keys(mergedStepsByWfId));
+      for (const [k, v] of Object.entries(mergedStepsByWfId)) {
+        console.log('[batchUpdate] wfId', k, '→ tree top-level count:', Array.isArray(v) ? v.length : v, JSON.stringify(v).substring(0, 300));
+      }
       dataStore.setState(
         produce((draft) => {
           draft.workflows = draft.workflows || [];
@@ -229,6 +233,11 @@ const useWorkflowAsyncStore = create(() => ({
       // Initialize expandedSteps for newly added steps so series children show open
       if (isNonEmptyObject(mergedStepsById)) {
         useWorkflowUIStore.getState().initExpandedSteps(Object.keys(mergedStepsById));
+      }
+
+      const afterState = dataStore.getState().stepsByWorkflowId;
+      for (const k of Object.keys(mergedStepsByWfId)) {
+        console.log('[batchUpdate] AFTER setState wfId', k, '→ top-level count:', Array.isArray(afterState[k]) ? afterState[k].length : 'missing', JSON.stringify(afterState[k]).substring(0, 300));
       }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);
