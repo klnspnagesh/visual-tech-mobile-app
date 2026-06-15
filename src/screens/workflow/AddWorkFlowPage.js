@@ -789,6 +789,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
           deleteNotesBasedOnWorkOrderWorkflowId(
             work_order_workflow_id,
             notesTagsTypes.work_order_step,
+            sono
           ),
         ]).catch(_error => { });
 
