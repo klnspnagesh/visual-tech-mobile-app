@@ -432,11 +432,24 @@ const overrideItemLayout = useCallback(
  
     // ---------- ITEM ----------
     const fileType = getFileCategory(item?.item?.file_type);
-    if (!fileType) return null;
+    if (!fileType) {
+      console.log(`[Library] renderItem SKIPPED — no fileType for file_type="${item?.item?.file_type}" id=${item?.item?.id ?? item?.item?.attachment_id}`);
+      return null;
+    }
+
+    console.log(
+      `[Library] renderItem id=${item?.item?.id ?? item?.item?.attachment_id}` +
+      ` | file_type=${item?.item?.file_type} | fileType=${fileType}` +
+      ` | thumbnail_url=${item?.item?.thumbnail_url ?? 'null'}` +
+      ` | original_path_url=${item?.item?.original_path_url ?? 'null'}` +
+      ` | original_file_path=${item?.item?.original_file_path ?? 'null'}` +
+      ` | file_path=${item?.item?.file_path ?? 'null'}`
+    );
 
     const imageSource = resolveImageSource(
       item?.item,
-      fileType
+      fileType,
+      `Library#${item?.item?.id ?? item?.item?.attachment_id}`
     );
     const isSignature = item?.item?.file_type?.toLowerCase() === 'signature';
  

@@ -65,7 +65,8 @@ export const downloadAttachmentToCache = async (sasUrl, fileName) => {
   const filePath = `${folderPath}/${fileName}`;
   const exists = await RNFS.exists(filePath);
   if (!exists) {
-    await RNFS.downloadFile({ fromUrl: sasUrl, toFile: filePath }).promise;
+    const safeUrl = sasUrl.replace(/ /g, '%20');
+    await RNFS.downloadFile({ fromUrl: safeUrl, toFile: filePath }).promise;
   }
   return filePath;
 };

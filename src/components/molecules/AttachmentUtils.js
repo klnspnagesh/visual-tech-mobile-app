@@ -1,4 +1,6 @@
 
+import RNFS from 'react-native-fs';
+import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
 
@@ -91,6 +93,21 @@ export const filterAttachmentsByType = (attachments, type) => {
 };
 
 
+// Capture the current iOS Documents dir once — used to detect stale container UUID paths.
+// On iOS each app install/reinstall gets a new UUID in the container path
+// (e.g. /var/mobile/Containers/Data/Application/<UUID>/Documents). Paths stored in the DB
+// from a previous install point to the old UUID and are unreadable by the current app.
+const _docDirPrefix = Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : null;
+
+const isStaleLocalPath = path => {
+  if (!path || !_docDirPrefix) return false;
+  if (path.startsWith('http') || path.startsWith('file://') || path.startsWith('data:')) return false;
+  return (
+    path.startsWith('/var/mobile/Containers/Data/Application/') &&
+    !path.startsWith(_docDirPrefix)
+  );
+};
+
 const imageSourceCache = new Map();
 
 const normalizeUri = uri => {
@@ -115,6 +132,7 @@ const normalizeUri = uri => {
 export const resolveImageSource = (
   attachment,
   fileType,
+  _debugTag = '',
 ) => {
   if (!attachment) {
     return fileTypeMapping[fileType];
@@ -126,18 +144,13 @@ export const resolveImageSource = (
   }
 
   let uri = null;
+  let branch = 'none';
 
   // Thumbnail priority
   if (attachment?.thumbnail_url) {
     uri = attachment.thumbnail_url;
+    branch = 'thumbnail_url';
   }
-
-  // // Base64 fallback
-  // else if (attachment?.thumbnail) {
-  //   uri = attachment.thumbnail.startsWith('data:')
-  //     ? attachment.thumbnail
-  //     : `data:${attachment?.file_type};base64,${attachment.thumbnail}`;
-  // }
 
   // Local cache fallback (mapped field name)
   else if (
@@ -145,6 +158,7 @@ export const resolveImageSource = (
     !attachment.local_file_path.endsWith('/undefined')
   ) {
     uri = attachment.local_file_path;
+    branch = 'local_file_path';
   }
 
   // Local path fallback — raw DB rows use file_path / path_url instead of local_file_path
@@ -154,6 +168,7 @@ export const resolveImageSource = (
     !attachment.file_path.endsWith('/undefined')
   ) {
     uri = attachment.file_path;
+    branch = 'file_path';
   }
   else if (
     attachment?.path_url &&
@@ -161,17 +176,39 @@ export const resolveImageSource = (
     !attachment.path_url.endsWith('/undefined')
   ) {
     uri = attachment.path_url;
+    branch = 'path_url';
   }
 
-  // Original fallback (mapped field name)
-  else if (attachment?.original_file_path) {
+  // Original fallback (mapped field name) — skip if pointing to a stale iOS container UUID
+  else if (attachment?.original_file_path && !isStaleLocalPath(attachment.original_file_path)) {
     uri = attachment.original_file_path;
+    branch = 'original_file_path';
   }
 
   // Raw DB original fallback — Media Center uses raw DB rows where column is original_path_url
   else if (attachment?.original_path_url) {
     uri = attachment.original_path_url;
+    branch = 'original_path_url';
   }
+
+  // Remote SAS fallback — file_path is a SAS URL when the local original_file_path was stale
+  // (http file_path is intentionally skipped earlier to prefer local paths, but here all local
+  // options have been exhausted so we use it as a last resort over showing a placeholder)
+  else if (attachment?.file_path?.startsWith?.('http')) {
+    uri = attachment.file_path;
+    branch = 'file_path_sas';
+  }
+
+  const tag = _debugTag || attachment?.attachment_name || attachment?.filename || attachment?.id || '?';
+  console.log(
+    `[resolveImageSource] ${tag} | branch=${branch}` +
+    ` | thumbnail_url=${attachment?.thumbnail_url ?? 'null'}` +
+    ` | original_file_path=${attachment?.original_file_path ?? 'null'}` +
+    ` | original_path_url=${attachment?.original_path_url ?? 'null'}` +
+    ` | file_path=${attachment?.file_path ?? 'null'}` +
+    ` | path_url=${attachment?.path_url ?? 'null'}` +
+    ` | resolvedUri=${uri ?? 'NULL → placeholder'}`
+  );
 
   if (!uri) {
     return fileTypeMapping[fileType];
