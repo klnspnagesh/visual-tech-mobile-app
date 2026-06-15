@@ -349,14 +349,21 @@ const DynamicHeader = ({
     setCompressionProgress(0);
   };
 
-  const handleMediaCaptured = async (video, type) => {
+  const handleMediaCaptured = async (video, type, batchContext = null) => {
     if (type !== 'video') return;
 
     setvideoModalVisible(false);
     setVideoSwitch(false);
-    setUploadMediaLabel('video');
-    setIsVideoUploading(true);
-    setUploadProgress(0);
+    // For batch uploads, set label only on first file to avoid flickering
+    if (!batchContext || batchContext.index === 0) {
+      const batchLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+      setUploadMediaLabel(batchLabel);
+      setIsVideoUploading(true);
+    }
+    // Seed progress based on batch position
+    const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+    const batchShare = batchContext ? 1 / batchContext.total : 1;
+    setUploadProgress(batchBase);
 
     const originalUri = decodeURIComponent(video.path);
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
@@ -367,7 +374,7 @@ const DynamicHeader = ({
       if (up.current < up.target) {
         const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
         up.current = Math.min(up.current + step, up.target);
-        setUploadProgress(Math.min(99, Math.round(up.current)));
+        setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)));
         setUploadSpeed(currentSpeed);
       }
     }, 80);
@@ -385,7 +392,7 @@ const DynamicHeader = ({
         {
           onProgress: p => { up.target = p; },
           onSpeed:    s => { currentSpeed = s; },
-          onCompressionProgress: p => setCompressionProgress(p),
+          onCompressionProgress: p => batchContext ? setCompressionProgress(Math.round(batchBase + batchShare * p)) : setCompressionProgress(p),
         },
       );
 
@@ -412,7 +419,10 @@ const DynamicHeader = ({
     } finally {
       clearInterval(smoother);
       await RNFS.unlink(originalUri).catch(() => {});
-      resetLoadingStates();
+      // Only reset loading states after the last file in a batch
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
   };
 
@@ -436,12 +446,7 @@ const DynamicHeader = ({
     batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-      // Set modal visible immediately so it appears before the async chain runs
-      setUploadMediaLabel('video');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      setCompressionProgress(0);
-      handleMediaCaptured(inpObj, 'video');
+      await handleMediaCaptured(inpObj, 'video', batchContext);
       return true;
     }
     const local_id = inpObj.uuid_uuid || await generateUuidGlobal();

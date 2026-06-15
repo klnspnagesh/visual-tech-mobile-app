@@ -99,13 +99,17 @@ const RenderWorkFlowAttachments = ({route,
   const handleimgChange = useCallback(async (
     img,
     inpObj,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
+    batchContext = null,
   ) => {
     const item             = itemRef.current;
     const completeStepLevel = completeStepRef.current;
 
     if (inpObj?.type?.includes('video/')) {
-      await handleMediaCaptured(inpObj, 'video');
-      return;
+      await handleMediaCaptured(inpObj, 'video', batchContext);
+      return true;
     }
 
     const stepUpdate = {
@@ -205,11 +209,22 @@ const RenderWorkFlowAttachments = ({route,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
           display_name:   item?.name,
         };
-        const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File';
-        useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
-        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
+        const mediaLabel = batchContext && batchContext.total > 1 ? 'files' : (inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File');
+        // For batch uploads, set label and progress only on first file
+        if (!batchContext || batchContext.index === 0) {
+          useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
+        }
+
+        // Seed progress based on batch position
+        const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+        const batchShare = batchContext ? 1 / batchContext.total : 1;
+
+        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(batchBase + batchShare * p, 0)).then(result => {
           if (!result) {
-            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+            // Only reset if this is the last file in batch
+            if (!batchContext || batchContext.isLast) {
+              useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+            }
             return;
           }
           const { attachmentRecord, sasUrl } = result;
@@ -244,9 +259,15 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.work_order_id,
             { attachment: true },
           );
-          setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
+          // Only reset loading after the last file in a batch
+          if (!batchContext || batchContext.isLast) {
+            setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
+          }
         }).catch(e => {
-          useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+          // Only reset on error if this is the last file
+          if (!batchContext || batchContext.isLast) {
+            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+          }
           console.error('[handleimgChange] blob upload error:', e);
         });
       }
@@ -457,11 +478,19 @@ const handlenoteImageFun = (img, item) => {
   handlePostUpdate(stepUpdate);
 };
 
-const handleMediaCaptured = async (video, type) => {
+const handleMediaCaptured = async (video, type, batchContext = null) => {
   if (type !== 'video') return;
 
-  setIsVideoUploading(true, 'video');
-  const resetLoadingStates = () => _setVideoUpload(false, 0, 'video');
+  // For batch uploads, set label only on first file to avoid flickering
+  const mediaLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+  if (!batchContext || batchContext.index === 0) {
+    setIsVideoUploading(true, mediaLabel);
+  }
+  const resetLoadingStates = () => _setVideoUpload(false, 0, mediaLabel);
+
+  // Seed progress based on batch position
+  const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+  const batchShare = batchContext ? 1 / batchContext.total : 1;
 
   const originalUri = decodeURIComponent(video.path);
 
@@ -471,7 +500,7 @@ const handleMediaCaptured = async (video, type) => {
     if (up.current < up.target) {
       const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
       up.current = Math.min(up.current + step, up.target);
-      setUploadProgress(Math.min(99, Math.round(up.current)), currentSpeed);
+      setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)), currentSpeed);
     }
   }, 80);
 
@@ -519,7 +548,10 @@ const handleMediaCaptured = async (video, type) => {
   } finally {
     clearInterval(smoother);
     await RNFS.unlink(originalUri).catch(() => {});
-    resetLoadingStates();
+    // Only reset loading states after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
 };
 
