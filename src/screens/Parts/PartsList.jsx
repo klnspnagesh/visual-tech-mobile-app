@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import { EventRegister } from 'react-native-event-listeners';
 import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -45,6 +46,26 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         return () => {
             handleBulkDataCartCounter({ type: 'RESET_CART' });
         };
+    }, [])
+
+    useEffect(() => {
+        const listener = EventRegister.addEventListener('SERIAL_UNCHECKED_FROM_MODAL', ({ partNumber, serialNo }) => {
+            setFilteredData(prevData =>
+                prevData.map(section =>
+                    section.part_number === partNumber
+                        ? {
+                              ...section,
+                              data: (section.data || []).map(serialItem =>
+                                  serialItem.serialNo === serialNo
+                                      ? { ...serialItem, matched: false }
+                                      : serialItem
+                              ),
+                          }
+                        : section
+                )
+            );
+        });
+        return () => EventRegister.removeEventListener(listener);
     }, [])
 
 

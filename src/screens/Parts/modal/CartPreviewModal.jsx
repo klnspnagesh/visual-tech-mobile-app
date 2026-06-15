@@ -11,6 +11,7 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { EventRegister } from 'react-native-event-listeners';
 
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
@@ -81,13 +82,24 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     }
   }, [setCartCounter]);
 
-  const handleClearAll = useCallback(() =>
-    handleBulkDataCartCounter({ type: 'RESET_CART' }),
-    [handleBulkDataCartCounter]
-  );
+  const handleClearAll = useCallback(() => {
+    const currentSerialData = usePartsStore.getState().partSerialChecksApiData;
+    Object.entries(currentSerialData).forEach(([partNumber, serials]) => {
+      Object.entries(serials).forEach(([serialNo, data]) => {
+        if (data?.isChecked) {
+          EventRegister.emit('SERIAL_UNCHECKED_FROM_MODAL', { partNumber, serialNo });
+        }
+      });
+    });
+    setPartSerialChecksApiData({});
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
+  }, [handleBulkDataCartCounter, setPartSerialChecksApiData]);
 
   const handleSerialToggle = useCallback((serialNo, partNumber, costMethod) => {
     const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
+    if (isCurrentlyChecked) {
+      EventRegister.emit('SERIAL_UNCHECKED_FROM_MODAL', { partNumber, serialNo });
+    }
     setPartSerialChecksApiData(prev => {
       const partData = prev?.[partNumber] || {};
       if (isCurrentlyChecked) {

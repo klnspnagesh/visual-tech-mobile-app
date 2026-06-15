@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import {
   Mediacenter_values,
+  NOTES,
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -449,31 +450,7 @@ const AddEditNoteNewModal = React.memo(({
               handleNoteModal();
             }
           } else {
-            if (res?.success) {
-              setDiscription('');
-              setTitle('');
-              handleNoteModal();
-              navBack
-                ? SubNavigation({
-                    navigation: navigation.goBack(),
-                  })
-                : SubNavigation({
-                    to: NOTES,
-                    params: {
-                      sono: sono,
-                      custNo: custNo,
-                      customerName: customerName,
-                      action: Strings.WORKORDERNOTE,
-                      work_order_workflow_id: work_order_workflow_id,
-                      workorder_step_id: workorder_step_id,
-                      selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                      navigateTwoStop: navigateTwoStop,
-                      custnotes: false,
-                    },
 
-                  navigation: navigation,
-                });
-          }
         }
       } catch (err) {}
     } else {
@@ -957,23 +934,23 @@ const styles = StyleSheet.create({
     const actualHeight = isLandscape ? Math.min(screenWidth, screenHeight) : Math.max(screenWidth, screenHeight);
     const actualWidth = isLandscape ? Math.max(screenWidth, screenHeight) : Math.min(screenWidth, screenHeight);
 
-    const MAX_MODAL_HEIGHT = actualHeight * 0.8;
+    const MAX_MODAL_HEIGHT = actualHeight * 0.85;
     // Accounts for header, type dropdown, stamp-toggle row, preview row and action buttons
     const BASE_MODAL_PADDING = 225;
     // Floor matching the input container's minHeight so the modal always reserves
     // room for the input + buttons even when the typed content is short
-    const MIN_INPUT_HEIGHT = isLandscape ? 40 : 120;
+    const MIN_INPUT_HEIGHT = isLandscape ? 40 : 250;
     const effectiveInputHeight = Math.max(inputHeight, MIN_INPUT_HEIGHT);
     const modalWidth = isLandscape ? actualWidth * 0.80 : actualWidth * 0.95;
 
     let dynamicHeight;
     if (keyboardVisible) {
       dynamicHeight = isLandscape && Platform.OS === 'ios'
-        ? actualHeight * 0.55
-        : actualHeight * 0.32;
+        ? actualHeight * 0.70
+        : actualHeight * 0.50;
     } else {
       dynamicHeight = isLandscape
-        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.65)
+        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.80)
         : Math.min(effectiveInputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
     }
 
