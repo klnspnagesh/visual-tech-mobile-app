@@ -69,6 +69,7 @@ export const addWorkFlowNotesAsync = async (
 ) => {
   try {
   //  addTransactionInUUID(inpObj, uuid);
+   const network = await InternetConnectionCheck();
     const ReferenceType = refType ? refType : type;
     const noteID_exit = noteId_url;
     const referenceId = refId ? refId : wo;
@@ -97,10 +98,10 @@ export const addWorkFlowNotesAsync = async (
       device_id: referenceType?.device_id,
       action: action?.POST,
       uuid: noteID_exit ? permanent_uuid_id : uuid,
-      reference_type: refType ? refType : type,
+      reference_type: ReferenceType,
       data: inpObj,
     };
-    if (isConnected) {
+    if (network) {
       const response = await fetch(requestUrl, {
         method: 'POST',
         headers:{
@@ -118,7 +119,7 @@ export const addWorkFlowNotesAsync = async (
           server_transaction_id: resJson?.data?.mobileTranslog?.transaction_id,
           server_sync: true,
           server_id: resJson?.data?.notesResponse?.note_id
-        }, resJson?.data?.uuidResponse, isConnected);
+        }, resJson?.data?.uuidResponse, network);
         const InputNoteitem = [
           {
             id: resJson?.data?.notesResponse?.note_id,
@@ -148,13 +149,13 @@ export const addWorkFlowNotesAsync = async (
           await updateWoColumnsBasedOnNoteAddEdit(resJson?.data?.notesResponse, woId);
         }
       }else{
-         await insertTransactionFromObject(transaction_object, null, isConnected);
+         await insertTransactionFromObject(transaction_object, null, network);
       }
 
       return resJson;
     } else {
       // Offline mode
-      const transactionResultId = await insertTransactionFromObject(transaction_object, null, isConnected);
+      const transactionResultId = await insertTransactionFromObject(transaction_object, null, network);
       const res = await offlinenote(
         MathTruncHandler(sono),
         inpObj,
