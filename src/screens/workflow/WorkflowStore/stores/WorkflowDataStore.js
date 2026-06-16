@@ -205,6 +205,18 @@ const useWorkflowDataStore = create((set, get) => ({
         ),
 
 
+    removeStepsByIds: (stepIds) =>
+        set(produce(draft => {
+            const idSet = new Set(stepIds.map(String));
+            for (const id of idSet) {
+                delete draft.stepsById[id];
+            }
+            for (const wfId of Object.keys(draft.stepsByWorkflowId)) {
+                draft.stepsByWorkflowId[wfId] = (draft.stepsByWorkflowId[wfId] || [])
+                    .filter(sid => !idSet.has(String(sid)));
+            }
+        })),
+
     clearZustData: () => {
         useWorkflowUIStore.getState().clearUI();
         useLabourStore.getState().clearLabourUI();

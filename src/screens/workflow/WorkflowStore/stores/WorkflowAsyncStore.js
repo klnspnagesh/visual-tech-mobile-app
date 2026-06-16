@@ -30,9 +30,28 @@ const useWorkflowAsyncStore = create(() => ({
         await fetchNormalizedWorkflows(sono, assignmentId);
       setData.setWorkflows({ workflows, stepsById, stepsByWorkflowId });
       setUI.initExpandedSteps(Object.keys(stepsById));
+
+      // Collect all automation workflow IDs from loaded steps.
+      // These were excluded from getWoWorkFlow (response_workflow_id IS NULL filter)
+      // so they're absent from workflowsById. Register them via batchUpdateWorkflows
+      // as childWorkflowIds so NestedWorkflowSection can find them without a render loop.
+      const automationWfIdSet = new Set();
+      for (const step of Object.values(stepsById)) {
+        for (const id of (step.automation_work_flow_ids || [])) {
+          if (id != null) { automationWfIdSet.add(String(id)); }
+        }
+      }
+      if (automationWfIdSet.size > 0) {
+        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+          sono,
+          newWorkflowIds: [],
+          childWorkflowIds: [...automationWfIdSet],
+          assignmentId,
+        });
+      }
     } catch (err) {
       console.error("fetchWorkflows error", err);
-    } finally { 
+    } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);
     }
@@ -45,6 +64,7 @@ const useWorkflowAsyncStore = create(() => ({
   batchUpdateWorkflows: async ({
     sono,
     newWorkflowIds = [],
+    childWorkflowIds = [],  // fetched for step data but NOT added as top-level sections
     preNotesEdit = {},
     combinedLineData = [],
     removeIds = [],
@@ -53,18 +73,19 @@ const useWorkflowAsyncStore = create(() => ({
     const dataStore = useWorkflowDataStore;
     // const setUI = useWorkflowUIStore.getState();
     try {
-      // --------------- FETCH (only if we have usable IDs) ----------------
+      // --------------- FETCH (regular + child workflows) ----------------
+      const allFetchIds = [...newWorkflowIds, ...childWorkflowIds]
+        .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
+
       let fetched = [];
-      if (isNonEmptyArray(newWorkflowIds)) {
-        const ids = newWorkflowIds
-          .filter((id) => id !== null && id !== undefined && String(id).trim() !== '');
-        if (ids.length > 0) {
-          fetched = await Promise.all(ids.map((id) => fetchSingleNormalizedWorkflow(sono, id, assignmentId)));
-        }
+      if (allFetchIds.length > 0) {
+        fetched = await Promise.all(allFetchIds.map((id) => fetchSingleNormalizedWorkflow(sono, id, assignmentId)));
       }
 
       // --------------- MERGE FETCHED ----------------
+      const childIdSet = new Set(childWorkflowIds.map(String));
       const mergedWF = [];
+      const mergedChildWF = [];  // automation workflows — workflowsById only, not workflows[]
       const mergedStepsById = {};
       const mergedStepsByWfId = {};
 
@@ -72,7 +93,16 @@ const useWorkflowAsyncStore = create(() => ({
         for (const pack of fetched) {
           if (!pack) continue;
           const { workflows, stepsById, stepsByWorkflowId } = pack;
-          if (isNonEmptyArray(workflows) && workflows[0]) mergedWF.push(workflows[0]);
+          if (isNonEmptyArray(workflows) && workflows[0]) {
+            const isChild = childIdSet.has(String(workflows[0].work_order_workflow_id));
+            if (!isChild) {
+              mergedWF.push(workflows[0]);
+            } else {
+              // child workflows: not a top-level section but need to be in workflowsById
+              // so SectionHeaderItems can find the workflow name/data
+              mergedChildWF.push(workflows[0]);
+            }
+          }
           if (stepsById && typeof stepsById === 'object') Object.assign(mergedStepsById, stepsById);
           if (stepsByWorkflowId && typeof stepsByWorkflowId === 'object') {
             Object.assign(mergedStepsByWfId, stepsByWorkflowId);
@@ -81,8 +111,11 @@ const useWorkflowAsyncStore = create(() => ({
       }
 
       // --------------- PRECOMPUTE HELPERS ----------------
-      const removedArray = 
-        (removeIds ?? [])
+      // Also evict any child (automation) workflows from draft.workflows so they
+      // don't appear as top-level sections. Steps are re-merged from the fresh
+      // fetch in step 3, so nothing is lost.
+      const removedArray =
+        [...(removeIds ?? []), ...childWorkflowIds]
           .filter((id) => id !== null && id !== undefined)
       ;
       const removeSet = new Set(removedArray);
@@ -95,9 +128,8 @@ const useWorkflowAsyncStore = create(() => ({
       const hasLineData = lineMap.size > 0;
 
       // --------------- APPLY IN ONE STATE UPDATE ----------------
-      console.log('[batchUpdate] mergedStepsByWfId keys:', Object.keys(mergedStepsByWfId));
+
       for (const [k, v] of Object.entries(mergedStepsByWfId)) {
-        console.log('[batchUpdate] wfId', k, '→ tree top-level count:', Array.isArray(v) ? v.length : v, JSON.stringify(v).substring(0, 300));
       }
       dataStore.setState(
         produce((draft) => {
@@ -189,15 +221,24 @@ const useWorkflowAsyncStore = create(() => ({
           }
 
           // 6) REBUILD workflowsById (normalize keys to strings)
-          // Before overwriting, capture non-empty array fields that were written
-          // by updateWorkflowArray (e.g. Equipments) and are absent from draft.workflows.
+          // Before overwriting, capture:
+          // (a) non-empty array fields written by updateWorkflowArray (e.g. Equipments)
+          // (b) child-only WFs that are NOT being removed this round — e.g. when a nested
+          //     Yes/No step adds its own automation WFs, sibling automation WFs registered
+          //     by the parent step must survive the rebuild.
           const savedArrayFields = {};
+          const prevChildOnlyWFs = {};
+          const mainWfIdSet = new Set(draft.workflows.map(w => String(w.work_order_workflow_id)));
           for (const [id, wf] of Object.entries(draft.workflowsById)) {
             const arrays = {};
             for (const [k, v] of Object.entries(wf)) {
               if (Array.isArray(v) && v.length > 0) arrays[k] = [...v];
             }
             if (Object.keys(arrays).length > 0) savedArrayFields[id] = arrays;
+
+            if (!mainWfIdSet.has(id) && !removeSet.has(Number(id)) && !removeSet.has(id)) {
+              prevChildOnlyWFs[id] = wf;
+            }
           }
 
           draft.workflowsById = Object.fromEntries(
@@ -211,6 +252,20 @@ const useWorkflowAsyncStore = create(() => ({
             for (const [k, v] of Object.entries(arrays)) {
               if (!Array.isArray(wf[k]) || wf[k].length === 0) wf[k] = v;
             }
+          }
+
+          // Restore child-only WFs from the previous state that aren't being replaced.
+          for (const [id, wf] of Object.entries(prevChildOnlyWFs)) {
+            if (!draft.workflowsById[id]) {
+              draft.workflowsById[id] = wf;
+            }
+          }
+
+          // Register child (automation) workflows in workflowsById so
+          // SectionHeaderItems can read their name/data when rendered inline.
+          // Always overwrite — this data was just re-fetched, so it's fresher than prevChildOnlyWFs.
+          for (const wf of mergedChildWF) {
+            draft.workflowsById[String(wf.work_order_workflow_id)] = wf;
           }
 
           // 7) PRECOMPUTE RENDER ORDER by line_number (stable tie-breaker)
@@ -235,9 +290,17 @@ const useWorkflowAsyncStore = create(() => ({
         useWorkflowUIStore.getState().initExpandedSteps(Object.keys(mergedStepsById));
       }
 
+      // Start automation (child) workflow sections expanded by default
+      if (mergedChildWF.length > 0) {
+        useWorkflowUIStore.getState().toggleNewSections(
+          mergedChildWF.map(wf => String(wf.work_order_workflow_id)),
+          { defaultCollapsed: true }
+        );
+      }
+
       const afterState = dataStore.getState().stepsByWorkflowId;
       for (const k of Object.keys(mergedStepsByWfId)) {
-        console.log('[batchUpdate] AFTER setState wfId', k, '→ top-level count:', Array.isArray(afterState[k]) ? afterState[k].length : 'missing', JSON.stringify(afterState[k]).substring(0, 300));
+
       }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);

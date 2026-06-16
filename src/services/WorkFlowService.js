@@ -804,7 +804,9 @@ export const insertWorkflowData = async (dataArray) => {
             Number(w.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null,
-            w.response_workflow_id ?? data.response_workflow_id ?? null
+            // NULL for top-level WFs (so getWoWorkFlow's IS NULL filter includes them);
+            // non-null only for automation WFs (which carry response_workflow_id from the server).
+            w.response_workflow_id ?? data.response_workflow_id ?? null,
           ];
           tx.executeSql(
             insertQuery,

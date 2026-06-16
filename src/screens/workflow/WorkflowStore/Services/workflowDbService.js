@@ -67,24 +67,35 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
       );
 
         // -----------------------------------------------------------------
-        // 2.5. For steps with wostepsids, fetch and attach nested steps
+        // 2.5. Worklist loop — fetch and register wostepsids nested steps
         // -----------------------------------------------------------------
-        for (const stepId of stepsByWorkflowId[wfId]) {
-          const step = stepsById[stepId];
-          const nestedIds = step?.wostepsids;
-          if (!Array.isArray(nestedIds) || nestedIds.length === 0) { continue; }
+        const processedInWf = new Set();
+        let wfWorklist = [...stepsByWorkflowId[wfId]];
 
-          const childIds = [];
-          for (const nestedId of nestedIds) {
-            const nestedStep = await getSpecificWfStepByStepId(sono, wfId, nestedId);
-            if (!nestedStep) { continue; }
-            nestedStep.isParentStep = false;
-            nestedStep.parent_work_order_workflow_id = wfId;
-            stepsById[nestedStep.workorder_step_id] = nestedStep;
-            childIds.push(nestedStep.workorder_step_id);
+        while (wfWorklist.length > 0) {
+          const nextWfWorklist = [];
+
+          for (const stepId of wfWorklist) {
+            if (processedInWf.has(String(stepId))) continue;
+            processedInWf.add(String(stepId));
+
+            const step = stepsById[stepId];
+            if (!step) continue;
+
+            // Use ?? (not ||) so work_order_workflow_id = 0 is preserved for nested steps
+            const stepWfId = step.work_order_workflow_id ?? wfId;
+            for (const nestedId of (step.wostepsids || [])) {
+              const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
+              if (!nestedStep) continue;
+              nestedStep.isParentStep = false;
+              nestedStep.parent_work_order_workflow_id = wfId;
+              const nKey = nestedStep.workorder_step_id;
+              stepsById[nKey] = nestedStep;
+              nextWfWorklist.push(String(nKey));
+            }
           }
-          childIds.sort((a, b) => (stepsById[a]?.line_number ?? 0) - (stepsById[b]?.line_number ?? 0));
-          step.childrenIds = childIds;
+
+          wfWorklist = nextWfWorklist;
         }
 
         // -----------------------------------------------------------------
@@ -145,7 +156,6 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
 
           // Cycle detection: if we revisit any ID in the current recursion path, stop.
           if (path.has(id)) {
-            // Break the cycle: return node but prune children to prevent infinite recursion
             return { id, children: [] };
           }
 
@@ -379,32 +389,43 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
     );
 
     // -----------------------------------------------------------------------
-    // STEP 3.5: For steps with wostepsids, fetch and attach nested steps
+    // STEP 3.5: Worklist loop — attach wostepsids + automation workflow steps
     // -----------------------------------------------------------------------
     const nestedChildStepIds = new Set();
-    for (const stepId of Object.keys(stepsById)) {
-      const step = stepsById[stepId];
-      const nestedIds = step?.wostepsids;
-      console.log('[3.5] stepId:', stepId, 'wostepsids:', nestedIds);
-      if (!Array.isArray(nestedIds) || nestedIds.length === 0) { continue; }
+    const processedStepIds = new Set();
+    let worklist = Object.keys(stepsById);
 
-      const childIds = [];
-      for (const nestedId of nestedIds) {
-        console.log('[3.5] fetching nestedId:', nestedId, typeof nestedId);
-        const nestedStep = await getSpecificWfStepByStepId(sono, wfId, nestedId);
-        console.log('[3.5] nestedStep found:', nestedStep?.workorder_step_id ?? null);
-        if (!nestedStep) { continue; }
-        nestedStep.isParentStep = false;
-        nestedStep.parent_work_order_workflow_id = wfId;
-        stepsById[nestedStep.workorder_step_id] = nestedStep;
-        childIds.push(nestedStep.workorder_step_id);
-        nestedChildStepIds.add(String(nestedStep.workorder_step_id));
+    while (worklist.length > 0) {
+      const nextWorklist = [];
+
+      for (const stepId of worklist) {
+        if (processedStepIds.has(stepId)) continue;
+        processedStepIds.add(stepId);
+
+        const step = stepsById[stepId];
+        if (!step) continue;
+
+        // wostepsids — fetch nested steps from Yes/No choices and register them
+        const nestedIds = step.wostepsids || [];
+        // Use ?? (not ||) so work_order_workflow_id = 0 is preserved for already-nested steps
+        const stepWfId = step.work_order_workflow_id ?? wfId;
+
+        for (const nestedId of nestedIds) {
+          const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
+
+          if (!nestedStep) continue;
+          nestedStep.isParentStep = false;
+          nestedStep.parent_work_order_workflow_id = wfId;
+          const nKey = nestedStep.workorder_step_id;
+          stepsById[nKey] = nestedStep;
+          nestedChildStepIds.add(String(nKey));
+          nextWorklist.push(String(nKey));
+        }
       }
-      childIds.sort((a, b) => (stepsById[a]?.line_number ?? 0) - (stepsById[b]?.line_number ?? 0));
-      step.childrenIds = childIds;
-      console.log('[3.5] parent', stepId, 'childrenIds set to:', childIds);
+
+      worklist = nextWorklist;
     }
-    console.log('[3.5] nestedChildStepIds:', [...nestedChildStepIds]);
+
 
     // -----------------------------------------------------------------------
     // STEP 4: Build parent-child relationships (SAFE version)

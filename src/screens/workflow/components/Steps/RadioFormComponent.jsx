@@ -11,7 +11,7 @@ import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, 
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows, syncNestedStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -20,6 +20,7 @@ import { emailValidation, mobileNumberValidation } from '../../../../utils/Mobil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
@@ -131,19 +132,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const updateReqStatusForYesOrNo = async (stepItem) => {
     if (!isConnected) return;
   const uuidNo = await generateUuiduuidv4();
-console.log(item, 'efbsvdbb>>>>>>');
-    const isAutomatedNestedStep = !item?.isParentStep && Number(item?.work_order_workflow_id) === 0;
-    const effectiveWorkflowId = isAutomatedNestedStep
-      ? MathTruncHandler(item?.parent_work_order_workflow_id)
-      : MathTruncHandler(stepItem?.work_order_workflow_id);
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
       workorder_id: MathTruncHandler(sono),
-      workorder_workflow_id: effectiveWorkflowId,
+      workorder_workflow_id: MathTruncHandler(stepItem?.work_order_workflow_id),
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
       uuid_id: uuidNo,
-      isRecursiveStep: isAutomatedNestedStep,
     });
   };
 
@@ -151,15 +146,14 @@ console.log(item, 'efbsvdbb>>>>>>');
     try {
       if (response?.success === true) {
         useWorkflowUIStore.getState().updateRadioModal({ isLoading: false });
-        console.log('[insertWorkFlowForYes] steps array:', response);
         await updateLocalDbWorkOrderStep(stepToUpdate?.workorder_step_id, '', response?.data?.choice_result);
         await bulkUpdateUsers(response?.updated_workflows);
         const result = await insertWorkflowData(response?.workflow_response, response?.workflow_response[0]?.Steps);
-        const wowfId = stepToUpdate?.work_order_workflow_id;
-        for (const stepResult of (response?.steps || [])) {
-          const serverStep = stepResult?.steps_inserted?.[0];
-          if (!serverStep?.work_order_workflow_step_id || !serverStep?.workflow_step_id) { continue; }
-          await syncNestedStepId(wowfId, serverStep.workflow_step_id, serverStep.work_order_workflow_step_id);
+        const nestedSteps = (response?.steps || [])
+          .map(s => s?.steps_inserted?.[0])
+          .filter(s => s?.work_order_workflow_step_id && s?.workflow_step_id);
+        if (nestedSteps.length > 0) {
+          await insertNestedWOSteps(nestedSteps);
         }
 
         return { updatedWorkflows: response?.updated_workflows, newWFData: result?.results };
@@ -193,8 +187,11 @@ console.log(item, 'efbsvdbb>>>>>>');
         ...choiceStepItem,
         image_required: matchedChoice?.image_required ?? item?.image_required,
         note_required: matchedChoice?.note_required ?? item?.note_required,
-        automation_work_flow_ids: updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
-        automation_workflows_name: updateReqStatus?.data?.choice_result?.workflows_name,
+        // Do NOT set automation_work_flow_ids here — batchUpdateWorkflows re-fetches
+        // the step from DB after insertWorkFlowForYes saves the new choice_result,
+        // and writes workflowsById + stepsByWorkflowId atomically in the same update.
+        // Setting it here causes NestedWorkflowSection to mount before the workflow
+        // data is in the store, triggering a render loop.
       });
       useWorkflowUIStore.getState().updateRadioModal({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name });
     }
@@ -212,7 +209,18 @@ console.log(item, 'efbsvdbb>>>>>>');
       });
     }
 
-    await batchUpdateWorkflows({ sono, newWorkflowIds: [...newWorkflowIds, item.work_order_workflow_id], preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+    const oldWostepsids = item.wostepsids || [];
+    const rootWfId = item.parent_work_order_workflow_id ?? item.work_order_workflow_id;
+    await batchUpdateWorkflows({ sono, newWorkflowIds: [rootWfId], childWorkflowIds: newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+
+    // After the re-fetch has loaded the new wostepsids, remove only the step IDs that are
+    // no longer referenced by the parent step — avoids a blank flash if we removed before re-fetch.
+    const updatedParent = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
+    const newWostepsids = new Set((updatedParent?.wostepsids || []).map(String));
+    const staleIds = oldWostepsids.filter(id => !newWostepsids.has(String(id)));
+    if (staleIds.length > 0) {
+      useWorkflowDataStore.getState().removeStepsByIds(staleIds);
+    }
   };
 
   // ─── Offline path (or online with no automation) ─────────────────────────────

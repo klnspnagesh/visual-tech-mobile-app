@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Platform } from 'react-native';
+import { View, Text, Platform, StyleSheet } from 'react-native';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import YesNofill from '../../../../assets/Images/YesNofill';
@@ -16,6 +16,8 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import WorkFlowSteps from '../../WorkFlowSteps';
+import NestedWorkflowSection from './NestedWorkflowSection';
 
 const YesNoSelectionComponent = ({
   item,
@@ -115,6 +117,37 @@ const YesNoSelectionComponent = ({
         sono={sono}
         assignmentId={assignmentId}
       />
+
+      {item.wostepsids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.wostepsids.map(stepId => (
+            <View key={stepId} style={styles.nestedStep}>
+              <WorkFlowSteps
+                stepId={stepId}
+                navigation={navigation}
+                route={route}
+                sono={sono}
+                assignmentId={assignmentId}
+              />
+            </View>
+          ))}
+        </View>
+      )}
+
+      {item.automation_work_flow_ids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.automation_work_flow_ids.map(autoWfId => (
+            <NestedWorkflowSection
+              key={autoWfId}
+              wfId={autoWfId}
+              navigation={navigation}
+              route={route}
+              sono={sono}
+              assignmentId={assignmentId}
+            />
+          ))}
+        </View>
+      )}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -144,3 +177,17 @@ const YesNoSelectionComponent = ({
 };
 
 export default React.memo(YesNoSelectionComponent);
+
+const styles = StyleSheet.create({
+  nestedContainer: {
+    marginTop: 8,
+    // borderLeftWidth: 3,
+    // borderLeftColor: '#d9d9d9',
+    // borderRadius: 4,
+    paddingLeft: 8,
+    paddingTop: 4,
+  },
+  nestedStep: {
+    marginBottom: 4,
+  },
+});
