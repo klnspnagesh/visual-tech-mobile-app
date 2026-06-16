@@ -9,7 +9,7 @@ import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
 import { getResponseWorkflow, getworkflows, insertNestedWOSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -17,7 +17,7 @@ import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -116,17 +116,41 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     return addinputFunction(item, choiceValue, 'dropdown', uuidNo, isSyncApi, skipStep);
   };
 
-  const deleteOldWorkflows = async (ids, uuidNo) => {
-    for (const id of ids) {
-      await deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
-      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
-      DeleteOfflineCreatedWorkflow(
-        0,
-        sono,
-        id,
-      );
-      
+  // Returns the full set of IDs deleted (direct + recursive descendants via step data).
+  const deleteOldWorkflows = async (directIds, uuidNo) => {
+    if (!directIds || directIds.length === 0) { return []; }
+
+    // BFS through stepsByWorkflowId / stepsById to find every nested automation WF
+    const { stepsById, stepsByWorkflowId } = useWorkflowDataStore.getState();
+    const allIds = new Set(directIds.map(String));
+    const queue = [...directIds.map(String)];
+    while (queue.length > 0) {
+      const wfId = queue.shift();
+      for (const stepId of (stepsByWorkflowId[wfId] || [])) {
+        const step = stepsById[stepId];
+        if (!step) { continue; }
+        for (const childId of (step.automation_work_flow_ids || [])) {
+          const childStr = String(childId);
+          if (!allIds.has(childStr)) {
+            allIds.add(childStr);
+            queue.push(childStr);
+          }
+        }
+      }
     }
+
+    for (const id of allIds) {
+      await Promise.all([
+        deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
+        deleteWorkorderWorkflowBasedOnId(id, 0, false, sono),
+        deleteWorkorderWorkflowBasedOnIdTag(id),
+        deleteRecentViewOnWorkorderWFById(id),
+      ]).catch(() => {});
+      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
+      DeleteOfflineCreatedWorkflow(0, sono, id);
+    }
+
+    return [...allIds];
   };
 
   const updateReqStatusForYesOrNo = async (stepItem) => {
@@ -193,14 +217,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         // Setting it here causes NestedWorkflowSection to mount before the workflow
         // data is in the store, triggering a render loop.
       });
-      useWorkflowUIStore.getState().updateRadioModal({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name });
+      const wfNames = updateReqStatus?.data?.choice_result?.workflows_name;
+      useWorkflowUIStore.getState().updateRadioModal({
+        workFlowAdding: Array.isArray(wfNames) ? wfNames.join(', ') : (wfNames || ''),
+      });
     }
 
-    await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo);
+    // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
+    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo);
 
     const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
     const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
-    const removeIds = item.automation_work_flow_ids || [];
 
     if (newWorkflowIds.length > 0 || removeIds.length > 0) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
@@ -211,7 +238,25 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     const oldWostepsids = item.wostepsids || [];
     const rootWfId = item.parent_work_order_workflow_id ?? item.work_order_workflow_id;
-    await batchUpdateWorkflows({ sono, newWorkflowIds: [rootWfId], childWorkflowIds: newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+
+    // Determine whether rootWfId is a top-level WF or a child-only (automation) WF.
+    // Automation WFs live only in workflowsById, NOT in workflows[]. If we put them
+    // in newWorkflowIds, batchUpdateWorkflows would push them into draft.workflows[]
+    // and they would appear as duplicate top-level sections.
+    const topLevelIds = new Set(
+      useWorkflowDataStore.getState().workflows.map(w => String(w.work_order_workflow_id))
+    );
+    const rootIsTopLevel = topLevelIds.has(String(rootWfId));
+
+    await batchUpdateWorkflows({
+      sono,
+      newWorkflowIds: rootIsTopLevel ? [rootWfId] : [],
+      childWorkflowIds: rootIsTopLevel ? newWorkflowIds : [rootWfId, ...newWorkflowIds],
+      preNotesEdit: {},
+      combinedLineData: [],
+      removeIds,
+      assignmentId,
+    });
 
     // After the re-fetch has loaded the new wostepsids, remove only the step IDs that are
     // no longer referenced by the parent step — avoids a blank flash if we removed before re-fetch.

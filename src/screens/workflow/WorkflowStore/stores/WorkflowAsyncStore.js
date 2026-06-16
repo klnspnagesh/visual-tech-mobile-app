@@ -118,7 +118,8 @@ const useWorkflowAsyncStore = create(() => ({
         [...(removeIds ?? []), ...childWorkflowIds]
           .filter((id) => id !== null && id !== undefined)
       ;
-      const removeSet = new Set(removedArray);
+      // Normalise to strings so Set.has() works regardless of the caller's type
+      const removeSet = new Set(removedArray.map(String));
 
       const hasRemovals = removeSet.size > 0;
       const hasAdds = isNonEmptyArray(mergedWF);
@@ -129,8 +130,6 @@ const useWorkflowAsyncStore = create(() => ({
 
       // --------------- APPLY IN ONE STATE UPDATE ----------------
 
-      for (const [k, v] of Object.entries(mergedStepsByWfId)) {
-      }
       dataStore.setState(
         produce((draft) => {
           draft.workflows = draft.workflows || [];
@@ -139,28 +138,18 @@ const useWorkflowAsyncStore = create(() => ({
 
           // 1) REMOVE workflows and their steps (if requested)
           if (hasRemovals) {
-            // remove workflows
+            // remove workflows — compareSet contains strings; use String() for consistent lookup
             draft.workflows = draft.workflows.filter((w) => {
-              const woWfIdNum = Number(w.work_order_workflow_id);
-              const idNum = Number.isNaN(woWfIdNum) ? w.work_order_workflow_id : toFiniteNumber(w && w.work_order_workflow_id);
-              return !removeSet.has(idNum);
+              return !removeSet.has(String(w.work_order_workflow_id));
             });
 
             // remove steps linked to removed workflows
-            removeSet.forEach((idNum) => {
-              const wfIdStr = String(idNum);
-              const wfKey =
-                draft.stepsByWorkflowId[wfIdStr] !== undefined
-                  ? wfIdStr
-                  : (draft.stepsByWorkflowId[idNum] !== undefined ? idNum : null);
-
-              if (wfKey !== null) {
-                const stepIds = draft.stepsByWorkflowId[wfKey] || [];
-                stepIds.forEach((sid) => {
-                  delete draft.stepsById[sid];
-                });
-                delete draft.stepsByWorkflowId[wfKey];
-              }
+            removeSet.forEach((wfIdStr) => {
+              const stepIds = draft.stepsByWorkflowId[wfIdStr] || [];
+              stepIds.forEach((sid) => {
+                delete draft.stepsById[sid];
+              });
+              delete draft.stepsByWorkflowId[wfIdStr];
             });
           }
 
@@ -236,7 +225,7 @@ const useWorkflowAsyncStore = create(() => ({
             }
             if (Object.keys(arrays).length > 0) savedArrayFields[id] = arrays;
 
-            if (!mainWfIdSet.has(id) && !removeSet.has(Number(id)) && !removeSet.has(id)) {
+            if (!mainWfIdSet.has(id) && !removeSet.has(id)) {
               prevChildOnlyWFs[id] = wf;
             }
           }
@@ -298,10 +287,6 @@ const useWorkflowAsyncStore = create(() => ({
         );
       }
 
-      const afterState = dataStore.getState().stepsByWorkflowId;
-      for (const k of Object.keys(mergedStepsByWfId)) {
-
-      }
     } catch (e) {
       console.error('batchUpdateWorkflows error', e);
     }

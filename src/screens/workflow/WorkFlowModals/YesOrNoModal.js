@@ -21,37 +21,55 @@ import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
 
+// Read each field independently so a callback reference change (onProceed/onCancel)
+// doesn't trigger a re-render. Callbacks are read via getState() at invocation time.
 const YesOrNoModal = memo(() => {
   const orientation = HandleModeChange();
 
-  const radioModal = useWorkflowUIStore(state => state.radioModal);
-  const closeRadioModal = useWorkflowUIStore(state => state.closeRadioModal);
-  const updateRadioModal = useWorkflowUIStore(state => state.updateRadioModal);
+  const isOpen            = useWorkflowUIStore(s => s.radioModal.isOpen);
+  const phase             = useWorkflowUIStore(s => s.radioModal.phase);
+  const isLoading         = useWorkflowUIStore(s => s.radioModal.isLoading);
+  const isAddOrRemoveText = useWorkflowUIStore(s => s.radioModal.isAddOrRemoveText);
+  const workFlowAdding    = useWorkflowUIStore(s => s.radioModal.workFlowAdding);
+  const selectedResponse  = useWorkflowUIStore(s => s.radioModal.selectedResponse);
+  const removedWorkflows  = useWorkflowUIStore(s => s.radioModal.removedWorkflows);
+  const closeRadioModal   = useWorkflowUIStore(s => s.closeRadioModal);
+  const updateRadioModal  = useWorkflowUIStore(s => s.updateRadioModal);
 
-  const {
-    isOpen,
-    phase,
-    isLoading,
-    isAddOrRemoveText,
-    workFlowAdding,
-    selectedResponse,
-    removedWorkflows,
-    onProceed,
-    onCancel,
-  } = radioModal;
+  // workFlowAdding may be an array (workflows_name from server) or a string
+  const wfName = Array.isArray(workFlowAdding)
+    ? workFlowAdding.join(', ')
+    : (workFlowAdding || '');
+
+  // Determine the operation context for loading/done text
+  const isReplacing    = isAddOrRemoveText && !!wfName;  // removing old + adding new
+  const isOnlyRemoving = isAddOrRemoveText && !wfName;   // removing, no new WF
+  const isOnlyAdding   = !isAddOrRemoveText && !!wfName; // adding, nothing to remove
+
+  const loadingText = isReplacing
+    ? 'Updating Workflow...'
+    : isOnlyRemoving
+      ? 'Removing Workflow...'
+      : isOnlyAdding
+        ? `Setting up ${wfName}...`
+        : 'Processing...';
+
+  const doneText = isReplacing
+    ? `${wfName} updated`
+    : isOnlyRemoving
+      ? 'Workflow removed'
+      : isOnlyAdding
+        ? `${wfName} ready`
+        : 'Done';
 
   const handleUndoPress = () => {
-    onCancel?.();
+    useWorkflowUIStore.getState().radioModal.onCancel?.();
     closeRadioModal();
   };
 
   const handleProceedPress = () => {
     updateRadioModal({ phase: null, isLoading: true, workFlowAdding: '' });
-    onProceed?.();
-  };
-
-  const modalCloseHandler = () => {
-    closeRadioModal();
+    useWorkflowUIStore.getState().radioModal.onProceed?.();
   };
 
   // ── Confirm phase ───────────────────────────────────────────────────────────
@@ -64,18 +82,18 @@ const YesOrNoModal = memo(() => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent(orientation)}>
             <View style={styles.confirmHeader}>
-              <Text style={styles.confirmTitle}>Remove Workflow?</Text>
+              <Text style={styles.confirmTitle}>Change Selection?</Text>
               <Pressable style={styles.closeMain} onPress={handleUndoPress}>
                 <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
               </Pressable>
             </View>
 
             <Text style={styles.messageText}>
-              A workflow has been added since{' '}
+              Selecting{' '}
               <Text style={styles.bold}>{selectedResponse}</Text>
-              {' '}was selected. Are you sure you want to change your choice? This will remove the{' '}
-              <Text style={styles.bold}>{removedWorkflows} </Text>
-              workflow.
+              {' '}will remove the{' '}
+              <Text style={styles.bold}>{removedWorkflows}</Text>
+              {' '}workflow. Proceed?
             </Text>
 
             <View style={styles.confirmButtonRow}>
@@ -99,50 +117,25 @@ const YesOrNoModal = memo(() => {
   }
 
   // ── Loading / done phase ────────────────────────────────────────────────────
-  const action = isAddOrRemoveText ? 'remove' : 'add';
-
   return (
-    <Modal visible={isOpen} transparent={true} onRequestClose={modalCloseHandler}>
+    <Modal visible={isOpen} transparent={true} onRequestClose={closeRadioModal}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
-            {isLoading ? (
-              action === 'remove' ? (
-                'Removing Workflow...'
-              ) : workFlowAdding ? (
-                <>
-                  Adding Workflow{' '}
-                  <Text style={styles.workflowName}>{workFlowAdding}</Text>
-                  ...
-                </>
-              ) : (
-                'Adding Workflow...'
-              )
-            ) : action === 'remove' ? (
-              'Workflow Removed'
-            ) : workFlowAdding ? (
-              <>
-                Workflow{' '}
-                <Text style={styles.workflowName}>{workFlowAdding}</Text>
-                {' '}Added
-              </>
-            ) : null}
+            {isLoading ? loadingText : doneText}
           </Text>
 
           {isLoading ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
             <View>
-              <View style={{ alignSelf: 'center', width: '90%' }}>
-                <Icon
-                  name="checkmark"
-                  size={50}
-                  color={Colors.black}
-                  style={{ alignSelf: 'center' }}
-                />
-              </View>
-
-              <Pressable onPress={modalCloseHandler} style={styles.actionButton}>
+              <Icon
+                name="checkmark"
+                size={50}
+                color={Colors.black}
+                style={{ alignSelf: 'center' }}
+              />
+              <Pressable onPress={closeRadioModal} style={styles.actionButton}>
                 <Text style={styles.closeText}>Close</Text>
                 <View style={styles.iconWrapper}>
                   <CloseRoundIcon width={18} height={18} />
@@ -177,10 +170,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '300',
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
-  workflowName: {
-    fontWeight: '600',
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
   closeText: {
     fontSize: 16,
@@ -257,6 +246,6 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     textAlign: 'center',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
   },
 });

@@ -17,7 +17,13 @@ export const getWoWorkFlow = async sono => {
         tx.executeSql(
           `SELECT * FROM work_order_workflow
            WHERE work_order_id = ? AND sponsor_id = ?
-           AND (response_workflow_id IS NULL OR response_workflow_id = '' OR response_workflow_id = 'null')
+           AND (
+             response_workflow_id IS NULL
+             OR response_workflow_id = ''
+             OR response_workflow_id = 'null'
+             OR CAST(response_workflow_id AS INTEGER) < 1
+             OR CAST(response_workflow_id AS INTEGER) = workflow_id
+           )
            ORDER BY line_number ASC`,
           [MathTruncStringHandler(sono), Number(loggedInSponsor)],
           (_tx, res) => {
