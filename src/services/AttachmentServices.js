@@ -192,10 +192,15 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
  */
 export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => {
   const cleanPath = filePath.startsWith('file://') ? filePath.slice(7) : filePath;
+  // iOS NSURLSession rejects URLs with literal spaces in the path — it falls back to
+  // stringByAddingPercentEncodingWithAllowedCharacters which double-encodes any existing
+  // %XX sequences (e.g. %2C → %252C), causing Azure SAS signature mismatches.
+  // Encoding only literal spaces here avoids that without touching already-encoded chars.
+  const safeUrl = uploadUrl.replace(/ /g, '%20');
 
   const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
     'PUT',
-    uploadUrl,
+    safeUrl,
     {
       'Content-Type': 'application/octet-stream',
       'x-ms-blob-type': 'BlockBlob',

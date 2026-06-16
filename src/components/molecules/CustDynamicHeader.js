@@ -140,13 +140,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     setCompressionProgress(0);
   };
  
-const handleMediaCaptured = async (video, type) => {
+const handleMediaCaptured = async (video, type, batchContext = null) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
-  setUploadMediaLabel('video');
-  setIsVideoUploading(true);
-  setUploadProgress(0);
+  // For batch uploads, set label only on first file to avoid flickering
+  if (!batchContext || batchContext.index === 0) {
+    const batchLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+    setUploadMediaLabel(batchLabel);
+    setIsVideoUploading(true);
+  }
+  // Seed progress based on batch position
+  const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+  const batchShare = batchContext ? 1 / batchContext.total : 1;
+  setUploadProgress(batchBase);
 
   const originalUri = decodeURIComponent(video.path);
 
@@ -156,7 +163,7 @@ const handleMediaCaptured = async (video, type) => {
     if (up.current < up.target) {
       const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
       up.current = Math.min(up.current + step, up.target);
-      setUploadProgress(Math.min(99, Math.round(up.current)));
+      setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)));
       setUploadSpeed(currentSpeed);
     }
   }, 80);
@@ -173,7 +180,7 @@ const handleMediaCaptured = async (video, type) => {
       {
         onProgress: p => { up.target = p; },
         onSpeed:    s => { currentSpeed = s; },
-        onCompressionProgress: p => setCompressionProgress(p),
+        onCompressionProgress: p => batchContext ? setCompressionProgress(Math.round(batchBase + batchShare * p)) : setCompressionProgress(p),
       },
     );
 
@@ -195,7 +202,10 @@ const handleMediaCaptured = async (video, type) => {
   } finally {
     clearInterval(smoother);
     await RNFS.unlink(originalUri).catch(() => {});
-    resetLoadingStates();
+    // Only reset loading states after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
 };
  
@@ -289,33 +299,38 @@ const handleMediaCaptured = async (video, type) => {
     _selectedStep,
     _localinpObj,
     _companyId,
+    batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-      setUploadMediaLabel('video');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      setCompressionProgress(0);
-      handleMediaCaptured(inpObj, 'video');
-      return;
+      await handleMediaCaptured(inpObj, 'video', batchContext);
+      return true;
     }
-    const local_id = Date.now().toString();
-    EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
-    setDetailsHeaderModalVisable(false);
+    const local_id = inpObj.uuid_uuid || Date.now().toString();
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
-      setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
+      // Only set label and open modal on first file of a batch
+      if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
+        setIsVideoUploading(true);
+      }
+      // Each file gets its own slice of the progress ring
+      const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+      const batchShare = batchContext ? 1 / batchContext.total : 1;
+      setUploadProgress(batchBase);
+      EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
       const result = await uploadMediaToBlob(
         inpObj.file_path || inpObj.uri,
         {
           reference_id: inpObj.reference_id,
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id ?? 0,
-          uuid_uuid: inpObj.uuid_uuid,
+          uuid_uuid: local_id,
           display_name: route?.custName,
         },
-        p => setUploadProgress(p),
+        p => setUploadProgress(batchBase + batchShare * p),
       );
       if (result?.attachmentRecord) {
         const { attachmentRecord, sasUrl } = result;
@@ -332,8 +347,13 @@ const handleMediaCaptured = async (video, type) => {
       EventRegister.emit('EventListener for Customer Library add', { local_id, _remove: true });
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
-      resetLoadingStates();
+      setDetailsHeaderModalVisable(false);
+      // Only dismiss the progress modal after the last file in a batch
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
+    return true;
   };
  
   const handleTakeaPhoto = () => {

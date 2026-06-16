@@ -1285,6 +1285,7 @@ const updateDependcyEndPointsWorkOrderEquipment = async (
                     requestUrl,
                     clientId,
                     transaction_data,
+                    transData?.transaction_id,
                   ),
                 );
               }
@@ -1337,6 +1338,7 @@ const updateDependcyEndPointsWorkOrderEquipmentFromEquipmetAdd = async (
                     requestUrl,
                     clientId,
                     transaction_data,
+                    transData?.transaction_id,
                   ),
                 );
               }
@@ -1395,6 +1397,7 @@ const updateDependcyEndPointsWorkFlowEquipment = async (
                     requestUrl,
                     clientId,
                     transaction_data,
+                    transData?.transaction_id,
                   ),
                 );
               }
@@ -1460,6 +1463,7 @@ const updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote = async (
                     requestUrl,
                     clientId,
                     transaction_data,
+                    transData?.transaction_id,
                   ),
                 );
               }
@@ -1665,6 +1669,7 @@ export const updatedTransactionListForDependentEndPoint = (
   requestUrl,
   clientId,
   transaction_data,
+  transaction_id,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
@@ -1679,6 +1684,14 @@ export const updatedTransactionListForDependentEndPoint = (
         } else {
           query = `UPDATE Transactions SET request_uri = ? WHERE client_id = ?`;
           queryParams = [requestUrl, clientId];
+        }
+
+        // Scope to the specific transaction so we don't clobber the request_uri /
+        // transaction_data of other pending transactions that share the same
+        // client_id (e.g. note vs attachment rows under the same client UUID).
+        if (transaction_id !== undefined && transaction_id !== null) {
+          query += ` AND transaction_id = ?`;
+          queryParams.push(transaction_id);
         }
 
         tx.executeSql(
@@ -1759,13 +1772,14 @@ export const updatedTransactionListForDependentEndPointWorkflowComplete = (
   requestUrl,
   clientId,
   transaction_data,
+  transaction_id,
 ) => {
   return new Promise((resolve, reject) => {
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'workflow_complete'`,
-          [transaction_data, requestUrl, clientId],
+          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'workflow_complete' AND transaction_id = ?`,
+          [transaction_data, requestUrl, clientId, transaction_id],
           (_, results) => {
             resolve(results);
           },
@@ -2404,6 +2418,7 @@ const getUnsyncAttachmentData = async (clientUuid, serverId) => {
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 ),
               );
             }
@@ -2529,6 +2544,7 @@ const getUnsyncTagData = async (clientUuid, serverId) => {
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 ),
               );
             }
@@ -2596,6 +2612,7 @@ const getUnsyncTagDataEquipment = async (clientUuid, serverId) => {
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 ),
               );
             }
@@ -2852,6 +2869,7 @@ const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
                   requestUrl,
                   clientId,
                   transaction_data,
+                  transData?.transaction_id,
                 );
               } else {
                 continue; // Skip this iteration

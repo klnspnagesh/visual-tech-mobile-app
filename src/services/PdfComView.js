@@ -589,7 +589,7 @@ const PdfComView = ({route, navigation}) => {
                       MathTruncStringHandler(woStep?.work_order_workflow_step_id),
                   );
                 }
-                const inpObj = {title: '', content: fieldValue};
+                const inpObj = {title: '', content: fieldValue, type: note?.type || ''};
                 if (!note) {
                   if (fieldValue) {
                     // create note

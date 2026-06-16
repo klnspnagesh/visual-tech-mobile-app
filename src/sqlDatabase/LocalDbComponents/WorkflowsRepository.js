@@ -18,6 +18,7 @@ import { getToken, useLoginDetailsStore } from '../../store/globalStore';
 import { getEquipmentById } from './DbEquipmentCreation';
 import NetInfo from '@react-native-community/netinfo';
 import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
+import { updateWoColumnsBasedOnNoteDelete } from './DbWorkOrderoffline';
 
 export const countByServiceOrderId = async id => {
   try {
@@ -1343,8 +1344,41 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
 export const deleteNotesBasedOnWorkOrderWorkflowId = async (
   work_order_workflow_id,
   reference_type,
+  workOrderId,
 ) => {
   try {
+    // Step 1: fetch notes before deleting
+    const notes = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM note WHERE reference_id IN (SELECT work_order_workflow_step_id FROM work_order_workflow_step WHERE work_order_workflow_id = ?) AND reference_type = ?',
+          [MathTruncStringHandler(work_order_workflow_id), reference_type],
+          (_, { rows }) => {
+            const result = [];
+            for (let i = 0; i < rows.length; i++) {
+              result.push(rows.item(i));
+            }
+            resolve(result);
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
+
+    // Step 2: for each note that has a type, remove from work_order column
+    const columnMap = {
+      'Wo Comment': 'description',
+      'Work Comment': 'work_comment',
+      'Bill Comment': 'bill_comment',
+    };
+
+    for (const note of notes) {
+      if (note?.type && columnMap[note?.type] && note?.sub_reference_id) {
+        await updateWoColumnsBasedOnNoteDelete(note, workOrderId);
+      }
+    }
+
+    // Step 3: now delete the notes
     const affectedRows = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
