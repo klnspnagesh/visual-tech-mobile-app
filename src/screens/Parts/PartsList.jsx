@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
-import { EventRegister } from 'react-native-event-listeners';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
@@ -32,7 +31,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue } = usePartsStore();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
@@ -49,24 +48,24 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     }, [])
 
     useEffect(() => {
-        const listener = EventRegister.addEventListener('SERIAL_UNCHECKED_FROM_MODAL', ({ partNumber, serialNo }) => {
-            setFilteredData(prevData =>
-                prevData.map(section =>
-                    section.part_number === partNumber
-                        ? {
-                              ...section,
-                              data: (section.data || []).map(serialItem =>
-                                  serialItem.serialNo === serialNo
-                                      ? { ...serialItem, matched: false }
-                                      : serialItem
-                              ),
-                          }
-                        : section
-                )
-            );
-        });
-        return () => EventRegister.removeEventListener(listener);
-    }, [])
+        if (pendingSerialUncheck.length === 0) return;
+        setFilteredData(prevData =>
+            prevData.map(section => {
+                const unchecked = pendingSerialUncheck.filter(u => u.partNumber === section.part_number);
+                if (unchecked.length === 0) return section;
+                const uncheckedSet = new Set(unchecked.map(u => u.serialNo));
+                return {
+                    ...section,
+                    data: (section.data || []).map(serialItem =>
+                        uncheckedSet.has(serialItem.serialNo)
+                            ? { ...serialItem, matched: false }
+                            : serialItem
+                    ),
+                };
+            })
+        );
+        clearSerialUncheckQueue();
+    }, [pendingSerialUncheck]);
 
 
     const handleIncrement = (item) =>
@@ -159,19 +158,19 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         const isEnterTotalCost = costMethod === "7" && !isCurrentlyChecked;
 
         if(costMethod !== "7" ) {
-            await stateUpdateHandler(effectiveItem, partNumber);
-            await cartHandler(effectiveItem, partNumber, costMethod, description)
-            await serialCheck(effectiveItem, partNumber)
+            stateUpdateHandler(effectiveItem, partNumber);
+            await cartHandler(effectiveItem, partNumber, costMethod, description);
+            serialCheck(effectiveItem, partNumber);
         }
         if(costMethod === "7" && !isCurrentlyChecked) {
-            await stateUpdateHandler(effectiveItem, partNumber);
+            stateUpdateHandler(effectiveItem, partNumber);
             setCartCounter({
                 part_number: partNumber,
                 operation: 'ADD',
                 isChange: true,
                 costMethod: costMethod,
             });
-            await serialCheck(effectiveItem, partNumber, isEnterTotalCost)
+            serialCheck(effectiveItem, partNumber, isEnterTotalCost);
         }
         if(costMethod === "7" && isCurrentlyChecked) {
             stateUpdateHandler(effectiveItem, partNumber);
@@ -193,9 +192,10 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     }
 
-    const cartHandler = (item, partNumber, costMethod, description = "") => {
+    const cartHandler = async (item, partNumber, costMethod, description = "") => {
         if(cartCounter[partNumber]?.count === 1 && item.matched){
-            deleteApiCallHandler({ part_number: partNumber });
+            await deleteApiCallHandler({ part_number: partNumber });
+            return;
         }
         setCartCounter({
             part_number: partNumber,
@@ -301,17 +301,11 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             });
     }
 
-    const onToggleSerialParts = ({partNumber, isSerialExist}) => {
-        setToggleSerialParts((prev)=>{
-            const val = {
-                ...prev,
-                [partNumber]: !prev[partNumber]
-                
-            }
-            
-                return val
-            })
-        // }
+    const onToggleSerialParts = ({partNumber}) => {
+        setToggleSerialParts((prev) => ({
+            ...prev,
+            [partNumber]: !prev[partNumber],
+        }));
     }
 
    const handleEditCost = (cost, item, section) => {
@@ -394,6 +388,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 if (viewMode === 'grid') {
     return (
         <View style={{ flex: 1 }}>
+
             <PartsTableView
                 data={data}
                 RegistrycartCounter={cartCounter}
@@ -430,6 +425,7 @@ if (viewMode === 'grid') {
 
     return (
         <>
+        {console.log(data,'aksjdhkajsdhkj')}
             <SectionList
                  sections={data}
               renderSectionHeader={({ section }) => (
@@ -476,13 +472,12 @@ if (viewMode === 'grid') {
   refreshing={isRefresh}
   onRefresh={onRefresh}
   
-  // ✅ IMPORTANT FIX (scroll issue)
+
   contentContainerStyle={{
     ...styles.contantStyle,
     flexGrow: 1
   }}
 
-  // ✅ MAIN PAGINATION FIX
   onEndReached={() => {
     if (!isSearching && hasSearched && loadMore) {
       loadMore();
@@ -490,7 +485,6 @@ if (viewMode === 'grid') {
   }}
   onEndReachedThreshold={0.7}
 
-  // ✅ FOOTER LOADER
   ListFooterComponent={
     loadingMore ? (
       <Text style={styles.emptyText}>Loading more...</Text>

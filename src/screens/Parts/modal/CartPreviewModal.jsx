@@ -11,8 +11,6 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { EventRegister } from 'react-native-event-listeners';
-
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import { partsCostMethod } from '../../../utils/constants';
@@ -25,7 +23,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData } = usePartsStore();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
   const [search, setSearch] = useState('');
   const [partslogo, setPartslogo] = useState(null);
   const [editingPartNumber, setEditingPartNumber] = useState(null);
@@ -36,7 +34,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
       });
     }
-  }, []);
+  }, [visible]);
 
   const cartData = useMemo(() =>
     Object.entries(cartCounter)
@@ -84,21 +82,21 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
   const handleClearAll = useCallback(() => {
     const currentSerialData = usePartsStore.getState().partSerialChecksApiData;
+    const toUncheck = [];
     Object.entries(currentSerialData).forEach(([partNumber, serials]) => {
       Object.entries(serials).forEach(([serialNo, data]) => {
-        if (data?.isChecked) {
-          EventRegister.emit('SERIAL_UNCHECKED_FROM_MODAL', { partNumber, serialNo });
-        }
+        if (data?.isChecked) toUncheck.push({ partNumber, serialNo });
       });
     });
+    if (toUncheck.length > 0) queueSerialUncheck(toUncheck);
     setPartSerialChecksApiData({});
     handleBulkDataCartCounter({ type: 'RESET_CART' });
-  }, [handleBulkDataCartCounter, setPartSerialChecksApiData]);
+  }, [handleBulkDataCartCounter, setPartSerialChecksApiData, queueSerialUncheck]);
 
   const handleSerialToggle = useCallback((serialNo, partNumber, costMethod) => {
     const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
     if (isCurrentlyChecked) {
-      EventRegister.emit('SERIAL_UNCHECKED_FROM_MODAL', { partNumber, serialNo });
+      queueSerialUncheck({ partNumber, serialNo });
     }
     setPartSerialChecksApiData(prev => {
       const partData = prev?.[partNumber] || {};
@@ -186,9 +184,9 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             </View>
           </View>
         </View>
-        {serialEntries.length > 0 && (
+        {serialEntries?.length > 0 && (
           <View style={styles.serialContainer}>
-            {serialEntries.map(([serialNo, data], index) => (
+            {serialEntries?.map(([serialNo, data], index) => (
               <SerialCatalogCard
                 key={serialNo}
                 serialNo={serialNo}

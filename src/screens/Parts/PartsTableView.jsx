@@ -9,7 +9,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Checkbox } from 'react-native-paper';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
@@ -282,12 +281,19 @@ const PartsTableView = ({
                           ]}
                         >
                           <View style={styles.checkboxWrapper}>
-                            <Checkbox
-                              color={Colors.blue7}
-                              uncheckedColor="#dcdcdc"
-                              status={partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked ? 'checked' : 'unchecked'}
-                              onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
-                            />
+                            {(() => {
+                              const isChecked = !!partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked;
+                              return (
+                                <Pressable
+                                  onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
+                                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                >
+                                  <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+                                    {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+                                  </View>
+                                </Pressable>
+                              );
+                            })()}
                           </View>
                         </View>
                       );
@@ -467,6 +473,22 @@ const styles = StyleSheet.create({
 
   checkboxWrapper: {
     transform: [{ scale: 1.5 }],
+    marginRight: '5%',
+  },
+
+  checkboxBox: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderRadius: 2,
+    borderColor: '#dcdcdc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  checkboxBoxChecked: {
+    borderColor: Colors.blue7,
+    backgroundColor: Colors.blue7,
   },
 
   lastCartCell: {
