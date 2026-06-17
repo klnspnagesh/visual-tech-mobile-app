@@ -260,7 +260,12 @@ const AddEditNoteNewModal = React.memo(({
 
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
-      handleinstantNotePush(discription);
+      const trimmed = discription?.trim();
+      if (!trimmed) {
+        Alert.alert('Description should not be empty.');
+        return;
+      }
+      handleinstantNotePush(trimmed);
       return
     };
     try {
