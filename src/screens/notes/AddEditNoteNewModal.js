@@ -11,6 +11,7 @@ import {
   Text,
   Pressable,
   FlatList,
+  ScrollView,
   useWindowDimensions
 } from 'react-native';
 import {
@@ -729,6 +730,21 @@ const AddEditNoteNewModal = React.memo(({
   };
              
  
+  // On iOS landscape the modal is short and the keyboard clips the action buttons,
+  // so wrap the content in a ScrollView. Portrait/Android keep the original layout.
+  const isScrollWrapper =
+    Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE;
+  const ContentWrapper = isScrollWrapper ? ScrollView : React.Fragment;
+  const contentWrapperProps = isScrollWrapper
+    ? {
+        style: {flexGrow: 0},
+        contentContainerStyle: {flexGrow: 1},
+        keyboardShouldPersistTaps: 'handled',
+        showsVerticalScrollIndicator: false,
+        nestedScrollEnabled: true,
+      }
+    : {};
+
   return (
     <Modal
       animationType={Strings.FADE}
@@ -752,6 +768,7 @@ const AddEditNoteNewModal = React.memo(({
               height
             )}
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
+            <ContentWrapper {...contentWrapperProps}>
             <View style={styles.settingstxtView}>
               <CustomText
                 txtStyle={styles.headertext(fontSize)}
@@ -899,6 +916,7 @@ const AddEditNoteNewModal = React.memo(({
                 }
               />
             </View>
+            </ContentWrapper>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -1059,7 +1077,7 @@ const styles = StyleSheet.create({
     top: '100%', // sits directly below the trigger
     left: 0,
     right: 0,
-    maxHeight: 160, // caps the list so it scrolls instead of growing
+    maxHeight: 260, // caps the list so it scrolls instead of growing
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,
