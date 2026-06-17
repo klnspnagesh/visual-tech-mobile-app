@@ -9,7 +9,6 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Checkbox } from 'react-native-paper';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
 import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
@@ -21,6 +20,27 @@ const DESC_WIDTH = scale(200);
 const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
+
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, counterKey, onSerialCheck, item }) => (
+  <View
+    style={[
+      styles.serialCheckboxRow,
+      itemH ? { height: itemH } : undefined,
+      !isLast && styles.serialCheckboxRowBorder,
+    ]}
+  >
+    <View style={styles.checkboxWrapper}>
+      <Pressable
+        onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      >
+        <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+          {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+        </View>
+      </Pressable>
+    </View>
+  </View>
+));
 
 const PartsTableView = ({
   data = [],
@@ -271,25 +291,20 @@ const PartsTableView = ({
                     </View>
                     {isExpanded && item.data.map((serialItem, si) => {
                       const serialKey = serialItem.serialNo ?? si;
-                      const itemH = partSerialHeights[serialKey];
                       return (
-                        <View
+                        <SerialCheckboxRow
                           key={serialKey}
-                          style={[
-                            styles.serialCheckboxRow,
-                            itemH ? { height: itemH } : undefined,
-                            si < item.data.length - 1 && styles.serialCheckboxRowBorder,
-                          ]}
-                        >
-                          <View style={styles.checkboxWrapper}>
-                            <Checkbox
-                              color={Colors.blue7}
-                              uncheckedColor="#dcdcdc"
-                              status={partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked ? 'checked' : 'unchecked'}
-                              onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
-                            />
-                          </View>
-                        </View>
+                          serialItem={serialItem}
+                          itemH={partSerialHeights[serialKey]}
+                          isChecked={
+                            !!partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                          }
+                          isLast={si === item.data.length - 1}
+                          counterKey={counterKey}
+                          onSerialCheck={onSerialCheck}
+                          item={item}
+                        />
                       );
                     })}
                   </View>
@@ -467,6 +482,22 @@ const styles = StyleSheet.create({
 
   checkboxWrapper: {
     transform: [{ scale: 1.5 }],
+    marginRight: '5%',
+  },
+
+  checkboxBox: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
+    borderRadius: 2,
+    borderColor: '#dcdcdc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  checkboxBoxChecked: {
+    borderColor: Colors.blue7,
+    backgroundColor: Colors.blue7,
   },
 
   lastCartCell: {

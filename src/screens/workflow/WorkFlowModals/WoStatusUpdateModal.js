@@ -452,9 +452,9 @@ useEffect(() => {
                       renderItem={renderStatusItem}
                       contentContainerStyle={{
                         paddingBottom: 16,
-                        flexGrow: 1, 
-                        justifyContent: 'center', 
-                        alignItems: 'center', 
+                        flexGrow: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }}
                       ListEmptyComponent={renderEmptyList}
                     />
@@ -498,13 +498,13 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  statusupdatemodalView: orientation => ({
+  statusupdatemodalView: () => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '90%',
     paddingVertical: 5,
-    width:  orientation === Varaitions.LANDSCAPE ? '80%' : '95%',
+    width: '95%',
     borderRadius: 5,
   }),
   changeStatusText: fontSize => ({
