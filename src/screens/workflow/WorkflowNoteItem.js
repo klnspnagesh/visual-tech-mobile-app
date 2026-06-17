@@ -35,6 +35,16 @@ import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  checkNoteMatchesWoColumn,
+  deleteNoteAsync,
+  deleteNoteOffline,
+  UpdateForDeleteNote,
+} from '../../services/NotesService';
+import { generateUuidGlobal } from '../../services/Uuid';
+import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
+import DeleteIcon from '../../assets/Images/Delete.svg';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 
 const WorkflowNoteItem = ({
   item,
@@ -52,6 +62,8 @@ const WorkflowNoteItem = ({
   editNoteForStepSoftReload,
   sono,
   isEdited,
+  onReCreateNote,
+  stepItem,
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -64,6 +76,7 @@ const WorkflowNoteItem = ({
   const [techname, settechName] = React.useState('');
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
+  const [showMessageModal, setShowMessageModal] = useState(false);
 
   const navigation = useNavigation();
 
@@ -101,6 +114,39 @@ const WorkflowNoteItem = ({
     setNoteModalVisible(!isNoteModalVisible);
   };
 
+  const openEditNoteModal = () => {
+    setselectedNoteItem(item);
+    setNoteModalVisible(true);
+  };
+
+  const handleNotePress = async () => {
+    const matchResult = await checkNoteMatchesWoColumn(item, sono);
+    if (matchResult?.applicable && !matchResult?.matches) {
+      setShowMessageModal(true);
+      return;
+    }
+    openEditNoteModal();
+  };
+
+  const closeMessageModal = () => {
+    setShowMessageModal(false);
+  };
+
+  const handleDeleteAndReCreateNote = async () => {
+    const noteId = item?.note_id ?? item?.id;
+    const uuidNo = await generateUuidGlobal();
+    await removeNoteForStep?.(
+      noteId,
+      stepItem?.work_order_workflow_id,
+      stepItem?.workorder_step_id,
+    );
+    await deleteNoteAsync(noteId, uuidNo);
+    await deleteNoteOffline(noteId);
+    await UpdateForDeleteNote(noteId);
+    closeMessageModal();
+    onReCreateNote?.();
+  };
+
   const handleOpenModal = (itemId, position) => {
     setSelectedItemId(itemId);
     setIconPosition(position);
@@ -126,11 +172,7 @@ const WorkflowNoteItem = ({
         <Pressable
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
-          onPress={() => {
-            const { date_created, ...newItem } = item;
-            setNoteModalVisible(!isNoteModalVisible);
-            setselectedNoteItem(item);
-          }}>
+          onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -272,6 +314,22 @@ const WorkflowNoteItem = ({
         editNoteForStepSoftReload={editNoteForStepSoftReload}
         isEdited={isEdited}
       />)}
+
+      {showMessageModal && (
+        <ShowMessageModal
+          messageModalVisible={!!showMessageModal}
+          showMessage={
+            'This note is missing closing delimiter or is not properly formatted and connot be safely edited.Please recreate it or contact your administrator. Deleting it will not remove from the attached fields.'
+          }
+          multipleActions={true}
+          secondaryResponseButton={'Delete and Re-Create Note'}
+          primaryResponseButton={'Cancel'}
+          closeModal={handleDeleteAndReCreateNote}
+          handleMessageModal={closeMessageModal}
+          secondaryButtonIcon={DeleteIcon}
+          primaryButtonIcon={CloseRoundIcon}
+        />
+      )}
     </>
   );
 };

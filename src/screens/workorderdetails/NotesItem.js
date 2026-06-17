@@ -37,6 +37,11 @@ import { notes_test_ids, work_order_test_ids } from '../../utils/AutomationTestI
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { checkNoteMatchesWoColumn, deleteNoteAsync, deleteNoteOffline } from '../../services/NotesService';
+import { generateUuidGlobal } from '../../services/Uuid';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import AddIconSvg from '../../assets/Images/AddIcon.svg';
+import DeleteIcon from '../../assets/Images/Delete.svg';
 const NotesItem = ({
   item,
   params,
@@ -58,6 +63,7 @@ const NotesItem = ({
   customerName,
   handleinstantNotePush,
   handleCustomerSelectedNoteId,
+  onReCreateNote,
   index,
 }) => {
   const userDetailsObj = React.useMemo(() => {
@@ -81,6 +87,7 @@ const NotesItem = ({
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
   const [NotesTechEdit, setNotesTechEdit] = useState(false);
+  const [showMessageModal, setShowMessageModal] = useState(null);
   const navigation = useNavigation();
 
   const orientation = HandleModeChange();
@@ -102,6 +109,40 @@ const NotesItem = ({
 
   const toggleModal = () => {
     setNoteModalVisible(!isNoteModalVisible);
+  };
+
+  const openEditNoteModal = () => {
+    setselectedNoteItem(item);
+    setNoteModalVisible(true);
+  };
+
+  const handleNotePress = async () => {
+    const matchResult = await checkNoteMatchesWoColumn(item, params?.sono);
+    if (matchResult?.applicable && !matchResult?.matches) {
+      setShowMessageModal(true);
+      return;
+    }
+    openEditNoteModal();
+  };
+
+  const closeMessageModal = () => {
+    setShowMessageModal(false)
+  };
+
+  const handleDeleteAndReCreateNote = async () => {
+    
+    const uuidNo = await generateUuidGlobal();
+    await deleteNoteAsync(item?.note_id, uuidNo);
+    await deleteNoteOffline(item?.note_id);
+    when?.(item?.note_id);
+    
+    closeMessageModal();
+    onReCreateNote?.();
+  };
+
+  const handleReCreateNote = () => {
+    closeMessageModal();
+    onReCreateNote?.();
   };
 
   const handleDeletenote = noteId => {
@@ -178,11 +219,7 @@ useEffect(() => {
           onLongPress={() => handleLongPress(item?.id)}
           delayLongPress={1000}
           onPressOut={handlePressOut}
-          onPress={() => {
-            const { date_created, ...newItem } = item;
-            setNoteModalVisible(!isNoteModalVisible);
-            setselectedNoteItem(item);
-          }}>
+          onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -310,6 +347,22 @@ useEffect(() => {
           params={params}
           onClose={handleCloseModal}
           wholeNoteItem={item}
+        />
+      )}
+
+      {showMessageModal && (
+        <ShowMessageModal
+          messageModalVisible={!!showMessageModal}
+          showMessage={
+            'This note is missing closing delimiter or is not properly formatted and connot be safely edited.Please recreate it or contact your administrator. Deleting it will not remove from the attached fields.'
+          }
+          multipleActions={true}
+          secondaryResponseButton={'Delete and Re-Create Note'}
+          primaryResponseButton={'Re-Create Note'}
+          closeModal={handleDeleteAndReCreateNote}
+          handleMessageModal={handleReCreateNote}
+          secondaryButtonIcon={DeleteIcon}
+          primaryButtonIcon={AddIconSvg}
         />
       )}
 
