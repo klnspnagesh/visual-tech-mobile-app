@@ -130,22 +130,22 @@ const HeaderRightIcons = React.memo(({
           </Pressable>
         )}
 
-        <Pressable onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}>
+
+        <Pressable
+          onPress={isInMemoryBoard ? handleMemoryToggle : handleAddMemory}
+          testID={isInMemoryBoard ? customer_test_ids.customer_blue_memory_board : customer_test_ids.customer_memory_board}
+          accessible={true}
+          accessibilityLabel={isInMemoryBoard ? customer_test_ids.customer_blue_memory_board : customer_test_ids.customer_memory_board}
+        >
           {isInMemoryBoard ? (
             <BlueMemoryBoardIcon
               width={iconSizeValue}
               height={iconSizeValue}
-              testID={customer_test_ids.customer_blue_memory_board}
-              accessible={true}
-              accessibilityLabel={customer_test_ids.customer_blue_memory_board}
             />
           ) : (
             <MemoryBoardIcon
               width={iconSizeValue}
               height={iconSizeValue}
-              testID={customer_test_ids.customer_memory_board}
-              accessible={true}
-              accessibilityLabel={customer_test_ids.customer_memory_board}
             />
           )}
         </Pressable>
@@ -984,6 +984,9 @@ const navigateToCommuncation = useCallback(() => {
             <View style={{marginTop:scale(2)}}>
               <Pressable 
               onPress={() => setCollapseState('contacts', !collapseStates.contacts)}
+                testID={customer_test_ids.customer_contact_list}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_contact_list}
               style={styles.touchWrapper}>
                 <View style={styles.headerRow}>
 
@@ -993,7 +996,12 @@ const navigateToCommuncation = useCallback(() => {
                   </View>
 
                       {createCnctenable && (
-                        <Pressable onPress={navigateToCustomerContacts} hitSlop={styles.hitSlopRight}>
+                        <Pressable onPress={navigateToCustomerContacts} 
+                        hitSlop={styles.hitSlopRight}
+                        testID={customer_test_ids.customer_contact_add}
+                         accessible={true}
+                        accessibilityLabel={customer_test_ids.customer_contact_add}
+                        >
 
                           <AddIconSvg
                             width={iconSizeValue}
