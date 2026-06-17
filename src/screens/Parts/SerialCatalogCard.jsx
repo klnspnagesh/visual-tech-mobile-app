@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { StyleSheet, View, Text, TextInput, Pressable } from "react-native";
 import Colors from "../../utils/Colors";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -16,6 +16,9 @@ export default function SerialCatalogCard({
   costMethod,
   costErrorMsg
 }) {
+  const originalCost = useRef(cost);
+  const isChecked = checked || (costMethod === "7" && !!editCost);
+
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
       <View style={styles.row}>
@@ -25,8 +28,8 @@ export default function SerialCatalogCard({
 
         <View style={styles.checkboxWrapper}>
           <Pressable onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <View style={[styles.checkboxBox, checked && styles.checkboxBoxChecked]}>
-              {checked && <Icon name="checkmark" size={12} color="#fff" />}
+            <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+              {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
             </View>
           </Pressable>
         </View>
@@ -43,7 +46,7 @@ export default function SerialCatalogCard({
             placeholderTextColor={"#ccc"}
             keyboardType={"decimal-pad"}
           />
-          <Text style={styles.cost}> / {cost}</Text>
+          <Text style={styles.cost}> / {originalCost.current}</Text>
         </View>
         {costErrorMsg && <Text style={styles.error}>{costErrorMsg}</Text>}
         </>

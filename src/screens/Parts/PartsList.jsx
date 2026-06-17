@@ -225,7 +225,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     const updateSerialChange = (prevState, partNumber, item, isEnterTotalCost) => {
         const partData = prevState?.[partNumber] || {};
-        const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
+        const initialCost = isEnterTotalCost ? Number(item?.cost) + Number(item?.old_edit_cost) : undefined;
+        const costObject = isEnterTotalCost ? { cost: initialCost, originalCost: initialCost } : {};
 
         if (item?.matched) {
             const updatedPart = { ...partData };
@@ -322,8 +323,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     ...prev?.[section?.part_number],
                     [item?.serialNo]: {
                         ...prev?.[section?.part_number]?.[item?.serialNo],
-                        
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -331,7 +332,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             return
         }
         else if( Number(cost) < item?.edit_cost) {
-            
+
             errorMessage = "Edit cost cannot be lesser than prevoius edit cost";
             setDisableSave(true)
             setPartSerialChecksApiData(prev => ({
@@ -340,8 +341,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     ...prev?.[section?.part_number],
                     [item?.serialNo]: {
                         ...prev?.[section?.part_number]?.[item?.serialNo],
-                        
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -360,6 +361,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         ...prev?.[section?.part_number]?.[item?.serialNo],
                         isChecked: Number(cost) > 0,
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }

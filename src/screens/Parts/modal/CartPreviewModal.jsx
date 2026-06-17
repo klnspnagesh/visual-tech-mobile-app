@@ -192,7 +192,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                 serialNo={serialNo}
                 isLastItem={index === serialEntries.length - 1}
                 checked={data?.isChecked}
-                cost={data?.cost}
+                cost={data?.originalCost ?? data?.cost}
                 editCost={data?.cost ?? ''}
                 onPress={() => handleSerialToggle(serialNo, item.part_number, item.costMethod)}
                 onChangeText={(cost) => handleSerialCostEdit(cost, serialNo, item.part_number)}
