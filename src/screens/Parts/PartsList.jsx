@@ -427,7 +427,6 @@ if (viewMode === 'grid') {
 
     return (
         <>
-        {console.log(data,'aksjdhkajsdhkj')}
             <SectionList
                  sections={data}
               renderSectionHeader={({ section }) => (
