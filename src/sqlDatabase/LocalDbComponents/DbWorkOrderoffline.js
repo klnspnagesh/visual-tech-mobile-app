@@ -1252,6 +1252,32 @@ export const getUUidBasedOnId = async (tableName, conditionKey, conditionValue) 
   }
 };
 
+export const getWorkOrderColumnValues = async workOrderId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT description, work_comment, bill_comment FROM work_order WHERE work_order_id = ?',
+        [MathTruncStringHandler(workOrderId)],
+        (_, { rows }) => resolve(rows.length ? rows.item(0) : null),
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
+export const getNoteBySubReferenceId = async (subReferenceId, workOrderId, type) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM note WHERE sub_reference_id = ? AND work_order_id = ? AND type = ?',
+        [MathTruncStringHandler(subReferenceId), MathTruncStringHandler(workOrderId), type],
+        (_, { rows }) => resolve(rows.length ? rows.item(0) : null),
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
 export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) => {
   try {
     const columnMap = {
@@ -1277,9 +1303,12 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
 
             const existingValue = workOrder[columnToUpdate] || '';
 
-            // Check if sub_reference_id already exists
-            const subRefTag = `[${noteObj?.sub_reference_id} `;
-            const subRefExists = existingValue.includes(subRefTag);
+            const escapedSubRefId = String(noteObj?.sub_reference_id).replace(
+              /[.*+?^${}()|[\]\\]/g,
+              '\\$&',
+            );
+            const entryRegex = new RegExp(`\\[${escapedSubRefId}\\s[^\\]]*\\]`);
+            const subRefExists = entryRegex.test(existingValue);
 
             // ✅ insert sub_reference_id after the opening bracket of the note
             const formattedNote = noteObj?.note?.startsWith('[')
@@ -1290,10 +1319,7 @@ export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) =>
             let updatedValue;
 
             if (subRefExists) {
-              const regex = new RegExp(
-                `\\[${noteObj?.sub_reference_id}\\s[^\\]]*\\]`
-              );
-              updatedValue = existingValue.replace(regex, newEntry).trim();
+              updatedValue = existingValue.replace(entryRegex, newEntry).trim();
             } else {
               updatedValue = existingValue
                 ? `${existingValue} ${newEntry}`

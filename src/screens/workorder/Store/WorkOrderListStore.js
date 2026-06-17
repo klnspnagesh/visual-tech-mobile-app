@@ -266,9 +266,10 @@ export const useWorkOrderListStore = create(
 
     upsertTagById: (tag, woId) =>
       set((state) => {
-        if (!tag || tag.id == null) return;
+        const tag_id = tag?.id || tag?.tag_id;
+        if (!tag || tag_id == null) return;
 
-        const tagId = MathTruncStringHandler(tag.id);
+        const tagId = MathTruncStringHandler(tag_id);
         state.tagsById[tagId] = tag;
 
         // After upserting tag, ensure the assignment's tagIds are in sync

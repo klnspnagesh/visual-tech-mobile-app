@@ -201,6 +201,8 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
             editNoteForStepSoftReload={editNoteForStepSoftReload}
             sono={sono}
             isEdited={true}
+            onReCreateNote={openNoteModal}
+            stepItem={itemRef}
           />
         </View>
       )}

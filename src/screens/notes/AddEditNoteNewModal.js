@@ -219,7 +219,9 @@ const AddEditNoteNewModal = React.memo(({
     // handles both ["Descfirst" | 99 | SCOTT HEIER] and "Descfirst" | 99 | SCOTT HEIER
     const cleaned = raw.trim().replace(/^\[/, '').replace(/\]$/, '');
 
-    const match = cleaned.match(/^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/);
+    const match = cleaned.match(
+      /^\d+\s+'[^']*'\s*\|([\s\S]*)$|^'[^']*'\s*\|([\s\S]*)$|^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/
+    );
     if (!match) return result;
 
     const afterNote = match[1] || match[2];
@@ -255,7 +257,7 @@ const AddEditNoteNewModal = React.memo(({
       return text;
     }
 
-    return `["${text}" | ${stampParts.join(' | ')}]`;
+    return `['${text}' | ${stampParts.join(' | ')}]`;
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 

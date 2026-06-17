@@ -48,14 +48,14 @@ const ShowMessageModal = ({
                       {showMessage}
                     </Text>
                   </ScrollView>
-                  <View style={{flexDirection: 'row',justifyContent: JustifyContentProps.CONTENTCENTER}}>
+                  <View style={[styles.buttonRow, multipleActions && styles.buttonRowMultiple]}>
                   {multipleActions &&
-                    <View style={styles.customButtonView}>
+                    <View style={[styles.customButtonView, styles.customButtonViewMultiple]}>
                     <CustomButton
-                      btnStyle={styles.cancelButton}
+                      btnStyle={[styles.cancelButton, styles.cancelButtonMultiple]}
                       text={secondaryResponseButton}
                       onClick={closeModal}
-                      textStyle={styles.buttonText2(fontSize)}
+                      textStyle={[styles.buttonText2(fontSize), styles.buttonTextMultiple]}
                       SvgIcon={secondaryButtonIcon ? secondaryButtonIcon : null}
                       imageUrl={secondaryButtonImageUrl ? secondaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
@@ -63,12 +63,12 @@ const ShowMessageModal = ({
                     />
                   </View>
                   }
-                  <View style={styles.customButtonView}>
+                  <View style={[styles.customButtonView, multipleActions && styles.customButtonViewMultiple]}>
                     <CustomButton
-                      btnStyle={styles.cancelButton}
+                      btnStyle={[styles.cancelButton, multipleActions && styles.cancelButtonMultiple]}
                       text={primaryResponseButton}
                       onClick={handleMessageModal}
-                      textStyle={styles.buttonText2(fontSize)}
+                      textStyle={[styles.buttonText2(fontSize), multipleActions && styles.buttonTextMultiple]}
                       SvgIcon={primaryButtonIcon ? primaryButtonIcon : null}
                       imageUrl={primaryButtonImageUrl ? primaryButtonImageUrl : null}
                       imageStyle={styles.buttonImageStyle}
@@ -156,6 +156,30 @@ const styles = StyleSheet.create({
         justifyContent: JustifyContentProps.SPACEEVENLY,
         marginTop: 20,
         marginBottom: 0,
+    },
+    buttonRow: {
+        flexDirection: FlexProps.DIRECTIONROW,
+        justifyContent: JustifyContentProps.CONTENTCENTER,
+    },
+
+    buttonRowMultiple: {
+        width: '100%',
+        alignItems: 'stretch',
+    },
+    customButtonViewMultiple: {
+        flex: 1,
+        marginHorizontal: 4,
+    },
+    cancelButtonMultiple: {
+        width: '100%',
+        height: undefined,
+        minHeight: 35,
+        paddingVertical: 6,
+        paddingHorizontal: 6,
+    },
+    buttonTextMultiple: {
+        flexShrink: 1,
+        textAlign: 'center',
     },
   contentView: {
     paddingHorizontal: 15,
