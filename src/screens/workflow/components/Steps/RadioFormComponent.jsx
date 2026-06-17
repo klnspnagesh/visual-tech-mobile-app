@@ -237,7 +237,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
 
     const oldWostepsids = item.wostepsids || [];
-    const rootWfId = item.parent_work_order_workflow_id ?? item.work_order_workflow_id;
+    // Normalise the id (iOS SQLite returns floats like "60813.0"); otherwise the
+    // String() comparison against topLevelIds below misses and rootIsTopLevel is
+    // wrongly false, mis-classifying the top-level WF as a child → duplicate steps.
+    const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
 
     // Determine whether rootWfId is a top-level WF or a child-only (automation) WF.
     // Automation WFs live only in workflowsById, NOT in workflows[]. If we put them

@@ -513,7 +513,11 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
 
     // Top-level = no series_number OR explicitly "Create Series", but never a nested child from step 3.5
     const topLevelIds = stepIds.filter((id) => {
-      if (nestedChildStepIds.has(id)) { return false; }
+      // nestedChildStepIds holds String keys, while stepIds are numbers on iOS
+      // (MathTruncStringHandler -> Math.trunc). Compare via String(id) so the
+      // exclusion matches — otherwise nested children leak into top-level and
+      // render twice (once inline under the parent, once as a top-level sibling).
+      if (nestedChildStepIds.has(String(id))) { return false; }
       const s = stepsById[id];
       if (!s) return false;
       return s.series_number == null || s.type === "Create Series";
