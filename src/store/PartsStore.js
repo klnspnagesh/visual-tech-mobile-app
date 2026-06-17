@@ -58,6 +58,15 @@ const usePartsStore = create((set) => ({
   }),
 
   setPartsViewMode: (mode) => set({ partsViewMode: mode }),
+
+  pendingSerialUncheck: [],
+  queueSerialUncheck: (items) => set((state) => ({
+    pendingSerialUncheck: [
+      ...state.pendingSerialUncheck,
+      ...(Array.isArray(items) ? items : [items]),
+    ],
+  })),
+  clearSerialUncheckQueue: () => set({ pendingSerialUncheck: [] }),
 }));
 
 export default usePartsStore;

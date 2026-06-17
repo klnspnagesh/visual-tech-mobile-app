@@ -377,12 +377,12 @@ const Login = ({ navigation }) => {
   };
 
   const onChangeUserName = (text) => {
-    setUsername(text);
+    setUsername(text.replace(/\s/g, ''));
     handleemptyErrors();
   };
 
   const onChangePassword = (text) => {
-    setPassword(text);
+    setPassword(text.replace(/\s/g, ''));
     handleemptyErrors();
   };
 
