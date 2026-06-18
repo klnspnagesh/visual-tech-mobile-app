@@ -101,7 +101,8 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
-import { syncNotesFromWoColumnsEdit } from '../../../../services/NotesService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange } from '../../../../services/NotesService';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
@@ -125,6 +126,9 @@ import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents
 
 let previousDate = new Date();
 
+// Comment columns whose note entries carry the protected "[id 'text' | ... ]" format.
+const NOTE_COMMENT_FIELDS = ['description', 'work_comment', 'bill_comment'];
+
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = useState(true);
@@ -143,6 +147,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
+  const [noteFormatWarning, setNoteFormatWarning] = useState(false);
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
   const [StatusTypeObj, setStatusTypeObj] = useState({});
@@ -2385,6 +2390,20 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
   let formattedText = text;
   formattedText = formattedText.replace(/^\s+/, '');
   formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
+  if (NOTE_COMMENT_FIELDS.includes(field)) {
+    const previousValue = workOrderData[field] || '';
+    if (
+      hasInvalidWoColumnNoteFormatChange(
+        { [field]: previousValue },
+        { [field]: formattedText },
+      )
+    ) {
+      setNoteFormatWarning(true);
+      return; // reject the keystroke — keep the previous value
+    }
+  }
+
   setWorkOrderData(prev => ({
     ...prev,
     [field]: formattedText,
@@ -3880,6 +3899,18 @@ const locationIcon = () => {
           dynamicFieldErrors={dynamicFieldErrors}
           modalErrors={modalErrors}
           onErrorPress={handleErrorPress}
+        />
+      )}
+
+      {noteFormatWarning && (
+        <ShowMessageModal
+          messageModalVisible={noteFormatWarning}
+          showMessage={
+            `Removing or modifying the structure of a linked note entry (including the opening bracket, ID, quotes, or closing bracket) may cause a bad format and is not allowed. You may only edit the text inside the quotes "..." of each entry.`
+          }
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+          handleMessageModal={() => setNoteFormatWarning(false)}
         />
       )}
 
