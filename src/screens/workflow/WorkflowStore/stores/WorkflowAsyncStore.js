@@ -343,6 +343,22 @@ const useWorkflowAsyncStore = create(() => ({
         sono, WorkflowId, stepComp, stepReq, assignmentId
       );
       setData.setWorkflows(res);
+
+      // Register automation child workflows — same as fetchWorkflows
+      const automationIds = new Set();
+      for (const step of Object.values(res.stepsById)) {
+        for (const wfId of (step.automation_work_flow_ids || [])) {
+          if (wfId != null) { automationIds.add(String(wfId)); }
+        }
+      }
+      if (automationIds.size > 0) {
+        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+          sono,
+          newWorkflowIds: [],
+          childWorkflowIds: [...automationIds],
+          assignmentId,
+        });
+      }
     } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);

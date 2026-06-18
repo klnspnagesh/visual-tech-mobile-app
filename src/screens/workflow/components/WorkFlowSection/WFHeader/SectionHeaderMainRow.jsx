@@ -10,7 +10,6 @@ import { HandleModeChange } from '../../../../../utils/OrientationChange';
 import MemoryBoardModalPreview from '../../../../memoryBoard/MemoryBoardModalPreview';
 import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
-import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { EventRegister } from 'react-native-event-listeners';
@@ -234,9 +233,22 @@ const SectionHeaderMainRow = ({
             setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
 
 
-            const wfStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
+            // Use store data already normalized by fetchNormalizedWorkflows —
+            // stepsByWorkflowId tree only contains currently visible steps.
+            // Map name/type to step_name/step_type for StepTableComponent.
+            const visibleStepData = [];
+            const collectSteps = (nodes) => {
+              for (const node of (nodes || [])) {
+                const step = stepsById[node.id];
+                if (step) {
+                  visibleStepData.push({ ...step, step_name: step.name, step_type: step.type });
+                }
+                collectSteps(node.children);
+              }
+            };
+            collectSteps(stepsByWorkflowId[work_order_workflow_id]);
 
-            const requiredIncomplete = await setWorkflowsCounts(wfStepData);
+            const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
 
             if (!requiredIncomplete?.length) {
                 await completeworkflowLevel(

@@ -620,14 +620,35 @@ export const fetchIncompleteNormalizedWorkflows = async (
       workordworkflowarray.map(async (woworkflowitem) => {
         const wfId = MathTruncHandler(woworkflowitem.work_order_workflow_id);
 
-        const incompleteSteps = await getRequiredNonCompletedSeriesSteps(
+        const incompleteStepsRaw = await getRequiredNonCompletedSeriesSteps(
           workOrderID,
           wfId,
           stepCompleted,
           stepRequired
         );
 
-        // CRITICAL: Skip workflow if no incomplete required steps
+        // Filter out automation nested steps — same logic as getwoworkflowstep.
+        // Nested step IDs live in choice_attribute → reference_object (referencetype 51).
+        const nestedIds = new Set();
+        for (const step of (incompleteStepsRaw || [])) {
+          try {
+            const choiceAttr = JSON.parse(step.choice_attribute);
+            if (!Array.isArray(choiceAttr)) { continue; }
+            for (const choice of choiceAttr) {
+              if (!Array.isArray(choice.reference_object)) { continue; }
+              for (const ref of choice.reference_object) {
+                if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                  for (const id of ref.reference_ids) { nestedIds.add(Number(id)); }
+                }
+              }
+            }
+          } catch {}
+        }
+        const incompleteSteps = nestedIds.size > 0
+          ? incompleteStepsRaw.filter(s => !nestedIds.has(Number(s.workflow_step_id)))
+          : incompleteStepsRaw;
+
+        // CRITICAL: Skip workflow if no visible incomplete required steps
         if (!incompleteSteps?.length) return;
 
         const workflow_parse = safeParse(woworkflowitem.attribute, [{}])[0] || {};
