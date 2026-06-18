@@ -414,7 +414,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
             onChangeText={handleSearchChange}
             onFocus={handleFocusSearchBarFocus}
             onBlur={() => { isSearchFocusedRef.current = false; }}
-            placeholder="Search folders and files…"
+            placeholder="Enter Search"
             backgroundColor={Colors.white}
             inputStyle={{
               fontFamily: FontsFamily.SOFIAPROMEDIUM,
