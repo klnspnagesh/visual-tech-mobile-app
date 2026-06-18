@@ -17,6 +17,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
+  NOTE_DUPLICATE_ID_WARNING,
+  NOTE_STRUCTURE_WARNING,
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
@@ -101,7 +103,7 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
-import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange } from '../../../../services/NotesService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds } from '../../../../services/NotesService';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -148,6 +150,7 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
   const [noteFormatWarning, setNoteFormatWarning] = useState(false);
+  const [noteWarningMessage, setNoteWarningMessage] = useState('');
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
   const [StatusTypeObj, setStatusTypeObj] = useState({});
@@ -1496,6 +1499,20 @@ const handleChangeText = (value, item) => {
       setErrorModal(true);
       return Errormsg;
     } else {
+      // Block the save if a comment column has duplicate note reference ids.
+      if (
+        hasDuplicateNoteSubReferenceIds({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_DUPLICATE_ID_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
       const isWoEdit =
         route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
       const previousWoColumns = isWoEdit
@@ -2386,6 +2403,11 @@ const getCountryFromSponsor = async() =>{
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
 
 
+const showNoteWarning = message => {
+  setNoteWarningMessage(message);
+  setNoteFormatWarning(true);
+};
+
 const handleFieldChange = (field, text, resetErrorField = null) => {
   let formattedText = text;
   formattedText = formattedText.replace(/^\s+/, '');
@@ -2399,7 +2421,7 @@ const handleFieldChange = (field, text, resetErrorField = null) => {
         { [field]: formattedText },
       )
     ) {
-      setNoteFormatWarning(true);
+      showNoteWarning(NOTE_STRUCTURE_WARNING);
       return; // reject the keystroke — keep the previous value
     }
   }
@@ -3905,9 +3927,7 @@ const locationIcon = () => {
       {noteFormatWarning && (
         <ShowMessageModal
           messageModalVisible={noteFormatWarning}
-          showMessage={
-            `Removing or modifying the structure of a linked note entry (including the opening bracket, ID, quotes, or closing bracket) may cause a bad format and is not allowed. You may only edit the text inside the quotes "..." of each entry.`
-          }
+          showMessage={noteWarningMessage}
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
           handleMessageModal={() => setNoteFormatWarning(false)}

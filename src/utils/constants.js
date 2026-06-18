@@ -1442,4 +1442,9 @@ export const numericUnitShortcuts = {
  
 export const partsCostMethod = ["4", "7"] 
 
+export const NOTE_STRUCTURE_WARNING =
+  'Removing or modifying the structure of a linked note entry (including the opening bracket, ID, quotes, or closing bracket) may cause a bad format and is not allowed. You may only edit the text inside the quotes "..." of each entry.';
+export const NOTE_DUPLICATE_ID_WARNING =
+  'A note reference id appears more than once in a comment field. Please fix the duplicated entry before saving.';
+
 export const FALLBACK_TYPE_OPTIONS = ["Wo Comment", "Work Comment", "Bill Comment"];

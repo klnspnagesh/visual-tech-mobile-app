@@ -750,11 +750,13 @@ const hasBracketViolation = (oldValue, newValue) => {
   if (!oldValue) return false;
   const newVal = newValue || '';
   // [<id> <quote><text><quote> ...rest... ] — quote is ' or " (must match on both ends).
-  const entryRe = /\[([^\s\]]+)\s+(['"])[^'"]*\2[^\]]*\]/g;
+  // The "rest" excludes BOTH brackets so an entry can't span across a removed bracket
+  // into the next entry's "]" (which would mask a broken-bracket edit).
+  const entryRe = /\[([^\s\]]+)\s+(['"])[^'"]*\2[^[\]]*\]/g;
   let m;
   while ((m = entryRe.exec(oldValue)) !== null) {
     const escapedId = m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const checkRe = new RegExp(`\\[${escapedId}\\s+(['"])[^'"]*\\1[^\\]]*\\]`);
+    const checkRe = new RegExp(`\\[${escapedId}\\s+(['"])[^'"]*\\1[^[\\]]*\\]`);
     if (!checkRe.test(newVal)) return true;
   }
   return false;
@@ -764,6 +766,22 @@ export const hasInvalidWoColumnNoteFormatChange = (oldValues, newValues) => {
   if (!oldValues || !newValues) return false;
   for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
     if (hasBracketViolation(oldValues[column], newValues[column])) return true;
+  }
+  return false;
+};
+
+export const hasDuplicateNoteSubReferenceIds = values => {
+  if (!values) return false;
+  for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
+    const value = values[column];
+    if (!value || typeof value !== 'string') continue;
+    const seen = new Set();
+    const entryRe = /\[([^\s\]]+)\s+(['"])[^'"]*\2[^[\]]*\]/g;
+    let m;
+    while ((m = entryRe.exec(value)) !== null) {
+      if (seen.has(m[1])) return true;
+      seen.add(m[1]);
+    }
   }
   return false;
 };
