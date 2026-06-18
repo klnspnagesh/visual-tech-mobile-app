@@ -4,10 +4,10 @@ import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'reac
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { Varaitions } from '../../../../utils/constants';
+import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
+import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, DeleteTransactionforWorkFlowDeleteTag, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
 import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
@@ -17,13 +17,14 @@ import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -140,14 +141,25 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
 
     for (const id of allIds) {
+      // Fire-and-forget sync/transaction cleanup
+      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
+      DeleteOfflineCreatedWorkflow(0, sono, id);
+      DeleteTransactionforWorkFlowDeleteTag(id);
+      updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(id);
+
+      // Attachments and notes must complete before steps are deleted
+      // (they rely on a subquery against work_order_workflow_step)
+      await Promise.all([
+        deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
+        deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono),
+      ]).catch(() => {});
+
       await Promise.all([
         deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
         deleteWorkorderWorkflowBasedOnId(id, 0, false, sono),
         deleteWorkorderWorkflowBasedOnIdTag(id),
         deleteRecentViewOnWorkorderWFById(id),
       ]).catch(() => {});
-      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
-      DeleteOfflineCreatedWorkflow(0, sono, id);
     }
 
     return [...allIds];
@@ -373,18 +385,20 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     Keyboard.dismiss();
     const currentChoiceId = obj.choice_id;
+    const previousChoiceId = selectedYesNoChoiceId;
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
+    const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
 
-    if (hasAutomation) {
+    if (hasAutomation || (hasResponseWf && selectedYesNoChoiceId !== null)) {
       openRadioModalConfirm({
         selectedResponse: item.step_choice.find(s => s.choice_id === currentChoiceId)?.response,
-        removedWorkflows: item.automation_workflows_name.join(', '),
+        removedWorkflows: hasAutomation ? item.automation_workflows_name.join(', ') : '',
         onProceed: () => {
           setSelectedYesNoChoiceId(currentChoiceId);
           handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
         },
-        onCancel: () => setSelectedYesNoChoiceId(null),
+        onCancel: () => setSelectedYesNoChoiceId(previousChoiceId),
       });
     } else {
       setSelectedYesNoChoiceId(currentChoiceId);

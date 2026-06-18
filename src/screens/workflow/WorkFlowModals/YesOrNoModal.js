@@ -33,6 +33,7 @@ const YesOrNoModal = memo(() => {
   const workFlowAdding    = useWorkflowUIStore(s => s.radioModal.workFlowAdding);
   const selectedResponse  = useWorkflowUIStore(s => s.radioModal.selectedResponse);
   const removedWorkflows  = useWorkflowUIStore(s => s.radioModal.removedWorkflows);
+  const addedWorkflows    = useWorkflowUIStore(s => s.radioModal.addedWorkflows);
   const closeRadioModal   = useWorkflowUIStore(s => s.closeRadioModal);
   const updateRadioModal  = useWorkflowUIStore(s => s.updateRadioModal);
 
@@ -89,11 +90,13 @@ const YesOrNoModal = memo(() => {
             </View>
 
             <Text style={styles.messageText}>
-              Selecting{' '}
+              {'Selecting '}
               <Text style={styles.bold}>{selectedResponse}</Text>
-              {' '}will remove the{' '}
-              <Text style={styles.bold}>{removedWorkflows}</Text>
-              {' '}workflow. Proceed?
+              {removedWorkflows
+                ? <Text>{' will remove the '}<Text style={styles.bold}>{removedWorkflows}</Text>{' workflow'}</Text>
+                : <Text>{' will change the workflow selection'}</Text>
+              }
+              {'. Proceed?'}
             </Text>
 
             <View style={styles.confirmButtonRow}>
