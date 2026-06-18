@@ -64,6 +64,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         data?.workOrderResponse?.data?.assignmentData,
         clientId,
       );
+      await updateWorkorderEquipmentOfflineDbInteractor(
+        data?.workOrderResponse?.data?.work_order_id,
+        clientId,
+      );
       await EditTransactionFun(
         clientId,
         tableName,

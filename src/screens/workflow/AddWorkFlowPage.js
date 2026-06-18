@@ -1119,7 +1119,7 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
-            <Pressable style={styles.findByIdView} onPress={toggleCollapsed}>
+            <Pressable style={styles.findByIdView} onPress={toggleCollapsed} onLongPress={drag}>
               <Pressable
                 accessible={true}
                 accessibilityLabel={'workflowDelete'}

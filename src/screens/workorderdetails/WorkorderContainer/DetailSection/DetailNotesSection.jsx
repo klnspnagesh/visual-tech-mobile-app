@@ -215,6 +215,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={false}
                       noteIdUrl={item.sono}
+                      onReCreateNote={handleNotesModal}
                       index={index}
                     />
                   ))

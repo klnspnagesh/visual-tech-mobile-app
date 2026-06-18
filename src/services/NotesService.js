@@ -26,7 +26,13 @@ import {generateUuidGlobal} from './Uuid';
 import Environment from '../config/Environment';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import { updateWoColumnsBasedOnNoteAddEdit } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {
+  updateWoColumnsBasedOnNoteAddEdit,
+  getNoteBySubReferenceId,
+  getWorkOrderColumnValues,
+} from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
 export const addWONotesAsync = async (user, sono, inpObj) => {
   try {
@@ -521,4 +527,287 @@ export const getSelectedNoteTypeFromDb = async (noteId, refId) => {
       );
     });
   });
+};
+
+// Maps a work_order column to the note "type" whose stamped entries are stored in it.
+// Mirrors the columnMap used by the forward (note -> WO column) sync.
+const WO_COLUMN_NOTE_TYPE_MAP = {
+  description: 'Wo Comment',
+  work_comment: 'Work Comment',
+  bill_comment: 'Bill Comment',
+};
+
+const parseWoNoteEntryBlock = block => {
+  const inner = block.replace(/^\[/, '').replace(/\]$/, '');
+  // sub_reference_id = first whitespace-delimited token after '['
+  const subRefMatch = inner.match(/^\s*(\S+)\s*/);
+  const subReferenceId = subRefMatch ? subRefMatch[1] : '';
+  const rest = subRefMatch ? inner.slice(subRefMatch[0].length) : inner;
+
+  // After the id: a single-quoted description, then zero+ pipe-separated tokens.
+  const strict = /^'([^']*)'\s*((?:\|\s*[^|]*)*)$/.exec(rest);
+  if (!subReferenceId || !strict) {
+    return { subReferenceId, desc: null, meta: [], valid: false };
+  }
+
+  const meta = (strict[2] || '')
+    .split('|')
+    .map(part => part.trim())
+    .filter(Boolean);
+
+  return { subReferenceId, desc: strict[1], meta, valid: true };
+};
+
+// Parses a WO column value into a map keyed by sub_reference_id. Every "[ ... ]"
+// block is captured (even malformed ones) so the update/delete diff can tell a
+// removed entry apart from one that was simply edited into an invalid format.
+const parseWoNoteEntries = value => {
+  const entries = {};
+  if (!value || typeof value !== 'string') return entries;
+  const blockRegex = /\[[^[\]]*\]/g;
+  let match;
+  while ((match = blockRegex.exec(value)) !== null) {
+    const entry = parseWoNoteEntryBlock(match[0]);
+    if (entry.subReferenceId) entries[entry.subReferenceId] = entry;
+  }
+  return entries;
+};
+
+// True when two metadata arrays (the values between the pipes) are identical.
+const haveSameMeta = (a, b) =>
+  Array.isArray(a) &&
+  Array.isArray(b) &&
+  a.length === b.length &&
+  a.every((value, index) => value === b[index]);
+
+// True when every '[' has a matching ']'. Used to tell a clean full-block removal
+// apart from a partial/broken edit (e.g. a deleted bracket) when deciding deletes.
+const hasBalancedBrackets = value => {
+  if (typeof value !== 'string') return true;
+  const open = (value.match(/\[/g) || []).length;
+  const close = (value.match(/\]/g) || []).length;
+  return open === close;
+};
+
+// Pushes an edited description (the single-quoted text inside a WO column entry) back
+// into the matching note, reusing the standard note-edit flow so the change syncs
+// online/offline exactly like a note edited from the notes modal.
+const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, newDesc) => {
+  const note = await getNoteBySubReferenceId(subReferenceId, workOrderId, type);
+
+  if (!note?.note_id) return;
+
+  const existingContent = note.note || '';
+  const quoteRegex = /(['"])([\s\S]*?)\1/;
+  // Replace only the first quoted run so the note's stamp metadata is preserved.
+  // Use a replacer fn so '$' chars in newDesc are not treated as replacement patterns.
+  const newContent = quoteRegex.test(existingContent)
+    ? existingContent.replace(quoteRegex, (m, quote) => `${quote}${newDesc}${quote}`)
+    : `['${newDesc}']`;
+
+  if (newContent === existingContent) return;
+
+  let parsedUserDetails;
+  try {
+    parsedUserDetails = note.userDetails ? JSON.parse(note.userDetails) : undefined;
+  } catch (e) {
+    parsedUserDetails = undefined;
+  }
+
+  const uuid = await generateUuidGlobal();
+  await addWorkFlowNotesAsync(
+    note.uuid_id, // permanent_uuid_id
+    note.note_id, // id (truthy -> edit)
+    note.work_order_id, // wo
+    note.work_order_id, // sono
+    note.reference_type, // type
+    { content: newContent, title: note.title || '', type: note.type }, // inpObj
+    note.reference_type, // refType
+    0, // customerId (work order note)
+    undefined, // identifier (work order note)
+    uuid, // uuid (transaction)
+    undefined, // isConnected (unused by the implementation)
+    note.note_id, // noteId_url (existing -> edit)
+    note, // item
+    note.reference_id, // refId
+    parsedUserDetails, // user_details
+  );
+
+  // Keep the in-memory zustand state in sync with the edited note so the UI reflects
+  // the change without a reload. Route to the right store based on reference_type.
+  const refType = Number(note.reference_type);
+  if (refType === notesTagsTypes.work_order) {
+    // Work order details notes live in the work order list store.
+    useWorkOrderListStore
+      .getState()
+      .upsertNotesById([{ ...note, note: newContent }], note.work_order_id);
+  } else if (refType === notesTagsTypes.work_order_workflow_step) {
+    // Workflow step notes live nested under their step in the workflow data store.
+    useWorkflowDataStore.getState().updateStep(note.reference_id, step => {
+      const stepNotes = step?.notes?.workorder_workflow_step_notes;
+      if (!Array.isArray(stepNotes)) return step;
+      return {
+        ...step,
+        notes: {
+          ...step.notes,
+          workorder_workflow_step_notes: stepNotes.map(stepNote => {
+            const stepNoteId = String(stepNote?.note_id ?? stepNote?.id ?? '');
+            const matches =
+              stepNoteId === String(note.note_id) ||
+              stepNoteId === String(note.uuid_id);
+            if (!matches) return stepNote;
+            return {
+              ...stepNote,
+              ...(stepNote?.note !== undefined ? { note: newContent } : {}),
+              ...(stepNote?.content !== undefined ? { content: newContent } : {}),
+            };
+          }),
+        },
+      };
+    });
+  }
+};
+
+// Deletes the note matching a WO column entry that was fully removed (the whole
+// [ ... ] block) during a work order edit, reusing the standard note-delete pipeline
+// so the deletion syncs online/offline, then clears the matching zustand state.
+const deleteNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type) => {
+  const note = await getNoteBySubReferenceId(subReferenceId, workOrderId, type);
+
+  if (!note?.note_id) return;
+
+  const uuid = await generateUuidGlobal();
+  await deleteNoteAsync(note.note_id, uuid);
+  await deleteNoteOffline(note.note_id);
+
+  // Keep the in-memory zustand state in sync. Route by reference_type.
+  const refType = Number(note.reference_type);
+  if (refType === notesTagsTypes.work_order) {
+    // Work order details notes live in the work order list store.
+    useWorkOrderListStore
+      .getState()
+      .deleteNoteById(note.note_id, note.work_order_id);
+  } else if (refType === notesTagsTypes.work_order_workflow_step) {
+    // Workflow step notes live nested under their step in the workflow data store.
+    useWorkflowDataStore.getState().updateStep(note.reference_id, step => {
+      const stepNotes = step?.notes?.workorder_workflow_step_notes;
+      if (!Array.isArray(stepNotes)) return step;
+      return {
+        ...step,
+        notes: {
+          ...step.notes,
+          workorder_workflow_step_notes: stepNotes.filter(stepNote => {
+            const stepNoteId = String(stepNote?.note_id ?? stepNote?.id ?? '');
+            return (
+              stepNoteId !== String(note.note_id) &&
+              stepNoteId !== String(note.uuid_id)
+            );
+          }),
+        },
+      };
+    });
+  }
+};
+
+export const syncNotesFromWoColumnsEdit = async (workOrderId, oldValues, newValues) => {
+  try {
+    if (!workOrderId || !oldValues || !newValues) return;
+
+    for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
+      const type = WO_COLUMN_NOTE_TYPE_MAP[column];
+      const oldEntries = parseWoNoteEntries(oldValues[column]);
+      const newEntries = parseWoNoteEntries(newValues[column]);
+
+      // Updates: entries that still exist but whose quoted description changed.
+      for (const subReferenceId of Object.keys(newEntries)) {
+        const oldEntry = oldEntries[subReferenceId];
+        const newEntry = newEntries[subReferenceId];
+        // Only entries that already existed are candidates for an update.
+        if (!oldEntry) continue;
+        // Skip silently if the edited entry isn't in the expected format
+        // ([ ], single-quoted value, pipe-separated metadata) — we don't want to
+        // push a malformed value into the note table.
+        if (!newEntry.valid) continue;
+        // Only the quoted description may change; if the metadata between the
+        // pipes was altered, treat it as an invalid edit and skip.
+        if (!haveSameMeta(oldEntry.meta, newEntry.meta)) continue;
+        // Nothing changed in the description.
+        if (oldEntry.desc === newEntry.desc) continue;
+        await updateNoteFromWoColumnEdit(
+          subReferenceId,
+          workOrderId,
+          type,
+          newEntry.desc,
+        );
+      }
+
+      // Deletes: a note is removed only when its whole [ ... ] block was deleted.
+      // Guard against partial/malformed edits: only run deletes when the new column
+      // value is "clean" — brackets balanced and every [ ... ] block well-formed — so
+      // an entry the user merely mangled is never mistaken for a removed one.
+      // const newColumnIsClean =
+      //   hasBalancedBrackets(newValues[column]) &&
+      //   Object.values(newEntries).every(entry => entry.valid);
+      // if (!newColumnIsClean) continue;
+
+      // for (const subReferenceId of Object.keys(oldEntries)) {
+      //   // Only previously well-formed entries that are now fully gone.
+      //   if (!oldEntries[subReferenceId].valid) continue;
+      //   if (newEntries[subReferenceId]) continue;
+      //   console.log(subReferenceId, workOrderId, type,'ygrfgrugfueghfuge')
+      //   await deleteNoteFromWoColumnEdit(subReferenceId, workOrderId, type);
+      // }
+    }
+  } catch (error) {}
+};
+
+// Extracts the raw "[<subRefId> ... ]" entry for a sub_reference_id from a WO column
+// value (up to the first closing bracket), or '' if no such entry exists.
+const extractWoColumnEntryBySubRef = (columnValue, subReferenceId) => {
+  if (!columnValue || subReferenceId === undefined || subReferenceId === null) return '';
+  const escaped = String(subReferenceId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = columnValue.match(new RegExp(`\\[${escaped}\\s[^\\]]*\\]`));
+  return match ? match[0] : '';
+};
+
+export const checkNoteMatchesWoColumn = async (note, workOrderId) => {
+  const noteObj = await getSelectedNoteTypeFromDb(note?.note_id || note?.id, note?.reference_id);
+  const noteValue = noteObj?.note ?? noteObj?.content ?? '';
+  const result = {
+    applicable: false, // whether the note even carries type + sub_reference_id
+    matches: true, // exact note value present in the column entry
+    column: '', // mapped work_order column
+    noteValue, // the note's stored value
+    expectedColumnEntry: '', // note value with the sub_reference_id inserted
+    actualColumnEntry: '', // what is currently in the column for this id ('' if gone)
+  };
+
+  if (!noteObj?.type || (noteObj?.sub_reference_id ?? '') === '') return result;
+
+  const columnTypeMap = {
+    'Wo Comment': 'description',
+    'Work Comment': 'work_comment',
+    'Bill Comment': 'bill_comment',
+  };
+  const column = columnTypeMap[noteObj.type];
+  if (!column) return result;
+
+  const woId = workOrderId ?? noteObj.work_order_id ?? noteObj.workorder_id;
+  if (!woId) return result;
+
+  const woColumns = await getWorkOrderColumnValues(woId);
+  const columnValue = woColumns?.[column] || '';
+
+  const subRefId = noteObj.sub_reference_id;
+  // Insert the sub_reference_id into the note value to form the expected column entry.
+  const expectedColumnEntry = noteValue.startsWith('[')
+    ? `[${subRefId} ${noteValue.slice(1)}`
+    : `[${subRefId} ${noteValue}]`;
+  result.applicable = true;
+  result.column = column;
+  result.expectedColumnEntry = expectedColumnEntry;
+  result.actualColumnEntry = extractWoColumnEntryBySubRef(columnValue, subRefId);
+  result.matches = columnValue.includes(expectedColumnEntry);
+
+  return result;
 };

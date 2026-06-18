@@ -119,8 +119,14 @@ const prepopulateCart = (apiData) => {
     };
     return acc;
   }, {});
-  // Dispatch a single action to update the reducer
-  RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
+  RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart});
+
+  // Reset to empty so the save payload only includes serials the user
+  // explicitly checks/unchecks in this session. Pre-existing matched serials
+  // must NOT be included — re-sending them causes the API to reject or
+  // double-count them. Display state comes from productData (item.matched),
+  // not from this store, so nothing breaks visually.
+  RegistrySetPartSerialChecksApiData({});
 };
 
 
@@ -208,7 +214,7 @@ const prepopulateCart = (apiData) => {
       .filter(([_, item]) => item?.isChange)
       .map(([line_item_id, item]) => ({
         itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
-        line_item_id: Number(line_item_id) || 0,
+        line_item_id: partsCostMethod.includes(String(item.costMethod)) ? 0 : Number(line_item_id) || 0,
         description: item.description,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
@@ -217,11 +223,11 @@ const prepopulateCart = (apiData) => {
     
     // return
     if (payload.length > 0) {
-     const response = await addPartToCartApi(payload);
-     if(response?.data?.length > 0 || response?.length > 0){
-setHideSaveIcon(false)
-       getPartsinCartList(false);
-     }
+      const response = await addPartToCartApi(payload);
+      if (response?.success !== false) {
+        setHideSaveIcon(false);
+        getPartsinCartList(false);
+      }
     }
 
   } catch (err) {
@@ -237,20 +243,14 @@ const handleSerialPartdata = (lineItemId, item) => {
   const unchecked_serialnumbers = []
 
   Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
-    
-    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost  };
-    if (value) {
+    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost };
+    if (value?.isChecked) {
       checked_serialnumbers.push(entry);
     } else {
       unchecked_serialnumbers.push(entry);
     }
   });
-   RegistrySetPartSerialChecksApiData(prev => {
-    const updatedState = { ...prev };
-    delete updatedState[lineItemId];
-    return updatedState;
-  });
-  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
+  return { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count };
   }
   else {
     return { serialnumbers: [], qtyshipped: item.count }

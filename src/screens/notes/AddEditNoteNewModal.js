@@ -11,10 +11,12 @@ import {
   Text,
   Pressable,
   FlatList,
+  ScrollView,
   useWindowDimensions
 } from 'react-native';
 import {
   Mediacenter_values,
+  NOTES,
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -217,7 +219,9 @@ const AddEditNoteNewModal = React.memo(({
     // handles both ["Descfirst" | 99 | SCOTT HEIER] and "Descfirst" | 99 | SCOTT HEIER
     const cleaned = raw.trim().replace(/^\[/, '').replace(/\]$/, '');
 
-    const match = cleaned.match(/^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/);
+    const match = cleaned.match(
+      /^\d+\s+'[^']*'\s*\|([\s\S]*)$|^'[^']*'\s*\|([\s\S]*)$|^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/
+    );
     if (!match) return result;
 
     const afterNote = match[1] || match[2];
@@ -253,13 +257,18 @@ const AddEditNoteNewModal = React.memo(({
       return text;
     }
 
-    return `["${text}" | ${stampParts.join(' | ')}]`;
+    return `['${text}' | ${stampParts.join(' | ')}]`;
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
-      handleinstantNotePush(discription);
+      const trimmed = discription?.trim();
+      if (!trimmed) {
+        Alert.alert('Description should not be empty.');
+        return;
+      }
+      handleinstantNotePush(trimmed);
       return
     };
     try {
@@ -449,31 +458,7 @@ const AddEditNoteNewModal = React.memo(({
               handleNoteModal();
             }
           } else {
-            if (res?.success) {
-              setDiscription('');
-              setTitle('');
-              handleNoteModal();
-              navBack
-                ? SubNavigation({
-                    navigation: navigation.goBack(),
-                  })
-                : SubNavigation({
-                    to: NOTES,
-                    params: {
-                      sono: sono,
-                      custNo: custNo,
-                      customerName: customerName,
-                      action: Strings.WORKORDERNOTE,
-                      work_order_workflow_id: work_order_workflow_id,
-                      workorder_step_id: workorder_step_id,
-                      selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                      navigateTwoStop: navigateTwoStop,
-                      custnotes: false,
-                    },
 
-                  navigation: navigation,
-                });
-          }
         }
       } catch (err) {}
     } else {
@@ -729,6 +714,21 @@ const AddEditNoteNewModal = React.memo(({
   };
              
  
+  // On iOS landscape the modal is short and the keyboard clips the action buttons,
+  // so wrap the content in a ScrollView. Portrait/Android keep the original layout.
+  const isScrollWrapper =
+    Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE;
+  const ContentWrapper = isScrollWrapper ? ScrollView : React.Fragment;
+  const contentWrapperProps = isScrollWrapper
+    ? {
+        style: {flexGrow: 0},
+        contentContainerStyle: {flexGrow: 1},
+        keyboardShouldPersistTaps: 'handled',
+        showsVerticalScrollIndicator: false,
+        nestedScrollEnabled: true,
+      }
+    : {};
+
   return (
     <Modal
       animationType={Strings.FADE}
@@ -752,6 +752,7 @@ const AddEditNoteNewModal = React.memo(({
               height
             )}
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
+            <ContentWrapper {...contentWrapperProps}>
             <View style={styles.settingstxtView}>
               <CustomText
                 txtStyle={styles.headertext(fontSize)}
@@ -899,6 +900,7 @@ const AddEditNoteNewModal = React.memo(({
                 }
               />
             </View>
+            </ContentWrapper>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -957,23 +959,23 @@ const styles = StyleSheet.create({
     const actualHeight = isLandscape ? Math.min(screenWidth, screenHeight) : Math.max(screenWidth, screenHeight);
     const actualWidth = isLandscape ? Math.max(screenWidth, screenHeight) : Math.min(screenWidth, screenHeight);
 
-    const MAX_MODAL_HEIGHT = actualHeight * 0.8;
+    const MAX_MODAL_HEIGHT = actualHeight * 0.85;
     // Accounts for header, type dropdown, stamp-toggle row, preview row and action buttons
     const BASE_MODAL_PADDING = 225;
     // Floor matching the input container's minHeight so the modal always reserves
     // room for the input + buttons even when the typed content is short
-    const MIN_INPUT_HEIGHT = isLandscape ? 40 : 120;
+    const MIN_INPUT_HEIGHT = isLandscape ? 40 : 250;
     const effectiveInputHeight = Math.max(inputHeight, MIN_INPUT_HEIGHT);
     const modalWidth = isLandscape ? actualWidth * 0.80 : actualWidth * 0.95;
 
     let dynamicHeight;
     if (keyboardVisible) {
       dynamicHeight = isLandscape && Platform.OS === 'ios'
-        ? actualHeight * 0.55
-        : actualHeight * 0.32;
+        ? actualHeight * 0.70
+        : actualHeight * 0.50;
     } else {
       dynamicHeight = isLandscape
-        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.65)
+        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.80)
         : Math.min(effectiveInputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
     }
 
@@ -1059,7 +1061,7 @@ const styles = StyleSheet.create({
     top: '100%', // sits directly below the trigger
     left: 0,
     right: 0,
-    maxHeight: 160, // caps the list so it scrolls instead of growing
+    maxHeight: 260, // caps the list so it scrolls instead of growing
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: 8,

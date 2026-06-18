@@ -89,6 +89,9 @@ export const customer_test_ids = {
   customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
+  customer_memory_board_press: 'customer_memory_board_press',
+  customer_contact_add:'customer_contact_add',
+  customer_contact_list:'customer_contact_list',
 }
  
  

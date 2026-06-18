@@ -405,6 +405,11 @@ const Notes = ({route, navigation}) => {
       navigation.goBack();
     }
   };
+
+  const openNewNoteModal = () => {
+    setNoteModalVisible(!isNoteModalVisible);
+  }
+
   return (
     <View style={NotesStyles.mainView}>
       <View>
@@ -435,9 +440,7 @@ const Notes = ({route, navigation}) => {
             accessible={true}
             accessibilityLabel={notes_test_ids.note_add_button}
             hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
-            onPress={() => {
-              setNoteModalVisible(!isNoteModalVisible); // Open modal
-            }}>
+            onPress={openNewNoteModal}>
             <View style={NotesStyles.iconViewTopMargin}>
               <AddIcon width={28} height={28} />
             </View>
@@ -542,6 +545,7 @@ const Notes = ({route, navigation}) => {
                   ? route?.params?.custItem?.Customer?.name
                   : customerName
               }
+              onReCreateNote={openNewNoteModal}
             />
           )}
           keyboardShouldPersistTaps="always"

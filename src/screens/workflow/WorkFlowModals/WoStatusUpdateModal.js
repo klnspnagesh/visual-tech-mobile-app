@@ -11,6 +11,7 @@ import {
   useWindowDimensions,
   Pressable,
   Keyboard,
+  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
@@ -398,6 +399,8 @@ useEffect(() => {
 
 
   const isPortrait = orientation !== Varaitions.LANDSCAPE;
+  // Only un-center (let the modal move up) on iOS landscape while the keyboard is visible
+  const isIosLandscape = Platform.OS === 'ios' && !isPortrait && keyboardHeight > 0;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
   return (
     <>
@@ -408,7 +411,7 @@ useEffect(() => {
         propagateSwipe={true}
         visible={modalVisible}>
         <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
-          <View style={[styles.centeredView, {marginBottom: modalBottomOffset}]}>
+          <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <WoStatusModalHeader
@@ -449,9 +452,9 @@ useEffect(() => {
                       renderItem={renderStatusItem}
                       contentContainerStyle={{
                         paddingBottom: 16,
-                        flexGrow: 1, 
-                        justifyContent: 'center', 
-                        alignItems: 'center', 
+                        flexGrow: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center',
                       }}
                       ListEmptyComponent={renderEmptyList}
                     />
@@ -495,13 +498,13 @@ const styles = StyleSheet.create({
   settingstxtView: {
     padding: 8,
   },
-  statusupdatemodalView: orientation => ({
+  statusupdatemodalView: () => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
     height: 'auto',
     maxHeight: '90%',
     paddingVertical: 5,
-    width:  orientation === Varaitions.LANDSCAPE ? '80%' : '95%',
+    width: '95%',
     borderRadius: 5,
   }),
   changeStatusText: fontSize => ({
@@ -509,11 +512,12 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROBOLD,
   }),
-  centeredView: {
+  centeredView: isIosLandscape => ({
     flex: 1,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems: JustifyContentProps.CONTENTCENTER,
-  },
+    // Centering is disabled on iOS landscape so the keyboard offset can push the modal up
+    justifyContent: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
+    alignItems: isIosLandscape ? undefined : JustifyContentProps.CONTENTCENTER,
+  }),
   headerTextView: {justifyContent: JustifyContentProps.SPACEEVENLY},
   filterIconView: {
     flexDirection: FlexProps.DIRECTIONROW,

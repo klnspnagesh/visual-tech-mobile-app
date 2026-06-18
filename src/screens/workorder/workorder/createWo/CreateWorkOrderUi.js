@@ -101,6 +101,7 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
+import { syncNotesFromWoColumnsEdit } from '../../../../services/NotesService';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
@@ -112,7 +113,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnId, getWorkOrderColumnValues, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
@@ -382,9 +383,7 @@ const roundUpToNextHalfHour = timeString => {
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
-          ? customerContact?.contact_id ?? 0
-          : 0,
+        contact_id: customerContact?.contact_id ?? 0,
         uuid_id: newWorkorder
           ? uuid
           : existed_uuid,
@@ -1492,11 +1491,23 @@ const handleChangeText = (value, item) => {
       setErrorModal(true);
       return Errormsg;
     } else {
+      const isWoEdit =
+        route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
+      const previousWoColumns = isWoEdit
+        ? await getWorkOrderColumnValues(route?.params?.sono)
+        : null;
       const res = await CreateWoFun();
       await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
+        if (isWoEdit) {
+          await syncNotesFromWoColumnsEdit(route?.params?.sono, previousWoColumns, {
+            description: workOrderData.description,
+            work_comment: workOrderData.work_comment,
+            bill_comment: workOrderData.bill_comment,
+          });
+        }
 scrollToOriginal();
       const getWorkOrderName = () => {
         return workOrderData?.name?.trim()
