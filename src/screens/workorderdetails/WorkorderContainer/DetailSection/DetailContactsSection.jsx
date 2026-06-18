@@ -180,8 +180,11 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
     contact => contact?.contact_id != contactsById?.contact_id
   );
 
-  setAdditionalContacts(filtered);
-  setFilteredContacts(filtered);
+  const getName = main => (`${main?.first_name || ''} ${main?.last_name || ''}`).trim().toLowerCase() || (main?.name || '').toLowerCase();
+  const sorted = (filtered || []).slice().sort((a, b) => getName(a).localeCompare(getName(b)));
+
+  setAdditionalContacts(sorted);
+  setFilteredContacts(sorted);
 };
   
 const searchFilterFunction = (text) => {

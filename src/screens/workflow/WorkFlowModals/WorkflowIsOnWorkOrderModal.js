@@ -13,8 +13,13 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import {WorkflowIsOnWorkOrderModalStyles} from './WorkflowIsOnWorkOrderModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
-import SaveIcon from '../../../assets/Images/save.svg';
+import SaveIcon from '../../../assets/Images/CheckmarkFilled.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import DynamicButton from '../../../components/DynamicButton';
+import Strings from '../../../utils/Strings';
+import { workflows_test_ids } from '../../../utils/AutomationTestId';
+
 
 const WorkflowIsOnWorkOrderModal = ({
   isVisible,
@@ -47,6 +52,10 @@ const WorkflowIsOnWorkOrderModal = ({
                       )}
                       text={'Workflow is on Work Order'}
                     />
+                      <Pressable onPress={onClose}>
+                        <CloseIcon width={24} height={24} />
+                      </Pressable>
+                   
                   </View>
                 </View>
 
@@ -76,44 +85,35 @@ const WorkflowIsOnWorkOrderModal = ({
                 </View>
                 <View>
                   <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
-                    <View style={WorkflowIsOnWorkOrderModalStyles.button1}>
-                      <Pressable onPress={onClose}>
-                        <View
-                          style={
-                            WorkflowIsOnWorkOrderModalStyles.buttonDiscard
-                          }>
-                          <Text
-                            style={WorkflowIsOnWorkOrderModalStyles.buttonDiscardText(
-                              fontSize,
-                            )}>
-                            {'Cancel'}
-                          </Text>
+                      <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder_cancel}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder_cancel}
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                     onPress={onClose}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
 
-                          <CloseMainIcon
-                            height={iconSizeValue}
-                            width={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                      <Pressable
-                        onPress={() => {
+                    <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder}
+                      title={Strings.CONFIRM}
+                      Icon={SaveIcon}
+                      btnSizeValue={iconSizeValue}
+                     onPress={() => {
                           handleOptionSelect(optinalSelected);
-                        }}>
-                        <View
-                          style={WorkflowIsOnWorkOrderModalStyles.buttonReturn}>
-                          <Text
-                            style={WorkflowIsOnWorkOrderModalStyles.buttonDiscardText(
-                              fontSize,
-                            )}>
-                            {'Confirm'}
-                          </Text>
-                          <SaveIcon
-                            height={iconSizeValue}
-                            width={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                    </View>
+                        }}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
                   </View>
                 </View>
               </View>

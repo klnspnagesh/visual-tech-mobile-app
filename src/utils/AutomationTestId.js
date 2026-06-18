@@ -82,6 +82,7 @@ export const customer_test_ids = {
   customer_info_edit: 'customer_info_edit',
   customer_header_back_button: 'customer_header_back_arrow',
   customer_edit_back_button: 'customer_edit_back_arrow',
+  customer_memory_board_press: 'customer_memory_board_press',
   customer_memory_board: 'customer_memory_board_button',
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
@@ -154,7 +155,9 @@ export const workflows_test_ids = {
   workflow_add_button:'workflow_add_button',
   workflow_increment:'workflow_increment',
   workflow_decrement:'workflow_decrement',
-  workflow_trash_icon:'workflow_trash_icon'
+  workflow_trash_icon:'workflow_trash_icon',
+  workflow_ison_workorder:'workflow_ison_workorder',
+  workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel'
 };
  
 export const login_test_ids = {
