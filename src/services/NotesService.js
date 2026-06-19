@@ -628,10 +628,10 @@ const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, new
     // Work order details notes live in the work order list store.
     useWorkOrderListStore
       .getState()
-      .upsertNotesById([{ ...note, note: newContent }], note.work_order_id);
+      .upsertNotesById([{ ...note, note: newContent }], MathTruncStringHandler(note.work_order_id));
   } else if (refType === notesTagsTypes.work_order_workflow_step) {
     // Workflow step notes live nested under their step in the workflow data store.
-    useWorkflowDataStore.getState().updateStep(note.reference_id, step => {
+    useWorkflowDataStore.getState().updateStep(MathTruncStringHandler(note.reference_id), step => {
       const stepNotes = step?.notes?.workorder_workflow_step_notes;
       if (!Array.isArray(stepNotes)) return step;
       return {
@@ -641,7 +641,7 @@ const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, new
           workorder_workflow_step_notes: stepNotes.map(stepNote => {
             const stepNoteId = String(stepNote?.note_id ?? stepNote?.id ?? '');
             const matches =
-              stepNoteId === String(note.note_id) ||
+              stepNoteId === String(MathTruncStringHandler(note.note_id)) ||
               stepNoteId === String(note.uuid_id);
             if (!matches) return stepNote;
             return {
