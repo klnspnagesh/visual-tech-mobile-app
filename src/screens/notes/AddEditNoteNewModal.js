@@ -224,7 +224,7 @@ const AddEditNoteNewModal = React.memo(({
     );
     if (!match) return result;
 
-    const afterNote = match[1] || match[2];
+    const afterNote = match[1] || match[2] || match[3] || match[4] || '';
     const parts = afterNote.split('|').map(p => p.trim()).filter(Boolean);
 
     const dateRe = /^\d{1,2}\/\d{1,2}\/\d{4}$/;
@@ -257,7 +257,7 @@ const AddEditNoteNewModal = React.memo(({
       return text;
     }
 
-    return `['${text}' | ${stampParts.join(' | ')}]`;
+    return `["${text}" | ${stampParts.join(' | ')}]`;
     // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
   };
 
