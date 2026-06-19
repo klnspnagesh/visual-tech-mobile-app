@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Pressable,
   Platform,
+  ScrollView,
 } from 'react-native';
 import { Varaitions, WINDOWWIDTH } from '../../../utils/constants';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -33,7 +34,9 @@ const YesOrNoModal = memo(() => {
   const workFlowAdding    = useWorkflowUIStore(s => s.radioModal.workFlowAdding);
   const selectedResponse  = useWorkflowUIStore(s => s.radioModal.selectedResponse);
   const removedWorkflows  = useWorkflowUIStore(s => s.radioModal.removedWorkflows);
+  const removedSteps      = useWorkflowUIStore(s => s.radioModal.removedSteps);
   const addedWorkflows    = useWorkflowUIStore(s => s.radioModal.addedWorkflows);
+  const addedSteps        = useWorkflowUIStore(s => s.radioModal.addedSteps);
   const closeRadioModal   = useWorkflowUIStore(s => s.closeRadioModal);
   const updateRadioModal  = useWorkflowUIStore(s => s.updateRadioModal);
 
@@ -75,6 +78,12 @@ const YesOrNoModal = memo(() => {
 
   // ── Confirm phase ───────────────────────────────────────────────────────────
   if (phase === 'confirm') {
+    const wfList = removedWorkflows
+      ? removedWorkflows.split(',').map(s => s.trim()).filter(Boolean)
+      : [];
+    const stepList = Array.isArray(removedSteps) ? removedSteps.filter(Boolean) : [];
+    const hasItems = wfList.length > 0 || stepList.length > 0;
+
     return (
       <Modal
         visible={isOpen}
@@ -92,12 +101,38 @@ const YesOrNoModal = memo(() => {
             <Text style={styles.messageText}>
               {'Selecting '}
               <Text style={styles.bold}>{selectedResponse}</Text>
-              {removedWorkflows
-                ? <Text>{' will remove the '}<Text style={styles.bold}>{removedWorkflows}</Text>{' workflow'}</Text>
-                : <Text>{' will change the workflow selection'}</Text>
-              }
-              {'. Proceed?'}
+              {hasItems ? ' will remove the following:' : ' will change the workflow selection.'}
             </Text>
+
+            {hasItems && (
+              <ScrollView
+                style={styles.removalList}
+                contentContainerStyle={styles.removalListContent}
+                showsVerticalScrollIndicator={true}>
+                {wfList.length > 0 && (
+                  <>
+                    <Text style={styles.sectionLabel}>Workflows</Text>
+                    {wfList.map((name, i) => (
+                      <View key={`wf-${i}`} style={styles.removalItem}>
+                        <Text style={styles.bullet}>{'• '}</Text>
+                        <Text style={styles.removalText}>{name}</Text>
+                      </View>
+                    ))}
+                  </>
+                )}
+                {stepList.length > 0 && (
+                  <>
+                    <Text style={styles.sectionLabel}>Steps</Text>
+                    {stepList.map((name, i) => (
+                      <View key={`st-${i}`} style={styles.removalItem}>
+                        <Text style={styles.bullet}>{'• '}</Text>
+                        <Text style={styles.removalText}>{name}</Text>
+                      </View>
+                    ))}
+                  </>
+                )}
+              </ScrollView>
+            )}
 
             <View style={styles.confirmButtonRow}>
               <Pressable onPress={handleUndoPress}>
@@ -120,31 +155,68 @@ const YesOrNoModal = memo(() => {
   }
 
   // ── Loading / done phase ────────────────────────────────────────────────────
+  const addedWfList   = wfName ? wfName.split(',').map(s => s.trim()).filter(Boolean) : [];
+  const addedStepList = Array.isArray(addedSteps) ? addedSteps.filter(Boolean) : [];
+  const hasDoneItems  = addedWfList.length > 0 || addedStepList.length > 0;
+
   return (
     <Modal visible={isOpen} transparent={true} onRequestClose={closeRadioModal}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent(orientation)}>
           <Text style={styles.modalText}>
-            {isLoading ? loadingText : doneText}
+            {isLoading ? loadingText : (hasDoneItems ? 'Added:' : doneText)}
           </Text>
 
           {isLoading ? (
             <ActivityIndicator size={50} color={Colors.blue7} />
           ) : (
-            <View>
+            <>
               <Icon
                 name="checkmark"
                 size={50}
                 color={Colors.black}
-                style={{ alignSelf: 'center' }}
+                style={styles.checkmarkIcon}
               />
-              <Pressable onPress={closeRadioModal} style={styles.actionButton}>
+
+              {hasDoneItems && (
+                <ScrollView
+                  style={styles.removalList}
+                  contentContainerStyle={styles.removalListContent}
+                  showsVerticalScrollIndicator={true}>
+                  {addedWfList.length > 0 && (
+                    <>
+                      <Text style={styles.sectionLabel}>Workflows</Text>
+                      {addedWfList.map((name, i) => (
+                        <View key={`awf-${i}`} style={styles.removalItem}>
+                          <Text style={styles.bullet}>{'• '}</Text>
+                          <Text style={styles.removalText}>{name}</Text>
+                        </View>
+                      ))}
+                    </>
+                  )}
+                  {addedStepList.length > 0 && (
+                    <>
+                      <Text style={styles.sectionLabel}>Steps</Text>
+                      {addedStepList.map((name, i) => (
+                        <View key={`ast-${i}`} style={styles.removalItem}>
+                          <Text style={styles.bullet}>{'• '}</Text>
+                          <Text style={styles.removalText}>{name}</Text>
+                        </View>
+                      ))}
+                    </>
+                  )}
+                </ScrollView>
+              )}
+
+              <Pressable
+                onPress={closeRadioModal}
+                style={[styles.actionButton, hasDoneItems && styles.actionButtonAfterList]}>
                 <Text style={styles.closeText}>Close</Text>
                 <View style={styles.iconWrapper}>
                   <CloseRoundIcon width={18} height={18} />
                 </View>
               </Pressable>
-            </View>
+            </>
           )}
         </View>
       </View>
@@ -250,5 +322,51 @@ const styles = StyleSheet.create({
   confirmBtnText: {
     textAlign: 'center',
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+  },
+  removalList: {
+    maxHeight: 180,
+    marginHorizontal: 8,
+    marginTop: 6,
+    marginBottom: 4,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 6,
+  },
+  removalListContent: {
+    padding: 8,
+    paddingBottom: 6,
+  },
+  sectionLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: Colors.gray4,
+    marginTop: 4,
+    marginBottom: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  removalItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    paddingVertical: 2,
+  },
+  bullet: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: Colors.black,
+    marginRight: 2,
+  },
+  removalText: {
+    fontSize: 14,
+    flex: 1,
+    lineHeight: 20,
+    color: Colors.black,
+  },
+  checkmarkIcon: {
+    alignSelf: 'center',
+    marginBottom: 4,
+  },
+  actionButtonAfterList: {
+    marginTop: 8,
   },
 });

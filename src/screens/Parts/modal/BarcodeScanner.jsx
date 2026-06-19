@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Modal,
@@ -8,6 +8,9 @@ import {
   ActivityIndicator,
   Linking,
   Platform,
+  Animated,
+  Easing,
+  Pressable,
 } from 'react-native';
 import {
   Camera,
@@ -26,7 +29,66 @@ import {
 import { useFontSize } from '../../../components/FontSizeContext';
 import { parts_test_ids } from '../../../utils/AutomationTestId';
 
-const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
+const TRACK_WIDTH = 48;
+const TRACK_HEIGHT = 28;
+const THUMB_SIZE = 22;
+const THUMB_MARGIN = 3;
+
+const ToggleSwitch = ({ value, onValueChange }) => {
+  const translateX = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN)).current;
+  const colorAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(translateX, {
+        toValue: value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN,
+        useNativeDriver: true,
+        bounciness: 4,
+      }),
+      Animated.timing(colorAnim, {
+        toValue: value ? 1 : 0,
+        duration: 200,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [value]);
+
+  const trackColor = colorAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D1D1D6', Colors.blue7],
+  });
+
+  return (
+    <Pressable onPress={() => onValueChange?.(!value)} hitSlop={8}>
+      <Animated.View style={[toggleStyles.track, { backgroundColor: trackColor }]}>
+        <Animated.View style={[toggleStyles.thumb, { transform: [{ translateX }] }]} />
+      </Animated.View>
+    </Pressable>
+  );
+};
+
+const toggleStyles = StyleSheet.create({
+  track: {
+    width: TRACK_WIDTH,
+    height: TRACK_HEIGHT,
+    borderRadius: TRACK_HEIGHT / 2,
+    justifyContent: 'center',
+  },
+  thumb: {
+    position: 'absolute',
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    borderRadius: THUMB_SIZE / 2,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+});
+
+const BarcodeScanner = ({ visible, onClose, onBarcodeScanned, warehouseChecked = false, onWarehouseToggle }) => {
   const { fontSize } = useFontSize();
   const device = useCameraDevice('back');
   const { hasPermission, requestPermission } = useCameraPermission();
@@ -202,6 +264,18 @@ const BarcodeScanner = ({ visible, onClose, onBarcodeScanned }) => {
             <Text style={styles.resultCode(fontSize)}>{scannedCode}</Text>
           </View>
         )}
+
+        <View style={styles.bottomBar}>
+          <View style={styles.warehouseBox}>
+            <Icon name="business-outline" size={18} color={Colors.white} />
+            <Text style={styles.warehouseLabel(fontSize)}>Warehouse</Text>
+            <ToggleSwitch
+              testID={parts_test_ids.barcode_scanner_warehouse_toggle}
+              value={warehouseChecked}
+              onValueChange={onWarehouseToggle}
+            />
+          </View>
+        </View>
       </View>
     </Modal>
   );
@@ -337,5 +411,30 @@ const styles = StyleSheet.create({
     color: Colors.blue7,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
+  }),
+  bottomBar: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    alignItems: 'center',
+  },
+  warehouseBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+  },
+  warehouseLabel: fontSize => ({
+    color: Colors.white,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
 });

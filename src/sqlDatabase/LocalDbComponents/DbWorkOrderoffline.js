@@ -1405,7 +1405,8 @@ export const updateWoColumnsBasedOnNoteDelete = async (noteObj, workOrderId) => 
               );
               updatedValue = existingValue.replace(regex, '').trim();
             } else {
-              return
+              resolve(null);
+              return;
             }
 
             tx.executeSql(

@@ -166,7 +166,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   };
 
   const updateReqStatusForYesOrNo = async (stepItem) => {
-    if (!isConnected) return;
+    if (!isConnected) { return; }
   const uuidNo = await generateUuiduuidv4();
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
@@ -274,6 +274,18 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowDataStore.getState().removeStepsByIds(staleIds);
     }
 
+    // Collect added step names for the done modal
+    const { stepsById: freshStepsById } = useWorkflowDataStore.getState();
+    const addedStepNames = [...newWostepsids]
+      .map(id => {
+        const s = freshStepsById[id] || freshStepsById[Number(id)];
+        return s?.name || s?.step_name || null;
+      })
+      .filter(Boolean);
+    if (addedStepNames.length > 0) {
+      useWorkflowUIStore.getState().updateRadioModal({ addedSteps: addedStepNames });
+    }
+
     if (updateReqStatus?.success === true) {
       const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
       await completeStepLevel({
@@ -295,7 +307,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf);
 
     // No automation to process — addinputFunction already handled the step update
-    if (!(hasAutomation || hasResponseWf) || !choiceStepItem) return;
+    if (!(hasAutomation || hasResponseWf) || !choiceStepItem) { return; }
 
     useWorkflowUIStore.getState().updateRadioModal({
       isOpen: true, isLoading: true, workFlowAdding: '',
@@ -394,9 +406,18 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
 
     if (hasAutomation || (hasResponseWf && selectedYesNoChoiceId !== null)) {
+      const { stepsById: currentStepsById } = useWorkflowDataStore.getState();
+      const removedStepNames = (item.wostepsids || [])
+        .map(id => {
+          const s = currentStepsById[id] || currentStepsById[Number(id)];
+          return s?.name || s?.step_name || null;
+        })
+        .filter(Boolean);
+
       openRadioModalConfirm({
         selectedResponse: item.step_choice.find(s => s.choice_id === currentChoiceId)?.response,
         removedWorkflows: hasAutomation ? item.automation_workflows_name.join(', ') : '',
+        removedSteps: removedStepNames,
         onProceed: () => {
           setSelectedYesNoChoiceId(currentChoiceId);
           handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);

@@ -117,11 +117,11 @@ const NotesItem = ({
   };
 
   const handleNotePress = async () => {
-    const matchResult = await checkNoteMatchesWoColumn(item, params?.sono);
-    if (matchResult?.applicable && !matchResult?.matches) {
-      setShowMessageModal(true);
-      return;
-    }
+    // const matchResult = await checkNoteMatchesWoColumn(item, params?.sono);
+    // if (matchResult?.applicable && !matchResult?.matches) {
+    //   setShowMessageModal(true);
+    //   return;
+    // }
     openEditNoteModal();
   };
 

@@ -40,7 +40,9 @@ const useWorkflowUIStore = create(set => ({
     workFlowAdding: '',
     selectedResponse: '',
     removedWorkflows: '',
+    removedSteps: [],
     addedWorkflows: '',
+    addedSteps: [],
     onProceed: null,
     onCancel: null,
   },
@@ -154,7 +156,7 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   // Radio modal actions
-  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, addedWorkflows = '', onProceed, onCancel }) =>
+  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, removedSteps = [], addedWorkflows = '', onProceed, onCancel }) =>
     set({
       radioModal: {
         isOpen: true,
@@ -164,7 +166,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse,
         removedWorkflows,
+        removedSteps,
         addedWorkflows,
+        addedSteps: [],
         onProceed,
         onCancel,
       },
@@ -183,7 +187,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse: '',
         removedWorkflows: '',
+        removedSteps: [],
         addedWorkflows: '',
+        addedSteps: [],
         onProceed: null,
         onCancel: null,
       },
@@ -206,8 +212,8 @@ const useWorkflowUIStore = create(set => ({
       noteStepCallbacks: {},
       radioModal: {
         isOpen: false, phase: null, isLoading: false, isAddOrRemoveText: false,
-        workFlowAdding: '', selectedResponse: '', removedWorkflows: '', addedWorkflows: '',
-        onProceed: null, onCancel: null,
+        workFlowAdding: '', selectedResponse: '', removedWorkflows: '', removedSteps: [],
+        addedWorkflows: '', addedSteps: [], onProceed: null, onCancel: null,
       },
     }),
 }));

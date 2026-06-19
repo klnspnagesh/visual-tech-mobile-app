@@ -18,7 +18,7 @@ import FilterIcon from '../../assets/Images/Filter.svg';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode }) => {
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur }) => {
   const [filterVisible, setFilterVisible] = useState(false);
 
   const openFilter = () => setFilterVisible(true);
@@ -75,6 +75,8 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode }) 
         borderBottomWidth={4}
         borderBottomColor={Colors.shadowColor}
         isIconVisible={true}
+        onFocus={onFocus}
+        onBlur={onBlur}
       />
 
       {/* Filter */}

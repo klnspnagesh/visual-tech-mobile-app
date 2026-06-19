@@ -299,7 +299,7 @@ const Notes = ({route, navigation}) => {
     setSelectedNoteId2(noteObj?.id);
     if (isEdited) {
       const updatedNoteList = noteList.map(note => {
-        if (MathTruncStringHandler(note.note_id) === MathTruncStringHandler(noteObj?.id)) {
+        if (MathTruncStringHandler(note.note_id) == MathTruncStringHandler(noteObj?.id)) {
           return {...note, note: noteObj?.note,created_date:noteObj?.created_date,modified_date:noteObj?.modified_date}; // Replace the old note with the edited instantNote
         } else {
           return note;

@@ -92,7 +92,7 @@ export const useWorkOrderListStore = create(
           customerId: Customer?.id,
           contactId: contact?.contact_id,
           equipmentIds: equipments.map((e) => MathTruncStringHandler(e.equipment_id)),
-          noteIds: notes.map((n) => n.note_id),
+          noteIds: notes.map((n) => String(n.note_id).replace(/\.0+$/, '')),
           attachmentIds: attachments.map((a) => a.id),
           technicianIds: Technician.map((t) => t.assignment_id),
           tagIds: tags.map((t) => t.id),
@@ -109,7 +109,7 @@ export const useWorkOrderListStore = create(
 
         tags.forEach((t) => (state.tagsById[t.id] = t));
         equipments.forEach((e) => (state.equipmentsById[MathTruncStringHandler(e.equipment_id)] = e));
-        notes.forEach((n) => (state.notesById[n.note_id] = n));
+        notes.forEach((n) => (state.notesById[String(n.note_id).replace(/\.0+$/, '')] = n));
         Technician.forEach((t) => (state.techniciansById[t.assignment_id] = t));
 
         state.woStatRenderFlagsById[woId] = { workflow: false, attachment: false };
@@ -166,14 +166,15 @@ export const useWorkOrderListStore = create(
     // ------------------------------------------
     updateWorkOrderField: (id, key, value) => {
       set((state) => {
-        const prev = state.workOrdersById[id];
+        const assignId = MathTruncStringHandler(id);
+        const prev = state.workOrdersById[assignId];
 
         if (prev?.[key] === value) return state;
 
         return {
           workOrdersById: {
             ...state.workOrdersById,
-            [id]: {
+            [assignId]: {
               ...prev,
               [key]: value,
             },
@@ -203,15 +204,11 @@ export const useWorkOrderListStore = create(
       set((state) => {
         notesArray.forEach(note => {
           if (!note || note.note_id == null) return;
-          const id = MathTruncStringHandler(note.note_id);
+          const id = String(note.note_id).replace(/\.0+$/, '');
 
-          // When syncing offline notes, uuid_id holds the old offline key.
-          // Remove the stale UUID entry so it doesn't linger alongside the real server entry.
-          const oldKey = note.uuid_id ? MathTruncStringHandler(note.uuid_id) : null;
-          const hasOldKey = oldKey != null && String(oldKey) !== String(id);
-          if (hasOldKey) {
-            delete state.notesById[oldKey];
-          }
+          const oldKey = note.uuid_id ? String(note.uuid_id) : null;
+          if (oldKey != null && oldKey !== id) delete state.notesById[oldKey];
+          if (String(note.note_id) !== id) delete state.notesById[String(note.note_id)];
 
           state.notesById[id] = note;
         });
@@ -221,13 +218,15 @@ export const useWorkOrderListStore = create(
         });
         if (assignmentEntry) {
           const [assignmentId, assignment] = assignmentEntry;
-          // Normalize all existing ids to strings to prevent Set type-coercion duplicates
-          // (server data uses numbers, SQLite returns strings for the same id)
-          const existingNoteIds = new Set(assignment.noteIds.map(id => String(id)));
+          // Canonicalize existing ids so float-string ("21146.0") and number (21146)
+
+          const existingNoteIds = new Set(
+            assignment.noteIds.map(nid => String(nid).replace(/\.0+$/, ''))
+          );
           notesArray.forEach(note => {
             if (note && note.note_id != null) {
-              const id = String(MathTruncStringHandler(note.note_id));
-              const oldKey = note.uuid_id ? String(MathTruncStringHandler(note.uuid_id)) : null;
+              const id = String(note.note_id).replace(/\.0+$/, '');
+              const oldKey = note.uuid_id ? String(note.uuid_id) : null;
               if (oldKey != null && oldKey !== id) {
                 existingNoteIds.delete(oldKey);
               }
@@ -244,8 +243,9 @@ export const useWorkOrderListStore = create(
       }),
     deleteNoteById: (noteId, woId) =>
       set((state) => {
-        const id = MathTruncStringHandler(noteId);
+        const id = String(noteId).replace(/\.0+$/, '');
         delete state.notesById[id];
+        if (String(noteId) !== id) delete state.notesById[String(noteId)];
 
         // After deleting the note, ensure the assignment's noteIds are in sync
         const assignmentEntry = Object.entries(state.assignments).find(([_, assignment]) => {
@@ -256,7 +256,7 @@ export const useWorkOrderListStore = create(
           const [assignmentId, assignment] = assignmentEntry;
           state.assignments[assignmentId] = {
             ...assignment,
-            noteIds: assignment.noteIds.filter(nid => MathTruncStringHandler(nid) != id),
+            noteIds: assignment.noteIds.filter(nid => String(nid).replace(/\.0+$/, '') !== id),
           };
         } else {
           console.warn(`No assignment found for woId ${woId} when deleting note.`);
