@@ -1,11 +1,11 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   Animated,
   Easing,
-  Switch,
+  Pressable,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
@@ -25,6 +25,65 @@ import usePartsStore from '../../store/PartsStore';
 import PartsList from './PartsList';
 import PartsSearch from './PartsSearch';
 
+const TRACK_WIDTH = 48;
+const TRACK_HEIGHT = 28;
+const THUMB_SIZE = 22;
+const THUMB_MARGIN = 3;
+
+const ToggleSwitch = ({ value, onValueChange }) => {
+  const translateX = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN)).current;
+  const colorAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(translateX, {
+        toValue: value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN,
+        useNativeDriver: true,
+        bounciness: 4,
+      }),
+      Animated.timing(colorAnim, {
+        toValue: value ? 1 : 0,
+        duration: 200,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [value]);
+
+  const trackColor = colorAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D1D1D6', Colors.blue7],
+  });
+
+  return (
+    <Pressable onPress={() => onValueChange?.(!value)} hitSlop={8}>
+      <Animated.View style={[toggleStyles.track, { backgroundColor: trackColor }]}>
+        <Animated.View style={[toggleStyles.thumb, { transform: [{ translateX }] }]} />
+      </Animated.View>
+    </Pressable>
+  );
+};
+
+const toggleStyles = StyleSheet.create({
+  track: {
+    width: TRACK_WIDTH,
+    height: TRACK_HEIGHT,
+    borderRadius: TRACK_HEIGHT / 2,
+    justifyContent: 'center',
+  },
+  thumb: {
+    position: 'absolute',
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    borderRadius: THUMB_SIZE / 2,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+});
+
 const PartsScreen = ({ navigation, route }) => {
   const { partsViewMode, setPartsViewMode } = usePartsStore();
   const [filteredData, setFilteredData] = useState([]);
@@ -34,7 +93,6 @@ const PartsScreen = ({ navigation, route }) => {
   const [disableSave, setDisableSave] = useState(false);
   const [warehouseChecked, setWarehouseChecked] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [searchAreaBottom, setSearchAreaBottom] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState('');
@@ -100,7 +158,6 @@ const PartsScreen = ({ navigation, route }) => {
       if (pageNo === 1) startRotation();
 
       const res = await getPartsDataAync(PartsObj, pageNo, 20);
-      console.log(res,'askjdaskjhd')
 
       const filteredArray = (res ?? []).filter(
         (item) =>
@@ -205,14 +262,10 @@ const searchFilterFunction = useCallback((text) => {
         headerTitle={'Parts Catalog'}
         onBarcodeScanned={handleBarcodeScanned}
         disableSave={disableSave}
+        warehouseChecked={warehouseChecked}
+        onWarehouseToggle={() => setWarehouseChecked(prev => !prev)}
       />
-      <View
-        style={styles.searchWrapper}
-        onLayout={e => {
-          const { y, height } = e.nativeEvent.layout;
-          setSearchAreaBottom(y + height - 8);
-        }}
-      >
+      <View style={styles.searchWrapper}>
         <View style={styles.searchView}>
           <PartsSearch
             onChangeText={searchFilterFunction}
@@ -230,15 +283,15 @@ const searchFilterFunction = useCallback((text) => {
       ) : null}
 
       {searchFocused && (
-        <View style={[styles.warehouseDropdown, { top: searchAreaBottom }]}>
-          <Icon name="business-outline" size={18} color={Colors.gray10} />
-          <Text style={styles.checkboxLabel}>Warehouse</Text>
-          <Switch
-            value={warehouseChecked}
-            onValueChange={handleWarehouseToggle}
-            trackColor={{ false: '#ccc', true: Colors.blue7 }}
-            thumbColor={Colors.white}
-          />
+        <View style={styles.warehouseRow}>
+          <View style={styles.warehouseBox}>
+            <Icon name="business-outline" size={18} color={Colors.black} />
+            <Text style={styles.checkboxLabel}>Warehouse</Text>
+            <ToggleSwitch
+              value={warehouseChecked}
+              onValueChange={handleWarehouseToggle}
+            />
+          </View>
         </View>
       )}
 
@@ -305,22 +358,26 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
   },
-  warehouseDropdown: {
-    position: 'absolute',
-    right: 14,
+  warehouseRow: {
+    alignItems: 'flex-end',
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+  },
+  warehouseBox: {
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
     gap: 6,
-    backgroundColor: Colors.white,
-    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 10,
+    backgroundColor: Colors.white,
+    elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 10,
-    zIndex: 999,
+    shadowRadius: 3,
   },
   searchErrorText: {
     color: Colors.red,
@@ -332,7 +389,7 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     fontSize: 14,
-    color: Colors.gray10,
+    color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   contantStyle: {

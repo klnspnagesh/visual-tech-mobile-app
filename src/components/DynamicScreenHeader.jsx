@@ -21,7 +21,7 @@ import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle }) => {
   const route = useRoute()
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -273,6 +273,8 @@ const handleSerialPartdata = (partNumber, item) => {
         visible={barcodeScannerVisible}
         onClose={handleCloseScanner}
         onBarcodeScanned={handleBarcodeScanned}
+        warehouseChecked={warehouseChecked}
+        onWarehouseToggle={onWarehouseToggle}
       />
     )}
     </>

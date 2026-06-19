@@ -14,30 +14,22 @@ import { Alert } from 'react-native';
 
 
 export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
-  console.log('[getPartsDataAync] called with:', { PartsObj, pageNo, pageSize });
 
   const {
     itemNo = '',
     warehouseList = false,
   } = PartsObj;
 
-  console.log('[getPartsDataAync] destructured:', { itemNo, warehouseList });
 
   const wareHouseCodeValue = warehouseList
-    // ? 0
-    // : useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
-
-  console.log('[getPartsDataAync] wareHouseCodeValue:', wareHouseCodeValue);
 
   const network = await InternetConnectionCheck();
-  console.log('[getPartsDataAync] network available:', network);
 
   const query = itemNo ? `&itemNo=${itemNo}` : '';
 
   try {
     if (network) {
       const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?whsCode=${wareHouseCodeValue}${query}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
-      console.log('[getPartsDataAync] request url:', url);
 
       const response = await fetch(
         url,
@@ -51,18 +43,15 @@ export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
         }
       );
 
-      console.log('[getPartsDataAync] response status:', response.status, response.ok);
 
       if (!response.ok) {
         throw new Error('Failed to fetch parts');
       }
 
       const resJson = await response.json();
-      console.log('[getPartsDataAync] response data:', resJson);
       return resJson;
     }
   } catch (error) {
-    console.log('[getPartsDataAync] error:', error);
     throw error;
   }
 };
