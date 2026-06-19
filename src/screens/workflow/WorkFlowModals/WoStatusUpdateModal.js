@@ -413,6 +413,7 @@ useEffect(() => {
         <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
+              <View style={{marginTop: scale(10)}}>
               <View style={styles.statusupdatemodalView(orientation)}>
                 <WoStatusModalHeader
                   fontSize={fontSize}
@@ -469,6 +470,7 @@ useEffect(() => {
 
                   </View>
 
+              </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
