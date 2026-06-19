@@ -39,6 +39,7 @@ import CustomCheckbox from '../../../../utils/CustomCheckbox';
 import {generateUuidGlobal} from '../../../../services/Uuid';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
+import CheckMarkFilledIcon from '../../../../assets/Images/CheckmarkFilled.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -425,7 +426,7 @@ const DuplicateWoCreationModal = ({
 
                     <DynamicButton
                       title={Strings.CONFIRM}
-                      Icon={SaveIcon}
+                      Icon={CheckMarkFilledIcon}
                       btnSizeValue={iconSizeValue}
                       loading={loading}
                       onPress={handleConform}

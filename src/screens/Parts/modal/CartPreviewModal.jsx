@@ -37,11 +37,10 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   }, [visible]);
 
   const cartData = useMemo(() =>
-    Object.entries(cartCounter)
-      .map(([key, value]) => ({ part_number: key, ...value }))
+    Object.values(cartCounter)
       .filter(item =>
         !search.trim() ||
-        item.part_number.toLowerCase().includes(search.toLowerCase()) ||
+        (item.part_number || '').toLowerCase().includes(search.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(search.toLowerCase())
       ),
     [cartCounter, search]
@@ -53,30 +52,30 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   );
 
   const handleIncrement = useCallback((item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.costMethod }),
+    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.costMethod, whscode: item.whscode }),
     [setCartCounter]
   );
 
   const handleDecrement = useCallback((item) => {
     if (item.count <= 1) {
-      setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+      setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode });
     } else {
-      setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod });
+      setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
   }, [setCartCounter]);
 
   const handleRemove = useCallback((item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'REMOVE' }),
+    setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode }),
     [setCartCounter]
   );
 
   const handleManualChange = useCallback((item, inputValue) => {
     if (inputValue === '' || inputValue === '0') {
-      return setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: 0, isChange: true, costMethod: item.costMethod });
+      return setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: 0, isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
     const num = parseInt(inputValue, 10);
     if (!isNaN(num) && num > 0) {
-      setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: num, isChange: true, costMethod: item.costMethod });
+      setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: num, isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
   }, [setCartCounter]);
 
@@ -93,7 +92,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     handleBulkDataCartCounter({ type: 'RESET_CART' });
   }, [handleBulkDataCartCounter, setPartSerialChecksApiData, queueSerialUncheck]);
 
-  const handleSerialToggle = useCallback((serialNo, partNumber, costMethod) => {
+  const handleSerialToggle = useCallback((serialNo, partNumber, costMethod, whscode) => {
     const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
     if (isCurrentlyChecked) {
       queueSerialUncheck({ partNumber, serialNo });
@@ -117,6 +116,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
       operation: isCurrentlyChecked ? 'DEC' : 'INC',
       isChange: true,
       costMethod,
+      whscode,
     });
   }, [setPartSerialChecksApiData, setCartCounter]);
 
@@ -194,7 +194,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                 checked={data?.isChecked}
                 cost={data?.originalCost ?? data?.cost}
                 editCost={data?.cost ?? ''}
-                onPress={() => handleSerialToggle(serialNo, item.part_number, item.costMethod)}
+                onPress={() => handleSerialToggle(serialNo, item.part_number, item.costMethod, item.whscode)}
                 onChangeText={(cost) => handleSerialCostEdit(cost, serialNo, item.part_number)}
                 costMethod={item.costMethod}
                 costErrorMsg={data?.errorMsg}

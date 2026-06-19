@@ -209,6 +209,7 @@ export const parts_test_ids = {
   barcode_scanner_open_settings: 'barcode_scanner_open_settings_button',
   barcode_scanner_cancel: 'barcode_scanner_cancel_button',
   barcode_scanner_sim_close: 'barcode_scanner_simulator_close_button',
+  barcode_scanner_warehouse_toggle: 'barcode_scanner_warehouse_toggle_button',
 };
  
 export const labor_test_ids = {

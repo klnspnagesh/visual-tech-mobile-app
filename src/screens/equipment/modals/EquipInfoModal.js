@@ -190,7 +190,7 @@ const modalHeight = useMemo(() => {
             {/* FOOTER */}
             <View style={styles.footer}>
               <DynamicButton
-                title={'Cancel'}
+                title={'Close'}
                 Icon={CloseMainIcon}
                 btnSizeValue={btnSizeValue}
                 onPress={handlecloseModal}
