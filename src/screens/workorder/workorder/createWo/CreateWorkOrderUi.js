@@ -18,6 +18,7 @@ import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
   NOTE_DUPLICATE_ID_WARNING,
+  NOTE_EMPTY_CONTENT_WARNING,
   NOTE_STRUCTURE_WARNING,
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
@@ -93,6 +94,7 @@ import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -103,7 +105,7 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
-import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds } from '../../../../services/NotesService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -1508,6 +1510,20 @@ const handleChangeText = (value, item) => {
         })
       ) {
         showNoteWarning(NOTE_DUPLICATE_ID_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
+
+      if (
+        hasEmptyNoteContent({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_EMPTY_CONTENT_WARNING);
         setSpinnerSave(false);
         enableBackButton(navigation);
         return;
@@ -3930,6 +3946,7 @@ const locationIcon = () => {
           showMessage={noteWarningMessage}
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
+          primaryButtonIcon={CheckRing}
           handleMessageModal={() => setNoteFormatWarning(false)}
         />
       )}
