@@ -216,19 +216,11 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
     }
 
+
+    let matchedChoice = null;
     if (updateReqStatus?.success === true) {
-      const matchedChoice = (updateReqStatus?.data?.choice_attribute || [])
+      matchedChoice = (updateReqStatus?.data?.choice_attribute || [])
         .find(c => c.workflow_step_choice_id === choiceId);
-      await completeStepLevel({
-        ...choiceStepItem,
-        image_required: matchedChoice?.image_required ?? item?.image_required,
-        note_required: matchedChoice?.note_required ?? item?.note_required,
-        // Do NOT set automation_work_flow_ids here — batchUpdateWorkflows re-fetches
-        // the step from DB after insertWorkFlowForYes saves the new choice_result,
-        // and writes workflowsById + stepsByWorkflowId atomically in the same update.
-        // Setting it here causes NestedWorkflowSection to mount before the workflow
-        // data is in the store, triggering a render loop.
-      });
       const wfNames = updateReqStatus?.data?.choice_result?.workflows_name;
       useWorkflowUIStore.getState().updateRadioModal({
         workFlowAdding: Array.isArray(wfNames) ? wfNames.join(', ') : (wfNames || ''),
@@ -280,6 +272,17 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const staleIds = oldWostepsids.filter(id => !newWostepsids.has(String(id)));
     if (staleIds.length > 0) {
       useWorkflowDataStore.getState().removeStepsByIds(staleIds);
+    }
+
+    if (updateReqStatus?.success === true) {
+      const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
+      await completeStepLevel({
+        ...(freshStep || choiceStepItem),
+        ...(matchedChoice && {
+          image_required: matchedChoice.image_required ?? item?.image_required,
+          note_required: matchedChoice.note_required ?? item?.note_required,
+        }),
+      });
     }
   };
 

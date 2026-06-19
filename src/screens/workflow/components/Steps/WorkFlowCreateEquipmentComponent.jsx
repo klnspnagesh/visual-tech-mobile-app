@@ -29,8 +29,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
   // Automation steps have work_order_workflow_id = 0; fall back to parent ID
   const workflowId = MathTruncHandler(item.work_order_workflow_id);
   const parentWorkflowId = MathTruncHandler(item.parent_work_order_workflow_id);
-
-  const effectiveWoWfId = workflowId === 0 ? parentWorkflowId : workflowId;
+  const effectiveWoWfId = workflowId == 0 ? parentWorkflowId : workflowId;
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
   const EquipmentSection = workflowsById[effectiveWoWfId] || [];
   const updateStep = useWorkflowDataStore(state => state.updateStep);

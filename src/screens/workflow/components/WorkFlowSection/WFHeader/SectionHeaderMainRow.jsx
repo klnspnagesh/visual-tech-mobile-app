@@ -207,7 +207,9 @@ const SectionHeaderMainRow = ({
             if (!isIncomplete) {
                 return completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
 
@@ -253,7 +255,9 @@ const SectionHeaderMainRow = ({
             if (!requiredIncomplete?.length) {
                 await completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
         } catch (error) {
@@ -353,14 +357,14 @@ const SectionHeaderMainRow = ({
                 ? key.work_order_workflow_id
                 : key;
 
-            await completeworkflowLevel(WoWfId, 1);
+            await completeworkflowLevel(WoWfId, 1, sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
         } finally {
             resetReqStepModal();
         }
-    }, []);
+    }, [sono, assignmentId]);
 
 
     /* <=== MEMORYBOARD SECTION START ===================================>*/
