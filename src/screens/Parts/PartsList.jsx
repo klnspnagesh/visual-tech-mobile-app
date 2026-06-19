@@ -21,7 +21,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
-    const [wareHouseCode, setWareHouseCode] = useState(null);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
     const [scannedSerialPart, setScannedSerialPart] = useState(null);
@@ -35,10 +34,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
-        setWareHouseCode(wareHouseCodeValue);
     }
     useEffect(() => {
         getInitialData();
@@ -69,21 +66,21 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
 
     const handleIncrement = (item) =>
-        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method });
+        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
 
     const handleDecrement = (item) =>
-        cartCounter[item.part_number]?.count === 1
+        cartCounter[item.part_number + (item?.WhsCode || '')]?.count === 1
             ? deleteApiCallHandler(item)
-            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
 
     const deleteApiCallHandler = async (item) => {
-        
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,
             reference_id: route?.params?.sono,
             line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
+            whsCode: item?.WhsCode,
         };
 
         const deleteApiObj = await deletePartApi(delObj);
@@ -107,7 +104,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     )
                 );
             }
-            setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+            setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
         }
     };
 
@@ -122,6 +119,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             net_price: item.net_price ?? item.unit_price ?? 0,
             quantity_on_hand: item.quantity_on_hand,
             manufacturer_code: item.manufacturer_code,
+            whscode: item?.WhsCode,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -132,6 +130,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 quantity: 0,
                 isChange: true,
                 costMethod: item.cost_method,
+                whscode: item?.WhsCode,
             });
         }
 
@@ -143,23 +142,24 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 quantity: num,
                 isChange: true,
                 costMethod: item.cost_method,
+                whscode: item?.WhsCode,
             });
         }
     };
 
 
-    const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod }) => {
-        handleSerialCheck(scannedSerialPart, partNumber, costMethod);
+    const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod, whscode }) => {
+        handleSerialCheck(scannedSerialPart, partNumber, costMethod, undefined, whscode);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod, description) => {
+    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode) => {
         const isCurrentlyChecked = !!partSerialChecksApiData?.[partNumber]?.[item.serialNo]?.isChecked;
         const effectiveItem = { ...item, matched: isCurrentlyChecked };
         const isEnterTotalCost = costMethod === "7" && !isCurrentlyChecked;
 
         if(costMethod !== "7" ) {
             stateUpdateHandler(effectiveItem, partNumber);
-            await cartHandler(effectiveItem, partNumber, costMethod, description);
+            await cartHandler(effectiveItem, partNumber, costMethod, whscode, description);
             serialCheck(effectiveItem, partNumber);
         }
         if(costMethod === "7" && !isCurrentlyChecked) {
@@ -169,6 +169,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 operation: 'ADD',
                 isChange: true,
                 costMethod: costMethod,
+                whscode,
             });
             serialCheck(effectiveItem, partNumber, isEnterTotalCost);
         }
@@ -179,6 +180,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 operation: 'DEC',
                 isChange: true,
                 costMethod: costMethod,
+                whscode,
             });
             serialCheck(effectiveItem, partNumber)
         }
@@ -192,9 +194,9 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     }
 
-    const cartHandler = async (item, partNumber, costMethod, description = "") => {
-        if(cartCounter[partNumber]?.count === 1 && item.matched){
-            await deleteApiCallHandler({ part_number: partNumber });
+    const cartHandler = async (item, partNumber, costMethod, whscode, description = "") => {
+        if(cartCounter[partNumber + (whscode || '')]?.count === 1 && item.matched){
+            await deleteApiCallHandler({ part_number: partNumber, WhsCode: whscode });
             return;
         }
         setCartCounter({
@@ -202,7 +204,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
-             description,
+            whscode,
+            description,
         });
     }
 
@@ -267,7 +270,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
-            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description);
+            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description, scannedSerialPart?.WhsCode);
         }
     }
 
@@ -408,6 +411,7 @@ if (viewMode === 'grid') {
                 onSerialCheck={handleSerialCheck}
                 partSerialChecksApiData={partSerialChecksApiData}
                 onEditCost={handleEditCost}
+                getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
             />
             {partsDeleteModal && (
                 <ContactDeleteModal
@@ -436,12 +440,11 @@ if (viewMode === 'grid') {
       handleDecrement={handleDecrement}
       handleIncrement={handleIncrement}
       handleManualChange={handleManualChange}
-      value={cartCounter[section.part_number]?.['count'] || 0}
+      value={cartCounter[section.part_number + (section?.WhsCode || '')]?.['count'] || 0}
       partDelLoader={partDelLoader}
       setPartDelLoader={setPartDelLoader}
       partslogo={partslogo}
       onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-      wareHouseCode={wareHouseCode}
       handleBarcodeScan={handleBarcodeScan}
       onDeletePress={onDeletePress}
       navigateToPartsDetails={navigateToPartsDetails}

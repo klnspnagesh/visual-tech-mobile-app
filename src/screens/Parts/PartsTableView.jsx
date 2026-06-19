@@ -54,6 +54,7 @@ const PartsTableView = ({
   setEditingPartNumber,
   navigateToPartsDetails,
   counterKeyField = 'part_number',
+  getCounterKey,
   hasSearched,
   isSearching,
   screenName,
@@ -203,7 +204,7 @@ const PartsTableView = ({
               {/* Rows */}
               {safeData.length > 0 && (
                 safeData.map((item, index) => {
-                  const key = item?.[counterKeyField]?.toString() ?? String(index);
+                  const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
                   const isSerialPart =
                     partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
                   const isLast = index === safeData.length - 1;
@@ -251,8 +252,8 @@ const PartsTableView = ({
           {/* RIGHT: sticky cart column — never scrolls horizontally */}
           <View style={[styles.cartSection, safeData.length === 0 && { borderLeftWidth: 0 }]}>
             {safeData.map((item, index) => {
-              const key = item?.[counterKeyField]?.toString() ?? String(index);
-              const counterKey = item?.[counterKeyField];
+              const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
+              const counterKey = getCounterKey ? getCounterKey(item) : item?.[counterKeyField];
               const qty = RegistrycartCounter?.[counterKey]?.count || 0;
               const isSerialPart =
                 partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
@@ -473,6 +474,9 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+    marginBottom: 2,
   },
 
   serialCheckboxRowBorder: {
@@ -488,11 +492,12 @@ const styles = StyleSheet.create({
   checkboxBox: {
     width: 18,
     height: 18,
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: 2,
     borderColor: '#dcdcdc',
     justifyContent: 'center',
     alignItems: 'center',
+     marginBottom: 5,
   },
 
   checkboxBoxChecked: {
@@ -567,8 +572,8 @@ const styles = StyleSheet.create({
 
   serialContent: {
     flex: 1,
-    paddingVertical: 4,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
 
   serialNo: {

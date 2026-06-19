@@ -21,7 +21,7 @@ import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
 
 const { width } = Dimensions.get('window');
 
-const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave }) => {
+const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disableSave, warehouseChecked, onWarehouseToggle }) => {
   const route = useRoute()
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -108,15 +108,13 @@ const handleSerialPartdata = (partNumber, item) => {
       if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
         return;
       }
-      
-      const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+    
       const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
       const referenceType = String(notesTagsTypes.work_order);
       
       const apiCommonData = {
         schrowid: 0,
         // serialnumbers: [],
-        whscode: wareHouseCode,
         reference_type: referenceType,
         userid: userId,
         wono: String(route?.params?.sono),
@@ -130,9 +128,10 @@ const handleSerialPartdata = (partNumber, item) => {
       const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
       .map(([part_number, item]) => ({
-        itemno: part_number,
+        itemno: item?.part_number,
         description: item.description,
-        ...handleSerialPartdata(part_number, item),
+        whscode: item?.whscode,
+        ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
       }));
     
@@ -274,6 +273,8 @@ const handleSerialPartdata = (partNumber, item) => {
         visible={barcodeScannerVisible}
         onClose={handleCloseScanner}
         onBarcodeScanned={handleBarcodeScanned}
+        warehouseChecked={warehouseChecked}
+        onWarehouseToggle={onWarehouseToggle}
       />
     )}
     </>

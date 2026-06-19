@@ -570,7 +570,7 @@ useEffect(() => {
                     minHeight:
                       orientation === Varaitions.LANDSCAPE
                         ? WINDOWWIDTH * 0.3
-                        : WINDOWHEIGHT * 0.3, // Ensures fixed height
+                        : WINDOWHEIGHT * 0.4, // Ensures fixed height
                     marginVertical: isKeyboardVisible
                       ? orientation === Varaitions.LANDSCAPE
                         ? '0%'

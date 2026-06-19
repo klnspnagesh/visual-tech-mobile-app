@@ -25,10 +25,11 @@ import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbCo
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
     const orientation = HandleModeChange();
-
+  const [deleting, setDeleting] = React.useState(false);
 
 
   const decisionMaking = async (noteId, referenceId, referenceType) => {
+    setDeleting(true);
     const uuidNo = await generateUuidGlobal();
             // if (res) {
     await props?.removeNoteForStep(noteId, referenceId, referenceType);
@@ -47,6 +48,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
 
 
     props.props(false);
+    setDeleting(false);
   };
 
   return (
@@ -95,7 +97,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                   />
                   <CustomButton
                     btnStyle={WorkFlowModalStyles.customButton}
-                    text={Strings.DELETE}
+                    text={deleting ? Strings.DELETING : Strings.DELETE}
                     onClick={() =>
                       decisionMaking(
                         props?.noteId,

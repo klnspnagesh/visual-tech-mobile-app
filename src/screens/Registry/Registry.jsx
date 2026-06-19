@@ -131,8 +131,7 @@ const prepopulateCart = (apiData) => {
 
 
   const getPartsinCartList = async (isLoad) => {
-    setLoading(isLoad);
-    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];;     
+    setLoading(isLoad);   
     const interface_number = 
       route?.params?.interfacenumber
     ;
@@ -194,14 +193,12 @@ const prepopulateCart = (apiData) => {
       return;
     }
 
-    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
     const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
     const referenceType = String(notesTagsTypes.work_order);
 
     const apiCommonData = {
       schrowid: 0,
       // serialnumbers: [],
-      whscode: wareHouseCode,
       reference_type: referenceType,
       userid: userId,
       wono: String(route?.params?.sono),
@@ -216,6 +213,7 @@ const prepopulateCart = (apiData) => {
         itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
         line_item_id: partsCostMethod.includes(String(item.costMethod)) ? 0 : Number(line_item_id) || 0,
         description: item.description,
+        whscode: item?.whscode,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
       }));
