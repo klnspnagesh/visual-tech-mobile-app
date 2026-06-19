@@ -8,10 +8,10 @@ import {
   useWindowDimensions,
   InteractionManager
 } from 'react-native';
- 
+
 const RIGHT_GAP = 10;
 const MAX_WIDTH = 175;
- 
+
 const SortModal = ({ visible, onClose, buttonRef, children }) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [overlayOpacity] = useState(new Animated.Value(0));
@@ -24,40 +24,8 @@ const SortModal = ({ visible, onClose, buttonRef, children }) => {
   const [modalWidth, setModalWidth] = useState(MAX_WIDTH);
   const [modalLeft, setModalLeft] = useState(0);
 
-
-  useEffect(() => {
-  if (!visible) {
-    Animated.timing(overlayOpacity, {
-      toValue: 0,
-      duration: 150,
-      useNativeDriver: true,
-    }).start();
-    return;
-  }
-
-  const timeout = setTimeout(() => {
-    measureButton();
-  }, 50); // small delay fixes wrong measurement after rotation
-
-  Animated.timing(overlayOpacity, {
-    toValue: 1,
-    duration: 200,
-    useNativeDriver: true,
-  }).start();
-
-  return () => clearTimeout(timeout);
-
-}, [visible, screenWidth, screenHeight]);
-
-
-const measureButton = () => {
-  if (!buttonRef?.current) return;
-
-  buttonRef.current.measureInWindow((px, py, width, height) => {
-    if (!width || !height) return;
-
+  const calculatePosition = (px, py, width, height) => {
     const widthToUse = Math.min(MAX_WIDTH, screenWidth - RIGHT_GAP * 2);
-
     let left = px + width - widthToUse;
 
     left = Math.max(RIGHT_GAP, left);
@@ -66,34 +34,53 @@ const measureButton = () => {
     setButtonLayout({ x: px, y: py, width, height });
     setModalWidth(widthToUse);
     setModalLeft(left);
-  });
-};
-useEffect(() => {
-  if (!visible) {
+  };
+
+  const measureButton = () => {
+    if (!buttonRef?.current) return;
+
+    buttonRef.current.measureInWindow((px, py, width, height) => {
+      if (!width || !height) return;
+      calculatePosition(px, py, width, height);
+    });
+  };
+
+  useEffect(() => {
+    if (!visible) {
+      Animated.timing(overlayOpacity, {
+        toValue: 0,
+        duration: 150,
+        useNativeDriver: true,
+      }).start();
+      return;
+    }
+
+    // Remeasure at multiple points to catch rotation and layout completion
+    const timers = [
+      setTimeout(() => measureButton(), 100),
+      setTimeout(() => measureButton(), 300),
+      setTimeout(() => measureButton(), 500),
+    ];
+
     Animated.timing(overlayOpacity, {
-      toValue: 0,
-      duration: 150,
+      toValue: 1,
+      duration: 200,
       useNativeDriver: true,
     }).start();
-    return;
-  }
-  const timeout = setTimeout(() => {
-    requestAnimationFrame(() => {
+
+    return () => {
+      timers.forEach(timer => clearTimeout(timer));
+    };
+  }, [visible, screenWidth, screenHeight]);
+
+  const handleOverlayLayout = () => {
+    if (visible) {
       measureButton();
-    });
-  }, 100); // slightly more delay for rotation stability
-  Animated.timing(overlayOpacity, {
-    toValue: 1,
-    duration: 200,
-    useNativeDriver: true,
-  }).start();
- 
-  return () => clearTimeout(timeout);
-}, [visible, screenWidth]); // 🔥 remove screenHeight
- 
- 
+    }
+  };
+
   if (!visible) return null;
- 
+
 return (
   <Modal transparent visible={visible} animationType="none" supportedOrientations={['landscape','portrait']}>
     <Animated.View
@@ -101,6 +88,7 @@ return (
         StyleSheet.absoluteFill,
         { backgroundColor: 'rgba(0,0,0,0.2)', opacity: overlayOpacity }
       ]}
+      onLayout={handleOverlayLayout}
     >
       {/* Background press area */}
       <Pressable
