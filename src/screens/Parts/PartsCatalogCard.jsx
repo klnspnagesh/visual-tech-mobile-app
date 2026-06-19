@@ -26,7 +26,6 @@ const PartsCatalogCard = ({
   value,
   screenName,
   partslogo,
-  wareHouseCode,
   handleBarcodeScan,
   onDeletePress,
   navigateToPartsDetails,
@@ -115,6 +114,11 @@ const PartsCatalogCard = ({
                 Part # : {itemType}
               </Text>
             )}
+             {product?.WhsCode &&
+                <Text style={styles.subtitle}>
+                Warehouse : {product?.WhsCode}
+              </Text>
+            }
  
             <View style={styles.NetPriceView}>
               {screenName === 'Registry' && (
@@ -125,15 +129,13 @@ const PartsCatalogCard = ({
               <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
             </View>
 
-            {screenName === 'Registry' ? (
+            {screenName === 'Registry' &&
               <Text style={styles.subtitle}>
                 Ext. Price : ${price?.toFixed(2)}
               </Text>
-            ) : (
-              <Text style={styles.subtitle}>
-                Warehouse : {wareHouseCode}
-              </Text>
-            )}
+            }
+
+           
           {description && (
             <View>
               <Text style={styles.subtitle}>
@@ -193,7 +195,7 @@ const PartsCatalogCard = ({
                   ""
                 }
                 defaultEditCost={item?.edit_cost}
-                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description)}
+                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description, section?.WhsCode)}
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}

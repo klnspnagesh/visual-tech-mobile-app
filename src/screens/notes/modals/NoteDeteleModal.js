@@ -25,7 +25,9 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize,iconSize} = useFontSize();
     const iconSizeValue = increaseIconSize(22, iconSize);
   const orientation = HandleModeChange();
+  const [deleting, setDeleting] = React.useState(false);
   const deleteNote = async noteId => {
+    setDeleting(true);
     const uuidNo = await generateUuidGlobal();
 
     const refType = props?.wholeNoteItem?.reference_type
@@ -44,6 +46,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
     onClose(false);
     props.props(false);
     when(noteId);
+    setDeleting(false);
   };
 
   return (
@@ -83,7 +86,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       onPress={props.props}
                     />
                     <DynamicButton
-                      title={Strings.DELETE}
+                      title={deleting ? Strings.DELETING : Strings.DELETE}
                       Icon={DeleteIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => deleteNote(props?.noteId)}

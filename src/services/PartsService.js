@@ -14,12 +14,14 @@ import { Alert } from 'react-native';
 
 
 export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
+
   const {
-    itemNo = ''
+    itemNo = '',
+    warehouseList = false,
   } = PartsObj;
 
-  const wareHouseCodeValue =
-    useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+
+  const wareHouseCodeValue = warehouseList
 
   const network = await InternetConnectionCheck();
 
@@ -27,9 +29,10 @@ export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
 
   try {
     if (network) {
+      const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?whsCode=${wareHouseCodeValue}${query}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+
       const response = await fetch(
-        Environment.middleWareUrl +
-          `/PartsAndLabour/Item/List?whsCode=${wareHouseCodeValue}${query}&pageNo=${pageNo}&pageSize=${pageSize}`,
+        url,
         {
           method: APIMETHODS.GET,
           headers: {
@@ -39,6 +42,7 @@ export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
           },
         }
       );
+
 
       if (!response.ok) {
         throw new Error('Failed to fetch parts');
@@ -153,10 +157,9 @@ export const deletePartApi = async ({
   reference_id,
   reference_type,
   line_item_id,
+  whsCode
 }) => {
   try {
-    const whsCode =
-      useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
  
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +

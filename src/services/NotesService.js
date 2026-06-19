@@ -544,18 +544,21 @@ const parseWoNoteEntryBlock = block => {
   const subReferenceId = subRefMatch ? subRefMatch[1] : '';
   const rest = subRefMatch ? inner.slice(subRefMatch[0].length) : inner;
 
-  // After the id: a single-quoted description, then zero+ pipe-separated tokens.
-  const strict = /^'([^']*)'\s*((?:\|\s*[^|]*)*)$/.exec(rest);
+  // After the id: a single or double quoted description, then zero+ pipe-separated tokens.
+  const strict = /^(['"])([^'"]*)\1\s*((?:\|\s*[^|]*)*)$/.exec(rest);
   if (!subReferenceId || !strict) {
-    return { subReferenceId, desc: null, meta: [], valid: false };
+    return { subReferenceId, desc: null, meta: [], valid: false, full: block };
   }
 
-  const meta = (strict[2] || '')
+  const meta = (strict[3] || '')
     .split('|')
     .map(part => part.trim())
     .filter(Boolean);
 
-  return { subReferenceId, desc: strict[1], meta, valid: true };
+  const escapedId = subReferenceId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const withoutId = block.replace(new RegExp(`^\\[\\s*${escapedId}\\s+`), '[');
+
+  return { subReferenceId, desc: strict[2], meta, valid: true, full: block, withoutId };
 };
 
 // Parses a WO column value into a map keyed by sub_reference_id. Every "[ ... ]"
@@ -573,13 +576,6 @@ const parseWoNoteEntries = value => {
   return entries;
 };
 
-// True when two metadata arrays (the values between the pipes) are identical.
-const haveSameMeta = (a, b) =>
-  Array.isArray(a) &&
-  Array.isArray(b) &&
-  a.length === b.length &&
-  a.every((value, index) => value === b[index]);
-
 // True when every '[' has a matching ']'. Used to tell a clean full-block removal
 // apart from a partial/broken edit (e.g. a deleted bracket) when deciding deletes.
 const hasBalancedBrackets = value => {
@@ -589,23 +585,15 @@ const hasBalancedBrackets = value => {
   return open === close;
 };
 
-// Pushes an edited description (the single-quoted text inside a WO column entry) back
+// Pushes the edited entry (the whole "[ ... ]" block minus the sub_reference_id) back
 // into the matching note, reusing the standard note-edit flow so the change syncs
-// online/offline exactly like a note edited from the notes modal.
-const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, newDesc) => {
+// online/offline exactly like a note edited from the notes modal. Because the brackets,
+// id and quotes are protected while typing, `newContent` is taken verbatim.
+const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, newContent) => {
   const note = await getNoteBySubReferenceId(subReferenceId, workOrderId, type);
 
   if (!note?.note_id) return;
-
-  const existingContent = note.note || '';
-  const quoteRegex = /(['"])([\s\S]*?)\1/;
-  // Replace only the first quoted run so the note's stamp metadata is preserved.
-  // Use a replacer fn so '$' chars in newDesc are not treated as replacement patterns.
-  const newContent = quoteRegex.test(existingContent)
-    ? existingContent.replace(quoteRegex, (m, quote) => `${quote}${newDesc}${quote}`)
-    : `['${newDesc}']`;
-
-  if (newContent === existingContent) return;
+  if (!newContent || newContent === (note.note || '')) return;
 
   let parsedUserDetails;
   try {
@@ -640,10 +628,10 @@ const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, new
     // Work order details notes live in the work order list store.
     useWorkOrderListStore
       .getState()
-      .upsertNotesById([{ ...note, note: newContent }], note.work_order_id);
+      .upsertNotesById([{ ...note, note: newContent }], MathTruncStringHandler(note.work_order_id));
   } else if (refType === notesTagsTypes.work_order_workflow_step) {
     // Workflow step notes live nested under their step in the workflow data store.
-    useWorkflowDataStore.getState().updateStep(note.reference_id, step => {
+    useWorkflowDataStore.getState().updateStep(MathTruncStringHandler(note.reference_id), step => {
       const stepNotes = step?.notes?.workorder_workflow_step_notes;
       if (!Array.isArray(stepNotes)) return step;
       return {
@@ -653,7 +641,7 @@ const updateNoteFromWoColumnEdit = async (subReferenceId, workOrderId, type, new
           workorder_workflow_step_notes: stepNotes.map(stepNote => {
             const stepNoteId = String(stepNote?.note_id ?? stepNote?.id ?? '');
             const matches =
-              stepNoteId === String(note.note_id) ||
+              stepNoteId === String(MathTruncStringHandler(note.note_id)) ||
               stepNoteId === String(note.uuid_id);
             if (!matches) return stepNote;
             return {
@@ -718,26 +706,23 @@ export const syncNotesFromWoColumnsEdit = async (workOrderId, oldValues, newValu
       const oldEntries = parseWoNoteEntries(oldValues[column]);
       const newEntries = parseWoNoteEntries(newValues[column]);
 
-      // Updates: entries that still exist but whose quoted description changed.
+      // Updates: an existing entry whose inside-bracket content (description OR
+      // metadata) changed. The structure is protected while typing, so we push the
+      // whole entry minus the sub_reference_id ("['desc' | meta]") to the note.
       for (const subReferenceId of Object.keys(newEntries)) {
         const oldEntry = oldEntries[subReferenceId];
         const newEntry = newEntries[subReferenceId];
         // Only entries that already existed are candidates for an update.
         if (!oldEntry) continue;
-        // Skip silently if the edited entry isn't in the expected format
-        // ([ ], single-quoted value, pipe-separated metadata) — we don't want to
-        // push a malformed value into the note table.
+        // Skip malformed entries — never push a broken value into the note table.
         if (!newEntry.valid) continue;
-        // Only the quoted description may change; if the metadata between the
-        // pipes was altered, treat it as an invalid edit and skip.
-        if (!haveSameMeta(oldEntry.meta, newEntry.meta)) continue;
-        // Nothing changed in the description.
-        if (oldEntry.desc === newEntry.desc) continue;
+        // Nothing inside the brackets changed.
+        if (oldEntry.full === newEntry.full) continue;
         await updateNoteFromWoColumnEdit(
           subReferenceId,
           workOrderId,
           type,
-          newEntry.desc,
+          newEntry.withoutId,
         );
       }
 
@@ -759,6 +744,46 @@ export const syncNotesFromWoColumnsEdit = async (workOrderId, oldValues, newValu
       // }
     }
   } catch (error) {}
+};
+
+const hasBracketViolation = (oldValue, newValue) => {
+  if (!oldValue) return false;
+  const newVal = newValue || '';
+  // [<id> <quote><text><quote> ...rest... ] — quote is ' or " (must match on both ends).
+  // The "rest" excludes BOTH brackets so an entry can't span across a removed bracket
+  // into the next entry's "]" (which would mask a broken-bracket edit).
+  const entryRe = /\[([^\s\]]+)\s+(['"])[^'"]*\2[^[\]]*\]/g;
+  let m;
+  while ((m = entryRe.exec(oldValue)) !== null) {
+    const escapedId = m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const checkRe = new RegExp(`\\[${escapedId}\\s+(['"])[^'"]*\\1[^[\\]]*\\]`);
+    if (!checkRe.test(newVal)) return true;
+  }
+  return false;
+};
+
+export const hasInvalidWoColumnNoteFormatChange = (oldValues, newValues) => {
+  if (!oldValues || !newValues) return false;
+  for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
+    if (hasBracketViolation(oldValues[column], newValues[column])) return true;
+  }
+  return false;
+};
+
+export const hasDuplicateNoteSubReferenceIds = values => {
+  if (!values) return false;
+  for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
+    const value = values[column];
+    if (!value || typeof value !== 'string') continue;
+    const seen = new Set();
+    const entryRe = /\[([^\s\]]+)\s+(['"])[^'"]*\2[^[\]]*\]/g;
+    let m;
+    while ((m = entryRe.exec(value)) !== null) {
+      if (seen.has(m[1])) return true;
+      seen.add(m[1]);
+    }
+  }
+  return false;
 };
 
 // Extracts the raw "[<subRefId> ... ]" entry for a sub_reference_id from a WO column

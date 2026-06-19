@@ -120,11 +120,11 @@ const WorkflowNoteItem = ({
   };
 
   const handleNotePress = async () => {
-    const matchResult = await checkNoteMatchesWoColumn(item, sono);
-    if (matchResult?.applicable && !matchResult?.matches) {
-      setShowMessageModal(true);
-      return;
-    }
+    // const matchResult = await checkNoteMatchesWoColumn(item, sono);
+    // if (matchResult?.applicable && !matchResult?.matches) {
+    //   setShowMessageModal(true);
+    //   return;
+    // }
     openEditNoteModal();
   };
 
