@@ -54,6 +54,7 @@ const PartsTableView = ({
   setEditingPartNumber,
   navigateToPartsDetails,
   counterKeyField = 'part_number',
+  getCounterKey,
   hasSearched,
   isSearching,
   screenName,
@@ -203,7 +204,7 @@ const PartsTableView = ({
               {/* Rows */}
               {safeData.length > 0 && (
                 safeData.map((item, index) => {
-                  const key = item?.[counterKeyField]?.toString() ?? String(index);
+                  const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
                   const isSerialPart =
                     partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
                   const isLast = index === safeData.length - 1;
@@ -251,8 +252,8 @@ const PartsTableView = ({
           {/* RIGHT: sticky cart column — never scrolls horizontally */}
           <View style={[styles.cartSection, safeData.length === 0 && { borderLeftWidth: 0 }]}>
             {safeData.map((item, index) => {
-              const key = item?.[counterKeyField]?.toString() ?? String(index);
-              const counterKey = item?.[counterKeyField];
+              const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
+              const counterKey = getCounterKey ? getCounterKey(item) : item?.[counterKeyField];
               const qty = RegistrycartCounter?.[counterKey]?.count || 0;
               const isSerialPart =
                 partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;

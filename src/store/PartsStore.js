@@ -11,12 +11,14 @@ const usePartsStore = create((set) => ({
       isChange, costMethod, net_price, quantity_on_hand, manufacturer_code, whscode,
     } = payload;
 
-    const currentItem = state.cartCounter[part_number] || { count: 0, description };
+    const compositeKey = part_number + (whscode || '');
+    const currentItem = state.cartCounter[compositeKey] || { count: 0, description };
     const currentQty = currentItem.count;
 
     if (operation === 'REMOVE') {
-      const { [part_number]: _, ...rest } = state.cartCounter;
-      return { cartCounter: rest };
+      const next = { ...state.cartCounter };
+      delete next[compositeKey];
+      return { cartCounter: next };
     }
 
     let newQty = currentQty;
@@ -28,8 +30,9 @@ const usePartsStore = create((set) => ({
     return {
       cartCounter: {
         ...state.cartCounter,
-        [part_number]: {
+        [compositeKey]: {
           count: newQty,
+          part_number: part_number ?? currentItem.part_number,
           description: description ?? currentItem.description,
           isChange: isChange ?? currentItem.isChange ?? false,
           costMethod: costMethod ?? currentItem.costMethod,

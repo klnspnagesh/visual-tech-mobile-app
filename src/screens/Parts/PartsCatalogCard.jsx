@@ -195,7 +195,7 @@ const PartsCatalogCard = ({
                   ""
                 }
                 defaultEditCost={item?.edit_cost}
-                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description)}
+                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description, section?.WhsCode)}
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}

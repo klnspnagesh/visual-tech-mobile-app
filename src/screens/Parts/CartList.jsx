@@ -56,6 +56,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             line_item_id: item?.line_item_id,
             reference_id: route?.params?.sono,
             reference_type: notesTagsTypes.work_order,
+            whsCode: item?.WhsCode,
         };
         
 
@@ -164,7 +165,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         if(RegistrycartCounter[lineItemId]?.count === 1 && item.matched){
             const section = data.find(s => s.line_item_id === lineItemId);
             if (section) {
-                await deleteApiCallHandler({ line_item_id: lineItemId, part_number: section.part_number });
+                await deleteApiCallHandler({ line_item_id: lineItemId, part_number: section.part_number, WhsCode: section?.WhsCode });
             }
             return;
         }

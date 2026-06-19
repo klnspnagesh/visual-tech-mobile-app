@@ -128,10 +128,10 @@ const handleSerialPartdata = (partNumber, item) => {
       const payload = Object.entries(cartCounter)
       .filter(([_, item]) => item?.isChange)
       .map(([part_number, item]) => ({
-        itemno: part_number,
+        itemno: item?.part_number,
         description: item.description,
         whscode: item?.whscode,
-        ...handleSerialPartdata(part_number, item),
+        ...handleSerialPartdata(item.part_number, item),
         ...apiCommonData,
       }));
     

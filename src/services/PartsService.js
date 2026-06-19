@@ -168,10 +168,9 @@ export const deletePartApi = async ({
   reference_id,
   reference_type,
   line_item_id,
+  whsCode
 }) => {
   try {
-    const whsCode =
-      useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
  
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
