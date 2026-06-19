@@ -383,7 +383,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 />
 
                   {showDropdown &&
-                   (filteredTags?.length > 0 ? (
+                   (filteredTags?.length > 0 && (
                     <View style={styles.dropdownContainer(orientation)}>
                         <FlatList
                           data={filteredTags}
@@ -422,11 +422,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                           }}
                         />
                     </View>
-                  ) : (
-                      <View>
-                        <Text style={styles.noTagText}>{'No options'}</Text>
-                      </View>
-                    ))}
+                  ))}
                 </View>
 
                 <View style={styles.buttons}>

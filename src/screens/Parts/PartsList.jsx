@@ -21,7 +21,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
-    const [wareHouseCode, setWareHouseCode] = useState(null);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
     const [scannedSerialPart, setScannedSerialPart] = useState(null);
@@ -35,10 +34,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
-        setWareHouseCode(wareHouseCodeValue);
     }
     useEffect(() => {
         getInitialData();
@@ -122,6 +119,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             net_price: item.net_price ?? item.unit_price ?? 0,
             quantity_on_hand: item.quantity_on_hand,
             manufacturer_code: item.manufacturer_code,
+            whscode: item?.WhsCode,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -441,7 +439,6 @@ if (viewMode === 'grid') {
       setPartDelLoader={setPartDelLoader}
       partslogo={partslogo}
       onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-      wareHouseCode={wareHouseCode}
       handleBarcodeScan={handleBarcodeScan}
       onDeletePress={onDeletePress}
       navigateToPartsDetails={navigateToPartsDetails}

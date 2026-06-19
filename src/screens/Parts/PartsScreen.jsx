@@ -5,6 +5,7 @@ import {
   View,
   Animated,
   Easing,
+  Switch,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
@@ -31,8 +32,12 @@ const PartsScreen = ({ navigation, route }) => {
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
   const [disableSave, setDisableSave] = useState(false);
+  const [warehouseChecked, setWarehouseChecked] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [searchAreaBottom, setSearchAreaBottom] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
-const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false); 
@@ -79,7 +84,7 @@ const [hasSearched, setHasSearched] = useState(false);
   };
 
   // ✅ updated with pagination
-  const getPartsList = async (searchText = '', pageNo = 1) => {
+  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false) => {
     if (!searchText || searchText.trim().length === 0) return;
 
     const PartsObj = {
@@ -87,6 +92,7 @@ const [hasSearched, setHasSearched] = useState(false);
       wono: route?.params?.sono,
       reference_id: route?.params?.sono,
       reference_type: notesTagsTypes.work_order,
+      warehouseList,
     };
 
     try {
@@ -94,6 +100,7 @@ const [hasSearched, setHasSearched] = useState(false);
       if (pageNo === 1) startRotation();
 
       const res = await getPartsDataAync(PartsObj, pageNo, 20);
+      console.log(res,'askjdaskjhd')
 
       const filteredArray = (res ?? []).filter(
         (item) =>
@@ -124,8 +131,22 @@ const [hasSearched, setHasSearched] = useState(false);
   };
 
 
+  const handleWarehouseToggle = useCallback(async () => {
+    const newChecked = !warehouseChecked;
+    setWarehouseChecked(newChecked);
+    if (!search || search.trim().length === 0) {
+      setSearchError('Please enter a search value');
+      return;
+    }
+    setSearchError('');
+    setPage(1);
+    setHasMore(true);
+    await getPartsList(search, 1, newChecked);
+  }, [warehouseChecked, search]);
+
 const searchFilterFunction = useCallback((text) => {
   setSearch(text);
+  setSearchError('');
 
   if (debounceRef.current) {
     clearTimeout(debounceRef.current);
@@ -147,20 +168,20 @@ const searchFilterFunction = useCallback((text) => {
       setPage(1);
       setHasMore(true);
 
-      await getPartsList(text, 1);
+      await getPartsList(text, 1, warehouseChecked);
 
       setIsSearching(false);
       setHasSearched(true);
     }, 1000);
 
-  }, []);
+  }, [warehouseChecked]);
 
   const handleBarcodeScanned = useCallback(async (barcode) => {
     setPage(1);
     setHasMore(true);
-    getPartsList(barcode, 1);
+    getPartsList(barcode, 1, warehouseChecked);
     setSearch(barcode);
-  }, []);
+  }, [warehouseChecked]);
 
   // ✅ load more
   const loadMore = useCallback(() => {
@@ -168,8 +189,8 @@ const searchFilterFunction = useCallback((text) => {
 
     const nextPage = page + 1;
     setPage(nextPage);
-    getPartsList(search, nextPage);
-  }, [Loading, loadingMore, hasMore, page, search]);
+    getPartsList(search, nextPage, warehouseChecked);
+  }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -185,15 +206,41 @@ const searchFilterFunction = useCallback((text) => {
         onBarcodeScanned={handleBarcodeScanned}
         disableSave={disableSave}
       />
-      <View style={styles.searchView}>
-        {/*  Pass viewMode and setViewMode down to PartsSearch */}
-        <PartsSearch
-          onChangeText={searchFilterFunction}
-          value={search}
-          viewMode={viewMode}
-          setViewMode={setViewMode}
-        />
+      <View
+        style={styles.searchWrapper}
+        onLayout={e => {
+          const { y, height } = e.nativeEvent.layout;
+          setSearchAreaBottom(y + height - 8);
+        }}
+      >
+        <View style={styles.searchView}>
+          <PartsSearch
+            onChangeText={searchFilterFunction}
+            value={search}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+          />
+        </View>
       </View>
+
+      {searchError ? (
+        <Text style={styles.searchErrorText}>{searchError}</Text>
+      ) : null}
+
+      {searchFocused && (
+        <View style={[styles.warehouseDropdown, { top: searchAreaBottom }]}>
+          <Icon name="business-outline" size={18} color={Colors.gray10} />
+          <Text style={styles.checkboxLabel}>Warehouse</Text>
+          <Switch
+            value={warehouseChecked}
+            onValueChange={handleWarehouseToggle}
+            trackColor={{ false: '#ccc', true: Colors.blue7 }}
+            thumbColor={Colors.white}
+          />
+        </View>
+      )}
 
       <View style={styles.listWrapper}>
         <PartsList
@@ -252,10 +299,41 @@ const styles = StyleSheet.create({
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
+  searchWrapper: {},
   searchView: {
     marginTop: 6,
     flexDirection: FlexProps.DIRECTIONROW,
     paddingHorizontal: 10,
+  },
+  warehouseDropdown: {
+    position: 'absolute',
+    right: 14,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    gap: 6,
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 10,
+    zIndex: 999,
+  },
+  searchErrorText: {
+    color: Colors.red,
+    fontSize: 12,
+    paddingHorizontal: 10,
+    marginTop: -2,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  },
+  checkboxLabel: {
+    fontSize: 14,
+    color: Colors.gray10,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   contantStyle: {
     marginTop: 10,

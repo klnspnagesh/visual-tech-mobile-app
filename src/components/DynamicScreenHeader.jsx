@@ -108,15 +108,13 @@ const handleSerialPartdata = (partNumber, item) => {
       if (Object.values(cartCounter || {}).length < 1 || !hasChange) {
         return;
       }
-      
-      const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+    
       const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
       const referenceType = String(notesTagsTypes.work_order);
       
       const apiCommonData = {
         schrowid: 0,
         // serialnumbers: [],
-        whscode: wareHouseCode,
         reference_type: referenceType,
         userid: userId,
         wono: String(route?.params?.sono),
@@ -132,6 +130,7 @@ const handleSerialPartdata = (partNumber, item) => {
       .map(([part_number, item]) => ({
         itemno: part_number,
         description: item.description,
+        whscode: item?.whscode,
         ...handleSerialPartdata(part_number, item),
         ...apiCommonData,
       }));

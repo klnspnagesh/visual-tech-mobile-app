@@ -12,7 +12,6 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { useLoginDetailsStore } from '../../store/globalStore';
 import PartsTableView from './PartsTableView';
 
 
@@ -20,7 +19,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
-    const [wareHouseCode, setWareHouseCode] = useState(null);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
     const [scannedSerialPart, setScannedSerialPart] = useState(null);
@@ -35,10 +33,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
-        setWareHouseCode(wareHouseCodeValue);
     }
     useEffect(() => {
         getInitialData();
@@ -352,7 +348,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         setPartDelLoader={setPartDelLoader}
                         partslogo={partslogo}
                         onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-                        wareHouseCode={wareHouseCode}
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}

@@ -8,7 +8,7 @@ const usePartsStore = create((set) => ({
   setCartCounter: (payload) => set((state) => {
     const {
       part_number, description, manufacturer_description, operation, quantity,
-      isChange, costMethod, net_price, quantity_on_hand, manufacturer_code,
+      isChange, costMethod, net_price, quantity_on_hand, manufacturer_code, whscode,
     } = payload;
 
     const currentItem = state.cartCounter[part_number] || { count: 0, description };
@@ -37,6 +37,7 @@ const usePartsStore = create((set) => ({
           quantity_on_hand: quantity_on_hand ?? currentItem.quantity_on_hand,
           manufacturer_code: manufacturer_code ?? currentItem.manufacturer_code,
           manufacturer_description: manufacturer_description ?? currentItem.manufacturer_description,
+          whscode: whscode ?? currentItem.whscode,
         },
       },
     };
