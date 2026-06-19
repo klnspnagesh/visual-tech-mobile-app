@@ -17,6 +17,8 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
+  NOTE_DUPLICATE_ID_WARNING,
+  NOTE_STRUCTURE_WARNING,
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
@@ -101,7 +103,8 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
-import { syncNotesFromWoColumnsEdit } from '../../../../services/NotesService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds } from '../../../../services/NotesService';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
@@ -125,6 +128,9 @@ import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents
 
 let previousDate = new Date();
 
+// Comment columns whose note entries carry the protected "[id 'text' | ... ]" format.
+const NOTE_COMMENT_FIELDS = ['description', 'work_comment', 'bill_comment'];
+
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
   const [InfoViewExpanded, setInfoViewExpanded] = useState(true);
@@ -143,6 +149,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
+  const [noteFormatWarning, setNoteFormatWarning] = useState(false);
+  const [noteWarningMessage, setNoteWarningMessage] = useState('');
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
   const [StatusTypeObj, setStatusTypeObj] = useState({});
@@ -1491,6 +1499,20 @@ const handleChangeText = (value, item) => {
       setErrorModal(true);
       return Errormsg;
     } else {
+      // Block the save if a comment column has duplicate note reference ids.
+      if (
+        hasDuplicateNoteSubReferenceIds({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_DUPLICATE_ID_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
       const isWoEdit =
         route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
       const previousWoColumns = isWoEdit
@@ -2381,10 +2403,29 @@ const getCountryFromSponsor = async() =>{
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
 
 
+const showNoteWarning = message => {
+  setNoteWarningMessage(message);
+  setNoteFormatWarning(true);
+};
+
 const handleFieldChange = (field, text, resetErrorField = null) => {
   let formattedText = text;
   formattedText = formattedText.replace(/^\s+/, '');
   formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
+  if (NOTE_COMMENT_FIELDS.includes(field)) {
+    const previousValue = workOrderData[field] || '';
+    if (
+      hasInvalidWoColumnNoteFormatChange(
+        { [field]: previousValue },
+        { [field]: formattedText },
+      )
+    ) {
+      showNoteWarning(NOTE_STRUCTURE_WARNING);
+      return; // reject the keystroke — keep the previous value
+    }
+  }
+
   setWorkOrderData(prev => ({
     ...prev,
     [field]: formattedText,
@@ -3880,6 +3921,16 @@ const locationIcon = () => {
           dynamicFieldErrors={dynamicFieldErrors}
           modalErrors={modalErrors}
           onErrorPress={handleErrorPress}
+        />
+      )}
+
+      {noteFormatWarning && (
+        <ShowMessageModal
+          messageModalVisible={noteFormatWarning}
+          showMessage={noteWarningMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+          handleMessageModal={() => setNoteFormatWarning(false)}
         />
       )}
 
