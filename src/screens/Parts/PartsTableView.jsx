@@ -21,7 +21,7 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
-const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, counterKey, onSerialCheck, item }) => (
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item }) => (
   <View
     style={[
       styles.serialCheckboxRow,
@@ -31,7 +31,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, counterK
   >
     <View style={styles.checkboxWrapper}>
       <Pressable
-        onPress={() => onSerialCheck?.(serialItem, counterKey, item.cost_method, item.description)}
+        onPress={() => onSerialCheck?.(serialItem, item.part_number, item.cost_method, item.description, item.WhsCode)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
@@ -298,11 +298,10 @@ const PartsTableView = ({
                           serialItem={serialItem}
                           itemH={partSerialHeights[serialKey]}
                           isChecked={
-                            !!partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.isChecked ||
-                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[counterKey]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                            !!partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
                           }
                           isLast={si === item.data.length - 1}
-                          counterKey={counterKey}
                           onSerialCheck={onSerialCheck}
                           item={item}
                         />
@@ -339,6 +338,7 @@ const PartsTableView = ({
                     partNumber={item.part_number}
                     costMethod={item.cost_method}
                     description={item.description}
+                    disable={partsCostMethod.includes(item?.cost_method)}
                   />
                 </View>
               );
@@ -366,6 +366,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderBottomWidth: 1,
     borderBottomColor: '#ccc',
+    backgroundColor: '#f2f2f2',
   },
 
   verticalScroll: {
