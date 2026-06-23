@@ -163,6 +163,7 @@ const CustInfo = ({ route, navigation }) => {
   const sono = route?.params?.wonum;
   const { getFlagForSocketRender } = useWebSocket();
   const { fontSize, iconSize } = useFontSize();
+  const [callingCode, setCallingCode] = React.useState('');
   const [DeleteTag, SetDeleteTag] = React.useState({});
   const [CommunicationsExpanded, setCommunicationsExpanded] =
     React.useState(false);
@@ -290,6 +291,12 @@ const CustInfo = ({ route, navigation }) => {
     },
     [],
   );
+
+  React.useEffect(() => {
+    getSponsorCountry().then(sponsorCountry => {
+      if (sponsorCountry?.callingCode) setCallingCode(sponsorCountry.callingCode);
+    });
+  }, []);
 
   React.useEffect(() => {
     setAllCollapsesFalse();
@@ -742,20 +749,11 @@ const fetchFormattedPhone = async (contactList) => {
       },
     });
   };
- const phoneLink = async (telephone) => {
-  try {
+ const phoneLink = (telephone) => {
     if (!telephone) return;
-
-    const sponsorCountry = await getSponsorCountry();
-    const callingCode = sponsorCountry?.callingCode || "";
-
-    const cleaned = telephone.replace(/\D/g, "");
-    const fullNumber = `tel:+${callingCode}${cleaned}`;
-
-    Linking.openURL(fullNumber);
-  } catch (error) {
-  throw new Error('Unable to make phone call');
-}
+    const cleaned = telephone.replace(/\D/g, '');
+    const prefix = callingCode ? `+${callingCode}` : '';
+    Linking.openURL(`tel:${prefix}${cleaned}`);
 };
 const navigateToCommuncation = useCallback(() => {
     navigation.navigate(BOTTOM_TAB_NAVIGATION, {
@@ -798,11 +796,12 @@ const navigateToCommuncation = useCallback(() => {
 
   const formatPhoneNumber = (phone) => {
     if (!phone || typeof phone !== 'string') return phone ?? '';
-    return phone.replace(
+    const formatted = phone.replace(
       /(\d{3})(\d{3})(\d{4})/,
       (_, areaCode, prefix, lineNumber) =>
         `${areaCode}-${prefix}-${lineNumber}`
     );
+    return callingCode ? `+${callingCode} ${formatted}` : formatted;
   };
 
 
