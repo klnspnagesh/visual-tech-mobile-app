@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -17,6 +17,10 @@ import Colors from '../../utils/Colors';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
+const STOCK_WIDTH = isTablet() ? 90 : scale(80);
+const WHS_WIDTH = isTablet() ? 100 : scale(90);
+const NET_PRICE_WIDTH = isTablet() ? 100 : scale(90);
+const EXT_PRICE_WIDTH = isTablet() ? 100 : scale(90);
 const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
@@ -68,13 +72,17 @@ const PartsTableView = ({
   // subtract 2×scale(8) for container margin and 2 for container borderWidth
   const scrollAreaWidth = width - 2 * scale(8) - 2 - CART_COL_WIDTH;
   const descWidth = isTablet()
-    ? scrollAreaWidth - PART_WIDTH - 20  // 20 = rowContent paddingHorizontal×2
+    ? scrollAreaWidth - PART_WIDTH - WHS_WIDTH - STOCK_WIDTH - NET_PRICE_WIDTH - (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) - 20
     : isLandscape
     ? width * 0.6
     : DESC_WIDTH;
 
   const headerScrollRef = useRef(null);
   const contentScrollRef = useRef(null);
+  const pendingRowHeights = useRef({});
+  const rowHeightRafRef = useRef(null);
+  const pendingSerialRowHeights = useRef({});
+  const serialRowHeightRafRef = useRef(null);
 
   const [rowHeights, setRowHeights] = useState({});
   const [serialRowHeights, setSerialRowHeights] = useState({});
@@ -85,9 +93,20 @@ const PartsTableView = ({
   }, []);
 
   const handleRowLayout = useCallback((key, height) => {
-    setRowHeights(prev => {
-      if (prev[key] === height) return prev;
-      return { ...prev, [key]: height };
+    pendingRowHeights.current[key] = height;
+    if (rowHeightRafRef.current) return;
+    rowHeightRafRef.current = requestAnimationFrame(() => {
+      rowHeightRafRef.current = null;
+      const pending = pendingRowHeights.current;
+      pendingRowHeights.current = {};
+      setRowHeights(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const k in pending) {
+          if (prev[k] !== pending[k]) { next[k] = pending[k]; changed = true; }
+        }
+        return changed ? next : prev;
+      });
     });
   }, []);
 
@@ -97,13 +116,33 @@ const PartsTableView = ({
   }, []);
 
   const handleSerialRowLayout = useCallback((partKey, serialKey, h) => {
-    setSerialRowHeights(prev => {
-      if (prev[partKey]?.[serialKey] === h) return prev;
-      return { ...prev, [partKey]: { ...(prev[partKey] ?? {}), [serialKey]: h } };
+    if (!pendingSerialRowHeights.current[partKey]) {
+      pendingSerialRowHeights.current[partKey] = {};
+    }
+    pendingSerialRowHeights.current[partKey][serialKey] = h;
+    if (serialRowHeightRafRef.current) return;
+    serialRowHeightRafRef.current = requestAnimationFrame(() => {
+      serialRowHeightRafRef.current = null;
+      const pending = pendingSerialRowHeights.current;
+      pendingSerialRowHeights.current = {};
+      setSerialRowHeights(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const pk in pending) {
+          for (const sk in pending[pk]) {
+            if (prev[pk]?.[sk] !== pending[pk][sk]) {
+              if (!next[pk]) next[pk] = { ...(prev[pk] ?? {}) };
+              next[pk][sk] = pending[pk][sk];
+              changed = true;
+            }
+          }
+        }
+        return changed ? next : prev;
+      });
     });
   }, []);
 
-  const renderSerialRows = (item) => {
+  const renderSerialRows = useCallback((item) => {
     const serialId = item?.[counterKeyField];
     return (
       <View style={styles.serialContainer}>
@@ -148,9 +187,25 @@ const PartsTableView = ({
         })}
       </View>
     );
-  };
+  }, [counterKeyField, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
 
   const safeData = Array.isArray(data) ? data : [];
+
+  const rows = useMemo(() =>
+    safeData.map((item, index) => {
+      const counterKey = getCounterKey ? getCounterKey(item) : item?.[counterKeyField];
+      const key = counterKey?.toString() ?? String(index);
+      const qty = RegistrycartCounter?.[counterKey]?.count || 0;
+      const isSerialPart =
+        partsCostMethod.includes(item?.cost_method) && Array.isArray(item?.data) && item.data.length > 0;
+      const isLast = index === safeData.length - 1;
+      const netPrice = Number(item?.net_price ?? item?.unit_price ?? 0);
+      const itemPrice = item?.line_item_count === qty
+        ? Number(item?.extended_price ?? 0)
+        : netPrice * qty;
+      return { item, key, counterKey, qty, isSerialPart, isLast, netPrice, itemPrice };
+    }),
+  [safeData, getCounterKey, counterKeyField, RegistrycartCounter]);
 
   return (
     <View style={styles.container}>
@@ -163,9 +218,13 @@ const PartsTableView = ({
           showsHorizontalScrollIndicator={false}
           style={styles.horizontalScroll}
         >
-          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + 20 }]}>
+          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + 20 }]}>
             <Text style={styles.headerPart}>Part Number</Text>
             <Text style={[styles.headerDesc, { width: descWidth }]}>Description</Text>
+            <Text style={styles.headerWhs}>Warehouse</Text>
+            <Text style={styles.headerStock}>Stock</Text>
+            <Text style={styles.headerNetPrice}>Net Price</Text>
+            {screenName === 'Registry' && <Text style={styles.headerExtPrice}>Ext. Price</Text>}
           </View>
         </ScrollView>
         <View style={[styles.cartHeaderCell, { height: HEADER_HEIGHT }]}>
@@ -202,14 +261,10 @@ const PartsTableView = ({
           >
             <View>
               {/* Rows */}
-              {safeData.length > 0 && (
-                safeData.map((item, index) => {
-                  const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
-                  const isSerialPart =
-                    partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
-                  const isLast = index === safeData.length - 1;
-
+              {rows.length > 0 && (
+                rows.map(({ item, key, isSerialPart, isLast, netPrice, itemPrice }) => {
                   const isExpanded = expandedPart === key;
+
                   return (
                     <View
                       key={key}
@@ -227,6 +282,10 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
+                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
                         </Pressable>
                       ) : (
                         <View style={styles.rowContent}>
@@ -239,6 +298,10 @@ const PartsTableView = ({
                           >
                             {item?.description}
                           </Text>
+                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
                         </View>
                       )}
                       {isSerialPart && isExpanded && renderSerialRows(item)}
@@ -250,15 +313,9 @@ const PartsTableView = ({
           </ScrollView>
 
           {/* RIGHT: sticky cart column — never scrolls horizontally */}
-          <View style={[styles.cartSection, safeData.length === 0 && { borderLeftWidth: 0 }]}>
-            {safeData.map((item, index) => {
-              const key = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString() ?? String(index);
-              const counterKey = getCounterKey ? getCounterKey(item) : item?.[counterKeyField];
-              const qty = RegistrycartCounter?.[counterKey]?.count || 0;
-              const isSerialPart =
-                partsCostMethod.includes(item?.cost_method) && item?.data?.length > 0;
+          <View style={[styles.cartSection, rows.length === 0 && { borderLeftWidth: 0 }]}>
+            {rows.map(({ item, key, qty, isSerialPart, isLast }) => {
               const cellHeight = rowHeights[key];
-              const isLast = index === safeData.length - 1;
 
               if (isSerialPart) {
                 const partSerialHeights = serialRowHeights[key] ?? {};
@@ -399,6 +456,63 @@ const styles = StyleSheet.create({
     width: DESC_WIDTH,
     fontWeight: '600',
     fontSize: 14,
+  },
+
+  headerWhs: {
+    width: WHS_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerStock: {
+    width: STOCK_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerNetPrice: {
+    width: NET_PRICE_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerExtPrice: {
+    width: EXT_PRICE_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  whsText: {
+    width: WHS_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  stockText: {
+    width: STOCK_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  netPriceText: {
+    width: NET_PRICE_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+    fontWeight: '700',
+  },
+
+  extPriceText: {
+    width: EXT_PRICE_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
   },
 
   itemContainer: {

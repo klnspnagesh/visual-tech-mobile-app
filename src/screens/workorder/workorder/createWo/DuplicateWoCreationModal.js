@@ -270,8 +270,8 @@ const DuplicateWoCreationModal = ({
                               setSelectedWork(updatedSelection);
                             }}
                           />
-                          <View style={{width: '87%'}}>
-                            <Text numberOfLines={2} style={{marginLeft: 8}}>
+                          <View style={{flex: 1}}>
+                            <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
                               {item.workflow_name}
                             </Text>
                           </View>
@@ -344,26 +344,28 @@ const DuplicateWoCreationModal = ({
 
                   {equipments.map((item, index) => {
                     return (
-                      <View key={index} style={styles.checkBoxView2}>
-                        <View>
-                          <CustomCheckbox
-                            value={selectedEquip.includes(item)}
-                            onValueChange={value => {
-                              const updatedSelection = value
-                                ? [...selectedEquip, item]
-                                : selectedEquip.filter(
-                                    selected => selected !== item,
-                                  );
-
-                              setSelectedEquip(updatedSelection);
-                            }}
-                            disabled={false}
-                          />
+                      <View key={index} style={styles.equipCard}>
+                        <CustomCheckbox
+                          value={selectedEquip.includes(item)}
+                          onValueChange={value => {
+                            const updatedSelection = value
+                              ? [...selectedEquip, item]
+                              : selectedEquip.filter(
+                                  selected => selected !== item,
+                                );
+                            setSelectedEquip(updatedSelection);
+                          }}
+                          disabled={false}
+                        />
+                        <View style={styles.equipCardContent}>
+                          <Text style={styles.equipType}>{item.equipment_type}</Text>
+                          {item.model_number ? (
+                            <Text style={styles.equipSubText}>Model : {item.model_number}</Text>
+                          ) : null}
+                          {item.serial_number ? (
+                            <Text style={styles.equipSubText}>Serial : {item.serial_number}</Text>
+                          ) : null}
                         </View>
-
-                        <Text style={{marginLeft: 8}}>
-                          {item.equipment_type}
-                        </Text>
                       </View>
                     );
                   })}
@@ -496,7 +498,7 @@ const styles = StyleSheet.create({
 
   checkBoxView1: {
     display: 'flex',
-    height: 25,
+    minHeight: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
@@ -506,11 +508,42 @@ const styles = StyleSheet.create({
 
   checkBoxView2: {
     display: 'flex',
-    height: 25,
+    minHeight: 25,
     justifyContent: 'flex-start',
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     left: 40,
     marginTop: 10,
+    paddingRight: 50,
+  },
+
+  equipCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(6),
+    padding: moderateScale(8),
+    marginTop: 8,
+    marginRight: 16,
+    marginLeft: 36,
+    backgroundColor: Colors.white,
+  },
+
+  equipCardContent: {
+    flex: 1,
+    marginLeft: 8,
+  },
+
+  equipType: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+  },
+
+  equipSubText: {
+    // color: Colors.gray4,
+    fontSize: FontsValues.SMALL,
+    // marginTop: 2,
+    fontFamily:FontsFamily.SOFIAPROREGULAR
   },
 });

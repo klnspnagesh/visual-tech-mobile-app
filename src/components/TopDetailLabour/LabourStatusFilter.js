@@ -66,19 +66,19 @@ const StatusButton = memo(
                 ]}
                 onPress={onPress}
             >
-                {loading && active && (
+                {loading && active ? (
                     <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
                 ) 
-                // : (
-                //     iconName && (
-                //         <Icon
-                //             name={iconName}
-                //             size={16}
-                //             color={active ? "#fff" : "#555"}
-                //             style={{ marginRight: 6 }}
-                //         />
-                //     )
-                // )
+                : (
+                    iconName && (
+                        <Icon
+                            name={iconName}
+                            size={14}
+                            color={active ? "#fff" : "#555"}
+                            style={{ marginRight: 4 }}
+                        />
+                    )
+                )
                 }
 
                 <Text style={[styles.tabText, active && styles.activeTabText]}>
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "#ccc",
         borderRadius: 8,
-        paddingHorizontal: 8,
+         paddingHorizontal: 4,
         paddingVertical: 4,
         backgroundColor: "#fff",
     },
