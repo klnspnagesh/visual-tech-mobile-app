@@ -6,20 +6,23 @@ import {
   TouchableWithoutFeedback,
   Pressable,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-
 import {
-  IconNames,
   ModalPositions,
-  IconSizes,
   increaseIconSize,
 } from '../../../utils/Values';
 import CustomText from '../../../components/atoms/CustomText';
 import {WorningNotSelectedModalStyles} from './WorningNotSeinModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import ArrowIcon from '../../../assets/Images/arrowLeft.svg';
+import DynamicButton from '../../../components/DynamicButton';
+import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles';
+import Strings from '../../../utils/Strings';
 
 const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
-  const {iconSize} = useFontSize();
+    const {iconSize} = useFontSize();
+    const iconSizeValue = increaseIconSize(20, iconSize);
 
   return (
     <View>
@@ -57,47 +60,35 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
                   </Text>
                 </View>
                 <View>
-                  <View style={WorningNotSelectedModalStyles.iconTop}>
-                    <View style={WorningNotSelectedModalStyles.button1}>
-                      <Pressable onPress={onClose}>
-                        <View
-                          style={WorningNotSelectedModalStyles.buttonDiscard}>
-                          <Text
-                            style={
-                              WorningNotSelectedModalStyles.buttonDiscardText
-                            }>
-                            {'Cancel'}
-                          </Text>
-                          <Icon
-                            name={'close'}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningNotSelectedModalStyles.icon1}
-                          />
-                        </View>
-                      </Pressable>
-                      <Pressable onPress={() => navigation.goBack()}>
-                        <View
-                          style={WorningNotSelectedModalStyles.buttonReturn}>
-                          <Text
-                            style={
-                              WorningNotSelectedModalStyles.buttonDiscardText
-                            }>
-                            {'Back'}
-                          </Text>
-                          <Icon
-                            name={IconNames.CHEVRONBACKOUTLINE}
-                            size={increaseIconSize(
-                              IconSizes.VERYSMALL,
-                              iconSize,
-                            )}
-                            style={WorningNotSelectedModalStyles.icon2}
-                          />
-                        </View>
-                      </Pressable>
-                    </View>
+                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+
+                      <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder_cancel}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder_cancel}
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                     onPress={onClose}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
+
+                    <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder}
+                      title={'Back'}
+                      Icon={ArrowIcon}
+                      btnSizeValue={iconSizeValue}
+                       onPress={() => navigation.goBack()}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
                   </View>
                 </View>
               </View>

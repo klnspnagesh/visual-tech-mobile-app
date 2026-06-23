@@ -45,6 +45,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
@@ -1876,14 +1877,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
   const dateIcon = () => {
     return (
-        <Icon
-          name={'calendar'}
-          size={increaseIconSize(
-            IconSizes.LITTLESMALL,
-            iconSize,
-          )}
-          color={'gray'}
-        />
+      <CalendarIcon
+        width={20}
+        height={20}
+      />
     )
   }
   return (

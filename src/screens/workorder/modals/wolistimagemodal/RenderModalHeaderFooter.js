@@ -178,7 +178,7 @@ return (
       }}>
         <Text style={styles.uploadedText}>Uploaded by :</Text>
         <Text style={styles.userNameText} numberOfLines={2}>{userName}</Text>
-        <Text>at {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
+        <Text> {moment(activeObject?.created_date).format('hh:mmA MM/DD/YYYY')}</Text>
       </View>
     </View>
     )

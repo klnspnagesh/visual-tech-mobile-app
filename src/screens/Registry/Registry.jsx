@@ -7,7 +7,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
-import CartIcon from '../../assets/Images/Cart.svg';
+import CartIcon from '../../assets/Images/CartFilled.svg';
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
 import { useFontSize } from '../../components/FontSizeContext';

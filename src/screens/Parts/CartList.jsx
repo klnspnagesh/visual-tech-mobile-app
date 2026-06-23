@@ -42,12 +42,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
 
     const handleIncrement = (item) =>
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? '') });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
 
     const handleDecrement = (item) =>
         RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? '') });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
 
     const deleteApiCallHandler = async (item) => {
         const delObj = {
@@ -92,6 +92,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             description: item.description,
             isChange: true,
             costMethod: String(item.cost_method ?? ''),
+            whscode: item?.WhsCode,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -102,6 +103,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 quantity: 0,
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
+                whscode: item?.WhsCode,
             });
         }
 
@@ -113,6 +115,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 quantity: num,
                 isChange: true,
                 costMethod: String(item.cost_method ?? ''),
+                whscode: item?.WhsCode,
             });
         }
     };
@@ -122,13 +125,13 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod) => {
+    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode) => {
         const strCostMethod = String(costMethod ?? '');
         const isEnterTotalCost = strCostMethod === "7" && !item.matched;
 
         if(strCostMethod !== "7" ) {
             stateUpdateHandler(item, partNumber);
-            await cartHandler(item, partNumber, strCostMethod);
+            await cartHandler(item, partNumber, strCostMethod, whscode);
          serialCheck(item, partNumber);
         }
         if(strCostMethod === "7" && !item.matched) {
@@ -138,6 +141,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'ADD',
                 isChange: true,
                 costMethod: strCostMethod,
+                whscode,
             });
             serialCheck(item, partNumber, isEnterTotalCost);
         }
@@ -147,6 +151,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             operation: 'DEC',
             isChange: true,
             costMethod: strCostMethod,
+            whscode,
         });
             serialCheck(item, partNumber);
         }
@@ -161,7 +166,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     }
 
-    const cartHandler = async (item, lineItemId, costMethod) => {
+    const cartHandler = async (item, lineItemId, costMethod, whscode) => {
         if(RegistrycartCounter[lineItemId]?.count === 1 && item.matched){
             const section = data.find(s => s.line_item_id === lineItemId);
             if (section) {
@@ -174,6 +179,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
+            whscode,
         });
     }
 
@@ -220,8 +226,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         setBarcodeScannerVisible(false);
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
-            
-            handleSerialCheck(serialPartItem, scannedSerialPart?.line_item_id, scannedSerialPart?.cost_method);
+
+            handleSerialCheck(serialPartItem, scannedSerialPart?.line_item_id, scannedSerialPart?.cost_method, undefined, scannedSerialPart?.WhsCode);
         }
     }
 

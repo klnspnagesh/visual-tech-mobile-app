@@ -450,7 +450,7 @@ if (viewMode === 'grid') {
       navigateToPartsDetails={navigateToPartsDetails}
       onToggleSerialParts={() =>
         onToggleSerialParts({
-          partNumber: section?.part_number,
+          partNumber: section?.part_number + (section?.WhsCode || ''),
           isSerialExist: section?.data?.length > 0,
         })
       }
@@ -459,7 +459,7 @@ if (viewMode === 'grid') {
       editingPartNumber={editingPartNumber}
       setEditingPartNumber={setEditingPartNumber}
       serialData={section.data}
-      isSerialOpen={toggleSerialsParts[section?.part_number]}
+      isSerialOpen={toggleSerialsParts[section?.part_number + (section?.WhsCode || '')]}
       partSerialChecksApiData={partSerialChecksApiData}
       onSerialCheck={handleSerialCheck}
       onEditCost={handleEditCost}

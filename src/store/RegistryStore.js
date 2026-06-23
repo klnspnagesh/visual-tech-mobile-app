@@ -5,7 +5,7 @@ const useRegistryStore = create((set) => ({
   RegistrypartSerialChecksApiData: {},
 
   RegistrySetCartCounter: (payload) => set((state) => {
-    const { lineItemId, description, operation, quantity, isChange, costMethod } = payload;
+    const { lineItemId, description, operation, quantity, isChange, costMethod, whscode } = payload;
 
     const currentItem = state.RegistrycartCounter[lineItemId] || { count: 0, description };
     const currentQty = currentItem.count;
@@ -29,6 +29,7 @@ const useRegistryStore = create((set) => ({
           description: description ?? currentItem.description,
           isChange: isChange ?? currentItem.isChange ?? false,
           costMethod: costMethod ?? currentItem.costMethod,
+          whscode: whscode ?? currentItem.whscode,
         },
       },
     };

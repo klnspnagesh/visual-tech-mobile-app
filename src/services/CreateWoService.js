@@ -370,7 +370,7 @@ export const getWorkOrderEquip = sono => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        'SELECT equip.equipment_id,equip.equipment_type FROM work_order_equipment woequp inner join equipment equip on woequp.equipment_id=equip.equipment_id where woequp.work_order_id=?',
+        'SELECT equip.equipment_id,equip.equipment_type,equip.serial_number,equip.model_number FROM work_order_equipment woequp inner join equipment equip on woequp.equipment_id=equip.equipment_id where woequp.work_order_id=?',
         [Number(sono)],
         (_, {rows}) => {
           const data = rows.raw();

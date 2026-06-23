@@ -67,7 +67,7 @@ const getVisibleItems = (allItems, collapsedFolders) => {
   });
 };
 
-const BOTTOM_BUTTONS_H = scale(60);
+const BOTTOM_BUTTONS_H = 45;
 
 // Fix (re-render): memoized sub-component — only re-renders when its own props change,
 // so toggling one folder does not repaint every visible row.
@@ -220,9 +220,20 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return visibleItems;
-    // Fix (crash): added ?. before includes — prevents TypeError when item.name is null/undefined
-    return visibleItems.filter(item => item?.name?.toLowerCase()?.includes(q));
-  }, [visibleItems, searchQuery]);
+    // When searching, include files inside collapsed folders and also their parent folders
+    const matchingItems = allItems.filter(item => item?.name?.toLowerCase()?.includes(q));
+    const parentMap = new Map(allItems.map(item => [item.id, item.parentId]));
+    const includedIds = new Set();
+    for (const item of matchingItems) {
+      includedIds.add(item.id);
+      let pid = item.parentId;
+      while (pid != null) {
+        includedIds.add(pid);
+        pid = parentMap.get(pid);
+      }
+    }
+    return allItems.filter(item => includedIds.has(item.id));
+  }, [visibleItems, allItems, searchQuery]);
 
   const handleSearchChange = useCallback((text) => {
     setSearchQuery(text);
