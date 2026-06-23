@@ -724,8 +724,7 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1 }
-          
+          { flexShrink: 1, marginRight: scale(15) }
         ]}
       >
          {' '}{config.labelSuffix}
@@ -991,8 +990,9 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-  maxWidth: '70%',
+  maxWidth: '75%',
   alignItems: 'center',
+  marginRight: scale(12),
 },
 });
 
