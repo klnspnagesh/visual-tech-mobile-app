@@ -19,7 +19,7 @@ import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -273,6 +273,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     // String() comparison against topLevelIds below misses and rootIsTopLevel is
     // wrongly false, mis-classifying the top-level WF as a child → duplicate steps.
     const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
+
+    // Stamp response_workflow_id on every newly-inserted automation child WF so that
+    // AddWorkFlowPage's getRecursiveWorkflowsToDelete can locate them after re-login.
+    if (newWorkflowIds.length > 0) {
+      await Promise.all(
+        newWorkflowIds
+          .filter(Boolean)
+          .map(childId => updateWorkflowResponseId(childId, rootWfId))
+      );
+    }
 
     // Determine whether rootWfId is a top-level WF or a child-only (automation) WF.
     // Automation WFs live only in workflowsById, NOT in workflows[]. If we put them

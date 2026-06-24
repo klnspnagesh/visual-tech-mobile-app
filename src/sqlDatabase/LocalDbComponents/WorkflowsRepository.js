@@ -294,6 +294,67 @@ export async function fetchBasicWorkflowIds(id) {
   }
 }
 
+// Returns { childWfId (string) → parentWfId (string) } built from step choice_result.work_order_workflow_ids.
+// Covers both online WFs (real numeric IDs) and offline WFs (UUID string IDs).
+export async function fetchWorkflowChildMap(sono) {
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT wows.work_order_workflow_id AS parent_id, wows.choice_result
+           FROM work_order_workflow_step wows
+           WHERE wows.work_order_workflow_id IN (
+             SELECT work_order_workflow_id FROM work_order_workflow
+             WHERE work_order_id = ? AND sponsor_id = ?
+           )
+           AND wows.choice_result IS NOT NULL
+           AND wows.choice_result NOT IN ('', 'null')`,
+          [MathTruncStringHandler(sono), Number(loggedInSponsor)],
+          (_, res) => {
+            const map = {};
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+              try {
+                const cr = JSON.parse(row.choice_result);
+                const childIds = cr?.work_order_workflow_ids || [];
+                const parentId = String(row.parent_id);
+                if (parentId && parentId !== '0') {
+                  for (const childId of childIds) {
+                    const cId = String(childId);
+                    if (cId && cId !== '0') {
+                      map[cId] = parentId;
+                    }
+                  }
+                }
+              } catch {}
+            }
+            resolve(map);
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch {
+    return {};
+  }
+}
+
+export async function updateWorkflowResponseId(childWfId, parentWfId) {
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'UPDATE work_order_workflow SET response_workflow_id = ? WHERE work_order_workflow_id = ?',
+          [MathTruncStringHandler(parentWfId), MathTruncStringHandler(childWfId)],
+          (_, result) => resolve(result),
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {}
+}
+
 export const deleteWorkflowNoteByIdsInLocal = async (
   noteId,
   workOrderWorkflowId,
