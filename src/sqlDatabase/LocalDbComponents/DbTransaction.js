@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useCallback,useRef} from 'react';
-import {View, Text, StyleSheet, FlatList, ActivityIndicator,Pressable} from 'react-native';
+import {View, Text, StyleSheet, FlatList, ActivityIndicator,Pressable, useWindowDimensions} from 'react-native';
 import {TransactionTable_Values, dropdownOptions} from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
 import TransactionList from './TransactionList';
@@ -12,6 +12,7 @@ import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../u
 import SortIcon from '../../assets/Images/sortUp.svg';
  
 const DbTransaction = ({navigation}) => {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const [transactionData, setTransactionData] = useState([]);
   const [selectedOption, setSelectedOption] = useState(dropdownOptions[1]);
   const [allTablesData, setAllTablesData] = useState({});
@@ -20,8 +21,13 @@ const DbTransaction = ({navigation}) => {
   const [sortOrder, setSortOrder] = useState('asc');
   const [tableSortOrder, setTableSortOrder] = useState('asc');
     const [reqTypeSortOrder, setreqTypeSortOrder] = useState('asc');
- 
+
   const buttonRef = useRef(null);
+
+  useEffect(() => {
+    if (!buttonRef.current || !modalVisible) return;
+    buttonRef.current.measureInWindow(() => {});
+  }, [screenWidth, screenHeight, modalVisible]);
  
  
   const fetchTableData = useCallback((query, key, processRow) => {
