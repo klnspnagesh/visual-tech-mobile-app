@@ -202,9 +202,7 @@ const prepopulateCart = (apiData) => {
       reference_type: referenceType,
       userid: userId,
       wono: String(route?.params?.sono),
-      interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+      interface_number: "0",
     };
     // ✅ Build array
     const payload = Object.entries(RegistrycartCounter)

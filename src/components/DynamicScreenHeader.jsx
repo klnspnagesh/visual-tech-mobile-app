@@ -118,10 +118,11 @@ const handleSerialPartdata = (partNumber, item) => {
         reference_type: referenceType,
         userid: userId,
         wono: String(route?.params?.sono),
-        // interface_number:"",
-        interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+        interface_number:"0",
+        // interface_number:
+        //  route?.params?.interfacenumber
+        // ? String(route?.params?.interfacenumber)
+        // : "0",
         line_item_id: 0,
       };
       // ✅ Build array
