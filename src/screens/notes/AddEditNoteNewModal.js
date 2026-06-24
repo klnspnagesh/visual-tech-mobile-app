@@ -721,8 +721,8 @@ const AddEditNoteNewModal = React.memo(({
   const ContentWrapper = isScrollWrapper ? ScrollView : React.Fragment;
   const contentWrapperProps = isScrollWrapper
     ? {
-        style: {flexGrow: 0},
-        contentContainerStyle: {flexGrow: 1},
+        style: {flex: 1},
+        contentContainerStyle: {flexGrow: 1, flexDirection: 'column'},
         keyboardShouldPersistTaps: 'handled',
         showsVerticalScrollIndicator: false,
         nestedScrollEnabled: true,
@@ -845,7 +845,10 @@ const AddEditNoteNewModal = React.memo(({
             )}
 
                 <View style={[ styles.memorycontainer,
-                    {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 60},
+                    {
+                      minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 60,
+                      flex: 1,
+                    },
                   ]}>
                   <TextInput
                     multiline
@@ -959,7 +962,7 @@ const styles = StyleSheet.create({
     const actualHeight = isLandscape ? Math.min(screenWidth, screenHeight) : Math.max(screenWidth, screenHeight);
     const actualWidth = isLandscape ? Math.max(screenWidth, screenHeight) : Math.min(screenWidth, screenHeight);
 
-    const MAX_MODAL_HEIGHT = actualHeight * 0.85;
+    const MAX_MODAL_HEIGHT = isLandscape ? actualHeight * 0.75 : actualHeight * 0.85;
     // Accounts for header, type dropdown, stamp-toggle row, preview row and action buttons
     const BASE_MODAL_PADDING = 225;
     // Floor matching the input container's minHeight so the modal always reserves
@@ -971,11 +974,11 @@ const styles = StyleSheet.create({
     let dynamicHeight;
     if (keyboardVisible) {
       dynamicHeight = isLandscape && Platform.OS === 'ios'
-        ? actualHeight * 0.70
+        ? actualHeight * 0.45
         : actualHeight * 0.50;
     } else {
       dynamicHeight = isLandscape
-        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.80)
+        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.75)
         : Math.min(effectiveInputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
     }
 
