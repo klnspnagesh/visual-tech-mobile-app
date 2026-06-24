@@ -87,6 +87,8 @@ const YesNoSelectionComponent = ({
         // Update the store with new choice/note/attachment data but keep
         // step_complete at 0; evaluateAutoStepCompletion decides when it becomes 1.
         updateStep(merged.workorder_step_id, { ...merged, step_complete: 0 });
+        // Persist the incomplete status to DB immediately. Without this, if the user navigates away and back before all nested steps are done, the parent step will appear complete in the store but incomplete in the DB.
+        await updateStepComplete(merged.workorder_step_id, true);
         await evaluateAutoStepCompletion(merged, sono, assignmentId);
       } else {
         updateStep(specificStep.workorder_step_id, specificStep);
