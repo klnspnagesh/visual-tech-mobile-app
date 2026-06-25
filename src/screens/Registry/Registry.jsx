@@ -237,7 +237,6 @@ const prepopulateCart = (apiData) => {
 
 const handleSerialPartdata = (lineItemId, item) => {
   const result = productData.find(cartItem=> cartItem?.line_item_id == lineItemId)
-  console.log(result, productData, JSON.stringify(RegistrycartCounter), "FDSFDS", lineItemId, item, "dfkdshgdsuyhfdsnfghdsfghidsfghdsgh")
   if(partsCostMethod.includes(String(item.costMethod))) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
