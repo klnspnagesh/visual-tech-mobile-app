@@ -101,7 +101,7 @@ export const shareFun = async (item, custId, equipObj = null) => {
     const equipmentId = item?.equipmentId ?? item?.params?.equipmentId;
     const message =
       Environment.shareUrl +
-      `#/AddEquipments/${equipmentId}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
+      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
     Share.share({ message }).catch();
     return;
   }
