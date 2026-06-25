@@ -213,7 +213,7 @@ const prepopulateCart = (apiData) => {
         description: item.description,
         whscode: item?.whscode,
         cost_method: item?.costMethod,
-            interface_number:partsCostMethod.includes(String(item.costMethod)) ? "0" : String(line_item_id) ,
+            interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
       }));
