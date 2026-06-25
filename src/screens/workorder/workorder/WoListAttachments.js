@@ -18,9 +18,7 @@ import { notesTagsTypes, PDFCOMVIEW, PICK_MEDIA, tableName, Varaitions } from '.
 import { useFontSize } from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {
-  getWoAttachmentsWithLinks,
-  insertAttachmentLinks,
-  originalWoDownLoadAttachments,
+  getAttachmentSasUrlByPathUrl,
 } from '../../../services/AttachmentServices';
 import Strings from '../../../utils/Strings';
 import Colors from '../../../utils/Colors';
@@ -32,19 +30,16 @@ import { SubNavigation } from '../../../navigation/SubNavigation';
 import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkOrderUtils';
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
-import { getAttachmentByWoId } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
-import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServices';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
-import { useLoginDetailsStore } from '../../../store/globalStore';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
   const isConnected = useIsConnected();
   // Get the real work_order_id — woId prop may be assignment_id in some callers
   const storedWoId = useWorkOrderListStore(state => state.assignments[assignId]?.woId);
-  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
@@ -101,50 +96,14 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
   const fetchImagesapi = async woId => {
     try {
-      const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order, sponsor_id);
-      const resultArr = Array.isArray(result) ? result : [];
-      const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-        .map(a => ({ ...a, work_order_id: Number(woId) }));
-      const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
-
+      const attachments = await getAttachmentsByReferenceIdAndType(woId, notesTagsTypes.work_order);
       HandleAttachCount(attachments.length);
 
-      // Show attachment icons immediately — file_type is enough to render thumbnails
-      const initialList = attachments.map(a => ({
-        ...a,
-        _loading: isVideo(a.file_type),
-      }));
-      setwolistImages({ success: true, data: initialList, reason: '' });
-
-      await insertAttachmentLinks(links).catch(e => console.error(e, 'insertAttachmentLink error'));
-
-      // Each item clears its own spinner as soon as it finishes downloading
-      const resolveItem = item => {
-        const itemId = item.attachment_id ?? item.id;
-        setwolistImages(prev => ({
-          ...prev,
-          data: prev.data?.map(a =>
-            (a.attachment_id ?? a.id) === itemId ? { ...item, _loading: false } : a
-          ),
-        }));
-      };
-
-      originalWoDownLoadAttachments(attachments, woId, resolveItem)
-        .then(downloaded => {
-          const cached = (downloaded?.length ? downloaded : attachments).map(a => ({
-            ...a,
-            _loading: false,
-          }));
-          setGalleryAttachments(cached);
-        })
-        .catch(() => {
-          setwolistImages(prev => ({
-            ...prev,
-            data: prev.data?.map(a => ({ ...a, _loading: false })),
-          }));
-        });
+      // Show all attachments from DB (already synced and downloaded after login)
+      setwolistImages({ success: true, data: attachments, reason: '' });
+      setGalleryAttachments(attachments);
     } catch (error) {
-      console.error('[fetchImagesapi] error:', error);
+      setwolistImages({ success: false, data: [], reason: 'Failed to load attachments' });
     }
   };
 

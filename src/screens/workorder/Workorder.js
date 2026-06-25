@@ -11,11 +11,6 @@ import {
 } from '../../services/AuthService';
 import {
   formattedDateHandler,
-  getWoAttachmentsWithLinks,
-  insertAttachmentLinks,
-  originalWoDownLoadAttachments,
-  processEquipmentAttachments,
-  processStepInstructionAttachments,
 } from '../../services/AttachmentServices';
 
 import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
@@ -267,16 +262,11 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
             new Set(resList?.data?.map(o => o?.id).filter(Boolean) || [])
           );
 
-          for (const workorderId of woIds) {
-            try {
-              const equipmentList = await getEquipmentIdsFromWorkOrders([workorderId]);
-              processEquipmentAttachments(equipmentList, workorderId);
-            } catch { }
-          }
+          // Attachments are now synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual API calls per equipment/step
 
           try {
             const stepList = await getWorkflowStepsWithAttachments();
-            await processStepInstructionAttachments(stepList);
             // Patch Zustand store so StepInstruction renders without needing re-login
             const { stepsById, updateStep } = useWorkflowDataStore.getState();
             await Promise.all(
@@ -350,20 +340,8 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
 
 
   const fetchMediaapi = async res => {
-    const Id = res[0].Customer.id;
-    try {
-      const result = await getWoAttachmentsWithLinks(Id, notesTagsTypes.customer);
-      const attachments = ((Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment')?.objects ?? [])
-        .filter(a => a?.path_url);
-      const links = (Array.isArray(result) ? result : []).find(t => t.tableName === 'attachment_link')?.objects ?? [];
-      if (!attachments.length && !links.length) return;
-      await insertAttachmentLinks(links);
-      if (attachments.length) {
-        await originalWoDownLoadAttachments(attachments, Id);
-      }
-    } catch (bgError) {
-      console.error(bgError, 'bgError in fetchMediaapi');
-    }
+    // Attachments are now synced after login via syncAllAttachmentsAfterLogin
+    // No need for individual API calls per customer
   };
 
 

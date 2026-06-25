@@ -606,6 +606,67 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
   });
 };
 
+/**
+ * Get attachments by reference ID and type from local DB (new approach)
+ * Used to replace individual API calls per reference type
+ */
+export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceType) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        tx.executeSql(
+          getAttachmentByWoId,
+          [MathTruncStringHandler(referenceId), referenceType],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, original_path_url, id } = attachment;
+                const isVideoFile = isVideo(file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
+
+                let sasUrl = original_path_url;
+                if (isVideoFile && isConnected) {
+                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id).catch(() => original_path_url);
+                }
+
+                if (path_url !== null) {
+                  attachmentArray.push({
+                    file_path: isLocalPath ? path_url : original_path_url,
+                    original_file_path: sasUrl || original_path_url,
+                    original_path_url: original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    attachment_name: attachment.file_name,
+                    file_name: attachment.file_name,
+                    file_type: file_type,
+                    attachment_id: id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    created_date: attachment.created_date,
+                    thumbnail: attachment.thumbnail_url || original_path_url || path_url,
+                    work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
   return new Promise((resolve, reject) => {

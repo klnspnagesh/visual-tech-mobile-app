@@ -21,6 +21,7 @@ import { saveLoginTimeStampAsync } from './LocalStorage';
 import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import RNBackgroundDownloader from '@kesha-antonov/react-native-background-downloader';
 
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
 // Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
@@ -65,6 +66,183 @@ export const getWoAttachmentsWithLinks = async (referenceId, referenceType, spon
     return await response.json();
   } catch (error) {
     throw error;
+  }
+};
+
+/**
+ * Unified API: Fetch all attachments for a sponsor
+ */
+export const getAllAttachmentsByTechId = async (sponsorId) => {
+  try {
+    if (!sponsorId) throw new Error('Sponsor ID is required');
+    let url = `${Environment.middleWareUrl}/Maintenance/GetAttachmentsBySponsorId`;
+    const requestBody = {
+      SponsorId: String(sponsorId),
+      Page: 0,
+      PageSize: 0,
+    };
+    console.log('[API] Fetching attachments from:', url);
+    console.log('[API] Request body:', JSON.stringify(requestBody));
+    const response = await fetch(url, {
+      method: APIMETHODS.POST,
+      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
+      body: JSON.stringify(requestBody),
+    });
+    console.log('[API] Response status:', response.status);
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.log('[API] Error response:', errorText);
+      throw new Error(Req_Failed_Status + response.status);
+    }
+    const data = await response.json();
+    console.log('[API] Attachments received:', data);
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+let syncInProgress = false;
+
+/**
+ * Sync all attachments after login: fetch via unified API and store in local DB
+ */
+export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
+  if (syncInProgress) return { success: false, attachments: [] };
+  syncInProgress = true;
+
+  try {
+    if (!sponsorId) {
+      return { success: false, attachments: [] };
+    }
+
+    const response = await getAllAttachmentsByTechId(sponsorId);
+    const resultArr = Array.isArray(response) ? response : [];
+
+    const attachmentData = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
+    const linkData = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+
+    if (linkData.length > 0) {
+      console.log('[SYNC] Link sample:', JSON.stringify(linkData[0]));
+    }
+
+    // Store in local DB
+    if (attachmentData.length > 0) {
+      for (const link of linkData) {
+        await insertAttachmentLink(link).catch(() => {});
+      }
+
+      for (const attachment of attachmentData) {
+        await insertAttachment(attachment, attachment.path_url, null, attachment.thumbnail_url)
+          .catch(() => {});
+      }
+
+      // Queue attachments for background download
+      queueAttachmentsForDownload(attachmentData).catch(() => {});
+    }
+
+    return { success: true, attachments: attachmentData };
+  } catch (error) {
+    return { success: false, attachments: [] };
+  } finally {
+    syncInProgress = false;
+  }
+};
+
+/**
+ * Queue attachments for background download using @kesha-antonov/react-native-background-downloader
+ * Downloads happen in background; when complete, DB is updated with local file path
+ * UI automatically switches from Azure URL to local file as downloads finish
+ */
+const queueAttachmentsForDownload = async (attachments) => {
+  try {
+    if (!Array.isArray(attachments) || attachments.length === 0) {
+      return;
+    }
+
+    const downloadQueue = [];
+
+    for (const attachment of attachments) {
+      if (!attachment.path_url) continue;
+
+      const sasUrl = attachment.original_path_url || attachment.path_url;
+      if (!sasUrl) continue;
+
+      const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
+      const sanitized = sanitizeDisplayName(filename);
+      const uniqueFilename = `${attachment.id}_${sanitized}`;
+      const localPath = `${RNFS.DocumentDirectoryPath}/${uniqueFilename}`;
+
+      const fileExists = await RNFS.exists(localPath).catch(() => false);
+      if (fileExists) {
+        await updateAttachmentLocalPath(attachment.id, localPath).catch(() => {});
+        continue;
+      }
+
+      downloadQueue.push({ attachment, sasUrl, filename, localPath });
+    }
+
+    if (downloadQueue.length === 0) return;
+
+    // Start background downloads
+    for (const { attachment, sasUrl, filename, localPath } of downloadQueue) {
+      try {
+        const safeUrl = sasUrl.replace(/ /g, '%20');
+        console.log('[DOWNLOAD] Queueing:', filename);
+
+        const downloadTask = RNBackgroundDownloader.download({
+          id: String(attachment.id),
+          url: safeUrl,
+          destination: localPath,
+          priority: 'high',
+        });
+
+        downloadTask
+          .begin((expectedBytes) => {
+            console.log(`[DOWNLOAD] Started: ${filename} (${expectedBytes} bytes)`);
+          })
+          .progress((percent) => {
+            console.log(`[DOWNLOAD] Progress ${filename}: ${percent}%`);
+          })
+          .done(async () => {
+            console.log('[DOWNLOAD] Completed:', filename);
+            await updateAttachmentLocalPath(attachment.id, localPath).catch(() => {});
+          })
+          .error((error) => {
+            console.error('[DOWNLOAD] Error downloading', filename, ':', error);
+          });
+      } catch (error) {
+        console.error('[DOWNLOAD] Error queuing', filename, ':', error);
+      }
+    }
+  } catch (error) {
+    console.error('[DOWNLOAD] Error in queueAttachmentsForDownload:', error);
+  }
+};
+
+/**
+ * Update attachment's local file path in DB after successful download
+ * UI will automatically use local file instead of streaming from Azure
+ */
+const updateAttachmentLocalPath = async (attachmentId, localPath) => {
+  try {
+    const truncatedId = MathTruncHandler(attachmentId);
+    await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE attachment SET original_path_url = ? WHERE id = ?`,
+          [localPath, truncatedId],
+          (_, result) => {
+            resolve(result);
+          },
+          (_, error) => {
+            reject(error);
+          }
+        );
+      });
+    });
+  } catch (error) {
+    // Silently catch errors to avoid blocking queue
   }
 };
 

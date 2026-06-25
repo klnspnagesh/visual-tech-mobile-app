@@ -49,7 +49,7 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '../services/AttachmentServices';
+// Attachments are now synced after login - no need for individual sync calls
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
@@ -210,11 +210,8 @@ if (!beforeLockTime) {
               source: 'appstate_sync',
             }],
           });
-          await syncAttachmentsForCustomers(res?.data);
-          try {
-            const stepList = await getWorkflowStepsWithAttachments();
-            processStepInstructionAttachments(stepList);
-          } catch {}
+          // Attachments already synced after login via syncAllAttachmentsAfterLogin
+          // No need for individual sync calls on app state change
           await fetchOpenWoList();
         }
       } catch (error) {

@@ -16,6 +16,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
+import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
 import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -184,7 +185,7 @@ const Login = ({ navigation }) => {
   const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
 
     try {
-       UserData(userId, sponsorId);
+       await UserData(userId, sponsorId);
        insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
@@ -199,8 +200,8 @@ const Login = ({ navigation }) => {
         // localdbMultiplePdfs(1);
         localdbMultiplePdfs(2);
       })
-      await Promise.all([   
-        localdbMultiplePdfs(1),           
+      await Promise.all([
+        localdbMultiplePdfs(1),
         localdbAllTechnicians(),
         localdbStepChoice(undefined),
         downloadPreferences(),
@@ -213,6 +214,14 @@ const Login = ({ navigation }) => {
         // initializeLicenses(),
         // initComPDF(),
       ]);
+
+      // Fetch and sync all attachments for sponsor (background task)
+      InteractionManager.runAfterInteractions(async () => {
+        if (sponsorId) {
+          await syncAllAttachmentsAfterLogin(sponsorId).catch(() => {});
+        }
+      });
+
       initComPDF(); // background — no await needed
     } catch (err) {
       throw err;

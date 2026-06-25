@@ -47,9 +47,6 @@ import { FlashList } from '@shopify/flash-list';
 import { useWindowDimensions } from "react-native";
 import { scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
-import { insertAttachmentLinks } from '../../services/AttachmentServices';
-import { MathTruncStringHandler } from '../../components/MathTruncHandler';
  
 
 const Library = ({ route, navigation }) => {
@@ -121,31 +118,14 @@ const Library = ({ route, navigation }) => {
     setLoading(true);
     const woId = route?.params?.sono;
     try {
+      console.log('[Library] Fetching attachments from local DB for WO:', woId);
       const attachmentList = await getWorkOrderAttachments(woId);
-      if (attachmentList.length > 0) {
-        setWorkorderAttachments(prev => {
-          const dbNames = new Set(
-            attachmentList.map(a => String(a.attachment_name ?? a.file_name ?? ''))
-          );
-          const pending = (prev ?? []).filter(item => {
-            const name = String(item.attachment_name ?? item.file_name ?? item.filename ?? '');
-            return name && !dbNames.has(name);
-          });
-          return [...attachmentList, ...pending];
-        });
-      } else {
-        // DB is empty — fetch directly from API so thumbnails show without needing a manual refresh
-        const result = await getWoAttachmentsWithLinks(woId, notesTagsTypes.work_order);
-        const resultArr = Array.isArray(result) ? result : [];
-        const attachments = (resultArr.find(t => t.tableName === 'attachment')?.objects ?? [])
-          .map(a => ({ ...a, work_order_id: MathTruncStringHandler(woId) }));
-        const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
-        const downloaded = await originalWoDownLoadAttachments(attachments, woId);
-        await insertAttachmentLinks(links);
-        setWorkorderAttachments(downloaded?.length ? downloaded : attachments);
-      }
+      console.log('[Library] Found', attachmentList.length, 'attachments from DB');
+      setWorkorderAttachments(attachmentList);
       hasLoadedRef.current = true;
-    } catch (err) { }
+    } catch (err) {
+      console.error('[Library] Error fetching attachments:', err);
+    }
     finally {
       setLoading(false);
     }
