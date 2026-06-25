@@ -202,9 +202,7 @@ const prepopulateCart = (apiData) => {
       reference_type: referenceType,
       userid: userId,
       wono: String(route?.params?.sono),
-      interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+      // interface_number: "0",
     };
     // ✅ Build array
     const payload = Object.entries(RegistrycartCounter)
@@ -214,6 +212,8 @@ const prepopulateCart = (apiData) => {
         line_item_id: partsCostMethod.includes(String(item.costMethod)) ? 0 : Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
+        cost_method: item?.costMethod,
+            interface_number:partsCostMethod.includes(String(item.costMethod)) ? "0" : String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
       }));
@@ -236,6 +236,7 @@ const prepopulateCart = (apiData) => {
 };
 
 const handleSerialPartdata = (lineItemId, item) => {
+  const result = productData.find(cartItem=> cartItem?.line_item_id == lineItemId)
   if(partsCostMethod.includes(String(item.costMethod))) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
@@ -248,7 +249,7 @@ const handleSerialPartdata = (lineItemId, item) => {
       unchecked_serialnumbers.push(entry);
     }
   });
-  return { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count };
+  return { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: checked_serialnumbers.length > 0 ? checked_serialnumbers.length : item.count };
   }
   else {
     return { serialnumbers: [], qtyshipped: item.count }
