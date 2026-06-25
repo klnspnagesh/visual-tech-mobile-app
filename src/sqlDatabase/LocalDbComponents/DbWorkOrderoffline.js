@@ -19,14 +19,14 @@ import InternetConnectionCheck from '../../components/molecules/InternetConnecti
 import { getSelectedNoteTypeFromDb } from '../../services/NotesService';
 
 async function fetchWorkOrders(workorder) {
-  
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM work_order WHERE work_order_id=?',
-            [MathTruncHandler(workorder)],
+            'SELECT * FROM work_order WHERE work_order_id=? AND sponsor_id=?',
+            [MathTruncHandler(workorder), MathTruncHandler(loggedInSponsor)],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
