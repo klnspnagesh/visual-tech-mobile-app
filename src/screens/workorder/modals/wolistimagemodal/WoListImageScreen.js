@@ -432,24 +432,21 @@ export const WoListImageScreen = memo((props) => {
 
   const attachmentDownload = useCallback(async () => {
     try {
-      const path = activeObject?.original_file_path || activeObject?.
-        original_path_url
-        ;
+      const path = activeObject?.original_file_path || activeObject?.original_path_url;
       if (!path) return showToast("No file to download");
 
       const uri = getValidUri(path);
       if (!uri) return showToast("Invalid file path");
 
-      const ext = uri.split(".").pop();
-      const name =
-        activeAttachment.attachment_name || `file_${Date.now()}.${ext}`;
+      const ext = uri.split("?")[0].split(".").pop();
+      const name = activeAttachment.attachment_name || `file_${Date.now()}.${ext}`;
 
       const basePath =
         Platform.OS === "android"
           ? `${RNFS.ExternalStorageDirectoryPath}/Download`
           : RNFS.DocumentDirectoryPath;
 
-      await RNFS.mkdir(basePath).catch(() => { });
+      await RNFS.mkdir(basePath).catch(() => {});
       let finalPath = `${basePath}/${name}`;
       let n = 1;
 
@@ -458,8 +455,12 @@ export const WoListImageScreen = memo((props) => {
         n++;
       }
 
-      const fileData = await RNFS.readFile(uri, "base64");
-      await RNFS.writeFile(finalPath, fileData, "base64");
+      if (uri.startsWith("http")) {
+        await RNFS.downloadFile({ fromUrl: uri, toFile: finalPath }).promise;
+      } else {
+        const fileData = await RNFS.readFile(uri, "base64");
+        await RNFS.writeFile(finalPath, fileData, "base64");
+      }
 
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
