@@ -49,6 +49,7 @@ import { openMapWithDestination } from '../../../../components/molecules/MapUtil
 import { getSponsorCountry } from '../../../../services/LocalStorage';
 import { createWorkOrderasync } from '../../../../services/CreateWoService';
 import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
 
@@ -101,7 +102,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const [TechnicianModalVisible, setTechnicianModalVisible] =
         useState(false);
     const [techName, setTechName] = useState('');
-    const [techId, setTechId] = useState('');
+    const [techCode, setTechCode] = useState('');
     const [techPhone, setTechPhone] = useState('');
       const [DeleteTagModalVisible, setDeleteTagModalVisible] =
         useState(false);
@@ -322,17 +323,20 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     }
 
   const deleteTechFormDetails = async () => {
-    const deletedTech = WoTechinicians.filter(item => item.technician_id != techId);
+    const deletedTech = WoTechinicians.filter(item => item.technician_code != techCode);
     setWoTechinicians(deletedTech);
     setTechnicianModalVisible(false);
+    await deleteWoAssignment(techCode, MathTruncStringHandler(sono));
     const remainingTechCodes = deletedTech.map(item => item?.technician_code);
+    const existingUuid = await getUUidBasedOnId('work_order', 'work_order_id', MathTruncStringHandler(sono));
+    await pruneTechnicianCodesInPendingTransactions(existingUuid, remainingTechCodes);
     await saveTechChangesToApi(remainingTechCodes);
   };
 
     const handleTechnicianModal = (item) => {
         setTechnicianModalVisible(true);
         setTechName(item?.name);
-        setTechId(item?.technician_id);
+        setTechCode(item?.technician_code);
         setTechPhone(item?.phone);
     }
 
@@ -510,8 +514,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   }, [saveTechChangesToApi]);
 
   const handleAllTechnicians = () => {
-    const currentTechCodes = Array.isArray(TechData)
-      ? [...new Set(TechData.map(t => t.technician_code))]
+    const currentTechCodes = Array.isArray(WoTechinicians)
+      ? [...new Set(WoTechinicians.map(t => t.technician_code))]
       : [];
 
     SubNavigation({
@@ -907,7 +911,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     // paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
-                    <View key={item?.technician_id} style={WoDetailsStyles.techsView}>
+                    <View key={item?.technician_code} style={WoDetailsStyles.techsView}>
                       <Pressable
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
@@ -985,7 +989,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           props3={TechnicianModalVisible}
           technicianName={techName}
           techItem={WoTechinicians}
-          selectedId={techId}
+          selectedId={techCode}
           woId={sono}
           Phone={techPhone}
         />)}
