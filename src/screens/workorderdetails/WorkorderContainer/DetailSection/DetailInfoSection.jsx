@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback } from 'react';
+import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert } from 'react-native';
 import {
     Collapse,
@@ -45,12 +45,20 @@ import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
+import { getSponsorCountry } from '../../../../services/LocalStorage';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
   if(!assignmentId)return null;
   
   const { fontSize, iconSize } = useFontSize();
+  const [callingCode, setCallingCode] = useState('');
+
+  useEffect(() => {
+    getSponsorCountry().then(sponsorCountry => {
+      if (sponsorCountry?.callingCode) setCallingCode(sponsorCountry.callingCode);
+    });
+  }, []);
   const [WoTechinicians, setWoTechinicians,] = useState([]);
   const woDetails = useWorkOrderListStore(
     (state) => state.workOrdersById[assignmentId],
@@ -220,7 +228,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   }
 
     const phoneLink = () => {
-        Linking.openURL(`tel:${customerData?.phone}`,);
+        const phone = customerData?.phone;
+        const prefix = callingCode ? `+${callingCode}` : '';
+        Linking.openURL(`tel:${prefix}${phone}`);
     }
     const mapUrlHandler = () => {
         Linking.openURL(mapUrl)
@@ -569,7 +579,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   <View  style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.phone
-                        ? `${customerData?.phone.replace(
+                        ? `${callingCode ? `+${callingCode} ` : ''}${customerData?.phone.replace(
                           /(\d{3})(\d{3})(\d{4})/,
                           (_, areaCode, prefix, lineNumber) =>
                             `${areaCode}-${prefix}-${lineNumber}`,

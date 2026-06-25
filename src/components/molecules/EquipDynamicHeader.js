@@ -7,6 +7,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import RNShare from 'react-native-share';
 import {
   FontsValues,
   FontsFamily,
@@ -40,6 +41,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import useEquipInfoStore from '../../screens/equipment/info/EquipInfoStore';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
+import ShareIcon from '../../assets/Images/share.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -47,9 +49,20 @@ import {MathTruncHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
-import { scale } from '../../utils/Responsive';
+import { scale, moderateScale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 
+
+function sortObjectKeys(obj) {
+  if (Array.isArray(obj)) return obj.map(sortObjectKeys);
+  if (obj && typeof obj === 'object') {
+    return Object.keys(obj).sort().reduce((acc, key) => {
+      acc[key] = sortObjectKeys(obj[key]);
+      return acc;
+    }, {});
+  }
+  return obj;
+}
 
 const EquipDynamicHeader = ({
   route,
@@ -89,7 +102,7 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const isRecordingRef = useRef(false);
 
 
-  useIsConnected();
+  const isConnected = useIsConnected();
 
   const orientation = HandleModeChange();
 
@@ -265,6 +278,28 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
         setvideoModalVisible(false);
         setSelectedDocPickerModalVisible(false);
     stopRecordingHandler()
+  };
+
+  const handleShare = async () => {
+    try {
+      const equipObj = route?.params?.equipObj;
+      const formattedData = JSON.stringify(sortObjectKeys(equipObj), null, 2);
+      const note = equipObj?.note ?? 'equipment';
+      const unitRef = equipObj?.unit_reference ?? 'info';
+      const name = note.replace(/\s+/g, '_');
+      const fileName = `${name}_${unitRef}.txt`;
+      const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+      await RNFS.writeFile(filePath, formattedData, 'utf8');
+      await RNShare.open({
+        url: `file://${filePath}`,
+        type: 'text/plain',
+        filename: fileName,
+        failOnCancel: false,
+      });
+    } catch (error) {
+      console.error(error);
+      Alert.alert('Error', 'Failed to share data.');
+    }
   };
 
   const handleBackButton = () => {
@@ -515,14 +550,19 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <Pressable
-                    testID={equipment_test_ids.equipment_edit}
-                    accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_edit}
-                    onPress={handleCreateButton}
-                    style={styles.rightIcon}>
-                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
+                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                    <Pressable
+                      testID={equipment_test_ids.equipment_edit}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_edit}
+                      onPress={handleCreateButton}
+                      style={styles.rightIcon}>
+                      <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                    <Pressable onPress={isConnected && handleShare} disabled={!isConnected}>
+                      <ShareIcon width={iconSizeValue} height={iconSizeValue} style={{opacity: isConnected ? 1 : 0.4}} />
+                    </Pressable>
+                  </View>
                 )
               )}
             </View>
@@ -672,10 +712,9 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: 30,
     justifyContent: 'center',
+    alignItems: 'center',
     // backgroundColor:'blue'
-    // alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
@@ -709,7 +748,8 @@ const styles = StyleSheet.create({
     alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-     paddingHorizontal: scale(4),
+     paddingLeft: scale(4),
+     paddingRight: moderateScale(12),
     //  backgroundColor:'red',
     marginTop: 1,
   }),

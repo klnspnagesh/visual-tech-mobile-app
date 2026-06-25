@@ -70,7 +70,10 @@ const WoStatusUpdateModal = ({
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const [containerHeight, setContainerHeight] = useState(0);
+  // Heights of fixed sections — measured once via onLayout, no circular dependency.
+  const [headerH, setHeaderH] = useState(0);
+  const [buttonsH, setButtonsH] = useState(0);
+  const [searchBarH, setSearchBarH] = useState(0);
   const [search, setSearch] = useState('');
   const [filteredStatus, setFilteredStatus] = useState([]);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -90,23 +93,33 @@ const WoStatusUpdateModal = ({
     };
   }, []);
 
-  const {width: screenWidth} = useWindowDimensions();
-  const ITEM_WIDTH = 120;
-  const ITEM_MARGIN = 10;
-  const numColumns = Math.floor(screenWidth / (ITEM_WIDTH + ITEM_MARGIN * 5));
+  const {width: screenWidth, height: screenHeight} = useWindowDimensions();
+  let orientation = HandleModeChange();
+  const isPortrait = orientation !== Varaitions.LANDSCAPE;
+  const shortSide = Math.min(screenWidth, screenHeight);
+  const longSide = Math.max(screenWidth, screenHeight);
+  // landscapeWidth uses longSide so numColumns is correct even during the brief window
+  // where HandleModeChange fires before useWindowDimensions updates (avoids 2-col iPhone landscape).
+  // Use longSide/shortSide for responsive width — they update immediately on rotation,
+  // unlike screenWidth which lags behind HandleModeChange() causing layout issues.
+  const responsiveWidth = isPortrait ? shortSide : longSide;
+  const modalContentWidth = responsiveWidth * 0.95;
+  // Search bar is width:'95%' centered → left edge at modalContentWidth * 0.025 from modal left.
+  // Shift FlatList right by the same amount so items align with the search bar.
+  const flatListMarginLeft = modalContentWidth * 0.025;
+  // FlatList wrapper has marginLeft and marginRight, so actual available width is reduced.
+  const actualFlatListWidth = modalContentWidth - 2 * flatListMarginLeft;
+  // numColumns based on device type and orientation
+  // Phone: 2 cols (portrait) / 4 cols (landscape)
+  // Tablet: 3 cols (portrait) / 5 cols (landscape)
+  const isPhone = shortSide < 600;
+  const numColumns = isPhone
+    ? (isPortrait ? 2 : 4)
+    : (isPortrait ? 3 : 5);
+  const itemColumnWidth = actualFlatListWidth / numColumns;
   const flatListKey = `flatlist-${numColumns}`;
 
   const iconSizeValue = increaseIconSize(24, iconSize);
-
-  const handleLayout = e => {
-    const {height} = e.nativeEvent.layout;
-    if (height !== containerHeight) {
-      setContainerHeight(height);
-    }
-  };
-
-
-  let orientation = HandleModeChange();
 
   useEffect(() => {
     Keyboard.dismiss();
@@ -325,7 +338,7 @@ useEffect(() => {
   const renderStatusItem = ({ item }) => {
     return (
       <Pressable
-        style={styles.stauschangebtn}
+        style={[styles.stauschangebtn, {width: itemColumnWidth}]}
         onPress={() => handleStatusChange(item?.status, item?.color)}
         disabled={loading}
       >
@@ -338,12 +351,11 @@ useEffect(() => {
         />
         <Text
           style={{
-             width: 100,
+            flexShrink: 1,
             color: item?.color?.length > 0 ? item?.color : Colors.STATUS_DEFAULT_COLOR,
             fontFamily: FontsFamily.SOFIAPROMEDIUM,
             fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-            flexWrap: 'wrap'
-            // flexShrink: 1,
+            flexWrap: 'wrap',
           }}
         >
           {item?.status}
@@ -398,10 +410,27 @@ useEffect(() => {
   const isChangeStatusDisabled = filteredStatus.length === 0 || loading;
 
 
-  const isPortrait = orientation !== Varaitions.LANDSCAPE;
   // Only un-center (let the modal move up) on iOS landscape while the keyboard is visible
-  const isIosLandscape = Platform.OS === 'ios' && !isPortrait && keyboardHeight > 0;
+  const isIosLandscape = Platform.OS === 'ios' && !isPortrait && keyboardHeight > 50;
   const modalBottomOffset = isPortrait ? keyboardHeight : 0;
+
+  // Cap at a reasonable maximum so the modal doesn't dwarf content on large iPads.
+  // Reduce max height when keyboard is visible to keep search bar in view.
+  const keyboardAdjustment = keyboardHeight > 50 ? keyboardHeight : 0;
+  const modalMaxHeight = isPortrait
+    ? Math.max(100, Math.min(longSide * 0.80 - keyboardAdjustment, 750))
+    : Math.min(shortSide * 0.85, 700);
+
+  // Compute modal height synchronously from estimated row count — no async callbacks,
+  // no race conditions after orientation changes.
+  // modalPadding = statusupdatemodalView paddingVertical:5 * 2 = 10
+  const fixedOverhead = headerH > 0 && buttonsH > 0
+    ? headerH + buttonsH + searchBarH + 10
+    : 190; // conservative fallback for first render before onLayout fires
+  const ESTIMATED_ROW_HEIGHT = 30; // logical pts; matches actual item height, prevents crop and blank space
+  const numRows = Math.ceil(Math.max(filteredStatus.length, 1) / numColumns);
+  const estimatedListH = numRows * ESTIMATED_ROW_HEIGHT + 16; // +16 for paddingVertical:8
+  const modalHeight = Math.min(estimatedListH + fixedOverhead, modalMaxHeight);
   return (
     <>
       <Modal
@@ -413,62 +442,59 @@ useEffect(() => {
         <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
-              <View style={styles.statusupdatemodalView(orientation)}>
-                <WoStatusModalHeader
-                  fontSize={fontSize}
-                  iconSizeValue={iconSizeValue}
-                  onClose={handleCloseModal}
-                />
-                <View
-                  onLayout={handleLayout}
-                  style={{
-                    maxHeight:
-                      orientation === Varaitions.LANDSCAPE ? '70%' : '85%',
-                    height: 'auto',
-                  }}>
+              <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
+                <View onLayout={e => setHeaderH(e.nativeEvent.layout.height)}>
+                  <WoStatusModalHeader
+                    fontSize={fontSize}
+                    iconSizeValue={iconSizeValue}
+                    onClose={handleCloseModal}
+                  />
+                </View>
+                <View style={{flex: 1, minHeight: 0}}>
                   {allStatus?.length > 10 &&
-                    <Search
-                      onChangeText={text => searchFilterFunction(text)}
-                      placeholder={Strings.SEARCH}
-                      value={search}
-                      borderWidth={1}
-                      borderColor={Colors.gray4}
-                      elevation={5}
-                      width={SearchDimensions.WIDTH95}
-                      height={SearchDimensions.HEIGHT}
-                      backgroundColor={Colors.white}
-                      inputStyle={styles.searchInputStyle}
-                      borderBottomWidth={4}
-                      borderBottomColor={Colors.shadowColor}
-                      isIconVisible={true}
-                    />
+                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)}>
+                      <Search
+                        onChangeText={text => searchFilterFunction(text)}
+                        placeholder={Strings.SEARCH}
+                        value={search}
+                        borderWidth={1}
+                        borderColor={Colors.gray4}
+                        elevation={5}
+                        width={SearchDimensions.WIDTH95}
+                        height={SearchDimensions.HEIGHT}
+                        backgroundColor={Colors.white}
+                        inputStyle={styles.searchInputStyle}
+                        borderBottomWidth={4}
+                        borderBottomColor={Colors.shadowColor}
+                        isIconVisible={true}
+                      />
+                    </View>
                   }
-                  <View style={{ flexShrink: 1 }}>
+                  <View style={{flex: 1, marginLeft: flatListMarginLeft, marginRight: flatListMarginLeft}}>
                     <FlatList
                       key={flatListKey}
                       data={filteredStatus}
                       numColumns={numColumns}
                       keyExtractor={(item, index) => index.toString()}
                       renderItem={renderStatusItem}
+                      initialNumToRender={filteredStatus.length || 20}
+                      style={{flex: 1}}
                       contentContainerStyle={{
-                        paddingBottom: 16,
-                        flexGrow: 1,
-                        justifyContent: 'center',
-                        alignItems: 'center',
+                        paddingVertical: 8,
                       }}
                       ListEmptyComponent={renderEmptyList}
                     />
-                  <WoStatusBottomButtons
-                  fontSize={fontSize}
-                  loading={loading}
-                  onCancel={handleCloseModal}
-                  onChangeStatus={() => handleChangeStatusFun(statusUpdagte, true)}
-                  disabled={isChangeStatusDisabled}
-                />
-                    </View>
-
                   </View>
-
+                </View>
+                <View onLayout={e => setButtonsH(e.nativeEvent.layout.height)}>
+                  <WoStatusBottomButtons
+                    fontSize={fontSize}
+                    loading={loading}
+                    onCancel={handleCloseModal}
+                    onChangeStatus={() => handleChangeStatusFun(statusUpdagte, true)}
+                    disabled={isChangeStatusDisabled}
+                  />
+                </View>
               </View>
             </TouchableWithoutFeedback>
           </View>
@@ -501,8 +527,6 @@ const styles = StyleSheet.create({
   statusupdatemodalView: () => ({
     backgroundColor: Colors.white,
     shadowColor: Colors.shadow,
-    height: 'auto',
-    maxHeight: '90%',
     paddingVertical: 5,
     width: '95%',
     borderRadius: 5,
@@ -526,8 +550,9 @@ const styles = StyleSheet.create({
   fixedBottomButtons: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
-    alignItems:alignProps.ITEMSCENTER,
-    gap:scale(10)
+    alignItems: alignProps.ITEMSCENTER,
+    gap: scale(10),
+    paddingVertical: 8,
   },
   actionButton: {
     width: 145,
@@ -570,9 +595,11 @@ noDataFoundView: {
   justifyContent: 'center',
   alignItems: 'center',
   width: '100%',
+  paddingHorizontal: 20,
 },
   noDataText: {
-    textAlign:'center',
-    fontFamily:FontsFamily.SOFIAPROREGULAR
+    textAlign: 'center',
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: increaseFontSize(FontsValues.SMALL, 0),
   },
 });

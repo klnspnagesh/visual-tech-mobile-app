@@ -18,13 +18,13 @@ import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
   NOTE_DUPLICATE_ID_WARNING,
+  NOTE_EMPTY_CONTENT_WARNING,
   NOTE_STRUCTURE_WARNING,
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
-  WINDOWWIDTH,
   WORK_ORDER_DETAILS,
   action,
   createworkorderUI_keys,
@@ -89,10 +89,13 @@ import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents
 
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ListIcon from '../../../../assets/Images/list.svg';
+import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import LocationIcon from '../../../../assets/Images/location.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
+import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
@@ -103,7 +106,7 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
-import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds } from '../../../../services/NotesService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -314,10 +317,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     };
   }, [showWorkOrderSectionsHandle]);
 
-  const title =
-    (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
-      ? 'Create Work Order'
-      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
+  const isAddOrDuplicate = route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE;
+  const title = isAddOrDuplicate ? 'Create Work Order' : '';
+  const woDisplayName = !isAddOrDuplicate
+    ? (route?.params?.woName ? route?.params?.woName : 'Work Order')
+    : '';
+  const woNumber = !isAddOrDuplicate
+    ? `#${route?.params?.interfacenumber ? route?.params?.interfacenumber : route?.params?.sono}`
+    : '';
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -1513,6 +1520,20 @@ const handleChangeText = (value, item) => {
         return;
       }
 
+
+      if (
+        hasEmptyNoteContent({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_EMPTY_CONTENT_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
       const isWoEdit =
         route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
       const previousWoColumns = isWoEdit
@@ -2702,13 +2723,9 @@ const locationIcon = () => {
         left: 12,
         right: 12,
       }}>
-      <Icon
-        name={'location-outline'}
-        size={increaseIconSize(
-          IconSizes.SEMISMALL,
-          iconSize,
-        )}
-        color={'black'}
+      <LocationIcon
+        width={20}
+        height={20}
       />
     </Pressable>
   );
@@ -2716,13 +2733,9 @@ const locationIcon = () => {
 
   const dateIcon = () => {
     return (
-      <Icon
-        name={'calendar'}
-        size={increaseIconSize(
-          IconSizes.LITTLESMALL,
-          iconSize,
-        )}
-        color={'gray'}
+      <CalendarIcon
+        width={20}
+        height={20}
       />
     )
   }
@@ -2916,7 +2929,14 @@ const locationIcon = () => {
             <Pressable
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}>
-              <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+              {isAddOrDuplicate ? (
+                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+              ) : (
+                <View style={{flexDirection: 'row', alignItems: 'center', maxWidth: (dynamicDeviceWidth * 70) / 100, justifyContent: 'center'}}>
+                  <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 1, width: undefined, textAlign: 'right'}]} numberOfLines={1}>{woDisplayName}</Text>
+                  <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 0, width: undefined, textAlign: 'left'}]}> {woNumber}</Text>
+                </View>
+              )}
             </Pressable>
           </View>
 
@@ -3930,6 +3950,7 @@ const locationIcon = () => {
           showMessage={noteWarningMessage}
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
+          primaryButtonIcon={CheckRing}
           handleMessageModal={() => setNoteFormatWarning(false)}
         />
       )}
