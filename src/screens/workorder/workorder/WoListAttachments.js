@@ -305,7 +305,7 @@ const showPdfFun = async (attachObj, realIndex) => {
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: currentItem?.attachment_name || currentItem?.filename || '',
+          fileName: currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name || '',
           filePath: currentItem?.original_file_path || currentItem?.original_path_url || currentItem?.path_url,
           action: 'view',
         },
