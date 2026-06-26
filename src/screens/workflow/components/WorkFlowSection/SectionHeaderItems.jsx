@@ -254,6 +254,9 @@ const compactEquipmentMeta = [
 
     return (
         <View
+            testID="workflow-card"
+            accessible={true}
+            accessibilityLabel={"workflow-card"}
             style={styles.sectionHeaderContainerStyles(
                 isCollapsed,
                 isStickyCompact,

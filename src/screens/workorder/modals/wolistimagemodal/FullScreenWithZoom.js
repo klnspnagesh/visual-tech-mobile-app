@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
 } from "react-native";
+import Icon from 'react-native-vector-icons/Ionicons';
  
 import {
   Gesture,
@@ -19,6 +20,7 @@ import Animated, {
   withSpring,
   withTiming,
   runOnJS,
+  useDerivedValue,
 } from "react-native-reanimated";
  
 const FullScreenWithZoom = ({ route, navigation }) => {
@@ -111,7 +113,20 @@ const FullScreenWithZoom = ({ route, navigation }) => {
     });
  
   const composed = Gesture.Simultaneous(pinch, pan, doubleTap, swipeDown);
- 
+
+  const isZoomed = useDerivedValue(() => scale.value > 1.05);
+
+  const resetView = useCallback(() => {
+    scale.value = withSpring(1);
+    translateX.value = withSpring(0);
+    translateY.value = withSpring(0);
+  }, []);
+
+  const resetButtonStyle = useAnimatedStyle(() => ({
+    opacity: withTiming(isZoomed.value ? 1 : 0, { duration: 200 }),
+    pointerEvents: isZoomed.value ? "auto" : "none",
+  }));
+
   const imageStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: translateX.value },
@@ -141,6 +156,13 @@ const FullScreenWithZoom = ({ route, navigation }) => {
 >
 <Text style={styles.closeText}>✕</Text>
 </TouchableOpacity>
+
+        <Animated.View style={[styles.resetButton, resetButtonStyle]} pointerEvents="box-none">
+          <TouchableOpacity onPress={resetView} style={styles.resetTouchable}>
+            <Icon name="refresh" size={18} color="white" />
+            <Text style={styles.resetText}>Reset</Text>
+          </TouchableOpacity>
+        </Animated.View>
 </View>
 </GestureHandlerRootView>
   );
@@ -172,5 +194,27 @@ const styles = StyleSheet.create({
     flex: 1,
     width: "100%",
     height: "100%",
+  },
+  resetButton: {
+    position: "absolute",
+    bottom: 40,
+    alignSelf: "center",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  resetTouchable: {
+    backgroundColor: "rgba(0,0,0,0.6)",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  resetText: {
+    color: "white",
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

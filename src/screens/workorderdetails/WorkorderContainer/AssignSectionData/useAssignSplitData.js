@@ -48,9 +48,16 @@ export const useAssignmentEquipment = (assignmentId) => {
   );
   return useMemo(() => {
     if (!equipmentIds || !equipmentsById) return [];
+    const seen = new Set();
     return equipmentIds
       .map(equipmentId => equipmentsById[equipmentId])
-      .filter(equipment => equipment !== undefined);
+      .filter(equipment => {
+        if (equipment === undefined) return false;
+        const key = String(equipment.equipment_id).replace(/\.0+$/, '');
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
   }, [equipmentIds, equipmentsById]);
 }
 

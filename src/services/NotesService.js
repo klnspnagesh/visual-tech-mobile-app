@@ -786,6 +786,21 @@ export const hasDuplicateNoteSubReferenceIds = values => {
   return false;
 };
 
+export const hasEmptyNoteContent = values => {
+  if (!values) return false;
+  for (const column of Object.keys(WO_COLUMN_NOTE_TYPE_MAP)) {
+    const value = values[column];
+    if (!value || typeof value !== 'string') continue;
+    // [<id> <quote><text><quote> ...rest... ] — capture the inside-quotes text.
+    const entryRe = /\[[^\s\]]+\s+(['"])([^'"]*)\1[^[\]]*\]/g;
+    let m;
+    while ((m = entryRe.exec(value)) !== null) {
+      if (m[2].trim() === '') return true;
+    }
+  }
+  return false;
+};
+
 // Extracts the raw "[<subRefId> ... ]" entry for a sub_reference_id from a WO column
 // value (up to the first closing bracket), or '' if no such entry exists.
 const extractWoColumnEntryBySubRef = (columnValue, subReferenceId) => {
