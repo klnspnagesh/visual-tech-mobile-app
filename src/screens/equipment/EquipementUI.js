@@ -2297,7 +2297,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
             <View style={Workorderstyles.newViewTop}>
               {GalleryExpanded && (
                 <View style={Workorderstyles.imagesView}>
-                  {galleryAttachments?.map((data, index) => (console.log(data,'uhuhbufbhujrhfb'),
+                  {galleryAttachments?.map((data, index) => (
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
                       <Pressable
                         onPress={() => NavigateToImage(data, index)}
