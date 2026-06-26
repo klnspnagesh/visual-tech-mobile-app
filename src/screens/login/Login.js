@@ -17,6 +17,7 @@ import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -218,7 +219,12 @@ const Login = ({ navigation }) => {
       // Fetch and sync all attachments for sponsor (background task)
       InteractionManager.runAfterInteractions(async () => {
         if (sponsorId) {
-          await syncAllAttachmentsAfterLogin(sponsorId).catch(() => {});
+          const result = await syncAllAttachmentsAfterLogin(sponsorId).catch(() => ({ success: false, attachments: [] }));
+          // Store API attachments in Zustand for instant display (with online URLs)
+          if (result?.success && Array.isArray(result.attachments)) {
+            useWorkOrderListStore.getState().setAttachmentsFromApi(result.attachments);
+            console.log('[LOGIN] Stored', result.attachments.length, 'attachments in store for instant display');
+          }
         }
       });
 

@@ -797,7 +797,7 @@ export const insertAttachment = async (
             `;
 
             const values = [
-              attachmentData?.attachment_id,
+              attachmentData?.id || attachmentData?.attachment_id,
               path_url,
               original_path_url,
               thumbnail_url,
@@ -1225,6 +1225,137 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
          );
        });
      });
+};
+
+/**
+ * Update attachment with cached SAS URL (for offline viewing)
+ */
+export const updateAttachmentSasUrl = async (attachmentId, sasUrl) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE attachment SET original_path_url = ? WHERE id = ?',
+        [sasUrl, MathTruncHandler(attachmentId)],
+        (_, result) => resolve(result),
+        (_, error) => reject(error)
+      );
+    });
+  });
+};
+
+/**
+ * Batch insert attachment links in a single transaction for speed
+ */
+export const batchInsertAttachmentLinks = async (links) => {
+  return new Promise((resolve, reject) => {
+    if (!Array.isArray(links) || links.length === 0) {
+      resolve(0);
+      return;
+    }
+
+    let inserted = 0;
+    db.transaction(tx => {
+      links.forEach(link => {
+        try {
+          const insertQuery = `
+            INSERT OR IGNORE INTO attachment_link (
+              attachment_link_id,
+              sponsor_id,
+              reference_id,
+              reference_type,
+              attachment_id,
+              is_primary,
+              created_by,
+              created_date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `;
+
+          const values = [
+            link?.attachment_link_id,
+            link?.sponsor_id,
+            link?.reference_id,
+            link?.reference_type,
+            link?.attachment_id,
+            link?.is_primary || link?.primary,
+            link?.created_by,
+            link?.created_date,
+          ];
+
+          tx.executeSql(insertQuery, values, (_, result) => {
+            inserted += result?.rowsAffected || 1;
+          });
+        } catch (err) {
+          console.error('[BATCH] Error preparing link insert for', link?.attachment_link_id);
+        }
+      });
+    }, (error) => {
+      reject(error);
+    }, () => {
+      // Transaction success callback
+      resolve(inserted);
+    });
+  });
+};
+
+/**
+ * Batch insert attachments in a single transaction for speed
+ * Used after login to sync 900+ attachments quickly
+ */
+export const batchInsertAttachments = async (attachments) => {
+  return new Promise((resolve, reject) => {
+    if (!Array.isArray(attachments) || attachments.length === 0) {
+      resolve(0);
+      return;
+    }
+
+    let inserted = 0;
+    db.transaction(tx => {
+      attachments.forEach(att => {
+        try {
+          const insertQuery = `
+            INSERT OR IGNORE INTO attachment (
+              id,
+              path_url,
+              original_path_url,
+              thumbnail_url,
+              type,
+              file_name,
+              file_type,
+              work_order_id,
+              reference_id,
+              reference_type,
+              created_date
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `;
+
+          const values = [
+            att?.id || att?.attachment_id,
+            att.path_url,
+            att.original_path_url,
+            att.thumbnail_url,
+            att?.file_type,
+            att?.filename || att?.file_name,
+            att?.file_type,
+            att?.work_order_id,
+            att?.reference_id,
+            att?.reference_type,
+            att?.created_date,
+          ];
+
+          tx.executeSql(insertQuery, values, (_, result) => {
+            inserted += result?.rowsAffected || 1;
+          });
+        } catch (err) {
+          console.error('[BATCH] Error preparing insert for', att?.id);
+        }
+      });
+    }, (error) => {
+      reject(error);
+    }, () => {
+      // Transaction success callback — return inserted count
+      resolve(inserted);
+    });
+  });
 };
 
 export default insertattachmentlistFn;

@@ -1,3 +1,5 @@
+console.log('[INIT] AttachmentServices.js loading...');
+
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Environment from "../config/Environment";
 import { ACCEPT, APIMETHODS, CONTENT_TYPE, FULL_UPLOAD_TIMEOUT_MS, imagequality, notesTagsTypes, Req_Failed_Status, tableName, transactionType } from "../utils/constants";
@@ -14,14 +16,53 @@ import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/Workf
 import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
 import RNFS from 'react-native-fs';
-import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink } from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import { insertAttachment, insertAttachmentLink, insertOrUpdateAttachment, updateAttachment, updateAttachmentByUuid, updateAttachmentLinkByAttachmentId, updateAttachmentLink, batchInsertAttachments, batchInsertAttachmentLinks } from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import moment from 'moment';
 import { saveLoginTimeStampAsync } from './LocalStorage';
 import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from './LocalDeviceStorage';
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import RNBackgroundDownloader from '@kesha-antonov/react-native-background-downloader';
+import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+let RNBackgroundDownloader = null;
+try {
+  const module = require('@kesha-antonov/react-native-background-downloader');
+  RNBackgroundDownloader = module.default || module;
+  console.log('[DOWNLOAD] RNBackgroundDownloader module loaded:', typeof RNBackgroundDownloader);
+  console.log('[DOWNLOAD] Module keys:', Object.keys(RNBackgroundDownloader || {}).sort());
+  console.log('[DOWNLOAD] Module structure:', JSON.stringify({
+    hasCreateDownloadTask: typeof RNBackgroundDownloader?.createDownloadTask,
+    hasAddEventListener: typeof RNBackgroundDownloader?.addEventListener,
+    hasOn: typeof RNBackgroundDownloader?.on,
+    hasSetEventListener: typeof RNBackgroundDownloader?.setEventListener,
+    hasGetExistingDownloadTasks: typeof RNBackgroundDownloader?.getExistingDownloadTasks,
+  }));
+
+  // Try setConfig to enable proper error handling and logging
+  if (typeof RNBackgroundDownloader.setConfig === 'function') {
+    console.log('[DOWNLOAD] ✓ Calling setConfig');
+    try {
+      RNBackgroundDownloader.setConfig({
+        enableLogging: true,
+        maxConcurrentDownloads: 5,
+        allowedInMetered: true,
+        allowedInRoaming: true,
+        // Hide notification when downloads complete
+        notificationTitle: '',
+        notificationDescription: '',
+        showNotification: false,
+      });
+    } catch (err) {
+      console.warn('[DOWNLOAD] setConfig error:', err.message);
+    }
+  }
+
+  // Note: completeHandler(taskId) marks a task as complete - it expects a task ID string
+  // We'll call it after checking getExistingDownloadTasks
+  console.log('[DOWNLOAD] ✓ Module ready for download operations');
+} catch (e) {
+  console.error('[DOWNLOAD] ❌ Failed to load RNBackgroundDownloader:', e.message);
+}
 
 // Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
 // Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
@@ -105,7 +146,8 @@ export const getAllAttachmentsByTechId = async (sponsorId) => {
 let syncInProgress = false;
 
 /**
- * Sync all attachments after login: fetch via unified API and store in local DB
+ * FAST: Fetch attachments from API and return immediately with online URLs
+ * Does NOT block on DB inserts or downloads — those happen in background
  */
 export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
   if (syncInProgress) return { success: false, attachments: [] };
@@ -116,33 +158,76 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
       return { success: false, attachments: [] };
     }
 
+    // FAST: Fetch from API only (5 seconds)
+    console.log('[SYNC] Starting API fetch for attachments...');
+    const apiStartTime = Date.now();
     const response = await getAllAttachmentsByTechId(sponsorId);
-    const resultArr = Array.isArray(response) ? response : [];
+    const apiDuration = Date.now() - apiStartTime;
 
+    const resultArr = Array.isArray(response) ? response : [];
     const attachmentData = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
     const linkData = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-    if (linkData.length > 0) {
-      console.log('[SYNC] Link sample:', JSON.stringify(linkData[0]));
-    }
+    console.log('[SYNC] API fetch complete in', apiDuration, 'ms');
 
-    // Store in local DB
-    if (attachmentData.length > 0) {
-      for (const link of linkData) {
-        await insertAttachmentLink(link).catch(() => {});
+    // Enrich attachments with reference_id BEFORE returning to store
+    // so filtering by woId works immediately
+    const enrichmentStats = { withLink: 0, withoutLink: 0, missingReference: 0 };
+    const enrichedAttachments = attachmentData.map(attachment => {
+      const truncatedId = MathTruncHandler(attachment.id);
+      const primaryLink = linkData.find(
+        link => MathTruncHandler(link.attachment_id) === truncatedId && (link.is_primary === 1 || link.primary === 1)
+      );
+
+      const enrichedAtt = {
+        ...attachment,
+        reference_id: primaryLink?.reference_id ?? attachment.reference_id,
+        reference_type: primaryLink?.reference_type ?? attachment.reference_type,
+        work_order_id: primaryLink?.work_order_id ?? attachment.work_order_id,
+      };
+
+      // Track enrichment success
+      if (primaryLink) {
+        enrichmentStats.withLink++;
+      } else {
+        enrichmentStats.withoutLink++;
+      }
+      if (!enrichedAtt.reference_id) {
+        enrichmentStats.missingReference++;
+        if (enrichmentStats.missingReference <= 5) {
+          console.warn(`[SYNC] ⚠️ Attachment ${attachment.id} has NO reference_id - won't show in any workorder`);
+        }
       }
 
-      for (const attachment of attachmentData) {
-        await insertAttachment(attachment, attachment.path_url, null, attachment.thumbnail_url)
-          .catch(() => {});
-      }
+      return enrichedAtt;
+    });
 
-      // Queue attachments for background download
-      queueAttachmentsForDownload(attachmentData).catch(() => {});
+    console.log('[SYNC] Enrichment complete:', enrichmentStats, '- Enriched', enrichedAttachments.length, 'attachments');
+
+    // START DOWNLOADS IMMEDIATELY with API URLs (don't wait for DB/SAS)
+    // This is the key to fast download start: queue before background sync
+    if (enrichedAttachments.length > 0) {
+      console.log('[SYNC] 🚀 STARTING DOWNLOADS IMMEDIATELY with API URLs...');
+      const queueStartTime = Date.now();
+
+      // Queue downloads with current API URLs (may not have SAS yet)
+      queueAttachmentsForDownload(enrichedAttachments).catch((err) => {
+        console.error('[SYNC] Error queuing downloads:', err);
+      });
+
+      const queueDuration = Date.now() - queueStartTime;
+      console.log('[SYNC] Downloads queued in', queueDuration, 'ms');
+
+      // THEN do DB + SAS in background (non-blocking, doesn't delay downloads)
+      _syncToDbAndQueueDownloadsInBackground(enrichedAttachments, linkData).catch((err) => {
+        console.error('[SYNC] Background sync error:', err);
+      });
     }
 
-    return { success: true, attachments: attachmentData };
+    console.log('[SYNC] ✅ Returning to store immediately, downloads already queued!');
+    return { success: true, attachments: enrichedAttachments };
   } catch (error) {
+    console.error('[SYNC] Error in syncAllAttachmentsAfterLogin:', error);
     return { success: false, attachments: [] };
   } finally {
     syncInProgress = false;
@@ -150,73 +235,440 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
 };
 
 /**
+ * BACKGROUND: Insert to DB and queue downloads (non-blocking)
+ * Called by syncAllAttachmentsAfterLogin but doesn't block its return
+ * Note: attachmentData already enriched with reference_id by caller
+ */
+const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) => {
+  const syncStartTime = Date.now();
+  try {
+    console.log('[SYNC-BG] Starting background DB insert and download queue');
+
+    if (linkData.length > 0) {
+      console.log('[SYNC-BG] Total links:', linkData.length);
+      console.log('[SYNC-BG] Link types:', [...new Set(linkData.map(l => l.reference_type))]);
+    }
+
+    if (attachmentData.length > 0) {
+      console.log('[SYNC-BG] Total attachments:', attachmentData.length);
+
+      // Batch insert attachment links (faster than sequential)
+      const linksStartTime = Date.now();
+      const linksInserted = await batchInsertAttachmentLinks(linkData);
+      const linksDuration = Date.now() - linksStartTime;
+      console.log('[SYNC-BG] Inserted', linksInserted, 'attachment links in', linksDuration, 'ms');
+
+      // Attachments already enriched by caller, use directly
+      const enrichedAttachments = attachmentData;
+
+      // Batch insert enriched attachments (faster than sequential)
+      const insertStartTime = Date.now();
+      const inserted = await batchInsertAttachments(enrichedAttachments);
+      const insertDuration = Date.now() - insertStartTime;
+      console.log('[SYNC-BG] Inserted', inserted, 'attachments to local DB in', insertDuration, 'ms');
+
+      // NOTE: Downloads already queued with API URLs in main sync
+      // SAS URL caching will happen silently in background (see queueAttachmentsForDownload)
+      console.log('[SYNC-BG] Downloads queued. SAS URL caching will continue in background silently.');
+    }
+
+    const totalDuration = Date.now() - syncStartTime;
+    console.log('[SYNC-BG] Background sync complete. Total time:', totalDuration, 'ms');
+  } catch (error) {
+    console.error('[SYNC-BG] Error in background sync:', error);
+  }
+};
+
+/**
+ * Fetch SAS URLs in parallel in background (doesn't block display)
+ * Updates downloadQueue with authenticated URLs as they become available
+ */
+const _fetchSasUrlsInBackground = async (downloadQueue) => {
+  try {
+    console.log('[DOWNLOAD] Starting SAS URL fetch for', downloadQueue.length, 'attachments (storing in original_path_url)');
+
+    const db = require('../sqlDatabase/SqliteMainDb').default;
+    let stored = 0;
+
+    // Fetch SAS URLs in parallel batches of 10
+    const PARALLEL_BATCH = 10;
+    for (let i = 0; i < downloadQueue.length; i += PARALLEL_BATCH) {
+      const batch = downloadQueue.slice(i, i + PARALLEL_BATCH);
+
+      await Promise.all(
+        batch.map(async (item) => {
+          try {
+            if (item.initialUrl.includes('?sv=') || item.initialUrl.includes('&sv=')) {
+              // Already has SAS token
+              return;
+            }
+
+            const sasUrl = await getAttachmentSasUrlByPathUrl(item.attachment.path_url, item.attachment.id);
+            item.initialUrl = sasUrl; // Update with SAS-authenticated URL for download
+
+            // Store SAS URL in DB for offline access (only once during initial sync - no continuous refresh)
+            await db.transaction(async () => {
+              await db.executeSql(
+                'UPDATE attachment SET original_path_url = ? WHERE id = ?',
+                [sasUrl, item.attachment.id]
+              );
+              stored++;
+            });
+          } catch (err) {
+            console.warn('[DOWNLOAD] Could not fetch SAS URL for', item.attachment.id, ':', err.message);
+          }
+        })
+      );
+    }
+
+    console.log(`[DOWNLOAD] ✅ SAS fetch complete - stored ${stored} URLs in local DB (no continuous refresh needed)`);
+  } catch (error) {
+    console.error('[DOWNLOAD] Error in SAS fetch:', error);
+  }
+};
+
+/**
  * Queue attachments for background download using @kesha-antonov/react-native-background-downloader
+ * Uses batching to respect Android JobScheduler 150 job limit
  * Downloads happen in background; when complete, DB is updated with local file path
  * UI automatically switches from Azure URL to local file as downloads finish
+ * NOTE: SAS URLs are fetched in background in parallel, doesn't block queue
  */
 const queueAttachmentsForDownload = async (attachments) => {
   try {
+    if (!RNBackgroundDownloader) {
+      console.error('[DOWNLOAD] ❌ RNBackgroundDownloader is not available - native module not linked');
+      return;
+    }
+
+    if (typeof RNBackgroundDownloader.createDownloadTask !== 'function') {
+      console.error('[DOWNLOAD] ❌ RNBackgroundDownloader.createDownloadTask is not a function');
+      console.error('[DOWNLOAD] Available methods:', Object.keys(RNBackgroundDownloader));
+      return;
+    }
+
     if (!Array.isArray(attachments) || attachments.length === 0) {
       return;
     }
 
     const downloadQueue = [];
 
+    // Build queue for thumbnails + images (but NOT video originals)
+    // Strategy: Download thumbnails + images in background for offline
+    // Videos too large for background sync - download on-demand when user clicks
     for (const attachment of attachments) {
-      if (!attachment.path_url) continue;
-
-      const sasUrl = attachment.original_path_url || attachment.path_url;
-      if (!sasUrl) continue;
+      if (!attachment.path_url && !attachment.original_path_url) continue;
 
       const filename = attachment.filename || attachment.file_name || `attachment_${attachment.id}`;
       const sanitized = sanitizeDisplayName(filename);
-      const uniqueFilename = `${attachment.id}_${sanitized}`;
-      const localPath = `${RNFS.DocumentDirectoryPath}/${uniqueFilename}`;
 
-      const fileExists = await RNFS.exists(localPath).catch(() => false);
-      if (fileExists) {
-        await updateAttachmentLocalPath(attachment.id, localPath).catch(() => {});
-        continue;
-      }
+      // Queue THUMBNAIL download if available (all files - images & videos)
+      if (attachment.thumbnail_url) {
+        const thumbnailFilename = `${attachment.id}_thumb_${sanitized}`;
+        const thumbnailLocalPath = `${RNFS.DocumentDirectoryPath}/${thumbnailFilename}`;
 
-      downloadQueue.push({ attachment, sasUrl, filename, localPath });
-    }
-
-    if (downloadQueue.length === 0) return;
-
-    // Start background downloads
-    for (const { attachment, sasUrl, filename, localPath } of downloadQueue) {
-      try {
-        const safeUrl = sasUrl.replace(/ /g, '%20');
-        console.log('[DOWNLOAD] Queueing:', filename);
-
-        const downloadTask = RNBackgroundDownloader.download({
-          id: String(attachment.id),
-          url: safeUrl,
-          destination: localPath,
-          priority: 'high',
-        });
-
-        downloadTask
-          .begin((expectedBytes) => {
-            console.log(`[DOWNLOAD] Started: ${filename} (${expectedBytes} bytes)`);
-          })
-          .progress((percent) => {
-            console.log(`[DOWNLOAD] Progress ${filename}: ${percent}%`);
-          })
-          .done(async () => {
-            console.log('[DOWNLOAD] Completed:', filename);
-            await updateAttachmentLocalPath(attachment.id, localPath).catch(() => {});
-          })
-          .error((error) => {
-            console.error('[DOWNLOAD] Error downloading', filename, ':', error);
+        const thumbExists = await RNFS.exists(thumbnailLocalPath).catch(() => false);
+        if (!thumbExists) {
+          const thumbUrl = attachment.thumbnail_url;
+          console.log(`[DOWNLOAD] Queuing THUMBNAIL: ${filename}`);
+          downloadQueue.push({
+            attachment,
+            initialUrl: thumbUrl,
+            filename: thumbnailFilename,
+            localPath: thumbnailLocalPath,
+            type: 'thumbnail', // Mark as thumbnail for later DB update
           });
-      } catch (error) {
-        console.error('[DOWNLOAD] Error queuing', filename, ':', error);
+        }
+      }
+
+      // Queue ORIGINAL download (skip for videos - too large for background sync)
+      const isVideoFile = isVideo(attachment.file_type);
+      if (!isVideoFile) {
+        const originalFilename = `${attachment.id}_${sanitized}`;
+        const originalLocalPath = `${RNFS.DocumentDirectoryPath}/${originalFilename}`;
+
+        const fileExists = await RNFS.exists(originalLocalPath).catch(() => false);
+        if (fileExists) {
+          await updateAttachmentLocalPath(attachment.id, originalLocalPath).catch(() => {});
+          continue;
+        }
+
+        // Prefer SAS URL (authenticated) over plain path_url
+        // original_path_url should be set with SAS token by the time we get here
+        const initialUrl = attachment.original_path_url || attachment.path_url;
+        const hasSas = initialUrl?.includes('?sv=');
+        console.log(`[DOWNLOAD] Queuing ORIGINAL: ${filename}: hasSAS=${hasSas}, urlLength=${initialUrl?.length || 0}`);
+        downloadQueue.push({
+          attachment,
+          initialUrl,
+          filename: originalFilename,
+          localPath: originalLocalPath,
+          type: 'original', // Mark as original for later DB update
+        });
+      } else {
+        console.log(`[DOWNLOAD] SKIPPING VIDEO ORIGINAL: ${filename} (too large, will download on-demand)`);
       }
     }
+
+    // Fetch SAS URLs in parallel in background (don't block queue)
+    _fetchSasUrlsInBackground(downloadQueue).catch(err => {
+      console.error('[DOWNLOAD] Background SAS fetch error:', err);
+    });
+
+    if (downloadQueue.length === 0) {
+      console.log('[DOWNLOAD] All attachments already exist locally');
+      return;
+    }
+
+    console.log('[DOWNLOAD] Starting background downloads for', downloadQueue.length, 'files (batched to avoid JobScheduler limit)');
+
+    // Track active downloads for timeout detection - MUST BE DEFINED BEFORE QUEUEING
+    const activeDownloads = new Map(); // id -> { startTime, filename }
+
+    // Check existing tasks
+    try {
+      const existingTasks = await RNBackgroundDownloader.getExistingDownloadTasks();
+      console.log('[DOWNLOAD] Existing download tasks before queue:', existingTasks?.length || 0);
+    } catch (err) {
+      console.log('[DOWNLOAD] Could not get existing tasks');
+    }
+
+    // Batch queue: only queue 100 at a time to stay under JobScheduler limit (150 max)
+    // As downloads complete, we'll queue more
+    const BATCH_SIZE = 100;
+    let batchIndex = 0;
+    let totalQueued = 0;
+
+    const queueNextBatch = async () => {
+      const start = batchIndex * BATCH_SIZE;
+      const end = Math.min(start + BATCH_SIZE, downloadQueue.length);
+
+      if (start >= downloadQueue.length) {
+        console.log('[DOWNLOAD] ✅ All batches queued. Total:', totalQueued);
+        return;
+      }
+
+      console.log(`[DOWNLOAD] Queuing batch ${batchIndex + 1} (items ${start + 1}-${end})`);
+
+      for (let i = start; i < end; i++) {
+        const { attachment, initialUrl, filename, localPath, type } = downloadQueue[i];
+        try {
+          // Use initialUrl (will be updated with SAS token in background)
+          const downloadId = `attach_${attachment.id}_${type}`;
+
+          const hasSasToken = initialUrl?.includes('?sv=') || initialUrl?.includes('&sv=');
+          const config = {
+            id: downloadId,
+            url: initialUrl,  // Initial URL, SAS token will be added in background
+            destination: localPath,
+          };
+
+          const downloadTask = RNBackgroundDownloader.createDownloadTask(config);
+          if (i < 5) {
+            console.log(`[DOWNLOAD] Task [${i+1}] URL for ${filename}(${type}):`,
+              `\n  hasSAS=${hasSasToken}`,
+              `\n  url=${initialUrl?.substring(0, 80) || 'MISSING'}...`);
+          }
+          console.log(`[DOWNLOAD] Task created, hasBegin: ${typeof downloadTask?.begin}, hasStart: ${typeof downloadTask?.start}`);
+
+          if (downloadTask && typeof downloadTask.begin === 'function') {
+            const chainResult = downloadTask
+              .begin((_expectedBytes) => {
+                console.log(`[DOWNLOAD] ✓ Started: ${filename} (${type})`);
+                // Track download start time for timeout detection
+                activeDownloads.set(downloadId, { startTime: Date.now(), filename: `${filename} (${type})` });
+              })
+              .progress((percent) => {
+                if (percent % 25 === 0) {
+                  console.log(`[DOWNLOAD] ⏳ ${filename} (${type}): ${percent}%`);
+                }
+              })
+              .done(async () => {
+                console.log(`[DOWNLOAD] ✅ Completed: ${filename} (${type}) → ${localPath}`);
+                activeDownloads.delete(downloadId); // Remove from tracking
+                // Update DB with local file path after successful download
+                try {
+                  if (type === 'thumbnail') {
+                    // Update thumbnail path
+                    await updateAttachmentThumbnailPath(attachment.id, localPath);
+                    console.log(`[DOWNLOAD] 💾 Updated DB with thumbnail path for attachment ${attachment.id}`);
+                  } else if (type === 'original') {
+                    // Update original path
+                    await updateAttachmentLocalPath(attachment.id, localPath);
+                    console.log(`[DOWNLOAD] 💾 Updated DB with original path for attachment ${attachment.id}`);
+                  }
+                } catch (dbErr) {
+                  console.error(`[DOWNLOAD] Error updating DB for ${attachment.id}:`, dbErr.message);
+                }
+              })
+              .error((error) => {
+                let errorMsg = 'Unknown error';
+                if (error?.message) {
+                  errorMsg = error.message;
+                } else if (typeof error === 'string') {
+                  errorMsg = error;
+                } else if (error) {
+                  try {
+                    errorMsg = JSON.stringify(error);
+                  } catch (e) {
+                    errorMsg = String(error);
+                  }
+                }
+                activeDownloads.delete(downloadId); // Remove from tracking
+                // Log CRITICAL: First 10 errors, then sample every 50th
+                const errorCount = (window._downloadErrorCount || 0) + 1;
+                window._downloadErrorCount = errorCount;
+                if (errorCount <= 10 || errorCount % 50 === 0) {
+                  console.error(`[DOWNLOAD] ❌ [${errorCount}] ${filename} (${type}): ${errorMsg}`);
+                  if (initialUrl.length > 100) {
+                    console.error('[DOWNLOAD] URL:', initialUrl.substring(0, 100) + '...');
+                  } else {
+                    console.error('[DOWNLOAD] URL:', initialUrl);
+                  }
+                }
+              });
+
+            if (typeof chainResult?.start === 'function') {
+              try {
+                const startResult = await chainResult.start();
+                console.log('[DOWNLOAD] .start() ok, result:', typeof startResult);
+                totalQueued++;
+              } catch (startErr) {
+                console.error('[DOWNLOAD] .start() threw:', startErr?.message);
+                totalQueued++;
+              }
+            } else {
+              console.warn('[DOWNLOAD] No .start() on chain');
+              totalQueued++;
+            }
+          } else {
+            console.error('[DOWNLOAD] Task has no .begin():', typeof downloadTask);
+          }
+        } catch (error) {
+          console.error('[DOWNLOAD] Error queuing item', i);
+        }
+      }
+
+      batchIndex++;
+    };
+
+    // Queue first batch immediately
+    await queueNextBatch();
+
+    // Monitor and queue next batches as downloads complete
+    let stuckWarningCount = 0;
+    let lastTaskCount = 0;
+    let taskCountUnchanged = 0;
+    const monitorInterval = setInterval(async () => {
+      try {
+        const tasksRemaining = await RNBackgroundDownloader.getExistingDownloadTasks();
+        const remaining = tasksRemaining?.length || 0;
+        const now = Date.now();
+        const activeCount = activeDownloads.size;
+
+        // Detect if task count is stuck
+        if (remaining === lastTaskCount) {
+          taskCountUnchanged++;
+        } else {
+          taskCountUnchanged = 0;
+        }
+        lastTaskCount = remaining;
+
+        // Log: Show actual active downloads being tracked
+        console.log(`[DOWNLOAD] Tasks: ${remaining} queued, ${activeCount} tracked, Batch: ${batchIndex}, Total queued: ${totalQueued}/${downloadQueue.length}, Stuck: ${taskCountUnchanged > 0 ? taskCountUnchanged + ' cycles' : 'NO'}`);
+
+        // Check for stuck downloads - use aggressive timeout for final batches
+        // Near end (1-2 tasks left): timeout 30s, Middle (3-5): 60s, Early (6+): 2min
+        let TIMEOUT_MS = 2 * 60 * 1000; // Default 2 minutes for early batches
+        if (remaining === 1 || remaining === 2) {
+          TIMEOUT_MS = 30 * 1000; // 30 seconds for last files
+        } else if (remaining >= 3 && remaining <= 5) {
+          TIMEOUT_MS = 60 * 1000; // 60 seconds for near-end files
+        }
+
+        // Check timeout for ALL remaining downloads (not just 1-2)
+        for (const [id, info] of activeDownloads.entries()) {
+          const elapsed = now - info.startTime;
+          if (elapsed > TIMEOUT_MS) {
+            stuckWarningCount++;
+            console.error(`[DOWNLOAD] ❌ TIMEOUT: Download stuck ${Math.round(elapsed/1000)}s: ${info.filename}`);
+
+            // Auto-skip stuck files immediately
+            console.warn(`[DOWNLOAD] Auto-skipping stuck file to continue: ${info.filename}`);
+            activeDownloads.delete(id);
+            try {
+              if (RNBackgroundDownloader.cancelDownloadTask) {
+                await RNBackgroundDownloader.cancelDownloadTask(id);
+              }
+            } catch (e) {
+              console.warn('[DOWNLOAD] Could not cancel task:', e.message);
+            }
+            // Don't break - let monitor continue checking other tasks
+          }
+        }
+
+        // If stuck count increases for 5+ cycles, assume true stuck batch and clear all active downloads
+        if (taskCountUnchanged > 5 && activeDownloads.size === 0 && remaining > 0) {
+          console.error(`[DOWNLOAD] 🔴 CRITICAL: ${remaining} tasks queued but 0 tracked - library may have lost them. Force-closing monitor.`);
+          clearInterval(monitorInterval);
+          // Try to cancel all remaining tasks
+          try {
+            const allTasks = await RNBackgroundDownloader.getExistingDownloadTasks();
+            if (allTasks && allTasks.length > 0) {
+              console.log(`[DOWNLOAD] Attempting to cancel ${allTasks.length} orphaned tasks...`);
+              for (const task of allTasks) {
+                try {
+                  if (RNBackgroundDownloader.cancelDownloadTask && task.id) {
+                    await RNBackgroundDownloader.cancelDownloadTask(task.id);
+                  }
+                } catch (e) {
+                  // Continue trying to cancel others
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('[DOWNLOAD] Could not cancel orphaned tasks:', e.message);
+          }
+        }
+
+        // If less than 50 tasks active OR we just skipped a stuck file, queue next batch
+        const needsMoreBatches = batchIndex * BATCH_SIZE < downloadQueue.length;
+        if ((remaining < 50 || stuckWarningCount > 0) && needsMoreBatches) {
+          if (stuckWarningCount > 0) {
+            console.log('[DOWNLOAD] Queueing next batch after skipping stuck file');
+            stuckWarningCount = 0;
+          }
+          await queueNextBatch();
+        }
+
+        // If all done
+        if (remaining === 0 && batchIndex * BATCH_SIZE >= downloadQueue.length) {
+          clearInterval(monitorInterval);
+          console.log('[DOWNLOAD] ✅ All downloads completed!');
+
+          // Clear native download notification icon
+          try {
+            if (RNBackgroundDownloader.cleanup) {
+              await RNBackgroundDownloader.cleanup();
+              console.log('[DOWNLOAD] Notification cleared');
+            }
+          } catch (e) {
+            console.warn('[DOWNLOAD] Could not clear notification:', e.message);
+          }
+        }
+      } catch (err) {
+        console.error('[DOWNLOAD] ❌ Monitor error (will continue):', err.message);
+        console.error('[DOWNLOAD] Stack:', err.stack);
+      }
+    }, 5000);
+
+    // Stop monitoring after 2 hours
+    setTimeout(() => {
+      clearInterval(monitorInterval);
+      console.log('[DOWNLOAD] Stopped monitoring');
+    }, 2 * 60 * 60 * 1000);
   } catch (error) {
-    console.error('[DOWNLOAD] Error in queueAttachmentsForDownload:', error);
+    console.error('[DOWNLOAD] ❌ Error in queueAttachmentsForDownload:', error);
   }
 };
 
@@ -233,16 +685,42 @@ const updateAttachmentLocalPath = async (attachmentId, localPath) => {
           `UPDATE attachment SET original_path_url = ? WHERE id = ?`,
           [localPath, truncatedId],
           (_, result) => {
+            console.log(`[DOWNLOAD] 💾 DB updated attachment ${attachmentId}: local path stored`);
             resolve(result);
           },
           (_, error) => {
+            console.error(`[DOWNLOAD] DB error updating attachment ${attachmentId}:`, error.message);
             reject(error);
           }
         );
       });
     });
   } catch (error) {
-    // Silently catch errors to avoid blocking queue
+    console.error('[DOWNLOAD] Error updating local path for', attachmentId, ':', error.message);
+  }
+};
+
+const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
+  try {
+    const truncatedId = MathTruncHandler(attachmentId);
+    await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE attachment SET thumbnail_url = ? WHERE id = ?`,
+          [thumbnailPath, truncatedId],
+          (_, result) => {
+            console.log(`[DOWNLOAD] 💾 DB updated attachment ${attachmentId}: thumbnail path stored`);
+            resolve(result);
+          },
+          (_, error) => {
+            console.error(`[DOWNLOAD] DB error updating thumbnail for attachment ${attachmentId}:`, error.message);
+            reject(error);
+          }
+        );
+      });
+    });
+  } catch (error) {
+    console.error('[DOWNLOAD] Error updating thumbnail path for', attachmentId, ':', error.message);
   }
 };
 

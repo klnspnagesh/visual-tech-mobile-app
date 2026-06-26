@@ -57,26 +57,66 @@ const ROTATION_DEBOUNCE_MS = 400;
 
 // Pure utility — no component dependencies, stable across renders
 const getValidUri = (path) => {
-  if (!path) return null;
+  if (!path) {
+    console.log('[GALLERY-URI] No path provided');
+    return null;
+  }
   const cleaned = path.replace(/^file:\/\//, "");
-  if (path.startsWith("http")) return path;
-  return "file://" + cleaned;
+  if (path.startsWith("http")) {
+    // Encode spaces and special chars in URL
+    const encodedUrl = path.replace(/ /g, '%20');
+    console.log('[GALLERY-URI] HTTP URL:', encodedUrl.substring(0, 100));
+    return encodedUrl;
+  }
+  const result = "file://" + cleaned;
+  console.log('[GALLERY-URI] Local file:', result.substring(0, 100));
+  return result;
 };
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
 const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
+  console.log('[GALLERY-PAGE] Rendering item:', item?.id, 'original_file_path:', item?.original_file_path, 'original_path_url:', item?.original_path_url);
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
+  const [imageLoadError, setImageLoadError] = React.useState(false);
 
   if (!uri) {
+    console.log('[GALLERY-PAGE] No valid URI for item', item?.id);
+    const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text style={{ color: "red" }}>Invalid Image path</Text>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+          {hasUnauthenticatedUrl
+            ? "File not downloaded.\nTurn on internet to view."
+            : "Invalid Image path"}
+        </Text>
       </View>
     );
   }
+  const handleImageError = React.useCallback(() => {
+    console.log('[GALLERY-PAGE] Image load error for item:', item?.id, 'original_file_path:', item?.original_file_path);
+    setImageLoadError(true);
+  }, [item?.id, item?.original_file_path]);
+
+  if (imageLoadError && isImg) {
+    // Check if it's a remote URL (cached SAS token) or local file path
+    const isRemoteUrl = item?.original_file_path?.startsWith('https://');
+    const isLocalPath = item?.original_file_path?.startsWith('/') || item?.original_file_path?.startsWith('file://');
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
+        <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
+          {isRemoteUrl
+            ? "Image not available offline.\nEnable internet to view."
+            : isLocalPath
+            ? "Failed to load image.\nFile may be corrupted."
+            : "Invalid Image path"}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
@@ -84,7 +124,7 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
           onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
           style={styles.zoomableContainer}
         >
-          <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" />
+          <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" onError={handleImageError} />
         </Pressable>
       ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf ? (
         <Pressable onPress={() => openFiles(item)} style={styles.zoomableContainer}>

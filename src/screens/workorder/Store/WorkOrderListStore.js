@@ -19,6 +19,7 @@ export const useWorkOrderListStore = create(
     notesById: {},
     techniciansById: {},
     tagsById: {},
+    attachmentsById: {}, // API attachments with online URLs (for instant display after login)
     woStatRenderFlagsById: {},
     // maps offline UUID assignment_id string → real server assignment_id number after sync
     forwardedAssignmentIds: {},
@@ -457,10 +458,42 @@ export const useWorkOrderListStore = create(
     },
 
     /**
+     * Store API attachments (with online URLs) for instant display after login
+     * Syncs to DB in background; DB data overwrites this once downloads complete
+     */
+    setAttachmentsFromApi: (attachments) => {
+      set((state) => {
+        if (Array.isArray(attachments)) {
+          attachments.forEach(att => {
+            state.attachmentsById[att.id] = att;
+          });
+        }
+      });
+    },
+
+    clearAttachments: () => {
+      set((state) => {
+        state.attachmentsById = {};
+      });
+    },
+
+    /**
+     * Get attachments for a specific work order
+     */
+    getAttachmentsForWorkOrder: (workOrderId) => {
+      return Object.values(useWorkOrderListStore.getState().attachmentsById).filter(att =>
+        att && (
+          (att.reference_type === 100 && Number(att.reference_id) === Number(workOrderId)) ||
+          (att.work_order_id && Number(att.work_order_id) === Number(workOrderId))
+        )
+      );
+    },
+
+    /**
      * Reset everything
      */
     resetAllWorkOrdersFromStore: () => {
-      useWorkOrderDetailsStore.getState().clearDetailsData(); 
+      useWorkOrderDetailsStore.getState().clearDetailsData();
       set((state) => {
         state.assignments = {};
         state.workOrdersById = {};
@@ -470,6 +503,7 @@ export const useWorkOrderListStore = create(
         state.notesById = {};
         state.techniciansById = {};
         state.tagsById = {};
+        state.attachmentsById = {};
         state.allWoAssignAndWoIds = [];
         state.allWoAssignAndWoIdsMaster = [];
         state.woStatRenderFlagsById = {};

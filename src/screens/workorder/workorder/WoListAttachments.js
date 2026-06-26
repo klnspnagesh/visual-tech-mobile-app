@@ -10,6 +10,7 @@ import {
   PixelRatio,
   InteractionManager,
   ActivityIndicator,
+  AppState,
 } from 'react-native';
 import FileViewer from 'react-native-file-viewer';
 import { IconSizes, increaseIconSize } from '../../../utils/Values';
@@ -40,6 +41,8 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   const isConnected = useIsConnected();
   // Get the real work_order_id — woId prop may be assignment_id in some callers
   const storedWoId = useWorkOrderListStore(state => state.assignments[assignId]?.woId);
+  // Subscribe to store attachments (auto re-render when store updates)
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   const [wolistImages, setwolistImages] = React.useState([]);
   const [showAll, setShowAll] = React.useState(false);
   const [galleryAttachments, setGalleryAttachments] = React.useState([]);
@@ -57,42 +60,112 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
  
  
   const getAttachemetnsList = React.useCallback(async() => {
-    if (attachDeleteFlag) {
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId) {
-        const freshList = await getAttachementsFromLocalDB(workOrderId);
-        const list = freshList || [];
-        setwolistImages({ success: true, data: list, reason: '' });
-        HandleAttachCount(list.length);
-      }
+    const workOrderId = storedWoId || Number(woId);
+    console.log('[ATTACHMENTS] getAttachemetnsList - woId:', woId, 'storedWoId:', storedWoId, 'workOrderId:', workOrderId, 'isConnected:', isConnected);
+
+    if (!workOrderId || workOrderId === 0) {
+      console.log('[ATTACHMENTS] Invalid workOrderId');
       return;
     }
+
+    // Get attachments from both sources and merge
+    const localAttachments = await getAttachementsFromLocalDB(workOrderId);
+    const localAttachmentsById = localAttachments?.reduce((map, att) => {
+      map[att.id] = att;
+      return map;
+    }, {}) || {};
+    console.log('[ATTACHMENTS] DB has', Object.keys(localAttachmentsById).length, 'with local paths/SAS URLs for woId:', workOrderId);
+
+    // PRIORITY 1: Online + Store has attachments → use store as base
+    const storeAttachments = isConnected ? useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) : [];
+    console.log('[ATTACHMENTS] Store has', Object.keys(attachmentsById).length, 'total, found', storeAttachments.length, 'for woId:', workOrderId);
+
+    if (isConnected && storeAttachments.length > 0) {
+      // Merge: Use store data as base, overlay DB data (local paths + SAS URLs)
+      const mapped = storeAttachments.map(att => {
+        const dbVersion = localAttachmentsById[att.id];
+        return {
+          attachment_name: att.filename || att.file_name,
+          attachment_type: att.file_type,
+          company_id: att.sponsor_id,
+          customer_id: att.customer_id,
+          equipment_id: att.equipment_id,
+          file_type: att.file_type,
+          id: att.id,
+          reference_type: att.reference_type,
+          reference_id: att.reference_id,
+          technician_id: att.technician_id,
+          file_path: att.thumbnail_url || att.path_url,
+          path_url: att.path_url, // Full image URL (SAS token fetched in showPdfFun)
+          thumbnail_url: att.thumbnail_url,
+          workorder_id: att.work_order_id,
+          workorder_step_id: att.workorder_step_id,
+          workorder_workflow_id: att.workorder_workflow_id,
+          created_date: att.created_date,
+          // Overlay DB data (has local paths and SAS URLs from sync)
+          original_file_path: dbVersion?.original_file_path,
+          original_path_url: dbVersion?.original_path_url,
+        };
+      });
+      console.log('[ATTACHMENTS] ✅ Showing', mapped.length, 'from store+DB merge for woId:', workOrderId);
+      setwolistImages({ success: true, data: mapped, reason: '' });
+      HandleAttachCount(mapped.length);
+      return;
+    }
+
+    // Fallback: Use DB if no store attachments
+    if (localAttachments && localAttachments.length > 0) {
+      console.log('[ATTACHMENTS] ✅ Showing', localAttachments.length, 'from DB (fallback) for woId:', workOrderId);
+      setwolistImages({ success: true, data: localAttachments, reason: '' });
+      HandleAttachCount(localAttachments.length);
+      return;
+    }
+
+    // PRIORITY 3: Check if we have attachments from props
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
-    } else if (!isConnected) {
-      // Offline
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId && workOrderId !== 0) {
-        const localAttachments = await getAttachementsFromLocalDB(workOrderId);
-        setwolistImages({ success: true, data: localAttachments, reason: '' });
-      }
-    } else if (hadAttachmentsFromParams.current) {
-      // Previously loaded from params but list is now empty — preserve existing state
-    } else {
-      const workOrderId = storedWoId || Number(woId);
-      if (workOrderId && workOrderId !== 0) {
-        InteractionManager.runAfterInteractions(() => {
-          fetchImagesapi(workOrderId);
-        });
-      }
+      HandleAttachCount(attachmentList.length);
+      return;
     }
-  }, [attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);
+
+    // PRIORITY 4: Online mode — fetch from API
+    if (isConnected && !hadAttachmentsFromParams.current) {
+      InteractionManager.runAfterInteractions(() => {
+        fetchImagesapi(workOrderId);
+      });
+      return;
+    }
+
+    // PRIORITY 5: Offline or preserve existing state
+    if (attachDeleteFlag) {
+      const freshList = await getAttachementsFromLocalDB(workOrderId);
+      const list = freshList || [];
+      setwolistImages({ success: true, data: list, reason: '' });
+      HandleAttachCount(list.length);
+    }
+  }, [attachmentsById, attachmentList, assignId, isConnected, TechData, attachDeleteFlag, storedWoId, woId]);
  
 
+  // Fetch attachments when any source changes (store, props, DB, API)
   React.useEffect(() => {
     getAttachemetnsList();
-  }, [attachmentList, getAttachemetnsList]);
+  }, [attachmentList, attachmentsById, getAttachemetnsList]);
+
+  // Refresh when work order changes (navigation between work orders)
+  React.useEffect(() => {
+    getAttachemetnsList();
+  }, [storedWoId, woId, getAttachemetnsList]);
+
+  // Refresh when app comes to foreground (after downloads complete)
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        getAttachemetnsList();
+      }
+    });
+    return () => subscription.remove();
+  }, [getAttachemetnsList]);
 
   const fetchImagesapi = async woId => {
     try {
@@ -105,6 +178,25 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     } catch (error) {
       setwolistImages({ success: false, data: [], reason: 'Failed to load attachments' });
     }
+  };
+
+  const getAttachmentFromDbById = (attachmentId) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM attachment WHERE id = ? LIMIT 1',
+          [attachmentId],
+          (_, results) => {
+            if (results.rows.length > 0) {
+              resolve(results.rows.item(0));
+            } else {
+              resolve(null);
+            }
+          },
+          (_, error) => reject(error)
+        );
+      });
+    });
   };
 
   const getAttachementsFromLocalDB = work_order_id => {
@@ -135,9 +227,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
             // Step 3: build final attachments
             const attachments = rows.map((row, index) => {
-              // const sasUrl = sasUrls[index];
-              // const isVideoFile = isVideo(row.file_type);
-
               return {
                 attachment_name: row.file_name,
                 attachment_type: row.file_type,
@@ -149,8 +238,9 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
                 reference_type: row.reference_type,
                 reference_id: row.reference_id,
                 technician_id: row.technician_id,
-                file_path: row.path_url,
-                original_file_path: row.original_path_url,
+                file_path: row.thumbnail_url || row.path_url, // Show thumbnail first
+                path_url: row.path_url, // For SAS fetch in gallery (online)
+                original_file_path: row.original_path_url, // Cached/downloaded file path (offline)
                 thumbnail_url: row.thumbnail_url,
                 workorder_id: row.work_order_id,
                 workorder_step_id: row.workorder_step_id,
@@ -221,16 +311,45 @@ const showPdfFun = async (attachObj, realIndex) => {
     // Use attachObj directly — re-fetching from DB causes index mismatch
     // because DB row order differs from the displayed list order
     let currentItem = attachObj;
+    console.log('[GALLERY] Opening attachment', currentItem?.id, 'original_file_path:', !!currentItem?.original_file_path);
 
-    const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url);
+    // Check if URI is valid: either a local path or has SAS token
+    const isLocalPath = currentItem?.original_file_path?.startsWith('/') || currentItem?.original_file_path?.startsWith('file://');
+    const hasSasToken = currentItem?.original_file_path?.includes('?sv=');
+    const hasValidUri = !!(currentItem?.original_file_path || currentItem?.original_path_url) && (hasSasToken || isLocalPath);
+
     if (!hasValidUri) {
       const pathUrl = currentItem?.path_url || currentItem?.file_path;
       const attachId = currentItem?.attachment_id || currentItem?.id;
-      if (pathUrl) {
-        const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
-        if (sasUrl) {
-          currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
+      console.log('[GALLERY] No valid URI, checking network... isConnected:', isConnected, 'hasSasToken:', hasSasToken);
+
+      if (isConnected && pathUrl) {
+        console.log('[GALLERY] Online - fetching SAS for', attachId);
+        try {
+          const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
+          console.log('[GALLERY] ✓ Got SAS URL, length:', sasUrl?.length);
+          if (sasUrl) {
+            currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
+          }
+        } catch (err) {
+          console.error('[GALLERY] ❌ Failed to fetch SAS URL:', err.message);
         }
+      } else if (!isConnected) {
+        // Offline - try to get cached SAS URL from DB
+        console.log('[GALLERY] Offline - fetching from DB for cached SAS URL');
+        try {
+          const dbAttachment = await getAttachmentFromDbById(attachId);
+          if (dbAttachment?.original_path_url?.includes('?sv=')) {
+            console.log('[GALLERY] ✓ Found cached SAS URL in DB');
+            currentItem = { ...currentItem, original_file_path: dbAttachment.original_path_url };
+          } else {
+            console.log('[GALLERY] ❌ No cached SAS URL in DB');
+          }
+        } catch (err) {
+          console.error('[GALLERY] Error fetching from DB:', err.message);
+        }
+      } else {
+        console.log('[GALLERY] Cannot fetch SAS - file not downloaded');
       }
     }
 
@@ -244,9 +363,13 @@ const showPdfFun = async (attachObj, realIndex) => {
     const isPdfFile = isPdf(fileType);
 
     if (isMedia) {
+      // Update gallery attachments with the SAS-authenticated currentItem
+      const updatedGalleryAttachments = [...galleryAttachments];
+      updatedGalleryAttachments[idx] = currentItem;
+
       navigation.navigate('WoListImageScreen', {
         activeObject: currentItem,
-        workOrderAttachments: galleryAttachments,
+        workOrderAttachments: updatedGalleryAttachments,
         Index: idx,
         handleImageIndex,
         deleteAttachment: removeAttachment,
