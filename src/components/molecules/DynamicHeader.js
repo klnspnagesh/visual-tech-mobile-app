@@ -724,7 +724,8 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 0, marginRight: scale(15) }
+           { flexShrink: 0, marginRight: scale(15),
+            maxWidth: orientation === Strings.LANDSCAPE ? '' : (!isConnected && '30%') }
         ]}
       >
          {' '}{config.labelSuffix}
