@@ -80,7 +80,7 @@ export const getWorkorderAttachments = async (
   } catch (error) {}
 };
 
-export const shareFun = async (item,custId) => {
+export const shareFun = async (item, custId, equipObj = null) => {
   const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
   const Password = useLoginDetailsStore.getState()?.[Strings.PSWD];
   const Company = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
@@ -96,6 +96,15 @@ export const shareFun = async (item,custId) => {
 
   const enabledTraining =
     enableTrainingValue === true || enableTrainingValue === 'true' ? 1 : 0;
+
+  if (equipObj) {
+    const equipmentId = item?.equipmentId ?? item?.params?.equipmentId;
+    const message =
+      Environment.shareUrl +
+      `#/AddEquipments/${MathTruncStringHandler(equipmentId)}/${equipObj?.customer_id}/${encodedUserName}/${encodedPass}/0/1/${enabledTraining}`;
+    Share.share({ message }).catch();
+    return;
+  }
 
   const assignIdValue =
     item?.assignment_id ??

@@ -10,7 +10,6 @@ import {
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Alert } from 'react-native';
 
 
 export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
@@ -92,22 +91,22 @@ export const addPartToCartApi = async inpObj => {
       };
     }
 
-    // Handle vt_response inside array
-    if (parsed?.data && Array.isArray(parsed?.data)) {
-      parsed?.data?.forEach(item => {
-        try {
-          const vt = JSON.parse(item?.vt_response);
-          if (vt?.success === false) {
-            Alert.alert(
-              'Error',
-              vt?.message || 'VT response failed'
-            );
-          }
-        } catch (e) {
-          console.error('Invalid vt_response:', item.vt_response);
-        }
-      });
-    }
+    // // Handle vt_response inside array
+    // if (parsed?.data && Array.isArray(parsed?.data)) {
+    //   parsed?.data?.forEach(item => {
+    //     try {
+    //       const vt = JSON.parse(item?.vt_response);
+    //       if (vt?.success === false) {
+    //         Alert.alert(
+    //           'Error',
+    //           vt?.message || 'VT response failed'
+    //         );
+    //       }
+    //     } catch (e) {
+    //       console.error('Invalid vt_response:', item.vt_response);
+    //     }
+    //   });
+    // }
     return parsed;
 
   } catch (error) {
