@@ -177,7 +177,7 @@ const ITEM_SIZE =
            WHERE user_id = ?
            AND sponsor_id = ?
            AND view_type = ?
-           AND SUBSTR(modified_date,1,10) BETWEEN ? AND ?
+           AND date(datetime(SUBSTR(modified_date,1,19), 'localtime')) BETWEEN ? AND ?
            ORDER BY recent_view_id DESC
            LIMIT 5`,
           [

@@ -2928,11 +2928,13 @@ const locationIcon = () => {
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
               onPress={() => expandAllWoSectionsHandle()}
-              disabled={Boolean(activeDropdownId)}>
+              disabled={Boolean(activeDropdownId)}
+               style={{alignSelf: 'stretch', alignItems: 'center'}}
+              >
               {isAddOrDuplicate ? (
                 <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
               ) : (
-                <View style={{flexDirection: 'row', alignItems: 'center', maxWidth: (dynamicDeviceWidth * 70) / 100, justifyContent: 'center'}}>
+                <View style={{flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'center'}}>
                   <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 1, width: undefined, textAlign: 'right'}]} numberOfLines={1}>{woDisplayName}</Text>
                   <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 0, width: undefined, textAlign: 'left'}]}> {woNumber}</Text>
                 </View>
