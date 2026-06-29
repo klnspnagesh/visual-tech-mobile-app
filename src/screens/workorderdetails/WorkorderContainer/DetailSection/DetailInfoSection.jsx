@@ -892,10 +892,12 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
-                      <View style={WoDetailsStyles.eqptViewlatest}>
-                        <AddIconSvg
-                          width={iconSizeValue}
-                          height={iconSizeValue}
+                      <View style={styles.addTagView}>
+                        <Text style={styles.tagText(fontSize)}>Add Technician</Text>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          color={'black'}
                         />
                       </View>
                     </Pressable>
