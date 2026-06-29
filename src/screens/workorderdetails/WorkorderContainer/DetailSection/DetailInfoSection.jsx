@@ -561,7 +561,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   <View style={WoDetailsStyles.servicedatenewView}>
 
                   {subscribedPackages?.hasVisualTechLabor && (
-                    <View style={{display:'none'}}>
+                    <View>
                       <Pressable
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
