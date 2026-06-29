@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, us
 import {
   ActivityIndicator,
   Keyboard,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -67,7 +68,7 @@ const getVisibleItems = (allItems, collapsedFolders) => {
   });
 };
 
-const BOTTOM_BUTTONS_H = 45;
+const BOTTOM_BUTTONS_H = Platform.OS === 'ios' ? 10 : 45;
 
 // Fix (re-render): memoized sub-component — only re-renders when its own props change,
 // so toggling one folder does not repaint every visible row.
