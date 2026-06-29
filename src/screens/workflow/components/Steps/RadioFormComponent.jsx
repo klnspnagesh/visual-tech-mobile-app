@@ -4,7 +4,7 @@ import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'reac
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { notesTagsTypes, Varaitions } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, DeleteTransactionforWorkFlowDeleteTag, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
@@ -19,7 +19,7 @@ import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId, deleteAttachmentsBasedOnStepIds, deleteNotesBasedOnStepIds, deleteWorkOrderStepsByIds } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -120,19 +120,34 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     return addinputFunction(item, choiceValue, 'dropdown', uuidNo, isSyncApi, skipStep);
   };
 
-  // Returns the full set of IDs deleted (direct + recursive descendants via step data).
-  const deleteOldWorkflows = async (directIds, uuidNo) => {
-    if (!directIds || directIds.length === 0) { return []; }
+
+  const deleteOldWorkflows = async (directIds, uuidNo, wostepsIds = []) => {
+    const wostepsPromise = wostepsIds.length > 0
+      ? Promise.all([
+          deleteAttachmentsBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step),
+          deleteNotesBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step, sono),
+          deleteWorkOrderStepsByIds(wostepsIds),
+        ]).catch(() => {})
+      : Promise.resolve();
+
+    const hasDirectIds = directIds && directIds.length > 0;
+    if (!hasDirectIds) {
+      await wostepsPromise;
+      const attachmentsList = await getWorkOrderAttachments(sono);
+      setWorkorderAttachments(attachmentsList);
+      return [];
+    }
 
     // BFS through stepsByWorkflowId / stepsById to find every nested automation WF
     const { stepsById, stepsByWorkflowId } = useWorkflowDataStore.getState();
     const allIds = new Set(directIds.map(String));
     const queue = [...directIds.map(String)];
+
     while (queue.length > 0) {
       const wfId = queue.shift();
       for (const stepId of (stepsByWorkflowId[wfId] || [])) {
         const step = stepsById[stepId];
-        if (!step) { continue; }
+        if (!step) continue;
         for (const childId of (step.automation_work_flow_ids || [])) {
           const childStr = String(childId);
           if (!allIds.has(childStr)) {
@@ -143,27 +158,37 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
     }
 
+    // Start fire-and-forget operations for all workflows immediately (don't await)
     for (const id of allIds) {
-      // Fire-and-forget sync/transaction cleanup
       deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
       DeleteOfflineCreatedWorkflow(0, sono, id);
       DeleteTransactionforWorkFlowDeleteTag(id);
       updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(id);
+    }
 
-      // Attachments and notes must complete before steps are deleted
-      // (they rely on a subquery against work_order_workflow_step)
-      await Promise.all([
-        deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step),
-        deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono),
-      ]).catch(() => {});
+    // Batch all database deletions: attachments/notes must complete before steps
+    // Collect all deletion promises and execute them in the proper dependency order
+    const attachmentPromises = Array.from(allIds).map(id =>
+      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step)
+    );
+    const notePromises = Array.from(allIds).map(id =>
+      deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono)
+    );
 
-      await Promise.all([
+    await Promise.all([...attachmentPromises, ...notePromises]).catch(() => {});
+
+    // Now delete steps and related records
+    const stepPromises = Array.from(allIds).map(id =>
+      Promise.all([
         deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
         deleteWorkorderWorkflowBasedOnId(id, 0, false, sono),
         deleteWorkorderWorkflowBasedOnIdTag(id),
         deleteRecentViewOnWorkorderWFById(id),
-      ]).catch(() => {});
-    }
+      ])
+    );
+
+    await Promise.all(stepPromises).catch(() => {});
+    await wostepsPromise;
 
     const attachmentsList = await getWorkOrderAttachments(sono);
     setWorkorderAttachments(attachmentsList);
@@ -233,7 +258,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
 
     // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
-    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo);
+    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo, item.wostepsids || []);
 
     const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
     const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
@@ -258,7 +283,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     for (const stepId of oldWostepsids) {
       const step = preUpdateStepsById[stepId] || preUpdateStepsById[Number(stepId)];
       if (!step) { continue; }
-      if (step.type === 'Create Equipment' || step.step_type === 'Create Equipment') {
+      if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
         const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
         const pWfId   = MathTruncStringHandler(step.parent_work_order_workflow_id);
         equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
@@ -362,7 +387,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       uuid_id: uuidNo,
     });
     const removeIds = item.automation_work_flow_ids || [];
-    await deleteOldWorkflows(removeIds, uuidNo);
+    await deleteOldWorkflows(removeIds, uuidNo, item.wostepsids || []);
 
     const responseWorkflowIds = getResponseWorkflowData?.[0]?.response_workflow_id?.[0]?.reference_ids || [];
     const newWorkflowIds = [];

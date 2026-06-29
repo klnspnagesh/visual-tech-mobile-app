@@ -115,7 +115,6 @@ export const UpdateWorkorderstep = async inpObj => {
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
-    console.log(UpdatedObject, 'UpdatedObject>>>>>>');
     const transaction_object = {
       table_name: tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
@@ -140,9 +139,7 @@ export const UpdateWorkorderstep = async inpObj => {
       },
       body: JSON.stringify(UpdatedObject),
     });
-    console.log('[UpdateWorkorderstep] status:', response.status, 'ok:', response.ok);
     const text = await response.text();
-    console.log('[UpdateWorkorderstep] raw text:', text);
 
     let resJson;
     try {
@@ -150,7 +147,6 @@ export const UpdateWorkorderstep = async inpObj => {
     } catch {
       resJson = null;
     }
-    console.log(resJson, 'Response from UpdateWorkorderstep API');
     if (resJson?.success === true) {
       await insertTransactionFromObject({
         ...transaction_object,
