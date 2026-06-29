@@ -1,6 +1,6 @@
 import {GconsoleError, GconsoleLog, GconsoleWarning} from '../Helpers/Helpers';
 import {EventRegister} from 'react-native-event-listeners';
-import {updateAssignments} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
+import {updateAssignments, updateAssignmentWorkorderIdOfflineDbInteractor} from '../sqlDatabase/LocalDbComponents/DbAssignmentTable';
 import {updateAttachment, updateAttachmentLink, updateReferenceIdWithServerIdInAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import {
   createandUpdateWoFn,
@@ -65,6 +65,10 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         clientId,
       );
       await updateWorkorderEquipmentOfflineDbInteractor(
+        data?.workOrderResponse?.data?.work_order_id,
+        clientId,
+      );
+      await updateAssignmentWorkorderIdOfflineDbInteractor(
         data?.workOrderResponse?.data?.work_order_id,
         clientId,
       );

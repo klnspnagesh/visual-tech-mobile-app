@@ -455,7 +455,6 @@ useEffect(() => {
                     <TextInput
                       multiline
                       placeholder="Please enter description."
-                      placeholderTextColor={Colors.gray3}
                       value={description}
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
@@ -634,7 +633,6 @@ useEffect(() => {
                     <TextInput
                       multiline
                       placeholder="Please enter description."
-                      placeholderTextColor={Colors.gray3}
                       value={description}
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
@@ -821,7 +819,6 @@ useEffect(() => {
                     <TextInput
                       multiline
                       placeholder="Please enter description."
-                      placeholderTextColor={Colors.gray3}
                       value={description}
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}
@@ -1016,7 +1013,6 @@ useEffect(() => {
                     <TextInput
                       multiline
                       placeholder="Please enter description."
-                      placeholderTextColor={Colors.gray3}
                       value={description}
                       onChangeText={handleChange}
                       ref={memoryPreviewNoteRef}

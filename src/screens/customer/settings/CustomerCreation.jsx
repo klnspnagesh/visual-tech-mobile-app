@@ -246,7 +246,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
 
               <ScrollView
-                style={isLandscape && { maxHeight: height * 0.55 }}
+                style={styles.scroll}
                 keyboardShouldPersistTaps="handled"
               >
               <View style={[styles.body, isLandscape && styles.bodyLandscape]}>
@@ -342,6 +342,7 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
+    maxHeight: '100%',
     // maxWidth: 480,
   },
   centerWrapperLandscape: {
@@ -351,11 +352,16 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: Colors.white,
+    flexShrink: 1,
     elevation: 12,
     shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
+  },
+  scroll: {
+    flexShrink: 1,
+    flexGrow: 0,
   },
   header: {
     flexDirection: 'row',

@@ -277,7 +277,7 @@ export const deleteWoAssignment = async (technician, woId) => {
       // Delete the assignment based on technician_code and work_order_id
       tx.executeSql(
         'DELETE FROM assignment WHERE technician_code = ? AND work_order_id = ?',
-        [technician, woId],
+        [technician, MathTruncStringHandler(woId)],
         (_, result) => {
           if (result.rowsAffected > 0) {
             resolve(result.rowsAffected); // Return the number of rows deleted
@@ -414,4 +414,30 @@ export const updateAssignments = async (asigData, client_id) => {
       },
     );
   });
+};
+
+export const updateAssignmentWorkorderIdOfflineDbInteractor = async (
+  server_woId,
+  client_woId,
+) => {
+  try {
+    await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `UPDATE assignment
+           SET work_order_id = ?
+           WHERE work_order_id = ?`,
+          [server_woId, client_woId],
+          (_tx, _results) => {
+            resolve();
+          },
+          (_tx, error) => {
+            reject(error);
+          },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
 };
