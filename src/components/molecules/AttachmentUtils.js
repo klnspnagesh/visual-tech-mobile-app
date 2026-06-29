@@ -199,16 +199,6 @@ export const resolveImageSource = (
     branch = 'file_path_sas';
   }
 
-  const tag = _debugTag || attachment?.attachment_name || attachment?.filename || attachment?.id || '?';
-  console.log(
-    `[resolveImageSource] ${tag} | branch=${branch}` +
-    ` | thumbnail_url=${attachment?.thumbnail_url ?? 'null'}` +
-    ` | original_file_path=${attachment?.original_file_path ?? 'null'}` +
-    ` | original_path_url=${attachment?.original_path_url ?? 'null'}` +
-    ` | file_path=${attachment?.file_path ?? 'null'}` +
-    ` | path_url=${attachment?.path_url ?? 'null'}` +
-    ` | resolvedUri=${uri ?? 'NULL → placeholder'}`
-  );
 
   if (!uri) {
     return fileTypeMapping[fileType];

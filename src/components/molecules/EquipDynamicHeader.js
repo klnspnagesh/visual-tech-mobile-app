@@ -91,7 +91,6 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const isRecordingRef = useRef(false);
 
 
-  useIsConnected();
 
   const orientation = HandleModeChange();
 
