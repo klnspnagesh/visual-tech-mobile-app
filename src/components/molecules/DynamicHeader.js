@@ -713,7 +713,7 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1, maxWidth: '68%' }, // 🔥 prefix constrained
+          { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}
@@ -724,8 +724,8 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1 }
-          
+           { flexShrink: 0, marginRight: scale(15),
+            maxWidth: orientation === Strings.LANDSCAPE ? '' : (!isConnected && '30%') }
         ]}
       >
          {' '}{config.labelSuffix}

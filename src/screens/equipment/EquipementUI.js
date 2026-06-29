@@ -82,7 +82,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
-import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate } from '../../services/AIServices';
 import CustomTextInputField from '../../components/CustomTextInputField';
@@ -2305,7 +2305,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       >
 
                         <Image
-                          source={resolveImageSource(data, data?.file_type)}
+                          source={resolveImageSource(data, getFileCategory(data?.file_type))}
                           style={styles.excelandText(iconSize)}
                           resizeMode="cover"
                         />
@@ -2337,7 +2337,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                   HandleAttachmentDeleteModal(it)
                                 }>
                                 <Image
-                                  source={resolveImageSource(it, it?.file_type)}
+                                  source={resolveImageSource(it, getFileCategory(it?.file_type))}
                                   style={styles.excelandText(iconSize)}
                                   resizeMode="cover"
                                 />

@@ -49,6 +49,8 @@ import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
 import { scale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
+import Orientation from 'react-native-orientation-locker';
+import { shareFun } from '../../services/WorkOrderService';
 
 
 const EquipDynamicHeader = ({
@@ -266,6 +268,52 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
         setSelectedDocPickerModalVisible(false);
     stopRecordingHandler()
   };
+
+  // const handleShare = async () => {
+  //   try {
+  //     const equipObj = route?.params?.equipObj;
+  //     console.log(equipObj,'equipObjequipObj')
+  //     // https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/AddEquipments/38303/127596/U2FsdGVkX1-ABwhebB6e_SoAiV4baNZ15njmGT1B650=/U2FsdGVkX19zgFTCWRm33MxUU-nULn-8T2UjVEWnJ08=/0/1/0
+  //     const formattedData = JSON.stringify(sortObjectKeys(equipObj), null, 2);
+  //     const note = equipObj?.note ?? 'equipment';
+  //     const unitRef = equipObj?.unit_reference ?? 'info';
+  //     const name = note.replace(/\s+/g, '_');
+  //     const fileName = `${name}_${unitRef}.txt`;
+  //     const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+  //     await RNFS.writeFile(filePath, formattedData, 'utf8');
+  //     await RNShare.open({
+  //       url: `file://${filePath}`,
+  //       type: 'text/plain',
+  //       filename: fileName,
+  //       failOnCancel: false,
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //     Alert.alert('Error', 'Failed to share data.');
+  //   }
+  // };
+
+
+  const handleShare = async () => {
+    const equipObj = route?.params?.equipObj;
+    const custId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
+    Orientation.getOrientation(async (orientation) => {
+      if (orientation.includes('LANDSCAPE')) {
+        Orientation.lockToLandscape();
+      } else {
+        Orientation.lockToPortrait();
+      }
+
+      try {
+        await shareFun(route?.params, custId, equipObj);
+      } finally {
+        setTimeout(() => {
+          Orientation.unlockAllOrientations();
+        }, 1500);
+      }
+    });
+  };
+
 
   const handleBackButton = () => {
     navigation.goBack();

@@ -62,8 +62,10 @@ const setSocketUpdate = useCallback(
         case 'work_order': {
           if (!isArray) break;
           const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+          const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
 
           const assignmentId = record2?.objects?.[0]?.assignment_id;
+          const sponsorId = record2?.objects?.[0]?.sponsor_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
           const assignment_status = record2?.objects?.[0]?.status;
           const workorder = await fetchDetails(
@@ -78,7 +80,7 @@ const setSocketUpdate = useCallback(
           if (workOrderExist) {
             store.upsertContactById(workorder?.contact, sono)
           }
-          if(Tech_Id !== technicianId) break;
+          if(Tech_Id !== technicianId && loggedInSponsor !== sponsorId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }
