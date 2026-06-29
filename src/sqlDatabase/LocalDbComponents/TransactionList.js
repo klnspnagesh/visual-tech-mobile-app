@@ -19,7 +19,6 @@ import ShareIcon from '../../assets/Images/share.svg';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import FileViewer from 'react-native-file-viewer';
-import Orientation from 'react-native-orientation-locker';
 
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
@@ -210,28 +209,19 @@ const requestStoragePermission = async () => {
 
   const handleShare = async () => {
     try {
-      Orientation.lockToPortrait();
-
-      // Wait for orientation change and UI re-render
-      await new Promise(resolve => setTimeout(resolve, 300));
-
       const formattedData = JSON.stringify(sortObjectKeys(deepParseJson(cleanedItem)), null, 2);
       const fileName = `transaction_${item?.server_id ?? item?.client_id ?? 'log'}.txt`;
       const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
       await RNFS.writeFile(filePath, formattedData, 'utf8');
-
       await RNShare.open({
         url: `file://${filePath}`,
         type: 'text/plain',
         filename: fileName,
         failOnCancel: false,
       });
-
-      Orientation.unlockAllOrientations();
     } catch (error) {
       console.error(error);
       Alert.alert('Error', 'Failed to share data.');
-      Orientation.unlockAllOrientations();
     }
   };
 
