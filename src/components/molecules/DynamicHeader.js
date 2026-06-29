@@ -991,9 +991,8 @@ titileView: {
     maxWidth: '100%',
   },
   mainNameView: {
-  maxWidth: '75%',
+  maxWidth: '70%',
   alignItems: 'center',
-  marginRight: scale(12),
 },
 });
 

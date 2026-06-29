@@ -1371,7 +1371,7 @@ const HandleWrkflwErrClose = () => {
           <View style={{flex:1}}>
             
                    
-  {combinedWorkflows?.length > 0 && (
+  {!isFolderDropdownOpen && combinedWorkflows?.length > 0 && (
     <View style={{flex:1}}>
         <View style={styles.workflowName}>
       <View style={styles.workflowNameSub}>

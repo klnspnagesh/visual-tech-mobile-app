@@ -35,7 +35,7 @@ import AddMemoryBoardNote from '../../../memoryBoard/AddMemoryBoardNote';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import TagItems from '../../../workorder/workorder/tags/TagItems';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import db from '../../../../sqlDatabase/SqliteMainDb';
 import { useAssignmentCustomer, useAssignmentTags, useAssignmentTechnicians } from '../AssignSectionData/useAssignSplitData';
@@ -46,6 +46,11 @@ import Colors from '../../../../utils/Colors';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import { openMapWithDestination } from '../../../../components/molecules/MapUtil';
 import { getSponsorCountry } from '../../../../services/LocalStorage';
+import { createWorkOrderasync } from '../../../../services/CreateWoService';
+import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+import { generateUuidV32 } from '../../../../services/Uuid';
+import { useAuthStore } from '../../../../store/globalStore';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -96,7 +101,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     const [TechnicianModalVisible, setTechnicianModalVisible] =
         useState(false);
     const [techName, setTechName] = useState('');
-    const [techId, setTechId] = useState('');
+    const [techCode, setTechCode] = useState('');
     const [techPhone, setTechPhone] = useState('');
       const [DeleteTagModalVisible, setDeleteTagModalVisible] =
         useState(false);
@@ -316,19 +321,21 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         setExpanded(false)
     }
 
-    const deleteTechFormDetails = async () => {
-        const removeDetailsTech = await deleteWoAssignment(techId, sono);
-        if (removeDetailsTech > 0) {
-            const deletedTech = WoTechinicians.filter(item => item.technician_id !== techId);
-            setWoTechinicians(deletedTech);
-            setTechnicianModalVisible(false);
-        }
-    };
+  const deleteTechFormDetails = async () => {
+    const deletedTech = WoTechinicians.filter(item => item.technician_code != techCode);
+    setWoTechinicians(deletedTech);
+    setTechnicianModalVisible(false);
+    await deleteWoAssignment(techCode, MathTruncStringHandler(sono));
+    const remainingTechCodes = deletedTech.map(item => item?.technician_code);
+    const existingUuid = await getUUidBasedOnId('work_order', 'work_order_id', MathTruncStringHandler(sono));
+    await pruneTechnicianCodesInPendingTransactions(existingUuid, remainingTechCodes);
+    await saveTechChangesToApi(remainingTechCodes);
+  };
 
     const handleTechnicianModal = (item) => {
         setTechnicianModalVisible(true);
         setTechName(item?.name);
-        setTechId(item?.technician_id);
+        setTechCode(item?.technician_code);
         setTechPhone(item?.phone);
     }
 
@@ -424,6 +431,104 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
       </View>
     </Pressable>
   );
+
+  const saveTechChangesToApi = useCallback(async (techCodes) => {
+    const uuid = await generateUuidV32();
+    const existingUuid = await getUUidBasedOnId('work_order', 'work_order_id', MathTruncStringHandler(sono));
+
+    const formattedScheduledDate = scheduledDate
+      ? moment(scheduledDate, 'YYYY-MM-DD').format('YYYY-MM-DD')
+      : '';
+    const formattedScheduledTime = scheduledTime
+      ? moment(scheduledTime, ['HH:mm:ss', 'hh:mm A', 'hh:mm a']).format('HH:mm')
+      : '';
+
+    const woRow = await new Promise(resolve => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE work_order_id = ?',
+          [MathTruncHandler(sono)],
+          (_, { rows }) => resolve(rows.length > 0 ? rows.item(0) : {}),
+          () => resolve({}),
+        );
+      });
+    });
+
+    const workorderPreferences = useAuthStore.getState().preferences.work_order;
+    const additionalFieldsObj = (workorderPreferences || [])
+      .filter(p => p?.additional)
+      .reduce((acc, field) => {
+        acc[field.master_field] = woRow[field.master_field] ?? '';
+        return acc;
+      }, {});
+
+    const saveObj = {
+      ...additionalFieldsObj,
+      customer_id: woRow?.customer_id || customerData?.id || 0,
+      technician_code: techCodes,
+      work_order_id: MathTruncStringHandler(sono),
+      status: woDetails?.status || '',
+      name: woDetails?.name || '',
+      note: '',
+      call_type_code: woDetails?.call_type_code || '',
+      address: woDetails?.woAdress?.street_1 || '',
+      city: woDetails?.woAdress?.city || '',
+      state: woDetails?.woAdress?.state || '',
+      zip_code: woDetails?.woAdress?.zip || '',
+      country: woDetails?.woAdress?.country || '',
+      reason: woDetails?.reason || '',
+      scheduled: formattedScheduledDate,
+      scheduled_time: formattedScheduledTime,
+      description: woDetails?.description || '',
+      contact_id: woDetails?.contact_id || 0,
+      uuid_id: existingUuid || uuid,
+      show_on_grid: true,
+      work_order_type: woDetails?.work_order_type || '',
+      browse_type: woRow?.browse_type || '',
+      work_comment: woDetails?.work_comment || '',
+      bill_comment: woDetails?.bill_comment || '',
+      isDuplicate: 0,
+    };
+
+    const fakeRoute = {
+      params: {
+        type: 'Edit',
+        sono: MathTruncStringHandler(sono),
+        assignmentId: assignmentId,
+      },
+    };
+
+    try {
+      const res = await createWorkOrderasync(saveObj, uuid, fakeRoute);
+      await insertSingleAssignmentWithDetails(res?.data);
+    } catch (error) {
+      console.error('Error saving technician changes:', error);
+    }
+  }, [sono, assignmentId, woDetails, scheduledDate, scheduledTime, customerData]);
+
+  const getTechFromStorage = useCallback(async (items) => {
+    setWoTechinicians(items);
+    const techCodes = items.map(item => item?.technician_code);
+    await saveTechChangesToApi(techCodes);
+  }, [saveTechChangesToApi]);
+
+  const handleAllTechnicians = () => {
+    const currentTechCodes = Array.isArray(WoTechinicians)
+      ? [...new Set(WoTechinicians.map(t => t.technician_code))]
+      : [];
+
+    SubNavigation({
+      to: 'AllTechnicians',
+      navigation: navigation,
+      params: {
+        getTechFromStorage,
+        workOrderData: {
+          technician_code: currentTechCodes,
+          work_order_id: MathTruncStringHandler(sono),
+        },
+      },
+    });
+  };
 
 
     return (
@@ -775,11 +880,28 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
             {isTechnicianVisible && (
               <>
+              <View style={styles.technicianHeaderView}>
                 <View style={WoDetailsStyles.servicedateView}>
                   <Text style={WoDetailsStyles.descView(fontSize)}>
                     Technicians :
                   </Text>
                 </View>
+              <View>
+                    <Pressable
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
+                      onPress={handleAllTechnicians}
+                      style={WoDetailsStyles.touchWrapper}>
+                      <View style={styles.addTagView}>
+                        <Text style={styles.tagText(fontSize)}>Add Technician</Text>
+                        <Icon
+                          name={Strings.ADDPLUS}
+                          size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                          color={'black'}
+                        />
+                      </View>
+                    </Pressable>
+                  </View>
+              </View>
 
                 <View
                   style={{
@@ -790,7 +912,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     // paddingHorizontal: scale(4),
                   }}>
                   {WoTechinicians.map((item) => (
-                    <View key={item?.technician_id} style={WoDetailsStyles.techsView}>
+                    <View key={item?.technician_code} style={WoDetailsStyles.techsView}>
                       <Pressable
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
@@ -868,7 +990,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           props3={TechnicianModalVisible}
           technicianName={techName}
           techItem={WoTechinicians}
-          selectedId={techId}
+          selectedId={techCode}
           woId={sono}
           Phone={techPhone}
         />)}
@@ -937,4 +1059,9 @@ const styles = StyleSheet.create({
   textAlign: 'center',
   marginLeft: 4,
 }),
+  technicianHeaderView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  }
 });
