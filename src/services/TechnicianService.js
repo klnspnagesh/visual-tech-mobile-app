@@ -15,7 +15,7 @@ export const getTechnicianAync = async () => {
   try {
     if (network) {
       const response = await fetch(
-        Environment.ninePackUrl + '/maintenance/user/setup/getTechDetails',
+        Environment.ninePackUrl + '/Maintenance/user/setup/getTechDetails',
         {
           method: APIMETHODS.GET,
           headers: {

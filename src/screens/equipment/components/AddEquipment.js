@@ -819,11 +819,11 @@ const RenderCustomerEquipment = () => {
       <View style={styles.currentCustomerView(orientation)}>
        {pageName !== ADD_WORKFLOW_PAGE && (
         <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
-          <RenderCurrentEquipment />
+          {RenderCurrentEquipment()}
         </View>
         )}
         <View style={styles.flexContainer(orientation)}>
-          <RenderCustomerEquipment />
+          {RenderCustomerEquipment()}
         </View>
       </View>
       {messageModalVisible && (<ShowMessageModal
