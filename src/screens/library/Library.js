@@ -3,38 +3,29 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
-  Text,
   Image,
-  StyleSheet,
-  Pressable,
-  ScrollView,
   RefreshControl,
+  useWindowDimensions,
 } from 'react-native';
 import LibraryStyles from './LibraryStyles';
 import Strings from '../../utils/Strings';
-import { FlexProps, FontsFamily, IconSizes, increaseIconSize, LibraryCategories } from '../../utils/Values';
+import { IconSizes, increaseIconSize } from '../../utils/Values';
 import Loader from '../../utils/Loader';
 import {
-  PDF,
   SMALLIMAGE,
   SMALLVIDEO,
   SMALLAUDIO,
-  PDFCOMVIEW,
   SIGNATURE,
   notesTagsTypes,
 } from '../../utils/constants';
 import { getWorkOrderAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
 import DocFilled from '../../assets/Images/docImg.png';
 import { useFontSize } from '../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
-import { SubNavigation } from '../../navigation/SubNavigation';
- 
 import {
-  getFileCategory,
   isDoc,
   isPdf,
   isText,
@@ -42,10 +33,10 @@ import {
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { fileTypeMapping, filterAttachmentsByType, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
-import { useWindowDimensions } from "react-native";
-import { scale } from '../../utils/Responsive';
+import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
+
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
@@ -53,7 +44,7 @@ import { MathTruncStringHandler } from '../../components/MathTruncHandler';
  
 
 const Library = ({ route, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
+  const { iconSize } = useFontSize();
   const { workorderAttachments, setWorkorderAttachments } = useTabData();
   const [GalleryExpanded, setGalleryExpanded] = React.useState(true);
   const [dExpanded, setdExpanded] = React.useState(true);
@@ -64,18 +55,25 @@ const Library = ({ route, navigation }) => {
   const [isItLongPress, setisItLongPress] = React.useState(false);
   const [attachmentItem, setAttachmentItem] = React.useState({});
   const [refreshing, setRefreshing] = useState(false);
+  const [galleryViewMode, setGalleryViewMode] = useState('list');
+  const [docsViewMode, setDocsViewMode] = useState('list');
   const hasLoadedRef = useRef(false);
-  const { width } = useWindowDimensions();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
  
  
-  const ITEM_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize) + 7;
- 
-  const numColumns = Math.max(1, Math.floor(width / ITEM_SIZE));
- 
- 
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE50, iconSize);
+  const ITEM_SIZE = THUMB_SIZE + 20;
+  // Portrait: 5 columns; landscape: fit as many as possible at the same item size
+  const shortEdge = Math.min(screenWidth, screenHeight);
+  const BASE_ITEM_SIZE = Math.floor((shortEdge - 16) / 6); // item slot width for 6-col portrait
+  const GRID_COLUMNS = Math.max(6, Math.floor((screenWidth - 16) / BASE_ITEM_SIZE));
+  const GRID_ITEM_WIDTH = Math.floor((screenWidth - 16) / GRID_COLUMNS) - 8;
+
+
+
   const showWorkOrderMediaHandle = useCallback(() => {
     const shouldExpandAll = !(GalleryExpanded && dExpanded);
     setGalleryExpanded(shouldExpandAll);
@@ -94,26 +92,9 @@ const Library = ({ route, navigation }) => {
     };
   }, [showWorkOrderMediaHandle]);
  
-  const showPdfFun = async data => {
-    try {
-      if (data.file_type.includes(PDF)) {
-        // FileViewer.open(data.original_file_path)
-        //   .then(() => {})
-        //   .catch(error => {});
-        const fileName = data?.attachment_name || data?.filename ||  data?.file_name || '';
-        SubNavigation({
-          to: PDFCOMVIEW,
-          navigation: navigation,
-          params: {
-            fileName: fileName,
-            filePath: data?.original_file_path,
-            workorder: route?.params?.sono,
-            action: 'view',
-          },
-        });
-      }
-    } catch (err) { }
-  };
+  const showPdfFun = useCallback(data => {
+    openPdfAttachment(navigation, data, route?.params?.sono);
+  }, [navigation, route?.params?.sono]);
  
   const getPreviousWorkorders = React.useCallback(async () => {
     // Clear stale data from the previous workorder before fetching the new one
@@ -197,6 +178,11 @@ const Library = ({ route, navigation }) => {
     return filterAttachmentsByType(validAttachments, "document");
   }, [workorderAttachments]);
  
+  const handleImageIndex = useCallback(activeIndex => {
+    setImageindex(activeIndex);
+    SetWoImage(mediaAttachments[activeIndex]);
+  }, [mediaAttachments]);
+
   const NavigateToImage = useCallback((it, index) => {
     if (isPdf(it.file_type)) {
       showPdfFun(it);
@@ -222,15 +208,11 @@ const Library = ({ route, navigation }) => {
     }
   }, [
     mediaAttachments,
-    deleteModal,
     attachmentItem,
-    removeAttachment
+    removeAttachment,
+    showPdfFun,
+    handleImageIndex,
   ]);
- 
-  const handleImageIndex = activeIndex => {
-    setImageindex(activeIndex);
-    SetWoImage(mediaAttachments[activeIndex]);
-  };
  
   const HandleAttachmentDeleteModal = useCallback((item, value) => {
     setisItLongPress(value);
@@ -240,41 +222,33 @@ const Library = ({ route, navigation }) => {
  
   const AttachmentCloseModal = () => setDeleteModal(false);
  
-  const removeAttachment = (attachName, options = {}) => {
+  const removeAttachment = useCallback((attachName, options = {}) => {
   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
-  const { updateIndex } = options;
   if (!attachName) return;
   setDeleteModal(false);
- 
+
   const normalizedId = attachName.toString();
- 
+
   let currentIndex = -1;
- 
-  // single loop instead of multiple filters
+
   const updatedMaster = [];
-  for (let i = 0; i < workorderAttachments.length; i++) {
-    const item = workorderAttachments[i];
-      const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
- 
-    const match = String(libAttachName) === normalizedId
+  const source = workorderAttachments ?? [];
+  for (let i = 0; i < source.length; i++) {
+    const item = source[i];
+    const libAttachName = item?.attachment_name ?? item?.file_name ?? item?.filename;
+    const match = String(libAttachName) === normalizedId;
     if (!match) {
       updatedMaster.push(item);
     } else {
       currentIndex = i;
     }
   }
-  //  update state once
   setWorkorderAttachments(updatedMaster);
- 
-  //  use existing util (faster than manual filter)
-  const updatedMedia = filterAttachmentsByType(
-    updatedMaster,
-    "media"
-  );
- 
+
+  const updatedMedia = filterAttachmentsByType(updatedMaster, "media");
+
   const refId = MathTruncStringHandler(attachmentItem?.reference_id);
- 
-  //  move zustand update to next frame (prevents lag)
+
   if (refId) {
     requestAnimationFrame(() => {
       updateStepArray(refId, "attachment_list", current =>
@@ -287,15 +261,13 @@ const Library = ({ route, navigation }) => {
       );
     });
   }
- 
+
   if (updatedMedia.length === 0) {
-    // navigation.goBack();
     return;
   }
- 
+
   const newIndex = currentIndex > 0 ? currentIndex - 1 : 0;
- 
-  //  delay navigation to avoid UI freeze
+
   if (!isItLongPress) {
     setTimeout(() => {
       navigation.navigate("WoListImageScreen", {
@@ -312,62 +284,77 @@ const Library = ({ route, navigation }) => {
       });
     }, 0);
   }
-};
+}, [workorderAttachments, attachmentItem, isItLongPress, navigation]);
  
   const listData = useMemo(() => {
-    const buildSection = (type, title, items, expanded) => [
-      {
-        type: "header",
-        key: type + "_header",
-        title,
-        count: items?.length,
-      },
- 
-      ...(expanded
-        ? items.map((item, index) => ({
+    const buildSection = (type, title, items, expanded, sectionViewMode) => {
+      const header = { type: "header", key: type + "_header", title, count: items?.length };
+      if (!expanded) return [header];
+      if (sectionViewMode === 'grid') {
+        const rows = [];
+        for (let i = 0; i < items.length; i += GRID_COLUMNS) {
+          rows.push({
+            type: "row",
+            key: type + "_row_" + GRID_COLUMNS + "_" + i,
+            sectionType: type,
+            items: items.slice(i, i + GRID_COLUMNS).map((item, j) => ({
+              type,
+              key: item?.attachment_id ?? type + "_" + (i + j),
+              item: item || {},
+              index: i + j,
+            })),
+          });
+        }
+        return [header, ...rows];
+      }
+      return [
+        header,
+        ...items.map((item, index) => ({
           type,
           key: item?.attachment_id ?? type + "_" + index,
           item: item || {},
           index,
-        }))
-        : []),
-    ];
- 
+        })),
+      ];
+    };
+
     return [
-      ...buildSection(
-        "media",
-        Strings.GALLERY,
-        mediaAttachments,
-        GalleryExpanded
-      ),
- 
-      ...buildSection(
-        "doc",
-        Strings.DOCUMENTS,
-        documentAttachments,
-        dExpanded
-      ),
+      ...buildSection("media", Strings.GALLERY, mediaAttachments, GalleryExpanded, galleryViewMode),
+      ...buildSection("doc", Strings.DOCUMENTS, documentAttachments, dExpanded, docsViewMode),
     ];
- 
+
   }, [
     mediaAttachments,
     documentAttachments,
     GalleryExpanded,
     dExpanded,
+    galleryViewMode,
+    docsViewMode,
+    GRID_COLUMNS,
   ]);
+
+  const stickyHeaderIndices = useMemo(() =>
+    listData.reduce((acc, item, index) => {
+      if (item.type === 'header') acc.push(index);
+      return acc;
+    }, []),
+  [listData]);
  
  
 const overrideItemLayout = useCallback(
   (layout, item, index, maxColumns) => {
     if (item.type === "header") {
       layout.span = maxColumns;
-      layout.size = 40;   // ✅ IMPORTANT (header height)
+      layout.size = 40;
+    } else if (item.type === "row") {
+      layout.span = maxColumns;
+      layout.size = GRID_ITEM_WIDTH + 40;
     } else {
       layout.span = 1;
-      layout.size = ITEM_SIZE; // ✅ IMPORTANT (item height)
+      layout.size = ITEM_SIZE;
     }
   },
-  [ITEM_SIZE]
+  [ITEM_SIZE, THUMB_SIZE, GRID_ITEM_WIDTH, GRID_COLUMNS]
 );
  
 
@@ -392,133 +379,70 @@ const overrideItemLayout = useCallback(
   }, [route?.params?.sono]);
  
 
-  const renderItem = useCallback(({ item }) => {
-    if (item.type === "header") {
-      const isGallery = item?.key === "media_header";
-      return (
-        <Pressable
-          onPress={() => {
-            if (isGallery) {
-              setGalleryExpanded(prev => !prev);
-            } else {
-              setdExpanded(prev => !prev);
-            }
-          }}
-        >
-          <View style={LibraryStyles.iconTxt}>
-            <View style={styles.funLnline}>
-              {/* {isGallery ? */}
- 
-              <Image
-                source={isGallery ? ImageFilled : DocFilled}
-                resizeMode="contain"
-                style={
-                  isGallery
-                    ? LibraryStyles.forwardIcon(iconSize)
-                    : LibraryStyles.forwardIconDocs(iconSize)
-                }
-              />
-              <View style={styles.headerContainer}>
-        <Text style={styles.headerText}>
-          {item?.title} ({item?.count})
-        </Text>
-      </View>
- 
-            </View>
-          </View>
-        </Pressable>
-      );
-    }
- 
-    // ---------- ITEM ----------
-    const fileType = getFileCategory(item?.item?.file_type);
-    if (!fileType) {
-      console.log(`[Library] renderItem SKIPPED — no fileType for file_type="${item?.item?.file_type}" id=${item?.item?.id ?? item?.item?.attachment_id}`);
-      return null;
-    }
-
-    console.log(
-      `[Library] renderItem id=${item?.item?.id ?? item?.item?.attachment_id}` +
-      ` | file_type=${item?.item?.file_type} | fileType=${fileType}` +
-      ` | thumbnail_url=${item?.item?.thumbnail_url ?? 'null'}` +
-      ` | original_path_url=${item?.item?.original_path_url ?? 'null'}` +
-      ` | original_file_path=${item?.item?.original_file_path ?? 'null'}` +
-      ` | file_path=${item?.item?.file_path ?? 'null'}`
-    );
-
-    const imageSource = resolveImageSource(
-      item?.item,
-      fileType,
-      `Library#${item?.item?.id ?? item?.item?.attachment_id}`
-    );
-    const isSignature = item?.item?.file_type?.toLowerCase() === 'signature';
- 
-return (
-  <View
-    style={[
-      Workorderstyles.mediaimageLeft,
-      { overflow: "visible", alignItems: "center", justifyContent: "center" }
-    ]}
-  >
-    <Pressable
-      onPress={() =>
-        NavigateToImage(item.item, item.index)
-      }
-      onLongPress={() =>
-        HandleAttachmentDeleteModal(item.item, true)
-      }
-    >
-      <View
-        style={{
-          height: ITEM_SIZE - 7,
-          width: ITEM_SIZE - 7,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
+  const renderItem = useCallback(({ item }) => (
+    <AttachmentRenderItem
+      item={item}
+      galleryViewMode={galleryViewMode}
+      docsViewMode={docsViewMode}
+      setGalleryViewMode={setGalleryViewMode}
+      setDocsViewMode={setDocsViewMode}
+      onGalleryHeaderPress={() => setGalleryExpanded(prev => !prev)}
+      onDocsHeaderPress={() => setdExpanded(prev => !prev)}
+      renderGalleryIcon={() => (
         <Image
-          source={imageSource}
-          resizeMode={isSignature ? 'contain' : 'cover'}
-          style={{
-            height: "100%",
-            width: "100%",
-            borderRadius:5
-          }}
+          source={ImageFilled}
+          resizeMode="contain"
+          style={LibraryStyles.forwardIcon(iconSize)}
         />
-      </View>
-    </Pressable>
-  </View>
-);
- 
-  }, [
+      )}
+      renderDocsIcon={() => (
+        <Image
+          source={DocFilled}
+          resizeMode="contain"
+          style={LibraryStyles.forwardIconDocs(iconSize)}
+        />
+      )}
+      gridItemWidth={GRID_ITEM_WIDTH}
+      thumbSize={THUMB_SIZE}
+      onPress={NavigateToImage}
+      onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
+      logTag="Library"
+    />
+  ), [
+    galleryViewMode,
+    docsViewMode,
     iconSize,
-    fontSize,
+    GRID_ITEM_WIDTH,
+    THUMB_SIZE,
     NavigateToImage,
     HandleAttachmentDeleteModal,
   ]);
  
   const getItemType = (item) => {
-  return item?.type === "header" ? "header" : "item";
-};
+    if (item?.type === "header") return "header";
+    if (item?.type === "row") return "row";
+    return "item";
+  };
  
   return (
     <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}  >
  
-
       {!loading ? (
-       <FlashList
-  data={listData}
-  renderItem={renderItem}
-  keyExtractor={(item) => item.key}
-  estimatedItemSize={ITEM_SIZE}
-  numColumns={numColumns}
-  overrideItemLayout={overrideItemLayout}
-  getItemType={getItemType}
-  contentContainerStyle={{ paddingLeft: 5 }}
-  refreshControl={
-      <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
-    }
-/>
+        <FlashList
+          data={listData}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.key}
+          estimatedItemSize={ITEM_SIZE}
+          numColumns={1}
+          overrideItemLayout={overrideItemLayout}
+          getItemType={getItemType}
+          stickyHeaderIndices={stickyHeaderIndices}
+          extraData={screenWidth}
+          contentContainerStyle={{ paddingLeft: 5 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
+          }
+        />
  
       ) : (
         <Loader />
@@ -540,44 +464,3 @@ return (
   );
 };
 export default Library;
-const styles = StyleSheet.create({
-  funLnline: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent:'center',
-    alignItems:'center',
-    // marginBottom:3
-  },
-  containerStyle: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 2,
-  },
-  pdfwordIcon: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE48, iconSize),
-    width: increaseIconSize(IconSizes.SIZE48, iconSize),
-  }),
-  excelandText: iconSize => ({
-    height: increaseIconSize(IconSizes.SIZE45, iconSize),
-    width: increaseIconSize(IconSizes.SIZE45, iconSize),
-    borderRadius: 2,
-  }),
-   headerContainer: {
-    height: scale(20),
-    justifyContent: "center",
-    paddingHorizontal: scale(2),
-    // borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-    alignItems:'center'
-  },
- 
-  headerText: {
-    // fontSize: 16,
-    // fontWeight: "600",
-    fontFamily:FontsFamily.SOFIAPROSEMIBOLD,
-    color: "#000",
-    letterSpacing:0.2,
-    paddingHorizontal: scale(2),
-  },
-});
- 
- 
