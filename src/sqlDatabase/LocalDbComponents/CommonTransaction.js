@@ -151,48 +151,6 @@ export const insertTransactionFromObject = async (dataObj, uuidData, network) =>
   });
 };
 
-export const pruneTechnicianCodesInPendingTransactions = async (clientId, remainingTechCodes) => {
-  if (!clientId) return;
-  const remainingSet = new Set(remainingTechCodes.map(c => String(c)));
-
-  const rows = await new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT transaction_id, transaction_data FROM Transactions WHERE client_id = ? AND server_sync = 0',
-        [clientId],
-        (_, { rows: r }) => {
-          const data = [];
-          for (let i = 0; i < r.length; i++) data.push(r.item(i));
-          resolve(data);
-        },
-        (_, error) => reject(error),
-      );
-    });
-  });
-
-  for (const row of rows) {
-    let parsed;
-    try {
-      parsed = JSON.parse(row.transaction_data);
-    } catch (_) {
-      continue;
-    }
-    if (!Array.isArray(parsed?.technician_code)) continue;
-    const filtered = parsed.technician_code.filter(c => remainingSet.has(String(c)));
-    if (filtered.length === parsed.technician_code.length) continue;
-    await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
-          [JSON.stringify({ ...parsed, technician_code: filtered }), row.transaction_id],
-          () => resolve(),
-          (_, error) => reject(error),
-        );
-      });
-    });
-  }
-};
-
 export const updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted = async (
   work_order_workflow_id,
 ) => {

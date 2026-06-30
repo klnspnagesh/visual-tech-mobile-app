@@ -199,7 +199,6 @@ export const resolveImageSource = (
     branch = 'file_path_sas';
   }
 
-
   if (!uri) {
     return fileTypeMapping[fileType];
   }

@@ -1013,7 +1013,7 @@ const isGeneralTextInput =
                                   style={styles.weekDayTxt(item?.content_note)}>
                                   {item?.content_note
                                     ? item?.content_note
-                                    : 'Select Weekday'}
+                                    : 'Input Date (Weekday)'}
                                 </Text>
                               </View>
                             </Pressable>
@@ -1080,7 +1080,7 @@ const isGeneralTextInput =
                               style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                                 {item?.content_note
                                   ? item?.content_note
-                                  : `Select Year`}
+                                  : `Input Date (${item?.numeric_unit})`}
                               </Text>
                             </View>
                           </Pressable>
