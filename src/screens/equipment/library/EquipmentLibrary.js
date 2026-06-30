@@ -49,6 +49,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { EventRegister } from 'react-native-event-listeners';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -74,13 +75,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
 
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE50, iconSize);
+  const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const availableWidth = screenWidth - insets.left - insets.right;
+
+  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
   const ITEM_SIZE = THUMB_SIZE + 20;
-  const shortEdge = Math.min(screenWidth, screenHeight);
-  const BASE_ITEM_SIZE = Math.floor((shortEdge - 16) / 6);
-  const GRID_COLUMNS = Math.max(6, Math.floor((screenWidth - 16) / BASE_ITEM_SIZE));
-  const GRID_ITEM_WIDTH = Math.floor((screenWidth - 16) / GRID_COLUMNS) - 8;
+
+  const GRID_ITEM_WIDTH = THUMB_SIZE;
+  const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
 
   const showEquipLibraryHandle = useCallback(
     (newStatus) => {
@@ -618,7 +621,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
           overrideItemLayout={overrideItemLayout}
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
-          extraData={screenWidth}
+          extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 5 }}
           ListFooterComponent={ManualsFooter}
         />

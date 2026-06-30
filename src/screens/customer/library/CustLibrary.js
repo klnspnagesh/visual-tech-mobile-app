@@ -26,6 +26,7 @@ import DocFilled from '../../../assets/Images/docImg.png';
 import LibraryStyles from '../../library/LibraryStyles';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 const CustLibrary = ({ route, navigation }) => {
@@ -47,15 +48,15 @@ const CustLibrary = ({ route, navigation }) => {
   const [galleryViewMode, setGalleryViewMode] = useState('list');
   const [docsViewMode, setDocsViewMode] = useState('list');
 
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const availableWidth = screenWidth - insets.left - insets.right;
 
   const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
   const ITEM_SIZE = THUMB_SIZE + 7;
 
-  const shortEdge = Math.min(screenWidth, screenHeight);
-  const BASE_ITEM_SIZE = Math.floor((shortEdge - 16) / 6);
-  const GRID_COLUMNS = Math.max(6, Math.floor((screenWidth - 16) / BASE_ITEM_SIZE));
-  const GRID_ITEM_WIDTH = Math.floor((screenWidth - 16) / GRID_COLUMNS) - 8;
+  const GRID_ITEM_WIDTH = THUMB_SIZE;
+  const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
 
   const showCustomerLibraryHandle = React.useCallback(
     async newStatus => {
@@ -486,7 +487,7 @@ const CustLibrary = ({ route, navigation }) => {
           maxToRenderPerBatch={10}
           updateCellsBatchingPeriod={40}
           contentContainerStyle={{ paddingLeft: 5 }}
-          extraData={screenWidth}
+          extraData={availableWidth}
         />
       ) : (
         <Loader />

@@ -36,6 +36,7 @@ import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataS
 import { filterAttachmentsByType, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
@@ -63,14 +64,14 @@ const Library = ({ route, navigation }) => {
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
  
  
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE50, iconSize);
+  const { width: screenWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const availableWidth = screenWidth - insets.left - insets.right;
+  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
   const ITEM_SIZE = THUMB_SIZE + 20;
-  // Portrait: 5 columns; landscape: fit as many as possible at the same item size
-  const shortEdge = Math.min(screenWidth, screenHeight);
-  const BASE_ITEM_SIZE = Math.floor((shortEdge - 16) / 6); // item slot width for 6-col portrait
-  const GRID_COLUMNS = Math.max(6, Math.floor((screenWidth - 16) / BASE_ITEM_SIZE));
-  const GRID_ITEM_WIDTH = Math.floor((screenWidth - 16) / GRID_COLUMNS) - 8;
+  // Grid items match list thumb size; pack as many columns as fit
+  const GRID_ITEM_WIDTH = THUMB_SIZE;
+  const GRID_COLUMNS = Math.max(1, Math.floor((availableWidth - 16) / (GRID_ITEM_WIDTH + 8)));
 
 
 
@@ -437,7 +438,7 @@ const overrideItemLayout = useCallback(
           overrideItemLayout={overrideItemLayout}
           getItemType={getItemType}
           stickyHeaderIndices={stickyHeaderIndices}
-          extraData={screenWidth}
+          extraData={availableWidth}
           contentContainerStyle={{ paddingLeft: 5 }}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefreshAttachments} />
