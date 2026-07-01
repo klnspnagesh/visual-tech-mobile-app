@@ -858,15 +858,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
       workflowArray.map(async (wfItem) => {
         const wfId = MathTruncHandler(wfItem.work_order_workflow_id);
 
-        // STEP SOURCE (your original logic — unchanged)
-        const stepsRaw = stepRequired
-          ? await getRequiredNonCompletedSeriesSteps(
-              workOrderID,
-              wfId,
-              stepCompleted,
-              stepRequired
-            )
-          : await getwoworkflowstepNon(workOrderID, wfId, stepCompleted);
+        const stepsRaw = await getwoworkflowstepNon(workOrderID, wfId, stepCompleted);
 
         if (!stepsRaw?.length) return;
 
@@ -959,6 +951,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
               choice_result: choiceResult?.choice_result,
               automation_work_flow_ids: choiceResult?.work_order_workflow_ids || [],
               automation_workflows_name: choiceResult?.workflows_name || [],
+              wostepsids: choiceResult?.wostepsids || [],
 
               step_required: stepAttr.step_required,
               step_complete: item.step_complete || 0,
@@ -981,6 +974,43 @@ export const fetchNonCompletedNormalizedWorkflows = async (
             stepsByWorkflowId[wfId].push(stepId);
           })
         );
+
+        // When in required mode, discard steps that aren't marked required.
+        // step_required comes from the attribute JSON (stored as boolean true/false),
+        // so a truthy check is the same signal the UI uses everywhere.
+        if (stepRequired) {
+          stepsByWorkflowId[wfId] = stepsByWorkflowId[wfId].filter(id => {
+            const s = stepsById[id];
+            return s && !!s.step_required;
+          });
+          if (!stepsByWorkflowId[wfId].length) { return; }
+        }
+
+        // WOSTEPSIDS — fetch nested steps from Yes/No choices and register them
+        // (same worklist pattern as fetchNormalizedWorkflows / fetchIncompleteNormalizedWorkflows)
+        const processedInWf = new Set();
+        let wfWorklist = [...stepsByWorkflowId[wfId]];
+
+        while (wfWorklist.length > 0) {
+          const nextWfWorklist = [];
+          for (const stepId of wfWorklist) {
+            if (processedInWf.has(String(stepId))) continue;
+            processedInWf.add(String(stepId));
+            const step = stepsById[stepId];
+            if (!step) continue;
+            const stepWfId = step.work_order_workflow_id ?? wfId;
+            for (const nestedId of (step.wostepsids || [])) {
+              const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
+              if (!nestedStep) continue;
+              nestedStep.isParentStep = false;
+              nestedStep.parent_work_order_workflow_id = wfId;
+              const nKey = nestedStep.workorder_step_id;
+              stepsById[nKey] = nestedStep;
+              nextWfWorklist.push(String(nKey));
+            }
+          }
+          wfWorklist = nextWfWorklist;
+        }
 
         // HIERARCHY (100% identical to fetchNormalizedWorkflows)
         const allIds = stepsByWorkflowId[wfId];
