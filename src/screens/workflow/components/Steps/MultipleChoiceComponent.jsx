@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native';
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -11,11 +11,13 @@ import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { processWorkflowCompletion, evaluateAutoStepCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import WorkFlowSteps from '../../WorkFlowSteps';
+import NestedWorkflowSection from './NestedWorkflowSection';
 
 const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -43,6 +45,19 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
       return;
     }
 
+    const hasAutomation = item.wostepsids?.length > 0 || item.automation_work_flow_ids?.length > 0;
+
+    // Steps with automation auto-complete once all nested items are done.
+    // On tap, try to complete now — show an info modal only if still not ready.
+    if (hasAutomation && item.step_complete !== 1) {
+      await evaluateAutoStepCompletion(item, sono, assignmentId);
+      const nowComplete = useWorkflowDataStore.getState().stepsById[item.workorder_step_id]?.step_complete;
+      if (nowComplete !== 1) {
+        setErrorModal({ visible: true, message: ['Step will complete automatically once all nested steps and workflows are finished.'] });
+      }
+      return;
+    }
+
     const newStatus = item.step_complete == 1 ? 0 : 1;
     updateStep(item.workorder_step_id, { step_complete: newStatus });
     await updateStepComplete(item.workorder_step_id, !newStatus);
@@ -53,8 +68,23 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
-      updateStep(specificStep.workorder_step_id, specificStep);
-      await processWorkflowCompletion({ specificStep, sono, assignmentId });
+      // Always refresh from store so wostepsids/automation_work_flow_ids reflect
+      // the latest choice selection before we decide whether to auto-complete.
+      const freshStep = useWorkflowDataStore.getState().stepsById[specificStep.workorder_step_id];
+      const merged    = freshStep ? { ...freshStep, ...specificStep } : specificStep;
+
+      const hasAutomation = merged.wostepsids?.length > 0 || merged.automation_work_flow_ids?.length > 0;
+
+      if (hasAutomation) {
+        // Update the store with new choice/note/attachment data but keep
+        // step_complete at 0; evaluateAutoStepCompletion decides when it becomes 1.
+        updateStep(merged.workorder_step_id, { ...merged, step_complete: 0 });
+        await updateStepComplete(merged.workorder_step_id, true);
+        await evaluateAutoStepCompletion(merged, sono, assignmentId);
+      } else {
+        updateStep(specificStep.workorder_step_id, specificStep);
+        await processWorkflowCompletion({ specificStep, sono, assignmentId });
+      }
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
@@ -104,6 +134,37 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
         sono={sono}
         assignmentId={assignmentId}
       />
+
+      {item.wostepsids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.wostepsids.map(stepId => (
+            <View key={stepId} style={styles.nestedStep}>
+              <WorkFlowSteps
+                stepId={stepId}
+                navigation={navigation}
+                route={route}
+                sono={sono}
+                assignmentId={assignmentId}
+              />
+            </View>
+          ))}
+        </View>
+      )}
+
+      {item.automation_work_flow_ids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.automation_work_flow_ids.map(autoWfId => (
+            <NestedWorkflowSection
+              key={autoWfId}
+              wfId={autoWfId}
+              navigation={navigation}
+              route={route}
+              sono={sono}
+              assignmentId={assignmentId}
+            />
+          ))}
+        </View>
+      )}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -133,3 +194,14 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 };
 
 export default React.memo(MultipleChoiceComponent);
+
+const styles = StyleSheet.create({
+  nestedContainer: {
+    marginTop: 8,
+    paddingLeft: 8,
+    paddingTop: 4,
+  },
+  nestedStep: {
+    marginBottom: 4,
+  },
+});

@@ -85,15 +85,21 @@ export const processWorkflowCompletion = async ({
 
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-  if (assignmentId && subscribedPackage?.hasVisualTechLabor && isConnected) {
-      handleTimerClickEvent({workflowId, sono, assignmentId});
-  }
-
   // ── Automation nested-step propagation ─────────────────────────────────
   // If this step lives inside a parent Yes/No automation step (its ID is in
   // some parent's wostepsids), propagate instead of doing workflow completion.
   const currentStepsById = useWorkflowDataStore.getState().stepsById;
   const autoParentStep = findParentStepOf(stepId, currentStepsById);
+
+  // Wostepsid child steps have work_order_workflow_id = 0. Use the parent
+  // step's workflow ID for the timer so it doesn't reset all timers to paused.
+  const effectiveWorkflowId = (String(workflowId) === '0' && autoParentStep)
+    ? MathTruncStringHandler(autoParentStep.work_order_workflow_id)
+    : workflowId;
+
+  if (assignmentId && subscribedPackage?.hasVisualTechLabor && isConnected) {
+      handleTimerClickEvent({workflowId: effectiveWorkflowId, sono, assignmentId});
+  }
   if (autoParentStep) {
     if (isIncomplete(specificStep.step_complete)) {
       // Cascade: parent step can no longer be complete
