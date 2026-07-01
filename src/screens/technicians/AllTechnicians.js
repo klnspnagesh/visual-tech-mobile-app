@@ -29,6 +29,7 @@ import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignme
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import {ActivityIndicator} from 'react-native-paper';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -39,6 +40,7 @@ const AllTechnicians = ({route, navigation}) => {
   const [filteredTechnicianList, setFilteredTechnicianList] = useState([]);
   const [selectedTechs, setselectedTechs] = useState([]);
   const [unselectedTechs, setunselectedTechs] = useState([]);
+  const [isTechniciansSaving, setIsTechniciansSaving] = useState(false);
   let orientation = HandleModeChange();
 
   const getTechniciansList = useCallback(async () => {
@@ -133,11 +135,13 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   const handleTechSave = async () => {
+    setIsTechniciansSaving(true)
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
     if (removedTech === true) {
-      route.params.getTechFromStorage(selectedTechs);
+      await route.params.getTechFromStorage(selectedTechs);
       navigation.goBack();
     }
+    setIsTechniciansSaving(false)
   };
 
   const filterTechnicians = text => {
@@ -200,7 +204,12 @@ return (
               opacity: pressed ? 0.5 : 1, // 👈 opacity effect
             },
           ]}>
-            <SaveIcon width={26} height={26} />
+            {isTechniciansSaving ? (
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            ) : (
+              <SaveIcon width={26} height={26} />
+            )}
+            
           </Pressable>
         </View>
       </View>
