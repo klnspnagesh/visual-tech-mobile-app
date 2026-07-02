@@ -492,7 +492,12 @@ export const WoListImageScreen = memo((props) => {
 
   const shouldPagerScroll = !isRotating;
 
-
+  const currentAttachment = attachments[currentIndex];
+  const fileName =
+    currentAttachment?.attachment_name ??
+    currentAttachment?.file_name ??
+    currentAttachment?.filename ??
+    Strings.IMAGEGALLERY;
 
   const onPageSelected = useCallback((e) => {
     if (isRotating) return;
@@ -557,8 +562,9 @@ export const WoListImageScreen = memo((props) => {
           onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
           workOrderAttachments={attachments?.length}
-          onDownload={isVideo(attachments[currentIndex]?.file_type) ? undefined : attachmentDownload}
+          onDownload={isVideo(currentAttachment?.file_type) ? undefined : attachmentDownload}
           screenName={screenName}
+          fileName={fileName}
         />
 
         <View style={styles.indexWrapper}>
