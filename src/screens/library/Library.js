@@ -66,7 +66,17 @@ const Library = ({ route, navigation }) => {
  
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const availableWidth = screenWidth - insets.left - insets.right;
+  // Measure the real container width. useWindowDimensions can report a stale
+  // (portrait) width inside the Media top-tab scene, so the grid rows — which
+  // stretch to their actual container via space-between — ended up with far
+  // fewer columns than fit in landscape, leaving huge gaps between items.
+  // The measured width always matches the box the rows are laid out in.
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  // When measured, the width already reflects the real (inset-adjusted) box the
+  // rows live in, so use it directly; fall back to the window width otherwise.
+  const availableWidth = measuredWidth > 0
+    ? measuredWidth
+    : screenWidth - insets.left - insets.right;
   const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
   const ITEM_SIZE = THUMB_SIZE + 20;
   // Grid items match list thumb size; pack as many columns as fit
@@ -404,6 +414,7 @@ const overrideItemLayout = useCallback(
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
+      gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
@@ -414,6 +425,7 @@ const overrideItemLayout = useCallback(
     docsViewMode,
     iconSize,
     GRID_ITEM_WIDTH,
+    GRID_COLUMNS,
     THUMB_SIZE,
     NavigateToImage,
     HandleAttachmentDeleteModal,
@@ -426,7 +438,14 @@ const overrideItemLayout = useCallback(
   };
  
   return (
-    <View style={LibraryStyles.mainView} pointerEvents={laburStatusHalt ? 'none' : 'auto'}  >
+    <View
+      style={LibraryStyles.mainView}
+      pointerEvents={laburStatusHalt ? 'none' : 'auto'}
+      onLayout={e => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 0 && Math.abs(w - measuredWidth) > 1) setMeasuredWidth(w);
+      }}
+    >
  
       {!loading ? (
         <FlashList

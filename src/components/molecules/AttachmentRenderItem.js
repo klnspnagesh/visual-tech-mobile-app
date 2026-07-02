@@ -15,6 +15,7 @@ const AttachmentRenderItem = ({
   renderGalleryIcon,
   renderDocsIcon,
   gridItemWidth,
+  gridColumns,
   thumbSize,
   onPress,
   onLongPress,
@@ -39,6 +40,11 @@ const AttachmentRenderItem = ({
   }
 
   if (item.type === 'row') {
+    // Items and spacers share one fixed width, so space-between yields the same
+    // gap on every row — full rows fill the width, partial (last) rows stay
+    // left-aligned under the columns above instead of stretching.
+    const cellWidth = gridItemWidth + 8;
+    const padCount = Math.max(0, (gridColumns ?? item.items?.length ?? 0) - (item.items?.length ?? 0));
     return (
       <View style={styles.gridRow}>
         {item.items?.map((rowItem) => (
@@ -47,10 +53,14 @@ const AttachmentRenderItem = ({
             item={rowItem.item}
             itemSize={gridItemWidth}
             showFileName
+            wrapperStyle={{ width: cellWidth }}
             onPress={() => onPress(rowItem.item, rowItem.index, rowItem.type)}
             onLongPress={() => onLongPress(rowItem.item)}
             logTag={`${logTag}#${rowItem?.item?.id ?? rowItem?.item?.attachment_id}`}
           />
+        ))}
+        {Array.from({ length: padCount }).map((_, i) => (
+          <View key={`spacer_${i}`} style={{ width: cellWidth }} />
         ))}
       </View>
     );
@@ -73,6 +83,7 @@ const styles = StyleSheet.create({
   },
   gridRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: 8,
     paddingVertical: 4,
   },

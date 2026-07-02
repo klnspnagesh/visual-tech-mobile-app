@@ -2614,7 +2614,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (12.3.1):
+  - RNShare (12.2.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -3211,7 +3211,7 @@ SPEC CHECKSUMS:
   RNQrGenerator: af2f0888eb81b8ff99517a3929d6399444dcc56d
   RNReanimated: aeca78e794b87ec881a55fde810a4b23825feb2e
   RNScreens: 7e56b051227a1a11c3068849d1a9a5dd457537df
-  RNShare: 3f6f18e00a073202649091f966e0f45e0492c019
+  RNShare: 7b391ccf80d96f739c4dc9e7bdd8204facbb9430
   RNSVG: 7f5a3429d6fdf2dda10f28111ef332b5261451b6
   RNVectorIcons: 1fe59cfa2d3ac94ceb9d373a59c54609471b8d56
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf

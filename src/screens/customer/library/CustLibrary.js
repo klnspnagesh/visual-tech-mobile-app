@@ -50,7 +50,13 @@ const CustLibrary = ({ route, navigation }) => {
 
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const availableWidth = screenWidth - insets.left - insets.right;
+  // Measure the real container width — useWindowDimensions can report a stale
+  // (portrait) width inside the Media top-tab scene, which left the space-between
+  // grid rows with too few columns and huge gaps in landscape. See Library.js.
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const availableWidth = measuredWidth > 0
+    ? measuredWidth
+    : screenWidth - insets.left - insets.right;
 
   const THUMB_SIZE = increaseIconSize(IconSizes.SIZE45, iconSize);
   const ITEM_SIZE = THUMB_SIZE + 7;
@@ -319,7 +325,7 @@ const CustLibrary = ({ route, navigation }) => {
       return;
     }
     const mediaOnly = galleryAttachments.filter(att => {
-      const t = att?.file_type?.toLowerCase();
+      const t = att?.file_type?.toLowerCase() || '';
       return (
         t.includes("image/") ||
         t.includes("video/") ||
@@ -448,6 +454,7 @@ const CustLibrary = ({ route, navigation }) => {
         />
       )}
       gridItemWidth={GRID_ITEM_WIDTH}
+      gridColumns={GRID_COLUMNS}
       thumbSize={THUMB_SIZE}
       onPress={NavigateToImage}
       onLongPress={(it) => HandleAttachmentDeleteModal(it, true)}
@@ -458,6 +465,7 @@ const CustLibrary = ({ route, navigation }) => {
     docsViewMode,
     iconSize,
     GRID_ITEM_WIDTH,
+    GRID_COLUMNS,
     THUMB_SIZE,
     NavigateToImage,
     HandleAttachmentDeleteModal,
@@ -470,7 +478,13 @@ const CustLibrary = ({ route, navigation }) => {
   };
 
   return (
-    <View style={CustLibraryStyles.mainView}>
+    <View
+      style={CustLibraryStyles.mainView}
+      onLayout={e => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 0 && Math.abs(w - measuredWidth) > 1) setMeasuredWidth(w);
+      }}
+    >
       <View style={CustLibraryStyles.subView} />
       {!loading ? (
         <FlashList
