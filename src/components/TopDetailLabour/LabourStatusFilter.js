@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     // columnGap: 6,
     width: "100%",
     padding:scale(2),
-    margin:scale(4),
+    // marginVertical:scale(2),
     // justifyContent:'center',
     // alignItems:'center',
     gap: scale(4),

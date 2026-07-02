@@ -125,13 +125,13 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode) => {
+    const handleSerialCheck = (item, partNumber, costMethod, _description, whscode) => {
         const strCostMethod = String(costMethod ?? '');
         const isEnterTotalCost = strCostMethod === "7" && !item.matched;
 
         if(strCostMethod !== "7" ) {
             stateUpdateHandler(item, partNumber);
-            await cartHandler(item, partNumber, strCostMethod, whscode);
+            cartHandler(item, partNumber, strCostMethod, whscode);
          serialCheck(item, partNumber);
         }
         if(strCostMethod === "7" && !item.matched) {
@@ -166,14 +166,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     }
 
-    const cartHandler = async (item, lineItemId, costMethod, whscode) => {
-        if(RegistrycartCounter[lineItemId]?.count === 1 && item.matched){
-            const section = data.find(s => s.line_item_id === lineItemId);
-            if (section) {
-                await deleteApiCallHandler({ line_item_id: lineItemId, part_number: section.part_number, WhsCode: section?.WhsCode });
-            }
-            return;
-        }
+    const cartHandler = (item, lineItemId, costMethod, whscode) => {
         RegistrySetCartCounter({
             lineItemId: lineItemId,
             operation: !item.matched ? "INC" : "DEC",
