@@ -335,6 +335,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           disabled={statusData?.complete_status == 1}
           onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
           testID={`dropdown_button_${String(obj.choice_id)}`}
+          accessible={true}
+          accessibilityLabel={`dropdown_button_${String(obj.choice_id)}`}
           >
           <View pointerEvents='none'>
             <RadioButton labelVertical={true}>
@@ -373,6 +375,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
             onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
             disabled={statusData?.complete_status == 1}
             testID={`yesorno_button_${String(obj.choice_id)}`}
+            accessible={true}
+            accessibilityLabel={`yesorno_button_${String(obj.choice_id)}`}
             >
             <View pointerEvents='none' style={WorkFlowStyles.yesRadiobtn(orientation)}>
               <RadioButton labelVertical={true}>

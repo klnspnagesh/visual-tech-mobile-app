@@ -492,7 +492,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
           //    Without this, the upsert below leaves a duplicate orphan row.
           tx.executeSql(
             'DELETE FROM equipment WHERE uuid_id = ? AND equipment_id != ?',
-            [clientId, item.equipment_id],
+            [clientId, MathTruncStringHandler(item?.equipment_id)],
             (_tx, res) => {
             },
           );
@@ -578,7 +578,7 @@ export const updateEquipmentAfterSync = async (item, clientId) => {
           // 3. Fetch the merged row to return to the caller
           tx.executeSql(
             'SELECT * FROM equipment WHERE equipment_id = ?',
-            [item.equipment_id],
+            [MathTruncStringHandler(item?.equipment_id)],
             (_tx, tes) => {
               if (tes.rows.length > 0) {
                 resolve({ data: tes.rows.item(0), success: true });
