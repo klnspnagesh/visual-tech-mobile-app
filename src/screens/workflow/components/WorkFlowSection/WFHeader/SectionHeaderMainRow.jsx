@@ -12,6 +12,7 @@ import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
 import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { EventRegister } from 'react-native-event-listeners';
 import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
@@ -207,7 +208,9 @@ const SectionHeaderMainRow = ({
             if (!isIncomplete) {
                 return completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
 
@@ -233,27 +236,16 @@ const SectionHeaderMainRow = ({
             setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
 
 
-            // Use store data already normalized by fetchNormalizedWorkflows —
-            // stepsByWorkflowId tree only contains currently visible steps.
-            // Map name/type to step_name/step_type for StepTableComponent.
-            const visibleStepData = [];
-            const collectSteps = (nodes) => {
-              for (const node of (nodes || [])) {
-                const step = stepsById[node.id];
-                if (step) {
-                  visibleStepData.push({ ...step, step_name: step.name, step_type: step.type });
-                }
-                collectSteps(node.children);
-              }
-            };
-            collectSteps(stepsByWorkflowId[work_order_workflow_id]);
+            const visibleStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
 
             const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
 
             if (!requiredIncomplete?.length) {
                 await completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
         } catch (error) {
@@ -353,14 +345,14 @@ const SectionHeaderMainRow = ({
                 ? key.work_order_workflow_id
                 : key;
 
-            await completeworkflowLevel(WoWfId, 1);
+            await completeworkflowLevel(WoWfId, 1, sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
         } finally {
             resetReqStepModal();
         }
-    }, []);
+    }, [sono, assignmentId]);
 
 
     /* <=== MEMORYBOARD SECTION START ===================================>*/

@@ -306,21 +306,36 @@ const useWorkflowAsyncStore = create(() => ({
 
       if (!childIds.length) return;
 
+      const childIdSet = new Set(childIds.map(String));
+
       dataStore.setState(
         produce(draft => {
           const parent = draft.stepsById[parentStepId];
           if (!parent) return;
 
-          const prev = parent.childrenIds || [];
-          const next = childIds;
-
-          const removed = prev.filter(id => !next.includes(id));
-
-          parent.childrenIds = next;
-
+          parent.childrenIds = childIds;
           Object.assign(draft.stepsById, newSteps);
 
-          removed.forEach(id => delete draft.stepsById[id]);
+          // Filter the Series node's children in the workflow tree so the UI
+          // shows only the incomplete/required children that loadSeriesChildren
+          // returned — without deleting step data from stepsById (which would
+          // cause WorkFlowSteps to return null and break other renderers).
+          const wfNodes = draft.stepsByWorkflowId[String(workflowId)]
+                       ?? draft.stepsByWorkflowId[workflowId];
+          if (Array.isArray(wfNodes)) {
+            const filterSeriesNode = (nodes) => {
+              for (const node of nodes) {
+                if (String(node.id) === String(parentStepId)) {
+                  node.children = (node.children || []).filter(
+                    child => childIdSet.has(String(child.id))
+                  );
+                  return;
+                }
+                filterSeriesNode(node.children || []);
+              }
+            };
+            filterSeriesNode(wfNodes);
+          }
         })
       );
     } catch (e) {
@@ -380,6 +395,23 @@ const useWorkflowAsyncStore = create(() => ({
         sono, stepReq, openFlag, assignmentId
       );
       setData.setWorkflows(res);
+
+      // Register automation child workflows so NestedWorkflowSection can find them —
+      // same pattern as fetchWorkflows and fetchIncompleteWorkflowsSteps.
+      const automationIds = new Set();
+      for (const step of Object.values(res.stepsById || {})) {
+        for (const wfId of (step.automation_work_flow_ids || [])) {
+          if (wfId != null) { automationIds.add(String(wfId)); }
+        }
+      }
+      if (automationIds.size > 0) {
+        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+          sono,
+          newWorkflowIds: [],
+          childWorkflowIds: [...automationIds],
+          assignmentId,
+        });
+      }
     } finally {
       setUI.setLoading(false);
       setUI.setInitialLoading(false);

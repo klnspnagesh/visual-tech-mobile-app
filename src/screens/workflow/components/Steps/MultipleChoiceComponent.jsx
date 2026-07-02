@@ -1,4 +1,4 @@
-import { View, Text } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native';
 import React, { useCallback, useState } from 'react'
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -10,25 +10,76 @@ import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
+import RequiredStepsExistModal from '../../WorkFlowModals/RequiredStepsExistModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { processWorkflowCompletion, evaluateAutoStepCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import WorkFlowSteps from '../../WorkFlowSteps';
+import NestedWorkflowSection from './NestedWorkflowSection';
 
 const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
-  const [errorModal, setErrorModal] = useState({
-    visible: false,
-    message: [],
-  });
+  const [errorModal, setErrorModal] = useState({ visible: false, message: [] });
+  const [autoModal, setAutoModal]   = useState(false);
+  const [autoTableData, setAutoTableData]         = useState([]);
+  const [autoRequiredCount, setAutoRequiredCount] = useState(0);
+  const [autoStepRef, setAutoStepRef]             = useState(null);
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
   // ─────────────────────────────────────────────────────────────────────────
+
+  const resetAutoModal = useCallback(() => {
+    setAutoModal(false);
+    setAutoStepRef(null);
+    setAutoTableData([]);
+    setAutoRequiredCount(0);
+  }, []);
+
+  const showAutoStepModal = useCallback((stepItem) => {
+    const { stepsById, workflowsById } = useWorkflowDataStore.getState();
+    const tableItems = [];
+    let requiredIncomplete = 0;
+
+    for (const stepId of (stepItem.wostepsids || [])) {
+      const s = stepsById[Number(stepId)];
+      if (!s || s.step_complete === 1) continue;
+      tableItems.push({ step_name: s.name || '', step_type: s.type || 'Step', line_number: s.line_number ?? 0 });
+      if (s.step_required) requiredIncomplete++;
+    }
+
+    for (const wfId of (stepItem.automation_work_flow_ids || [])) {
+      const wf = workflowsById[String(wfId)];
+      if (!wf || wf.workflow_complete === 1) continue;
+      tableItems.push({ step_name: wf.workflow_name || '', step_type: 'Workflow', line_number: wf.line_number ?? 999 });
+      if (wf.workflow_required) { requiredIncomplete++; }
+    }
+
+    if (tableItems.length === 0) return;
+    setAutoTableData(tableItems);
+    setAutoRequiredCount(requiredIncomplete);
+    setAutoStepRef(stepItem);
+    setAutoModal(true);
+  }, []);
+
+  const forciblyCompletes = useCallback(async (stepItem) => {
+    if (!stepItem) return;
+    try {
+      updateStep(stepItem.workorder_step_id, { step_complete: 1 });
+      await updateStepComplete(stepItem.workorder_step_id, false);
+      const specificStep = { ...stepItem, step_complete: 1 };
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
+    } catch (e) {
+      console.error('forciblyCompletes error', e);
+    } finally {
+      resetAutoModal();
+    }
+  }, [sono, assignmentId, updateStep, resetAutoModal]);
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
@@ -43,6 +94,19 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
       return;
     }
 
+    const hasAutomation = item.wostepsids?.length > 0 || item.automation_work_flow_ids?.length > 0;
+
+    // Steps with automation auto-complete once all nested items are done.
+    // On tap, try to complete now — show the nested-items modal if still not ready.
+    if (hasAutomation && item.step_complete !== 1) {
+      await evaluateAutoStepCompletion(item, sono, assignmentId);
+      const nowComplete = useWorkflowDataStore.getState().stepsById[item.workorder_step_id]?.step_complete;
+      if (nowComplete !== 1) {
+        showAutoStepModal(item);
+      }
+      return;
+    }
+
     const newStatus = item.step_complete == 1 ? 0 : 1;
     updateStep(item.workorder_step_id, { step_complete: newStatus });
     await updateStepComplete(item.workorder_step_id, !newStatus);
@@ -53,8 +117,23 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 
   const completeStepLevel = useCallback(async specificStep => {
     try {
-      updateStep(specificStep.workorder_step_id, specificStep);
-      await processWorkflowCompletion({ specificStep, sono, assignmentId });
+      // Always refresh from store so wostepsids/automation_work_flow_ids reflect
+      // the latest choice selection before we decide whether to auto-complete.
+      const freshStep = useWorkflowDataStore.getState().stepsById[specificStep.workorder_step_id];
+      const merged    = freshStep ? { ...freshStep, ...specificStep } : specificStep;
+
+      const hasAutomation = merged.wostepsids?.length > 0 || merged.automation_work_flow_ids?.length > 0;
+
+      if (hasAutomation) {
+        // Update the store with new choice/note/attachment data but keep
+        // step_complete at 0; evaluateAutoStepCompletion decides when it becomes 1.
+        updateStep(merged.workorder_step_id, { ...merged, step_complete: 0 });
+        await updateStepComplete(merged.workorder_step_id, true);
+        await evaluateAutoStepCompletion(merged, sono, assignmentId);
+      } else {
+        updateStep(specificStep.workorder_step_id, specificStep);
+        await processWorkflowCompletion({ specificStep, sono, assignmentId });
+      }
     } catch (error) {
       console.error("Error in completeStepLevel:", error);
     }
@@ -104,6 +183,37 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
         sono={sono}
         assignmentId={assignmentId}
       />
+
+      {item.wostepsids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.wostepsids.map(stepId => (
+            <View key={stepId} style={styles.nestedStep}>
+              <WorkFlowSteps
+                stepId={stepId}
+                navigation={navigation}
+                route={route}
+                sono={sono}
+                assignmentId={assignmentId}
+              />
+            </View>
+          ))}
+        </View>
+      )}
+
+      {item.automation_work_flow_ids?.length > 0 && (
+        <View style={styles.nestedContainer}>
+          {item.automation_work_flow_ids.map(autoWfId => (
+            <NestedWorkflowSection
+              key={autoWfId}
+              wfId={autoWfId}
+              navigation={navigation}
+              route={route}
+              sono={sono}
+              assignmentId={assignmentId}
+            />
+          ))}
+        </View>
+      )}
 </>}
       <RenderNoteComponent
         completeStepLevel={completeStepLevel}
@@ -128,8 +238,35 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
           woId={sono}
         />
       )}
+
+      {autoModal && autoTableData.length > 0 && (
+        <RequiredStepsExistModal
+          onClose={resetAutoModal}
+          onVisible={autoModal}
+          workflowStepType={autoTableData}
+          requiredCountWorkflow={autoRequiredCount}
+          isAllRequiredStepsAreDone={autoRequiredCount === 0}
+          isAllNonRequiredStepsAreDone={false}
+          getIsReqWWID={autoStepRef}
+          forciblyCompletes={forciblyCompletes}
+          viewRemaingOpenStepsFun={resetAutoModal}
+          allStepsChecked={false}
+          hideViewButton={true}
+        />
+      )}
     </View>
   );
 };
 
 export default React.memo(MultipleChoiceComponent);
+
+const styles = StyleSheet.create({
+  nestedContainer: {
+    marginTop: 8,
+    paddingLeft: 8,
+    paddingTop: 4,
+  },
+  nestedStep: {
+    marginBottom: 4,
+  },
+});

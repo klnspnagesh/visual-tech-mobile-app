@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Platform, Pressable } from 'react-native'
 import React, { useState, useCallback, useEffect} from 'react'
 import { equipmentDeleteProp, FlexProps, FontsFamily, FontsValues, IconSizes, increaseFontSize, increaseIconSize } from '../../../../utils/Values';
-import { notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, Status, Varaitions, WINDOWHEIGHT, WINDOWWIDTH } from '../../../../utils/constants';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { useFontSize } from '../../../../components/FontSizeContext';
@@ -15,7 +15,6 @@ import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtil
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
-import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
@@ -28,7 +27,7 @@ import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
-import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 
 
 const SectionHeaderItems = ({
@@ -150,29 +149,39 @@ const compactEquipmentMeta = [
 
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
-        if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
+        const { stepsById } = useWorkflowDataStore.getState();
+        const wfIdNum = Number(MathTruncStringHandler(woWfId));
+
+        // Find the CREATE EQUIPMENT step — mirrors how WorkFlowCreateEquipmentComponent
+        // uses 'item' directly. Try DB results first; fall back to a store scan for
+        // wostepsid-nested steps whose work_order_workflow_id is 0 in the DB, causing
+        // getWorkflowStepsForEquipment to return nothing.
+        let foundStep = null;
+        if (Array.isArray(workflowSteps) && workflowSteps.length > 0) {
+            const id = MathTruncHandler(workflowSteps[0]?.work_order_workflow_step_id);
+            foundStep = stepsById[id] || null;
+        }
+        if (!foundStep) {
+            foundStep = Object.values(stepsById).find(step => {
+                const isInWf =
+                    Number(step.work_order_workflow_id) === wfIdNum ||
+                    Number(step.parent_work_order_workflow_id) === wfIdNum;
+                const isCreateEquip =
+                    String(step.type || step.step_type || '') === ContentTypes.CREATEEQUIPMENT;
+                return isInWf && isCreateEquip && step.step_complete === 1;
+            }) || null;
+        }
+
+        if (!foundStep) {
             await deleteWfEquipFun(equipId, woWfId, sono);
             return;
         }
 
-        const stepObjects = await workflowSteps.reduce(async (acc, step) => {
-            const stepData = await getSpecificWfStepByStepId(sono, woWfId, step?.work_order_workflow_step_id)
-            if (stepData) {
-                acc.push({ ...stepData, step_complete: 0 });
-            }
-            return acc;
-        }, []);
-        if (stepObjects.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, sono);
-            return;
-        } else {
-            await deleteWfEquipFun(equipId, woWfId, sono);
-        }
-        await Promise.all(
-            stepObjects.map(step =>
-                completeStepLevel(step, true)
-            )
-        );
+        // Mirror WorkFlowCreateEquipmentComponent.equipmentUpdate:
+        // remove the equipment from the workflow array, then cascade step completion.
+        const specificStep = { ...foundStep, step_complete: 0 };
+        deleteWfEquipFun(equipId, woWfId, sono);
+        await completeStepLevel(specificStep, true);
     },
     [completeStepLevel, sono]
 );

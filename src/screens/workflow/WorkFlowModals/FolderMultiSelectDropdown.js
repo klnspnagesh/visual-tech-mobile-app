@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Text,
   useWindowDimensions,
+  TextInput,
   View,
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
@@ -18,7 +19,6 @@ import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
 import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
 import Search from '../../workorder/search/Search';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
-import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import NetInfo from '@react-native-community/netinfo';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
@@ -27,31 +27,6 @@ import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
 
-const sortTreeAlphabetically = (items) => {
-  const byParent = new Map();
-  for (const item of items) {
-    const key = item.parentId ?? null;
-    if (!byParent.has(key)) byParent.set(key, []);
-    byParent.get(key).push(item);
-  }
-  for (const group of byParent.values()) {
-    group.sort((a, b) => {
-      const aIsFolder = a.type === 'folder' || a.type === 'subfolder' ? 0 : 1;
-      const bIsFolder = b.type === 'folder' || b.type === 'subfolder' ? 0 : 1;
-      if (aIsFolder !== bIsFolder) return aIsFolder - bIsFolder;
-      return (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' });
-    });
-  }
-  const result = [];
-  const final = (parentId) => {
-    for (const child of (byParent.get(parentId) ?? [])) {
-      result.push(child);
-      final(child.id);
-    }
-  };
-  final(null);
-  return result;
-};
 
 // Returns only items whose entire ancestor chain is not collapsed.
 const getVisibleItems = (allItems, collapsedFolders) => {
@@ -99,7 +74,7 @@ const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
 ));
 
 // Fix (re-render): memoized sub-component — only re-renders when count or handlers change.
-const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem, decrementItem, deleteItem }) => {
+const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem, setCount}) => {
   const stepCount = item.step_count ?? 0;
   return (
     <View style={[styles.fileRow, { paddingLeft: scale(12) + indent }]}>
@@ -122,24 +97,15 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
           </Pressable>
         ) : (
           <View style={styles.counterRow}>
-              <Pressable
-                accessible={true}
-                accessibilityLabel={workflows_test_ids.workflow_trash_icon}
-                onPress={() => deleteItem(wfKey)}
-                style={styles.trashBtn} hitSlop={8}>
-                <Icon name="trash-outline" size={iconSize(15)} color={Colors.black} />
-              </Pressable>
             <View style={styles.qtyBox}>
-              <Pressable
-               accessible={true}
-               accessibilityLabel={workflows_test_ids.workflow_decrement}
-                onPress={() => decrementItem(wfKey)}
-                style={styles.qtyBtn}
-                hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-              >
-                <Icon name="remove" size={iconSize(16)} color={Colors.blue7} />
-              </Pressable>
-              <Text style={styles.qtyText}>{count}</Text>
+              <TextInput
+                style={styles.qtyText}
+                value={String(count)}
+                keyboardType="numeric"
+                selectTextOnFocus
+                onChangeText={(text) => setCount(wfKey, text)}
+              />
+
               <Pressable
                accessible={true}
                accessibilityLabel={workflows_test_ids. workflow_increment}
@@ -147,7 +113,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
                 style={styles.qtyBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               >
-                <Icon name="add" size={iconSize(16)} color={Colors.blue7} />
+                <Icon name="add" size={iconSize(20)} color={Colors.blue7} />
               </Pressable>
             </View>
           </View>
@@ -157,7 +123,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
   );
 });
 
-const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, onItemDeleted }, ref) => {
+const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, }, ref) => {
   const { height: windowHeight } = useWindowDimensions();
   const wrapperRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -196,12 +162,12 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setIsLoading(true);
     if(isConnected) {
       getWorkFlowFoldersAsync()
-        .then(data => setAllItems(sortTreeAlphabetically(Array.isArray(data) ? data : [])))
+        .then(data => setAllItems(Array.isArray(data) ? data : []))
         .catch(() => setAllItems([]))
         .finally(() => setIsLoading(false));
     }else{
       const offlineData = await getWorkflowFolderData();
-      setAllItems(sortTreeAlphabetically(offlineData || []));
+      setAllItems(offlineData || []);
       setIsLoading(false)
     }
   }, []);
@@ -245,6 +211,19 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     if (!isLoading && allItems.length === 0) fetchFolders();
   }, [isLoading, allItems.length, fetchFolders]);
 
+  const handleSave = useCallback(() => {
+    originalCountsRef.current = new Map(itemCounts);
+    isSearchFocusedRef.current = false;
+    Keyboard.dismiss();
+    setOpen(false);
+    setAdditionOrder([]);
+    setModifiedItems(new Set());
+    onSelectionChange?.(
+      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
+    );
+    setSearchQuery('');
+  }, [itemCounts, onSelectionChange]);
+
   // Fix (re-render): deps array added so handle is not recreated on every render
   useImperativeHandle(ref, () => ({
     removeItem: (id) => {
@@ -282,20 +261,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setOpen(false);
       Keyboard.dismiss();
     },
-  }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems]);
-
-  const handleSave = useCallback(() => {
-    originalCountsRef.current = new Map(itemCounts);
-    isSearchFocusedRef.current = false;
-    Keyboard.dismiss();
-    setOpen(false);
-    setAdditionOrder([]);
-    setModifiedItems(new Set());
-    onSelectionChange?.(
-      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
-    );
-    setSearchQuery('');
-  }, [itemCounts, onSelectionChange]);
+    saveSelection: handleSave,
+  }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems, handleSave]);
 
   const addItem = useCallback(id => {
     setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
@@ -307,11 +274,26 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
-  // The workflow is already on the work order — confirm before adding it again.
-  const requestIncrement = useCallback(id => {
-    setPendingIncrementKey(id);
-    setWorkflowIsOnWorkOrderModalVisible(true);
+  const setItemCount = useCallback((id, text) => {
+    const num = parseInt(text, 10);
+    if (!isNaN(num) && num > 0) {
+      setItemCounts(prev => { const next = new Map(prev); next.set(id, num); return next; });
+      setModifiedItems(prev => new Set([...prev, id]));
+    }
   }, []);
+
+  // The workflow is already on the work order — confirm before adding it again.
+    const requestIncrement = useCallback(id => {
+    const currentCount = itemCountsRef.current.get(id) ?? 0;
+    const originalCount = originalCountsRef.current.get(id) ?? 0;
+    const threshold = Math.max(originalCount, 1);
+    if (currentCount === threshold) {
+      setPendingIncrementKey(id);
+      setWorkflowIsOnWorkOrderModalVisible(true);
+    } else {
+      incrementItem(id);
+    }
+  }, [incrementItem]);
 
   const closeWorkflowIsOnWorkOrderModal = useCallback(() => {
     setWorkflowIsOnWorkOrderModalVisible(false);
@@ -324,26 +306,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     setPendingIncrementKey(null);
   }, [incrementItem]);
 
-  const decrementItem = useCallback(id => {
-    setItemCounts(prev => {
-      const next = new Map(prev);
-      const cur = next.get(id) ?? 0;
-      cur <= 1 ? next.delete(id) : next.set(id, cur - 1);
-      return next;
-    });
-    setModifiedItems(prev => new Set([...prev, id]));
-  }, []);
-
-  const deleteItem = useCallback(id => {
-    const removedCount = itemCountsRef.current.get(id) ?? 0;
-    setItemCounts(prev => {
-      const next = new Map(prev);
-      next.delete(id);
-      return next;
-    });
-    setModifiedItems(prev => new Set([...prev, id]));
-    if (removedCount > 0) onItemDeleted?.(id, removedCount);
-  }, [onItemDeleted]);
 
   const handleRemoveLatest = useCallback(() => {
     setItemCounts(new Map(originalCountsRef.current));
@@ -389,11 +351,10 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         wfKey={wfKey}
         addItem={addItem}
         incrementItem={requestIncrement}
-        decrementItem={decrementItem}
-        deleteItem={deleteItem}
+        setCount={setItemCount}
       />
     );
-  }, [itemCounts, collapsedFolders, addItem, requestIncrement, decrementItem, deleteItem, toggleFolder]);
+  }, [itemCounts, collapsedFolders, addItem, requestIncrement, setItemCount, toggleFolder]);
 
   const measureWrapper = useCallback(() => {
     wrapperRef.current?.measure((_x, _y, _w, _h, _px, pageY) => {
@@ -452,20 +413,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 </Pressable>
               )}
 
-            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
-              <View style={styles.searchDivider} />
-            )}
-            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
-              <Pressable
-                onPress={handleSave}
-                style={styles.searchActionBtn}
-                hitSlop={4}
-                testID={workflows_test_ids.workflow_add}
-                
-              >
-                <AddIconSvg width={iconSize(24)} height={24} style={{marginRight:6}}/>
-              </Pressable>
-            )}
             </View>
           
         </View>
@@ -534,7 +481,7 @@ const styles = StyleSheet.create({
   },
   searchRightActions: {
     position: 'absolute',
-    right: 0,
+    right: scale(8),
     top: 0,
     bottom: 4,
     flexDirection: 'row',
@@ -692,21 +639,23 @@ const styles = StyleSheet.create({
     borderColor: Colors.blue7,
     borderRadius: 8,
     backgroundColor: Colors.white,
-    minWidth: 80,
+    overflow: 'hidden'
   },
   qtyBtn: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 5,
-    paddingHorizontal: 2,
+    paddingRight: 5,
+    borderLeftColor: Colors.blue7
   },
   qtyText: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize:14,
+    fontSize:15,
     color: Colors.black,
     textAlign: 'center',
     minWidth: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    minWidth: scale(32)
   },
   loader: {
   position: 'absolute',

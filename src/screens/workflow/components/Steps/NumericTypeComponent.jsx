@@ -1080,7 +1080,7 @@ const isGeneralTextInput =
                               style={[styles.weekDayTxt(item?.content_note), styles.letterSpacing0_5]}>
                                 {item?.content_note
                                   ? item?.content_note
-                                  : `Select Year`}
+                                  : 'Select Year'}
                               </Text>
                             </View>
                           </Pressable>

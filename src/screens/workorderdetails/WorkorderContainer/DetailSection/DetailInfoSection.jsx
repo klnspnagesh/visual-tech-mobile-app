@@ -1,4 +1,4 @@
-﻿import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback, useEffect } from 'react';
+import React, { memo, useLayoutEffect, useRef, useMemo, useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Pressable, ScrollView, Linking, Alert } from 'react-native';
 import {
     Collapse,
@@ -14,7 +14,6 @@ import MemoryBoardIcon from '../../../../assets/Images/MemoryBoard.svg';
 import ChatIcon from '../../../../assets/Images/chat.svg';
 import TimeLogIcon from '../../../../assets/Images/TimeLog.svg';
 import PhoneIcon from '../../../../assets/Images/phone.svg';
-import AddIconSvg from '../../../../assets/Images/AddIcon.svg';
 import BlueMemoryBoardIcon from '../../../../assets/Images/BlueMemoryBoard.svg';
 import LocationIcon from '../../../../assets/Images/location.svg';
 import useWorkOrderDetailsStore from '../WoDetailStore/useWorkOrderDetailsStore';
@@ -562,7 +561,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   <View style={WoDetailsStyles.servicedatenewView}>
 
                   {subscribedPackages?.hasVisualTechLabor && (
-                    <View style={{display:'none'}}>
+                    <View>
                       <Pressable
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}

@@ -1783,6 +1783,8 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
   // Minimal SQL: no CTEs, no JSON1 functions.
   const sql = `SELECT
       wows.work_order_workflow_step_id,
+      wows.workflow_step_id,
+      wows.choice_attribute,
       wows.step_complete,
       wows.line_number AS wows_line_number,
       wows.attribute,
@@ -1836,10 +1838,41 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
               }
             };
 
-            // Collect normalized rows
+            // Pass 1 — collect template IDs of automation-nested steps.
+            // Parent steps encode nested sub-step template IDs inside
+            // choice_attribute as reference_object entries with referencetype 51.
+            // These sub-steps are not directly completable and must not appear
+            // in the "Open Steps Remaining" modal.
+            const nestedWorkflowStepIds = new Set();
+            for (let j = 0; j < rows.length; j++) {
+              const r = rows.item(j);
+              try {
+                const choiceAttr = JSON.parse(r.choice_attribute);
+                if (!Array.isArray(choiceAttr)) continue;
+                for (const choice of choiceAttr) {
+                  if (!Array.isArray(choice.reference_object)) continue;
+                  for (const ref of choice.reference_object) {
+                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                      for (const id of ref.reference_ids) {
+                        nestedWorkflowStepIds.add(Number(id));
+                      }
+                    }
+                  }
+                }
+              } catch {}
+            }
+
+            // Pass 2 — collect normalized rows, skipping automation sub-steps
             const normalized = [];
             for (let i = 0; i < rows.length; i++) {
               const r = rows.item(i);
+
+              // Skip steps whose template ID was declared as a nested automation
+              // sub-step by a parent step's choice_attribute (referencetype 51).
+              if (nestedWorkflowStepIds.size > 0 &&
+                  nestedWorkflowStepIds.has(Number(r.workflow_step_id))) {
+                continue;
+              }
 
               const a = parseAttr(r.attribute);
 
