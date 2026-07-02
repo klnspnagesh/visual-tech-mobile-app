@@ -390,86 +390,206 @@ export const updateEquipment = async (
   }
 };
 
+// export const updateEquipmentAfterSync = async (item, clientId) => {
+//   const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+//   const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+//   try {
+//     return await new Promise((resolve, reject) => {
+//       db.transaction(tx => {
+//         tx.executeSql(
+//           'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE uuid_id  = ?',
+//           [
+//             item.equipment_id,
+//             item.location,
+//             item.customer_id || 0,
+//             item.equipment_type,
+//             item.install_date || '', // installed_date
+//             item.note,
+//             item.warranty_date,
+//             item.manufacturer_code,
+//             item.model_number,
+//             item.serial_number,
+//             userId, // created_by
+//             0, // modified_by
+//             item.created_date || '', // created_date
+//             item.modified_date || '', // modified_date
+//             item.sequence_id || 0, // local_id
+//             sponcer_id || 0, // server_id
+//             item?.extra_field_1 || '', // extra_field_1
+//             item?.extra_field_2 || '', // extra_field_2
+//             item?.extra_field_3 || '', // extra_field_3
+//             item?.extra_field_4 || '', // extra_field_4
+//             item?.extra_field_5 || '', // extra_field_5
+//             item?.extra_field_6 || '', // extra_field_6
+//             item?.extra_field_7 || '', // extra_field_7
+//             item?.extra_field_8 || '', // extra_field_8
+//             item?.extra_field_9 || '', // extra_field_9
+//             item?.extra_field_10 || '', // extra_field_10
+//             item?.extra_field_11 || '', // extra_field_11
+//             item?.extra_field_12 || '', // extra_field_12
+//             item?.extra_field_13 || '', // extra_field_13
+//             item?.extra_field_14 || '', // extra_field_14
+//             item?.extra_field_15 || '', // extra_field_15
+//             item?.extra_field_16 || '', // extra_field_16
+//             item?.extra_field_17 || '', // extra_field_17
+//             item?.extra_field_18 || '', // extra_field_18
+//             item?.extra_field_19 || '', // extra_field_19
+//             item?.extra_field_20 || '', // extra_field_20
+//             item?.extra_field_21 || '', // extra_field_21
+//             item?.extra_field_22 || '', // extra_field_22
+//             item?.extra_field_23 || '', // extra_field_23
+//             item?.extra_field_24 || '', // extra_field_24
+//             item?.extra_field_25 || '', // extra_field_25
+//             item?.extra_field_26 || '', // extra_field_26
+//             item?.extra_field_27 || '', // extra_field_27
+//             item?.extra_field_28 || '', // extra_field_28
+//             item?.extra_field_29 || '', // extra_field_29
+//             item?.extra_field_30 || '', // extra_field_30
+//             clientId, // equipment_id for WHERE clause
+//           ],
+//           async (ttx, results) => {
+//             if (results.rowsAffected > 0) {
+//               ttx.executeSql(
+//                 'SELECT * FROM equipment WHERE equipment_id = ?',
+//                 [item.equipment_id],
+//                 (_tx, tes) => {
+//                   const dataObj = {
+//                     data: tes.rows.item(0),
+//                     success: true,
+//                   };
+//                   resolve(dataObj);
+//                 },
+//               );
+//             } else {
+//               const error = new Error('Equipment update failed');
+//               reject(error);
+//             }
+//           },
+//           error => {
+//             reject(error);
+//           },
+//         );
+//       });
+//     });
+//   } catch (error) {
+//     throw error;
+//   }
+// };
+
+// wrote this function to handle the error getting because of sync triggered to the own device.
 export const updateEquipmentAfterSync = async (item, clientId) => {
   const sponcer_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const userId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+  const extraFields = Array.from({ length: 30 }, (_, i) => item?.[`extra_field_${i + 1}`] || '');
+
   try {
     return await new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'UPDATE equipment SET equipment_id = ? , location = ?, customer_id = ?, equipment_type = ?, install_date = ?, note = ?,warranty_date = ?,manufacturer_code = ?, model_number = ?,serial_number = ?,created_by = ?, modified_by = ?, created_date = ?, modified_date = ?, sequence_id = ?, sponsor_id = ?, extra_field_1 = ?, extra_field_2 = ?, extra_field_3 = ?, extra_field_4 = ?, extra_field_5 = ?, extra_field_6 = ?, extra_field_7 = ?, extra_field_8 = ?, extra_field_9 = ?, extra_field_10 = ?, extra_field_11 = ?, extra_field_12 = ?, extra_field_13 = ?, extra_field_14 = ?, extra_field_15 = ?, extra_field_16 = ?, extra_field_17 = ?, extra_field_18 = ?, extra_field_19 = ?, extra_field_20 = ?, extra_field_21 = ?, extra_field_22 = ?, extra_field_23 = ?, extra_field_24 = ?, extra_field_25 = ?, extra_field_26 = ?, extra_field_27 = ?, extra_field_28 = ?, extra_field_29 = ?, extra_field_30 = ? WHERE uuid_id  = ?',
-          [
-            item.equipment_id,
-            item.location,
-            item.customer_id || 0,
-            item.equipment_type,
-            item.install_date || '', // installed_date
-            item.note,
-            item.warranty_date,
-            item.manufacturer_code,
-            item.model_number,
-            item.serial_number,
-            userId, // created_by
-            0, // modified_by
-            item.created_date || '', // created_date
-            item.modified_date || '', // modified_date
-            item.sequence_id || 0, // local_id
-            sponcer_id || 0, // server_id
-            item?.extra_field_1 || '', // extra_field_1
-            item?.extra_field_2 || '', // extra_field_2
-            item?.extra_field_3 || '', // extra_field_3
-            item?.extra_field_4 || '', // extra_field_4
-            item?.extra_field_5 || '', // extra_field_5
-            item?.extra_field_6 || '', // extra_field_6
-            item?.extra_field_7 || '', // extra_field_7
-            item?.extra_field_8 || '', // extra_field_8
-            item?.extra_field_9 || '', // extra_field_9
-            item?.extra_field_10 || '', // extra_field_10
-            item?.extra_field_11 || '', // extra_field_11
-            item?.extra_field_12 || '', // extra_field_12
-            item?.extra_field_13 || '', // extra_field_13
-            item?.extra_field_14 || '', // extra_field_14
-            item?.extra_field_15 || '', // extra_field_15
-            item?.extra_field_16 || '', // extra_field_16
-            item?.extra_field_17 || '', // extra_field_17
-            item?.extra_field_18 || '', // extra_field_18
-            item?.extra_field_19 || '', // extra_field_19
-            item?.extra_field_20 || '', // extra_field_20
-            item?.extra_field_21 || '', // extra_field_21
-            item?.extra_field_22 || '', // extra_field_22
-            item?.extra_field_23 || '', // extra_field_23
-            item?.extra_field_24 || '', // extra_field_24
-            item?.extra_field_25 || '', // extra_field_25
-            item?.extra_field_26 || '', // extra_field_26
-            item?.extra_field_27 || '', // extra_field_27
-            item?.extra_field_28 || '', // extra_field_28
-            item?.extra_field_29 || '', // extra_field_29
-            item?.extra_field_30 || '', // extra_field_30
-            clientId, // equipment_id for WHERE clause
-          ],
-          async (ttx, results) => {
-            if (results.rowsAffected > 0) {
-              ttx.executeSql(
-                'SELECT * FROM equipment WHERE equipment_id = ?',
-                [item.equipment_id],
-                (_tx, tes) => {
-                  const dataObj = {
-                    data: tes.rows.item(0),
-                    success: true,
-                  };
-                  resolve(dataObj);
-                },
-              );
-            } else {
-              const error = new Error('Equipment update failed');
-              reject(error);
-            }
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
+      db.transaction(
+        tx => {
+          // 1. Remove the stale local-only row if it was keyed by the old
+          //    (pre-sync) equipment_id and the server assigned a different one.
+          //    Without this, the upsert below leaves a duplicate orphan row.
+          tx.executeSql(
+            'DELETE FROM equipment WHERE uuid_id = ? AND equipment_id != ?',
+            [clientId, MathTruncStringHandler(item?.equipment_id)],
+            (_tx, res) => {
+            },
+          );
+
+          // 2. Upsert on the real primary key (equipment_id). If a row from
+          //    a sync-pull already landed with this id, merge into it instead
+          //    of colliding with it.
+          tx.executeSql(
+            `INSERT INTO equipment (
+              equipment_id, uuid_id, location, customer_id, equipment_type,
+              install_date, note, warranty_date, manufacturer_code, model_number,
+              serial_number, created_by, modified_by, created_date, modified_date,
+              sequence_id, sponsor_id, unit_reference,
+              extra_field_1, extra_field_2, extra_field_3, extra_field_4, extra_field_5,
+              extra_field_6, extra_field_7, extra_field_8, extra_field_9, extra_field_10,
+              extra_field_11, extra_field_12, extra_field_13, extra_field_14, extra_field_15,
+              extra_field_16, extra_field_17, extra_field_18, extra_field_19, extra_field_20,
+              extra_field_21, extra_field_22, extra_field_23, extra_field_24, extra_field_25,
+              extra_field_26, extra_field_27, extra_field_28, extra_field_29, extra_field_30
+            ) VALUES (
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            )
+            ON CONFLICT(equipment_id) DO UPDATE SET
+              uuid_id = excluded.uuid_id,
+              location = excluded.location,
+              customer_id = excluded.customer_id,
+              equipment_type = excluded.equipment_type,
+              install_date = excluded.install_date,
+              note = excluded.note,
+              warranty_date = excluded.warranty_date,
+              manufacturer_code = excluded.manufacturer_code,
+              model_number = excluded.model_number,
+              serial_number = excluded.serial_number,
+              created_by = excluded.created_by,
+              modified_by = excluded.modified_by,
+              created_date = excluded.created_date,
+              modified_date = excluded.modified_date,
+              sequence_id = excluded.sequence_id,
+              sponsor_id = excluded.sponsor_id,
+              unit_reference = excluded.unit_reference,
+              extra_field_1 = excluded.extra_field_1, extra_field_2 = excluded.extra_field_2,
+              extra_field_3 = excluded.extra_field_3, extra_field_4 = excluded.extra_field_4,
+              extra_field_5 = excluded.extra_field_5, extra_field_6 = excluded.extra_field_6,
+              extra_field_7 = excluded.extra_field_7, extra_field_8 = excluded.extra_field_8,
+              extra_field_9 = excluded.extra_field_9, extra_field_10 = excluded.extra_field_10,
+              extra_field_11 = excluded.extra_field_11, extra_field_12 = excluded.extra_field_12,
+              extra_field_13 = excluded.extra_field_13, extra_field_14 = excluded.extra_field_14,
+              extra_field_15 = excluded.extra_field_15, extra_field_16 = excluded.extra_field_16,
+              extra_field_17 = excluded.extra_field_17, extra_field_18 = excluded.extra_field_18,
+              extra_field_19 = excluded.extra_field_19, extra_field_20 = excluded.extra_field_20,
+              extra_field_21 = excluded.extra_field_21, extra_field_22 = excluded.extra_field_22,
+              extra_field_23 = excluded.extra_field_23, extra_field_24 = excluded.extra_field_24,
+              extra_field_25 = excluded.extra_field_25, extra_field_26 = excluded.extra_field_26,
+              extra_field_27 = excluded.extra_field_27, extra_field_28 = excluded.extra_field_28,
+              extra_field_29 = excluded.extra_field_29, extra_field_30 = excluded.extra_field_30`,
+            [
+              item.equipment_id,
+              clientId,
+              item.location,
+              item.customer_id || 0,
+              item.equipment_type,
+              item.install_date || '',
+              item.note,
+              item.warranty_date,
+              item.manufacturer_code,
+              item.model_number,
+              item.serial_number,
+              userId,
+              0,
+              item.created_date || '',
+              item.modified_date || '',
+              item.sequence_id || 0,
+              sponcer_id || 0,
+              item?.unit_reference || 0,
+              ...extraFields,
+            ],
+            (_tx, res) => {
+
+            },
+          );
+
+          // 3. Fetch the merged row to return to the caller
+          tx.executeSql(
+            'SELECT * FROM equipment WHERE equipment_id = ?',
+            [MathTruncStringHandler(item?.equipment_id)],
+            (_tx, tes) => {
+              if (tes.rows.length > 0) {
+                resolve({ data: tes.rows.item(0), success: true });
+              } else {
+                reject(new Error('Equipment upsert failed'));
+              }
+            },
+          );
+        },
+        error => reject(error),
+      );
     });
   } catch (error) {
     throw error;
