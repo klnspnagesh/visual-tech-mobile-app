@@ -336,7 +336,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             const index = prev?.findIndex(
               attachment =>
                 (attachment?.file_type || attachment?.filetype) === pendingFileType &&
-                (attachment?.filename || attachment?.attachment_name)?.includes(pendingStepId)
+                (attachment?.filename || attachment?.attachment_name) === (pendingSignatureAttachment?.attachment_name || pendingSignatureAttachment?.filename)
             );
             if (index !== -1) {
               const updated = [...prev];
