@@ -69,12 +69,13 @@ const RequiredStepsExistModal = ({ ...props }) => {
                   <View
                     style={styles.stepTable}>
                     <View style={styles.remainSteps}>
+                        {!props?.hideViewButton && (
                         <Pressable
                           disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
                             const isRequiredZero = props?.requiredCountWorkflow === 0;
                             const isAllChecked = props?.allStepsChecked;
- 
+
                             const isSingleCheckRequired = isRequiredZero
                               ? props?.isAllRequiredStepsAreDone
                                   : props?.requiredCountWorkflow > 0
@@ -90,11 +91,12 @@ const RequiredStepsExistModal = ({ ...props }) => {
                                 isAllChecked ? 'children' : 'single',
                                 !isAllChecked ? isSingleCheckRequired2 : undefined
                               );
-                        props.onClose(); // TODO: rename this function to something clearer
+                        props.onClose();
                       }}
                       style={styles.remainStepsSub}>
                       <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
                     </Pressable>
+                    )}
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}

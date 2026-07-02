@@ -10,6 +10,7 @@ import RadioFormComponent from './RadioFormComponent';
 import RenderNoteComponent from './RenderNoteComponent';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
+import RequiredStepsExistModal from '../../WorkFlowModals/RequiredStepsExistModal';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion, evaluateAutoStepCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -28,10 +29,11 @@ const YesNoSelectionComponent = ({
 }) => {
   const [collapsed, setCollapsed] = useState(false);
   const { fontSize }              = useFontSize();
-  const [errorModal, setErrorModal] = useState({
-    visible: false,
-    message: [],
-  });
+  const [errorModal, setErrorModal] = useState({ visible: false, message: [] });
+  const [autoModal, setAutoModal]   = useState(false);
+  const [autoTableData, setAutoTableData]       = useState([]);
+  const [autoRequiredCount, setAutoRequiredCount] = useState(0);
+  const [autoStepRef, setAutoStepRef]           = useState(null);
 
   const updateStep           = useWorkflowDataStore(state => state.updateStep);
   const expanded             = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
@@ -39,6 +41,53 @@ const YesNoSelectionComponent = ({
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
 
   const onHeaderPress = () => toggleStep(item.workorder_step_id);
+
+  const resetAutoModal = useCallback(() => {
+    setAutoModal(false);
+    setAutoStepRef(null);
+    setAutoTableData([]);
+    setAutoRequiredCount(0);
+  }, []);
+
+  const showAutoStepModal = useCallback((stepItem) => {
+    const { stepsById, workflowsById } = useWorkflowDataStore.getState();
+    const tableItems = [];
+    let requiredIncomplete = 0;
+
+    for (const stepId of (stepItem.wostepsids || [])) {
+      const s = stepsById[Number(stepId)];
+      if (!s || s.step_complete === 1) continue;
+      tableItems.push({ step_name: s.name || '', step_type: s.type || 'Step', line_number: s.line_number ?? 0 });
+      if (s.step_required) requiredIncomplete++;
+    }
+
+    for (const wfId of (stepItem.automation_work_flow_ids || [])) {
+      const wf = workflowsById[String(wfId)];
+      if (!wf || wf.workflow_complete === 1) continue;
+      tableItems.push({ step_name: wf.workflow_name || '', step_type: 'Workflow', line_number: wf.line_number ?? 999 });
+      if (wf.workflow_required) { requiredIncomplete++; }
+    }
+
+    if (tableItems.length === 0) return;
+    setAutoTableData(tableItems);
+    setAutoRequiredCount(requiredIncomplete);
+    setAutoStepRef(stepItem);
+    setAutoModal(true);
+  }, []);
+
+  const forciblyCompletes = useCallback(async (stepItem) => {
+    if (!stepItem) return;
+    try {
+      updateStep(stepItem.workorder_step_id, { step_complete: 1 });
+      await updateStepComplete(stepItem.workorder_step_id, false);
+      const specificStep = { ...stepItem, step_complete: 1 };
+      await processWorkflowCompletion({ specificStep, sono, assignmentId });
+    } catch (e) {
+      console.error('forciblyCompletes error', e);
+    } finally {
+      resetAutoModal();
+    }
+  }, [sono, assignmentId, updateStep, resetAutoModal]);
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
@@ -61,7 +110,7 @@ const YesNoSelectionComponent = ({
       await evaluateAutoStepCompletion(item, sono, assignmentId);
       const nowComplete = useWorkflowDataStore.getState().stepsById[item.workorder_step_id]?.step_complete;
       if (nowComplete !== 1) {
-        setErrorModal({ visible: true, message: ['Step will complete automatically once all nested steps and workflows are finished.'] });
+        showAutoStepModal(item);
       }
       return;
     }
@@ -199,6 +248,22 @@ const YesNoSelectionComponent = ({
           props3={errorModal.visible}
           message={errorModal.message}
           woId={sono}
+        />
+      )}
+
+      {autoModal && autoTableData.length > 0 && (
+        <RequiredStepsExistModal
+          onClose={resetAutoModal}
+          onVisible={autoModal}
+          workflowStepType={autoTableData}
+          requiredCountWorkflow={autoRequiredCount}
+          isAllRequiredStepsAreDone={autoRequiredCount === 0}
+          isAllNonRequiredStepsAreDone={false}
+          getIsReqWWID={autoStepRef}
+          forciblyCompletes={forciblyCompletes}
+          viewRemaingOpenStepsFun={resetAutoModal}
+          allStepsChecked={false}
+          hideViewButton={true}
         />
       )}
     </View>
