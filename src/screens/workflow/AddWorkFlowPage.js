@@ -115,7 +115,6 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import FolderMultiSelectDropdown from './WorkFlowModals/FolderMultiSelectDropdown';
 import useAddWorkflowSelectionStore from './WorkFlowModals/AddWorkflowSelectionStore';
 import EquipmentAddIcon from '../../assets/Images/EquipAdd.svg';
-import AddIconSvg from '../../assets/Images/AddIcon.svg';
 import EquipmentEditIcon from '../../assets/Images/EqptEdit.svg';
 import EquipinfoIcon from '../../assets/Images/EqptInfo.svg';
 import EquipInfoModal from '../equipment/modals/EquipInfoModal';
@@ -1325,20 +1324,9 @@ const HandleWrkflwErrClose = () => {
             {!spinnerSave ? (
               <View style={{ width: 25, marginRight: 3 }}>
                 {specificWorkFlow?.length > 0 && (
-                  isFolderDropdownOpen ? (
-                    <Pressable
-                      testID={workflows_test_ids.workflow_add}
-                      accessible={true}
-                      accessibilityLabel={workflows_test_ids.workflow_add}
-                      onPress={() => folderDropdownRef.current?.saveSelection()}
-                    >
-                      <AddIconSvg width={26} height={26} />
-                    </Pressable>
-                  ) : (
-                    <Pressable testID={workflows_test_ids.workflow_save} accessible={true} accessibilityLabel={workflows_test_ids.workflow_save} onPress={handleButtonClick}>
-                      <SaveIcon width={26} height={26} />
-                    </Pressable>
-                  )
+                  <Pressable testID={workflows_test_ids.workflow_save} accessible={true} accessibilityLabel={workflows_test_ids.workflow_save} onPress={handleButtonClick} disabled={isFolderDropdownOpen}>
+                    <SaveIcon width={26} height={26} style={{ opacity: isFolderDropdownOpen ? 0.4 : 1 }} />
+                  </Pressable>
                 )}
               </View>
             ) : (

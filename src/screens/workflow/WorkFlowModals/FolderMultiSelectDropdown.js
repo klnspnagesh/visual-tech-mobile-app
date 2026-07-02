@@ -18,6 +18,7 @@ import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
 import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
 import Search from '../../workorder/search/Search';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
 import NetInfo from '@react-native-community/netinfo';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
@@ -244,19 +245,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     if (!isLoading && allItems.length === 0) fetchFolders();
   }, [isLoading, allItems.length, fetchFolders]);
 
-  const handleSave = useCallback(() => {
-    originalCountsRef.current = new Map(itemCounts);
-    isSearchFocusedRef.current = false;
-    Keyboard.dismiss();
-    setOpen(false);
-    setAdditionOrder([]);
-    setModifiedItems(new Set());
-    onSelectionChange?.(
-      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
-    );
-    setSearchQuery('');
-  }, [itemCounts, onSelectionChange]);
-
   // Fix (re-render): deps array added so handle is not recreated on every render
   useImperativeHandle(ref, () => ({
     removeItem: (id) => {
@@ -294,8 +282,20 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setOpen(false);
       Keyboard.dismiss();
     },
-    saveSelection: handleSave,
-  }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems, handleSave]);
+  }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems]);
+
+  const handleSave = useCallback(() => {
+    originalCountsRef.current = new Map(itemCounts);
+    isSearchFocusedRef.current = false;
+    Keyboard.dismiss();
+    setOpen(false);
+    setAdditionOrder([]);
+    setModifiedItems(new Set());
+    onSelectionChange?.(
+      Array.from(itemCounts.entries()).map(([id, count]) => ({ id, count }))
+    );
+    setSearchQuery('');
+  }, [itemCounts, onSelectionChange]);
 
   const addItem = useCallback(id => {
     setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
@@ -452,6 +452,20 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 </Pressable>
               )}
 
+            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
+              <View style={styles.searchDivider} />
+            )}
+            {open && (itemCounts.size > 0 || additionOrder.length > 0 || modifiedItems.size > 0) && (
+              <Pressable
+                onPress={handleSave}
+                style={styles.searchActionBtn}
+                hitSlop={4}
+                testID={workflows_test_ids.workflow_add}
+                
+              >
+                <AddIconSvg width={iconSize(24)} height={24} style={{marginRight:6}}/>
+              </Pressable>
+            )}
             </View>
           
         </View>
@@ -520,7 +534,7 @@ const styles = StyleSheet.create({
   },
   searchRightActions: {
     position: 'absolute',
-    right: scale(8),
+    right: 0,
     top: 0,
     bottom: 4,
     flexDirection: 'row',

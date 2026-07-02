@@ -285,7 +285,7 @@ const AddMemoryBoardNote = ({
                 </Text>
  
  
-                <View style={styles.memorycontainer(orientation)}>
+                <View style={styles.memorycontainer}>
                   <TextInput
                     multiline
                     ref={memoryNoteRef}
@@ -394,13 +394,13 @@ const styles = StyleSheet.create({
     fontFamily:FontsFamily.SOFIAPROMEDIUM,
   },
  
-  memorycontainer:orientation=>({
+  memorycontainer:{
     borderWidth:1,
     borderRadius:8,
     marginTop:5,
     borderColor:'gray',
-    minHeight:orientation===Varaitions.LANDSCAPE ? (isTablet() ? 100 : 60) : (isTablet() ? 140 : 96),
-  }),
+    minHeight:isTablet() ? 140 : 96,
+  },
  
 input: {
   flex: 1,
