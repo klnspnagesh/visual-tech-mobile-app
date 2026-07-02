@@ -725,7 +725,7 @@ const closeSyncErrorModal = () => {
         style={[
           styles.titleColor(fontSize, orientation),
            { flexShrink: 0, marginRight: scale(15),
-            maxWidth: orientation === Strings.LANDSCAPE ? undefined : (!isConnected && '30%') }
+            maxWidth: orientation === Strings.LANDSCAPE ? undefined : (!isConnected ? '30%' : undefined) }
         ]}
       >
          {' '}{config.labelSuffix}
