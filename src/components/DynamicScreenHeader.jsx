@@ -141,6 +141,7 @@ const handleSerialPartdata = (partNumber, item) => {
     if (payload.length > 0) {
       setLoading(true);
       const response = await addPartToCartApi(payload);
+      console.log('Registry API Response:', response);
       if(response?.count > 0){
         handleCartNavigation();
       }

@@ -73,6 +73,10 @@ export const addPartToCartApi = async inpObj => {
     const rawText = await response?.text();
 
     if (!rawText || !rawText.trim()) {
+      // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
+      if (response.ok) {
+        return { success: true };
+      }
       return {
         success: false,
         message: 'Empty response from server',

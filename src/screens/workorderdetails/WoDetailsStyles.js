@@ -69,7 +69,7 @@ export const WoDetailsStyles = StyleSheet.create({
   mainSub: {
     flexDirection: FlexProps.DIRECTIONROW,
     // marginLeft: scale(2),
-    padding:scale(4),
+     padding:scale(2),
     alignItems: 'center',
     // backgroundColor:'red'
   },
@@ -150,7 +150,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     color: Colors.shadow,
-    paddingLeft: 5,
+    //  paddingLeft: 5,
      marginTop: 2,
     alignSelf: 'center',
   }),
@@ -163,8 +163,7 @@ export const WoDetailsStyles = StyleSheet.create({
     // padding: isTablet ? scale(4) : scale(8),
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-  
-    // backgroundColor:'red'
+    //  backgroundColor:'red'
     // borderWidth:4
   },
   detailsMaintimeView: {
@@ -199,6 +198,7 @@ export const WoDetailsStyles = StyleSheet.create({
     letterSpacing: 0.5,
     color: Colors.black2,
     // borderWidth:1,
+    paddingVertical:1
     // marginLeft: scale(4),
     // marginTop: 1,
   }),
@@ -207,6 +207,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     letterSpacing: 0.5,
     color: Colors.black2,
+    paddingVertical:1,
     // marginLeft: 5,
     //  borderWidth:1,
     width: '86%',
@@ -261,6 +262,7 @@ export const WoDetailsStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
+    paddingVertical:1,
     // borderWidth:1,
     // // padding:scale(6)
     // paddingHorizontal: scale(6),
@@ -685,7 +687,7 @@ descriptionTxt: fontSize => ({
   NotesDisplayMainView: {
     // marginTop: 5,
     // paddingHorizontal: 10,
-    padding:scale(6)
+    padding:scale(4)
   },
   NotesWorkflowDisplayMainView: {
     marginTop: 5,
@@ -929,9 +931,10 @@ descriptionTxt: fontSize => ({
   iconsViewchat: { marginTop: 8, marginRight: 4 },
   locationIcon: { marginTop: 2, marginRight: 7 },
   techsView: {
-    paddingVertical: scale(4),
+    // paddingVertical: scale(4),
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal:scale(4)
+    paddingHorizontal:scale(4),
+    margin:scale(2)
   },
   techsborderView: {
     flexDirection: FlexProps.DIRECTIONROW,
