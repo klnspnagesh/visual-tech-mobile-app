@@ -144,12 +144,21 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
   return (
     <View style={{ flex: 1 }}>
       {isImg ? (
-        <Pressable
-          onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
-          style={styles.zoomableContainer}
-        >
-          <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" onError={handleImageError} />
-        </Pressable>
+        // Only mount the actual <Image> for the current page and its immediate
+        // neighbours. PagerView eagerly mounts ALL pages, so without this gate iOS
+        // fires a network fetch + full-res decode for every attachment at once
+        // (e.g. 127 remote images), causing severe lag. Off-window pages render a
+        // cheap placeholder and load their image once you swipe near them.
+        isActive ? (
+          <Pressable
+            onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
+            style={styles.zoomableContainer}
+          >
+            <Image source={{ uri }} style={styles.fullImage} resizeMode="contain" onError={handleImageError} />
+          </Pressable>
+        ) : (
+          <View style={{ flex: 1, backgroundColor: "#000" }} />
+        )
       ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf ? (
         <Pressable onPress={() => openFiles(item)} style={styles.zoomableContainer}>
           <Image
