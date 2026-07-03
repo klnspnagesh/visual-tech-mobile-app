@@ -82,7 +82,6 @@ const Header = ({
   const [wasOffline, setWasOffline] = useState(false);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
-  const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
   const [isLoader, setIsLoader] = useState(false);
   const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
@@ -98,17 +97,6 @@ const Header = ({
     setDetails(data);
   }, [isFocused, data]);
 
-  useEffect(() => {
-    const showInst = EventRegister.addEventListener(
-      'LASTWORKORDER',
-      newStatus => {
-        setBgDwonloadLoader(newStatus);
-      },
-    );
-    return () => {
-      EventRegister.removeEventListener(showInst);
-    };
-  }, []);
 
   const getTransData = async setIsLoader => {
     const data = await getTransactions(setIsLoader);
