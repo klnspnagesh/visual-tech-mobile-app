@@ -263,7 +263,12 @@ const handleSerialPartdata = (lineItemId, item) => {
     // Include user-toggled serials
     Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
       const isChecked = value?.isChecked === 1 || value?.isChecked === true;
-      const entry = { SerialNo: serialNo, matched: isChecked };
+
+      const serialItem = (result?.data || []).find(s => s.serialNo === serialNo);
+      const costEntry = (item.costMethod === "7" && value?.cost !== undefined)
+        ? { Cost: Number(value.cost) - Number(serialItem?.edit_cost ?? 0) }
+        : {};
+      const entry = { SerialNo: serialNo, matched: isChecked, ...costEntry };
     if (isChecked) {
       checked_serialnumbers.push(entry);
     } else {

@@ -30,6 +30,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
     style={[
       styles.serialCheckboxRow,
       itemH ? { height: itemH } : undefined,
+      item?.cost_method === '7' && styles.serialCheckboxRowTop,
       !isLast && styles.serialCheckboxRowBorder,
     ]}
   >
@@ -143,6 +144,7 @@ const PartsTableView = ({
   }, []);
 
   const renderSerialRows = useCallback((item) => {
+    const partKey = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString();
     const serialId = item?.[counterKeyField];
     return (
       <View style={styles.serialContainer}>
@@ -159,7 +161,7 @@ const PartsTableView = ({
             <View
               key={serialKey}
               style={[!isLastSerial && styles.serialRowBorder]}
-              onLayout={(e) => handleSerialRowLayout(item?.[counterKeyField]?.toString(), serialKey, e.nativeEvent.layout.height)}
+              onLayout={(e) => handleSerialRowLayout(partKey, serialKey, e.nativeEvent.layout.height)}
             >
               <View style={styles.serialRow}>
                 <View style={styles.serialContent}>
@@ -187,7 +189,7 @@ const PartsTableView = ({
         })}
       </View>
     );
-  }, [counterKeyField, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
+  }, [counterKeyField, getCounterKey, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
 
   const safeData = Array.isArray(data) ? data : [];
 
@@ -355,6 +357,7 @@ const PartsTableView = ({
                           serialItem={serialItem}
                           itemH={partSerialHeights[serialKey]}
                           isChecked={
+                            !!serialItem.matched ||
                             !!partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.isChecked ||
                             (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
                           }
@@ -592,6 +595,11 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 4,
     marginBottom: 2,
+  },
+
+  serialCheckboxRowTop: {
+    justifyContent: 'flex-start',
+    paddingTop: 11,
   },
 
   serialCheckboxRowBorder: {
