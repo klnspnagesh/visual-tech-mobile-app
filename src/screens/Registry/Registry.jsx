@@ -115,7 +115,8 @@ const prepopulateCart = (apiData) => {
       isChange: false,
       costMethod: String(item.cost_method || ''),
       lineItemId: item.line_item_id,
-      part_number: item.part_number
+      part_number: item.part_number,
+      whscode: item.WhsCode || '',
     };
     return acc;
   }, {});
@@ -209,7 +210,7 @@ const prepopulateCart = (apiData) => {
       .filter(([_, item]) => item?.isChange)
       .map(([line_item_id, item]) => ({
         itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
-        line_item_id: partsCostMethod.includes(String(item.costMethod)) ? 0 : Number(line_item_id) || 0,
+        line_item_id: Number(line_item_id) || 0,
         description: item.description,
         whscode: item?.whscode,
         cost_method: item?.costMethod,
@@ -241,18 +242,39 @@ const handleSerialPartdata = (lineItemId, item) => {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 
-  Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
-    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost };
-    if (value?.isChecked) {
+    // Serials the user manually toggled — tracked in RegistrypartSerialChecksApiData
+    const userToggledSerials = new Set(Object.keys(RegistrypartSerialChecksApiData?.[lineItemId] || {}));
+
+    // Include API pre-matched serials that the user hasn't manually toggled
+    (result?.data || []).forEach(serialItem => {
+      const isPreMatched = serialItem?.matched === 1 || serialItem?.matched === true;
+      const isToggled = userToggledSerials.has(serialItem.serialNo);
+      if (!isToggled) {
+        if (isPreMatched) {
+          const entry = { SerialNo: serialItem.serialNo, matched: true };
+          checked_serialnumbers.push(entry);
+        } else {
+          const entry = { SerialNo: serialItem.serialNo, matched: false };;
+          unchecked_serialnumbers.push(entry);
+        }
+      }
+    });
+
+    // Include user-toggled serials
+    Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
+      const isChecked = value?.isChecked === 1 || value?.isChecked === true;
+      const entry = { SerialNo: serialNo, matched: isChecked };
+    if (isChecked) {
       checked_serialnumbers.push(entry);
     } else {
       unchecked_serialnumbers.push(entry);
-    }
-  });
-  return { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: checked_serialnumbers.length > 0 ? checked_serialnumbers.length : item.count };
-  }
-  else {
-    return { serialnumbers: [], qtyshipped: item.count }
+      }
+    });
+
+    const returnValue = { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: checked_serialnumbers.length > 0 ? checked_serialnumbers.length : item.count };
+    return returnValue;
+  } else {
+    return { serialnumbers: [], qtyshipped: item.count };
   }
 }
 
