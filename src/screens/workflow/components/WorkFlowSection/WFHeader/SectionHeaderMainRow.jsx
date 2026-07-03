@@ -10,9 +10,9 @@ import { HandleModeChange } from '../../../../../utils/OrientationChange';
 import MemoryBoardModalPreview from '../../../../memoryBoard/MemoryBoardModalPreview';
 import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
-import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { EventRegister } from 'react-native-event-listeners';
 import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
@@ -208,7 +208,9 @@ const SectionHeaderMainRow = ({
             if (!isIncomplete) {
                 return completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
 
@@ -234,14 +236,16 @@ const SectionHeaderMainRow = ({
             setIsAllNonRequiredStepsAreDone(allNonRequiredDone);
 
 
-            const wfStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
+            const visibleStepData = await getWoFlowStepAndType(sono, work_order_workflow_id);
 
-            const requiredIncomplete = await setWorkflowsCounts(wfStepData);
+            const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
 
             if (!requiredIncomplete?.length) {
                 await completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1
+                    workflow_complete === 1 ? 0 : 1,
+                    sono,
+                    assignmentId
                 );
             }
         } catch (error) {
@@ -341,14 +345,14 @@ const SectionHeaderMainRow = ({
                 ? key.work_order_workflow_id
                 : key;
 
-            await completeworkflowLevel(WoWfId, 1);
+            await completeworkflowLevel(WoWfId, 1, sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
         } finally {
             resetReqStepModal();
         }
-    }, []);
+    }, [sono, assignmentId]);
 
 
     /* <=== MEMORYBOARD SECTION START ===================================>*/

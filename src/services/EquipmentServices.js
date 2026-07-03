@@ -40,7 +40,7 @@ import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import { createWorkflowEquipFun, deleteWorkflowEquipFun } from '../screens/equipment/workflows/workflowEquipUtils';
+import { createWorkflowEquipFun, deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../screens/equipment/workflows/workflowEquipUtils';
 import { getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const addEquipmentFun = async (
@@ -911,6 +911,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             sono,
             assignmentId
           );
+          await uncheckCreateEquipmentStep(workflow?.work_order_workflow_id, sono, assignmentId);
           await deleteEquipmentByIdLocal(
             String(workflow?.equipmentResultValue),
             workflow?.work_order_workflow_id,

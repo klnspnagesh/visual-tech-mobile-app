@@ -72,7 +72,7 @@ import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
 import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
@@ -559,6 +559,9 @@ const EquipmentCard = ({
           route,
         });
       }
+
+      const sono = eqpDeleteItem?.work_order_id || route?.params?.sono;
+      await uncheckCreateEquipmentStep(wowfId, sono, route?.params?.assignmentId, workflowSteps);
       // DB DELETE
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
