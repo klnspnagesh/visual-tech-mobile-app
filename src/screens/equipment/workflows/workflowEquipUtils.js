@@ -1,3 +1,4 @@
+import { ContentTypes } from '../../../utils/constants';
 import {
   updateStepComplete,
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
@@ -82,6 +83,30 @@ export const deleteWorkflowEquipFun = async (
     'Equipments',
     list => list.filter(eq => MathTruncStringHandler(eq.equipment_id) !== equip_Id)
   );
+};
+
+export const uncheckCreateEquipmentStep = async (woWfId, sono, assignmentId, workflowSteps = []) => {
+  const { stepsById } = useWorkflowDataStore.getState();
+  const wfIdNum = Number(MathTruncStringHandler(woWfId));
+  let foundStep = null;
+  if (Array.isArray(workflowSteps) && workflowSteps.length > 0) {
+    const stepId = MathTruncHandler(workflowSteps[0]?.work_order_workflow_step_id);
+    foundStep = stepsById[stepId] || null;
+  }
+  if (!foundStep) {
+    foundStep = Object.values(stepsById).find(step => {
+      const isInWf =
+        Number(step.work_order_workflow_id) === wfIdNum ||
+        Number(step.parent_work_order_workflow_id) === wfIdNum;
+      const isCreateEquip = String(step.type || step.step_type || '') === ContentTypes.CREATEEQUIPMENT;
+      return isInWf && isCreateEquip && step.step_complete === 1;
+    }) || null;
+  }
+  if (!foundStep || foundStep.step_complete !== 1) { return; }
+  const unchecked = { ...foundStep, step_complete: 0 };
+  updateStep(foundStep.workorder_step_id, unchecked);
+  await updateStepComplete(foundStep.workorder_step_id, true);
+  await processWorkflowCompletion({ specificStep: unchecked, sono, assignmentId });
 };
 
 export const deleteWfEquipFun = async (
