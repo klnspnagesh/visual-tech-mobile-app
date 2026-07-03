@@ -334,156 +334,155 @@ export const WoListImageScreen = memo((props) => {
   }, [Index, isRotating]);
 
 
-  /* DB fetch based on reference_type */
+  const referenceQueries = useMemo(() => ({
+    "Work Order": {
+      sql: `SELECT w.*, c.name AS customer_name
+            FROM work_order w
+            LEFT JOIN customer c ON c.customer_id = w.customer_id
+            WHERE w.work_order_id = ?`,
+      parse: (r) => ({
+        name: r.name,
+        obj: { ...r, customer_name: r.customer_name }
+      }),
+    },
+    "Work Order Step": {
+      sql: `SELECT s.attribute, w.*, c.name AS customer_name
+            FROM work_order_workflow_step s
+            LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
+            LEFT JOIN customer c ON c.customer_id = w.customer_id
+            WHERE s.work_order_workflow_step_id = ?`,
+      parse: (r) => {
+        const attr = JSON.parse(r.attribute || "[]")[0] || {};
+        return {
+          name: attr.step_name || "Unknown Step",
+          obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
+        };
+      },
+    },
+    Equipment: {
+      sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
+            FROM equipment e
+            LEFT JOIN customer c ON c.customer_id = e.customer_id
+            LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
+            LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
+            LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
+            WHERE e.equipment_id = ?
+            ORDER BY we.created_date DESC
+            LIMIT 1`,
+      parse: (r) => {
+        const workOrder = r.work_order_id ? {
+          work_order_id: r.work_order_id,
+          name: r.name,
+          status: r.status,
+          interface_number: r.interface_number,
+          customer_id: r.customer_id,
+          customer_name: r.customer_name,
+          work_order_date: r.work_order_date,
+          work_order_workflow_id: r.work_order_workflow_id,
+        } : null;
+
+        return {
+          name: r.equipment_type,
+          obj: { ...r, customer_name: r.customer_name, workOrder }
+        };
+      },
+    },
+    Customer: {
+      sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
+                  w.interface_number AS wo_interface_number, w.work_order_date,
+                  w.master_data
+            FROM customer c
+            LEFT JOIN work_order w ON w.customer_id = c.customer_id
+            WHERE c.customer_id = ?
+            ORDER BY w.created_date DESC
+            LIMIT 1`,
+      parse: (r) => {
+        const workOrder = r.work_order_id ? {
+          work_order_id: r.work_order_id,
+          name: r.wo_name,
+          status: r.wo_status,
+          interface_number: r.wo_interface_number,
+          work_order_date: r.work_order_date,
+          master_data: r.master_data,
+        } : null;
+
+        return {
+          name: r.name,
+          obj: { ...r, workOrder }
+        };
+      },
+    },
+    'Work Flow Step': {
+      sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
+            FROM workflow_step ws
+            LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
+            WHERE ws.workflow_step_id = ?`,
+      parse: (r) => ({
+        name: r.step_name || 'Step Instruction',
+        obj: { ...r },
+      }),
+    },
+  }), []);
+
+  const fetchReferenceDataFromDb = useCallback((reference_id, reference_type) => {
+    const type = referenceTypeLabels[reference_type];
+    const id = MathTruncStringHandler(reference_id);
+
+    if (!type || !id) return;
+
+    const conf = referenceQueries[type];
+    if (!conf) return;
+
+    db.transaction((tx) =>
+      tx.executeSql(
+        conf.sql,
+        [id],
+        (_, refRs) => {
+          if (!refRs.rows.length) return;
+          const parsed = conf.parse(refRs.rows.item(0));
+          const refId = type === 'Work Order Step' || type === 'Equipment'
+            ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
+            : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
+          setRefData({
+            referenceTypeName: parsed.name,
+            originalRefType: reference_type,
+            originalRefId: refId,
+            referenceTypeObj: { ...parsed?.obj, assignmentId: props?.route?.params?.assignId },
+          });
+        },
+        () => true
+      )
+    );
+  }, [referenceQueries, props?.route?.params?.assignId]);
+
+  /* ✅ PRIORITY 1: Use API data immediately, DB as fallback */
   const fetchReferenceData = useCallback(() => {
     if (!activeAttachment) return;
 
+    // ✅ STEP 1: Try API/store data first (no DB wait needed)
+    if (activeAttachment?.reference_type && activeAttachment?.reference_id) {
+      fetchReferenceDataFromDb(activeAttachment.reference_id, activeAttachment.reference_type);
+      return;
+    }
+
+    // STEP 2: Fallback to DB query (for legacy/unsynced attachments)
     const attachmentId = activeAttachment?.id || activeAttachment?.attachment_id;
     if (!attachmentId) return;
 
-    // Step 1: Fetch reference_id and reference_type from attachment table
     db.transaction((tx) =>
       tx.executeSql(
         "SELECT reference_id, reference_type FROM attachment WHERE id = ?",
         [attachmentId],
         (_, rs) => {
-          let reference_id, reference_type;
-
-          if (rs.rows.length > 0) {
-            const row = rs.rows.item(0);
-            reference_id = row.reference_id;
-            reference_type = row.reference_type;
-          } else if (activeAttachment?.reference_type && activeAttachment?.reference_id) {
-            // Attachment has a local UUID id not yet committed to SQLite (e.g. signature
-            // uploaded fire-and-forget). Use the reference fields on the object directly.
-            reference_id = activeAttachment.reference_id;
-            reference_type = activeAttachment.reference_type;
-          } else {
-            return;
-          }
-
-          const type = referenceTypeLabels[reference_type];
-          const id = MathTruncStringHandler(reference_id);
-
-          if (!type || !id) return;
-
-          const queries = {
-          "Work Order": {
-            sql: `SELECT w.*, c.name AS customer_name
-                  FROM work_order w
-                  LEFT JOIN customer c ON c.customer_id = w.customer_id
-                  WHERE w.work_order_id = ?`,
-            parse: (r) => ({
-              name: r.name,
-              obj: { ...r, customer_name: r.customer_name }
-            }),
-          },
-          "Work Order Step": {
-            sql: `SELECT s.attribute, w.*, c.name AS customer_name
-                  FROM work_order_workflow_step s
-                  LEFT JOIN work_order w ON w.work_order_id = s.work_order_id
-                  LEFT JOIN customer c ON c.customer_id = w.customer_id
-                  WHERE s.work_order_workflow_step_id = ?`,
-            parse: (r) => {
-              const attr = JSON.parse(r.attribute || "[]")[0] || {};
-              return {
-                name: attr.step_name || "Unknown Step",
-                obj: { ...attr, workOrder: { ...r, customer_name: r.customer_name } }
-              };
-            },
-          },
-          Equipment: {
-            sql: `SELECT e.*, c.name AS customer_name, w.*, wow.work_order_workflow_id
-                  FROM equipment e
-                  LEFT JOIN customer c ON c.customer_id = e.customer_id
-                  LEFT JOIN work_order_equipment we ON we.equipment_id = e.equipment_id
-                  LEFT JOIN work_order w ON w.work_order_id = we.work_order_id
-                  LEFT JOIN work_order_workflow wow ON wow.equipment_id = e.equipment_id
-                  WHERE e.equipment_id = ?
-                  ORDER BY we.created_date DESC
-                  LIMIT 1`,
-            parse: (r) => {
-              const workOrder = r.work_order_id ? {
-                work_order_id: r.work_order_id,
-                name: r.name,
-                status: r.status,
-                interface_number: r.interface_number,
-                customer_id: r.customer_id,
-                customer_name: r.customer_name,
-                work_order_date: r.work_order_date,
-                work_order_workflow_id: r.work_order_workflow_id,
-              } : null;
-
-              return {
-                name: r.equipment_type,
-                obj: { ...r, customer_name: r.customer_name, workOrder }
-              };
-            },
-          },
-          Customer: {
-            sql: `SELECT c.*, w.work_order_id, w.name AS wo_name, w.status AS wo_status,
-                        w.interface_number AS wo_interface_number, w.work_order_date,
-                        w.master_data
-                  FROM customer c
-                  LEFT JOIN work_order w ON w.customer_id = c.customer_id
-                  WHERE c.customer_id = ?
-                  ORDER BY w.created_date DESC
-                  LIMIT 1`,
-            parse: (r) => {
-              const workOrder = r.work_order_id ? {
-                work_order_id: r.work_order_id,
-                name: r.wo_name,
-                status: r.wo_status,
-                interface_number: r.wo_interface_number,
-                work_order_date: r.work_order_date,
-                master_data: r.master_data,
-              } : null;
-
-              return {
-                name: r.name,
-                obj: { ...r, workOrder }
-              };
-            },
-          },
-          'Work Flow Step': {
-            sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
-                  FROM workflow_step ws
-                  LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
-                  WHERE ws.workflow_step_id = ?`,
-            parse: (r) => ({
-              name: r.step_name || 'Step Instruction',
-              obj: { ...r },
-            }),
-          },
-        };
-
-          const conf = queries[type];
-          if (!conf) return;
-
-          // Step 2: Fetch reference data and merge into state
-          tx.executeSql(
-            conf.sql,
-            [id],
-            (_, refRs) => {
-              if (!refRs.rows.length) return;
-              const parsed = conf.parse(refRs.rows.item(0));
-              const refId = type === 'Work Order Step' || type === 'Equipment'
-                ? (reference_id || parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number)
-                : (parsed.obj?.interface_number || parsed.obj?.workOrder?.interface_number || reference_id);
-              setRefData({
-                referenceTypeName: parsed.name,
-                originalRefType: reference_type,
-                originalRefId: refId,
-                referenceTypeObj: { ...parsed?.obj, assignmentId: props?.route?.params?.assignId },
-              });
-            },
-            () => true
-          );
+          if (rs.rows.length === 0) return;
+          const row = rs.rows.item(0);
+          if (!row.reference_id || !row.reference_type) return;
+          fetchReferenceDataFromDb(row.reference_id, row.reference_type);
         },
         () => true
       )
     );
-  }, [activeAttachment]);
+  }, [activeAttachment, fetchReferenceDataFromDb]);
 
   useEffect(fetchReferenceData, [fetchReferenceData]);
 
