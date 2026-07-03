@@ -243,21 +243,8 @@ const EquipmentLibrary = ({ route, navigation }) => {
               for (let i = 0; i < results.rows.length; i++) {
                 let rowItem = results.rows.item(i);
 
-                const isVideoFile = isVideo(rowItem?.file_type);
                 const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
-                let sasUrl = null;
-                if (isVideoFile) {
-                  if (!isLocalPath) {
-                    // Remote video — needs a SAS URL for playback
-                    try {
-                      sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                    } catch (_e) {
-                      // network unavailable — skip remote video
-                    }
-                    if (!sasUrl) continue;
-                  }
-                  // Local (offline-uploaded) videos skip SAS fetch; use local path below
-                }
+
               woEqptAttachments.push({
   attachment_name: rowItem?.file_name,
   attachment_type: rowItem?.file_type,
@@ -271,16 +258,12 @@ const EquipmentLibrary = ({ route, navigation }) => {
   technician_id: rowItem?.technician_id,
 
   // local cached file only
-  local_file_path: isLocalPath
-    ? rowItem?.path_url
-    : null,
+  local_file_path: isLocalPath ? rowItem?.path_url : null,
 
   thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
 
-  // original file
-  original_file_path: isVideoFile
-    ? (isLocalPath ? (rowItem?.original_path_url || rowItem?.path_url) : sasUrl)
-    : rowItem?.original_path_url,
+  // Use original_path_url from DB (contains SAS tokens from login sync)
+  original_file_path: rowItem?.original_path_url || rowItem?.path_url,
 
   workorder_id: rowItem?.work_order_id,
   workorder_step_id: rowItem?.workorder_step_id,

@@ -17,6 +17,7 @@ import {
   NativeModules,
   SafeAreaView
 } from "react-native";
+import NetInfo from '@react-native-community/netinfo';
 
 import PagerView from "react-native-pager-view";
 import RNFS from "react-native-fs";
@@ -57,33 +58,32 @@ const ROTATION_DEBOUNCE_MS = 400;
 
 // Pure utility — no component dependencies, stable across renders
 const getValidUri = (path) => {
-  if (!path) {
-    console.log('[GALLERY-URI] No path provided');
-    return null;
-  }
+  if (!path) return null;
   const cleaned = path.replace(/^file:\/\//, "");
   if (path.startsWith("http")) {
-    // Encode spaces and special chars in URL
     const encodedUrl = path.replace(/ /g, '%20');
-    console.log('[GALLERY-URI] HTTP URL:', encodedUrl.substring(0, 100));
     return encodedUrl;
   }
-  const result = "file://" + cleaned;
-  console.log('[GALLERY-URI] Local file:', result.substring(0, 100));
-  return result;
+  return "file://" + cleaned;
 };
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
 const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
-  console.log('[GALLERY-PAGE] Rendering item:', item?.id, 'original_file_path:', item?.original_file_path, 'original_path_url:', item?.original_path_url);
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
-  const [imageLoadError, setImageLoadError] = React.useState(false);
+  const [imageLoadError, setImageLoadError] = React.useState(null);
+  const [isOnline, setIsOnline] = React.useState(true);
+
+  React.useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(state => {
+      setIsOnline(state.isConnected && state.isInternetReachable);
+    });
+    return unsubscribe;
+  }, []);
 
   if (!uri) {
-    console.log('[GALLERY-PAGE] No valid URI for item', item?.id);
     const hasUnauthenticatedUrl = item?.original_file_path?.startsWith('https://') && !item?.original_file_path?.includes('?sv=');
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
@@ -95,23 +95,47 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
       </View>
     );
   }
-  const handleImageError = React.useCallback(() => {
-    console.log('[GALLERY-PAGE] Image load error for item:', item?.id, 'original_file_path:', item?.original_file_path);
-    setImageLoadError(true);
+
+  const getErrorMessage = (error) => {
+    const errorStr = error?.toString() || '';
+
+    if (errorStr.includes('404')) {
+      return "File no longer available.\nIt may have been deleted.";
+    }
+    if (errorStr.includes('403')) {
+      return "Access denied.\nYou don't have permission to view this file.";
+    }
+    if (errorStr.includes('401')) {
+      return "Authentication expired.\nPlease log in again.";
+    }
+    if (errorStr.includes('Network')) {
+      return "Network error.\nPlease check your connection.";
+    }
+    return "Failed to load image.\nPlease try again.";
+  };
+
+  const handleImageError = React.useCallback((err) => {
+    const errorStr = err?.nativeEvent?.error?.toString() || '';
+    setImageLoadError(errorStr);
   }, [item?.id, item?.original_file_path]);
 
   if (imageLoadError && isImg) {
-    // Check if it's a remote URL (cached SAS token) or local file path
     const isRemoteUrl = item?.original_file_path?.startsWith('https://');
     const isLocalPath = item?.original_file_path?.startsWith('/') || item?.original_file_path?.startsWith('file://');
+
+    let errorMessage;
+    if (isRemoteUrl) {
+      errorMessage = getErrorMessage(imageLoadError);
+    } else if (isLocalPath) {
+      errorMessage = "Failed to load image.\nFile may be corrupted or deleted.";
+    } else {
+      errorMessage = "Invalid Image path";
+    }
+
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 20 }}>
         <Text style={{ color: "red", textAlign: "center", fontSize: 16 }}>
-          {isRemoteUrl
-            ? "Image not available offline.\nEnable internet to view."
-            : isLocalPath
-            ? "Failed to load image.\nFile may be corrupted."
-            : "Invalid Image path"}
+          {errorMessage}
         </Text>
       </View>
     );

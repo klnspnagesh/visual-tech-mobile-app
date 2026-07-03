@@ -61,10 +61,8 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
  
   const getAttachemetnsList = React.useCallback(async() => {
     const workOrderId = storedWoId || Number(woId);
-    console.log('[ATTACHMENTS] getAttachemetnsList - woId:', woId, 'storedWoId:', storedWoId, 'workOrderId:', workOrderId, 'isConnected:', isConnected);
 
     if (!workOrderId || workOrderId === 0) {
-      console.log('[ATTACHMENTS] Invalid workOrderId');
       return;
     }
 
@@ -74,11 +72,9 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       map[att.id] = att;
       return map;
     }, {}) || {};
-    console.log('[ATTACHMENTS] DB has', Object.keys(localAttachmentsById).length, 'with local paths/SAS URLs for woId:', workOrderId);
 
     // PRIORITY 1: Online + Store has attachments → use store as base
     const storeAttachments = isConnected ? useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) : [];
-    console.log('[ATTACHMENTS] Store has', Object.keys(attachmentsById).length, 'total, found', storeAttachments.length, 'for woId:', workOrderId);
 
     if (isConnected && storeAttachments.length > 0) {
       // Merge: Use store data as base, overlay DB data (local paths + SAS URLs)
@@ -107,7 +103,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
           original_path_url: dbVersion?.original_path_url,
         };
       });
-      console.log('[ATTACHMENTS] ✅ Showing', mapped.length, 'from store+DB merge for woId:', workOrderId);
       setwolistImages({ success: true, data: mapped, reason: '' });
       HandleAttachCount(mapped.length);
       return;
@@ -115,7 +110,6 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
     // Fallback: Use DB if no store attachments
     if (localAttachments && localAttachments.length > 0) {
-      console.log('[ATTACHMENTS] ✅ Showing', localAttachments.length, 'from DB (fallback) for woId:', workOrderId);
       setwolistImages({ success: true, data: localAttachments, reason: '' });
       HandleAttachCount(localAttachments.length);
       return;
@@ -311,7 +305,6 @@ const showPdfFun = async (attachObj, realIndex) => {
     // Use attachObj directly — re-fetching from DB causes index mismatch
     // because DB row order differs from the displayed list order
     let currentItem = attachObj;
-    console.log('[GALLERY] Opening attachment', currentItem?.id, 'original_file_path:', !!currentItem?.original_file_path);
 
     // Check if URI is valid: either a local path or has SAS token
     const isLocalPath = currentItem?.original_file_path?.startsWith('/') || currentItem?.original_file_path?.startsWith('file://');
@@ -321,35 +314,28 @@ const showPdfFun = async (attachObj, realIndex) => {
     if (!hasValidUri) {
       const pathUrl = currentItem?.path_url || currentItem?.file_path;
       const attachId = currentItem?.attachment_id || currentItem?.id;
-      console.log('[GALLERY] No valid URI, checking network... isConnected:', isConnected, 'hasSasToken:', hasSasToken);
 
       if (isConnected && pathUrl) {
-        console.log('[GALLERY] Online - fetching SAS for', attachId);
         try {
           const sasUrl = await getAttachmentSasUrlByPathUrl(pathUrl, attachId);
-          console.log('[GALLERY] ✓ Got SAS URL, length:', sasUrl?.length);
           if (sasUrl) {
             currentItem = { ...currentItem, original_file_path: sasUrl, original_path_url: sasUrl, file_path: sasUrl };
           }
         } catch (err) {
-          console.error('[GALLERY] ❌ Failed to fetch SAS URL:', err.message);
+          // Failed to fetch SAS URL
         }
       } else if (!isConnected) {
         // Offline - try to get cached SAS URL from DB
-        console.log('[GALLERY] Offline - fetching from DB for cached SAS URL');
         try {
           const dbAttachment = await getAttachmentFromDbById(attachId);
           if (dbAttachment?.original_path_url?.includes('?sv=')) {
-            console.log('[GALLERY] ✓ Found cached SAS URL in DB');
             currentItem = { ...currentItem, original_file_path: dbAttachment.original_path_url };
-          } else {
-            console.log('[GALLERY] ❌ No cached SAS URL in DB');
           }
         } catch (err) {
-          console.error('[GALLERY] Error fetching from DB:', err.message);
+          // Error fetching from DB
         }
       } else {
-        console.log('[GALLERY] Cannot fetch SAS - file not downloaded');
+        // Cannot fetch SAS - file not downloaded
       }
     }
 

@@ -129,37 +129,24 @@ const numColumns = Math.max(
             const rowItem = resultSet.rows.item(i);
             const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');
 
-            // let sasUrl = null;
-            // if (!isLocalPath && rowItem?.path_url) {
-            //   sasUrl = await getAttachmentSasUrlByPathUrl(rowItem.path_url, rowItem.id);
-            //   if (isVideoFile && !sasUrl) continue;
-            // }
+            // Use original_path_url from DB (contains SAS tokens fetched during login sync)
+            const attachment = {
+              attachment_name: rowItem?.file_name,
+              attachment_type: rowItem?.file_type,
+              file_type: rowItem?.file_type,
+              id: rowItem?.id,
+              reference_type: rowItem?.reference_type,
+              reference_id: rowItem?.reference_id,
+              local_file_path: isLocalPath ? rowItem?.path_url : null,
+              original_file_path: rowItem?.original_path_url || rowItem?.path_url,
+              thumbnail_url: rowItem?.thumbnail_url || rowItem?.original_path_url || rowItem?.path_url,
+              workorder_id: rowItem?.work_order_id,
+              created_date: rowItem?.created_date,
+            };
 
-            const resolvedUrl = rowItem?.original_path_url;
-
-            custAttachments.push({
-  attachment_name: rowItem?.file_name,
-  attachment_type: rowItem?.file_type,
-  file_type: rowItem?.file_type,
-  id: rowItem?.id,
-  reference_type: rowItem?.reference_type,
-  reference_id: rowItem?.reference_id,
-
-  // local cached path only
-  local_file_path: isLocalPath
-    ? rowItem?.path_url
-    : null,
-
-  // original file
-  original_file_path: resolvedUrl,
-
-  // IMPORTANT
-  thumbnail_url: rowItem?.thumbnail_url || resolvedUrl,
-
-  workorder_id: rowItem?.work_order_id,
-  created_date: rowItem?.created_date,
-});
+            custAttachments.push(attachment);
           }
+
           setGalleryAttachments(custAttachments);
           setLoading(false);
         },
@@ -246,7 +233,6 @@ const numColumns = Math.max(
 
 
   const NavigateToImage = (attachment) => {
-
     if (isPdf(attachment.file_type)) {
       showPdfFun(attachment);
       return;
@@ -257,10 +243,10 @@ const numColumns = Math.max(
       return;
     }
 
-    // 🔥 FIX: Only media files for swipe screen
+    // Only media files for swipe screen
     const mediaOnly = galleryAttachments.filter(att => {
       const t = att?.file_type?.toLowerCase();
-      return (
+      return t && (
         t.includes("image/") ||
         t.includes("video/") ||
         t.includes("audio/") ||
