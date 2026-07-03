@@ -30,12 +30,13 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
     style={[
       styles.serialCheckboxRow,
       itemH ? { height: itemH } : undefined,
+      item?.cost_method === '7' && styles.serialCheckboxRowTop,
       !isLast && styles.serialCheckboxRowBorder,
     ]}
   >
     <View style={styles.checkboxWrapper}>
       <Pressable
-        onPress={() => onSerialCheck?.(serialItem, item.part_number, item.cost_method, item.description, item.WhsCode)}
+        onPress={() => onSerialCheck?.(serialItem, item.line_item_id || item.part_number , item.cost_method, item.description, item.WhsCode)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
@@ -143,6 +144,7 @@ const PartsTableView = ({
   }, []);
 
   const renderSerialRows = useCallback((item) => {
+    const partKey = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString();
     const serialId = item?.[counterKeyField];
     return (
       <View style={styles.serialContainer}>
@@ -159,7 +161,7 @@ const PartsTableView = ({
             <View
               key={serialKey}
               style={[!isLastSerial && styles.serialRowBorder]}
-              onLayout={(e) => handleSerialRowLayout(item?.[counterKeyField]?.toString(), serialKey, e.nativeEvent.layout.height)}
+              onLayout={(e) => handleSerialRowLayout(partKey, serialKey, e.nativeEvent.layout.height)}
             >
               <View style={styles.serialRow}>
                 <View style={styles.serialContent}>
@@ -187,7 +189,7 @@ const PartsTableView = ({
         })}
       </View>
     );
-  }, [counterKeyField, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
+  }, [counterKeyField, getCounterKey, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
 
   const safeData = Array.isArray(data) ? data : [];
 
@@ -355,8 +357,9 @@ const PartsTableView = ({
                           serialItem={serialItem}
                           itemH={partSerialHeights[serialKey]}
                           isChecked={
-                            !!partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.isChecked ||
-                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                            !!serialItem.matched ||
+                            !!partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
                           }
                           isLast={si === item.data.length - 1}
                           onSerialCheck={onSerialCheck}
@@ -591,7 +594,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     paddingHorizontal: 4,
-    marginBottom: 2,
+  },
+
+  serialCheckboxRowTop: {
+    justifyContent: 'flex-start',
+    paddingTop: 11,
   },
 
   serialCheckboxRowBorder: {
@@ -612,7 +619,6 @@ const styles = StyleSheet.create({
     borderColor: '#dcdcdc',
     justifyContent: 'center',
     alignItems: 'center',
-     marginBottom: 5,
   },
 
   checkboxBoxChecked: {
