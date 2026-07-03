@@ -222,6 +222,7 @@ const prepopulateCart = (apiData) => {
     
     // return
     if (payload.length > 0) {
+      console.log('payload', payload);
       const response = await addPartToCartApi(payload);
       if (response?.success !== false) {
         setHideSaveIcon(false);
@@ -286,7 +287,7 @@ const handleSerialPartdata = (lineItemId, item) => {
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
-      <Pressable
+      <Pressable disabled={true}
         testID={registry_test_ids.registry_list}
         accessible={true}
         accessibilityLabel={registry_test_ids.registry_list}
@@ -295,7 +296,7 @@ const handleSerialPartdata = (lineItemId, item) => {
       >
         <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
-      <Pressable
+      <Pressable disabled={true}
        testID={registry_test_ids.registry_grid}
        accessible={true}
        accessibilityLabel={registry_test_ids.registry_grid}

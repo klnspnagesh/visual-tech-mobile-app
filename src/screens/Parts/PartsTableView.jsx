@@ -36,7 +36,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
   >
     <View style={styles.checkboxWrapper}>
       <Pressable
-        onPress={() => onSerialCheck?.(serialItem, item.part_number, item.cost_method, item.description, item.WhsCode)}
+        onPress={() => onSerialCheck?.(serialItem, item.line_item_id || item.part_number , item.cost_method, item.description, item.WhsCode)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
@@ -358,8 +358,8 @@ const PartsTableView = ({
                           itemH={partSerialHeights[serialKey]}
                           isChecked={
                             !!serialItem.matched ||
-                            !!partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.isChecked ||
-                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.part_number]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                            !!partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
                           }
                           isLast={si === item.data.length - 1}
                           onSerialCheck={onSerialCheck}
@@ -594,7 +594,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     paddingHorizontal: 4,
-    marginBottom: 2,
   },
 
   serialCheckboxRowTop: {
@@ -620,7 +619,6 @@ const styles = StyleSheet.create({
     borderColor: '#dcdcdc',
     justifyContent: 'center',
     alignItems: 'center',
-     marginBottom: 5,
   },
 
   checkboxBoxChecked: {
