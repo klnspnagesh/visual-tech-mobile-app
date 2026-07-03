@@ -2,8 +2,8 @@ PODS:
   - boost (1.84.0)
   - BVLinearGradient (2.8.3):
     - React-Core
-  - ComPDFKit (2.6.8)
-  - ComPDFKit_Tools (2.6.8)
+  - ComPDFKit (2.6.9)
+  - ComPDFKit_Tools (2.6.9)
   - DoubleConversion (1.1.6)
   - fast_float (6.1.4)
   - FBLazyVector (0.79.3)
@@ -1441,7 +1441,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - react-native-compdfkit-pdf (2.6.8):
+  - react-native-compdfkit-pdf (2.6.9):
     - ComPDFKit
     - ComPDFKit_Tools
     - DoubleConversion
@@ -2614,7 +2614,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNShare (12.3.1):
+  - RNShare (12.2.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2739,8 +2739,8 @@ PODS:
 DEPENDENCIES:
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
-  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.8/ComPDFKit.podspec`)
-  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.8/ComPDFKit_Tools.podspec`)
+  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.9/ComPDFKit.podspec`)
+  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.9/ComPDFKit_Tools.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - fast_float (from `../node_modules/react-native/third-party-podspecs/fast_float.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -2875,9 +2875,9 @@ EXTERNAL SOURCES:
   BVLinearGradient:
     :path: "../node_modules/react-native-linear-gradient"
   ComPDFKit:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.8/ComPDFKit.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.9/ComPDFKit.podspec
   ComPDFKit_Tools:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.8/ComPDFKit_Tools.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/2.6.9/ComPDFKit_Tools.podspec
   DoubleConversion:
     :podspec: "../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec"
   fast_float:
@@ -3101,8 +3101,8 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
-  ComPDFKit: 56d250b91dfea3d11754fe3fb9f962ef4a85b409
-  ComPDFKit_Tools: 3d9651646f775012f73d81709cb3389d151acbb3
+  ComPDFKit: 41e4a2b9526c2242bbd2b41c0e595b3884fa1f24
+  ComPDFKit_Tools: a25347001ac631bf5d8fe512ab07b84229b0c502
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   fast_float: 06eeec4fe712a76acc9376682e4808b05ce978b6
   FBLazyVector: a62a7a5760929b6265e27bc01ab7598dde93ebd3
@@ -3146,7 +3146,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 20454ffccff553f0ee73fd20873aa8555a5867fb
   react-native-blob-util: 8298742793da58c706e3aaa98c2307ed0dd2dd5c
   react-native-cameraroll: 126bff3dd6d0844dcbc69ebc34785138791c0ab3
-  react-native-compdfkit-pdf: 7cc512b651c95bb71edfe9f49cd195e14e394c6f
+  react-native-compdfkit-pdf: 0d71887f0687d9c29b5ba12d55526087e4c56135
   react-native-compressor: f82d3370e8ee12babada6b693c4c8da4a15261b6
   react-native-document-picker: 52817f2ac5174b08fb218dedb00440787e315936
   react-native-document-scanner-plugin: a852d8a2591da259a5610055c1f0fb58e3f40693
@@ -3211,7 +3211,7 @@ SPEC CHECKSUMS:
   RNQrGenerator: af2f0888eb81b8ff99517a3929d6399444dcc56d
   RNReanimated: aeca78e794b87ec881a55fde810a4b23825feb2e
   RNScreens: 7e56b051227a1a11c3068849d1a9a5dd457537df
-  RNShare: 3f6f18e00a073202649091f966e0f45e0492c019
+  RNShare: 7b391ccf80d96f739c4dc9e7bdd8204facbb9430
   RNSVG: 7f5a3429d6fdf2dda10f28111ef332b5261451b6
   RNVectorIcons: 1fe59cfa2d3ac94ceb9d373a59c54609471b8d56
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
@@ -3225,6 +3225,6 @@ SPEC CHECKSUMS:
   Yoga: 29f74a5b77dca8c37669e1e1e867e5f4e12407df
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
-PODFILE CHECKSUM: 3c2a26c5e398de88b6fa81b4404d0d5f836bef36
+PODFILE CHECKSUM: 2fb5a32400c9e6d87c71089a735d68af93bbf073
 
 COCOAPODS: 1.16.2
