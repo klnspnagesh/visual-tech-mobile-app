@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   modalContainer: {
     backgroundColor: Colors.white,
     borderRadius: moderateScale(12),
-    padding: scale(14),
+    padding: moderateScale(14),
     width: isTablet() ? '70%' : '90%',
     maxHeight: isTablet() ? '80%' : '85%',
   },
@@ -394,7 +394,7 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     flexGrow: 1,
-    paddingBottom: scale(10),
+    paddingBottom: moderateScale(10),
   },
   headertext: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
@@ -409,18 +409,18 @@ const styles = StyleSheet.create({
   },
 
   profileView: {
-    marginBottom: scale(8),
+    marginBottom: moderateScale(8),
   },
 
   profileInfo: fontSize => ({
     fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: '#585A5B',
-    marginTop: scale(2),
+    marginTop: moderateScale(2),
   }),
 
   firstView: {
-    marginTop: scale(4),
+    marginTop: moderateScale(4),
     alignItems: alignProps.ITEMSCENTER,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
@@ -439,8 +439,8 @@ const styles = StyleSheet.create({
   }),
   versionView: {
     alignItems: 'flex-end',
-    marginTop: scale(10),
-    marginRight: scale(6),
+    marginTop: moderateScale(10),
+    marginRight: moderateScale(6),
   },
   hitSlopAvatar: {
     top: scale(20),
