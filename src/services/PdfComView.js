@@ -1,6 +1,6 @@
 ﻿import React, {useState, useEffect, useRef} from 'react';
 import {StyleSheet, Text, Alert, View, Platform, BackHandler} from 'react-native';
-import {ComPDFKit, CPDFReaderView, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
+import {ComPDFKit, CPDFReaderView, CPDFThemeMode, CPDFToolbarAction, CPDFToolbarMenuAction, CPDFViewMode} from '@compdfkit_pdf_sdk/react_native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {PDFDocument} from 'pdf-lib';
 import Share from 'react-native-share';
@@ -1164,6 +1164,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
         initialViewMode: CPDFViewMode.CONTENT_EDITOR,
         readerOnly: true,  // lock all editing
       },
+      global: {
+        themeMode: CPDFThemeMode.LIGHT,
+      },
       toolbarConfig: {
         mainToolbarVisible: false,       // hide main toolbar
         annotationToolbarVisible: false, // hide annotation toolbar
@@ -1207,6 +1210,9 @@ MathTruncHandler(inputitem?.workorder_step_id),
             title: "View Settings"
           }
         ],
+      },
+      global: {
+        themeMode: CPDFThemeMode.LIGHT,
       },
       formsConfig: {
         availableTypes: [],   // disable editing of all form fields
@@ -1271,7 +1277,7 @@ MathTruncHandler(inputitem?.workorder_step_id),
     saveDocument();
   }
  const handleShare = async () => {
-   const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample'}.pdf`;
+   const newPath = `${RNFS.CachesDirectoryPath}/${route?.params?.fileName || 'Sample.pdf'}`;
           const exists = await RNFS.exists(newPath);
           if (exists) {
             await RNFS.unlink(newPath);
