@@ -823,11 +823,11 @@ const navigateToCommuncation = useCallback(() => {
             flexDirection: 'row',
             justifyContent: 'space-between',
             width: '100%',
-           
+            paddingVertical:scale(1),
           }}
         >
           {isNameVisible && name?.trim() !== '' && (
-            <View style={{ width: '80%' }}>
+            <View style={{ width: '100%'}}>
               <Text style={styles.addressView(fontSize)}>
                 {name}
               </Text>
@@ -870,7 +870,7 @@ const navigateToCommuncation = useCallback(() => {
         {/* Address */}
         {isAddressVisible && name && address?.trim() !== '' && (
           <Text style={styles.addressView(fontSize)}>
-            {`${address}\n${[item?.city, item?.state?.trim(), item?.zip_code, item?.country].filter(Boolean).join(', ')}`}
+            {`${address}, ${[item?.city, item?.state?.trim(), item?.zip_code, item?.country].filter(Boolean).join(', ')}`}
           </Text>
         )}
 
@@ -1259,7 +1259,8 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     color: Colors.black2,
-    width: '90%'
+    width: '90%',
+    paddingVertical: scale(1),
   }),
   headerInfoCustomerStyle: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROSEMIBOLD,

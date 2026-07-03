@@ -703,17 +703,19 @@ const closeSyncErrorModal = () => {
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
-    style={styles.mainNameView}
+    style={[styles.mainNameView, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
   >
     <View
-      style={styles.prefixView}
+      style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
     >
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
+          orientation === Strings.LANDSCAPE
+            ? { flexShrink: 1 }
+            : { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}

@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: Colors.white,
     position: 'relative',
-    paddingVertical: scale(2),
+    // paddingVertical: scale(2),
     // padding:scale(4)
   },
 
