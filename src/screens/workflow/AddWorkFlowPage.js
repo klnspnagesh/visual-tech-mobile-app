@@ -66,6 +66,7 @@ import {
   deleteWorkOrderStepsBasedOnWorkOrderWorkflowId,
   editNotesByWorkOrderWorkflowIdAtWorkflowLevel,
   fetchBasicWorkflowsInfoByServiceOrderId,
+  fetchWorkflowChildMap,
   getAttachmentsCountBasedOnWorkOrderWorkflowId,
   getContentNoteBasedOnWOrderWorkflowId,
   getChoiceResultBasedOnWOrderWorkflowId,
@@ -204,7 +205,20 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
     const fetchData = async () => {
       const basicInfo = await fetchBasicWorkflowsInfoByServiceOrderId(sono);
 
-      const prev = await getNotesAndAttachmentsInfo(basicInfo);
+      // Build childId→parentId map from step choice_result so WFs with a null
+      // response_workflow_id (created before the DB fix) still resolve correctly.
+      const childMap = await fetchWorkflowChildMap(sono);
+      const patchedInfo = basicInfo.map(wf => {
+        const respId = wf.response_workflow_id;
+        const needsPatch = !respId || respId === 'null' || String(respId) === '0' || Number(respId) < 1;
+        if (needsPatch) {
+          const parentId = childMap[String(wf.work_order_workflow_id)];
+          if (parentId) return { ...wf, response_workflow_id: parentId };
+        }
+        return wf;
+      });
+
+      const prev = await getNotesAndAttachmentsInfo(patchedInfo);
 
       initWorkflowStore(prev);
 
@@ -988,14 +1002,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
   const getRecursiveWorkflowsToDelete = useCallback(item => {
     const all = combinedWorkflows;
     const result = [item];
-    const visited = new Set([parseInt(item.work_order_workflow_id, 10)]);
-    const queue = [parseInt(item.work_order_workflow_id, 10)];
+    const startId = String(item.work_order_workflow_id);
+    const visited = new Set([startId]);
+    const queue = [startId];
     while (queue.length > 0) {
       const currentId = queue.shift();
       all.forEach(wf => {
-        const respId = parseInt(wf.response_workflow_id, 10);
-        const wfId = parseInt(wf.work_order_workflow_id, 10);
-        if (respId && respId === currentId && !visited.has(wfId)) {
+        const respId = wf.response_workflow_id;
+        const wfId = String(wf.work_order_workflow_id);
+        if (respId && String(respId) !== '0' && String(respId) !== 'null' && String(respId) === currentId && !visited.has(wfId)) {
           visited.add(wfId);
           result.push(wf);
           queue.push(wfId);
@@ -1015,6 +1030,10 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       workflowsToDelete.map(wf => String(wf.work_order_workflow_id)),
     );
     storeRemoveByWoWfIds(woWfIdSet);
+    // Sync the folder dropdown counts for every deleted WF (parent + automation children)
+    workflowsToDelete.forEach(wf => {
+      folderDropdownRef.current?.removeItem('wf_' + wf.workflow_id);
+    });
     setUnSelectingItem(true);
   }, [storeRemoveByWoWfIds]);
 
@@ -1371,7 +1390,7 @@ const HandleWrkflwErrClose = () => {
           <View style={{flex:1}}>
             
                    
-  {!isFolderDropdownOpen && combinedWorkflows?.length > 0 && (
+  {combinedWorkflows?.length > 0 && (
     <View style={{flex:1}}>
         <View style={styles.workflowName}>
       <View style={styles.workflowNameSub}>

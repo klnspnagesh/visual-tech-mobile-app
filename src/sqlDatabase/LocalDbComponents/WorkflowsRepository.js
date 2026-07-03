@@ -294,6 +294,67 @@ export async function fetchBasicWorkflowIds(id) {
   }
 }
 
+// Returns { childWfId (string) → parentWfId (string) } built from step choice_result.work_order_workflow_ids.
+// Covers both online WFs (real numeric IDs) and offline WFs (UUID string IDs).
+export async function fetchWorkflowChildMap(sono) {
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT wows.work_order_workflow_id AS parent_id, wows.choice_result
+           FROM work_order_workflow_step wows
+           WHERE wows.work_order_workflow_id IN (
+             SELECT work_order_workflow_id FROM work_order_workflow
+             WHERE work_order_id = ? AND sponsor_id = ?
+           )
+           AND wows.choice_result IS NOT NULL
+           AND wows.choice_result NOT IN ('', 'null')`,
+          [MathTruncStringHandler(sono), Number(loggedInSponsor)],
+          (_, res) => {
+            const map = {};
+            for (let i = 0; i < res.rows.length; i++) {
+              const row = res.rows.item(i);
+              try {
+                const cr = JSON.parse(row.choice_result);
+                const childIds = cr?.work_order_workflow_ids || [];
+                const parentId = String(row.parent_id);
+                if (parentId && parentId !== '0') {
+                  for (const childId of childIds) {
+                    const cId = String(childId);
+                    if (cId && cId !== '0') {
+                      map[cId] = parentId;
+                    }
+                  }
+                }
+              } catch {}
+            }
+            resolve(map);
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch {
+    return {};
+  }
+}
+
+export async function updateWorkflowResponseId(childWfId, parentWfId) {
+  try {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'UPDATE work_order_workflow SET response_workflow_id = ? WHERE work_order_workflow_id = ?',
+          [MathTruncStringHandler(parentWfId), MathTruncStringHandler(childWfId)],
+          (_, result) => resolve(result),
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {}
+}
+
 export const deleteWorkflowNoteByIdsInLocal = async (
   noteId,
   workOrderWorkflowId,
@@ -1415,3 +1476,98 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
       throw error;
     }
   };
+
+  export const deleteAttachmentsBasedOnStepIds = async (stepIds, reference_type) => {
+  if (!stepIds || stepIds.length === 0) { return; }
+  const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
+  if (cleanIds.length === 0) { return; }
+  const ph = cleanIds.map(() => '?').join(',');
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM attachment_link WHERE attachment_id IN (
+           SELECT CAST(id AS INTEGER) FROM attachment
+           WHERE reference_id IN (${ph}) AND reference_type = ?
+         )`,
+        [...cleanIds, reference_type],
+        () => {
+          tx.executeSql(
+            `DELETE FROM attachment WHERE reference_id IN (${ph}) AND reference_type = ?`,
+            [...cleanIds, reference_type],
+            () => {
+              tx.executeSql(
+                `UPDATE Transactions SET server_sync = 1
+                 WHERE server_sync = 0 AND table_name = 'attachment'
+                 AND CAST(json_extract(transaction_data, '$.reference_id') AS INTEGER) IN (${ph})`,
+                cleanIds,
+                (_, r) => resolve(r.rowsAffected),
+                (_, e) => reject(e),
+              );
+            },
+            (_, e) => reject(e),
+          );
+        },
+        (_, e) => reject(e),
+      );
+    });
+  });
+};
+ 
+// Delete notes for a set of step IDs directly — mirrors deleteNotesBasedOnWorkOrderWorkflowId.
+export const deleteNotesBasedOnStepIds = async (stepIds, reference_type, workOrderId) => {
+  if (!stepIds || stepIds.length === 0) { return; }
+  const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
+  if (cleanIds.length === 0) { return; }
+  const ph = cleanIds.map(() => '?').join(',');
+ 
+  const notes = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT * FROM note WHERE reference_id IN (${ph}) AND reference_type = ?`,
+        [...cleanIds, reference_type],
+        (_, { rows }) => {
+          const result = [];
+          for (let i = 0; i < rows.length; i++) { result.push(rows.item(i)); }
+          resolve(result);
+        },
+        (_, e) => reject(e),
+      );
+    });
+  });
+ 
+  const columnMap = { 'Wo Comment': 'description', 'Work Comment': 'work_comment', 'Bill Comment': 'bill_comment' };
+  for (const note of notes) {
+    if (note?.type && columnMap[note?.type] && note?.sub_reference_id) {
+      await updateWoColumnsBasedOnNoteDelete(note, workOrderId);
+    }
+  }
+ 
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM note WHERE reference_id IN (${ph}) AND reference_type = ?`,
+        [...cleanIds, reference_type],
+        (_, resultSet) => resolve(resultSet.rowsAffected),
+        (_, e) => reject(e),
+      );
+    });
+  });
+};
+ 
+// Delete step records by their instance IDs — mirrors deleteWorkOrderStepsBasedOnWorkOrderWorkflowId.
+export const deleteWorkOrderStepsByIds = async (stepIds) => {
+  if (!stepIds || stepIds.length === 0) { return; }
+  const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
+  if (cleanIds.length === 0) { return; }
+  const ph = cleanIds.map(() => '?').join(',');
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `DELETE FROM work_order_workflow_step WHERE work_order_workflow_step_id IN (${ph})`,
+        cleanIds,
+        (_, resultSet) => resolve(resultSet.rowsAffected),
+        (_, e) => reject(e),
+      );
+    });
+  });
+};
