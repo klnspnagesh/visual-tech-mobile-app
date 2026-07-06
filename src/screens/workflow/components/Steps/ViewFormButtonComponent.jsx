@@ -678,7 +678,11 @@ const getCachedSplitFields = async () => {
         <View>
           <Pressable
             disabled={statusData?.complete_status == 1 || loading}
-            onPress={() => handleSignatureButtonPress(item)}>
+            onPress={() => handleSignatureButtonPress(item)}
+            testID={"signatureForTheStep"}
+            accessible={true}
+            accessibilityLabel={"signatureForTheStep"}
+            >
             <View
               style={styles.signOffWorkflowContainer(loading)}>
               <View

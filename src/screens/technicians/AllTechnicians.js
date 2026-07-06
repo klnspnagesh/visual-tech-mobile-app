@@ -30,6 +30,8 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import {ActivityIndicator} from 'react-native-paper';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -41,6 +43,8 @@ const AllTechnicians = ({route, navigation}) => {
   const [selectedTechs, setselectedTechs] = useState([]);
   const [unselectedTechs, setunselectedTechs] = useState([]);
   const [isTechniciansSaving, setIsTechniciansSaving] = useState(false);
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
   let orientation = HandleModeChange();
 
   const getTechniciansList = useCallback(async () => {
@@ -135,6 +139,11 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   const handleTechSave = async () => {
+    if (selectedTechs.length === 0) {
+      setShowMessage('Please select at least one technician.');
+      setMessageModalVisible(true);
+      return;
+    }
     setIsTechniciansSaving(true)
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
     if (removedTech === true) {
@@ -176,6 +185,8 @@ const dataToRender =
   searchText.length > 0
     ? uniqueTechnicians(filteredTechnicianList)
     : uniqueTechnicians(technicianList);
+
+const closeMessageModal = () => setMessageModalVisible(false);
 
 return (
   <View style={styles.safeView}>
@@ -266,6 +277,17 @@ return (
       }
       contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
     />
+
+    {messageModalVisible && (
+      <ShowMessageModal
+        handleMessageModal={closeMessageModal}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
+        primaryButtonIcon={CheckRing}
+      />
+    )}
   </View>
 );
 
