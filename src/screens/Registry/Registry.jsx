@@ -287,7 +287,7 @@ const handleSerialPartdata = (lineItemId, item) => {
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
-      <Pressable disabled={true}
+      <Pressable 
         testID={registry_test_ids.registry_list}
         accessible={true}
         accessibilityLabel={registry_test_ids.registry_list}
@@ -296,7 +296,7 @@ const handleSerialPartdata = (lineItemId, item) => {
       >
         <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
-      <Pressable disabled={true}
+      <Pressable
        testID={registry_test_ids.registry_grid}
        accessible={true}
        accessibilityLabel={registry_test_ids.registry_grid}
