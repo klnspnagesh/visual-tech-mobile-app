@@ -15,7 +15,16 @@ export const getWoWorkFlow = async sono => {
     return new Promise((resolve, reject) => {
       db.transaction(function (tx) {
         tx.executeSql(
-          'SELECT * FROM work_order_workflow WHERE work_order_id = ? AND sponsor_id =? ORDER BY line_number ASC',
+          `SELECT * FROM work_order_workflow
+           WHERE work_order_id = ? AND sponsor_id = ?
+           AND (
+             response_workflow_id IS NULL
+             OR response_workflow_id = ''
+             OR response_workflow_id = 'null'
+             OR CAST(response_workflow_id AS INTEGER) < 1
+             OR CAST(response_workflow_id AS INTEGER) = workflow_id
+           )
+           ORDER BY line_number ASC`,
           [MathTruncStringHandler(sono), Number(loggedInSponsor)],
           (_tx, res) => {
             try {
@@ -23,7 +32,7 @@ export const getWoWorkFlow = async sono => {
               for (let i = 0; i < res.rows.length; i++) {
                 workordworkflowarray.push(res.rows.item(i));
               }
-              resolve(workordworkflowarray);
+                            resolve(workordworkflowarray);
             } catch (error) {
               reject(`Error processing results: ${error.message}`);
             }
@@ -86,10 +95,34 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             Number(loggedInSponsor),
           ],
           (_tx, RES) => {
-            const workordersteparray = [];
+            const allSteps = [];
             for (let i = 0; i < RES.rows.length; i++) {
-              workordersteparray.push(RES.rows.item(i));
+              allSteps.push(RES.rows.item(i));
             }
+            const nestedWorkflowStepIds = new Set();
+            for (const step of allSteps) {
+              try {
+                const choiceAttr = JSON.parse(step.choice_attribute);
+                if (!Array.isArray(choiceAttr)) { continue; }
+                for (const choice of choiceAttr) {
+                  if (!Array.isArray(choice.reference_object)) { continue; }
+                  for (const ref of choice.reference_object) {
+                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                      for (const id of ref.reference_ids) {
+                        nestedWorkflowStepIds.add(Number(id));
+                      }
+                    }
+                  }
+                }
+              } catch {
+                // unparseable choice_attribute — skip
+              }
+            }
+
+            const workordersteparray = nestedWorkflowStepIds.size > 0
+              ? allSteps.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
+              : allSteps;
+
             resolve(workordersteparray);
           },
           (_tx, error) => {
@@ -110,20 +143,19 @@ export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, st
       db.transaction(function (tx) {
         tx.executeSql(
           `SELECT * FROM work_order_workflow_step
-           WHERE work_order_id=? AND work_order_workflow_id=? AND sponsor_id=? AND work_order_workflow_step_id=?
+           WHERE work_order_id=? AND sponsor_id=? AND work_order_workflow_step_id=?
            LIMIT 1`,
           [
             MathTruncStringHandler(sono),
-            MathTruncStringHandler(work_order_workflow_id),
             Number(loggedInSponsor),
             MathTruncStringHandler(stepId),
           ],
           async (_tx, RES) => {
             const row = RES.rows.length ? RES.rows.item(0) : null;
-            await buildWOStepObject(sono, row).then((step) => { 
+            if (!row) { resolve(null); return; }
+            await buildWOStepObject(sono, row).then((step) => {
               resolve(step);
             });
-            // resolve(row);
           },
           (_tx, error) => {
             reject(error);
@@ -1751,6 +1783,8 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
   // Minimal SQL: no CTEs, no JSON1 functions.
   const sql = `SELECT
       wows.work_order_workflow_step_id,
+      wows.workflow_step_id,
+      wows.choice_attribute,
       wows.step_complete,
       wows.line_number AS wows_line_number,
       wows.attribute,
@@ -1804,10 +1838,41 @@ export const getWoFlowStepAndType = async (sono, WoWfId) => {
               }
             };
 
-            // Collect normalized rows
+            // Pass 1 — collect template IDs of automation-nested steps.
+            // Parent steps encode nested sub-step template IDs inside
+            // choice_attribute as reference_object entries with referencetype 51.
+            // These sub-steps are not directly completable and must not appear
+            // in the "Open Steps Remaining" modal.
+            const nestedWorkflowStepIds = new Set();
+            for (let j = 0; j < rows.length; j++) {
+              const r = rows.item(j);
+              try {
+                const choiceAttr = JSON.parse(r.choice_attribute);
+                if (!Array.isArray(choiceAttr)) continue;
+                for (const choice of choiceAttr) {
+                  if (!Array.isArray(choice.reference_object)) continue;
+                  for (const ref of choice.reference_object) {
+                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                      for (const id of ref.reference_ids) {
+                        nestedWorkflowStepIds.add(Number(id));
+                      }
+                    }
+                  }
+                }
+              } catch {}
+            }
+
+            // Pass 2 — collect normalized rows, skipping automation sub-steps
             const normalized = [];
             for (let i = 0; i < rows.length; i++) {
               const r = rows.item(i);
+
+              // Skip steps whose template ID was declared as a nested automation
+              // sub-step by a parent step's choice_attribute (referencetype 51).
+              if (nestedWorkflowStepIds.size > 0 &&
+                  nestedWorkflowStepIds.has(Number(r.workflow_step_id))) {
+                continue;
+              }
 
               const a = parseAttr(r.attribute);
 
@@ -2179,6 +2244,76 @@ export const getResponseWorkflow = async (workflow_step_choice_id) => {
     } catch (err) {
       reject(err);
     }
+  });
+};
+
+// INSERT OR REPLACE the nested sub-step rows returned by the server after a Yes/No choice.
+// Using INSERT OR REPLACE avoids PK conflicts on re-click (row already exists with that ID)
+// and handles first-click (row doesn't exist yet) without needing template rows in the DB.
+export const insertNestedWOSteps = (steps) => {
+  if (!Array.isArray(steps) || steps.length === 0) { return Promise.resolve(); }
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      let done = 0;
+      const total = steps.length;
+      for (const data of steps) {
+        tx.executeSql(
+          `INSERT OR REPLACE INTO work_order_workflow_step (
+            work_order_workflow_step_id, work_order_id, workflow_step_id,
+            content_note, attachment_id_list, created_by, modified_by,
+            created_date, modified_date, sponsor_id, work_order_workflow_id,
+            choice_result, step_complete, line_number, workflow_id,
+            exchangeId, uuid_id, attribute, choice_attribute
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            MathTruncStringHandler(data.work_order_workflow_step_id),
+            MathTruncStringHandler(data.work_order_id),
+            Number(data.workflow_step_id ?? null),
+            data.content_note ?? null,
+            data.attachment_id_list ?? null,
+            Number(data.created_by ?? null),
+            Number(data.modified_by ?? null),
+            data.created_date ?? null,
+            data.modified_date ?? null,
+            Number(data.sponsor_id ?? null),
+            MathTruncStringHandler(data.work_order_workflow_id ?? 0),
+            data.choice_result ? JSON.stringify(data.choice_result) : null,
+            Number(data.step_complete) ? 1 : 0,
+            Number(data.line_number ?? null),
+            Number(data.workflow_id ?? null),
+            0,
+            data.uuid ?? null,
+            JSON.stringify(data.attribute ?? []),
+            JSON.stringify(data.choice_attribute ?? []),
+          ],
+          () => { done++; if (done === total) { resolve(); } },
+          (_, err) => { reject(err ?? new Error('insertNestedWOSteps SQL error')); return false; }
+        );
+      }
+    });
+  });
+};
+
+// work_order_workflow_id intentionally removed from WHERE — the template step may be stored
+// under a different work_order_workflow_id than what the server returns, causing 0 rows affected.
+// Uniqueness is guaranteed by (work_order_id, sponsor_id, workflow_step_id) per work order.
+export const syncNestedStepId = (sono, workflow_step_id, newWorkOrderStepId) => {
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'UPDATE work_order_workflow_step SET work_order_workflow_step_id = ? WHERE workflow_step_id = ? AND work_order_id = ? AND sponsor_id = ?',
+        [
+          MathTruncStringHandler(newWorkOrderStepId),
+          MathTruncStringHandler(workflow_step_id),
+          MathTruncStringHandler(sono),
+          Number(loggedInSponsor),
+        ],
+        (_, res) => { resolve(res); },
+        (_, err) => { reject(err); return false; },
+      );
+    });
   });
 };
 

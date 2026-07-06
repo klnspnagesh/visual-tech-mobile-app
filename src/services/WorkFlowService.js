@@ -110,8 +110,8 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_workflow_id: MathTruncStringHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result ?? null,
-      reference_type: notesTagsTypes.work_order_workflow_step,
-      device_local_db_id: 2,
+       reference_type: notesTagsTypes.work_order_workflow_step,
+      device_local_db_id: 0,
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
@@ -130,30 +130,33 @@ export const UpdateWorkorderstep = async inpObj => {
       return;
     }
 
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(UpdatedObject),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => { 
-        if (resJson.success === true) {
-          await insertTransactionFromObject({
-          ...transaction_object,
-          server_sync: true,
-          server_id: resJson?.data?.work_order_workflow_step_id,
-        });
-        } else {
-          await insertTransactionFromObject(transaction_object);
-        }
-        return resJson;
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(UpdatedObject),
+    });
+    const text = await response.text();
+
+    let resJson;
+    try {
+      resJson = text && text.trim() ? JSON.parse(text) : null;
+    } catch {
+      resJson = null;
+    }
+    if (resJson?.success === true) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        server_id: resJson?.data?.work_order_workflow_step_id,
       });
-    return res;
+    } else {
+      await insertTransactionFromObject(transaction_object);
+    }
+    return resJson;
   } catch (error) {
     console.error(error, 'Error in UpdateWorkorderstep>>>>>>');
   }
@@ -797,7 +800,9 @@ export const insertWorkflowData = async (dataArray) => {
             Number(w.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
             w.modified_date ?? data.modified_date ?? null,
-            w.response_workflow_id ?? data.response_workflow_id ?? null
+            // NULL for top-level WFs (so getWoWorkFlow's IS NULL filter includes them);
+            // non-null only for automation WFs (which carry response_workflow_id from the server).
+            w.response_workflow_id ?? data.response_workflow_id ?? null,
           ];
           tx.executeSql(
             insertQuery,

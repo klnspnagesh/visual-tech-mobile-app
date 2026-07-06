@@ -26,7 +26,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
-      <Pressable
+      <Pressable disabled={true}
         onPress={() => setViewMode('list')}
          testID={registry_test_ids.registry_list}
          accessible={true}
@@ -39,7 +39,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
 
-      <Pressable
+      <Pressable disabled={true}
         onPress={() => setViewMode('grid')}
          testID={registry_test_ids.registry_grid}
          accessible={true}
