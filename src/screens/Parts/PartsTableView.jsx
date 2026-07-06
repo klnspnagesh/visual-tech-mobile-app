@@ -25,7 +25,7 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
-const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item }) => (
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => (
   <View
     style={[
       styles.serialCheckboxRow,
@@ -36,7 +36,7 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
   >
     <View style={styles.checkboxWrapper}>
       <Pressable
-        onPress={() => onSerialCheck?.(serialItem, item.line_item_id || item.part_number , item.cost_method, item.description, item.WhsCode)}
+        onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
         <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
@@ -351,6 +351,7 @@ const PartsTableView = ({
                     </View>
                     {isExpanded && item.data.map((serialItem, si) => {
                       const serialKey = serialItem.serialNo ?? si;
+                      const serialDataKey = item?.[counterKeyField];
                       return (
                         <SerialCheckboxRow
                           key={serialKey}
@@ -358,12 +359,13 @@ const PartsTableView = ({
                           itemH={partSerialHeights[serialKey]}
                           isChecked={
                             !!serialItem.matched ||
-                            !!partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.isChecked ||
-                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[item.line_item_id]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                            !!partSerialChecksApiData?.[serialDataKey]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[serialDataKey]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
                           }
                           isLast={si === item.data.length - 1}
                           onSerialCheck={onSerialCheck}
                           item={item}
+                          serialDataKey={serialDataKey}
                         />
                       );
                     })}
