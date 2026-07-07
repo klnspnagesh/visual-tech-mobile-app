@@ -30,6 +30,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 
 
@@ -679,9 +680,9 @@ const getCachedSplitFields = async () => {
           <Pressable
             disabled={statusData?.complete_status == 1 || loading}
             onPress={() => handleSignatureButtonPress(item)}
-            testID={"signatureForTheStep"}
+            testID={workflows_test_ids.signature_for_the_step}
             accessible={true}
-            accessibilityLabel={"signatureForTheStep"}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step}
             >
             <View
               style={styles.signOffWorkflowContainer(loading)}>
