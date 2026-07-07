@@ -5,6 +5,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const CheckMarakIconComponent = ({item, handleCheckbox}) => {
     const isComplete = item?.step_complete === 1;
@@ -16,9 +17,10 @@ const CheckMarakIconComponent = ({item, handleCheckbox}) => {
         })
      }
     return (
-      <View style={WorkFlowStyles.checkmarkView} accessible={true}
-        accessibilityLabel={`checkbox-${isComplete ? 'complete' : 'incomplete'}`}
-        testID={`checkbox-${isComplete ? 'complete' : 'incomplete'}`}>
+      <View style={WorkFlowStyles.checkmarkView} 
+        testID={isComplete ? workflows_test_ids.checkbox_complete :  workflows_test_ids.checkbox_incomplete}
+        accessible={true}
+        accessibilityLabel={isComplete ? workflows_test_ids.checkbox_complete :  workflows_test_ids.checkbox_incomplete}>
         <Pressable
          hitSlop={styles.hitSlopCheckMarkStyle}
          

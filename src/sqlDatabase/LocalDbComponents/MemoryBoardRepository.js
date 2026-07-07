@@ -230,7 +230,7 @@ export const findByCustomerRcentViewExists = async (
            AND reference_id = ? 
            AND reference_type = ? 
            AND sponsor_id = ?`,
-          [viewType, String(referenceId), referenceType, loggedInSponsor],
+          [viewType, MathTruncStringHandler(referenceId), referenceType, loggedInSponsor],
           (_, results) => {
             resolve(results.rows.item(0).count > 0);
           },

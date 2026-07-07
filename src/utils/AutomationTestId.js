@@ -157,7 +157,10 @@ export const workflows_test_ids = {
   workflow_decrement:'workflow_decrement',
   workflow_trash_icon:'workflow_trash_icon',
   workflow_ison_workorder:'workflow_ison_workorder',
-  workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel'
+  workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel',
+  signature_for_the_step: 'signature_for_the_step',
+  checkbox_complete: 'checkbox_complete',
+  checkbox_incomplete: 'checkbox_incomplete'
 };
  
 export const login_test_ids = {
