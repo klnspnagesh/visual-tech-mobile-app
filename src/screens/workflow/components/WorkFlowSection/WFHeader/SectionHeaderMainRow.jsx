@@ -50,6 +50,7 @@ const SectionHeaderMainRow = ({
     const [isAllNonRequiredStepsAreDone, setIsAllNonRequiredStepsAreDone] = useState(false);
     const [allStepsChecked, setAllStepsChecked] = useState(false);
     const fetchIncompleteWorkflowsSteps = useWorkflowAsyncStore(state => state.fetchIncompleteWorkflowsSteps);
+    const loadIncompleteWorkflowSteps = useWorkflowAsyncStore(state => state.loadIncompleteWorkflowSteps);
     const fetchNonCompletedWorkflows = useWorkflowAsyncStore(state => state.fetchNonCompletedWorkflows);
     const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
     const stepsById = useWorkflowDataStore(state => state.stepsById);
@@ -116,13 +117,26 @@ const SectionHeaderMainRow = ({
         };
     }, [stepsById, checkStepRules, section?.Equipments]);
 
+    const getWoResponse = useCallback(async () => {
+        try {
+            const ifExist = await countByServiceOrderId(sono);
+            if (ifExist > 0) {
+                await fetchWorkflows(sono, assignmentId);
+            }
+        } catch (error) {
+            console.error('❌ getWoResponse error:', error);
+        }
+    }, [sono, assignmentId, fetchWorkflows]);
+
     const viewRemainingOpenSteps = useCallback(
         async (val, id, type, val2) => {
             type !== 'children';
 
             try {
                 if (type === 'single') {
-                    fetchIncompleteWorkflowsSteps(
+                    // Scoped merge — does NOT wipe other workflows out of the store
+                    // the way fetchIncompleteWorkflowsSteps's setWorkflows() replace did.
+                    loadIncompleteWorkflowSteps(
                         sono,
                         id,
                         false,
@@ -165,19 +179,8 @@ const SectionHeaderMainRow = ({
                 // setInitialLoading(false);
             }
         },
-        [],
+        [sono, assignmentId, loadIncompleteWorkflowSteps, fetchIncompleteWorkflowsSteps, fetchNonCompletedWorkflows, getWoResponse],
     );
-
-    const getWoResponse = async () => {
-        try {
-            const ifExist = await countByServiceOrderId(sono);
-            if (ifExist > 0) {
-                await fetchWorkflows(sono, assignmentId);
-            }
-        } catch (error) {
-            console.error('❌ getWoResponse error:', error);
-        }
-    };
 
     useEffect(() => {
         const showInst = EventRegister.addEventListener('SHOW_STEP_MODE', mode => {

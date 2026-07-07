@@ -9,6 +9,33 @@ import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTru
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
+
+const excludeNestedWostepRows = (rows) => {
+  const nestedWorkflowStepIds = new Set();
+  for (const step of rows) {
+    try {
+      const choiceAttr = JSON.parse(step.choice_attribute);
+      if (!Array.isArray(choiceAttr)) { continue; }
+      for (const choice of choiceAttr) {
+        if (!Array.isArray(choice.reference_object)) { continue; }
+        for (const ref of choice.reference_object) {
+          if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+            for (const id of ref.reference_ids) {
+              nestedWorkflowStepIds.add(Number(id));
+            }
+          }
+        }
+      }
+    } catch {
+      // unparseable choice_attribute — skip
+    }
+  }
+
+  return nestedWorkflowStepIds.size > 0
+    ? rows.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
+    : rows;
+};
+
 export const getWoWorkFlow = async sono => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -99,31 +126,8 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             for (let i = 0; i < RES.rows.length; i++) {
               allSteps.push(RES.rows.item(i));
             }
-            const nestedWorkflowStepIds = new Set();
-            for (const step of allSteps) {
-              try {
-                const choiceAttr = JSON.parse(step.choice_attribute);
-                if (!Array.isArray(choiceAttr)) { continue; }
-                for (const choice of choiceAttr) {
-                  if (!Array.isArray(choice.reference_object)) { continue; }
-                  for (const ref of choice.reference_object) {
-                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
-                      for (const id of ref.reference_ids) {
-                        nestedWorkflowStepIds.add(Number(id));
-                      }
-                    }
-                  }
-                }
-              } catch {
-                // unparseable choice_attribute — skip
-              }
-            }
 
-            const workordersteparray = nestedWorkflowStepIds.size > 0
-              ? allSteps.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
-              : allSteps;
-
-            resolve(workordersteparray);
+            resolve(excludeNestedWostepRows(allSteps));
           },
           (_tx, error) => {
             reject(error);
@@ -239,7 +243,7 @@ export const getwoworkflowstepNon = async (
               }
             }
 
-            resolve(records);
+            resolve(excludeNestedWostepRows(records));
           },
           (_tx, err) => reject(err),
         );
@@ -372,10 +376,11 @@ export const getRequiredNonCompletedSeriesSteps = async (
           baseQuery,
           params,
           async (_tx, res) => {
-            const rows = [];
+            const rawRows = [];
             for (let i = 0; i < res.rows.length; i++) {
-              rows.push(res.rows.item(i));
+              rawRows.push(res.rows.item(i));
             }
+            const rows = excludeNestedWostepRows(rawRows);
 
             const normalizeStepComplete = val => {
               try {

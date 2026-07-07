@@ -34,10 +34,48 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
   );
 };
 
+
+export const getAutoStepOutstandingItems = (stepItem) => {
+  const { stepsById, workflowsById } = useWorkflowDataStore.getState();
+  const items = [];
+
+  for (const stepId of (stepItem.wostepsids || [])) {
+    const s = stepsById[Number(stepId)];
+    if (!s) { continue; }
+    items.push({
+      id: stepId,
+      kind: 'step',
+      name: s.name || '',
+      type: s.type || 'Step',
+      required: !!s.step_required,
+      complete: isComplete(s.step_complete),
+    });
+  }
+
+  for (const wfId of (stepItem.automation_work_flow_ids || [])) {
+    const wf = workflowsById[String(wfId)];
+    if (!wf) { continue; }
+    items.push({
+      id: wfId,
+      kind: 'workflow',
+      name: wf.workflow_name || '',
+      type: 'Workflow',
+      required: !!wf.workflow_required,
+      complete: isComplete(wf.workflow_complete),
+    });
+  }
+
+  return {
+    requiredIncomplete: items.filter(i => i.required && !i.complete),
+    nonRequiredIncomplete: items.filter(i => !i.required && !i.complete),
+  };
+};
+
 // ─── Automation step completion evaluator ──────────────────────────────────
 // Called when a nested step or child workflow changes — re-evaluates whether
 // the parent Yes/No automation step can now be marked complete.
 // Mirrors the pattern of processWorkflowCompletion but at the step level.
+
 export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
   const hasAutomation = step.wostepsids?.length > 0 || step.automation_work_flow_ids?.length > 0;
   if (!hasAutomation) return;
@@ -57,7 +95,7 @@ export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
 
   // All child automation workflows must be complete
   const allWfsDone = (freshStep.automation_work_flow_ids || []).every(id =>
-    isComplete(workflowsById[Number(id)]?.workflow_complete)
+    isComplete(workflowsById[MathTruncStringHandler(id)]?.workflow_complete)
   );
   if (!allWfsDone) { return; }
 
