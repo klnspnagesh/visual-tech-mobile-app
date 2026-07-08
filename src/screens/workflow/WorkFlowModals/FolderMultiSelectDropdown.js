@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Keyboard,
   Pressable,
   StyleSheet,
@@ -103,6 +104,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
                 value={String(count)}
                 keyboardType="numeric"
                 selectTextOnFocus
+                maxLength={2}
                 onChangeText={(text) => setCount(wfKey, text)}
               />
 
@@ -110,7 +112,7 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
                accessible={true}
                accessibilityLabel={workflows_test_ids. workflow_increment}
                 onPress={() => incrementItem(wfKey)}
-                style={styles.qtyBtn}
+                style={[styles.qtyBtn, count >= 10 && { opacity: 0.35 }]}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
               >
                 <Icon name="add" size={iconSize(20)} color={Colors.blue7} />
@@ -265,19 +267,28 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }), [isLoading, allItems.length, fetchFolders, itemCounts, additionOrder, modifiedItems, handleSave]);
 
   const addItem = useCallback(id => {
+    if (itemCountsRef.current.size >= 10) {
+      Alert.alert('MAXLENGTH EXCEEDED', 'You can select a maximum of 10 workflows.');
+      return;
+    }
     setItemCounts(prev => { const next = new Map(prev); next.set(id, 1); return next; });
     setAdditionOrder(prev => [...prev, id]);
   }, []);
 
   const incrementItem = useCallback(id => {
-    setItemCounts(prev => { const next = new Map(prev); next.set(id, (next.get(id) ?? 0) + 1); return next; });
+    setItemCounts(prev => { const next = new Map(prev); 
+      if(next?.get(id) >= 10) return next;
+      next.set(id, (next.get(id) ?? 0) + 1); return next; });
     setModifiedItems(prev => new Set([...prev, id]));
   }, []);
 
   const setItemCount = useCallback((id, text) => {
     const num = parseInt(text, 10);
-    if (!isNaN(num) && num > 0) {
+    if (!isNaN(num) && num > 0 && num <= 10) {
       setItemCounts(prev => { const next = new Map(prev); next.set(id, num); return next; });
+      setModifiedItems(prev => new Set([...prev, id]));
+    }else if (text === '' || text === '0') {
+      setItemCounts(prev => { const next = new Map(prev); next.delete(id); return next; }); 
       setModifiedItems(prev => new Set([...prev, id]));
     }
   }, []);
@@ -285,6 +296,10 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   // The workflow is already on the work order — confirm before adding it again.
     const requestIncrement = useCallback(id => {
     const currentCount = itemCountsRef.current.get(id) ?? 0;
+    if (currentCount >= 10) {
+      Alert.alert('MAXLENGTH EXCEEDED', 'You can select a maximum of 10 workflows only.');
+      return;
+    }
     const originalCount = originalCountsRef.current.get(id) ?? 0;
     const threshold = Math.max(originalCount, 1);
     if (currentCount === threshold) {
