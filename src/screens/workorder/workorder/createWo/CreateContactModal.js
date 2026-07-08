@@ -82,6 +82,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
  
 
 const CreateContactModal = ({
@@ -299,7 +300,7 @@ const CreateContactModal = ({
         uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
         customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
-        contact_id: editData?.contact_id ? editData.contact_id : 0,
+        contact_id: editData?.contact_id ? MathTruncStringHandler(editData.contact_id) : 0,
         first_name: `${firstName}`,
         last_name: `${lastName}`,
         telephone: `${rawTelephone}`,
