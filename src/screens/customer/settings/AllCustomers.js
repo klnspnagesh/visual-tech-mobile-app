@@ -21,8 +21,6 @@ import {
 import {
   customerCommonDataDownload,
   customerInsertInLocalServer,
-  getAllCustomersCount,
-  getAllCustomersList,
   getAllCustomersSearch,
   getCustomerContactsOnlineAsync,
   getCustomerPrimaryContactbyId,

@@ -39,7 +39,7 @@ import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalD
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
-export { getWoAttachmentsWithLinks, getMediaOriginalImg, originalWoDownLoadAttachments } from './AttachmentServices';
+export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './AttachmentServices';
 
 export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
@@ -102,34 +102,6 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
   }
 };
 
-export const middlewareloginAsync = async (clientCode, integrationCode) => {
-  try {
-    const response = await fetch(
-      'https://vt-script-middleware.azurewebsites.net/api/Login',
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          ClientCode: clientCode,
-          IntegrationCode: integrationCode,
-        }),
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error('Login failed');
-    }
-
-    const resJson = await response.json();
-
-    return resJson;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
@@ -245,28 +217,6 @@ export const forgetPasswordAPI = async userEmail => {
   } catch (error) {
     throw error;
   }
-};
-
-export const UsersDataAsync = async () => {
-  try {
-
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl + `/maintenance/user/setup/fetch`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res;
-  } catch (error) {}
 };
 
 
@@ -397,30 +347,7 @@ export const workorderListAsync = async workOrderNum => {
   }
 };
 
-export const getRefAllMedia = async refId => {
-  try {
-    const response = await fetch(
-      Environment.middleWareUrl +
-        `/maintenance/AttachmentsByReferenceId?reference_id=${refId}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
 
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-    const responseData = await response.json();
-    return responseData;
-  } catch (err) {
-    return err;
-  }
-};
 
 // const getFormattedDate = () => {
 //   const now = new Date();
@@ -483,40 +410,6 @@ export const initialworkorderListAsync = async workOrderNum => {
   }
 };
 
-export const getUpdatedWorkOrdersData = async workOrderNum => {
-  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-  const LoginDate = await getUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
-
-  const inpObj = {
-    TechCode: Tech_Id,
-    TechDate: LoginDate,
-    device_id: '',
-  };
-
-  try {
-    const response = await fetch(
-      Environment.middleWareUrl + `/CommonData/GetUpdatedWorkOrdersData`,
-      {
-        method: APIMETHODS.POST,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-
-        body: JSON.stringify(inpObj),
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Network response was not ok');
-    }
-
-    const responseData = await response.json();
-    return responseData;
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
@@ -615,52 +508,7 @@ export const getloginworkOrders = async () => {
   }
 };
 
-export const refreshWorkOrdersAsync = async (techId, loginDate, wonum) => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.middleWareUrl + `/CommonData/GetTechDetails`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-      JSON.stringify({
-        TechCode: techId,
-        TechDate: loginDate,
-        WoNo: Number(wonum),
-      }),
-    );
 
-    let resJson = await res.json(); // Parse JSON
-    return resJson.data;
-  } catch (err) {
-    return {success: false, error: err.message}; // Provide a clear response for errors
-  }
-};
-
-export const generateTokenAsync = async user => {
-  const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.POST,
-      Environment.ninePackUrl + CHAT_AUTH_ENDPOINT,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-      },
-      JSON.stringify({
-        serviceSid: SERVICESID,
-        identity: user,
-      }),
-    )
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.content;
-    })
-    .catch(err => {
-      return err.success;
-    });
-  return res;
-};
 
 export const changePasswordApi = async (email, newName, type) => {
   try {
@@ -857,23 +705,6 @@ export const wopushnotifcationasync = async inpObj => {
   } catch (error) {}
 };
 
-export const getMediaCenterGalleryAsync = async user => {
-  const res = await ReactNativeBlobUtil.fetch(
-      APIMETHODS.GET,
-      Environment.ninePackUrl + `/attachment/library/${user}/date/0`,
-      {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `${BEARER_VALUE} ${getToken()}`, // Add the authorization token here
-      },
-    )
-    .then(resp => resp.json())
-    .then(resJson => {
-      return resJson.data;
-    })
-    .catch(_err => {});
-  return res;
-};
 
 export const getDeviceDetailsList = async () => {
   try {
@@ -958,38 +789,6 @@ export const deleteCoversation = async token => {
   return res;
 };
 
-export const downloadAttachmentsAsync = async requestData => {
-  const date = new Date();
-  try {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    const userId = requestData.techId;
-    const fromDate = requestData.fromDate;
-    const toDate = requestData.toDate;
-
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url = Environment.ninePackUrl + `/attachment/technician/${userId}`; // TODO : WO should consider
-    url += `?toDate=${toDate}&fromDate=${fromDate}`;
-
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson?.data;
-  } catch (error) {
-    throw error;
-  }
-};
-
 
 export const WolistdownloadAttachmentsAsync = async woNo => {
   try {
@@ -1068,33 +867,6 @@ export const getMultiplePdfs = async (flagValue) => {
   return pdfDataResults;
 };
 
-export const postPasscode = async pin => {
-  try {
-    const response = await fetch(
-      Environment.ninePackUrl + `/maintenance/updatepinlogin`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
-          pin_login: pin,
-        }),
-      },
-    );
-
-    if (!response.ok) {
-      const errorDetails = await response.json();
-
-      throw new Error(errorDetails.reason || 'Something went wrong!');
-    }
-    return await response.json();
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const getSpecificUserDetails = id => {
   return new Promise((resolve, reject) => {

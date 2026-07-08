@@ -234,49 +234,6 @@ export const addEquipmentFun = async (
   }
 };
 
-export const equipAdditionalFieldFun = async () => {
-  const sponsor_id =  useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM sponsor WHERE sponsor_id =?',
-          [sponsor_id],
-          async (_tx, result) => {
-            const sponsorArray = [];
-            for (let i = 0; i < result.rows.length; i++) {
-              sponsorArray.push(result.rows.item(i));
-            }
-            let AdditionalFields = sponsorArray[0]?.equipment_preferences;
-            let n = [];
-            const dataArray = JSON.parse(AdditionalFields);
-
-            dataArray.forEach(field => {
-              n.push({
-                field_id: field.field_id,
-                control_type: field.control_type,
-                name: field.name,
-                value: '',
-                required: field.required,
-                order: field.order,
-                active: field.active,
-                browse: field.browse,
-                browsecheck: field.browsecheck,
-                packcolumn: field.packcolumn,
-              });
-            });
-            resolve(n);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const equipmentDelete = async (eqid, woid, wowfid) => {
     const isConnected = await InternetConnectionCheck();

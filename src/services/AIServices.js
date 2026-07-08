@@ -27,30 +27,6 @@ export const paraphraseFields = async fields => {
 };
 
 
-export const paraphraseText = async text => {
-  try {
-    const response = await axios.post(
-      `${Environment.ninePackUrl}/AI/paraphrase/text`,
-      {text},
-      {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${getToken()}`,
-        },
-      },
-    );
-
-    if (response?.data?.success) {
-      return response.data.data;
-    }
-    return text;
-  } catch (err) {
-    console.error('paraphraseText API error:', err);
-    return text;
-  }
-};
-
 export const uploadDataplate = async (base64Image, additionalFields = []) => {
   try {
     const response = await axios.post(
