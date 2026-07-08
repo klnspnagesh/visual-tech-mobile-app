@@ -83,7 +83,7 @@ const PdfComView = ({route, navigation}) => {
   const validatePdfLicense = async () => {
     if (!isComPDFInitialized()) {
       await initComPDF()
-      Alert.alert("Warning","Pdf initialization failed", [{onPress: preparePdf,text:"Try again",}])
+      Alert.alert("PDF Service Unavailable","The PDF service couldn't be initialized. Tap Retry to try again.", [{onPress: preparePdf,text:"Retry",}])
     } else {
       preparePdf();
     }
