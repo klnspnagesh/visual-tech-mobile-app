@@ -232,6 +232,8 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     >
       <KeyboardAvoidingView
         style={styles.overlay}
+        // iOS keeps the modal fixed and lets the ScrollView inset for the
+        // keyboard (automaticallyAdjustKeyboardInsets); Android keeps avoidance.
         behavior={Platform.OS === 'ios' ? undefined : 'translate-with-padding'}
         onLayout={({ nativeEvent }) => {
           const { width: w, height: h } = nativeEvent.layout;

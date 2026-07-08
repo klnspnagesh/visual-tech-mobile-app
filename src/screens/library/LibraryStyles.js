@@ -9,8 +9,10 @@ import {
   IconSizes,
   increaseIconSize,
 } from '../../utils/Values';
+import { attachmentScreenBase } from '../../components/molecules/AttachmentUtils';
 
 const LibraryStyles = StyleSheet.create({
+  ...attachmentScreenBase,
   typeText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
@@ -37,21 +39,9 @@ const LibraryStyles = StyleSheet.create({
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: alignProps.SPACEBETWEEN,
-     paddingVertical: 5, 
+    paddingVertical: 5,
   },
   mainIconTxt: {flexDirection: FlexProps.DIRECTIONROW, marginTop: 6},
-  bottomLine: {height: 10},
-  bottomLineTop: {marginBottom: 80},
-
-  onLine: {
-    alignSelf: alignProps.ITEMSCENTER,
-    marginRight: 10,
-  },
-  icon: {marginTop: 2, marginLeft: 4},
-  collapseView: {marginTop: 5},
-  mainView: {flex: 1, backgroundColor: Colors.INWHITE},
   subView: {marginTop: 8},
-  innerView: {marginTop: 8},
-  secondView: {marginTop: 12},
 });
 export default LibraryStyles;
