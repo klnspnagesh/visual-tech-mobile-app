@@ -173,90 +173,6 @@ export const getWoAdditionalFieldsAync = async () => {
   }
 };
 
-export const getcustomerWoAdditionalFieldsAync = async () => {
-  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [Number(sponsor_id)],
-          async (_, result) => {
-            const sponsorArray = [];
-            for (let i = 0; i < result.rows.length; i++) {
-              sponsorArray.push(result.rows.item(i));
-            }
-            const AdditionalFields = sponsorArray[0]?.customer_preferences;
-
-            const customerAdditionalField = JSON.parse(
-              //after enable this
-              AdditionalFields || '[]',
-            ).map(field => ({
-              field_id: field.field_id,
-              control_type: field.control_type,
-              name: field.name,
-              value: field?.value || '',
-              required: field.required,
-              order: field.order,
-              active: field.active,
-              browse: field.browse,
-              browsecheck: field.browsecheck,
-              packcolumn: field.packcolumn,
-            }));
-
-            resolve(customerAdditionalField);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const geteqptAdditionalFieldsAync = async () => {
-  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM sponsor WHERE sponsor_id = ?',
-          [Number(sponsor_id)],
-          async (_, result) => {
-            const sponsorArray = [];
-            for (let i = 0; i < result.rows.length; i++) {
-              sponsorArray.push(result.rows.item(i));
-            }
-            const EqptAdditionalFields =
-              sponsorArray[0]?.equipment_preferences;
-            const AdditionalFieldForEqpt = JSON.parse(
-              EqptAdditionalFields || '[]',
-            ).map(field => ({
-              field_id: field.field_id,
-              control_type: field.control_type,
-              name: field.name,
-              value: '',
-              required: field.required,
-              order: field.order,
-            }));
-
-            resolve(AdditionalFieldForEqpt);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const getContactList = async cusID => {
   try {
@@ -309,26 +225,6 @@ export const getDbContactdata = async contactId => {
   }
 };
 
-export const getWODuplicateList = async () => {
-  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM work_order where sponsor_id = ?',
-        [sponsor_id],
-        (_, {rows}) => {
-          const data = rows.raw();
-
-          resolve(data);
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
-    });
-  });
-};
 
 export const getWorkOrderWorkFlow = sono => {
   return new Promise((resolve, reject) => {

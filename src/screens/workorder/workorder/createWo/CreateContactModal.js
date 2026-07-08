@@ -28,7 +28,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   CustomerContactAsyn,
-  getContactId,
 } from '../../../../services/CustomerService';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -355,7 +354,6 @@ const CreateContactModal = ({
         } else {
           try {
             insertTransactionFromObject(transaction_object, null);
-            // const getmaxContactId = await getContactId();
             custdata.contact_id =
               custdata.contact_id || transaction_object?.client_id || 0;
             responseData = {

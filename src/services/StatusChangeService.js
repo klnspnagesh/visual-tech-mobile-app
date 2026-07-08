@@ -62,33 +62,6 @@ export const getTimeSheetService = async (item) => {
 
 
 
-export const getPreviousStartedAssignment = async (workorderId,
-  assignmentId,
-  customerId,) => {
-  try {
-
-    const response = await fetch(
-      Environment.middleWareUrl + `/VTSWorkOrders/GetPreviousAssignment?workorder_id=${workorderId}&assignment_id=${assignmentId}&customer_id=${customerId}`,
-      {
-        method: APIMETHODS.GET,
-        headers: {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `${BEARER_VALUE} ${getToken()}`,
-        },
-      },
-    );
-    if (!response.ok) {
-      throw new Error('Failed to fetch previous started assignment');
-    }
-    const resJson = await response.json();
-    return resJson;
-  } catch (error) {
-    console.error('Error in fetching previous started assignment:', error);
-    throw error;
-  }
-};
-
 
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
   return new Promise((resolve, reject) => {
@@ -207,27 +180,6 @@ export const updateStatusForWorkOrderAndAssignment = (
 };
 
 
-export const fetchIsStartedbyRefId = async(sono, assignmentId) => {
-    return new Promise((resolve, reject) => {
-        db.transaction((tx) => {
-            tx.executeSql(
-                `SELECT is_started_workflow FROM activity WHERE reference_id = ? and assignment_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
-                [Number(sono), Number(assignmentId)],
-                (_, results) => {
-                    if (results.rows.length > 0) {
-                        const dbStatus = results.rows.item(0)?.is_started_workflow;
-                        resolve(dbStatus); // return value
-                    } else {
-                        resolve(null); // or "To Do"
-                    }
-                },
-                (_, error) => {
-                    reject(error);
-                }
-            );
-        });
-    });
-};
 
 export const fetchAssignmentStatusFromdb = async(sono, assignmentId) => {
     return new Promise((resolve, reject) => {
@@ -327,25 +279,6 @@ export const updateTimeSheetasync = async (inputObj) => {
 //     });
 //   });
 // };
-
-
-export const getUpdatedDataTime = (obj) => {
-  return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
-      tx.executeSql(
-        `select * from activity
-         WHERE work_order_timesheet_id = ?`,
-        [obj],
-        (_, result) => {
-          resolve(result.rows.item(0));
-        },
-        (_, error) => {
-          reject(error);
-        }
-      );
-    });
-  });
-};
 
 
 

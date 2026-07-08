@@ -34,27 +34,6 @@ import {
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 
-export const addWONotesAsync = async (user, sono, inpObj) => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl +
-          `/technician/${user}/workorder/${sono}/notes/create`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-    return res;
-  } catch (error) {}
-};
 
 export const addWorkFlowNotesAsync = async (
   permanent_uuid_id,
@@ -810,44 +789,3 @@ const extractWoColumnEntryBySubRef = (columnValue, subReferenceId) => {
   return match ? match[0] : '';
 };
 
-export const checkNoteMatchesWoColumn = async (note, workOrderId) => {
-  const noteObj = await getSelectedNoteTypeFromDb(note?.note_id || note?.id, note?.reference_id);
-  const noteValue = noteObj?.note ?? noteObj?.content ?? '';
-  const result = {
-    applicable: false, // whether the note even carries type + sub_reference_id
-    matches: true, // exact note value present in the column entry
-    column: '', // mapped work_order column
-    noteValue, // the note's stored value
-    expectedColumnEntry: '', // note value with the sub_reference_id inserted
-    actualColumnEntry: '', // what is currently in the column for this id ('' if gone)
-  };
-
-  if (!noteObj?.type || (noteObj?.sub_reference_id ?? '') === '') return result;
-
-  const columnTypeMap = {
-    'Wo Comment': 'description',
-    'Work Comment': 'work_comment',
-    'Bill Comment': 'bill_comment',
-  };
-  const column = columnTypeMap[noteObj.type];
-  if (!column) return result;
-
-  const woId = workOrderId ?? noteObj.work_order_id ?? noteObj.workorder_id;
-  if (!woId) return result;
-
-  const woColumns = await getWorkOrderColumnValues(woId);
-  const columnValue = woColumns?.[column] || '';
-
-  const subRefId = noteObj.sub_reference_id;
-  // Insert the sub_reference_id into the note value to form the expected column entry.
-  const expectedColumnEntry = noteValue.startsWith('[')
-    ? `[${subRefId} ${noteValue.slice(1)}`
-    : `[${subRefId} ${noteValue}]`;
-  result.applicable = true;
-  result.column = column;
-  result.expectedColumnEntry = expectedColumnEntry;
-  result.actualColumnEntry = extractWoColumnEntryBySubRef(columnValue, subRefId);
-  result.matches = columnValue.includes(expectedColumnEntry);
-
-  return result;
-};

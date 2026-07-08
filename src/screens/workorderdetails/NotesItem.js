@@ -37,7 +37,7 @@ import { notes_test_ids, work_order_test_ids } from '../../utils/AutomationTestI
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { checkNoteMatchesWoColumn, deleteNoteAsync, deleteNoteOffline } from '../../services/NotesService';
+import {deleteNoteAsync, deleteNoteOffline } from '../../services/NotesService';
 import { generateUuidGlobal } from '../../services/Uuid';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import AddIconSvg from '../../assets/Images/AddIcon.svg';
@@ -117,11 +117,6 @@ const NotesItem = ({
   };
 
   const handleNotePress = async () => {
-    // const matchResult = await checkNoteMatchesWoColumn(item, params?.sono);
-    // if (matchResult?.applicable && !matchResult?.matches) {
-    //   setShowMessageModal(true);
-    //   return;
-    // }
     openEditNoteModal();
   };
 
