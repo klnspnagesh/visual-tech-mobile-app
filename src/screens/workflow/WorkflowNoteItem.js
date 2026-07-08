@@ -36,7 +36,6 @@ import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {
-  checkNoteMatchesWoColumn,
   deleteNoteAsync,
   deleteNoteOffline,
   UpdateForDeleteNote,
@@ -120,11 +119,6 @@ const WorkflowNoteItem = ({
   };
 
   const handleNotePress = async () => {
-    // const matchResult = await checkNoteMatchesWoColumn(item, sono);
-    // if (matchResult?.applicable && !matchResult?.matches) {
-    //   setShowMessageModal(true);
-    //   return;
-    // }
     openEditNoteModal();
   };
 

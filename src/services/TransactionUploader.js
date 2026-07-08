@@ -90,12 +90,6 @@ export const uploadTransactions = async (
             `API failed for ${transaction.transaction_id}`,
           );
         }
-        // const isValid = await validateTransaction(transaction, transType);
-        // console.log(isValid,'u4egfujbefugeuje')
-        // if (!isValid) {
-        //   continue; // Skip safely
-        // }
-console.log('Processing:4', transaction.transaction_id);
         const result = await response.json();
         try{
 
