@@ -15,7 +15,7 @@ import { MathTruncStringHandler } from '../../../../components/MathTruncHandler'
 
 
 export const RenderModalHeaderFooter = React.memo(
-  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName}) => (
+  ({ onBack, onDelete, onDownload, onClose,workOrderAttachments,screenName, fileName}) => (
     <View style={styles.headerContainer}>
       {/* LEFT */}
       <View style={styles.left}>
@@ -26,7 +26,7 @@ export const RenderModalHeaderFooter = React.memo(
 
       {/* CENTER */}
       <View style={styles.center}>
-        <Text style={styles.title}>{Strings.IMAGEGALLERY}</Text>
+        <Text style={styles.title} numberOfLines={1}>{fileName}</Text>
       </View>
 
       {/* RIGHT */}
@@ -192,18 +192,18 @@ const styles = StyleSheet.create({
     height: 40,
     borderBottomWidth: 2,
     borderBottomColor: '#1A60A3',
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   left: {
-    position: 'absolute',
-    left: 5,
+    paddingLeft: 5,
   },
   center: {
-    alignSelf: 'center',
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 8,
   },
   right: {
-    position: 'absolute',
-    right: 0,
     flexDirection: 'row',
   },
   iconPadding: {
