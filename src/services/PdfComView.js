@@ -39,6 +39,7 @@ import { FontsFamily, FontsValues, increaseFontSize } from '../utils/Values';
 import CheckRing from '../assets/Images/CheckRing.svg';
 import { useFontSize } from '../components/FontSizeContext';
 import { setPdfViewerOpen } from './PdfViewFlag';
+import { initComPDF, isComPDFInitialized } from '../utils/ComPDFService';
 
 const PdfComView = ({route, navigation}) => {
   const {
@@ -76,72 +77,81 @@ const PdfComView = ({route, navigation}) => {
   }, []);
 
   useEffect(() => {
-    const preparePdf = async () => {
-      const filePath = route?.params?.filePath;
-      navigation.setOptions({
-        gestureEnabled: false,
-      });
-      if (!filePath) {
-        Alert.alert('Error', 'File path not provided.');
-        return;
-      }
-      const isViewMode = route?.params?.action === 'view';
-      setLoading(true);
-      try {
-        let localPath = filePath;
-
-        if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
-          const urlSegment = filePath.split('?')[0].split('/').pop();
-          const rawName = route?.params?.fileName || urlSegment || 'attachment';
-          const cacheName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
-          const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
-          const cachedPath = `${baseDir}/ninepack/${cacheName}`;
-          const exists = await RNFS.exists(cachedPath);
-          localPath = exists ? cachedPath : await downloadAttachmentToCache(filePath, cacheName);
-        }
-
-        if (!isViewMode) {
-          setFiledPath(localPath);
-          return;
-        }
-
-        // In view mode, flatten into a SEPARATE file so the original
-        // (editable) PDF at localPath is never overwritten.
-        let viewPath = localPath;
-        try {
-          const base64 = await RNFS.readFile(localPath, 'base64');
-          const pdfDoc = await PDFDocument.load(base64);
-          const form = pdfDoc.getForm();
-          try { form.deleteXFA(); } catch (e) { console.log('No XFA found'); }
-          try { form.flatten(); } catch (e) { console.log('Flatten failed', e); }
-          const pdfBytes = await pdfDoc.save({
-            useObjectStreams: false,
-            updateFieldAppearances: true,
-          });
-          const updatedBase64 = Buffer.from(pdfBytes).toString('base64');
-
-          const dotIndex = localPath.lastIndexOf('.');
-          viewPath = dotIndex !== -1
-            ? `${localPath.slice(0, dotIndex)}_view${localPath.slice(dotIndex)}`
-            : `${localPath}_view.pdf`;
-          await RNFS.writeFile(viewPath, updatedBase64, 'base64');
-        } catch (e) {
-          console.log('PDF flatten error:', e);
-          viewPath = localPath;
-        }
-
-        setFiledPath(viewPath);
-      } catch (err) {
-        console.error('[PdfComView] preparePdf failed:', err);
-        Alert.alert('Error', 'Failed to download PDF for viewing.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    preparePdf();
+    validatePdfLicense();
   }, [route?.params?.filePath]);
 
+  const validatePdfLicense = async () => {
+    if (!isComPDFInitialized()) {
+      await initComPDF()
+      Alert.alert("Warning","Pdf initialization failed", [{onPress: preparePdf,text:"Try again",}])
+    } else {
+      preparePdf();
+    }
+  }
+  
+  const preparePdf = async () => {
+
+    const filePath = route?.params?.filePath;
+    navigation.setOptions({
+      gestureEnabled: false,
+    });
+    if (!filePath) {
+      Alert.alert('Error', 'File path not provided.');
+      return;
+    }
+    const isViewMode = route?.params?.action === 'view';
+    setLoading(true);
+    try {
+      let localPath = filePath;
+
+      if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+        const urlSegment = filePath.split('?')[0].split('/').pop();
+        const rawName = route?.params?.fileName || urlSegment || 'attachment';
+        const cacheName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+        const baseDir = Platform.OS === 'android' ? RNFS.ExternalDirectoryPath : RNFS.DocumentDirectoryPath;
+        const cachedPath = `${baseDir}/ninepack/${cacheName}`;
+        const exists = await RNFS.exists(cachedPath);
+        localPath = exists ? cachedPath : await downloadAttachmentToCache(filePath, cacheName);
+      }
+
+      if (!isViewMode) {
+        setFiledPath(localPath);
+        return;
+      }
+
+      // In view mode, flatten into a SEPARATE file so the original
+      // (editable) PDF at localPath is never overwritten.
+      let viewPath = localPath;
+      try {
+        const base64 = await RNFS.readFile(localPath, 'base64');
+        const pdfDoc = await PDFDocument.load(base64);
+        const form = pdfDoc.getForm();
+        try { form.deleteXFA(); } catch (e) { console.log('No XFA found'); }
+        try { form.flatten(); } catch (e) { console.log('Flatten failed', e); }
+        const pdfBytes = await pdfDoc.save({
+          useObjectStreams: false,
+          updateFieldAppearances: true,
+        });
+        const updatedBase64 = Buffer.from(pdfBytes).toString('base64');
+
+        const dotIndex = localPath.lastIndexOf('.');
+        viewPath = dotIndex !== -1
+          ? `${localPath.slice(0, dotIndex)}_view${localPath.slice(dotIndex)}`
+          : `${localPath}_view.pdf`;
+        await RNFS.writeFile(viewPath, updatedBase64, 'base64');
+      } catch (e) {
+        console.log('PDF flatten error:', e);
+        viewPath = localPath;
+      }
+
+      setFiledPath(viewPath);
+    } catch (err) {
+      console.error('[PdfComView] preparePdf failed:', err);
+      Alert.alert('Error', 'Failed to download PDF for viewing.');
+    } finally {
+      setLoading(false);
+    }
+  };
   const getVersionCode = async () => {
     try {
       const version = await ComPDFKit.getVersionCode();
