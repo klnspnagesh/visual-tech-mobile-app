@@ -11,8 +11,7 @@ const AttachmentSectionHeader = ({
   containerStyle,
   titleStyle,
 }) => (
-  <Pressable onPress={onPress}>
-    <View style={[styles.container, containerStyle]}>
+  <Pressable onPress={onPress} style={[styles.container, containerStyle]}>
       <View style={styles.left}>
         {renderIcon?.()}
         <Text style={[styles.title, titleStyle]}>
@@ -20,7 +19,6 @@ const AttachmentSectionHeader = ({
         </Text>
       </View>
       {rightContent}
-    </View>
   </Pressable>
 );
 

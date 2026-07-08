@@ -25,8 +25,7 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
 
   return (
     <>
-      <Pressable onPress={onPress} onLongPress={onLongPress}>
-        <View style={styles.listRow}>
+      <Pressable onPress={onPress} onLongPress={onLongPress} style={styles.listRow}>
           <Image
             source={imageSource}
             resizeMode={isSignature ? 'contain' : 'cover'}
@@ -40,7 +39,6 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
               {formatAttachmentDate(item?.created_date)}
             </Text>
           </View>
-        </View>
       </Pressable>
       <View style={styles.listSeparator} />
     </>
