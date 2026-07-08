@@ -1196,10 +1196,26 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             </View>
           </View>
           {!isCollapsed && item?.note && (
-            <View style={{padding:scale(4),paddingLeft: scale(6)}}>
+            <View style={styles.workflowNoteMainView}>
+            <View style={{padding:scale(4),paddingLeft: scale(6), flex:3}}>
               <Text style={WorkFlowStyles.labelText(fontSize)}>
                 {item?.note}
               </Text>
+            </View>
+            <View style={styles.workflowNoteDeleteView}>
+             <Pressable
+                accessible={true}
+                accessibilityLabel={'addWorkflowNoteDelete'}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                onPress={() => onNoteChange('')}
+              >
+                <Icon
+                  name="trash"
+                  size={increaseIconSize(IconSizes.SMALL, iconSize)}
+                  style={trashIconStyle}
+                />
+              </Pressable>
+            </View>
             </View>
           )}
       {!isCollapsed && Object.keys(item?.selected_equipment || {}).length > 0 && (
@@ -1790,4 +1806,14 @@ const styles = StyleSheet.create({
     fontFamily:
       FontsFamily.SOFIAPROMEDIUM,
   },
+  workflowNoteMainView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    flex: 1
+  },
+  workflowNoteDeleteView: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 6
+  }
 });
