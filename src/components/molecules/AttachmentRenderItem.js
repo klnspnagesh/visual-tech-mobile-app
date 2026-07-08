@@ -33,7 +33,9 @@ const AttachmentRenderItem = ({
         count={item.count}
         containerStyle={styles.stickyHeader}
         rightContent={
-          <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
+          item.count > 0
+            ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
+            : undefined
         }
       />
     );

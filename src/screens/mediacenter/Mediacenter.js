@@ -458,7 +458,7 @@ const Mediacenter = ({ navigation }) => {
       const isDocs = item.sectionKey === 'docs';
       const sectionViewMode = isGallery ? galleryViewMode : docsViewMode;
       const setSectionViewMode = isGallery ? setGalleryViewMode : setDocsViewMode;
-      const rightContent = (isGallery || isDocs)
+      const rightContent = (isGallery || isDocs) && item.count > 0
         ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
         : undefined;
       return (
