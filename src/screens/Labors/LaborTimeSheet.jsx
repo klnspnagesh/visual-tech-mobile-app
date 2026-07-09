@@ -5,7 +5,6 @@ import moment from "moment";
 
 import {
   fetchLabourTimeSheetFromdb,
-  getUpdatedDataTime,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";

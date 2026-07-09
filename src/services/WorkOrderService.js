@@ -124,28 +124,6 @@ export const shareFun = async (item, custId, equipObj = null) => {
 };
 
 
-export const addNewTag = async inpObj => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl + '/tag',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res;
-  } catch (error) {}
-};
 
 export const wostatusasync = async (sono, status) => {
   try {
@@ -334,118 +312,6 @@ const DeleteTagFromDb = tagId => {
   });
 };
 
-export const getCustomerInfoAsync = async (
-  custId,
-  userId,
-  startIndex,
-  endIndex,
-) => {
-  try {
-    // Check if there is an internet connection
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-    if (!isConnected) {
-      // If there's no internet connection, fetch customer info locally
-      const res = {WorkOrderDetails: await fetchDetails(userId, 1871, custId)};
-
-      return res?.WorkOrderDetails?.Customer;
-    } else {
-      // If there's an internet connection, fetch customer info from the API
-      const headers = {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      };
-      const url =
-        Environment.ninePackUrl +
-        `/customer/${MathTruncHandler(
-          custId,
-        )}/${userId}/${startIndex}/${endIndex}/info`;
-
-      const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-        .then(resp => resp.json())
-        .then(resJson => {
-          return resJson;
-        })
-        .catch(_err => {});
-
-      return res;
-    }
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getPreviousWoList = async user => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    const url =
-      Environment.ninePackUrl + `/workorder/previous/technician/${user}`;
-
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res;
-  } catch (error) {}
-};
-
-export const getDownloadData = async (user, sono) => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url =
-      Environment.ninePackUrl +
-      `/workorder/downLoadData/${user}/${MathTruncHandler(sono)}`;
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res;
-  } catch (error) {}
-};
-
-export const getWorkorderPDF = async (
-  woId,
-  stepId,
-  woWorkflowId,
-  workFlowId,
-) => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url =
-      Environment.ninePackUrl +
-      `/pdf/pdfmapping_fields/${MathTruncHandler(
-        woId,
-      )}/${stepId}/${MathTruncHandler(woWorkflowId)}/${workFlowId}`;
-
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.GET, url, headers)
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-
-    return res.data;
-  } catch (error) {}
-};
 
 export const initialBrowseData = async () => {
   try {
@@ -596,44 +462,6 @@ export const getMasterFields = async () => {
   }
 };
 
-export const downloadTagsBasedOnSponsor = async () => {
-  try {
-    const response = await getTagsBasedOnSponsorId();
-    const insert_body = {
-      objects: response?.data,
-      tableName: 'tag',
-    };
-    await insertOrReplaceBulkObjects(insert_body);
-  } catch (error) {
-    console.error('Error in localdbAllTechnicians:', error.message);
-  }
-};
-
-export const getTagsBasedOnSponsorId = async () => {
-  try {
-    const headers = {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    };
-
-    let url =
-      Environment.ninePackUrl + `/maintenance/getTagsbasedonSponsor`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error(Req_Failed_Status + response.status);
-    }
-    const responseJson = await response.json();
-    return responseJson;
-  } catch (error) {
-    throw error;
-  }
-};
-
 export const getWoCaliculations = async (interfacenumber,column_values) => {
   try {
     const headers = {
@@ -655,12 +483,4 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
 
     return res;
   } catch (error) {}
-};
-
-export const checkNumberOrString = value => {
-  const isPureNumeric =
-    typeof value === 'number' ||
-    (typeof value === 'string' && /^\d+$/.test(value));
-  const parsedValue = isPureNumeric ? Number(value) : String(value);
-  return parsedValue;
 };

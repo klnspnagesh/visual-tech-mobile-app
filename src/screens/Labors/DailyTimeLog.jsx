@@ -1,0 +1,350 @@
+import React, { memo, useCallback, useMemo } from 'react';
+import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+
+import Colors from '../../utils/Colors';
+import { FontsFamily } from '../../utils/Values';
+import TimeLogIcon from '../../assets/Images/TimeLog.svg';
+import EditIcon from '../../assets/Images/EditPencil.svg';
+
+/* ──────────────────────────────────────────────────────────────
+   Helper: format ISO / DDMMYYYYHHmm → "3:00 PM"
+────────────────────────────────────────────────────────────── */
+const formatTime = (isoString) => {
+  if (!isoString) return null;
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return null;
+  let hours = date.getUTCHours();
+  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  const ampm = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${ampm}`;
+};
+
+/* ──────────────────────────────────────────────────────────────
+   TimeBtn — bordered pill button showing a single time value
+────────────────────────────────────────────────────────────── */
+const TimeBtn = memo(({ time, onPress }) => (
+  <Pressable style={styles.timeBtn} onPress={onPress}>
+    <Text style={styles.timeBtnText}>{time}</Text>
+  </Pressable>
+));
+
+/* ──────────────────────────────────────────────────────────────
+   TimeEntry — one timesheet row (status + edit + time buttons + workflow)
+────────────────────────────────────────────────────────────── */
+const TimeEntry = memo(({ entry, onEdit }) => {
+  const startStr = formatTime(entry.start_time);
+  const endStr = formatTime(entry.end_time);
+  const isEditable = !!entry.is_editable || !!entry.is_started_workflow;
+
+  return (
+    <View style={styles.entryBlock}>
+      <View style={styles.entryTopRow}>
+        <Text style={styles.entryStatusText} numberOfLines={2}>
+          {entry.status}
+          {entry.status && ' •'}
+        </Text>
+
+        {isEditable && (
+          <Pressable
+            hitSlop={8}
+            onPress={() => onEdit?.(entry, 'START')}
+            style={styles.editIconWrap}
+          >
+            <EditIcon width={14} height={14} />
+          </Pressable>
+        )}
+
+        {startStr && (
+          <TimeBtn time={startStr} onPress={() => onEdit?.(entry, 'START')} />
+        )}
+        {endStr && (
+          <TimeBtn time={endStr} onPress={() => onEdit?.(entry, 'END')} />
+        )}
+      </View>
+
+      {!!entry.workflow_name && (
+        <Text style={styles.workflowName}>{entry.workflow_name}</Text>
+      )}
+    </View>
+  );
+});
+
+/* ──────────────────────────────────────────────────────────────
+   WorkOrderRow — grouped row per work order (job link + entries)
+────────────────────────────────────────────────────────────── */
+const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => (
+  <View style={styles.groupRow}>
+    {/* Left — job number + location as blue tappable links */}
+    <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
+      <Text style={styles.jobNumber}>
+        {group.work_order_interface_number || `#${group.work_order_id}`}
+      </Text>
+      {!!group.location_name && (
+        <Text style={styles.locationName}>{group.location_name}</Text>
+      )}
+    </Pressable>
+
+    {/* Right — stacked time entries */}
+    <View style={styles.entriesColumn}>
+      {group.entries.map((entry, idx) => (
+        <React.Fragment key={entry.work_order_timesheet_id ?? idx}>
+          {idx > 0 && <View style={styles.entrySeparator} />}
+          <TimeEntry entry={entry} onEdit={onEdit} />
+        </React.Fragment>
+      ))}
+    </View>
+  </View>
+));
+
+/* ──────────────────────────────────────────────────────────────
+   DailyTimeLog — main exported component
+
+   Props:
+     data       — flat array of timesheet entries (from DB / API)
+     onClockIn  — called when "Clock In" button pressed
+     onPressJob — called with the group object when a job link is tapped
+     onEdit     — called with (entry, 'START' | 'END') when a time is tapped
+────────────────────────────────────────────────────────────── */
+export default function DailyTimeLog({
+  data = [],
+  onClockIn,
+  onPressJob,
+  onEdit,
+  showHeader = true,
+}) {
+  /* Group flat entries by work_order_id, preserving insertion order */
+  const grouped = useMemo(() => {
+    const map = new Map();
+    data.forEach((item) => {
+      const key = item.work_order_id ?? item.work_order_interface_number;
+      if (!map.has(key)) {
+        map.set(key, {
+          work_order_id: item.work_order_id,
+          work_order_interface_number: item.work_order_interface_number,
+          location_name: item.location_name,
+          entries: [],
+        });
+      }
+      map.get(key).entries.push(item);
+    });
+    return Array.from(map.values());
+  }, [data]);
+
+  const renderItem = useCallback(
+    ({ item }) => (
+      <WorkOrderRow group={item} onPressJob={onPressJob} onEdit={onEdit} />
+    ),
+    [onPressJob, onEdit],
+  );
+
+  const keyExtractor = useCallback(
+    (item) => String(item.work_order_id ?? item.work_order_interface_number),
+    [],
+  );
+
+  return (
+    <View style={styles.card}>
+      {showHeader && (
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <TimeLogIcon width={22} height={22} />
+            <Text style={styles.headerTitle}>Daily Time Log</Text>
+          </View>
+
+          <Pressable style={styles.clockInBtn} onPress={onClockIn}>
+            <Text style={styles.clockInText}>Clock In</Text>
+            <Icon name="time-outline" size={16} color={Colors.black} />
+          </Pressable>
+        </View>
+      )}
+
+      {/* ── Table ──────────────────────────────────────────── */}
+      <View style={styles.tableContainer}>
+        {/* Column label */}
+        <View style={styles.tableHeader}>
+          <Text style={styles.tableHeaderText}>Time</Text>
+          <Icon name="arrow-forward" size={16} color={Colors.gray1} />
+        </View>
+
+        <FlatList
+          data={grouped}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          ItemSeparatorComponent={() => <View style={styles.rowSeparator} />}
+          ListEmptyComponent={
+            <View style={styles.emptyView}>
+              <Text style={styles.emptyText}>No time log entries</Text>
+            </View>
+          }
+          scrollEnabled={false}
+          removeClippedSubviews={false}
+        />
+      </View>
+    </View>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────────
+   Styles
+────────────────────────────────────────────────────────────── */
+const JOB_COL_WIDTH = 110;
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    overflow: 'hidden',
+    shadowColor: Colors.shadow,
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+
+  /* Header */
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  headerTitle: {
+    fontSize: 15,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+    letterSpacing: 0.2,
+  },
+  clockInBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: Colors.white,
+  },
+  clockInText: {
+    fontSize: 13,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+
+  /* Table */
+  tableContainer: {
+    borderTopWidth: 1,
+    borderTopColor: Colors.gray5,
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    backgroundColor: Colors.gray6_5,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  tableHeaderText: {
+    fontSize: 13,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.gray1,
+  },
+
+  /* Work-order row */
+  groupRow: {
+    flexDirection: 'row',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  rowSeparator: {
+    height: 1,
+    backgroundColor: Colors.gray5,
+  },
+
+  /* Job column (left) */
+  jobColumn: {
+    width: JOB_COL_WIDTH,
+    paddingRight: 10,
+    justifyContent: 'flex-start',
+  },
+  jobNumber: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.LINK,
+    marginBottom: 2,
+  },
+  locationName: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.LINK,
+    flexWrap: 'wrap',
+  },
+
+  /* Entries column (right) */
+  entriesColumn: {
+    flex: 1,
+  },
+  entrySeparator: {
+    height: 8,
+  },
+
+  /* Single time entry */
+  entryBlock: {
+    gap: 2,
+  },
+  entryTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  entryStatusText: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black2,
+    flexShrink: 1,
+  },
+  editIconWrap: {
+    padding: 2,
+  },
+  timeBtn: {
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    backgroundColor: Colors.white,
+  },
+  timeBtnText: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.black2,
+  },
+  workflowName: {
+    fontSize: 11,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray6,
+    marginTop: 2,
+  },
+
+  /* Empty state */
+  emptyView: {
+    padding: 24,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 13,
+    color: Colors.gray3,
+  },
+});

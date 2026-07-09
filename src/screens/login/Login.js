@@ -54,7 +54,6 @@ import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultipl
 import {
   downloadMasterFields,
   downloadPreferences,
-  downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -206,7 +205,6 @@ const Login = ({ navigation }) => {
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
-        // downloadTagsBasedOnSponsor(),
         initialBrowseData(),
         localdbAllCountries(),
         getAllTagMaintanceData(),
