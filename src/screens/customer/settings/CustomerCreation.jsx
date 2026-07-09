@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: scale(10),
-    paddingVertical: scale(6),
+    paddingVertical: scale(3),
   },
   headerLandscape: {
     paddingVertical: scale(3),
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
   }),
   body: {
     paddingHorizontal: scale(12),
-    paddingBottom: 16,
   },
   errorMsg: {
     color: Colors.red,
@@ -404,7 +403,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: scale(12),
-    paddingVertical: scale(10),
+    paddingTop: scale(6),
+    paddingBottom: scale(10),
     backgroundColor: Colors.white,
   },
 });

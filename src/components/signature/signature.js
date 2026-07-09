@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -21,7 +21,7 @@ const CloseImg = require('../../assets/Images/CloseOverlay.png');
 import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { scale } from '../../utils/Responsive';
-
+ 
 const signatureWebStyle = `
   .m-signature-pad {
     box-shadow: none;
@@ -72,21 +72,85 @@ const signatureWebStyle = `
     octx.drawImage(canvas, minX, minY, cw, ch, 0, 0, cw, ch);
     return out.toDataURL('image/png');
   }
+  // The pad stores stroke points as raw pixel coordinates relative to the
+  // canvas' on-screen (CSS) size, not normalized. Rotating changes that
+  // size and shape, so points must be rescaled proportionally or they land
+  // outside the new canvas (signature appears clipped/missing). Track the
+  // last known CSS size to compute that scale factor on each resize.
+  var lastClientWidth = 0;
+  var lastClientHeight = 0;
+ 
+  function scalePointGroups(pointGroups, scaleX, scaleY) {
+    var out = [];
+    for (var i = 0; i < pointGroups.length; i++) {
+      var group = pointGroups[i];
+      var points = [];
+      for (var j = 0; j < group.points.length; j++) {
+        var p = group.points[j];
+        points.push({ x: p.x * scaleX, y: p.y * scaleY, time: p.time });
+      }
+      out.push({
+        color: group.color,
+        dotSize: group.dotSize,
+        minWidth: group.minWidth,
+        maxWidth: group.maxWidth,
+        compositeOperation: group.compositeOperation,
+        points: points,
+      });
+    }
+    return out;
+  }
+ 
+  function handleResize() {
+    var canvas = document.querySelector('canvas');
+    var pad = window.signaturePad;
+    if (!canvas || !pad) return;
+ 
+    var newWidth = canvas.clientWidth;
+    var newHeight = canvas.clientHeight;
+    if (!newWidth || !newHeight) return;
+ 
+    var pointGroups = pad.toData();
+    var hasContent = pointGroups && pointGroups.length > 0;
+    var scaleX = lastClientWidth ? newWidth / lastClientWidth : 1;
+    var scaleY = lastClientHeight ? newHeight / lastClientHeight : 1;
+ 
+    var ratio = Math.max(window.devicePixelRatio || 1, 1);
+    var ctx = canvas.getContext('2d');
+    canvas.width = newWidth * ratio;
+    canvas.height = newHeight * ratio;
+    ctx.scale(ratio, ratio);
+ 
+    if (hasContent) {
+      pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY));
+    }
+ 
+    lastClientWidth = newWidth;
+    lastClientHeight = newHeight;
+  }
+ 
   var attempts = 0;
   var poll = setInterval(function () {
     if (++attempts > 150) { clearInterval(poll); return; }
-    if (typeof window.readSignature === 'function') {
+    if (typeof window.readSignature === 'function' && window.signaturePad) {
       clearInterval(poll);
       window.readSignature = function () {
         var canvas = document.querySelector('canvas');
         if (!canvas) return;
         try { window.ReactNativeWebView.postMessage(cropToContent(canvas)); } catch(e) {}
       };
+      var canvas = document.querySelector('canvas');
+      lastClientWidth = canvas ? canvas.clientWidth : 0;
+      lastClientHeight = canvas ? canvas.clientHeight : 0;
+      // Rotating the device changes the WebView's viewport, so redraw the
+      // existing strokes at the new size instead of remounting the whole
+      // canvas on rotation (which was wiping out unsaved signatures).
+      window.addEventListener('resize', handleResize);
     }
   }, 50);
 })();
 </script><style>`;
-
+ 
 const SignatureScreen = ({
     isVisible,
     onClose,
@@ -104,22 +168,33 @@ const SignatureScreen = ({
     const [canvasReady, setCanvasReady] = useState(false);
     const ref = useRef();
     const insets = useSafeAreaInsets();
-
+ 
     useEffect(() => {
         if (!isVisible) {
             setCanvasReady(false);
         }
     }, [isVisible]);
-
+ 
     // useWindowDimensions does NOT update inside a Modal on iOS when the device
     // rotates. HandleModeChange uses react-native-orientation-locker which fires
     // correctly in every context, so derive isLandscape from it instead.
     const orientation = HandleModeChange();
     const isLandscape = orientation === Varaitions.LANDSCAPE;
-
-
+ 
+    // On iOS the Modal doesn't reliably report landscape dimensions to the
+    // layout engine, so a flex-only card gets sized against a portrait-height
+    // space and overflows the visible viewport (header clips off the top,
+    // buttons off the bottom, leaving only the canvas). Derive the true
+    // landscape viewport orientation-agnostically (min/max) so even stale
+    // portrait values from Dimensions resolve to the correct size, then cap
+    // and centre the card within it.
+    const { width: winW, height: winH } = Dimensions.get('window');
+    const viewportWidth = Math.max(winW, winH);
+    const viewportHeight = Math.min(winW, winH);
+ 
+ 
     const btnSizeValue = increaseIconSize(22, iconSize);
-
+ 
     const handleSignature = async (signature) => {
         if (!signature || signature === 'data:,') {
             console.warn("Empty sign");
@@ -133,23 +208,18 @@ const SignatureScreen = ({
         }
     };
     const handleEmpty = () => {};
-
+ 
     const handleClear = () => {};
-
+ 
     const handleGoBack = () => {
         ref.current.clearSignature();
     };
-
+ 
     const handleSave = () => {
-        if (!signature) {
-            ref.current.readSignature(); // triggers onOK
-        } else {
-            // If you want to re-read signature anyway:
-            ref.current.readSignature();
-        }
+        ref.current.readSignature();
     };
-
-
+ 
+ 
     return (
         <Modal supportedOrientations={['portrait', 'landscape']}
             animationType={ModalPositions.FADE}
@@ -159,11 +229,12 @@ const SignatureScreen = ({
             visible={isVisible}>
             <View style={styles.modalContainer(isLandscape)}>
                 <View style={[
-                    styles.modalMain(orientation, isLandscape),
+                    styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight),
                     isLandscape && {
-                        paddingLeft:  insets.left  + 7,
-                        paddingRight: insets.right + 7,
-                        paddingTop:   insets.top   + 7,
+                        paddingLeft:   insets.left   + 7,
+                        paddingRight:  insets.right  + 7,
+                        paddingTop:    insets.top    + 7,
+                        paddingBottom: insets.bottom + 7,
                     },
                 ]}>
                     <View style={styles.modalHeader}>
@@ -182,11 +253,11 @@ const SignatureScreen = ({
                             />
                         </Pressable>
                     </View>
-
+ 
                     <View>
                         <Text style={styles.stepName}>Step Name : <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.name}</Text></Text>
                     </View>
-                
+               
                     <View>
                         {signatureData?.step_instructions.length > 0 &&
                             <Text style={styles.stepName}>Instructions: <Text style={{fontFamily:FontsFamily.SOFIAPROREGULAR}}>{signatureData?.step_instructions}</Text></Text>}
@@ -206,31 +277,37 @@ const SignatureScreen = ({
                                 flex: 1,
                                 width: isLandscape ? '95%' : '90%',
                                 alignSelf: 'center',
-                                borderWidth: 1,
-                                borderStyle: 'dashed',
+                                // borderWidth: 1,
+                                // borderStyle: 'dashed',
                                 marginTop: 10,
-                            }} pointerEvents={isLoading ? 'none' : 'auto'}
+                                marginBottom: 5,
+                            }}
+                            //  pointerEvents={isLoading ? 'none' : 'auto'}
                         >
-                            {canvasReady && (
-                                <SignatureCanvas
-                                    key={isLandscape ? 'landscape' : 'portrait'}
-                                    ref={ref}
-                                    onOK={handleSignature}
-                                    onEmpty={handleEmpty}
-                                    onClear={handleClear}
-                                    autoClear={false}
-                                    descriptionText="Sign here"
-                                    clearText="Clear"
-                                    confirmText="Save"
-                                    webStyle={signatureWebStyle}
-                                    penColor="black"
-                                />
-                            )}
+                            <View style={{ flex: 1 }} pointerEvents={isLoading ? 'none' : 'auto'}>
+                                {canvasReady && (
+                                    <SignatureCanvas
+                                        ref={ref}
+                                        onOK={handleSignature}
+                                        onEmpty={handleEmpty}
+                                        onClear={handleClear}
+                                        autoClear={false}
+                                        descriptionText="Sign here"
+                                        clearText="Clear"
+                                        confirmText="Save"
+                                        webStyle={signatureWebStyle}
+                                        penColor="black"
+                                    />
+                                )}
+                            </View>
+ 
+                            <View style={styles.dashedBorder} pointerEvents="none" />
+ 
                            
                        
                         </View>
-
-
+ 
+ 
                         <View style={styles.footer(isLandscape)}>
                             <DynamicButton
                                 title={'Clear'}
@@ -253,7 +330,7 @@ const SignatureScreen = ({
         </Modal>
     );
 };
-
+ 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
@@ -274,27 +351,30 @@ const styles = StyleSheet.create({
     modalContainer: isLandscape => ({
         flex: 1,
         justifyContent: JustifyContentProps.CONTENTCENTER,
-        // 'stretch' fills the full width on iOS in landscape; 'center' keeps
-        // the card centred in portrait.
-        alignItems: isLandscape ? 'stretch' : alignProps.ITEMSCENTER,
+        // Centre the card in both orientations. In landscape the card carries
+        // its own explicit viewport-sized dimensions, so centring maps it onto
+        // the visible area even when the Modal's own frame is mis-sized on iOS.
+        alignItems: alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
         borderRadius: isLandscape ? 0 : 5,
         borderWidth: isLandscape ? 0 : 1,
         borderColor: '#cfcece',
         paddingVertical: isLandscape ? 0 : 20,
     }),
-    modalMain: (orientation, isLandscape) => ({
+    modalMain: (orientation, isLandscape, viewportWidth, viewportHeight) => ({
         borderRadius: isLandscape ? 0 : 5,
         borderWidth: isLandscape ? 0 : 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        // flex:1 is more reliable than '100%' inside a Modal on iOS;
-        // explicit dimensions are only needed in portrait.
-        flex: isLandscape ? 1 : undefined,
-        height: isLandscape ? undefined : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
-        width: isLandscape ? undefined : (WINDOWWIDTH * 95) / 100,
+        alignSelf: 'center',
+        // In landscape, pin the card to the true viewport size so the flex
+        // column lays out against the visible height (header + canvas + footer
+        // all fit) instead of a stale portrait-height space that overflowed.
+        flex: undefined,
+        height: isLandscape ? viewportHeight : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape ? viewportWidth : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -323,7 +403,16 @@ const styles = StyleSheet.create({
         paddingBottom: isLandscape ? scale(8) : scale(15),
         paddingTop: isLandscape ? scale(8) : scale(12),
     }),
-
+    dashedBorder: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        borderWidth: 1,
+        borderStyle: 'dotted',
+    },
 });
-
+ 
 export default SignatureScreen;
+ 

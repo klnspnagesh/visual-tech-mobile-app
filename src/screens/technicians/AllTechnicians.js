@@ -322,9 +322,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   noResultsText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black,
+    // fontFamily: FontsFamily.SOFIAPROBOLD,
+    // color: Colors.black,
   }),
   noResultsContainer: {
     justifyContent: 'center',

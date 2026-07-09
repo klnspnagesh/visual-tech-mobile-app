@@ -136,9 +136,7 @@ const styles = StyleSheet.create({
     // marginTop: CustomTextInput_Values.iconStyle_marginTop,
     marginLeft: placeholder === Strings.CONFIRMOLDPASSWORD ? 20 : 0,
     color: Colors.black2,
-    justifyContent:'center',
-    alignItems:'center',
-    
+    alignSelf: 'center',
   }),
   iconandTextView: {
     flexDirection: 'row',
