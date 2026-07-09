@@ -14,7 +14,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { reportBugApi } from '../services/AuthService';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
-import { alignProps, FlexProps, JustifyContentProps } from './Values';
+import { alignProps, FlexProps, FontsFamily, FontsValues, JustifyContentProps } from './Values';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import RNFS from 'react-native-fs';
 import Strings from './Strings';
@@ -322,6 +322,7 @@ const openPreview = async (file, index) => {
                 summaryError && { borderColor: Colors.red2 },
               ]}
               placeholder="Enter Summary"
+              placeholderTextColor={Colors.black}
               value={summary}
               onChangeText={text => {
                 setSummary(text);
@@ -342,6 +343,7 @@ const openPreview = async (file, index) => {
                 descriptionError && { borderColor: Colors.red2 },
               ]}
               placeholder="Enter Description"
+              placeholderTextColor={Colors.black}
               value={description}
               onChangeText={text => {
                 setDescription(text);
@@ -422,7 +424,7 @@ const openPreview = async (file, index) => {
             )}
             <Pressable style={styles.uploadButton} onPress={handleImageUpload}>
               <Text style={styles.uploadButtonText}>Upload Images</Text>
-              <Icon name="attach" size={16} color={Colors.black} />
+              <Icon name="attach" size={24} color={Colors.black} />
             </Pressable>
  
             {uploadedImages.length > 0 && (
@@ -506,7 +508,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: 12,
   },
-  uploadButtonText: { marginRight: 6, fontSize: 14, color: Colors.black },
+  uploadButtonText: { marginRight: 6, fontSize: FontsValues.SEMIMEDIUM, color: Colors.black,fontFamily:FontsFamily.SOFIAPROMEDIUM },
   clearAllBtn: { marginTop: 8, alignSelf: 'flex-end' },
   clearAllText: { fontSize: 12, color: Colors.gray5, textDecorationLine: 'underline' },
   errorText: { color: Colors.red2, fontSize: 12, marginTop: 4 },
