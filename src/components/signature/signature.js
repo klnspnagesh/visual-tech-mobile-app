@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -181,6 +181,17 @@ const SignatureScreen = ({
     const orientation = HandleModeChange();
     const isLandscape = orientation === Varaitions.LANDSCAPE;
  
+    // On iOS the Modal doesn't reliably report landscape dimensions to the
+    // layout engine, so a flex-only card gets sized against a portrait-height
+    // space and overflows the visible viewport (header clips off the top,
+    // buttons off the bottom, leaving only the canvas). Derive the true
+    // landscape viewport orientation-agnostically (min/max) so even stale
+    // portrait values from Dimensions resolve to the correct size, then cap
+    // and centre the card within it.
+    const { width: winW, height: winH } = Dimensions.get('window');
+    const viewportWidth = Math.max(winW, winH);
+    const viewportHeight = Math.min(winW, winH);
+ 
  
     const btnSizeValue = increaseIconSize(22, iconSize);
  
@@ -218,11 +229,12 @@ const SignatureScreen = ({
             visible={isVisible}>
             <View style={styles.modalContainer(isLandscape)}>
                 <View style={[
-                    styles.modalMain(orientation, isLandscape),
+                    styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight),
                     isLandscape && {
-                        paddingLeft:  insets.left  + 7,
-                        paddingRight: insets.right + 7,
-                        paddingTop:   insets.top   + 7,
+                        paddingLeft:   insets.left   + 7,
+                        paddingRight:  insets.right  + 7,
+                        paddingTop:    insets.top    + 7,
+                        paddingBottom: insets.bottom + 7,
                     },
                 ]}>
                     <View style={styles.modalHeader}>
@@ -265,9 +277,12 @@ const SignatureScreen = ({
                                 flex: 1,
                                 width: isLandscape ? '95%' : '90%',
                                 alignSelf: 'center',
+                                // borderWidth: 1,
+                                // borderStyle: 'dashed',
                                 marginTop: 10,
                                 marginBottom: 5,
                             }}
+                            //  pointerEvents={isLoading ? 'none' : 'auto'}
                         >
                             <View style={{ flex: 1 }} pointerEvents={isLoading ? 'none' : 'auto'}>
                                 {canvasReady && (
@@ -285,7 +300,11 @@ const SignatureScreen = ({
                                     />
                                 )}
                             </View>
+ 
                             <View style={styles.dashedBorder} pointerEvents="none" />
+ 
+                           
+                       
                         </View>
  
  
@@ -332,27 +351,30 @@ const styles = StyleSheet.create({
     modalContainer: isLandscape => ({
         flex: 1,
         justifyContent: JustifyContentProps.CONTENTCENTER,
-        // 'stretch' fills the full width on iOS in landscape; 'center' keeps
-        // the card centred in portrait.
-        alignItems: isLandscape ? 'stretch' : alignProps.ITEMSCENTER,
+        // Centre the card in both orientations. In landscape the card carries
+        // its own explicit viewport-sized dimensions, so centring maps it onto
+        // the visible area even when the Modal's own frame is mis-sized on iOS.
+        alignItems: alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
         borderRadius: isLandscape ? 0 : 5,
         borderWidth: isLandscape ? 0 : 1,
         borderColor: '#cfcece',
         paddingVertical: isLandscape ? 0 : 20,
     }),
-    modalMain: (orientation, isLandscape) => ({
+    modalMain: (orientation, isLandscape, viewportWidth, viewportHeight) => ({
         borderRadius: isLandscape ? 0 : 5,
         borderWidth: isLandscape ? 0 : 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
-        // flex:1 is more reliable than '100%' inside a Modal on iOS;
-        // explicit dimensions are only needed in portrait.
-        flex: isLandscape ? 1 : undefined,
-        height: isLandscape ? undefined : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
-        width: isLandscape ? undefined : (WINDOWWIDTH * 95) / 100,
+        alignSelf: 'center',
+        // In landscape, pin the card to the true viewport size so the flex
+        // column lays out against the visible height (header + canvas + footer
+        // all fit) instead of a stale portrait-height space that overflowed.
+        flex: undefined,
+        height: isLandscape ? viewportHeight : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape ? viewportWidth : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -374,6 +396,13 @@ const styles = StyleSheet.create({
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         // fontWeight:"bold"
     },
+    footer: isLandscape => ({
+        flexDirection: 'row',
+        justifyContent: 'center',
+        gap: scale(10),
+        paddingBottom: isLandscape ? scale(8) : scale(15),
+        paddingTop: isLandscape ? scale(8) : scale(12),
+    }),
     dashedBorder: {
         position: 'absolute',
         top: 0,
@@ -383,14 +412,6 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderStyle: 'dotted',
     },
-    footer: isLandscape => ({
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: scale(10),
-        paddingBottom: isLandscape ? scale(8) : scale(15),
-        paddingTop: isLandscape ? scale(8) : scale(12),
-    }),
- 
 });
  
 export default SignatureScreen;
