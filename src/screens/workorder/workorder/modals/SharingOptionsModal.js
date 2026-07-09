@@ -1,6 +1,7 @@
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -53,7 +54,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   };
 
   const handleCopyToClipboard = url => {
-    showToast('Copied to clipboard');
+    Platform.OS === 'ios' && showToast('Copied to clipboard');
     Clipboard.setString(url);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
