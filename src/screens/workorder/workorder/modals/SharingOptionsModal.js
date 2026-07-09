@@ -53,7 +53,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   };
 
   const handleCopyToClipboard = url => {
-    showToast('Copied to Clipboard');
+    showToast('Copied to clipboard');
     Clipboard.setString(url);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
