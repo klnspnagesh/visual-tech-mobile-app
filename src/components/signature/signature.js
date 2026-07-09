@@ -265,28 +265,27 @@ const SignatureScreen = ({
                                 flex: 1,
                                 width: isLandscape ? '95%' : '90%',
                                 alignSelf: 'center',
-                                borderWidth: 1,
-                                borderStyle: 'dashed',
                                 marginTop: 10,
                                 marginBottom: 5,
-                            }} pointerEvents={isLoading ? 'none' : 'auto'}
+                            }}
                         >
-                            {canvasReady && (
-                                <SignatureCanvas
-                                    ref={ref}
-                                    onOK={handleSignature}
-                                    onEmpty={handleEmpty}
-                                    onClear={handleClear}
-                                    autoClear={false}
-                                    descriptionText="Sign here"
-                                    clearText="Clear"
-                                    confirmText="Save"
-                                    webStyle={signatureWebStyle}
-                                    penColor="black"
-                                />
-                            )}
-                           
-                       
+                            <View style={{ flex: 1 }} pointerEvents={isLoading ? 'none' : 'auto'}>
+                                {canvasReady && (
+                                    <SignatureCanvas
+                                        ref={ref}
+                                        onOK={handleSignature}
+                                        onEmpty={handleEmpty}
+                                        onClear={handleClear}
+                                        autoClear={false}
+                                        descriptionText="Sign here"
+                                        clearText="Clear"
+                                        confirmText="Save"
+                                        webStyle={signatureWebStyle}
+                                        penColor="black"
+                                    />
+                                )}
+                            </View>
+                            <View style={styles.dashedBorder} pointerEvents="none" />
                         </View>
  
  
@@ -374,6 +373,15 @@ const styles = StyleSheet.create({
         // fontSize: 12,
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
         // fontWeight:"bold"
+    },
+    dashedBorder: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        borderWidth: 1,
+        borderStyle: 'dotted',
     },
     footer: isLandscape => ({
         flexDirection: 'row',
