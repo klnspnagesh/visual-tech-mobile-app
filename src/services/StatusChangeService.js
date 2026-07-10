@@ -35,7 +35,7 @@ export const statusChangeApi = async inpObj => {
 };
 
 
-export const getTimeSheetService = async (item) => { 
+export const getTimeSheetService = async (item) => {
   try {
 
       const response = await fetch(
@@ -54,12 +54,46 @@ export const getTimeSheetService = async (item) => {
       }
       const resJson = await response.json();
       return resJson;
-   
+
   } catch (error) {
     throw error;
   }
 };
 
+
+export const createActivityLine = async (workOrderId, status, workOrderWorkflowId) => {
+  try {
+
+    const payload = {
+      work_order_id: Number(workOrderId),
+      status: status,
+      work_order_workflow_id: workOrderWorkflowId,
+    };
+
+    const response = await fetch(
+      Environment.middleWareUrl + '/PartsAndLabour/ActivityLine/Create',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to create activity line for workflow ${workOrderWorkflowId}`);
+    }
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    console.error('Error creating activity line:', error);
+    throw error;
+  }
+};
 
 
 
@@ -68,7 +102,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT *
-         FROM activity
+         FROM activity_line
          WHERE work_order_id = ? and assignment_id = ?
          ORDER BY work_order_timesheet_id DESC`,
         [sono, assignmentId],
@@ -113,8 +147,8 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
     db.transaction(tx => {
       tx.executeSql(
         `SELECT is_started_workflow
-          FROM activity
-          WHERE reference_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
+          FROM workflow_activity
+          WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
           if (results.rows.length > 0) {
@@ -289,7 +323,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
       tx.executeSql(
         `
         SELECT status
-        FROM activity
+        FROM activity_line
         WHERE (reference_type != 120)
           AND assignment_id = ?
           AND work_order_id = ?
@@ -326,7 +360,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
               t.work_order_id,
               a.interface_number AS assignment_interface_number,
               wo.customer_id AS customer_id
-            FROM activity t
+            FROM   activity_line t
             LEFT JOIN assignment a
               ON a.assignment_id = t.assignment_id
              AND a.work_order_id = t.work_order_id
@@ -335,7 +369,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
             WHERE t.reference_type != 120
               AND t.work_order_timesheet_id = (
                 SELECT MAX(t2.work_order_timesheet_id)
-                FROM activity t2
+                FROM activity_line t2
                 WHERE t2.reference_type != 120
                   AND t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id

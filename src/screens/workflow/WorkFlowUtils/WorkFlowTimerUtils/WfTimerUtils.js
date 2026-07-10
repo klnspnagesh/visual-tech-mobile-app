@@ -25,27 +25,61 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       is_started_workflow: String(id) === String(workflowId) ? 1 : 0,
     }));
   });
-  //need to call statusChangeApi with link
 
-  const apiBody = {
-    workorder_id: sono,
-    laborstatus: assignmentStatus === 'STARTED' ? 'link' : 'STARTED',
-    starttime: roundTime,
-    stoptime: null,
-    reference_id: workflowId,
-    reference_type: notesTagsTypes.work_order_work_flow,
-    uuid: await generateUUID(),
-    assignmentid: assignmentId || '',
-  };
-  const changeFun = await statusChangeApi(apiBody);
-  if (changeFun?.activity) {
-    setLabourStatus({currentLabourStatus: 'Started' || ''});
-    const res = await upsertTimeSheet(changeFun?.activity);
+  try {
+    // If assignment is NOT yet started, first transition it to STARTED
+    if (assignmentStatus !== 'STARTED') {
+
+      // First API call: transition to STARTED
+      const startApiBody = {
+        workorder_id: sono,
+        laborstatus: 'STARTED',
+        starttime: roundTime,
+        stoptime: null,
+        reference_id: workflowId,
+        reference_type: notesTagsTypes.work_order_work_flow,
+        uuid: await generateUUID(),
+        assignmentid: assignmentId || '',
+      };
+
+      const startChangeFun = await statusChangeApi(startApiBody);
+      if (startChangeFun?.activity) {
+        setLabourStatus({currentLabourStatus: 'STARTED'});
+        await upsertTimeSheet(startChangeFun?.activity);
+      }
+      await updateStatusForWorkOrderAndAssignment(
+        sono,
+        startChangeFun?.workorderstatus,
+        startChangeFun?.assignment_status,
+        assignmentId,
+      );
+    }
+
+    // Second API call: transition to link
+    const linkApiBody = {
+      workorder_id: sono,
+      laborstatus: 'link',
+      starttime: roundTime,
+      stoptime: null,
+      reference_id: workflowId,
+      reference_type: notesTagsTypes.work_order_work_flow,
+      uuid: await generateUUID(),
+      assignmentid: assignmentId || '',
+    };
+
+    const linkChangeFun = await statusChangeApi(linkApiBody);
+    if (linkChangeFun?.activity) {
+      setLabourStatus({currentLabourStatus: 'Started' || ''});
+      await upsertTimeSheet(linkChangeFun?.activity);
+    }
+    await updateStatusForWorkOrderAndAssignment(
+      sono,
+      linkChangeFun?.workorderstatus,
+      linkChangeFun?.assignment_status,
+      assignmentId,
+    );
+  } catch (error) {
+    console.error('Error in handleTimerClickEvent:', error);
+    throw error;
   }
-  await updateStatusForWorkOrderAndAssignment(
-    sono,
-    changeFun?.workorderstatus,
-    changeFun?.assignment_status,
-    assignmentId,
-  );
 };

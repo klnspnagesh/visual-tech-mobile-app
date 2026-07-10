@@ -53,7 +53,8 @@
       "CREATE TABLE IF NOT EXISTS tag_maintenance (tag_maintenance_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INT NOT NULL, tag_data VARCHAR(250), created_by INT, modified_by INT, created_date TEXT DEFAULT CURRENT_TIMESTAMP, modified_date TEXT, color VARCHAR(20));",
 
 
-  "CREATE TABLE IF NOT EXISTS activity(work_order_timesheet_id INTEGER PRIMARY KEY,assignment_id INTEGER,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, is_started_workflow BOOLEAN, uuid_id character varying(200), is_departed VARCHAR(10))",
+  "CREATE TABLE IF NOT EXISTS activity_line(work_order_timesheet_id INTEGER PRIMARY KEY,assignment_id INTEGER,work_order_id INTEGER,sponsor_id INTEGER, start_time TIMESTAMP, end_time TIMESTAMP, created_date TIMESTAMP, manual_start_time TIMESTAMP, manual_end_time TIMESTAMP, status VARCHAR(50), technician_code VARCHAR(50), reference_id INTEGER, reference_type INTEGER, uuid_id character varying(200), is_departed VARCHAR(10))",
+  "CREATE TABLE IF NOT EXISTS workflow_activity(workflow_activity_id INTEGER PRIMARY KEY,work_order_workflow_id INTEGER NOT NULL,work_order_id INTEGER NOT NULL,sponsor_id INTEGER NOT NULL, start_time TIMESTAMP, end_time TIMESTAMP, total_time TEXT, assignment_id INTEGER, work_order_timesheet_id INTEGER, is_started_workflow BOOLEAN, activity_id BIGINT, technician_code VARCHAR(20))",
   "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);",
 
    "CREATE TABLE IF NOT EXISTS workflow_folder(workflow_folder_data TEXT,sponsor_id INTEGER);"

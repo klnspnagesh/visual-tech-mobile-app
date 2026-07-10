@@ -33,7 +33,8 @@ const allTables = [
     'master_form',
     'browse',
     'division',
-    'activity',
+    'activity_line',
+    'workflow_activity',
   ];
 
 export const clearAllTableData = async () => {

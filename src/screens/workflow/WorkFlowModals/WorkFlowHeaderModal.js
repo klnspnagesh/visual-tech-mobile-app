@@ -20,6 +20,7 @@ import {ToggleSwitchStyles} from '../ToggleSwitchStyles';
 import {ORIGINALWOMASTERFIELDS, Status, TAGSEARCH} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import WoStatusUpdateModal from './WoStatusUpdateModal';
+import GenericActionModal from './GenericActionModal';
 import {EventRegister} from 'react-native-event-listeners';
 import { getLicense } from '../../login/pinStore';
 import Strings from '../../../utils/Strings';
@@ -40,6 +41,9 @@ import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { createActivityLine } from '../../../services/StatusChangeService';
+import { ModalStrings, ModalActions } from './ModalStrings';
 
 const WorkFlowHeaderModal = ({
   handleWorkFlowHeaderModal,
@@ -69,6 +73,7 @@ const WorkFlowHeaderModal = ({
   const [stepMode, setStepMode] = useState('open');
   const [shareURL, setShareURL] = useState('');
   const [sharingModal, setSharingModal] = useState(false);
+  const [calculateSessionVisible, setCalculateSessionVisible] = useState(false);
   const statusPreference =
           showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
   EsLintIssues && handleClick;
@@ -116,6 +121,50 @@ const WorkFlowHeaderModal = ({
     }
   }, [title]);
 
+
+  const checkAllWorkflowsCompleted = () => {
+    const workflowsById = useWorkflowDataStore.getState().workflowsById;
+    const allWfs = Object.values(workflowsById);
+
+    if (!allWfs || allWfs.length === 0) return true;
+
+    return allWfs.every(wf => {
+      const isComplete = wf.workflow_complete === 1 || wf.workflow_complete === '1';
+      return isComplete;
+    });
+  };
+
+  const handleCalculateSessionClick = () => {
+    const allCompleted = checkAllWorkflowsCompleted();
+
+    if (allCompleted) {
+      // Call API directly if all workflows are completed
+      handleCalculateSessionAction('CALCULATE');
+    } else {
+      // Show modal if workflows are incomplete
+      setCalculateSessionVisible(true);
+    }
+    handleWorkFlowHeaderModal();
+  };
+
+  const handleCalculateSessionAction = async (actionKey) => {
+    if (actionKey === 'CALCULATE') {
+      try {
+
+        // Call the service function to calculate session for all workflows
+        const result = await createActivityLine(
+          sono,
+          'DONE',
+          0
+        );
+
+        // TODO: Handle success response - refresh data, show success message, etc.
+      } catch (error) {
+        console.error('❌ Error calculating session:', error);
+        // TODO: Handle error - show error message to user
+      }
+    }
+  };
 
   const handleSharePress = async item => {
   await shareOptionModalFun(item);
@@ -286,7 +335,25 @@ const WorkFlowHeaderModal = ({
                   </Pressable>
                 </View>
 
-             
+                <View
+                  style={ToggleSwitchStyles.headerModal}
+                  pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
+                  <Pressable
+                    style={ToggleSwitchStyles.headerModal}
+                    onPress={handleCalculateSessionClick}>
+                    <MenuIcon width={iconSizeValue} height={iconSizeValue} />
+                    <View style={{justifyContent:'center',alignItems:'center'}}>
+                    <Text  style={[
+                        styles.shareText(fontSize),
+                        {minWidth: 170, textAlign: 'left'},
+                      ]}>
+                      Calculate Session
+                    </Text>
+                    </View>
+                  </Pressable>
+                </View>
+
+
                 {/* <Pressable
                   onPress={() => {
                     SubNavigation({
@@ -326,6 +393,19 @@ const WorkFlowHeaderModal = ({
         url={shareURL}
         item={item}
       />
+      {calculateSessionVisible && (
+        <GenericActionModal
+          modalVisible={calculateSessionVisible}
+          handleModal={() => setCalculateSessionVisible(false)}
+          title={ModalStrings.CALCULATE_SESSION.title}
+          description={ModalStrings.CALCULATE_SESSION.description}
+          actions={[
+            ModalActions.CALCULATE,
+            ModalActions.CANCEL,
+          ]}
+          onSelectAction={handleCalculateSessionAction}
+        />
+      )}
     </View>
   );
 };
