@@ -55,6 +55,7 @@ import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -121,7 +122,7 @@ const AddEditNoteNewModal = React.memo(({
   ];
 
 
-
+  const insets = useSafeAreaInsets();
   const {width, height} = useWindowDimensions()
   const orientation = HandleModeChange();
   const uuid = Uuid();
@@ -739,7 +740,7 @@ const AddEditNoteNewModal = React.memo(({
       visible={openModal}
       style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)" }}
+        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)", paddingTop: insets.top }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
       >
         <View style={styles.modalOverlay}>
