@@ -56,6 +56,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import DynamicButton from '../../../components/DynamicButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 const WoStatusUpdateModal2 = ({
@@ -74,6 +75,7 @@ const WoStatusUpdateModal2 = ({
       shallow
     );
   const { fontSize, iconSize } = useFontSize();
+  const insets = useSafeAreaInsets();
   const [prvStatus, setPrvStatus] = useState('');
   const [internetConnection, setinternetConnection] = useState(true);
   const [statusChangeAlertVisible, setStatusChangeAlertVisible] = useState(false);
@@ -366,7 +368,7 @@ const WoStatusUpdateModal2 = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
+        <Pressable onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>

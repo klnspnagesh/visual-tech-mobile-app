@@ -6,6 +6,7 @@ import {
   Animated,
   Easing,
   Pressable,
+  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
@@ -158,7 +159,7 @@ const PartsScreen = ({ navigation, route }) => {
       if (pageNo === 1) startRotation();
 
       const res = await getPartsDataAync(PartsObj, pageNo, 20);
-
+      Keyboard.dismiss();
       const filteredArray = (res ?? []).filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
