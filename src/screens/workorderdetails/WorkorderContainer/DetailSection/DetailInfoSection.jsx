@@ -580,6 +580,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       disabled={!fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
+                      testId={work_order_test_ids.work_order_details_location_icon}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_location_icon}
                     >
                    
                         <LocationIcon

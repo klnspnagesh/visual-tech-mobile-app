@@ -97,6 +97,10 @@ const MemoryBoardModalPreview = ({
 
   const IsConnected = useIsConnected();
   const memoryPreviewNoteRef = useRef(null);
+  // Stays true while the note input is meant to be focused. Only a button press
+  // (cancel / clear) resets it, so a rotation-induced keyboard dismiss re-opens it.
+  const keepKeyboardOpenRef = useRef(false);
+  const isFirstOrientationRef = useRef(true);
   let orientation = HandleModeChange();
   const maxChars = 200;
   const remainingChars = maxChars - description?.length;
@@ -107,6 +111,7 @@ const MemoryBoardModalPreview = ({
       'keyboardDidShow',
       () => {
         setKeyboardVisible(true);
+        keepKeyboardOpenRef.current = true;
       },
     );
     const keyboardDidHideListener = Keyboard.addListener(
@@ -213,6 +218,7 @@ useEffect(() => {
   
 
   const clearDescription = () => {
+    keepKeyboardOpenRef.current = false;
     memoryPreviewNoteRef.current?.blur();
     setDescription('');
   };
@@ -282,6 +288,7 @@ useEffect(() => {
   };
 
   const handleCancelButton = () => {
+    keepKeyboardOpenRef.current = false;
     memoryPreviewNoteRef.current?.blur();
     setDescription('');
     ModalVisible();
@@ -302,6 +309,26 @@ useEffect(() => {
       return () => { clearTimeout(timeout) };
     }
   }, [handleModal]);
+
+  // Rotation dismisses the soft keyboard natively. Re-focus the input on
+  // orientation change so the keyboard stays open; it only closes via a button
+  // press (cancel / clear), which resets keepKeyboardOpenRef.
+  useEffect(() => {
+    if (isFirstOrientationRef.current) {
+      isFirstOrientationRef.current = false;
+      return;
+    }
+    if (handleModal && keepKeyboardOpenRef.current) {
+      // On Android the input often stays internally "focused" after rotation, so
+      // a plain focus() is a no-op and the keyboard never re-opens. Blur first to
+      // reset that state, then re-focus to force the soft keyboard back up.
+      memoryPreviewNoteRef.current?.blur();
+      const timeout = setTimeout(() => {
+        memoryPreviewNoteRef.current?.focus();
+      }, 150);
+      return () => { clearTimeout(timeout) };
+    }
+  }, [orientation, handleModal]);
 
 
 
@@ -367,7 +394,7 @@ useEffect(() => {
         //  style={{flex: 1}}
         contentContainerStyle={{ flexGrow: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        keyboardVerticalOffset={0}
       >
       <View
         style={styles.modalfirst}>

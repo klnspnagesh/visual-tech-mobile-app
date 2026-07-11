@@ -44,6 +44,7 @@ export const work_order_test_ids = {
   work_order_card_media: 'work_order_card_media',
   work_order_card_description: 'work_order_card_description',
   work_order_creation : 'work_order_creation',
+  work_order_details_location_icon: 'work_order_details_location_icon'
 }
  
 export const equipment_test_ids = {

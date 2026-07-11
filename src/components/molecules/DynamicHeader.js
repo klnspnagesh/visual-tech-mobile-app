@@ -126,7 +126,9 @@ const DynamicHeader = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-  const { RegistrycartCounter, RegistryHandleBulkDataCartCounter } = useRegistryStore();
+  const pendingNavRef = useRef(null);
+  const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
+  const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
 
   const HeaderName = () => {
@@ -201,8 +203,18 @@ const DynamicHeader = ({
     else if (title === Strings.WORKFLOW) {
       setWorkFlowsHeaderModalVisable(true);
     }
-    else if (title === Strings.MEDIACENTER2 || title === Strings.REGISTRY  ) {
+    else if (title === Strings.MEDIACENTER2) {
       setDetailsHeaderModalVisable(true);
+    }
+    else if (title === Strings.REGISTRY) {
+      const hasChange = Object.values(RegistrycartCounter || {}).some(
+        item => item?.isChange === true
+      );
+      if (hasChange) {
+        EventRegister.emit('REGISTRY_SHOW_ADD_MODAL', true);
+      } else {
+        setDetailsHeaderModalVisable(true);
+      }
     }
   };
 
@@ -564,16 +576,25 @@ const config = getTitleConfig();
   };
 
 const navigateToCustomerScreen = () => {
-              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo || route?.custId,
-                wonum: route?.sono,
-                interfacenumber: route?.interfacenumber,
-                custName: route?.customerName,
-                woName: route?.woName ?? '',
-                assignmentId: assignmentId,
-              });
-}
+  const hasChange = title === Strings.REGISTRY && Object.values(RegistrycartCounter || {}).some(
+    item => item?.isChange === true
+  );
+  const customerNavTarget = () => navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+    screen: 'INFO_CUSTOMER',
+    custItem: route?.custNo || route?.custId,
+    wonum: route?.sono,
+    interfacenumber: route?.interfacenumber,
+    custName: route?.customerName,
+    woName: route?.woName ?? '',
+    assignmentId: assignmentId,
+  });
+  if (hasChange) {
+    pendingNavRef.current = customerNavTarget;
+    setMessageModalVisible(true);
+  } else {
+    customerNavTarget();
+  }
+};
 
   const RenderTitleAction = () => {
 
@@ -645,7 +666,8 @@ const backNavigationHandler = () => {
   );
 
   if (hasChange) {
- setMessageModalVisible(true);
+    pendingNavRef.current = () => navigation.dispatch(StackActions.popToTop());
+    setMessageModalVisible(true);
   } else {
     navigation.dispatch(StackActions.popToTop());
   }
@@ -661,7 +683,12 @@ const closeSyncErrorModal = () => {
   const handleDiscard = () => {
     setMessageModalVisible(false);
     RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
-    navigation.goBack();
+    if (pendingNavRef.current) {
+      pendingNavRef.current();
+      pendingNavRef.current = null;
+    } else {
+      navigation.goBack();
+    }
   };
 
     const handleCancel = () =>{

@@ -21,22 +21,45 @@ const useRegistryStore = create((set) => ({
     else if (operation === 'DEC') newQty = Math.max(0, currentQty - 1);
     else if (operation === 'INPUT') newQty = Math.max(0, quantity);
 
+    const becomingChanged = (isChange ?? false) && !currentItem.isChange;
+    const originalCount = becomingChanged ? currentQty : currentItem.originalCount;
+
+    const backToOriginal = originalCount !== undefined && newQty === originalCount;
+    const effectiveIsChange = backToOriginal ? false : (isChange ?? currentItem.isChange ?? false);
+
     return {
       RegistrycartCounter: {
         ...state.RegistrycartCounter,
         [lineItemId]: {
           count: newQty,
           description: description ?? currentItem.description,
-          isChange: isChange ?? currentItem.isChange ?? false,
+          isChange: effectiveIsChange,
           costMethod: costMethod ?? currentItem.costMethod,
           whscode: whscode ?? currentItem.whscode,
+          ...(effectiveIsChange && originalCount !== undefined ? { originalCount } : {}),
         },
       },
     };
   }),
 
   RegistryHandleBulkDataCartCounter: (payload) => set((state) => {
-    if (payload?.type === 'RESET_CART') return { RegistrycartCounter: {} };
+    if (payload?.type === 'RESET_CART') {
+      const restored = Object.fromEntries(
+        Object.entries(state.RegistrycartCounter)
+          .map(([id, item]) => {
+            if (!item.isChange) return [id, item];
+            // item existed before and was modified → restore original count
+            if (item.originalCount !== undefined) {
+              const { originalCount, ...rest } = item;
+              return [id, { ...rest, count: originalCount, isChange: false }];
+            }
+            // item was newly added → remove it
+            return null;
+          })
+          .filter(Boolean)
+      );
+      return { RegistrycartCounter: restored };
+    }
     if (payload?.type === 'BULK_DATA') {
       return { RegistrycartCounter: { ...state.RegistrycartCounter, ...payload.data } };
     }
