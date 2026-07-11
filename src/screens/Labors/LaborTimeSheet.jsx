@@ -16,6 +16,7 @@ import EditIcon from "../../assets/Images/EditPencil.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
+import Icon from "react-native-vector-icons/Ionicons";
 
 /* =======================================================
     ⭐ ROW COMPONENT (MEMOIZED + RESPONSIVE)
@@ -34,12 +35,13 @@ const Row = memo(
 
     return (
       <View style={styles.row}>
+        {console.log(item,'askldjhkajshdkajsh')}
         {/* WO Number */}
-        {/* <View style={styles.colWO(orientation)}>
+        <View style={styles.colWO(orientation)}>
           <Text style={styles.woText}>
             {item?.work_order_interface_number || item?.work_order_id}
           </Text>
-        </View> */}
+        </View>
 
         {/* Status */}
         <View style={styles.colActivity(orientation)}>
@@ -102,6 +104,11 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
 
+  const [filterPickerVisible, setFilterPickerVisible] = useState(false);
+  const [filterPickerMode, setFilterPickerMode] = useState("time");
+  const [filterDate, setFilterDate] = useState(null);
+  const [filterTime, setFilterTime] = useState(null);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -146,6 +153,25 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     setSelectedType(type);
     setTimePickerVisible(true);
   }, []);
+
+  const openFilterTimePicker = useCallback(() => {
+    setFilterPickerMode("time");
+    setFilterPickerVisible(true);
+  }, []);
+
+  const openFilterDatePicker = useCallback(() => {
+    setFilterPickerMode("date");
+    setFilterPickerVisible(true);
+  }, []);
+
+  const handleFilterConfirm = useCallback((value) => {
+    if (filterPickerMode === "time") {
+      setFilterTime(value);
+    } else {
+      setFilterDate(value);
+    }
+    setFilterPickerVisible(false);
+  }, [filterPickerMode]);
 
   /* -------------------------------------------------
         ⭐ Total Hours Calculation (HH:MM)
@@ -250,26 +276,37 @@ const calculateTotalHours = useCallback(() => {
       {/* Filters */}
       {data.length > 0 && (
         <View style={styles.filterRow}>
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_time}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_time}
-            style={styles.filterBtn}>
-            <Text style={styles.filterText}>Time</Text>
-          </Pressable>
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_today}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_today}
-            style={styles.filterBtn}>
-            <Text style={styles.filterText}>Today</Text>
-          </Pressable>
+          <View style={styles.filterLeftGroup}>
+            <Pressable
+              testID={labor_test_ids.labor_time_filter_time}
+              accessible={true}
+              accessibilityLabel={labor_test_ids.labor_time_filter_time}
+              onPress={openFilterTimePicker}
+              style={styles.filterBtn}>
+              <Text style={styles.filterText}>
+                {filterTime ? moment(filterTime).format("hh:mm A") : "Time"}
+              </Text>
+              <Icon name="chevron-down" size={20} color="#000" style={{ marginLeft: 4 }} />
+            </Pressable>
+            <Pressable
+              testID={labor_test_ids.labor_time_filter_today}
+              accessible={true}
+              accessibilityLabel={labor_test_ids.labor_time_filter_today}
+              onPress={openFilterDatePicker}
+              style={[styles.filterBtn, { marginLeft: 8 }]}>
+              <Text style={styles.filterText}>
+                {filterDate ? moment(filterDate).format("MM/DD/YYYY") : "Today"}
+              </Text>
+              <Icon name="calendar-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
+            </Pressable>
+          </View>
           <Pressable
             testID={labor_test_ids.labor_time_filter_clock_in}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
             style={styles.filterBtn}>
             <Text style={styles.filterText}>Clock In</Text>
+            <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
           </Pressable>
         </View>
       )}
@@ -278,7 +315,7 @@ const calculateTotalHours = useCallback(() => {
       <View style={[styles.tableWrapper, { flex: 1 }]}>
         {data.length > 0 && (
           <View style={styles.headerRow}>
-            {/* <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text> */}
+            <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text>
             <Text style={[styles.headerText, { flex: 2.5 }]}>
               Assignment Status
             </Text>
@@ -325,6 +362,23 @@ const calculateTotalHours = useCallback(() => {
           <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
         </View>
       )}
+
+      {/* Filter Picker (Time / Date) */}
+      <DateTimePickerModal
+        isVisible={filterPickerVisible}
+        mode={filterPickerMode}
+        is24Hour={false}
+        date={
+          filterPickerMode === "time"
+            ? filterTime || new Date()
+            : filterDate || new Date()
+        }
+        onCancel={() => setFilterPickerVisible(false)}
+        onConfirm={handleFilterConfirm}
+        modalPropsIOS={styles.modalPropsIOS}
+        pickerStyleIOS={styles.pickerStyleIOS}
+        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+      />
 
       {/* Time Picker */}
       <DateTimePickerModal
@@ -428,6 +482,11 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
 
+  filterLeftGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
   filterBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -439,7 +498,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
 
-  filterText: { fontSize: 12, fontWeight: "500", color: "#000" },
+  filterText: { fontSize: 14, fontWeight: "500", color: "#000" },
 
   mainView: {
     height: 30,

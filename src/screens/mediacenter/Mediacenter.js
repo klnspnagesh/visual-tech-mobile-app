@@ -18,6 +18,7 @@ import {
   increaseIconSize,
   IconSizes,
   FontsValues,
+  FontsFamily,
 } from '../../utils/Values';
 import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
@@ -27,6 +28,8 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
 import FileIcon from '../../assets/Images/File.svg';
+import TimeLogSvg from '../../assets/Images/TimeLog.svg';
+import DailyTimeLog from '../Labors/DailyTimeLog';
 import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -42,6 +45,7 @@ import AttachmentSectionHeader from '../../components/molecules/AttachmentSectio
 import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
 import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { LABORTIMESHEET } from '../../utils/constants';
 
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
@@ -66,11 +70,13 @@ const Mediacenter = ({ navigation }) => {
   const [memoryBoardNote, setmemoryBoardNote] = useState([]);
   const [galleryAttachments, setgalleryAttachments] = useState([]);
   const [documentView, setdocumentView] = useState([]);
+  const [timeLogData, setTimeLogData] = useState([]);
 
   const [expanded, setExpanded] = useState({
     memory: true,
     gallery: true,
     docs: true,
+    timelog: false,
   });
   const [galleryViewMode, setGalleryViewMode] = useState('grid');
   const [docsViewMode, setDocsViewMode] = useState('grid');
@@ -226,11 +232,68 @@ const Mediacenter = ({ navigation }) => {
     }
   }, []);
 
+  const getDailyTimeLog = useCallback(() => {
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const today = new Date().toISOString().split('T')[0];
+
+    return new Promise((resolve) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT
+            act.work_order_timesheet_id,
+            act.work_order_id,
+            asgn.assignment_id,
+            act.status,
+            act.start_time,
+            act.end_time,
+            act.is_started_workflow,
+            wo.interface_number AS work_order_interface_number,
+            wo.name AS location_name,
+            wf.workflow_name
+          FROM activity act
+          INNER JOIN assignment asgn ON (
+            CAST(asgn.work_order_id AS TEXT) = CAST(act.work_order_id AS TEXT)
+          )
+          LEFT JOIN work_order wo ON (
+            CAST(wo.work_order_id AS TEXT) = CAST(act.work_order_id AS TEXT)
+          )
+          LEFT JOIN work_order_workflow wow ON (
+            act.reference_type = 120 AND
+            CAST(wow.work_order_workflow_id AS TEXT) = CAST(act.reference_id AS TEXT)
+          )
+          LEFT JOIN work_Flows wf ON wf.workflow_id = wow.workflow_id
+          WHERE asgn.technician_code = ?
+          AND asgn.sponsor_id = ?
+          AND date(asgn.scheduled) = date(?)
+          GROUP BY act.work_order_timesheet_id
+          ORDER BY act.work_order_timesheet_id DESC`,
+          [Tech_Id, String(sponsor_id), today],
+          (_, results) => {
+            const rows = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              rows.push(results.rows.item(i));
+            }
+            setTimeLogData(rows);
+            resolve();
+          },
+          (_, error) => {
+            console.error('getDailyTimeLog error:', error);
+            resolve();
+            return false;
+          }
+        );
+      });
+    });
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
+      setExpanded(prev => ({ ...prev, timelog: false }));
       getMemoryInfo();
       getAllAttachments();
-    }, [getMemoryInfo, getAllAttachments])
+      getDailyTimeLog();
+    }, [getMemoryInfo, getAllAttachments, getDailyTimeLog])
   );
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
@@ -260,8 +323,9 @@ const Mediacenter = ({ navigation }) => {
     setRefreshing(true);
     await getMemoryInfo();
     await getAllAttachments();
+    await getDailyTimeLog();
     setRefreshing(false);
-  }, [getMemoryInfo, getAllAttachments]);
+  }, [getMemoryInfo, getAllAttachments, getDailyTimeLog]);
 
   // Fix #5: moved removeItem/onRefresh above renderMemoryItem and added to deps
   const removeItem = useCallback((woId, recentViewId) => {
@@ -415,8 +479,35 @@ const Mediacenter = ({ navigation }) => {
     );
   }, [docsViewMode, docsVisibleItems, docsHasMore, docsShowToggle, docsToggle, THUMB_SIZE, ITEM_SIZE, NavigateToImage, documentView, iconSize]);
 
+  const renderTimeLogItem = useCallback(() => (
+    <View style={{ paddingHorizontal: scale(8), paddingBottom: scale(8) }}>
+      <DailyTimeLog
+        data={timeLogData}
+        showHeader={false}
+        onPressArrow={() => {
+          const first = timeLogData?.[0];
+          navigation.navigate(LABORTIMESHEET, {
+            sono: first?.work_order_id,
+            assignmentId: first?.assignment_id,
+          });
+        }}
+        onPressJob={(group) => {
+          navigation.navigate(LABORTIMESHEET, {
+            sono: group?.work_order_id,
+            assignmentId: group?.entries?.[0]?.assignment_id,
+          });
+        }}
+      />
+    </View>
+  ), [timeLogData, navigation]);
+
   const listData = useMemo(() => {
     const result = [];
+
+    result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg, count: timeLogData?.length });
+    if (expanded.timelog) {
+      result.push({ type: 'timelog', key: 'timelog_content' });
+    }
 
     result.push({ type: 'header', key: 'memory_header', sectionKey: 'memory', title: 'Memory Board', icon: MboardIcon, count: memoryBoardNote?.length });
     if (expanded.memory) {
@@ -436,7 +527,7 @@ const Mediacenter = ({ navigation }) => {
     }
 
     return result;
-  }, [expanded, memoryBoardNote, galleryAttachments, documentView]);
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView, timeLogData]);
 
   const overrideItemLayout = useCallback((layout, item) => {
     if (item.type === 'header') {
@@ -458,9 +549,17 @@ const Mediacenter = ({ navigation }) => {
       const isDocs = item.sectionKey === 'docs';
       const sectionViewMode = isGallery ? galleryViewMode : docsViewMode;
       const setSectionViewMode = isGallery ? setGalleryViewMode : setDocsViewMode;
-      const rightContent = (isGallery || isDocs) && item.count > 0
-        ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
-        : undefined;
+      let rightContent;
+      if ((isGallery || isDocs) && item.count > 0) {
+        rightContent = <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />;
+      } else if (item.sectionKey === 'timelog') {
+        rightContent = (
+          <Pressable style={styles.clockInBtn}>
+            <Text style={styles.clockInText}>Clock In</Text>
+            <Icon name="time-outline" size={20} color={Colors.black} />
+          </Pressable>
+        );
+      }
       return (
         <AttachmentSectionHeader
           onPress={() => toggleSection(item.sectionKey)}
@@ -480,10 +579,12 @@ const Mediacenter = ({ navigation }) => {
         return renderGalleryItem();
       case 'docs':
         return renderDocumentItem();
+      case 'timelog':
+        return renderTimeLogItem();
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem]);
 
   if (loading) {
     return (
@@ -530,5 +631,22 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: scale(4),
     color: 'black',
+  },
+  clockInBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: Colors.white,
+    marginRight: 4,
+  },
+  clockInText: {
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
   },
 });
