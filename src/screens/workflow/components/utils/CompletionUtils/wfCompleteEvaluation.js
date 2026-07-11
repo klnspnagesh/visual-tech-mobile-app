@@ -144,12 +144,14 @@ export const processWorkflowCompletion = async ({
       if (isComplete(autoParentStep.step_complete)) {
         updateStep(autoParentStep.workorder_step_id, { step_complete: 0 });
         await updateStepComplete(autoParentStep.workorder_step_id, true);
-        const parentWfId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
-        const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
-        if (isComplete(parentWfComplete)) {
-          await updateWorkflow(parentWfId, { workflow_complete: 0 });
-          await workflowCmpltStatus(parentWfId, 0);
-        }
+        // Recurse on the parent step itself — it may sit inside its own series
+        // parent, a further wostepsids nesting, or an automation child workflow.
+        // Only the recursive call keeps unchecking the whole way up the chain.
+        await processWorkflowCompletion({
+          specificStep: { ...autoParentStep, step_complete: 0 },
+          sono,
+          assignmentId,
+        });
       }
     } else {
       // Nested step completed — re-evaluate parent automation step
@@ -202,18 +204,19 @@ if (isIncomplete(specificStep.step_complete)) {
     }
 
     // If this workflow is a child automation (e.g. "Time Workflow" inside "3rd step"),
-    // cascade the incomplete up to the parent automation step.
+    // cascade the incomplete up to the parent automation step. Recurse instead of
+    // stopping at one level so any further nesting (series/wostepsids/automation
+    // chains above that step) keeps unchecking all the way up.
     const { stepsById: cascadeStepsById } = useWorkflowDataStore.getState();
     const autoParentForWf = findParentStepOfWorkflow(workflowId, cascadeStepsById);
     if (autoParentForWf && isComplete(autoParentForWf.step_complete)) {
       updateStep(autoParentForWf.workorder_step_id, { step_complete: 0 });
       await updateStepComplete(autoParentForWf.workorder_step_id, true);
-      const parentWfId = MathTruncStringHandler(autoParentForWf.work_order_workflow_id);
-      const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
-      if (isComplete(parentWfComplete)) {
-        await updateWorkflow(parentWfId, { workflow_complete: 0 });
-        await workflowCmpltStatus(parentWfId, 0);
-      }
+      await processWorkflowCompletion({
+        specificStep: { ...autoParentForWf, step_complete: 0 },
+        sono,
+        assignmentId,
+      });
     }
 
     // Since we forced the incomplete cascade, return early.
@@ -319,16 +322,18 @@ export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmen
     // Workflow completed → re-evaluate parent automation step
     await evaluateAutoStepCompletion(autoParentStep, sono, assignmentId);
   } else if ((type === 0 || type === '0') && autoParentStep) {
-    // Workflow unchecked → cascade incomplete up to parent automation step
+    // Workflow unchecked → cascade incomplete up to parent automation step.
+    // Recurse via processWorkflowCompletion so any further nesting above that
+    // step (series parent, another wostepsids level, another automation
+    // workflow) keeps unchecking all the way up instead of stopping here.
     if (isComplete(autoParentStep.step_complete)) {
       updateStep(autoParentStep.workorder_step_id, { step_complete: 0 });
       await updateStepComplete(autoParentStep.workorder_step_id, true);
-      const parentWfId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
-      const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
-      if (isComplete(parentWfComplete)) {
-        await updateWorkflow(parentWfId, { workflow_complete: 0 });
-        await workflowCmpltStatus(parentWfId, 0);
-      }
+      await processWorkflowCompletion({
+        specificStep: { ...autoParentStep, step_complete: 0 },
+        sono,
+        assignmentId,
+      });
     }
   }
 };

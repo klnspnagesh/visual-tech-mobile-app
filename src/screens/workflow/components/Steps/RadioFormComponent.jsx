@@ -13,7 +13,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { getWorkOrderAttachments } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { bulkUpdateUsers, clearWorkflowEquipmentId, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows, insertNestedWOSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
@@ -122,13 +122,53 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
 
   const deleteOldWorkflows = async (directIds, uuidNo, wostepsIds = []) => {
-    const wostepsPromise = wostepsIds.length > 0
+
+    const allWostepsIds = new Set(wostepsIds.map(String));
+    let wostepsQueue = [...wostepsIds.map(String)];
+    while (wostepsQueue.length > 0) {
+      const nextWostepsQueue = [];
+      for (const stepId of wostepsQueue) {
+        const step = await getSpecificWfStepByStepId(sono, 0, stepId);
+        if (!step) { continue; }
+
+        for (const nestedId of (step.wostepsids || [])) {
+          const nestedStr = String(nestedId);
+          if (!allWostepsIds.has(nestedStr)) {
+            allWostepsIds.add(nestedStr);
+            nextWostepsQueue.push(nestedStr);
+          }
+        }
+
+
+        if (step.workflow_step_id) {
+          const templateNestedIds = await getReferencedTemplateStepIds(step.workflow_step_id);
+          if (templateNestedIds.length > 0) {
+            const instanceIds = await getWoInstanceStepIdsByTemplateIds(sono, templateNestedIds);
+            for (const instId of instanceIds) {
+              const instStr = String(instId);
+              if (!allWostepsIds.has(instStr)) {
+                allWostepsIds.add(instStr);
+                nextWostepsQueue.push(instStr);
+              }
+            }
+          }
+        }
+      }
+      wostepsQueue = nextWostepsQueue;
+    }
+    const allWostepsIdsArr = [...allWostepsIds];
+
+    const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
-          deleteAttachmentsBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step, sono),
-          deleteWorkOrderStepsByIds(wostepsIds),
+          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
+          deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
+          deleteWorkOrderStepsByIds(allWostepsIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
+
+    if (allWostepsIdsArr.length > 0) {
+      useWorkflowDataStore.getState().removeStepsByIds(allWostepsIdsArr);
+    }
 
     const hasDirectIds = directIds && directIds.length > 0;
     if (!hasDirectIds) {

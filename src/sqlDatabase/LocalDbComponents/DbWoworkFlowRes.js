@@ -172,6 +172,75 @@ export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, st
   }
 };
 
+
+export const getReferencedTemplateStepIds = async (workflowStepId) => {
+  if (!workflowStepId) { return []; }
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT response_workflow_id FROM workflow_step_choice
+           WHERE workflow_step_id = ? AND sponsor_id = ?`,
+          [MathTruncStringHandler(workflowStepId), Number(loggedInSponsor)],
+          (_tx, RES) => {
+            const nestedTemplateIds = new Set();
+            for (let i = 0; i < RES.rows.length; i++) {
+              try {
+                const refObjects = JSON.parse(RES.rows.item(i).response_workflow_id);
+                if (!Array.isArray(refObjects)) { continue; }
+                for (const ref of refObjects) {
+                  if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                    for (const id of ref.reference_ids) { nestedTemplateIds.add(Number(id)); }
+                  }
+                }
+              } catch {
+                // unparseable response_workflow_id — skip
+              }
+            }
+            resolve([...nestedTemplateIds]);
+          },
+          (_tx, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const getWoInstanceStepIdsByTemplateIds = async (sono, templateStepIds) => {
+  if (!templateStepIds || templateStepIds.length === 0) { return []; }
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const ph = templateStepIds.map(() => '?').join(',');
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT work_order_workflow_step_id FROM work_order_workflow_step
+           WHERE work_order_id = ? AND sponsor_id = ? AND workflow_step_id IN (${ph})`,
+          [
+            MathTruncStringHandler(sono),
+            Number(loggedInSponsor),
+            ...templateStepIds.map(id => MathTruncStringHandler(id)),
+          ],
+          (_tx, RES) => {
+            const result = [];
+            for (let i = 0; i < RES.rows.length; i++) {
+              result.push(RES.rows.item(i).work_order_workflow_step_id);
+            }
+            resolve(result);
+          },
+          (_tx, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export const getwoworkflowstepNon = async (
   sono,
   work_order_workflow_id,
