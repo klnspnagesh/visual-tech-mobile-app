@@ -156,8 +156,8 @@ const handleSerialPartdata = (partNumber, item) => {
 
   const handleDiscard = () => {
     setMessageModalVisible(false);
-    handleBulkDataCartCounter({ type: 'RESET_CART' });
     navigation.goBack();
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
   };
 
 
