@@ -79,7 +79,7 @@ const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => (
     {/* Left — job number + location as blue tappable links */}
     <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
       <Text style={styles.jobNumber}>
-        {group.work_order_interface_number || `#${group.work_order_id}`}
+        #{group.work_order_interface_number || group.work_order_id}
       </Text>
       {!!group.location_name && (
         <Text style={styles.locationName}>{group.location_name}</Text>
@@ -112,6 +112,7 @@ export default function DailyTimeLog({
   onClockIn,
   onPressJob,
   onEdit,
+  onPressArrow,
   showHeader = true,
 }) {
   /* Group flat entries by work_order_id, preserving insertion order */
@@ -163,10 +164,10 @@ export default function DailyTimeLog({
       {/* ── Table ──────────────────────────────────────────── */}
       <View style={styles.tableContainer}>
         {/* Column label */}
-        <View style={styles.tableHeader}>
+        <Pressable style={styles.tableHeader} onPress={onPressArrow} disabled={!onPressArrow}>
           <Text style={styles.tableHeaderText}>Time</Text>
-          <Icon name="arrow-forward" size={16} color={Colors.gray1} />
-        </View>
+          <Icon name="arrow-forward" size={16} color={onPressArrow ? Colors.black : Colors.gray1} />
+        </Pressable>
 
         <FlatList
           data={grouped}
@@ -279,15 +280,17 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   jobNumber: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.LINK,
+    textDecorationLine: 'underline',
     marginBottom: 2,
   },
   locationName: {
-    fontSize: 12,
+    fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.LINK,
+    textDecorationLine: 'underline',
     flexWrap: 'wrap',
   },
 
