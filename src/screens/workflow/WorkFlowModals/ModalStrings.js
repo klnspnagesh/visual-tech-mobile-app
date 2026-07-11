@@ -7,7 +7,7 @@ export const ModalStrings = {
   // Calculate Session Modal
   CALCULATE_SESSION: {
     title: 'Calculate Session',
-    description: `All workflows must be completed before you can Complete Job. Please complete all workflows before finalizing the job.\n\nOne or more workflows are not yet complete. Are you sure you want to calculate the labour lines and complete the job?`,
+    description: `All workflows should be completed before you can Complete the work order. Please complete all workflows before finalizing the work order.\n\nOne or more workflows are not yet complete. Are you sure you want to calculate the labour lines and complete the work order?`,
   },
 
 };
