@@ -266,7 +266,7 @@ export default function WorkflowModalHost({
         LunchStatus: "",
       };
       const changeFun = await statusChangeApi(apiObj);
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       await updateStatusForWorkOrderAndAssignment(
         sono,
         changeFun?.workorderstatus,
@@ -320,7 +320,7 @@ const handleLunchStatusPush = async (status) => {
 
     const changeFun = await statusChangeApi(reqBody);
 
-    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity);
+    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
 
     if (changeFun?.assignment) {
       await insertAssignments([changeFun.assignment]);
@@ -385,8 +385,8 @@ const handleLunchStatusPush = async (status) => {
 
       const changeStartFun = await statusChangeApi(startReqBody);
 
-      if (changeStartFun?.activity) {
-        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.activity);
+      if (changeStartFun?.activity_line) {
+        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.activity_line);
       }
 
       await updateStatusForWorkOrderAndAssignment(
@@ -396,7 +396,7 @@ const handleLunchStatusPush = async (status) => {
         lunchChangeFun?.assignment?.assignment_id || 0
       );
 
-      setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.activity?.status?.toUpperCase()] || '');
+      setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.activity_line?.status?.toUpperCase()] || '');
     }
   } catch (err) {
     console.error('handleLunchStatusPush failed:', err);
