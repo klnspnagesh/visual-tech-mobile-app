@@ -6,17 +6,17 @@ export const localdbTimeSheet = async (woId) => {
   const allRecords = await getTimeSheetService(woId);
   //  if (!allRecords) return;
   try {
+    // Handle timesheet table
+    if (allRecords?.timesheet?.objects) {
+      allRecords.timesheet.objects.forEach(async (item) => {
+        await insertOrUpdateTimeSheetFromStatusChange(item, 'timesheet');
+      });
+    }
+
     // Handle activity_line table
     if (allRecords?.activity_line?.objects) {
       allRecords.activity_line.objects.forEach(async (item) => {
         await insertOrUpdateTimeSheetFromStatusChange(item, 'activity_line');
-      });
-    }
-
-    // Handle workflow_activity table
-    if (allRecords?.workflow_activity?.objects) {
-      allRecords.workflow_activity.objects.forEach(async (item) => {
-        await insertOrUpdateTimeSheetFromStatusChange(item, 'workflow_activity');
       });
     }
   } catch (error) {
@@ -24,19 +24,19 @@ export const localdbTimeSheet = async (woId) => {
   }
 };
 
-export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'activity_line') => {
-  const primaryKey = tableName === 'workflow_activity' ? 'workflow_activity_id' : 'work_order_timesheet_id';
+export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'timesheet') => {
+  const primaryKey = tableName === 'activity_line' ? 'workflow_activity_id' : 'work_order_timesheet_id';
   const primaryKeyValue = item[primaryKey];
 
   if (!primaryKeyValue) return;
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      if (tableName === 'activity_line') {
-        // activity_line: no is_started_workflow field
+      if (tableName === 'timesheet') {
+        // timesheet: no is_started_workflow field
         tx.executeSql(
           `
-          INSERT INTO activity_line (
+          INSERT INTO timesheet (
             work_order_timesheet_id,
             assignment_id,
             work_order_id,
@@ -96,11 +96,11 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             return false;
           }
         );
-      } else if (tableName === 'workflow_activity') {
-        // workflow_activity: includes is_started_workflow
+      } else if (tableName === 'activity_line') {
+        // activity_line: includes is_started_workflow
         tx.executeSql(
           `
-          INSERT INTO workflow_activity (
+          INSERT INTO activity_line (
             workflow_activity_id,
             work_order_workflow_id,
             work_order_id,
@@ -161,35 +161,35 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
 export const upsertTimeSheet = async (responseData) => {
   // Handle nested structures from API response or direct data
   let data = responseData;
-  let tableName = 'activity_line';
+  let tableName = 'timesheet';
 
+  // If timesheet exists in the response, use it
+  if (responseData?.timesheet) {
+    data = responseData.timesheet;
+    tableName = 'timesheet';
+  }
   // If activity_line exists in the response, use it
-  if (responseData?.activity_line) {
+  else if (responseData?.activity_line) {
     data = responseData.activity_line;
     tableName = 'activity_line';
   }
-  // If workflow_activity exists in the response, use it
-  else if (responseData?.workflow_activity) {
-    data = responseData.workflow_activity;
-    tableName = 'workflow_activity';
-  }
   // Otherwise auto-detect based on presence of primary key
   else if (responseData?.workflow_activity_id) {
-    tableName = 'workflow_activity';
+    tableName = 'activity_line';
   }
 
-  const primaryKey = tableName === 'workflow_activity' ? 'workflow_activity_id' : 'work_order_timesheet_id';
+  const primaryKey = tableName === 'activity_line' ? 'workflow_activity_id' : 'work_order_timesheet_id';
   const primaryKeyValue = data[primaryKey];
 
   if (!primaryKeyValue) return;
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      if (tableName === 'activity_line') {
-        // activity_line: no is_started_workflow field
+      if (tableName === 'timesheet') {
+        // timesheet: no is_started_workflow field
         tx.executeSql(
           `
-          INSERT INTO activity_line (
+          INSERT INTO timesheet (
             work_order_timesheet_id,
             assignment_id,
             work_order_id,
@@ -249,10 +249,10 @@ export const upsertTimeSheet = async (responseData) => {
             return false;
           }
         );
-      } else if (tableName === 'workflow_activity') {
-        // workflow_activity: includes is_started_workflow
+      } else if (tableName === 'activity_line') {
+        // activity_line: includes is_started_workflow
         const deactivateOthersQuery = `
-          UPDATE workflow_activity
+          UPDATE activity_line
           SET is_started_workflow = 0
           WHERE reference_id != ?
         `;
@@ -267,7 +267,7 @@ export const upsertTimeSheet = async (responseData) => {
 
         tx.executeSql(
           `
-          INSERT INTO workflow_activity (
+          INSERT INTO activity_line (
             workflow_activity_id,
             work_order_workflow_id,
             work_order_id,

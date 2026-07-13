@@ -102,7 +102,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
     db.transaction(tx => {
       tx.executeSql(
         `SELECT *
-         FROM activity_line
+         FROM timesheet
          WHERE work_order_id = ? and assignment_id = ?
          ORDER BY work_order_timesheet_id DESC`,
         [sono, assignmentId],
@@ -147,7 +147,7 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
     db.transaction(tx => {
       tx.executeSql(
         `SELECT is_started_workflow
-          FROM workflow_activity
+          FROM activity_line
           WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
@@ -323,7 +323,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
       tx.executeSql(
         `
         SELECT status
-        FROM activity_line
+        FROM timesheet
         WHERE (reference_type != 120)
           AND assignment_id = ?
           AND work_order_id = ?
@@ -360,7 +360,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
               t.work_order_id,
               a.interface_number AS assignment_interface_number,
               wo.customer_id AS customer_id
-            FROM   activity_line t
+            FROM   timesheet t
             LEFT JOIN assignment a
               ON a.assignment_id = t.assignment_id
              AND a.work_order_id = t.work_order_id
@@ -369,7 +369,7 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
             WHERE t.reference_type != 120
               AND t.work_order_timesheet_id = (
                 SELECT MAX(t2.work_order_timesheet_id)
-                FROM activity_line t2
+                FROM timesheet t2
                 WHERE t2.reference_type != 120
                   AND t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id
