@@ -184,8 +184,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           if (!res) {
             throw new Error('No response from status change API');
           }
-          if (res?.activity_line) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
+          if (res?.timesheet) {
+            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
           }
           if (res?.assignment) {
             await insertAssignments(
@@ -246,7 +246,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code);
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
           if (closestOpenAssignment) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,

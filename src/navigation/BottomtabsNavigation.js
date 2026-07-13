@@ -127,7 +127,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         socketData = await SocketChangesFunction(dataBatch);
       }
       socketData && (await saveFlagForSocketRender({flag: true, data}));
-    } else if (data?.[0]?.tableName === 'activity_line') {
+    } else if (data?.[0]?.tableName === 'timesheet') {
      await upsertTimeSheet(data?.[0]?.objects?.[0]);
       await saveFlagForSocketRender({flag: true, data});
     } else {
