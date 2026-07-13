@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, memo } from "react";
+import React, { useEffect, useState, useCallback, memo, useRef } from "react";
 import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
@@ -17,6 +17,8 @@ import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import Icon from "react-native-vector-icons/Ionicons";
+import { EDITLABORTIMESHEET } from "../../utils/constants";
+import LaborTimeSheetTypesModal, { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 
 /* =======================================================
     ⭐ ROW COMPONENT (MEMOIZED + RESPONSIVE)
@@ -109,6 +111,11 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [filterDate, setFilterDate] = useState(null);
   const [filterTime, setFilterTime] = useState(null);
 
+  const [typesModalVisible, setTypesModalVisible] = useState(false);
+  const [selectedFilterType, setSelectedFilterType] = useState("time");
+  const [timeBtnLayout, setTimeBtnLayout] = useState(null);
+  const timeBtnRef = useRef(null);
+
   useEffect(() => {
     fetchData();
   }, []);
@@ -152,11 +159,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
-  }, []);
-
-  const openFilterTimePicker = useCallback(() => {
-    setFilterPickerMode("time");
-    setFilterPickerVisible(true);
   }, []);
 
   const openFilterDatePicker = useCallback(() => {
@@ -269,6 +271,12 @@ const calculateTotalHours = useCallback(() => {
         <View style={styles.headerView}>
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
+
+        <Pressable
+          style={styles.editButtonView}
+          onPress={() => navigation.navigate(EDITLABORTIMESHEET, { item: data[0], sono })}>
+          <EditIcon width={22} height={22} />
+        </Pressable>
       </View>
 
       <View style={styles.borderLine} />
@@ -278,13 +286,19 @@ const calculateTotalHours = useCallback(() => {
         <View style={styles.filterRow}>
           <View style={styles.filterLeftGroup}>
             <Pressable
+              ref={timeBtnRef}
               testID={labor_test_ids.labor_time_filter_time}
               accessible={true}
               accessibilityLabel={labor_test_ids.labor_time_filter_time}
-              onPress={openFilterTimePicker}
+              onPress={() => {
+                timeBtnRef.current?.measureInWindow((x, y, width, height) => {
+                  setTimeBtnLayout({ x, y, width, height });
+                  setTypesModalVisible(true);
+                });
+              }}
               style={styles.filterBtn}>
               <Text style={styles.filterText}>
-                {filterTime ? moment(filterTime).format("hh:mm A") : "Time"}
+                {TYPE_OPTIONS.find((o) => o.key === selectedFilterType)?.label ?? "Time"}
               </Text>
               <Icon name="chevron-down" size={20} color="#000" style={{ marginLeft: 4 }} />
             </Pressable>
@@ -378,6 +392,15 @@ const calculateTotalHours = useCallback(() => {
         modalPropsIOS={styles.modalPropsIOS}
         pickerStyleIOS={styles.pickerStyleIOS}
         pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+      />
+
+      {/* Types Modal */}
+      <LaborTimeSheetTypesModal
+        visible={typesModalVisible}
+        selectedType={selectedFilterType}
+        anchorLayout={timeBtnLayout}
+        onSelect={setSelectedFilterType}
+        onClose={() => setTypesModalVisible(false)}
       />
 
       {/* Time Picker */}
@@ -516,6 +539,12 @@ const styles = StyleSheet.create({
     flex: 0.95,
     justifyContent: "center",
     alignItems: "center",
+  },
+
+  editButtonView: {
+    flex: 0.1,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   headerTextView: {

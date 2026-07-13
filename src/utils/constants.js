@@ -343,6 +343,7 @@ export const CUSTOMER = 'Customer';
 export const CUSTOMERCONTACTS = 'CustomerContacts';
 export const WORKFLOW = 'WorkFlow';
 export const LABORTIMESHEET = 'LABORTIMESHEET';
+export const EDITLABORTIMESHEET = 'EditLabourTimeScreen';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';

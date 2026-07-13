@@ -240,40 +240,22 @@ const Mediacenter = ({ navigation }) => {
     return new Promise((resolve) => {
       db.transaction(tx => {
         tx.executeSql(
-          `SELECT
-            act.work_order_timesheet_id,
-            act.work_order_id,
-            asgn.assignment_id,
-            act.status,
-            act.start_time,
-            act.end_time,
-            act.is_started_workflow,
-            wo.interface_number AS work_order_interface_number,
-            wo.name AS location_name,
-            wf.workflow_name
-          FROM activity act
-          INNER JOIN assignment asgn ON (
-            CAST(asgn.work_order_id AS TEXT) = CAST(act.work_order_id AS TEXT)
-          )
-          LEFT JOIN work_order wo ON (
-            CAST(wo.work_order_id AS TEXT) = CAST(act.work_order_id AS TEXT)
-          )
-          LEFT JOIN work_order_workflow wow ON (
-            act.reference_type = 120 AND
-            CAST(wow.work_order_workflow_id AS TEXT) = CAST(act.reference_id AS TEXT)
-          )
-          LEFT JOIN work_Flows wf ON wf.workflow_id = wow.workflow_id
-          WHERE asgn.technician_code = ?
-          AND asgn.sponsor_id = ?
-          AND date(asgn.scheduled) = date(?)
-          GROUP BY act.work_order_timesheet_id
-          ORDER BY act.work_order_timesheet_id DESC`,
-          [Tech_Id, String(sponsor_id), today],
+          `SELECT al.*, wo.interface_number AS work_order_interface_number, wo.name AS work_order_name,
+                wf.workflow_name
+           FROM timesheet al
+           LEFT JOIN work_order wo ON CAST(wo.work_order_id AS TEXT) = CAST(al.work_order_id AS TEXT)
+           LEFT JOIN work_order_workflow wow
+             ON CAST(al.reference_type AS TEXT) = '101'
+             AND CAST(wow.work_order_workflow_id AS TEXT) = CAST(al.reference_id AS TEXT)
+           LEFT JOIN work_Flows wf ON CAST(wf.workflow_id AS TEXT) = CAST(wow.workflow_id AS TEXT)
+           WHERE al.technician_code=? AND al.sponsor_id=? AND date(al.start_time) = ?`,
+          [Tech_Id, sponsor_id, today],
           (_, results) => {
             const rows = [];
             for (let i = 0; i < results.rows.length; i++) {
               rows.push(results.rows.item(i));
             }
+            console.log(rows,'ajsdhkjshadjasdkjah')
             setTimeLogData(rows);
             resolve();
           },
@@ -504,7 +486,7 @@ const Mediacenter = ({ navigation }) => {
   const listData = useMemo(() => {
     const result = [];
 
-    result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg, count: timeLogData?.length });
+    result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg });
     if (expanded.timelog) {
       result.push({ type: 'timelog', key: 'timelog_content' });
     }

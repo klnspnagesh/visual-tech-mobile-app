@@ -81,8 +81,8 @@ const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => (
       <Text style={styles.jobNumber}>
         #{group.work_order_interface_number || group.work_order_id}
       </Text>
-      {!!group.location_name && (
-        <Text style={styles.locationName}>{group.location_name}</Text>
+      {!!group.work_order_name && (
+        <Text style={styles.workOrderName}>{group.work_order_name}</Text>
       )}
     </Pressable>
 
@@ -124,6 +124,7 @@ export default function DailyTimeLog({
         map.set(key, {
           work_order_id: item.work_order_id,
           work_order_interface_number: item.work_order_interface_number,
+          work_order_name: item.work_order_name,
           location_name: item.location_name,
           entries: [],
         });
@@ -292,6 +293,13 @@ const styles = StyleSheet.create({
     color: Colors.LINK,
     textDecorationLine: 'underline',
     flexWrap: 'wrap',
+  },
+  workOrderName: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.LINK,
+    flexWrap: 'wrap',
+    marginTop: 2,
   },
 
   /* Entries column (right) */

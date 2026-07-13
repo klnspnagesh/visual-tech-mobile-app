@@ -14,6 +14,7 @@ import {
 import { VERSION } from '@env';
 import {
   ENTERPASSCODE,
+  LABORTIMESHEET,
   RESET_PASSWORD,
   settingsTechName,
   Varaitions,
@@ -50,6 +51,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
@@ -203,11 +205,40 @@ handleIsFromPinManager(true)
               </Text>
             </View>
           )}
+          {/* TIME LOG & CLOCK IN */}
+          <View style={styles.timeLogRow}>
+            <Pressable
+              style={styles.timeLogBtn}
+              // onPress={() => {
+              //   handleModal();
+              //   navigation.navigate(LABORTIMESHEET);
+              // }}
+              >
+              <CustomText
+                txtStyle={styles.timeLogBtnText(fontSize)}
+                text="Time Log"
+              />
+            </Pressable>
+            <Pressable
+              style={styles.timeLogBtn}
+              // onPress={() => {
+              //   handleModal();
+              //   navigation.navigate(LABORTIMESHEET, {clockIn: true});
+              // }}
+              >
+              <CustomText
+                txtStyle={styles.timeLogBtnText(fontSize)}
+                text="Clock In"
+              />
+              <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
+            </Pressable>
+          </View>
+
               <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
-                bounces={false}                    // 🔥 stops overscroll bounce in iOS
-                alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
+                bounces={false}
+                alwaysBounceVertical={false}
               >
           {/* OPTIONS */}
           <Pressable
@@ -448,4 +479,26 @@ const styles = StyleSheet.create({
     left: scale(20),
     right: scale(20),
   },
+  timeLogRow: {
+    flexDirection: 'row',
+    gap: moderateScale(8),
+    marginBottom: moderateScale(8),
+  },
+  timeLogBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: scale(12),
+    padding: scale(6),
+    borderRadius: moderateScale(6),
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    gap: moderateScale(4),
+  },
+  timeLogBtnText: fontSize => ({
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  }),
 });
