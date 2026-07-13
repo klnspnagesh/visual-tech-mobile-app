@@ -43,9 +43,9 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       };
 
       const startChangeFun = await statusChangeApi(startApiBody);
-      if (startChangeFun?.activity) {
+      if (startChangeFun?.activity_line) {
         setLabourStatus({currentLabourStatus: 'STARTED'});
-        await upsertTimeSheet(startChangeFun?.activity);
+        await upsertTimeSheet(startChangeFun);
       }
       await updateStatusForWorkOrderAndAssignment(
         sono,
@@ -68,9 +68,9 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
     };
 
     const linkChangeFun = await statusChangeApi(linkApiBody);
-    if (linkChangeFun?.activity) {
+    if (linkChangeFun?.workflow_activity) {
       setLabourStatus({currentLabourStatus: 'Started' || ''});
-      await upsertTimeSheet(linkChangeFun?.activity);
+      await upsertTimeSheet(linkChangeFun);
     }
     await updateStatusForWorkOrderAndAssignment(
       sono,

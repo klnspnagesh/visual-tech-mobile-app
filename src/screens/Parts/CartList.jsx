@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { SectionList, StyleSheet, Text, View } from 'react-native';
 import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
@@ -27,6 +27,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [deleteItem, setDeleteItem] = useState({});
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
+    const [serialLastUncheckModal, setSerialLastUncheckModal] = useState(false);
+    const pendingSerialUncheckRef = useRef(null);
     
 
     const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter } = useRegistryStore();
@@ -125,16 +127,14 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
 
-    const handleSerialCheck = (item, partNumber, costMethod, _description, whscode) => {
-        const strCostMethod = String(costMethod ?? '');
+    const applySerialCheck = (item, partNumber, strCostMethod, whscode) => {
         const isEnterTotalCost = strCostMethod === "7" && !item.matched;
-
-        if(strCostMethod !== "7" ) {
+        if (strCostMethod !== "7") {
             stateUpdateHandler(item, partNumber);
             cartHandler(item, partNumber, strCostMethod, whscode);
-         serialCheck(item, partNumber);
+            serialCheck(item, partNumber);
         }
-        if(strCostMethod === "7" && !item.matched) {
+        if (strCostMethod === "7" && !item.matched) {
             stateUpdateHandler(item, partNumber);
             RegistrySetCartCounter({
                 lineItemId: partNumber,
@@ -145,15 +145,44 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             });
             serialCheck(item, partNumber, isEnterTotalCost);
         }
-    if(strCostMethod === "7" && item.matched) {
+        if (strCostMethod === "7" && item.matched) {
             stateUpdateHandler(item, partNumber);
-            RegistrySetCartCounter({           lineItemId: partNumber,
-            operation: 'DEC',
-            isChange: true,
-            costMethod: strCostMethod,
-            whscode,
-        });
+            RegistrySetCartCounter({
+                lineItemId: partNumber,
+                operation: 'DEC',
+                isChange: true,
+                costMethod: strCostMethod,
+                whscode,
+            });
             serialCheck(item, partNumber);
+        }
+    };
+
+    const handleSerialCheck = (item, partNumber, costMethod, _description, whscode) => {
+        const strCostMethod = String(costMethod ?? '');
+        const isUnchecking = item.matched === true || item.matched === 1;
+        if (isUnchecking) {
+            const section = data?.find(s => s.line_item_id === partNumber);
+            const checkedCount = (section?.data || []).filter(s => s.matched === true || s.matched === 1).length;
+            if (checkedCount === 1) {
+                pendingSerialUncheckRef.current = section;
+                setSerialLastUncheckModal(true);
+                return;
+            }
+        }
+        applySerialCheck(item, partNumber, strCostMethod, whscode);
+    };
+
+    const onConfirmSerialUncheck = async () => {
+        try {
+            setDeleteLoading(true);
+            await deleteApiCallHandler(pendingSerialUncheckRef.current);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setDeleteLoading(false);
+            pendingSerialUncheckRef.current = null;
+            setSerialLastUncheckModal(false);
         }
     };
 
@@ -416,6 +445,18 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                               closeModal={() => setPartsDeleteModal(false)}
                               handleDeleteItem={onConfirmDeletePart}
                               deleteText={'Are you sure you want to delete the Part?'}
+                              deleteProgress={deleteLoading}
+                              deleteButtonText={Strings.DELETE}
+                              deleteProgressButtonText={Strings.DELETING}
+                              deleteCartLoader={deleteLoading}
+                            />
+                          )}
+            {serialLastUncheckModal && (
+                            <ContactDeleteModal
+                              isDeleteModal={serialLastUncheckModal}
+                              closeModal={() => setSerialLastUncheckModal(false)}
+                              handleDeleteItem={onConfirmSerialUncheck}
+                              deleteText={'Are you sure you want to delete the part?'}
                               deleteProgress={deleteLoading}
                               deleteButtonText={Strings.DELETE}
                               deleteProgressButtonText={Strings.DELETING}

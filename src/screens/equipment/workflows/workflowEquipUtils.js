@@ -66,6 +66,10 @@ export const deleteWorkflowEquipFun = async (
   sono,
   assignmentId
 ) => {
+  if (equipId == null || equipId == 0 || woWfId == null) {
+    console.warn('deleteWorkflowEquipFun called with missing equipId or woWfId');
+    return;
+  }
   const stepsById = useWorkflowDataStore.getState().stepsById;
   const equip_Id = MathTruncStringHandler(equipId);
   const workflowSteps = await getWorkflowStepsForEquipment(equipId, woWfId, sono);
@@ -114,6 +118,10 @@ export const deleteWfEquipFun = async (
   woWfId,
   sono,
 ) => {
+  if (equipId == null || equipId == 0 || woWfId == null) {
+    console.warn('deleteWfEquipFun called with missing equipId or woWfId');
+    return;
+  }
   const equip_Id = MathTruncStringHandler(equipId);
   updateWorkflowArray(
     woWfId,

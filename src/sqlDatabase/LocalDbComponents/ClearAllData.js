@@ -44,6 +44,8 @@ export const clearAllTableData = async () => {
           tx.executeSql(`DELETE FROM ${table}`),
         );
         await Promise.all(deletes);
+        //as transaction_id is auto incremented i want to remove the previous data
+        await tx.executeSql(`DELETE FROM sqlite_sequence WHERE name = 'Transactions'`);
       });
     } catch (err) { }
   };

@@ -7,9 +7,13 @@ import {
   StyleSheet,
 } from 'react-native';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
+import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { increaseIconSize, FontsFamily, increaseFontSize, FontsValues } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
+import DynamicButton from '../../../components/DynamicButton';
+import { ModalActions } from './ModalStrings';
 
 const GenericActionModal = ({
   modalVisible = false,
@@ -18,9 +22,25 @@ const GenericActionModal = ({
   description = '',
   actions = [],
   onSelectAction,
+  iconMap = {},
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const buttonIconSize = increaseIconSize(20, iconSize);
+
+  const getActionIcon = (action) => {
+    // Priority: action.icon > iconMap[action.key] > default mapping
+    if (action.icon) return action.icon;
+    if (iconMap[action.key]) return iconMap[action.key];
+
+    // Default icon mapping
+    const defaultIconMap = {
+      [ModalActions.CANCEL.key]: CloseRoundIcon,
+      [ModalActions.CALCULATE.key]: TimeLogIcon,
+    };
+
+    return defaultIconMap[action.key] || null;
+  };
 
   const handleAction = (actionKey) => {
     onSelectAction?.(actionKey);
@@ -46,6 +66,7 @@ const GenericActionModal = ({
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
+                color={Colors.black}
               />
             </Pressable>
           </View>
@@ -62,15 +83,14 @@ const GenericActionModal = ({
           {/* ===== Footer ===== */}
           <View style={styles.footer}>
             {actions?.map((action) => (
-              <Pressable
+              <DynamicButton
                 key={action.key}
-                style={styles.footerBtn}
+                title={action.label}
                 onPress={() => handleAction(action.key)}
-              >
-                <Text style={styles.footerText}>
-                  {action.label}
-                </Text>
-              </Pressable>
+                style={styles.footerBtn}
+                Icon={getActionIcon(action)}
+                btnSizeValue={buttonIconSize}
+              />
             ))}
           </View>
         </View>
@@ -102,14 +122,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    marginTop: 6,
+    // paddingVertical: 6,
+    // borderBottomWidth: 1,
     borderColor: '#ddd',
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: FontsValues.MEDIUM,
     color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
     flex: 1,
   },
 
@@ -119,9 +140,11 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   description: {
-    fontSize: 14,
+    fontSize: 12,
     lineHeight: 20,
     color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontWeight: '400',
   },
 
   /* Footer */
@@ -131,17 +154,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     gap: 10,
-    borderTopWidth: 1,
+    // borderTopWidth: 1,
     borderColor: '#ddd',
   },
   footerBtn: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 6,
-    backgroundColor: '#2F80ED',
+    // backgroundColor: '#2F80ED',
     minWidth: 90,
     alignItems: 'center',
     justifyContent: 'center',
+    elevation: 2,
   },
   footerText: {
     fontSize: 14,
