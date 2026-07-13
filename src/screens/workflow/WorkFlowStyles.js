@@ -548,8 +548,7 @@ export const WorkFlowStyles = StyleSheet.create({
   }),
   attachmentView: {
     // marginTop: 5,
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: "center",
+    width: '100%',
   },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
