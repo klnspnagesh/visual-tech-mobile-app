@@ -17,16 +17,20 @@ import { ModalActions } from './ModalStrings';
 
 const GenericActionModal = ({
   modalVisible = false,
-  handleModal,
   title = '',
   description = '',
   actions = [],
   onSelectAction,
+  onClose,
+  handleModal,
   iconMap = {},
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
   const buttonIconSize = increaseIconSize(20, iconSize);
+
+  // Support both onClose and handleModal for backward compatibility
+  const closeHandler = onClose || handleModal;
 
   const getActionIcon = (action) => {
     // Priority: action.icon > iconMap[action.key] > default mapping
@@ -44,7 +48,10 @@ const GenericActionModal = ({
 
   const handleAction = (actionKey) => {
     onSelectAction?.(actionKey);
-    handleModal?.();
+  };
+
+  const handleClose = () => {
+    closeHandler?.();
   };
 
   return (
@@ -52,7 +59,7 @@ const GenericActionModal = ({
       visible={modalVisible}
       transparent
       animationType="fade"
-      onRequestClose={handleModal}
+      onRequestClose={handleClose}
       supportedOrientations={['portrait', 'landscape']}
     >
       <View style={styles.overlay}>
@@ -62,7 +69,7 @@ const GenericActionModal = ({
             <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
               {title}
             </Text>
-            <Pressable onPress={handleModal} hitSlop={10}>
+            <Pressable onPress={handleClose} hitSlop={10}>
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}

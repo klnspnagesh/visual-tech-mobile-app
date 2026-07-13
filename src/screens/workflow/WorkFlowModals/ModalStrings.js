@@ -18,5 +18,6 @@ export const ModalActions = {
   CONFIRM: { key: 'CONFIRM', label: 'Confirm' },
   SUSPEND: { key: 'SUSPEND', label: 'Suspend' },
   DONE: { key: 'DONE', label: 'Done' },
+  REOPEN: { key: 'REOPEN', label: 'Reopen' },
   // Add more actions as needed
 };
