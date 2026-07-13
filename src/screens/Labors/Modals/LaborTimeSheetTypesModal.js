@@ -15,7 +15,7 @@ export const TYPE_OPTIONS = [
   { key: "time", label: "Time" },
   { key: "work_order", label: "Work Order #" },
   { key: "activities", label: "Activities" },
-  { key: "workflow", label: "Work Order Workflow" },
+  // { key: "workflow", label: "Work Order Workflow" },
 ];
 
 const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelect, onClose }) => {

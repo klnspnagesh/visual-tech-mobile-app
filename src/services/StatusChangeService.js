@@ -95,15 +95,15 @@ export const createActivityLine = async (workOrderId, status, workOrderWorkflowI
   }
 };
 
-export const getActivityLines = async () => {
+export const getActivityLines = async (payload) => {
   
   const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   console.log(currentTechCode,sponsor_id,'uerhgreiugfbhrujrw')
-  const payload = {
-    TechnicianCode: String(currentTechCode),
-    SponsorId: sponsor_id
-  }
+  // const payload = {
+  //   TechnicianCode: String(currentTechCode),
+  //   SponsorId: sponsor_id
+  // }
   try {
 
       const response = await fetch(

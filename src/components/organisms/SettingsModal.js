@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import {
 } from '../../utils/constants';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
+import ClockOutReasonModal from './ClockOutReasonModal';
 import {
   FontsFamily,
   FontsValues,
@@ -53,6 +54,7 @@ import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
+import Toast from '../../utils/Toast';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -96,6 +98,51 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const reportBugFun = () => {
      handleModal();
     navigation.navigate(Strings.REPORTABUG);
+  };
+
+  const [isClockedIn, setIsClockedIn] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (isClockedIn) {
+      timerRef.current = setInterval(() => setElapsedSeconds(s => s + 1), 1000);
+    } else {
+      clearInterval(timerRef.current);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [isClockedIn]);
+
+  const showToast = msg => {
+    setToastMessage(msg);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2500);
+  };
+
+  const formatTime = secs => {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const handleClockIn = () => {
+    setElapsedSeconds(0);
+    setIsClockedIn(true);
+    showToast('Clock started');
+  };
+
+  const [clockOutReasonVisible, setClockOutReasonVisible] = useState(false);
+
+  const handleClockOut = () => {
+    setClockOutReasonVisible(true);
+  };
+
+  const doClockOut = () => {
+    setClockOutReasonVisible(false);
+    setIsClockedIn(false);
+    showToast('Clock Out time has been recorded.');
   };
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -221,19 +268,37 @@ handleIsFromPinManager(true)
                 text="Time Log"
               />
             </Pressable>
-            <Pressable
-              style={styles.timeLogBtn}
-              // onPress={() => {
-              //   handleModal();
-              //   navigation.navigate(LABORTIMESHEET, {clockIn: true});
-              // }}
-              >
-              <CustomText
-                txtStyle={styles.timeLogBtnText(fontSize)}
-                text="Clock In"
-              />
-              <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
-            </Pressable>
+            {/* {isClockedIn ? (
+              <>
+                <Pressable style={styles.timeLogBtn} onPress={handleClockOut}>
+                  <CustomText
+                    txtStyle={styles.timeLogBtnText(fontSize)}
+                    text="Clock Out"
+                  />
+                  <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
+                  <CustomText
+                    txtStyle={styles.timeLogBtnText(fontSize)}
+                    text={formatTime(elapsedSeconds)}
+                  />
+                </Pressable>
+                <Pressable
+                  style={styles.timeLogBtn}
+                  onPress={() => {
+                    handleModal();
+                    navigation.navigate(LABORTIMESHEET);
+                  }}>
+                  <Icon name="calendar-outline" size={moderateScale(16)} color={Colors.black3} />
+                </Pressable>
+              </>
+            ) : (
+              <Pressable style={styles.timeLogBtn} onPress={handleClockIn}>
+                <CustomText
+                  txtStyle={styles.timeLogBtnText(fontSize)}
+                  text="Clock In"
+                />
+                <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
+              </Pressable>
+            )} */}
           </View>
 
               <ScrollView
@@ -375,6 +440,8 @@ handleIsFromPinManager(true)
     </View>
   </TouchableWithoutFeedback>
 
+  <Toast visible={toastVisible} message={toastMessage} />
+
   {/* MODALS */}
   <TextManagerModal
     handlePswdModal={() => setTextManagerModal(false)}
@@ -399,6 +466,11 @@ handleIsFromPinManager(true)
       visible={logoutModal}
     />
   )}
+  <ClockOutReasonModal
+    visible={clockOutReasonVisible}
+    onSkip={doClockOut}
+    onSubmit={doClockOut}
+  />
 </Modal>
     </>
   );
