@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useCallback, memo, useRef } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { FlashList } from "@shopify/flash-list";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
 import {
   fetchLabourTimeSheetFromdb,
+  getActivityLines,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
@@ -13,12 +15,16 @@ import { FontsFamily } from "../../utils/Values";
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
 import EditIcon from "../../assets/Images/EditPencil.svg";
+import SaveIcon from "../../assets/Images/save.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import Icon from "react-native-vector-icons/Ionicons";
 import { EDITLABORTIMESHEET } from "../../utils/constants";
 import LaborTimeSheetTypesModal, { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
+import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import Loader from "../../utils/Loader";
+import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 
 /* =======================================================
     ⭐ ROW COMPONENT (MEMOIZED + RESPONSIVE)
@@ -43,11 +49,14 @@ const Row = memo(
           <Text style={styles.woText}>
             {item?.work_order_interface_number || item?.work_order_id}
           </Text>
+          <Text style={styles.woText}>
+            {item?.work_order_name || ''}
+          </Text>
         </View>
 
         {/* Status */}
         <View style={styles.colActivity(orientation)}>
-          <Text style={styles.activityText}>{item?.status}</Text>
+          <Text style={styles.activityText}>{item?.assignment_status || item?.status}</Text>
         </View>
 
         {/* Start Time */}
@@ -55,11 +64,11 @@ const Row = memo(
         testID={labor_test_ids.labor_time_sheet_start_time}
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
-          // onPress={() => onEdit(item, "START")}
+           onPress={() => onEdit(item, "START")}
           style={styles.timeCol}
         > {item?.start_time ? (
           <>
-             <EditIcon width={14} height={14} />
+             {/* <EditIcon width={14} height={14} /> */}
           <Text style={styles.timeText}>{formatTo12Hour(item?.start_time)}</Text></>
         ): (
             <Text style={styles.timeText}>---</Text>
@@ -71,12 +80,12 @@ const Row = memo(
          testID={labor_test_ids.labor_time_sheet_end_time}
          accessible={true}
          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
-          // onPress={() => onEdit(item, "END")}
+          onPress={() => onEdit(item, "END")}
           style={[styles.timeCol, { marginLeft: 10 }]}
         >
           {item?.end_time ? (
             <>
-              <EditIcon width={14} height={14} />
+              {/* <EditIcon width={14} height={14} /> */}
               <Text style={styles.timeText}>{formatTo12Hour(item?.end_time)}</Text>
             </>
           ) : (
@@ -100,7 +109,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const orientation = HandleModeChange();
 
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -123,8 +132,17 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
-      setData(res || []);
+      const network = await InternetConnectionCheck();
+      let res = [];
+      if (network) {
+        res = await getActivityLines();
+      } else {
+        res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
+      }
+      setData(res);
+      setLoading(false);
+    } catch (err) {
+
     } finally {
       setLoading(false);
     }
@@ -274,8 +292,10 @@ const calculateTotalHours = useCallback(() => {
 
         <Pressable
           style={styles.editButtonView}
-          onPress={() => navigation.navigate(EDITLABORTIMESHEET, { item: data[0], sono })}>
-          <EditIcon width={22} height={22} />
+          // onPress={() => navigation.navigate(EDITLABORTIMESHEET, { item: data[0], sono })}
+          >
+          <SaveIcon width={22} height={22} />
+          {/* <EditIcon width={22} height={22} /> */}
         </Pressable>
       </View>
 
@@ -314,59 +334,62 @@ const calculateTotalHours = useCallback(() => {
               <Icon name="calendar-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
             </Pressable>
           </View>
-          <Pressable
+          {/* <Pressable
             testID={labor_test_ids.labor_time_filter_clock_in}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
             style={styles.filterBtn}>
             <Text style={styles.filterText}>Clock In</Text>
             <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
-          </Pressable>
+          </Pressable> */}
         </View>
       )}
 
       {/* Table */}
       <View style={[styles.tableWrapper, { flex: 1 }]}>
-        {data.length > 0 && (
-          <View style={styles.headerRow}>
-            <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text>
-            <Text style={[styles.headerText, { flex: 2.5 }]}>
-              Assignment Status
-            </Text>
-
-            <View style={styles.timeHeaderCol}>
-              <Text style={styles.headerText}>Start</Text>
-            </View>
-
-            <View style={[styles.timeHeaderCol, { marginLeft: 10 }]}>
-              <Text style={styles.headerText}>End</Text>
-            </View>
+        {loading ? (
+          <View style={WorkFlowStyles.loaderStyle}>
+            <Loader />
           </View>
-        )}
+        ) : (
+          <>
+            {data.length > 0 && (
+              <View style={styles.headerRow}>
+                <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text>
+                <Text style={[styles.headerText, { flex: 2.5 }]}>
+                  Assignment Status
+                </Text>
 
-        <View style={styles.card}>
-          <FlatList
-            data={data}
-            keyExtractor={(item) =>
-              item?.work_order_timesheet_id?.toString()
-            }
-            renderItem={renderItem}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            ListEmptyComponent={
-              !loading && (
-                <View style={styles.emptyView}>
-                  <Text style={styles.emptyText}>No data found</Text>
+                <View style={styles.timeHeaderCol}>
+                  <Text style={styles.headerText}>Start</Text>
                 </View>
-              )
-            }
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-            initialNumToRender={12}
-            maxToRenderPerBatch={15}
-            windowSize={10}
-            removeClippedSubviews={true}
-          />
-        </View>
+
+                <View style={[styles.timeHeaderCol, { marginLeft: 10 }]}>
+                  <Text style={styles.headerText}>End</Text>
+                </View>
+              </View>
+            )}
+
+            <View style={[styles.card, { flex: 1 }]}>
+              <FlashList
+                data={data}
+                keyExtractor={(item, index) =>
+                  `${item?.work_order_timesheet_id ?? index}-${index}`
+                }
+                renderItem={renderItem}
+                estimatedItemSize={40}
+                ItemSeparatorComponent={() => <View style={styles.separator} />}
+                ListEmptyComponent={
+                  <View style={styles.emptyView}>
+                    <Text style={styles.emptyText}>No data found</Text>
+                  </View>
+                }
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: 20 }}
+              />
+            </View>
+          </>
+        )}
       </View>
 
       {/* ⭐ FLOATING TOTAL HOURS BAR */}
@@ -449,7 +472,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 10,
+    paddingVertical: 6,
     paddingHorizontal: 6,
   },
 
@@ -470,12 +493,12 @@ const styles = StyleSheet.create({
   },
 
   timeCol: {
-    width: 90,
+    width: 70,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#eee",
-    paddingVertical: 4,
+    paddingVertical: 2,
     paddingHorizontal: 8,
     borderRadius: 6,
     backgroundColor: "#fafafa",
@@ -483,7 +506,7 @@ const styles = StyleSheet.create({
   },
 
   timeText: { fontSize: 12, color: "#333",textAlign:'center'},
-  woText: { fontSize: 12, fontWeight: "600", color: "#000" },
+  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7 },
   activityText: { fontSize: 12, color: "#444" },
 
   card: {

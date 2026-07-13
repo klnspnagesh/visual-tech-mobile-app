@@ -95,6 +95,41 @@ export const createActivityLine = async (workOrderId, status, workOrderWorkflowI
   }
 };
 
+export const getActivityLines = async () => {
+  
+  const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  console.log(currentTechCode,sponsor_id,'uerhgreiugfbhrujrw')
+  const payload = {
+    TechnicianCode: String(currentTechCode),
+    SponsorId: sponsor_id
+  }
+  try {
+
+      const response = await fetch(
+         Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Get`,
+        {
+          method: APIMETHODS.POST,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+      console.log(response,'urhguhrgjrehjgjer')
+      if (!response.ok) {
+        throw new Error('Failed to fetch timeshet');
+      }
+      const resJson = await response.json();
+      console.log(resJson,'uergubejbherer')
+      return resJson?.data;
+
+  } catch (error) {
+    throw error;
+  }
+};
 
 
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {

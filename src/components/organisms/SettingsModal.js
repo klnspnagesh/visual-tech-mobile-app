@@ -209,10 +209,12 @@ handleIsFromPinManager(true)
           <View style={styles.timeLogRow}>
             <Pressable
               style={styles.timeLogBtn}
-              // onPress={() => {
-              //   handleModal();
-              //   navigation.navigate(LABORTIMESHEET);
-              // }}
+              onPress={() => {
+                handleModal();
+                navigation.navigate(LABORTIMESHEET,{
+                  sono: 0
+                });
+              }}
               >
               <CustomText
                 txtStyle={styles.timeLogBtnText(fontSize)}

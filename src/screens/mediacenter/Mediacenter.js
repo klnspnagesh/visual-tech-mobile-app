@@ -46,6 +46,8 @@ import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
 import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { LABORTIMESHEET } from '../../utils/constants';
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { getActivityLines } from '../../services/StatusChangeService';
 
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
@@ -232,41 +234,48 @@ const Mediacenter = ({ navigation }) => {
     }
   }, []);
 
-  const getDailyTimeLog = useCallback(() => {
+  const getDailyTimeLog = useCallback(async () => {
+    const network = await InternetConnectionCheck();
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const today = new Date().toISOString().split('T')[0];
-
-    return new Promise((resolve) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT al.*, wo.interface_number AS work_order_interface_number, wo.name AS work_order_name,
-                wf.workflow_name
-           FROM timesheet al
-           LEFT JOIN work_order wo ON CAST(wo.work_order_id AS TEXT) = CAST(al.work_order_id AS TEXT)
-           LEFT JOIN work_order_workflow wow
-             ON CAST(al.reference_type AS TEXT) = '101'
-             AND CAST(wow.work_order_workflow_id AS TEXT) = CAST(al.reference_id AS TEXT)
-           LEFT JOIN work_Flows wf ON CAST(wf.workflow_id AS TEXT) = CAST(wow.workflow_id AS TEXT)
-           WHERE al.technician_code=? AND al.sponsor_id=? AND date(al.start_time) = ?`,
-          [Tech_Id, sponsor_id, today],
-          (_, results) => {
-            const rows = [];
-            for (let i = 0; i < results.rows.length; i++) {
-              rows.push(results.rows.item(i));
+    let res = [];
+    if (network) {
+      res = await getActivityLines();
+      setTimeLogData(res)
+      return;
+    } else {
+      return new Promise((resolve) => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT al.*, wo.interface_number AS work_order_interface_number, wo.name AS work_order_name,
+                  wf.workflow_name
+             FROM timesheet al
+             LEFT JOIN work_order wo ON CAST(wo.work_order_id AS TEXT) = CAST(al.work_order_id AS TEXT)
+             LEFT JOIN work_order_workflow wow
+               ON CAST(al.reference_type AS TEXT) = '101'
+               AND CAST(wow.work_order_workflow_id AS TEXT) = CAST(al.reference_id AS TEXT)
+             LEFT JOIN work_Flows wf ON CAST(wf.workflow_id AS TEXT) = CAST(wow.workflow_id AS TEXT)
+             WHERE al.technician_code=? AND al.sponsor_id=? AND date(al.start_time) = ?`,
+            [Tech_Id, sponsor_id, today],
+            (_, results) => {
+              const rows = [];
+              for (let i = 0; i < results.rows.length; i++) {
+                rows.push(results.rows.item(i));
+              }
+              console.log(rows,'ajsdhkjshadjasdkjah')
+              setTimeLogData(rows);
+              resolve();
+            },
+            (_, error) => {
+              console.error('getDailyTimeLog error:', error);
+              resolve();
+              return false;
             }
-            console.log(rows,'ajsdhkjshadjasdkjah')
-            setTimeLogData(rows);
-            resolve();
-          },
-          (_, error) => {
-            console.error('getDailyTimeLog error:', error);
-            resolve();
-            return false;
-          }
-        );
+          );
+        });
       });
-    });
+    }
   }, []);
 
   useFocusEffect(
