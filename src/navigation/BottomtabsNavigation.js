@@ -127,8 +127,17 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         socketData = await SocketChangesFunction(dataBatch);
       }
       socketData && (await saveFlagForSocketRender({flag: true, data}));
-    } else if (data?.[0]?.tableName === 'timesheet') {
-     await upsertTimeSheet(data?.[0]?.objects?.[0]);
+    } else if (data?.[0]?.tableName === 'timesheet' || data?.[0]?.tableName === 'activity_line') {
+      const socketBatch = data?.[0];
+      const tableName = socketBatch?.tableName;
+      const objects = socketBatch?.objects || [];
+
+      // Process each object in the batch
+      for (const obj of objects) {
+        await upsertTimeSheet({
+          [tableName]: obj, // Wrap in the expected structure
+        });
+      }
       await saveFlagForSocketRender({flag: true, data});
     } else {
       await SocketChangesFunction(data, saveFlagForSocketRender);

@@ -183,7 +183,7 @@ export const getIsStartedWfByWoWfId = async (work_order_id, woWfId, assignmentId
       tx.executeSql(
         `SELECT is_started_workflow
           FROM activity_line
-          WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY work_order_timesheet_id DESC LIMIT 1`,
+          WHERE work_order_workflow_id = ? AND assignment_id = ? AND work_order_id = ? ORDER BY workflow_activity_id DESC LIMIT 1`,
         [woWfId, assignmentId, work_order_id],
         (_, results) => {
           if (results.rows.length > 0) {
