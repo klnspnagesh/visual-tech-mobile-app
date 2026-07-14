@@ -17,6 +17,8 @@ import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
 import EditIcon from "../../assets/Images/EditPencil.svg";
 import SaveIcon from "../../assets/Images/save.svg";
+import LockIcon from "../../assets/Images/lock_main.svg";
+import UnlockIcon from "../../assets/Images/Unlock_main.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
@@ -187,6 +189,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [typesModalVisible, setTypesModalVisible] = useState(false);
   const [selectedFilterType, setSelectedFilterType] = useState("time");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
+  const [isLocked, setIsLocked] = useState(false);
 
   
   const timeBtnRef = useRef(null);
@@ -626,6 +629,10 @@ console.log(results,'urdhfugbuefgbugef')
         <View style={styles.headerView}>
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
+
+        <Pressable style={styles.editButtonView} onPress={() => setIsLocked(prev => !prev)}>
+          {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
+        </Pressable>
 
         <Pressable style={styles.editButtonView}>
           {hasChanges && <SaveIcon width={22} height={22} />}
