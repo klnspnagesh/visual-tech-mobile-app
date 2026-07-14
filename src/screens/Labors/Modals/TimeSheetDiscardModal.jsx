@@ -57,7 +57,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
                 onPress={onClose}
               />
               <DynamicButton
-                title="Save"
+                title="Discard"
                 Icon={SaveIcon}
                 btnSizeValue={iconSizeValue}
                 onPress={onSave}

@@ -15,6 +15,7 @@ import { FontsFamily } from "../../utils/Values";
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
 import EditIcon from "../../assets/Images/EditPencil.svg";
+import SaveIcon from "../../assets/Images/save.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
@@ -170,6 +171,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -182,7 +184,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const [typesModalVisible, setTypesModalVisible] = useState(false);
-  const [selectedFilterType, setSelectedFilterType] = useState("work_order");
+  const [selectedFilterType, setSelectedFilterType] = useState("time");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
   const timeBtnRef = useRef(null);
 
@@ -213,7 +215,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           payload = {
             TechnicianCode: String(currentTechCode),
             SponsorId: sponsor_id,
-            WorkOrderId: 0,
+            WorkOrderId: sono,
             FromDate: new Date().toISOString(),
             ToDate: new Date().toISOString(),
             // HasActivity: true,
@@ -440,28 +442,154 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     [onEdit, orientation]
   );
 
-  /* ── save edited time ── */
+  /* ── grouping key: same WO + workflow + date, mirrors timeLogSections grouping ── */
+  const getGroupKey = (item) => ({
+    wo: item.work_order_id ?? "unknown",
+    wf: item.work_order_workflow_id ?? item.workflow_name ?? "default",
+    date: item.start_time ? moment(item.start_time).format("M/DD/YY") : "Unknown",
+  });
+
+  const sameGroup = (a, b) => {
+    const ka = getGroupKey(a);
+    const kb = getGroupKey(b);
+    return ka.wo === kb.wo && ka.wf === kb.wf && ka.date === kb.date;
+  };
+
+  /* activity rows may not have a work_order_timesheet_id yet (created lazily), fall back to workflow_activity_id */
+  const getEntryId = (item) => item?.workflow_activity_id;
+
+  /* ── save edited time, cascading the adjacent record so total time is preserved ── */
   const handleTimeConfirm = useCallback(async (time) => {
     try {
-      if (!selectedItem?.work_order_timesheet_id) return;
-      const formattedTime = moment(time).seconds(0).format("DDMMYYYYHHmm");
-      const Apiobj = {
-        work_order_timesheet_id: selectedItem.work_order_timesheet_id,
-        start_time: selectedType === "START" ? formattedTime : null,
-        end_time: selectedType === "END" ? formattedTime : null,
+      console.log(getEntryId(selectedItem),selectedType,'urfhuefuefbgefe')
+      if (!getEntryId(selectedItem)) return;
+console.log('jjjjjjjjjjjjjj')
+      const baseTime = selectedType === "START" ? selectedItem.start_time : selectedItem.end_time;
+      // stored times encode wall-clock time in the UTC fields (see formatTo12Hour/toPickerDate),
+      // so the new value must be built in UTC mode too — building it in local mode and calling
+      // toISOString() would shift the instant by the device's timezone offset.
+      const picked = moment(time);
+      const newMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({
+        hour: picked.hours(),
+        minute: picked.minutes(),
+        second: 0,
+        millisecond: 0,
+      });
+
+      // records in the same WO + workflow + date group, ordered chronologically
+      const groupItems = data
+        .filter((i) => sameGroup(i, selectedItem))
+        .slice()
+        .sort((a, b) => {
+          if (!a.start_time) return 1;
+          if (!b.start_time) return -1;
+          return moment(a.start_time).diff(moment(b.start_time));
+        });
+      const idx = groupItems.findIndex((i) => getEntryId(i) === getEntryId(selectedItem));
+      console.log('CASCADE DEBUG', JSON.stringify({
+        selected: { id: getEntryId(selectedItem), wo: selectedItem.work_order_id, wf: selectedItem.work_order_workflow_id, start: selectedItem.start_time, end: selectedItem.end_time },
+        groupItems: groupItems.map((i) => ({ id: getEntryId(i), wo: i.work_order_id, wf: i.work_order_workflow_id, start: i.start_time, end: i.end_time })),
+        idx,
+      }));
+
+      /* patches keyed by entry id */
+      const patches = new Map();
+      const patch = (id, fields) => patches.set(id, { ...(patches.get(id) || {}), ...fields });
+      const shiftNeighbor = (neighbor, deltaMs) => {
+        if (!neighbor) return;
+        // shift whichever of start/end this neighbor has — an in-progress record (still
+        // running, no end_time yet) still needs its start_time kept contiguous
+        const fields = {};
+        if (neighbor.start_time) fields.start_time = moment(neighbor.start_time).add(deltaMs, "ms").toISOString();
+        if (neighbor.end_time) fields.end_time = moment(neighbor.end_time).add(deltaMs, "ms").toISOString();
+        if (Object.keys(fields).length) patch(getEntryId(neighbor), fields);
       };
-      const res = await updateTimeSheetasync(Apiobj, "TEMP_TOKEN");
-      if (!res) return;
-      await updateStartEndTimeinLocalDb(res);
-      setData((prev) =>
-        prev.map((i) =>
-          i.work_order_timesheet_id === res.work_order_timesheet_id ? { ...i, ...res } : i
-        )
+      // shift every record on one side of idx (exclusive) by the same delta, so each keeps
+      // its own duration while its boundary stays contiguous with the one before/after it
+      const shiftRange = (fromIdx, toIdx, step, deltaMs) => {
+        for (let k = fromIdx; step > 0 ? k <= toIdx : k >= toIdx; k += step) {
+          shiftNeighbor(groupItems[k], deltaMs);
+        }
+      };
+
+      if (idx === -1) {
+        // selected item couldn't be located in its own group — apply the direct edit only
+        patch(getEntryId(selectedItem), {
+          [selectedType === "START" ? "start_time" : "end_time"]: newMoment.toISOString(),
+        });
+      } else if (selectedType === "START") {
+        const oldStart = moment(selectedItem.start_time);
+        const newStart = newMoment;
+        const deltaMs = newStart.diff(oldStart);
+
+        const ownEnd = selectedItem.end_time ? moment(selectedItem.end_time) : null;
+        // start moved past this record's own end -> the whole record must shift to stay valid
+        const overflow = !!ownEnd && !newStart.isBefore(ownEnd);
+
+        patch(getEntryId(selectedItem), {
+          start_time: newStart.toISOString(),
+          ...(overflow ? { end_time: ownEnd.clone().add(deltaMs, "ms").toISOString() } : {}),
+        });
+
+        // every earlier record shifts wholesale, all the way back to the first
+        if (idx > 0) shiftRange(idx - 1, 0, -1, deltaMs);
+        // own end also moved (overflow) -> every later record's boundary moved too, till the last
+        if (overflow && idx < groupItems.length - 1) shiftRange(idx + 1, groupItems.length - 1, 1, deltaMs);
+      } else {
+        const oldEnd = moment(selectedItem.end_time);
+        const newEnd = newMoment;
+        const deltaMs = newEnd.diff(oldEnd);
+
+        const ownStart = selectedItem.start_time ? moment(selectedItem.start_time) : null;
+        // end moved prior to this record's own start -> the whole record must shift to stay valid
+        const overflow = !!ownStart && !newEnd.isAfter(ownStart);
+
+        patch(getEntryId(selectedItem), {
+          end_time: newEnd.toISOString(),
+          ...(overflow ? { start_time: ownStart.clone().add(deltaMs, "ms").toISOString() } : {}),
+        });
+
+        // every later record shifts wholesale, all the way through to the last
+        if (idx < groupItems.length - 1) shiftRange(idx + 1, groupItems.length - 1, 1, deltaMs);
+        // own start also moved (overflow) -> every earlier record's boundary moved too, back to the first
+        if (overflow && idx > 0) shiftRange(idx - 1, 0, -1, deltaMs);
+      }
+
+      const results = await Promise.all(
+        Array.from(patches.entries()).map(([id, fields]) => {
+          const source = groupItems.find((i) => getEntryId(i) === id);
+          const apiObj = {
+            work_order_timesheet_id: source?.work_order_timesheet_id ?? id,
+            workflow_activity_id: source?.workflow_activity_id,
+            start_time: fields.start_time ? moment(fields.start_time).format("DDMMYYYYHHmm") : null,
+            end_time: fields.end_time ? moment(fields.end_time).format("DDMMYYYYHHmm") : null,
+          };
+          return updateTimeSheetasync(apiObj, "TEMP_TOKEN");
+        })
       );
+
+      for (const res of results) {
+        if (!res) continue;
+        try {
+          await updateStartEndTimeinLocalDb(res);
+        } catch (e) {
+          // local db mirror is best-effort; API is the source of truth
+        }
+      }
+
+      setData((prev) =>
+        prev.map((i) => {
+          const id = getEntryId(i);
+          if (!patches.has(id)) return i;
+          const res = results.find((r) => r && getEntryId(r) === id);
+          return { ...i, ...patches.get(id), ...(res || {}) };
+        })
+      );
+      if (patches.size > 0) setHasChanges(true);
     } finally {
       setTimePickerVisible(false);
     }
-  }, [selectedItem, selectedType]);
+  }, [selectedItem, selectedType, data]);
 
   return (
     <View style={styles.container}>
@@ -472,7 +600,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           testID={labor_test_ids.labor_time_sheet_back}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_back}
-          onPress={() => setDiscardModalVisible(true)}
+          onPress={() => (hasChanges ? setDiscardModalVisible(true) : navigation.goBack())}
           style={styles.backButtonView}
         >
           <ArrowIcon width={28} height={28} />
@@ -483,7 +611,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         </View>
 
         <Pressable style={styles.editButtonView}>
-          <EditIcon width={22} height={22} />
+          {hasChanges && <SaveIcon width={22} height={22} />}
         </Pressable>
       </View>
 
