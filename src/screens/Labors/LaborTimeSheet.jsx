@@ -5,6 +5,7 @@ import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
 import {
+  ActivityLineUpdate,
   fetchLabourTimeSheetFromdb,
   getActivityLines,
   updateStartEndTimeinLocalDb,
@@ -20,16 +21,14 @@ import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import Icon from "react-native-vector-icons/Ionicons";
-import { EDITLABORTIMESHEET, TOP_TABS_NAVIGATION, WORK_ORDER_DETAILS, WORK_FLOW } from "../../utils/constants";
-import { SubNavigation } from "../../navigation/SubNavigation";
+import { EDITLABORTIMESHEET } from "../../utils/constants";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
-import { useAuthStore, useLoginDetailsStore } from "../../store/globalStore";
-import { useWorkOrderListStore } from "../workorder/Store/WorkOrderListStore";
+import { useLoginDetailsStore } from "../../store/globalStore";
 
 /* ── pure utility ── */
 const formatTo12Hour = (isoString) => {
@@ -59,7 +58,7 @@ const calcDuration = (start, end) => {
 };
 
 const TimeEntryRow = memo(({ item, onEdit }) => {
-  const status = item?.status;
+  const status = item?.status || "";
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
   const duration = calcDuration(item.start_time, item.end_time);
@@ -105,29 +104,20 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
     ROW COMPONENT — used by flat-list and activities view
 ======================================================= */
 const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity, onWoPress, onWfPress }) => (
+  ({ item, onEdit, orientation, inCard, hideActivity }) => (
     <View style={styles.row}>
       {!inCard && (
-        <Pressable
-          style={styles.colWO(orientation)}
-          onPress={() =>
-            item?.is_started_workflow
-              ? onWfPress?.(item)
-              : onWoPress?.(item?.work_order_id, item?.work_order_interface_number, item?.work_order_name)
-          }
-        >
+        <View style={styles.colWO(orientation)}>
           <Text style={styles.woText}>
             #{item?.is_started_workflow ? (item?.work_order_workflow_id || item?.work_order_id) : (item?.work_order_interface_number || item?.work_order_id)}
           </Text>
-          <Text style={styles.woText}>
-            {item?.is_started_workflow ? (item?.workflow_name || "") : (item?.work_order_name || "")}
-          </Text>
-        </Pressable>
+          <Text style={styles.woText}>{item?.is_started_workflow ? (item?.workflow_name || "") : (item?.work_order_name || "")}</Text>
+        </View>
       )}
 
       {!hideActivity && (
         <View style={styles.colActivity(orientation)}>
-          <Text style={styles.activityText}>{item?.status}</Text>
+          <Text style={styles.activityText}>{item?.status || ''}</Text>
         </View>
       )}
 
@@ -170,9 +160,7 @@ const Row = memo(
     prev.item === next.item &&
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
-    prev.hideActivity === next.hideActivity &&
-    prev.onWoPress === next.onWoPress &&
-    prev.onWfPress === next.onWfPress
+    prev.hideActivity === next.hideActivity
 );
 
 /* =======================================================
@@ -199,6 +187,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [typesModalVisible, setTypesModalVisible] = useState(false);
   const [selectedFilterType, setSelectedFilterType] = useState("time");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
+
+  
   const timeBtnRef = useRef(null);
 
   /* expanded workflow keys: "${work_order_id}-${workflow_id}" */
@@ -279,66 +269,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       return next;
     });
   }, []);
-
-  const navigateToWorkOrder = useCallback((workOrderId, interfaceNumber, woName) => {
-    const storeState = useWorkOrderListStore.getState();
-    const workorderPreferences = useAuthStore.getState().preferences?.work_order ?? [];
-
-    const listItem = storeState.allWoAssignAndWoIds.find(
-      (i) => String(i.woId) === String(workOrderId)
-    );
-    const assignmentId = listItem?.assignmentId;
-    const woMeta = assignmentId ? storeState.workOrdersById?.[assignmentId] : null;
-    const assignment = assignmentId ? storeState.assignments?.[assignmentId] : null;
-    const customer = assignment?.customerId ? storeState.customersById?.[assignment.customerId] : null;
-
-    navigation.navigate(TOP_TABS_NAVIGATION, {
-      sono: workOrderId,
-      interfacenumber: interfaceNumber,
-      custNo: customer?.id ?? assignment?.customerId,
-      customerName: customer?.name ?? '',
-      customerDesc: customer?.description ?? '',
-      woId: workOrderId,
-      custId: customer?.id ?? assignment?.customerId,
-      assignmentId,
-      cookies: '',
-      attachment: [],
-      woObject: woMeta ?? {},
-      woName: woName ?? '',
-      screen: WORK_ORDER_DETAILS,
-      workorderPreferences,
-    });
-  }, [navigation]);
-
-  const navigateToWorkflow = useCallback((item) => {
-    const storeState = useWorkOrderListStore.getState();
-    const workorderPreferences = useAuthStore.getState().preferences?.work_order ?? [];
-
-    const listItem = storeState.allWoAssignAndWoIds.find(
-      (i) => String(i.woId) === String(item.work_order_id)
-    );
-    const assignmentId = listItem?.assignmentId;
-    const woMeta = assignmentId ? storeState.workOrdersById?.[assignmentId] : null;
-    const assignment = assignmentId ? storeState.assignments?.[assignmentId] : null;
-    const customer = assignment?.customerId ? storeState.customersById?.[assignment.customerId] : null;
-
-    navigation.navigate(TOP_TABS_NAVIGATION, {
-      sono: item.work_order_id,
-      interfacenumber: item.work_order_interface_number,
-      custNo: customer?.id ?? assignment?.customerId,
-      customerName: customer?.name ?? '',
-      customerDesc: customer?.description ?? '',
-      woId: item.work_order_id,
-      custId: customer?.id ?? assignment?.customerId,
-      assignmentId,
-      cookies: '',
-      attachment: [],
-      woObject: woMeta ?? {},
-      woName: item.work_order_name ?? '',
-      screen: WORK_FLOW,
-      workorderPreferences,
-    });
-  }, [navigation]);
 
   const openFilterDatePicker = useCallback(() => {
     setFilterPickerMode("date");
@@ -528,22 +458,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   /* ── flat list render ── */
   const renderItem = useCallback(
-    ({ item }) => <Row item={item} onEdit={onEdit} orientation={orientation} onWoPress={navigateToWorkOrder} onWfPress={navigateToWorkflow} />,
-    [onEdit, orientation, navigateToWorkOrder, navigateToWorkflow]
+    ({ item }) => <Row item={item} onEdit={onEdit} orientation={orientation} />,
+    [onEdit, orientation]
   );
-
-  /* ── grouping key: same WO + workflow + date, mirrors timeLogSections grouping ── */
-  const getGroupKey = (item) => ({
-    wo: item.work_order_id ?? "unknown",
-    wf: item.work_order_workflow_id ?? item.workflow_name ?? "default",
-    date: item.start_time ? moment(item.start_time).format("M/DD/YY") : "Unknown",
-  });
-
-  const sameGroup = (a, b) => {
-    const ka = getGroupKey(a);
-    const kb = getGroupKey(b);
-    return ka.wo === kb.wo && ka.wf === kb.wf && ka.date === kb.date;
-  };
 
   /* activity rows may not have a work_order_timesheet_id yet (created lazily), fall back to workflow_activity_id */
   const getEntryId = (item) => item?.workflow_activity_id;
@@ -566,15 +483,15 @@ console.log('jjjjjjjjjjjjjj')
         millisecond: 0,
       });
 
-      // records in the same WO + workflow + date group, ordered chronologically
+      // every record, no work-order/workflow/date scoping — ordered chronologically
       const groupItems = data
-        .filter((i) => sameGroup(i, selectedItem))
         .slice()
         .sort((a, b) => {
           if (!a.start_time) return 1;
           if (!b.start_time) return -1;
           return moment(a.start_time).diff(moment(b.start_time));
         });
+        console.log(groupItems,'groupItems')
       const idx = groupItems.findIndex((i) => getEntryId(i) === getEntryId(selectedItem));
       console.log('CASCADE DEBUG', JSON.stringify({
         selected: { id: getEntryId(selectedItem), wo: selectedItem.work_order_id, wf: selectedItem.work_order_workflow_id, start: selectedItem.start_time, end: selectedItem.end_time },
@@ -644,28 +561,38 @@ console.log('jjjjjjjjjjjjjj')
         // own start also moved (overflow) -> every earlier record's boundary moved too, back to the first
         if (overflow && idx > 0) shiftRange(idx - 1, 0, -1, deltaMs);
       }
-
+console.log(groupItems,patches.entries(),'groupItems')
       const results = await Promise.all(
         Array.from(patches.entries()).map(([id, fields]) => {
           const source = groupItems.find((i) => getEntryId(i) === id);
+          console.log(fields,source,id,'urgdfygbrdgbfhdrf')
           const apiObj = {
-            work_order_timesheet_id: source?.work_order_timesheet_id ?? id,
+            // work_order_timesheet_id: source?.work_order_timesheet_id ?? id,
             workflow_activity_id: source?.workflow_activity_id,
-            start_time: fields.start_time ? moment(fields.start_time).format("DDMMYYYYHHmm") : null,
-            end_time: fields.end_time ? moment(fields.end_time).format("DDMMYYYYHHmm") : null,
+            sponsor_id: source?.sponsor_id,
+            work_order_id: source?.work_order_id,
+            start_time: fields.start_time ? fields.start_time : source?.start_time,
+            end_time: fields.end_time ? fields.end_time : source?.end_time,
           };
-          return updateTimeSheetasync(apiObj, "TEMP_TOKEN");
+          return apiObj;
+          // return updateTimeSheetasync(apiObj, "TEMP_TOKEN");
         })
       );
+console.log(results,'urdhfugbuefgbugef')
+      // for (const res of results) {
+      //   if (!res) continue;
+      //   try {
+      //     await updateStartEndTimeinLocalDb(res);
+      //   } catch (e) {
+      //     // local db mirror is best-effort; API is the source of truth
+      //   }
+      // }
 
-      for (const res of results) {
-        if (!res) continue;
-        try {
-          await updateStartEndTimeinLocalDb(res);
-        } catch (e) {
-          // local db mirror is best-effort; API is the source of truth
-        }
-      }
+      // if(results?.length > 0){
+      //   const payloadObj = results
+      //   const data = await ActivityLineUpdate(payloadObj)
+      //   console.log(data,'rudhfuhbrdvujrdv')
+      // }
 
       setData((prev) =>
         prev.map((i) => {
@@ -675,7 +602,7 @@ console.log('jjjjjjjjjjjjjj')
           return { ...i, ...patches.get(id), ...(res || {}) };
         })
       );
-      if (patches.size > 0) setHasChanges(true);
+      // if (patches.size > 0) setHasChanges(true);
     } finally {
       setTimePickerVisible(false);
     }
@@ -764,17 +691,14 @@ console.log('jjjjjjjjjjjjjj')
                   ]}
                 >
                   {/* Left: WO # and name */}
-                  <Pressable
-                    style={styles.timeLogWOCol}
-                    onPress={() => navigateToWorkOrder(wo.work_order_id, wo.work_order_interface_number, wo.work_order_name)}
-                  >
+                  <View style={styles.timeLogWOCol}>
                     <Text style={styles.woLinkText}>
                       #{wo.work_order_interface_number || wo.work_order_id}
                     </Text>
                     {wo.work_order_name ? (
                       <Text style={styles.woNameText}>{wo.work_order_name}</Text>
                     ) : null}
-                  </Pressable>
+                  </View>
 
                   {/* Right: Workflows */}
                   <View style={styles.timeLogActCol}>
@@ -794,8 +718,8 @@ console.log('jjjjjjjjjjjjjj')
                               color="#333"
                               style={{ marginRight: 4 }}
                             />
-                            <Text style={styles.wfName} numberOfLines={1}>
-                              {wf.workflow_name}
+                            <Text style={styles.wfName}>
+                              #{wo.work_order_interface_number || wo.work_order_id} {' -- '}{wo.work_order_name}
                             </Text>
                             <Text style={styles.totalHrsLabel}>  Total</Text>
                             <Text style={styles.totalHrsValue}>  {wf.totalHrs}</Text>
@@ -876,7 +800,7 @@ console.log('jjjjjjjjjjjjjj')
                               color="#333"
                               style={{ marginRight: 4 }}
                             />
-                            <Text style={styles.wfName}>
+                              <Text style={styles.wfName}>
                               #{wo.work_order_interface_number || wo.work_order_id} {' -- '}{wo.work_order_name}
                             </Text>
                           </Pressable>

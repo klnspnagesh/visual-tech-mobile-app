@@ -48,7 +48,7 @@ const LaborDropdownHeader = memo(
         </Pressable>
       </View>
 
-      <Pressable
+      {/* <Pressable
         testID={labor_test_ids.labor_time_filter_clock_in}
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
@@ -56,7 +56,7 @@ const LaborDropdownHeader = memo(
       >
         <Text style={styles.filterText}>Clock In</Text>
         <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
-      </Pressable>
+      </Pressable> */}
     </View>
   )
 );

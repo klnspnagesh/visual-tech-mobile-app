@@ -131,6 +131,35 @@ export const getActivityLines = async (payload) => {
   }
 };
 
+export const ActivityLineUpdate = async (payload) => {
+  try {
+    console.log(payload,'yhgdcygbdhycgfbhyd')
+      const response = await fetch(
+         Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Update`,
+        {
+          method: APIMETHODS.POST,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+      console.log(response,'rudvjbhrdvrd')
+      if (!response.ok) {
+        throw new Error('Failed to fetch timeshet');
+      }
+      const resJson = await response.json();
+      console.log(resJson,'rhdfurudrdgf')
+      return resJson;
+ 
+  } catch (error) {
+    console.log(error,'fyghvygbdhybvcdv')
+    throw error;
+  }
+};
+
 
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
   return new Promise((resolve, reject) => {
