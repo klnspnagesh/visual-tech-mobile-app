@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanResponder, View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
 import WorkFlow from '../screens/workflow/WorkFlow';
@@ -22,6 +22,8 @@ import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 import CustomTabBar from './TopTabsTabBar';
 import LabourStatusFilter from '../components/TopDetailLabour/LabourStatusFilter';
 import { fetchLabourTimeSheetFromdb } from '../services/StatusChangeService';
+import useRegistryStore from '../store/RegistryStore';
+import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
 // import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 // import { SubNavigation } from '../navigation/SubNavigation';
@@ -236,6 +238,60 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
 
   const [index, setIndex] = useState(initialIndex);
 
+  // ---------- registry unsaved-changes guard ----------
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [pendingIndex, setPendingIndex] = useState(null);
+
+  const hasUnsavedCartChanges = useRegistryStore(state =>
+    Object.values(state.RegistrycartCounter || {}).some(item => item?.isChange === true)
+  );
+  const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
+
+  const registryTabIndex = routes.findIndex(r => r.key === 'registry');
+
+  const hasRegistryUnsavedChanges = registryTabIndex !== -1 && hasUnsavedCartChanges;
+
+  // Keep fresh values accessible inside the stable PanResponder callbacks
+  const guardStateRef = useRef({ index, registryTabIndex, hasRegistryUnsavedChanges, totalRoutes: routes.length });
+  useEffect(() => {
+    guardStateRef.current = { index, registryTabIndex, hasRegistryUnsavedChanges, totalRoutes: routes.length };
+  }, [index, registryTabIndex, hasRegistryUnsavedChanges, routes.length]);
+
+  // Created once — reads from guardStateRef so it never goes stale
+  const swipeGuard = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy }) => {
+        const { index: i, registryTabIndex: ri, hasRegistryUnsavedChanges: hasChanges } = guardStateRef.current;
+        if (!(i === ri && hasChanges)) return false;
+        return Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy);
+      },
+      onPanResponderGrant: (_, { dx }) => {
+        const { index: i, totalRoutes } = guardStateRef.current;
+        const target = dx > 0 ? i - 1 : i + 1;
+        if (target >= 0 && target < totalRoutes) setPendingIndex(target);
+        setDiscardModalVisible(true);
+      },
+    })
+  ).current;
+
+  const handleIndexChange = (newIndex) => {
+    setIndex(newIndex);
+  };
+
+  const handleDiscardConfirm = () => {
+    RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+    setDiscardModalVisible(false);
+    if (pendingIndex !== null) {
+      setIndex(pendingIndex);
+      setPendingIndex(null);
+    }
+  };
+
+  const handleDiscardCancel = () => {
+    setDiscardModalVisible(false);
+    setPendingIndex(null);
+  };
+
   // ---------- render scene ----------
 const renderScene = useCallback(
   ({ route }) => {
@@ -282,7 +338,7 @@ const renderScene = useCallback(
   }, [index, routes]);
 
   return (
-    <View style={styles.MainView}>
+    <View style={styles.MainView} {...swipeGuard.panHandlers}>
 
       <DynamicHeader
         title={title}
@@ -300,15 +356,26 @@ const renderScene = useCallback(
         key={params?.assignmentId || params?.woObject?.assignmentId}
         navigationState={{ index, routes }}
         renderScene={renderScene}
-        onIndexChange={setIndex}
+        onIndexChange={handleIndexChange}
         initialLayout={{ width: layout.width }}
         lazy
-        swipeEnabled
-        renderTabBar={(props) => (
+        swipeEnabled={!(index === registryTabIndex && hasRegistryUnsavedChanges)}
+        renderTabBar={(props) => {
+          const guardedJumpTo = (key) => {
+            const newIndex = routes.findIndex(r => r.key === key);
+            if (index === registryTabIndex && hasRegistryUnsavedChanges && newIndex !== registryTabIndex) {
+              setPendingIndex(newIndex);
+              setDiscardModalVisible(true);
+            } else {
+              props.jumpTo(key);
+            }
+          };
+          return (
           <View>
             <View style={styles.tabBarShadowParent}>
               <CustomTabBar
                 {...props}
+                jumpTo={guardedJumpTo}
                 iconProps={tabIconDimensions}
                 isLargeScreen={IS_LARGE_SCREEN}
               />
@@ -337,7 +404,8 @@ const renderScene = useCallback(
               </View>
             )}
           </View>
-        )}
+          );
+        }}
         style={{ backgroundColor: Colors.white }}
       />
 
@@ -360,6 +428,12 @@ const renderScene = useCallback(
           isPrevAssignment={prevAssignment}
         />
       ) */}
+
+      <PartsCancelDiscardModal
+        visible={discardModalVisible}
+        onDiscard={handleDiscardConfirm}
+        onCancel={handleDiscardCancel}
+      />
     </View>
   );
 };

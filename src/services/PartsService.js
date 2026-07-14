@@ -13,22 +13,21 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 
 
 export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
-
+  const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
   const {
     itemNo = '',
     warehouseList = false,
+    WarehouseCode = whsCode
   } = PartsObj;
 
 
-  const wareHouseCodeValue = warehouseList
 
   const network = await InternetConnectionCheck();
 
-  const query = itemNo ? `&itemNo=${itemNo}` : '';
 
   try {
     if (network) {
-      const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?whsCode=${wareHouseCodeValue}${query}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
 
       const response = await fetch(
         url,

@@ -50,6 +50,7 @@ import { modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 const WoStatusUpdateModal = ({
@@ -63,6 +64,7 @@ const WoStatusUpdateModal = ({
   onGoToWorkflow,
 }) => {
   const {fontSize, iconSize} = useFontSize();
+  const insets = useSafeAreaInsets();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
   const [internetConnection, setinternetConnection] = React.useState(true);
@@ -439,7 +441,7 @@ useEffect(() => {
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <Pressable onPress={handleCloseModal} style={styles.modalfirst}>
+        <Pressable onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>

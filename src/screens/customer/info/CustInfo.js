@@ -1118,6 +1118,7 @@ const navigateToCommuncation = useCallback(() => {
                   )
                   }
                 keyExtractor={item => MathTruncHandler(item.note_id)}
+                keyboardShouldPersistTaps="always"
                 // contentContainerStyle={{ gap: 10, marginTop: 10 }}
                 renderItem={({ item }) => (
                   <NotesItem

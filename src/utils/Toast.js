@@ -40,14 +40,15 @@ const styles = StyleSheet.create({
     bottom: 50,
     left: '15%',
     right: '15%',
-    backgroundColor: 'black',
+    backgroundColor: '#444',
     padding: 10,
-    borderRadius: 5,
+    borderRadius: 24,
     alignItems: 'center',
   },
   toastText: {
     color: 'white',
     textAlign: 'center',
+    fontWeight: '700',
   },
 });
 
