@@ -21,6 +21,7 @@ import { labor_test_ids } from "../../utils/AutomationTestId";
 import Icon from "react-native-vector-icons/Ionicons";
 import { EDITLABORTIMESHEET } from "../../utils/constants";
 import LaborTimeSheetTypesModal, { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
+import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
@@ -79,19 +80,23 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
         )}
       </View>
 
-      {/* End + Total */}
+      {/* End */}
       <View style={styles.entryTimeCol}>
         {endTime ? (
-          <View style={styles.entryEndWithTotal}>
-            <Pressable onPress={() => onEdit(item, "END")} style={styles.entryTimeBtn} disabled={!canEditEnd}>
-              {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
-              <Text style={styles.entryTime}>{endTime}</Text>
-            </Pressable>
-            {duration ? <Text style={styles.entryDuration}> ({duration})</Text> : null}
-          </View>
+          <Pressable onPress={() => onEdit(item, "END")} style={styles.entryTimeBtn} disabled={!canEditEnd}>
+            {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
+            <Text style={styles.entryTime}>{endTime}</Text>
+          </Pressable>
         ) : (
           <Text style={styles.entryTimeDash}>---</Text>
         )}
+      </View>
+
+      {/* Total */}
+      <View style={styles.entryTotalCol}>
+        <Text style={duration ? styles.entryDuration : styles.entryTimeDash}>
+          {duration ?? "---"}
+        </Text>
       </View>
     </View>
   );
@@ -145,6 +150,12 @@ const Row = memo(
           <Text style={styles.timeText}>---</Text>
         )}
       </Pressable>
+
+      <View style={styles.totalCol}>
+        <Text style={styles.totalColText}>
+          {calcDuration(item?.start_time, item?.end_time) ?? "---"}
+        </Text>
+      </View>
     </View>
   ),
   (prev, next) =>
@@ -173,6 +184,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [filterDate, setFilterDate] = useState(null);
   const [filterTime, setFilterTime] = useState(null);
 
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const [typesModalVisible, setTypesModalVisible] = useState(false);
   const [selectedFilterType, setSelectedFilterType] = useState("work_order");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
@@ -208,11 +220,12 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             WorkOrderId: 0,
             FromDate: new Date().toISOString(),
             ToDate: new Date().toISOString(),
-            HasActivity: true,
+            // HasActivity: true,
           }
         // }
        
         res = await getActivityLines(payload);
+        console.log(res,'apigetres')
       } else {
         res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
       }
@@ -463,7 +476,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           testID={labor_test_ids.labor_time_sheet_back}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_back}
-          onPress={navigation.goBack}
+          onPress={() => setDiscardModalVisible(true)}
           style={styles.backButtonView}
         >
           <ArrowIcon width={28} height={28} />
@@ -480,8 +493,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
       <View style={styles.borderLine} />
 
-      {/* Filters */}
-
+      {/* Filters — hidden when loading or no data */}
+      {!loading && filteredData.length > 0 && (
         <View style={styles.filterRow}>
           <View style={styles.filterLeftGroup}>
             <Pressable
@@ -533,6 +546,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
           </Pressable>
         </View>
+      )}
 
       {/* Table */}
       <View style={[styles.tableWrapper, { flex: 1 }]}>
@@ -540,7 +554,10 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           <View style={WorkFlowStyles.loaderStyle}>
             <Loader />
           </View>
-
+        ) : filteredData.length === 0 ? (
+          <View style={styles.emptyView}>
+            <Text style={styles.emptyText}>No data found</Text>
+          </View>
         ) : selectedFilterType === "work_order" ? (
           /* ── Hierarchical Time Log View ── */
           <ScrollView
@@ -616,6 +633,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
                                   <Text style={styles.timeEntryHeaderText}>Status</Text>
                                   <Text style={[styles.timeEntryHeaderText, styles.entryTimeCol]}>Start</Text>
                                   <Text style={[styles.timeEntryHeaderText, styles.entryTimeCol]}>End</Text>
+                                  <Text style={[styles.timeEntryHeaderText, styles.entryTotalCol]}>Total</Text>
                                 </View>
                                 {dateGroup.items.map((item, idx) => (
                                   <TimeEntryRow
@@ -721,13 +739,16 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           <>
             {filteredData.length > 0 && (
               <View style={styles.headerRow}>
-                <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text>
-                <Text style={[styles.headerText, { flex: 2.5 }]}>Status</Text>
-                <View style={styles.timeHeaderCol}>
+                <Text style={[styles.headerText, { flex: 1 }]}>WO #</Text>
+                <Text style={[styles.headerText, { flex: 2 }]}>Status</Text>
+                <View style={{ width: 70, alignItems: "center" }}>
                   <Text style={styles.headerText}>Start</Text>
                 </View>
-                <View style={[styles.timeHeaderCol, { marginLeft: 10 }]}>
+                <View style={{ width: 70, marginLeft: 10, alignItems: "center" }}>
                   <Text style={styles.headerText}>End</Text>
+                </View>
+                <View style={{ width: 55, marginLeft: 10, alignItems: "center" }}>
+                  <Text style={styles.headerText}>Total</Text>
                 </View>
               </View>
             )}
@@ -781,6 +802,16 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         anchorLayout={timeBtnLayout}
         onSelect={setSelectedFilterType}
         onClose={() => setTypesModalVisible(false)}
+      />
+
+      {/* Discard Modal */}
+      <TimeSheetDiscardModal
+        isVisible={discardModalVisible}
+        onClose={() => setDiscardModalVisible(false)}
+        onSave={() => {
+          setDiscardModalVisible(false);
+          navigation.goBack();
+        }}
       />
 
       {/* Time picker */}
@@ -863,8 +894,17 @@ const styles = StyleSheet.create({
   },
 
   timeText: { fontSize: 12, color: "#333", textAlign: "center" },
+
+  totalCol: {
+    width: 55,
+    marginLeft: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
+
   woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7 },
-  activityText: { fontSize: 12, color: "#444" },
+  activityText: { fontSize: 12, color: "#444", textAlign: "center" },
 
   card: {
     marginTop: 8,
@@ -1143,6 +1183,12 @@ const styles = StyleSheet.create({
 
   entryTimeCol: {
     flex: 1,
+  },
+
+  entryTotalCol: {
+    flex: 0.8,
+    alignItems: "flex-end",
+    paddingRight: 2,
   },
 
   entryTimeBtn: {
