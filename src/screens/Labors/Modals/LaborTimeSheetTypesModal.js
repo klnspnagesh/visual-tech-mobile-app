@@ -44,7 +44,7 @@ const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelec
                       onSelect(option.key);
                       onClose();
                     }}
-                    style={[styles.optionRow, !isLast && styles.separator]}
+                    style={styles.optionRow}
                     android_ripple={{ color: "#e8f0fe" }}
                   >
                     <Text
@@ -55,9 +55,7 @@ const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelec
                     >
                       {option.label}
                     </Text>
-                    {isSelected && (
-                      <Icon name="checkmark" size={16} color={Colors.blue7 || "#1a73e8"} />
-                    )}
+                  
                   </Pressable>
                 );
               })}
@@ -74,10 +72,11 @@ export default LaborTimeSheetTypesModal;
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
+    backgroundColor: Colors.modalbgColor,
   },
   dropdown: {
     position: "absolute",
-    width: 210,
+    width: 150,
     backgroundColor: "#fff",
     borderRadius: 10,
     elevation: 6,
@@ -91,12 +90,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 13,
+     paddingVertical: 10,
     paddingHorizontal: 16,
-  },
-  separator: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
   },
   optionText: {
     fontSize: 14,

@@ -20,7 +20,8 @@ import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
 import Icon from "react-native-vector-icons/Ionicons";
 import { EDITLABORTIMESHEET } from "../../utils/constants";
-import LaborTimeSheetTypesModal, { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
+import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
+import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
 import Loader from "../../utils/Loader";
@@ -92,12 +93,7 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
         )}
       </View>
 
-      {/* Total */}
-      <View style={styles.entryTotalCol}>
-        <Text style={duration ? styles.entryDuration : styles.entryTimeDash}>
-          {duration ?? "---"}
-        </Text>
-      </View>
+      
     </View>
   );
 });
@@ -111,7 +107,7 @@ const Row = memo(
       {!inCard && (
         <View style={styles.colWO(orientation)}>
           <Text style={styles.woText}>
-            {item?.work_order_interface_number || item?.work_order_id}
+            #{item?.work_order_interface_number || item?.work_order_id}
           </Text>
           <Text style={styles.woText}>{item?.work_order_name || ""}</Text>
         </View>
@@ -495,57 +491,17 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
       {/* Filters — hidden when loading or no data */}
       {!loading && filteredData.length > 0 && (
-        <View style={styles.filterRow}>
-          <View style={styles.filterLeftGroup}>
-            <Pressable
-              ref={timeBtnRef}
-              testID={labor_test_ids.labor_time_filter_time}
-              accessible={true}
-              accessibilityLabel={labor_test_ids.labor_time_filter_time}
-              onPress={() => {
-                timeBtnRef.current?.measureInWindow((x, y, width, height) => {
-                  setTimeBtnLayout({ x, y, width, height });
-                  setTypesModalVisible(true);
-                });
-              }}
-              style={styles.filterBtn}
-            >
-              <Text style={styles.filterText}>
-                {TYPE_OPTIONS.find((o) => o.key === selectedFilterType)?.label ?? "Work Order #"}
-              </Text>
-              <Icon name="chevron-down" size={20} color="#000" style={{ marginLeft: 4 }} />
-            </Pressable>
-
-            <Pressable
-              testID={labor_test_ids.labor_time_filter_today}
-              accessible={true}
-              accessibilityLabel={labor_test_ids.labor_time_filter_today}
-              onPress={openFilterDatePicker}
-              style={[styles.filterBtn, { marginLeft: 8 }]}
-            >
-              <Text style={styles.filterText}>
-                {filterDate ? moment(filterDate).format("MM/DD/YYYY") : "Today"}
-              </Text>
-              {filterDate ? (
-                <Pressable onPress={clearFilterDate} hitSlop={8} style={{ marginLeft: 4 }}>
-                  <Icon name="close-circle" size={18} color="#999" />
-                </Pressable>
-              ) : (
-                <Icon name="calendar-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
-              )}
-            </Pressable>
-          </View>
-
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_clock_in}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
-            style={styles.filterBtn}
-          >
-            <Text style={styles.filterText}>Clock In</Text>
-            <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
-          </Pressable>
-        </View>
+        <LaborDropdownHeader
+          timeBtnRef={timeBtnRef}
+          selectedFilterType={selectedFilterType}
+          filterDate={filterDate}
+          onOpenTypesDropdown={(layout) => {
+            setTimeBtnLayout(layout);
+            setTypesModalVisible(true);
+          }}
+          onDatePress={openFilterDatePicker}
+          onClearDate={clearFilterDate}
+        />
       )}
 
       {/* Table */}
@@ -568,7 +524,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             <View style={styles.timeLogHeader}>
               <View style={styles.timeLogWOCol}>
                 <Text style={styles.headerText}>WO #</Text>
-                <Icon name="swap-vertical" size={14} color="#555" style={{ marginLeft: 3 }} />
+                {/* <Icon name="swap-vertical" size={14} color="#555" style={{ marginLeft: 3 }} */}
+                 {/* /> */}
               </View>
               <View style={styles.timeLogActCol}>
                 <Text style={styles.headerText}>Activities</Text>
@@ -619,7 +576,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
                             <Text style={styles.wfName} numberOfLines={1}>
                               {wf.workflow_name}
                             </Text>
-                            <Text style={styles.totalHrsLabel}>  Total Hrs</Text>
+                            <Text style={styles.totalHrsLabel}>  Total</Text>
                             <Text style={styles.totalHrsValue}>  {wf.totalHrs}</Text>
                           </Pressable>
 
@@ -629,12 +586,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
                               <View key={dateGroup.date} style={styles.dateGroup}>
                                 <Text style={styles.dateGroupText}>{dateGroup.date}</Text>
                                 {/* Column headers */}
-                                <View style={styles.timeEntryHeader}>
-                                  <Text style={styles.timeEntryHeaderText}>Status</Text>
-                                  <Text style={[styles.timeEntryHeaderText, styles.entryTimeCol]}>Start</Text>
-                                  <Text style={[styles.timeEntryHeaderText, styles.entryTimeCol]}>End</Text>
-                                  <Text style={[styles.timeEntryHeaderText, styles.entryTotalCol]}>Total</Text>
-                                </View>
+                              
                                 {dateGroup.items.map((item, idx) => (
                                   <TimeEntryRow
                                     key={item.workflow_activity_id ?? idx}
@@ -652,12 +604,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
               ))
             )}
 
-            {timeLogSections.length > 0 && (
-              <View style={styles.totalTimeRow}>
-                <Text style={styles.totalTimeLabel}>Total Time</Text>
-                <Text style={styles.totalTimeValue}>{calculateTotalHours()}</Text>
-              </View>
-            )}
+     
           </ScrollView>
 
         ) : selectedFilterType === "activities" ? (
@@ -868,6 +815,7 @@ const styles = StyleSheet.create({
 
   colWO: (orientation) => ({
     flex: orientation === "landscape" ? 1.8 : 1,
+    paddingLeft:8
   }),
 
   colActivity: (orientation) => ({
@@ -903,7 +851,7 @@ const styles = StyleSheet.create({
   },
   totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
 
-  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7 },
+  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7,textDecorationLine:'underline'},
   activityText: { fontSize: 12, color: "#444", textAlign: "center" },
 
   card: {
@@ -917,32 +865,6 @@ const styles = StyleSheet.create({
 
   emptyView: { padding: 20, alignItems: "center" },
   emptyText: { fontSize: 14, color: "#777" },
-
-  /* ── filters ── */
-  filterRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    marginVertical: 10,
-  },
-
-  filterLeftGroup: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-
-  filterBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 10,
-    backgroundColor: "#fff",
-  },
-
-  filterText: { fontSize: 14, fontWeight: "500", color: "#000" },
 
   /* ── page header ── */
   mainView: {
@@ -1182,7 +1104,7 @@ const styles = StyleSheet.create({
   },
 
   entryTimeCol: {
-    flex: 1,
+    flex: 0.7,
   },
 
   entryTotalCol: {
@@ -1194,16 +1116,31 @@ const styles = StyleSheet.create({
   entryTimeBtn: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "#eee",
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    backgroundColor: "#fafafa",
   },
 
   entryTimeDash: {
     fontSize: 11,
     color: "#aaa",
+    textAlign: "center",
+    borderWidth: 1,
+    borderColor: "#eee",
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    backgroundColor: "#fafafa",
   },
 
   entryTime: {
     fontSize: 11,
     color: "#333",
+    textAlign: "center",
   },
 
   entryEndWithTotal: {
