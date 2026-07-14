@@ -622,6 +622,7 @@ console.log(results,'urdhfugbuefgbugef')
     } else {
       Alert.alert('no changes found')
     }
+    setHasChanges(false);
     setIsSaving(false);
 
   }
