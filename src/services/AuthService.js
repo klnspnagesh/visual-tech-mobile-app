@@ -341,6 +341,7 @@ export const workorderListAsync = async workOrderNum => {
     }
 
     const responseData = await response.json(); // Parse response data
+    console.log(responseData,'urdhcfgbugbfhygbedfgbe')
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error

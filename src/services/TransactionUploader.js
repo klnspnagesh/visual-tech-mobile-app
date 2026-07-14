@@ -1,4 +1,4 @@
-import { MathTruncHandler } from '../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTruncHandler';
 import { GconsoleLog } from '../Helpers/Helpers';
 import { useTabData } from '../navigation/CreateTopTabContext/TabDataContext';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -10,6 +10,7 @@ import {
   APIMETHODS,
   BEARER_VALUE,
   CONTENT_TYPE,
+  notesTagsTypes,
   referenceType,
   tableName,
   transactionType,
@@ -91,12 +92,15 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
+        console.log(result,'ygrfbuygfbuegbfu')
         try{
 
         const baseData = result?.data ?? result ?? null;
         const dataToPass =
           transType === transactionType?.TYPE_ADD_STEP_COMPLETE && result?.workflow_response?.length
             ? { ...baseData, workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }
+            : transaction?.table_name === tableName.equipment
+            ? result
             : baseData;
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
@@ -174,8 +178,8 @@ const buildPayload = async (transaction, token) => {
       device_id: referenceType?.device_id,
       action: action.POST,
       uuid: transaction.client_id,
-      reference_type: referenceType.WORK_ORDER,
-      data: jsonData,
+      reference_type: notesTagsTypes?.work_order,
+      data: {...jsonData, work_order_id: transaction.transaction_type === transactionType?.TYPE_ADD ? 0 : jsonData?.work_order_id},
     };
 
     transType =
@@ -187,11 +191,13 @@ const buildPayload = async (transaction, token) => {
 
     bodyData = {
       device_local_db_id: transaction.transaction_id,
-      device_id: referenceType?.device_id,
+      device_id: jsonData?.device_id,
       action: action.POST,
       uuid: transaction.client_id,
       reference_type: referenceType.EQUIPMENT,
-      data: jsonData?.data,
+      data: {...jsonData?.data, equipment_id: transaction.transaction_type === transactionType?.TYPE_ADD ? 0 : jsonData?.data?.equipment_id},
+      work_order_id: jsonData?.work_order_id,
+      work_order_workflow_id: jsonData?.work_order_workflow_id,
     };
 
     transType =

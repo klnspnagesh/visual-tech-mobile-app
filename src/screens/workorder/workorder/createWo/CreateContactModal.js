@@ -83,6 +83,7 @@ import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { useLoginDetailsStore } from '../../../../store/globalStore';
  
 
 const CreateContactModal = ({
@@ -287,38 +288,68 @@ const CreateContactModal = ({
       const validate = handleValidation();
       if (!validate) return;
       let existed_uuid = ''
+      console.log(editData,"urfbhbfcujehf")
       if(editData?.contact_id){
         existed_uuid = await getContactByContactId(editData?.contact_id);
       }
+      console.log(existed_uuid,'irhnfihnrijnhfrf')
       const uuidNo = await generateUuiduuidv4();
       const rawTelephone = phNum.replace(/[^\d]/g, '');
       const custDetails = await getCustDeatils(editData?.customer_id ? editData.customer_id : cidNo);
+      const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+      // let custdata = {
+      //   device_local_db_id: 0,
+      //   device_id: referenceType.device_id,
+      //   action: APIMETHODS.POST,
+      //   uuid: editData?.contact_id ? existed_uuid : uuidNo,
+      //   reference_type: notesTagsTypes.contact,
+      //   customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
+      //   contact_id: editData?.contact_id ? editData.contact_id : 0,
+      //   first_name: `${firstName}`,
+      //   last_name: `${lastName}`,
+      //   telephone: `${rawTelephone}`,
+      //   email: `${email}`,
+      //   note: `${description}`,
+      //   telephone_2: '',
+      //   picture: thumbnail ? thumbnail : null,
+      //   work_order_id: 0,
+      //   customer_interface_number: String(custDetails?.interface_number),
+      // };
+
       let custdata = {
         device_local_db_id: 0,
-        device_id: referenceType.device_id,
-        action: APIMETHODS.POST,
+        device_id: "0",
+        action: "create",
         uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
-        customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
-        contact_id: editData?.contact_id ? MathTruncStringHandler(editData.contact_id) : 0,
-        first_name: `${firstName}`,
-        last_name: `${lastName}`,
-        telephone: `${rawTelephone}`,
-        email: `${email}`,
-        note: `${description}`,
-        telephone_2: '',
-        picture: thumbnail ? thumbnail : null,
-        work_order_id: 0,
-        customer_interface_number: String(custDetails?.interface_number),
+        data: {
+          contact_id: editData?.contact_id ? editData.contact_id : 0,
+          customer_id: editData?.customer_id ? editData.customer_id : Number(cidNo),
+          sponsor_id: loggedInSponsor,
+          work_order_id: 0,
+          first_name: `${firstName}`,
+          last_name: `${lastName}`,
+          telephone: `${rawTelephone}`,
+          telephone_2: '',
+          email: `${email}`,
+          note: `${description}`,
+          picture: thumbnail ? thumbnail : '',
+          customer_interface_number: String(custDetails?.interface_number),
+        },
       };
+
+      console.log('custdata:', custdata);
+      // return
       const network = await InternetConnectionCheck();
-      const actionType = custdata.contact_id === 0 ? 'Add' : 'Edit';
+      const actionType = custdata.data.contact_id === 0 ? 'Add' : 'Edit';
 
       setLoading(true);
       let responseData;
       try {
 
-        const requestUrl = `${Environment.ninePackUrl}/customer/contact/add`;
+        // const requestUrl = `${Environment.ninePackUrl}/customer/contact/add`;
+
+        const requestUrl = `${Environment.middleWareUrl}/CommonIntegrations/Contact`;
         const transaction_object = {
           table_name: tableName?.contact,
           transaction_type: actionType,
@@ -333,8 +364,8 @@ const CreateContactModal = ({
           try {
             responseData = await CustomerContactAsyn(custdata);
             if (responseData?.success) {
-              custdata.contact_id = responseData?.data?.contact_id;
-              custdata.name = responseData?.data?.name;
+              custdata.data.contact_id = responseData?.data?.contact_id;
+              custdata.data.name = responseData?.data?.name;
               await insertTransactionFromObject(
                 {
                   ...transaction_object,
@@ -343,7 +374,7 @@ const CreateContactModal = ({
                   server_id: responseData?.data?.contact_id,
                   interface_number: responseData?.data?.interface_number,
                 },
-                 null
+                null
               );
             } else {
               await insertTransactionFromObject(transaction_object, null);
@@ -355,11 +386,11 @@ const CreateContactModal = ({
         } else {
           try {
             insertTransactionFromObject(transaction_object, null);
-            custdata.contact_id =
-              custdata.contact_id || transaction_object?.client_id || 0;
+            custdata.data.contact_id =
+              custdata.data.contact_id || transaction_object?.client_id || 0;
             responseData = {
               success: true,
-              data: custdata,
+              data: {...custdata.data, uuid: custdata?.uuid},
             };
           } catch (offlineError) {
             console.error('⚠️ Offline ID Fetch Error:', offlineError);
@@ -369,10 +400,11 @@ const CreateContactModal = ({
         try {
           await DbContactSave(
             {
-              ...custdata,
-              picture: custdata?.picture ? stripBase64Prefix(custdata?.picture) : null,
+              ...custdata.data,
+              picture: custdata.data?.picture ? stripBase64Prefix(custdata.data?.picture) : null,
+              uuid: custdata?.uuid
             },
-            custdata.contact_id,
+            custdata.data.contact_id,
             actionType
           );
           if (setPrimaryContact) {
@@ -383,8 +415,8 @@ const CreateContactModal = ({
         }
 
         const resolvedName = `${firstName} ${lastName}`.trim();
-        setNewContact({ ...custdata, telephone: phNum });
-        upsertContactById({ ...custdata, telephone: phNum, name: resolvedName }, null);
+        setNewContact({ ...custdata.data, telephone: phNum, uuid: custdata?.uuid });
+        upsertContactById({ ...custdata.data, telephone: phNum, name: resolvedName, uuid: custdata?.uuid }, null);
         resetFields();
         if (!setPrimaryContact) {
           closeModalAndNavigateBack();
