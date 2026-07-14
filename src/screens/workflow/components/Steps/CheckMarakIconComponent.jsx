@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View, InteractionManager, Pressable, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { WorkFlowStyles } from '../../WorkFlowStyles';
@@ -6,16 +6,24 @@ import { IconNames, IconSizes, increaseIconSize } from '../../../../utils/Values
 import Colors from '../../../../utils/Colors';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
-const CheckMarakIconComponent = ({item, handleCheckbox}) => {
+const CheckMarakIconComponent = ({item, sono, assignmentId, handleCheckbox}) => {
     const isComplete = item?.step_complete === 1;
     // const [check, setCheck] = useState(isComplete)
      const {  iconSize } = useFontSize()
-     const checkBoxHandler = () => {
-        InteractionManager.runAfterInteractions(()=>{
+  const checkBoxHandler = useCallback(async () => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => {
+        InteractionManager.runAfterInteractions(() => {
           handleCheckbox(item)
         })
-     }
+      },
+    });
+  }, [handleCheckbox, item, sono, assignmentId]);
     return (
       <View style={WorkFlowStyles.checkmarkView} 
         testID={isComplete ? workflows_test_ids.checkbox_complete :  workflows_test_ids.checkbox_incomplete}

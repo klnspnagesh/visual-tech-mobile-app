@@ -14,7 +14,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments'
 import RenderNoteComponent from './RenderNoteComponent'
 
-const TableComponent = ({ item, navigation, route, sono, completeStepLevel }) => {
+const TableComponent = ({ item, navigation, route, sono, completeStepLevel, assignmentId }) => {
     const { fontSize, iconSize } = useFontSize();
     const openAttachNoteModal = useWorkflowUIStore(s => s.openAttachNoteModal);
     // ─────────────────────────────────────────────────────────────────────────
@@ -56,11 +56,15 @@ const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder
                     <View style={WorkFlowStyles.stepsIconsContainer}>
                         <RenderAttachmentIconButton
                             item={item}
+                            sono={sono}
+                            assignmentId={assignmentId}
                             onOpenAttachPicker={handleOpenAttachPicker}
                         />
-                        <RenderNoteIconButton item={item} />
+                        <RenderNoteIconButton item={item} sono={sono} assignmentId={assignmentId} />
                         <CheckMarakIconComponent
                             item={item}
+                            sono={sono} 
+                            assignmentId={assignmentId}
                             handleCheckbox={handleCheckbox}
                         />
                     </View>

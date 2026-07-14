@@ -20,7 +20,7 @@ import CustomCalendarModal from '../../WorkFlowModals/CustomCalendarModal';
 import { checkStepRules } from '../../CheckStepRules';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { updateLocalDbWorkOrderStep, UpdateWorkorderstepsInput } from '../../../../services/WorkFlowService';
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { gateStepAction, processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { itemValidation } from '../utils/workflowStepUtils';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
@@ -567,6 +567,10 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
   };
 
     const debouncedAddInputFunction = async (item, text, extra) => {
+
+      if (!text?.trim()) {
+        return;
+      }
       let errors = false;
       let input = text;
   
@@ -659,16 +663,31 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
     setSeperateTimeModalIsVisible(false);
   };
   
-  const onFocusInputForDone = () => {
-    if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
-    if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
-  }
-const onFocusInput = () => {
-                          if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
-                          const id = String(item?.workorder_step_id ?? '');
-                          if (id) focusedIdsRef.current.add(id);
-                          if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
-                        }
+  const onFocusInputForDone = useCallback(async () => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: async () => {
+        if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
+        if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
+      },
+    });
+  }, [item, sono, assignmentId]);
+
+  const onFocusInput = useCallback(async () => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: async () => {
+        if (Platform.OS === 'ios' && isNumericInput) showKeyboardDone();
+        const id = String(item?.workorder_step_id ?? '');
+        if (id) focusedIdsRef.current.add(id);
+        if (Platform.OS === 'android') focusedStepViewRef.current = stepViewRef.current;
+      },
+    });
+  }, [item, sono, assignmentId]);
 
                         
 
@@ -678,7 +697,9 @@ const onBlurTextInput = () => {
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.delete(id);
   focusedInputStepId.current = null;
-
+  if (!textInputValue?.trim()) {
+    return;
+  }
   debouncedAddInputFunction(item, textInputValue, '');
 };
 

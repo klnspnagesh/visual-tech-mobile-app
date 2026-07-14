@@ -8,8 +8,9 @@ import ReqGalleryAddIcon from '../../../../assets/Images/ReqGallery.svg';
 import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
+import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 
-const RenderAttachmentIconButton = ({ item, onOpenAttachPicker }) => {
+const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
     const { iconSize } = useFontSize();
 
     // Fallback to old behaviour for step components not yet updated
@@ -26,15 +27,20 @@ const RenderAttachmentIconButton = ({ item, onOpenAttachPicker }) => {
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);
 
-    const handleAttachments = useCallback(() => {
-        if (onOpenAttachPicker) {
-            // New path — full stepData passed via prop
-            onOpenAttachPicker();
-        } else {
-            // Old fallback — works until each step component is updated
-            openAttachNoteModal("attachment", item.workorder_step_id);
-        }
-    }, [onOpenAttachPicker, item.workorder_step_id]);
+    const handleAttachments = useCallback(async () => {
+        await gateStepAction({
+            specificStep: item,
+            sono,
+            assignmentId,
+            onProceed: async () => {
+                if (onOpenAttachPicker) {
+                    onOpenAttachPicker();
+                } else {
+                    openAttachNoteModal("attachment", item.workorder_step_id);
+                }
+            },
+        });
+    }, [onOpenAttachPicker, item.workorder_step_id, openAttachNoteModal, item, sono, assignmentId]);
 
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>

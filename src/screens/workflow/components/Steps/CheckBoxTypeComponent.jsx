@@ -98,6 +98,8 @@ const CheckBoxTypeComponent = ({ item, route, sono, navigation, assignmentId }) 
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={Checkbox}
         iconSize={25}
         handleCheckbox={handleCheckbox}
