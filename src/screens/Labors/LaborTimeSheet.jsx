@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, memo, useRef, useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, Alert } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
@@ -31,6 +31,7 @@ import InternetConnectionCheck from "../../components/molecules/InternetConnecti
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 import { useLoginDetailsStore } from "../../store/globalStore";
+import {ActivityIndicator} from 'react-native-paper';
 
 /* ── pure utility ── */
 const formatTo12Hour = (isoString) => {
@@ -59,7 +60,7 @@ const calcDuration = (start, end) => {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 };
 
-const TimeEntryRow = memo(({ item, onEdit }) => {
+const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
   const status = item?.status || "";
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
@@ -76,7 +77,7 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
       {/* Start */}
       <View style={styles.entryTimeCol}>
         {startTime ? (
-          <Pressable onPress={() => onEdit(item, "START")} style={styles.entryTimeBtn} disabled={!canEditStart}>
+          <Pressable onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
             {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{startTime}</Text>
           </Pressable>
@@ -88,7 +89,7 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
       {/* End */}
       <View style={styles.entryTimeCol}>
         {endTime ? (
-          <Pressable onPress={() => onEdit(item, "END")} style={styles.entryTimeBtn} disabled={!canEditEnd}>
+          <Pressable onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
             {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{endTime}</Text>
           </Pressable>
@@ -97,7 +98,7 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
         )}
       </View>
 
-      
+
     </View>
   );
 });
@@ -106,7 +107,7 @@ const TimeEntryRow = memo(({ item, onEdit }) => {
     ROW COMPONENT — used by flat-list and activities view
 ======================================================= */
 const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity }) => (
+  ({ item, onEdit, orientation, inCard, hideActivity, flagged }) => (
     <View style={styles.row}>
       {!inCard && (
         <View style={styles.colWO(orientation)}>
@@ -128,7 +129,7 @@ const Row = memo(
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
         onPress={() => onEdit(item, "START")}
-        style={styles.timeCol}
+        style={[styles.timeCol, flagged && styles.timeColFlagged]}
       >
         {item?.start_time ? (
           <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
@@ -142,7 +143,7 @@ const Row = memo(
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
         onPress={() => onEdit(item, "END")}
-        style={[styles.timeCol, { marginLeft: 10 }]}
+        style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
       >
         {item?.end_time ? (
           <Text style={styles.timeText}>{formatTo12Hour(item.end_time)}</Text>
@@ -162,7 +163,8 @@ const Row = memo(
     prev.item === next.item &&
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
-    prev.hideActivity === next.hideActivity
+    prev.hideActivity === next.hideActivity &&
+    prev.flagged === next.flagged
 );
 
 /* =======================================================
@@ -189,7 +191,15 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [typesModalVisible, setTypesModalVisible] = useState(false);
   const [selectedFilterType, setSelectedFilterType] = useState("time");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
-  const [isLocked, setIsLocked] = useState(false);
+  const [isLocked, setIsLocked] = useState(true);
+  const [alteredRecords, setAlteredRecords] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  /* unlock mode: ids of records whose time may no longer reconcile with the day's total,
+     because an edit changed some other record's own duration without cascading to them */
+  const [flaggedIds, setFlaggedIds] = useState(new Set());
+  /* the total (minutes) unlock-mode edits need to add back up to before they're reconciled;
+     null when the data is currently reconciled */
+  const [baselineTotalMinutes, setBaselineTotalMinutes] = useState(null);
 
   
   const timeBtnRef = useRef(null);
@@ -221,7 +231,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           payload = {
             TechnicianCode: String(currentTechCode),
             SponsorId: sponsor_id,
-            WorkOrderId: sono,
+            WorkOrderId: 0,
             FromDate: new Date().toISOString(),
             ToDate: new Date().toISOString(),
             // HasActivity: true,
@@ -461,19 +471,45 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   /* ── flat list render ── */
   const renderItem = useCallback(
-    ({ item }) => <Row item={item} onEdit={onEdit} orientation={orientation} />,
-    [onEdit, orientation]
+    ({ item }) => (
+      <Row
+        item={item}
+        onEdit={onEdit}
+        orientation={orientation}
+        flagged={flaggedIds.has(item?.workflow_activity_id)}
+      />
+    ),
+    [onEdit, orientation, flaggedIds]
   );
 
   /* activity rows may not have a work_order_timesheet_id yet (created lazily), fall back to workflow_activity_id */
   const getEntryId = (item) => item?.workflow_activity_id;
 
-  /* ── save edited time, cascading the adjacent record so total time is preserved ── */
+  /* ── unlock mode: only the record/field actually edited changes — its own total time
+      changes and nobody else is touched. The day's overall total is now off, so flag
+      every other record for the user to manually reconcile. ── */
+  const applyUnlockedEdit = (patch, editedId, newMoment) => {
+    patch(editedId, {
+      [selectedType === "START" ? "start_time" : "end_time"]: newMoment.toISOString(),
+    });
+    setFlaggedIds((prev) => {
+      const next = new Set(prev);
+      data.forEach((item) => {
+        const id = getEntryId(item);
+        if (id !== editedId) next.add(id);
+      });
+      next.delete(editedId);
+      return next;
+    });
+  };
+
+  /* ── save edited time: locked mode shifts every record's own start/end by the same
+      delta, so no record's own total time ever changes; unlocked mode only touches the
+      record/field actually edited (see applyUnlockedEdit) ── */
   const handleTimeConfirm = useCallback(async (time) => {
     try {
-      console.log(getEntryId(selectedItem),selectedType,'urfhuefuefbgefe')
       if (!getEntryId(selectedItem)) return;
-console.log('jjjjjjjjjjjjjj')
+
       const baseTime = selectedType === "START" ? selectedItem.start_time : selectedItem.end_time;
       // stored times encode wall-clock time in the UTC fields (see formatTo12Hour/toPickerDate),
       // so the new value must be built in UTC mode too — building it in local mode and calling
@@ -485,90 +521,57 @@ console.log('jjjjjjjjjjjjjj')
         second: 0,
         millisecond: 0,
       });
-
-      // every record, no work-order/workflow/date scoping — ordered chronologically
-      const groupItems = data
-        .slice()
-        .sort((a, b) => {
-          if (!a.start_time) return 1;
-          if (!b.start_time) return -1;
-          return moment(a.start_time).diff(moment(b.start_time));
-        });
-        console.log(groupItems,'groupItems')
-      const idx = groupItems.findIndex((i) => getEntryId(i) === getEntryId(selectedItem));
-      console.log('CASCADE DEBUG', JSON.stringify({
-        selected: { id: getEntryId(selectedItem), wo: selectedItem.work_order_id, wf: selectedItem.work_order_workflow_id, start: selectedItem.start_time, end: selectedItem.end_time },
-        groupItems: groupItems.map((i) => ({ id: getEntryId(i), wo: i.work_order_id, wf: i.work_order_workflow_id, start: i.start_time, end: i.end_time })),
-        idx,
-      }));
+      const editedId = getEntryId(selectedItem);
 
       /* patches keyed by entry id */
       const patches = new Map();
       const patch = (id, fields) => patches.set(id, { ...(patches.get(id) || {}), ...fields });
-      const shiftNeighbor = (neighbor, deltaMs) => {
-        if (!neighbor) return;
-        // shift whichever of start/end this neighbor has — an in-progress record (still
-        // running, no end_time yet) still needs its start_time kept contiguous
-        const fields = {};
-        if (neighbor.start_time) fields.start_time = moment(neighbor.start_time).add(deltaMs, "ms").toISOString();
-        if (neighbor.end_time) fields.end_time = moment(neighbor.end_time).add(deltaMs, "ms").toISOString();
-        if (Object.keys(fields).length) patch(getEntryId(neighbor), fields);
-      };
-      // shift every record on one side of idx (exclusive) by the same delta, so each keeps
-      // its own duration while its boundary stays contiguous with the one before/after it
-      const shiftRange = (fromIdx, toIdx, step, deltaMs) => {
-        for (let k = fromIdx; step > 0 ? k <= toIdx : k >= toIdx; k += step) {
-          shiftNeighbor(groupItems[k], deltaMs);
-        }
-      };
 
-      if (idx === -1) {
-        // selected item couldn't be located in its own group — apply the direct edit only
-        patch(getEntryId(selectedItem), {
-          [selectedType === "START" ? "start_time" : "end_time"]: newMoment.toISOString(),
-        });
-      } else if (selectedType === "START") {
-        const oldStart = moment(selectedItem.start_time);
-        const newStart = newMoment;
-        const deltaMs = newStart.diff(oldStart);
-
-        const ownEnd = selectedItem.end_time ? moment(selectedItem.end_time) : null;
-        // start moved past this record's own end -> the whole record must shift to stay valid
-        const overflow = !!ownEnd && !newStart.isBefore(ownEnd);
-
-        patch(getEntryId(selectedItem), {
-          start_time: newStart.toISOString(),
-          ...(overflow ? { end_time: ownEnd.clone().add(deltaMs, "ms").toISOString() } : {}),
-        });
-
-        // every earlier record shifts wholesale, all the way back to the first
-        if (idx > 0) shiftRange(idx - 1, 0, -1, deltaMs);
-        // own end also moved (overflow) -> every later record's boundary moved too, till the last
-        if (overflow && idx < groupItems.length - 1) shiftRange(idx + 1, groupItems.length - 1, 1, deltaMs);
+      if (!isLocked) {
+        applyUnlockedEdit(patch, editedId, newMoment);
       } else {
-        const oldEnd = moment(selectedItem.end_time);
-        const newEnd = newMoment;
-        const deltaMs = newEnd.diff(oldEnd);
-
-        const ownStart = selectedItem.start_time ? moment(selectedItem.start_time) : null;
-        // end moved prior to this record's own start -> the whole record must shift to stay valid
-        const overflow = !!ownStart && !newEnd.isAfter(ownStart);
-
-        patch(getEntryId(selectedItem), {
-          end_time: newEnd.toISOString(),
-          ...(overflow ? { start_time: ownStart.clone().add(deltaMs, "ms").toISOString() } : {}),
+        const deltaMs = newMoment.diff(moment.utc(baseTime || undefined));
+        // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
+        setFlaggedIds(new Set());
+        data.forEach((item) => {
+          const id = getEntryId(item);
+          const fields = {};
+          if (item.start_time) {
+            // the record/field the user actually picked gets the exact picked value;
+            // everything else (this record's other field, and every other record) just
+            // rides along by the same delta so its own duration never changes
+            fields.start_time = id === editedId && selectedType === "START"
+              ? newMoment.toISOString()
+              : moment(item.start_time).add(deltaMs, "ms").toISOString();
+          }
+          if (item.end_time) {
+            fields.end_time = id === editedId && selectedType === "END"
+              ? newMoment.toISOString()
+              : moment(item.end_time).add(deltaMs, "ms").toISOString();
+          }
+          if (Object.keys(fields).length) patch(id, fields);
         });
-
-        // every later record shifts wholesale, all the way through to the last
-        if (idx < groupItems.length - 1) shiftRange(idx + 1, groupItems.length - 1, 1, deltaMs);
-        // own start also moved (overflow) -> every earlier record's boundary moved too, back to the first
-        if (overflow && idx > 0) shiftRange(idx - 1, 0, -1, deltaMs);
       }
-console.log(groupItems,patches.entries(),'groupItems')
+
+      // warn if this edit pushed any record's start/end (including the one directly
+      // edited) onto a different calendar day than today (UTC fields, matching the
+      // display convention used throughout this screen)
+      const today = moment.utc().format("YYYY-MM-DD");
+      const crossesDay = Array.from(patches.values()).some(
+        (fields) =>
+          (fields.start_time && moment.utc(fields.start_time).format("YYYY-MM-DD") !== today) ||
+          (fields.end_time && moment.utc(fields.end_time).format("YYYY-MM-DD") !== today)
+      );
+      if (crossesDay) {
+        Alert.alert(
+          "Warning",
+          "This change moves one or more records' start/end time outside of today's date."
+        );
+      }
+
       const results = await Promise.all(
         Array.from(patches.entries()).map(([id, fields]) => {
-          const source = groupItems.find((i) => getEntryId(i) === id);
-          console.log(fields,source,id,'urgdfygbrdgbfhdrf')
+          const source = data.find((i) => getEntryId(i) === id);
           const apiObj = {
             // work_order_timesheet_id: source?.work_order_timesheet_id ?? id,
             workflow_activity_id: source?.workflow_activity_id,
@@ -582,20 +585,10 @@ console.log(groupItems,patches.entries(),'groupItems')
         })
       );
 console.log(results,'urdhfugbuefgbugef')
-      // for (const res of results) {
-      //   if (!res) continue;
-      //   try {
-      //     await updateStartEndTimeinLocalDb(res);
-      //   } catch (e) {
-      //     // local db mirror is best-effort; API is the source of truth
-      //   }
-      // }
 
-      // if(results?.length > 0){
-      //   const payloadObj = results
-      //   const data = await ActivityLineUpdate(payloadObj)
-      //   console.log(data,'rudhfuhbrdvujrdv')
-      // }
+      setAlteredRecords(results || []);
+
+      
 
       setData((prev) =>
         prev.map((i) => {
@@ -605,11 +598,33 @@ console.log(results,'urdhfugbuefgbugef')
           return { ...i, ...patches.get(id), ...(res || {}) };
         })
       );
+      setHasChanges(true);
       // if (patches.size > 0) setHasChanges(true);
     } finally {
       setTimePickerVisible(false);
     }
-  }, [selectedItem, selectedType, data]);
+  }, [selectedItem, selectedType, data, isLocked]);
+
+  const handleSaveRecords = async () => {
+    if (!isLocked && flaggedIds.size > 0) {
+      Alert.alert(
+        "Unresolved changes",
+        "Some records' start/end time no longer match the total. Edit the highlighted (red) records to reconcile the total time before saving."
+      );
+      return;
+    }
+
+    setIsSaving(true);
+    if (alteredRecords?.length > 0) {
+      const payloadObj = alteredRecords
+      const data = await ActivityLineUpdate(payloadObj)
+      console.log(data, 'rudhfuhbrdvujrdv')
+    } else {
+      Alert.alert('no changes found')
+    }
+    setIsSaving(false);
+
+  }
 
   return (
     <View style={styles.container}>
@@ -630,13 +645,21 @@ console.log(results,'urdhfugbuefgbugef')
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
 
-        <Pressable style={styles.editButtonView} onPress={() => setIsLocked(prev => !prev)}>
+        <Pressable style={[styles.editButtonView, {pointerEvents: true ? 'none' : 'auto'}]} onPress={() => setIsLocked(prev => !prev)}>
           {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
         </Pressable>
 
-        <Pressable style={styles.editButtonView}>
-          {hasChanges && <SaveIcon width={22} height={22} />}
-        </Pressable>
+        {isSaving ? (
+          <ActivityIndicator size="small" color={Colors.blue7} />
+        ) :
+          (
+            <Pressable
+              style={styles.editButtonView}
+              onPress={handleSaveRecords}
+            >
+              {hasChanges && <SaveIcon width={22} height={22} />}
+            </Pressable>
+          )}
       </View>
 
       <View style={styles.borderLine} />
@@ -653,6 +676,7 @@ console.log(results,'urdhfugbuefgbugef')
           }}
           onDatePress={openFilterDatePicker}
           onClearDate={clearFilterDate}
+          hasChanges={hasChanges}
         />
       )}
 
@@ -744,6 +768,7 @@ console.log(results,'urdhfugbuefgbugef')
                                     key={item.workflow_activity_id ?? idx}
                                     item={item}
                                     onEdit={onEdit}
+                                    flagged={flaggedIds.has(item?.workflow_activity_id)}
                                   />
                                 ))}
                               </View>
@@ -820,6 +845,7 @@ console.log(results,'urdhfugbuefgbugef')
                                   key={item.workflow_activity_id ?? idx}
                                   item={item}
                                   onEdit={onEdit}
+                                  flagged={flaggedIds.has(item?.workflow_activity_id)}
                                 />
                               ))}
                             </View>
@@ -838,15 +864,17 @@ console.log(results,'urdhfugbuefgbugef')
           <>
             {filteredData.length > 0 && (
               <View style={styles.headerRow}>
-                <Pressable onPress={toggleWoSort} style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+                {/* <Pressable onPress={toggleWoSort} style={{ flex: 1, flexDirection: "row", alignItems: "center" }}> */}
+                <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
                   <Text style={styles.headerText}>WO #</Text>
-                  <Icon
+                </View>
+                  {/* <Icon
                     name={woSort === "asc" ? "chevron-up" : woSort === "desc" ? "chevron-down" : "swap-vertical"}
                     size={12}
                     color={woSort ? Colors.PRIMARY : "#aaa"}
                     style={{ marginLeft: 3 }}
                   />
-                </Pressable>
+                </Pressable> */}
                 <Text style={[styles.headerText, { flex: 2 }]}>Status</Text>
                 <View style={{ width: 70, alignItems: "center" }}>
                   <Text style={styles.headerText}>Start</Text>
@@ -874,7 +902,7 @@ console.log(results,'urdhfugbuefgbugef')
                   </View>
                 }
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={{ paddingBottom: 80 }}
               />
             </View>
           </>
@@ -999,6 +1027,10 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: "#fafafa",
     justifyContent: "space-between",
+  },
+
+  timeColFlagged: {
+    borderColor: Colors.red,
   },
 
   timeText: { fontSize: 12, color: "#333", textAlign: "center" },
@@ -1283,6 +1315,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 6,
     backgroundColor: "#fafafa",
+  },
+
+  entryTimeBtnFlagged: {
+    borderColor: Colors.red,
   },
 
   entryTimeDash: {

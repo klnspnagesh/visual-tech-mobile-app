@@ -7,9 +7,9 @@ import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 
 const LaborDropdownHeader = memo(
-  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate }) => (
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges }) => (
     <View style={styles.filterRow}>
-      <View style={styles.filterLeftGroup}>
+      <View style={[styles.filterLeftGroup, {pointerEvents: hasChanges ? 'none' : 'auto'}]}>
         <Pressable
           ref={timeBtnRef}
           testID={labor_test_ids.labor_time_filter_time}
