@@ -239,9 +239,19 @@ const Mediacenter = ({ navigation }) => {
     const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
     const today = new Date().toISOString().split('T')[0];
+     let payload = {}
+          payload = {
+            TechnicianCode: String(Tech_Id),
+            SponsorId: sponsor_id,
+            WorkOrderId: 0,
+            FromDate: new Date().toISOString(),
+            ToDate: new Date().toISOString(),
+            // HasActivity: true,
+          }
     let res = [];
     if (network) {
-      res = await getActivityLines();
+      res = await getActivityLines(payload);
+      console.log(res,'mediacenter')
       setTimeLogData(res)
       return;
     } else {

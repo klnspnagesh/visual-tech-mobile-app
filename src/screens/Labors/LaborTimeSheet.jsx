@@ -283,6 +283,12 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const clearFilterDate = useCallback(() => setFilterDate(null), []);
 
+  const [woSort, setWoSort] = useState(null); // null | 'asc' | 'desc'
+
+  const toggleWoSort = useCallback(() => {
+    setWoSort((prev) => (prev === "asc" ? "desc" : "asc"));
+  }, []);
+
   /* ── filtered data ── */
   const filteredData = useMemo(() => {
     if (!filterDate) return data;
@@ -290,6 +296,17 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       (item) => item.start_time && moment(item.start_time).isSame(moment(filterDate), "day")
     );
   }, [data, filterDate]);
+
+  /* ── sorted data (flat view only) ── */
+  const sortedData = useMemo(() => {
+    if (!woSort) return filteredData;
+    return [...filteredData].sort((a, b) => {
+      const aVal = String(a.work_order_interface_number || a.work_order_id || "");
+      const bVal = String(b.work_order_interface_number || b.work_order_id || "");
+      const cmp = aVal.localeCompare(bVal, undefined, { numeric: true });
+      return woSort === "asc" ? cmp : -cmp;
+    });
+  }, [filteredData, woSort]);
 
   /* ── total hours (flat) ── */
   const calculateTotalHours = useCallback(() => {
@@ -814,7 +831,15 @@ console.log('jjjjjjjjjjjjjj')
           <>
             {filteredData.length > 0 && (
               <View style={styles.headerRow}>
-                <Text style={[styles.headerText, { flex: 1 }]}>WO #</Text>
+                <Pressable onPress={toggleWoSort} style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+                  <Text style={styles.headerText}>WO #</Text>
+                  <Icon
+                    name={woSort === "asc" ? "chevron-up" : woSort === "desc" ? "chevron-down" : "swap-vertical"}
+                    size={12}
+                    color={woSort ? Colors.PRIMARY : "#aaa"}
+                    style={{ marginLeft: 3 }}
+                  />
+                </Pressable>
                 <Text style={[styles.headerText, { flex: 2 }]}>Status</Text>
                 <View style={{ width: 70, alignItems: "center" }}>
                   <Text style={styles.headerText}>Start</Text>
@@ -829,7 +854,7 @@ console.log('jjjjjjjjjjjjjj')
             )}
             <View style={[styles.card, { flex: 1 }]}>
               <FlashList
-                data={filteredData}
+                data={sortedData}
                 keyExtractor={(item, index) =>
                   `${item?.work_order_timesheet_id ?? index}-${index}`
                 }

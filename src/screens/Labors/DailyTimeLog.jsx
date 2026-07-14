@@ -42,8 +42,8 @@ const TimeEntry = memo(({ entry, onEdit }) => {
     <View style={styles.entryBlock}>
       <View style={styles.entryTopRow}>
         <Text style={styles.entryStatusText} numberOfLines={2}>
-          {entry.status}
-          {entry.status && ' •'}
+          {entry.assignment_status}
+          {entry.assignment_status && ' •'}
         </Text>
 
         {isEditable && (
@@ -268,10 +268,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingVertical: 10,
     paddingHorizontal: 14,
+    marginHorizontal: 8,
+    marginVertical: 4,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
   },
   rowSeparator: {
-    height: 1,
-    backgroundColor: Colors.gray5,
+    height: 4,
   },
 
   /* Job column (left) */
@@ -283,21 +287,21 @@ const styles = StyleSheet.create({
   jobNumber: {
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.LINK,
+    color: Colors.blue7,
     textDecorationLine: 'underline',
     marginBottom: 2,
   },
   locationName: {
     fontSize: 14,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.LINK,
+    color: Colors.blue7,
     textDecorationLine: 'underline',
     flexWrap: 'wrap',
   },
   workOrderName: {
     fontSize: 12,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.LINK,
+    color: Colors.blue7,
     flexWrap: 'wrap',
     marginTop: 2,
   },
