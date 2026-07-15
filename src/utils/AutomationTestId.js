@@ -75,7 +75,8 @@ export const equipment_test_ids = {
   equipment_icon: 'equipment_icon',
   equipment_create:'equipment_create',
   equipment_add_tag: 'equipment_add_tag',
-  equipment_info_icon:'equipment_info_icon'
+  equipment_info_icon:'equipment_info_icon',
+  cust_equipment_card: 'cust_equipment_card'
 }
  
  
