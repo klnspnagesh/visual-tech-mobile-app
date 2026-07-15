@@ -215,6 +215,13 @@ export const parts_test_ids = {
   barcode_scanner_cancel: 'barcode_scanner_cancel_button',
   barcode_scanner_sim_close: 'barcode_scanner_simulator_close_button',
   barcode_scanner_warehouse_toggle: 'barcode_scanner_warehouse_toggle_button',
+  parts_search_input: 'parts_search_input',
+  parts_list_toggle: 'parts_list_toggle',
+  parts_grid_toggle: 'parts_grid_toggle',
+  parts_warehouse_toggle: 'parts_warehouse_toggle',
+  parts_table_row_expand: (partNumber) => `parts_table_row_expand_${partNumber}`,
+  parts_table_serial_checkbox: (serialNo) => `parts_table_serial_checkbox_${serialNo}`,
+  parts_table_cost_input: (serialNo) => `parts_table_cost_input_${serialNo}`,
 };
  
 export const labor_test_ids = {
@@ -238,4 +245,16 @@ cancel:'cancel',
 export const registry_test_ids = {
   registry_list: 'registry_list',
   registry_grid: 'registry_grid',
+  registry_cart_header: 'registry_cart_header',
+  registry_save: 'registry_save',
+  registry_add_parts: 'registry_add_parts',
+};
+
+export const cart_counter_test_ids = {
+  add: (partNumber) => `cart_counter_add_${partNumber}`,
+  decrement: (partNumber) => `cart_counter_decrement_${partNumber}`,
+  increment: (partNumber) => `cart_counter_increment_${partNumber}`,
+  qty_input: (partNumber) => `cart_counter_qty_input_${partNumber}`,
+  delete: (partNumber) => `cart_counter_delete_${partNumber}`,
+  serial_checkbox: (serialNo) => `cart_counter_serial_checkbox_${serialNo}`,
 };
