@@ -919,9 +919,9 @@ const goToEquipLink = async () => {
     <>
     <View style={EquipmentStyles.equipViewDetails}>
       <Pressable
-        testID={equipment_test_ids.equipment_card}
+        testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         accessible={true}
-        accessibilityLabel={equipment_test_ids.equipment_card}
+        accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
         onPress={openWorkflowEquipmentWithGate}
         onLongPress={() => {
