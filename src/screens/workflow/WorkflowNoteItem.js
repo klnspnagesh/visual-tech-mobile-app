@@ -50,7 +50,6 @@ const WorkflowNoteItem = ({
   params,
   action,
   refresh,
-  lock,
   id,
   when,
   isDetailsNotes,
@@ -193,7 +192,7 @@ const WorkflowNoteItem = ({
                     numberOfLines={1}>
                     {item?.title ? item.title : techname}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}>
+                  <Text style={styles.itemYou}>
                     {+item?.owner === +id}
                   </Text>
                 </View>
@@ -329,7 +328,7 @@ const WorkflowNoteItem = ({
 };
 const styles = StyleSheet.create({
   custContentView: { paddingHorizontal:2 },
-  itemYou: fontSize => ({ marginLeft: 7 }),
+  itemYou: { marginLeft: 7 },
   itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
   SelectedNote: {
     flex: 1,
