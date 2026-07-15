@@ -78,7 +78,7 @@ const Mediacenter = ({ navigation }) => {
     memory: true,
     gallery: true,
     docs: true,
-    timelog: false,
+    timelog: true,
   });
   const [galleryViewMode, setGalleryViewMode] = useState('grid');
   const [docsViewMode, setDocsViewMode] = useState('grid');
@@ -290,7 +290,7 @@ const Mediacenter = ({ navigation }) => {
 
   useFocusEffect(
     useCallback(() => {
-      setExpanded(prev => ({ ...prev, timelog: false }));
+      setExpanded(prev => ({ ...prev, timelog: true }));
       getMemoryInfo();
       getAllAttachments();
       getDailyTimeLog();
