@@ -40,12 +40,14 @@ export const gateStepAction = async ({
   sono,
   assignmentId,
   onProceed, // Callback to execute if action can proceed
+  workflowId, // Optional: pass workflow ID directly to avoid deriving from step
 }) => {
   const canProceed = await checkWorkflowStatusBeforeStepAction({
     specificStep,
     sono,
     assignmentId,
     onConfirmProceed: onProceed,
+    workflowId, 
   });
 
   if (canProceed) {
@@ -60,20 +62,28 @@ export const checkWorkflowStatusBeforeStepAction = async ({
   specificStep,
   sono,
   assignmentId,
-  onConfirmProceed, 
+  onConfirmProceed,
+  workflowId: providedWorkflowId, // Optional: workflow ID can be passed directly
 }) => {
   const subscribedPackage = await getFeatureFlags();
 
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
-  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
-  const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
 
-  const currentStepsById = useWorkflowDataStore.getState().stepsById;
-  const autoParentStep = findParentStepOf(stepId, currentStepsById);
+  // Use provided workflowId if available, otherwise derive from step
+  let effectiveWorkflowId = providedWorkflowId
+    ? MathTruncStringHandler(providedWorkflowId)
+    : MathTruncStringHandler(specificStep.work_order_workflow_id);
 
-  const effectiveWorkflowId = (String(workflowId) === '0' && autoParentStep)
-    ? MathTruncStringHandler(autoParentStep.work_order_workflow_id)
-    : workflowId;
+  // If no workflowId provided and step's workflow_id is 0 (nested step), find parent
+  if (!providedWorkflowId && String(effectiveWorkflowId) === '0') {
+    const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+    const currentStepsById = useWorkflowDataStore.getState().stepsById;
+    const autoParentStep = findParentStepOf(stepId, currentStepsById);
+
+    if (autoParentStep) {
+      effectiveWorkflowId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+    }
+  }
 
   if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor && isConnected) {
     const { workflowsById } = useWorkflowDataStore.getState();
@@ -324,7 +334,21 @@ if (isIncomplete(specificStep.step_complete)) {
 
 
 export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmentId = null) => {
-  updateWorkflow(WoWfId, { workflow_complete: type, is_started_workflow: 0 });
+ 
+  const updateData = { workflow_complete: type };
+
+  if (type === 1) {
+    updateData.is_started_workflow = 0;
+
+    const { workflowsById, updateWorkflow: updateWf } = useWorkflowDataStore.getState();
+    Object.keys(workflowsById).forEach(id => {
+      if (String(id) !== String(WoWfId) && workflowsById[id]?.is_started_workflow == 1) {
+        updateWf(id, { is_started_workflow: 0 });
+      }
+    });
+  }
+
+  updateWorkflow(WoWfId, updateData);
   const uuidNo = await generateUuiduuidv4();
   workflowCompelteUpdate(WoWfId, type, uuidNo);
   await workflowCmpltStatus(WoWfId, type);

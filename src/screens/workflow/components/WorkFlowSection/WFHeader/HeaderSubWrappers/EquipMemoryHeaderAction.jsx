@@ -20,6 +20,7 @@ import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUt
 import { useLoginDetailsStore } from '../../../../../../store/globalStore';
 import { moderateScale, scale } from '../../../../../../utils/Responsive';
 import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
+import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluation';
 
 
 const EquipMemoryHeaderAction = ({
@@ -74,6 +75,25 @@ const EquipMemoryHeaderAction = ({
     }, []);
 
     /* <=== EQUIP SECTION START ===================================>*/
+
+    const workflowEquipCreateHandlerWithGate = useCallback(async (item) => {
+        await gateStepAction({
+            sono,
+            assignmentId,
+            workflowId: item?.work_order_workflow_id,
+            onProceed: () => workflowEquipCreateHandler(item),
+        });
+    }, [sono, assignmentId]);
+
+    const addWorkflowEquipmentWithGate = useCallback(async (item) => {
+        await gateStepAction({
+            sono,
+            assignmentId,
+            workflowId: item?.work_order_workflow_id,
+            onProceed: () => addWorkflowEquipment(item),
+        });
+    }, [sono, assignmentId]);
+
     const workflowEquipCreateHandler = useCallback(async (item) => {
         const custEquipCount = await getCustomerEquipmentCount(workflowHeaderRouteParams?.custNo) ?? 0
 
@@ -165,7 +185,7 @@ const EquipMemoryHeaderAction = ({
                            testID={workflows_test_ids.workflow_edit_equipment}
                             accessible={true}
                             accessibilityLabel={"workflow_edit_equipment"}
-                            onPressIn={() => addWorkflowEquipment(section)}
+                            onPressIn={() => addWorkflowEquipmentWithGate(section)}
                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             <Image
@@ -182,7 +202,7 @@ const EquipMemoryHeaderAction = ({
                             testID={workflows_test_ids.workflow_add_equipment}
                             accessible={true}
                             accessibilityLabel={"workflow_add_equipment"}
-                            onPressIn={() => workflowEquipCreateHandler(section)}
+                            onPressIn={() => workflowEquipCreateHandlerWithGate(section)}
                              hitSlop={styles.hitSlopEqptbtnStyle}
                         >
                             {!analyzedData?.equipRequired ? (
@@ -193,7 +213,7 @@ const EquipMemoryHeaderAction = ({
                                 />
                             ) : (
                                 <EquipAddRed
-                                    width={iconSizeValue}
+                                    width={iconSizeValue} 
                                     height={iconSizeValue}
                              
                                 />

@@ -37,6 +37,7 @@ import NoteModalHost from "./NoteModalHost";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
+import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 
 
 
@@ -510,11 +511,11 @@ const handleLunchStatusPush = async (status) => {
             title="Reopen Workflow"
             description={`This will re-open the "${stepInCompletedWfData?.workflow?.workflow_name || 'workflow'}". Continue?`}
             actions={[
-              { key: 'cancel', label: 'Cancel' },
-              { key: 'reopen', label: 'Reopen' },
+              ModalActions.CANCEL,
+              ModalActions.REOPEN,
             ]}
             onSelectAction={(actionKey) => {
-              if (actionKey === 'reopen') {
+              if (actionKey === ModalActions.REOPEN.key) {
                 handleStepInCompletedWfConfirm();
               } else {
                 Keyboard.dismiss();
