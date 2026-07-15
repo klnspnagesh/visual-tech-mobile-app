@@ -1,6 +1,5 @@
-import React, { useEffect, useState, useCallback, memo, useRef, useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, Alert, RefreshControl } from "react-native";
-import { FlashList } from "@shopify/flash-list";
+import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { View, Text, Pressable, Alert } from "react-native";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
@@ -8,22 +7,20 @@ import {
   ActivityLineUpdate,
   fetchLabourTimeSheetFromdb,
   getActivityLines,
+  statusChangeApi,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
 
-import { FontsFamily } from "../../utils/Values";
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
-import EditIcon from "../../assets/Images/EditPencil.svg";
 import SaveIcon from "../../assets/Images/save.svg";
 import LockIcon from "../../assets/Images/lock_main.svg";
 import UnlockIcon from "../../assets/Images/Unlock_main.svg";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import Icon from "react-native-vector-icons/Ionicons";
-import { EDITLABORTIMESHEET } from "../../utils/constants";
+import { EDITLABORTIMESHEET, getRoundedHHMM, notesTagsTypes } from "../../utils/constants";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -33,151 +30,11 @@ import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import {ActivityIndicator} from 'react-native-paper';
 
-/* ── pure utility ── */
-const formatTo12Hour = (isoString) => {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  let hours = date.getUTCHours();
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-  const ampm = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12 || 12;
-  return `${hours}:${minutes} ${ampm}`;
-};
-
-/* =======================================================
-    TIME ENTRY ROW — one status line inside an expanded workflow
-======================================================= */
-const calcDuration = (start, end) => {
-  if (!start || !end) return null;
-  const s = moment(start);
-  const e = moment(end);
-  if (!s.isValid() || !e.isValid()) return null;
-  let diff = e.diff(s, "minutes");
-  if (diff < 0) diff += 24 * 60;
-  if (diff <= 0) return null;
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-};
-
-const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
-  const status = item?.status || "";
-  const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
-  const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
-  const duration = calcDuration(item.start_time, item.end_time);
-
-  const canEditStart = status === "Started" || status === "Completed";
-  const canEditEnd = status === "Completed";
-
-  return (
-    <View style={styles.timeEntryRow}>
-      {/* Status */}
-      <Text style={styles.entryStatusCol}>{status}</Text>
-
-      {/* Start */}
-      <View style={styles.entryTimeCol}>
-        {startTime ? (
-          <Pressable onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
-            {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
-            <Text style={styles.entryTime}>{startTime}</Text>
-          </Pressable>
-        ) : (
-          <Text style={styles.entryTimeDash}>---</Text>
-        )}
-      </View>
-
-      {/* End */}
-      <View style={styles.entryTimeCol}>
-        {endTime ? (
-          <Pressable onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
-            {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
-            <Text style={styles.entryTime}>{endTime}</Text>
-          </Pressable>
-        ) : (
-          <Text style={styles.entryTimeDash}>---</Text>
-        )}
-      </View>
-
-
-    </View>
-  );
-});
-
-/* =======================================================
-    ROW COMPONENT — used by flat-list and activities view
-======================================================= */
-const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked }) => {
-    const duration = calcDuration(item?.start_time, item?.end_time);
-    const canEditTotal = !isLocked && !!item?.start_time;
-
-    return (
-    <View style={styles.row}>
-      {!inCard && (
-        <View style={styles.colWO(orientation)}>
-          <Text style={styles.woText}>
-            #{item?.is_started_workflow ? (item?.work_order_workflow_id || item?.work_order_id) : (item?.work_order_interface_number || item?.work_order_id)}
-          </Text>
-          <Text style={styles.woText}>{item?.is_started_workflow ? (item?.workflow_name || "") : (item?.work_order_name || "")}</Text>
-        </View>
-      )}
-
-      {!hideActivity && (
-        <View style={styles.colActivity(orientation)}>
-          <Text style={styles.activityText}>{item?.status || ''}</Text>
-        </View>
-      )}
-
-      <Pressable
-        testID={labor_test_ids.labor_time_sheet_start_time}
-        accessible={true}
-        accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
-        onPress={() => onEdit(item, "START")}
-        disabled={!item?.start_time}
-        style={[styles.timeCol, flagged && styles.timeColFlagged]}
-      >
-        {item?.start_time ? (
-          <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
-        ) : (
-          <Text style={styles.timeText}>---</Text>
-        )}
-      </Pressable>
-
-      <Pressable
-        testID={labor_test_ids.labor_time_sheet_end_time}
-        accessible={true}
-        accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
-        onPress={() => onEdit(item, "END")}
-        disabled={!item?.end_time}
-        style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
-      >
-        {item?.end_time ? (
-          <Text style={styles.timeText}>{formatTo12Hour(item.end_time)}</Text>
-        ) : (
-          <Text style={styles.timeText}>---</Text>
-        )}
-      </Pressable>
-
-      <Pressable
-        style={[styles.totalCol, canEditTotal && styles.totalColEditable]}
-        onPress={() => canEditTotal && onEdit(item, "TOTAL")}
-        disabled={!canEditTotal}
-      >
-        <Text style={styles.totalColText}>
-          {duration ?? "---"}
-        </Text>
-      </Pressable>
-    </View>
-    );
-  },
-  (prev, next) =>
-    prev.item === next.item &&
-    prev.orientation === next.orientation &&
-    prev.inCard === next.inCard &&
-    prev.hideActivity === next.hideActivity &&
-    prev.flagged === next.flagged &&
-    prev.isLocked === next.isLocked
-);
+import { styles } from "./LaborTimeSheetStyles";
+import LaborTypeTime from "./LaborTypeTime";
+import LaborTypeWO from "./LaborTypeWO";
+import LaborTypeActivity from "./LaborTypeActivity";
+import { generateUUID } from "../../services/uuidOperations";
 
 /* =======================================================
     MAIN COMPONENT
@@ -188,7 +45,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
@@ -216,13 +72,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     fetchData();
   }, []);
 
-  const onRefresh = useCallback(() => {
-    fetchData(true);
-  }, []);
-
-  const fetchData = async (isRefresh = false) => {
+  const fetchData = async () => {
     try {
-      isRefresh ? setRefreshing(true) : setLoading(true);
+      setLoading(true);
       const network = await InternetConnectionCheck();
       let res = [];
       if (network) {
@@ -245,9 +97,29 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
+
+  const handleClockIn = useCallback(async () => {
+    const work_order_id = sono || route?.params?.sono;
+    const asgId = assignmentId || route?.params?.assignmentId || '';
+    const apiObj = {
+      workorder_id: Number(work_order_id),
+      laborstatus: 'IN',
+      starttime: getRoundedHHMM(new Date()),
+      stoptime: null,
+      reference_id: Number(work_order_id),
+      reference_type: notesTagsTypes.work_order,
+      uuid: await generateUUID(),
+      assignmentid: asgId,
+    };
+    try {
+      await statusChangeApi(apiObj);
+      fetchData();
+    } catch (err) {
+      console.error('Clock in error:', err);
+    }
+  }, [sono, assignmentId, route]);
 
   const toPickerDate = useCallback((time) => {
     if (!time) return new Date();
@@ -393,6 +265,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           work_order_id: woKey,
           work_order_interface_number: item.work_order_interface_number,
           work_order_name: item.work_order_name,
+          status: item?.status,
+          workflow_name: item?.workflow_name || "Workflow",
+          work_order_workflow_id: item?.work_order_workflow_id,
           wfMap: {},
           wfOrder: [],
         };
@@ -405,6 +280,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         wo.wfMap[wfKey] = {
           workflow_id: wfKey,
           workflow_name: item.workflow_name || "Workflow",
+          status: item?.status,
+          workflow_name: item?.workflow_name || "Workflow",
+          work_order_workflow_id: item?.work_order_workflow_id,
           dateMap: {},
           dateOrder: [],
           allItems: [],
@@ -430,12 +308,18 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         work_order_id: wo.work_order_id,
         work_order_interface_number: wo.work_order_interface_number,
         work_order_name: wo.work_order_name,
+        status: wo?.status,
+        workflow_name: wo?.workflow_name,
+        work_order_workflow_id: wo?.work_order_workflow_id,
         workflows: wo.wfOrder.map((wfKey) => {
           const wf = wo.wfMap[wfKey];
           return {
             workflow_id: wf.workflow_id,
             workflow_name: wf.workflow_name,
             totalHrs: calcWorkflowHours(wf.allItems),
+            status: wf?.status,
+            workflow_name: wf?.workflow_name,
+            work_order_workflow_id: wf?.work_order_workflow_id,
             dates: wf.dateOrder.map((dateKey) => ({
               date: dateKey,
               items: wf.dateMap[dateKey],
@@ -492,20 +376,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       };
     });
   }, [filteredData]);
-
-  /* ── flat list render ── */
-  const renderItem = useCallback(
-    ({ item }) => (
-      <Row
-        item={item}
-        onEdit={onEdit}
-        orientation={orientation}
-        flagged={flaggedIds.has(item?.workflow_activity_id)}
-        isLocked={isLocked}
-      />
-    ),
-    [onEdit, orientation, flaggedIds, isLocked]
-  );
 
   const getEntryId = (item) => item?.workflow_activity_id;
 
@@ -697,7 +567,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     setIsSaving(true);
     if (alteredRecords?.length > 0) {
       const payloadObj = alteredRecords
-      const data = await ActivityLineUpdate(payloadObj)
+      await ActivityLineUpdate(payloadObj)
     } else {
       Alert.alert('no changes found')
     }
@@ -725,9 +595,11 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
 
-        <Pressable style={[styles.editButtonView, {pointerEvents: hasChanges ? 'none' : 'auto'}]} onPress={() => setIsLocked(prev => !prev)}>
-          {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
-        </Pressable>
+        {selectedFilterType === "time" && (
+          <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
+            {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
+          </Pressable>
+        )}
 
         {hasChanges && (
           isSaving ? (
@@ -746,7 +618,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       <View style={styles.borderLine} />
 
       {/* Filters — hidden when loading or no data */}
-      {!loading && filteredData.length > 0 && (
+      {!loading && (
         <LaborDropdownHeader
           timeBtnRef={timeBtnRef}
           selectedFilterType={selectedFilterType}
@@ -758,6 +630,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           onDatePress={openFilterDatePicker}
           onClearDate={clearFilterDate}
           hasChanges={hasChanges}
+          canClockIn={data?.length === 0}
+          onClockIn={handleClockIn}
         />
       )}
 
@@ -772,232 +646,45 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             <Text style={styles.emptyText}>No data found</Text>
           </View>
         ) : selectedFilterType === "work_order" ? (
-          /* ── Hierarchical Time Log View ── */
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 80 }}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          >
-            {/* Column headers */}
-            <View style={styles.timeLogHeader}>
-              <View style={styles.timeLogWOCol}>
-                <Text style={styles.headerText}>WO #</Text>
-                {/* <Icon name="swap-vertical" size={14} color="#555" style={{ marginLeft: 3 }} */}
-                 {/* /> */}
-              </View>
-              <View style={styles.timeLogActCol}>
-                <Text style={styles.headerText}>Activities</Text>
-              </View>
-            </View>
-
-            {timeLogSections.length === 0 ? (
-              <View style={styles.emptyView}>
-                <Text style={styles.emptyText}>No data found</Text>
-              </View>
-            ) : (
-              timeLogSections.map((wo, woIdx) => (
-                <View
-                  key={`wo-${wo.work_order_id}`}
-                  style={[
-                    styles.timeLogRow,
-                    woIdx < timeLogSections.length - 1 && styles.timeLogRowBorder,
-                  ]}
-                >
-                  {/* Left: WO # and name */}
-                  <View style={styles.timeLogWOCol}>
-                    <Text style={styles.woLinkText}>
-                      #{wo.work_order_interface_number || wo.work_order_id}
-                    </Text>
-                    {wo.work_order_name ? (
-                      <Text style={styles.woNameText}>{wo.work_order_name}</Text>
-                    ) : null}
-                  </View>
-
-                  {/* Right: Workflows */}
-                  <View style={styles.timeLogActCol}>
-                    {wo.workflows.map((wf, wfIdx) => {
-                      const wfKey = `${wo.work_order_id}-${wf.workflow_id}`;
-                      const isExpanded = expandedWorkflows.has(wfKey);
-                      return (
-                        <View key={wf.workflow_id} style={[styles.wfContainer, wfIdx > 0 && styles.wfContainerBorder]}>
-                          {/* Workflow toggle row */}
-                          <Pressable
-                            style={styles.wfRow}
-                            onPress={() => toggleWorkflow(wfKey)}
-                          >
-                            <Icon
-                              name={isExpanded ? "chevron-down" : "chevron-forward"}
-                              size={14}
-                              color="#333"
-                              style={{ marginRight: 4 }}
-                            />
-                            <Text style={styles.wfName}>
-                              #{wo.work_order_interface_number || wo.work_order_id} {' -- '}{wo.work_order_name}
-                            </Text>
-                            <Text style={styles.totalHrsLabel}>  Total</Text>
-                            <Text style={styles.totalHrsValue}>  {wf.totalHrs}</Text>
-                          </Pressable>
-
-                          {/* Expanded: date groups */}
-                          {isExpanded &&
-                            wf.dates.map((dateGroup) => (
-                              <View key={dateGroup.date} style={styles.dateGroup}>
-                                <Text style={styles.dateGroupText}>{dateGroup.date}</Text>
-                                {/* Column headers */}
-                              
-                                {dateGroup.items.map((item, idx) => (
-                                  <TimeEntryRow
-                                    key={item.workflow_activity_id ?? idx}
-                                    item={item}
-                                    onEdit={onEdit}
-                                    flagged={flaggedIds.has(item?.workflow_activity_id)}
-                                  />
-                                ))}
-                              </View>
-                            ))}
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              ))
-            )}
-
-     
-          </ScrollView>
-
+          <LaborTypeWO
+            timeLogSections={timeLogSections}
+            expandedWorkflows={expandedWorkflows}
+            toggleWorkflow={toggleWorkflow}
+            onEdit={onEdit}
+            flaggedIds={flaggedIds}
+          />
         ) : selectedFilterType === "activities" ? (
-          /* ── Activities View ── */
-          <ScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 80 }}
-            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          >
-            {/* Column headers */}
-            <View style={styles.timeLogHeader}>
-              <View style={styles.timeLogWOCol}>
-                <Text style={styles.headerText}>Activities</Text>
-              </View>
-              <View style={styles.timeLogActCol}>
-                <Text style={styles.headerText}>Work Details</Text>
-              </View>
-            </View>
-
-            {activitySections.length === 0 ? (
-              <View style={styles.emptyView}>
-                <Text style={styles.emptyText}>No data found</Text>
-              </View>
-            ) : (
-              activitySections.map((section, sIdx) => (
-                <View
-                  key={`act-${section.activity}`}
-                  style={[
-                    styles.timeLogRow,
-                    sIdx < activitySections.length - 1 && styles.timeLogRowBorder,
-                  ]}
-                >
-                  {/* Left: Activity name */}
-                  <View style={styles.timeLogWOCol}>
-                    <Text style={styles.woLinkText}>{section.activity}</Text>
-                  </View>
-
-                  {/* Right: Work orders */}
-                  <View style={styles.timeLogActCol}>
-                    {section.workOrders.map((wo, woIdx) => {
-                      const woKey = `act-${section.activity}-${wo.work_order_id}`;
-                      const isExpanded = expandedWorkflows.has(woKey);
-                      return (
-                        <View key={wo.work_order_id} style={[styles.wfContainer, woIdx > 0 && styles.wfContainerBorder]}>
-                          <Pressable style={styles.wfRow} onPress={() => toggleWorkflow(woKey)}>
-                            <Icon
-                              name={isExpanded ? "chevron-down" : "chevron-forward"}
-                              size={14}
-                              color="#333"
-                              style={{ marginRight: 4 }}
-                            />
-                              <Text style={styles.wfName}>
-                              #{wo.work_order_interface_number || wo.work_order_id} {' -- '}{wo.work_order_name}
-                            </Text>
-                          </Pressable>
-
-                          {isExpanded && wo.dates.map((dateGroup) => (
-                            <View key={dateGroup.date} style={styles.dateGroup}>
-                              <Text style={styles.dateGroupText}>{dateGroup.date}</Text>
-                              {dateGroup.items.map((item, idx) => (
-                                <TimeEntryRow
-                                  key={item.workflow_activity_id ?? idx}
-                                  item={item}
-                                  onEdit={onEdit}
-                                  flagged={flaggedIds.has(item?.workflow_activity_id)}
-                                />
-                              ))}
-                            </View>
-                          ))}
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              ))
-            )}
-          </ScrollView>
-
+          <LaborTypeActivity
+            activitySections={activitySections}
+            expandedWorkflows={expandedWorkflows}
+            toggleWorkflow={toggleWorkflow}
+            onEdit={onEdit}
+            flaggedIds={flaggedIds}
+          />
         ) : (
-          /* ── Flat FlashList View ── */
-          <>
-            {filteredData.length > 0 && (
-              <View style={styles.headerRow}>
-                {/* <Pressable onPress={toggleWoSort} style={{ flex: 1, flexDirection: "row", alignItems: "center" }}> */}
-                <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
-                  <Text style={styles.headerText}>WO #</Text>
-                </View>
-                  {/* <Icon
-                    name={woSort === "asc" ? "chevron-up" : woSort === "desc" ? "chevron-down" : "swap-vertical"}
-                    size={12}
-                    color={woSort ? Colors.PRIMARY : "#aaa"}
-                    style={{ marginLeft: 3 }}
-                  />
-                </Pressable> */}
-                <Text style={[styles.headerText, { flex: 2 }]}>Status</Text>
-                <View style={{ width: 70, alignItems: "center" }}>
-                  <Text style={styles.headerText}>Start</Text>
-                </View>
-                <View style={{ width: 70, marginLeft: 10, alignItems: "center" }}>
-                  <Text style={styles.headerText}>End</Text>
-                </View>
-                <View style={{ width: 55, marginLeft: 10, alignItems: "center" }}>
-                  <Text style={styles.headerText}>Total</Text>
-                </View>
-              </View>
-            )}
-            <View style={[styles.card, { flex: 1 }]}>
-              <FlashList
-                data={sortedData}
-                keyExtractor={(item, index) =>
-                  `${item?.work_order_timesheet_id ?? index}-${index}`
-                }
-                renderItem={renderItem}
-                estimatedItemSize={40}
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                ListEmptyComponent={
-                  <View style={styles.emptyView}>
-                    <Text style={styles.emptyText}>No data found</Text>
-                  </View>
-                }
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 80 }}
-              />
-            </View>
-          </>
+          <LaborTypeTime
+            sortedData={sortedData}
+            onEdit={onEdit}
+            orientation={orientation}
+            flaggedIds={flaggedIds}
+            isLocked={isLocked}
+          />
         )}
       </View>
 
-      {/* Floating total hours bar */}
+      {/* Floating total hours bar(s) */}
       {filteredData.length > 0 && (
-        <View style={styles.floatingBottom}>
-          <Text style={styles.bottomLabel}>Total Hours :</Text>
-          <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
+        <View style={styles.floatingRow}>
+          {!isLocked && (
+            <View style={[styles.floatingBottom, styles.floatingCurrentTotal]}>
+              <Text style={styles.bottomLabel}>Current :</Text>
+              <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
+            </View>
+          )}
+          <View style={styles.floatingBottom}>
+            <Text style={styles.bottomLabel}>Total Hours :</Text>
+            <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
+          </View>
         </View>
       )}
 
@@ -1052,378 +739,3 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     </View>
   );
 }
-
-/* =======================================================
-    STYLES
-======================================================= */
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-
-  tableWrapper: { paddingHorizontal: 12 },
-
-  /* ── header row (flat view) ── */
-  headerRow: {
-    flexDirection: "row",
-    backgroundColor: "#f1f1f1",
-    paddingVertical: 10,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-  },
-
-  headerText: {
-    fontSize: 12,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "center",
-  },
-
-  /* ── flat list row ── */
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: "#ddd",
-  },
-
-  separator: { height: 1, backgroundColor: "#ddd" },
-
-  colWO: (orientation) => ({
-    flex: orientation === "landscape" ? 1.8 : 1,
-    paddingLeft:8
-  }),
-
-  colActivity: (orientation) => ({
-    flex: orientation === "landscape" ? 3.2 : 2,
-  }),
-
-  timeHeaderCol: {
-    width: 90,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  timeCol: {
-    width: 70,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#eee",
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    backgroundColor: "#fafafa",
-    justifyContent: "space-between",
-  },
-
-  timeColFlagged: {
-    borderColor: Colors.red,
-  },
-
-  timeText: { fontSize: 12, color: "#333", textAlign: "center" },
-
-  totalCol: {
-    width: 55,
-    marginLeft: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  totalColEditable: {
-    borderWidth: 1,
-    borderColor: "#eee",
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    backgroundColor: "#fafafa",
-  },
-
-  totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
-
-  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7,textDecorationLine:'underline'},
-  activityText: { fontSize: 12, color: "#444", textAlign: "center" },
-
-  card: {
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    overflow: "hidden",
-  },
-
-  emptyView: { padding: 20, alignItems: "center" },
-  emptyText: { fontSize: 14, color: "#777" },
-
-  /* ── page header ── */
-  mainView: {
-    height: 30,
-    flexDirection: "row",
-    paddingHorizontal: 5,
-  },
-
-  backButtonView: {
-    flex: 0.05,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  headerView: {
-    flex: 0.95,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  editButtonView: {
-    flex: 0.1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  headerTextView: {
-    fontSize: 16,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black,
-  },
-
-  borderLine: {
-    width: "100%",
-    height: 2,
-    backgroundColor: Colors.blue7,
-    marginVertical: 5,
-  },
-
-  /* ── floating total bar ── */
-  floatingBottom: {
-    position: "absolute",
-    bottom: 12,
-    right: 12,
-    width: "50%",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: Colors.blue7,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-
-  bottomLabel: {
-    fontSize: 17,
-    letterSpacing: 0.5,
-    fontWeight: "600",
-    color: "white",
-  },
-
-  bottomValue: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#fff",
-  },
-
-  /* ── activity cards (activities view) ── */
-  woCard: {
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    overflow: "hidden",
-    marginBottom: 12,
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
-
-  woCardHeader: {
-    backgroundColor: Colors.blue7,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-
-  woCardHeaderText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#fff",
-  },
-
-  woCardColHeader: {
-    flexDirection: "row",
-    backgroundColor: "#f1f1f1",
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-  },
-
-  /* ── NEW hierarchical time-log view ── */
-  timeLogHeader: {
-    flexDirection: "row",
-    backgroundColor: "#f1f1f1",
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderRadius: 6,
-    marginBottom: 2,
-    alignItems: "center",
-  },
-
-  timeLogWOCol: {
-    width: 90,
-    paddingRight: 6,
-  },
-
-  timeLogActCol: {
-    flex: 1,
-  },
-
-  timeLogRow: {
-    flexDirection: "row",
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-    alignItems: "flex-start",
-  },
-
-  timeLogRowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#e0e0e0",
-  },
-
-  /* WO link text */
-  woLinkText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Colors.blue7,
-    textDecorationLine: "underline",
-  },
-
-  woNameText: {
-    fontSize: 11,
-    color: Colors.blue7,
-    marginTop: 2,
-    flexWrap: "wrap",
-  },
-
-  /* Workflow container */
-  wfContainer: {
-    paddingBottom: 4,
-    backgroundColor: "#f5f5f5",
-    borderRadius: 6,
-    paddingHorizontal: 6,
-  },
-
-  wfContainerBorder: {
-    marginTop: 6,
-  },
-
-  /* Workflow toggle row */
-  wfRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 5,
-  },
-
-  wfName: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#222",
-    flex: 1,
-  },
-
-  totalHrsLabel: {
-    fontSize: 11,
-    color: "#555",
-  },
-
-  totalHrsValue: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#222",
-  },
-
-  /* Date group */
-  dateGroup: {
-    paddingLeft: 18,
-    paddingBottom: 4,
-  },
-
-  dateGroupText: {
-    fontSize: 11,
-    color: "#666",
-    fontWeight: "600",
-    marginBottom: 2,
-    marginTop: 2,
-  },
-
-  /* Time entry row */
-  timeEntryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 4,
-    paddingLeft: 4,
-  },
-
-  entryStatusCol: {
-    flex: 1.2,
-    fontSize: 11,
-    color: "#333",
-  },
-
-  entryTimeCol: {
-    flex: 1,
-  },
-
-  entryTimeBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#eee",
-    paddingVertical: 2,
-    paddingHorizontal: 9,
-    borderRadius: 6,
-    backgroundColor: "#fafafa",
-  },
-
-  entryTimeBtnFlagged: {
-    borderColor: Colors.red,
-  },
-
-  entryTimeDash: {
-    fontSize: 11,
-    color: "#aaa",
-    textAlign: "center",
-    borderWidth: 1,
-    borderColor: "#eee",
-    paddingVertical: 2,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    backgroundColor: "#fafafa",
-  },
-
-  entryTime: {
-    fontSize: 11,
-    color: "#333",
-    textAlign: "center",
-  },
-  /* picker styles */
-  pickerStyleIOS: { alignSelf: "center" },
-
-  pickerContainerStyleIOS: () => ({
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-  }),
-
-  modalPropsIOS: {
-    supportedOrientations: ["portrait", "landscape"],
-    presentationStyle: "pageSheet",
-  },
-});

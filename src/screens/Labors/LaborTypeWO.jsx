@@ -1,0 +1,119 @@
+import React, { memo, useCallback } from "react";
+import { View, Text, Pressable } from "react-native";
+import { FlashList } from "@shopify/flash-list";
+import Icon from "react-native-vector-icons/Ionicons";
+
+import { styles } from "./LaborTimeSheetStyles";
+import { TimeEntryRow } from "./LaborTimeSheetShared";
+
+/* =======================================================
+    LABOR TYPE WO — hierarchical WO → Workflow → Date → entries view
+    (virtualized at the WO row level via FlashList)
+======================================================= */
+function LaborTypeWO({
+  timeLogSections,
+  expandedWorkflows,
+  toggleWorkflow,
+  onEdit,
+  flaggedIds,
+}) {
+  const renderItem = useCallback(
+    ({ item: wo, index: woIdx }) => (
+      <View
+        style={[
+          styles.timeLogRow,
+          woIdx < timeLogSections.length - 1 && styles.timeLogRowBorder,
+        ]}
+      >
+        {/* Left: WO # and name */}
+        <View style={styles.timeLogWOCol}>
+          <Text style={styles.woLinkText}>
+            #{wo.work_order_interface_number || wo.work_order_id}
+          </Text>
+          {wo.work_order_name ? (
+            <Text style={styles.woNameText}>{wo.work_order_name}</Text>
+          ) : null}
+        </View>
+
+        {/* Right: Workflows */}
+        <View style={styles.timeLogActCol}>
+          {wo.workflows.map((wf, wfIdx) => {
+            const wfKey = `${wo.work_order_id}-${wf.workflow_id}`;
+            const isExpanded = expandedWorkflows.has(wfKey);
+            return (
+              <View key={wf.workflow_id} style={[styles.wfContainer, wfIdx > 0 && styles.wfContainerBorder]}>
+                {/* Workflow toggle row */}
+                <Pressable
+                  style={styles.wfRow}
+                  onPress={() => toggleWorkflow(wfKey)}
+                >
+                  <Icon
+                    name={isExpanded ? "chevron-down" : "chevron-forward"}
+                    size={14}
+                    color="#333"
+                    style={{ marginRight: 4 }}
+                  />
+                  <Text style={styles.wfName}>
+                    {
+                    !wf?.status && wf?.work_order_workflow_id 
+                    ? `#${wf?.work_order_workflow_id} -- ${wf?.workflow_name}` 
+                    : `#${wo.work_order_interface_number || wo.work_order_id} -- ${wo.work_order_name}`
+                    }
+
+                  </Text>
+                  <Text style={styles.totalHrsLabel}>  Total</Text>
+                  <Text style={styles.totalHrsValue}>  {wf.totalHrs}</Text>
+                </Pressable>
+
+                {/* Expanded: date groups */}
+                {isExpanded &&
+                  wf.dates.map((dateGroup) => (
+                    <View key={dateGroup.date} style={styles.dateGroup}>
+                      <Text style={styles.dateGroupText}>{dateGroup.date}</Text>
+                      {dateGroup.items.map((item, idx) => (
+                        <TimeEntryRow
+                          key={item.workflow_activity_id ?? idx}
+                          item={item}
+                          onEdit={onEdit}
+                          flagged={flaggedIds.has(item?.workflow_activity_id)}
+                        />
+                      ))}
+                    </View>
+                  ))}
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    ),
+    [timeLogSections.length, expandedWorkflows, toggleWorkflow, onEdit, flaggedIds]
+  );
+
+  return (
+    <FlashList
+      data={timeLogSections}
+      keyExtractor={(wo) => `wo-${wo.work_order_id}`}
+      renderItem={renderItem}
+      estimatedItemSize={90}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ paddingBottom: 80 }}
+      ListHeaderComponent={
+        <View style={styles.timeLogHeader}>
+          <View style={styles.timeLogWOCol}>
+            <Text style={styles.headerText}>WO #</Text>
+          </View>
+          <View style={styles.timeLogActCol}>
+            <Text style={styles.headerText}>Activities</Text>
+          </View>
+        </View>
+      }
+      ListEmptyComponent={
+        <View style={styles.emptyView}>
+          <Text style={styles.emptyText}>No data found</Text>
+        </View>
+      }
+    />
+  );
+}
+
+export default memo(LaborTypeWO);
