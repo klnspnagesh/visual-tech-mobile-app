@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, memo, useRef, useMemo } from "react";
-import { View, Text, StyleSheet, Pressable, ScrollView, Alert } from "react-native";
+import { View, Text, StyleSheet, Pressable, ScrollView, Alert, RefreshControl } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
@@ -129,6 +129,7 @@ const Row = memo(
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
         onPress={() => onEdit(item, "START")}
+        disabled={!item?.start_time}
         style={[styles.timeCol, flagged && styles.timeColFlagged]}
       >
         {item?.start_time ? (
@@ -143,6 +144,7 @@ const Row = memo(
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
         onPress={() => onEdit(item, "END")}
+        disabled={!item?.end_time}
         style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
       >
         {item?.end_time ? (
@@ -176,6 +178,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
@@ -211,9 +214,13 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     fetchData();
   }, []);
 
-  const fetchData = async (filterType) => {
+  const onRefresh = useCallback(() => {
+    fetchData(undefined, true);
+  }, []);
+
+  const fetchData = async (filterType, isRefresh = false) => {
     try {
-      setLoading(true);
+      isRefresh ? setRefreshing(true) : setLoading(true);
       const network = await InternetConnectionCheck();
       let res = [];
       if (network) {
@@ -248,6 +255,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
  
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -696,6 +704,7 @@ console.log(results,'urdhfugbuefgbugef')
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 80 }}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             {/* Column headers */}
             <View style={styles.timeLogHeader}>
@@ -790,6 +799,7 @@ console.log(results,'urdhfugbuefgbugef')
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 80 }}
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           >
             {/* Column headers */}
             <View style={styles.timeLogHeader}>
@@ -896,7 +906,8 @@ console.log(results,'urdhfugbuefgbugef')
                 }
                 renderItem={renderItem}
                 estimatedItemSize={40}
-                ItemSeparatorComponent={() => <View style={styles.separator} />}
+                refreshing={refreshing}
+                onRefresh={onRefresh}
                 ListEmptyComponent={
                   <View style={styles.emptyView}>
                     <Text style={styles.emptyText}>No data found</Text>
@@ -998,6 +1009,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 6,
     paddingHorizontal: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
   },
 
   separator: { height: 1, backgroundColor: "#ddd" },
@@ -1264,24 +1277,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  /* Time entry header */
-  timeEntryHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 3,
-    paddingLeft: 4,
-    backgroundColor: "#ececec",
-    borderRadius: 4,
-    marginBottom: 2,
-  },
-
-  timeEntryHeaderText: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: "#555",
-    flex: 1.2,
-  },
-
   /* Time entry row */
   timeEntryRow: {
     flexDirection: "row",
@@ -1297,13 +1292,7 @@ const styles = StyleSheet.create({
   },
 
   entryTimeCol: {
-    flex: 0.7,
-  },
-
-  entryTotalCol: {
-    flex: 0.8,
-    alignItems: "flex-end",
-    paddingRight: 2,
+    flex: 1,
   },
 
   entryTimeBtn: {
@@ -1313,7 +1302,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#eee",
     paddingVertical: 2,
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     borderRadius: 6,
     backgroundColor: "#fafafa",
   },
@@ -1339,49 +1328,6 @@ const styles = StyleSheet.create({
     color: "#333",
     textAlign: "center",
   },
-
-  entryEndWithTotal: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
-
-  entryDuration: {
-    fontSize: 11,
-    color: "#888",
-    fontStyle: "italic",
-  },
-
-  editIconBtn: {
-    marginHorizontal: 2,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  /* Total time row at end of hierarchical view */
-  totalTimeRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 10,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    backgroundColor: Colors.blue7,
-    borderRadius: 8,
-  },
-
-  totalTimeLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#fff",
-  },
-
-  totalTimeValue: {
-    fontSize: 14,
-    fontWeight: "bold",
-    color: "#fff",
-  },
-
   /* picker styles */
   pickerStyleIOS: { alignSelf: "center" },
 
