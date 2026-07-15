@@ -118,12 +118,10 @@ export const getActivityLines = async (payload) => {
           body: JSON.stringify(payload),
         },
       );
-      console.log(response,'urhguhrgjrehjgjer')
       if (!response.ok) {
         throw new Error('Failed to fetch timeshet');
       }
       const resJson = await response.json();
-      console.log(resJson,'uergubejbherer')
       return resJson?.data;
 
   } catch (error) {

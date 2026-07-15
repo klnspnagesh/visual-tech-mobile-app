@@ -107,7 +107,11 @@ const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
     ROW COMPONENT — used by flat-list and activities view
 ======================================================= */
 const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity, flagged }) => (
+  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked }) => {
+    const duration = calcDuration(item?.start_time, item?.end_time);
+    const canEditTotal = !isLocked && !!item?.start_time;
+
+    return (
     <View style={styles.row}>
       {!inCard && (
         <View style={styles.colWO(orientation)}>
@@ -154,19 +158,25 @@ const Row = memo(
         )}
       </Pressable>
 
-      <View style={styles.totalCol}>
+      <Pressable
+        style={[styles.totalCol, canEditTotal && styles.totalColEditable]}
+        onPress={() => canEditTotal && onEdit(item, "TOTAL")}
+        disabled={!canEditTotal}
+      >
         <Text style={styles.totalColText}>
-          {calcDuration(item?.start_time, item?.end_time) ?? "---"}
+          {duration ?? "---"}
         </Text>
-      </View>
+      </Pressable>
     </View>
-  ),
+    );
+  },
   (prev, next) =>
     prev.item === next.item &&
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
     prev.hideActivity === next.hideActivity &&
-    prev.flagged === next.flagged
+    prev.flagged === next.flagged &&
+    prev.isLocked === next.isLocked
 );
 
 /* =======================================================
@@ -197,17 +207,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [isLocked, setIsLocked] = useState(true);
   const [alteredRecords, setAlteredRecords] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
-  /* unlock mode: ids of records whose time may no longer reconcile with the day's total,
-     because an edit changed some other record's own duration without cascading to them */
   const [flaggedIds, setFlaggedIds] = useState(new Set());
-  /* the total (minutes) unlock-mode edits need to add back up to before they're reconciled;
-     null when the data is currently reconciled */
   const [baselineTotalMinutes, setBaselineTotalMinutes] = useState(null);
-
-  
   const timeBtnRef = useRef(null);
-
-  /* expanded workflow keys: "${work_order_id}-${workflow_id}" */
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
 
   useEffect(() => {
@@ -215,10 +217,10 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   }, []);
 
   const onRefresh = useCallback(() => {
-    fetchData(undefined, true);
+    fetchData(true);
   }, []);
 
-  const fetchData = async (filterType, isRefresh = false) => {
+  const fetchData = async (isRefresh = false) => {
     try {
       isRefresh ? setRefreshing(true) : setLoading(true);
       const network = await InternetConnectionCheck();
@@ -226,33 +228,21 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       if (network) {
         const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-        let payload = {}
-        // if (filterType === 'work_order') {
-        //   payload = {
-        //     TechnicianCode: String(currentTechCode),
-        //     SponsorId: sponsor_id,
-        //     WorkOrderId: sono,
-        //     HasActivity: true,
-        //   }
-        // } else{
-          payload = {
-            TechnicianCode: String(currentTechCode),
-            SponsorId: sponsor_id,
-            WorkOrderId: 0,
-            FromDate: new Date().toISOString(),
-            ToDate: new Date().toISOString(),
-            // HasActivity: true,
-          }
-        // }
-       
+        const payload = {
+          TechnicianCode: String(currentTechCode),
+          SponsorId: sponsor_id,
+          WorkOrderId: 0,
+          FromDate: new Date().toISOString(),
+          ToDate: new Date().toISOString(),
+          // HasActivity: true,
+        }
         res = await getActivityLines(payload);
-        console.log(res,'apigetres')
       } else {
         res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
       }
       setData(res);
     } catch (err) {
- 
+
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -272,6 +262,24 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     const m = moment(time, "DDMMYYYYHHmm");
     d.setHours(m.hours());
     d.setMinutes(m.minutes());
+    d.setSeconds(0);
+    return d;
+  }, []);
+
+  const toPickerDuration = useCallback((item) => {
+    const d = new Date();
+    let minutes = 0;
+    if (item?.start_time && item?.end_time) {
+      const start = moment.utc(item.start_time);
+      const end = moment.utc(item.end_time);
+      if (start.isValid() && end.isValid()) {
+        let diff = end.diff(start, "minutes");
+        if (diff < 0) diff += 24 * 60;
+        minutes = diff;
+      }
+    }
+    d.setHours(Math.floor(minutes / 60));
+    d.setMinutes(minutes % 60);
     d.setSeconds(0);
     return d;
   }, []);
@@ -347,6 +355,14 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     });
     return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
   }, [filteredData]);
+
+
+  const getDisplayedTotalHours = useCallback(() => {
+    if (baselineTotalMinutes != null) {
+      return `${String(Math.floor(baselineTotalMinutes / 60)).padStart(2, "0")}:${String(baselineTotalMinutes % 60).padStart(2, "0")}`;
+    }
+    return calculateTotalHours();
+  }, [baselineTotalMinutes, calculateTotalHours]);
 
   /* ── workflow-level hours ── */
   const calcWorkflowHours = useCallback((items) => {
@@ -485,50 +501,95 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         onEdit={onEdit}
         orientation={orientation}
         flagged={flaggedIds.has(item?.workflow_activity_id)}
+        isLocked={isLocked}
       />
     ),
-    [onEdit, orientation, flaggedIds]
+    [onEdit, orientation, flaggedIds, isLocked]
   );
 
-  /* activity rows may not have a work_order_timesheet_id yet (created lazily), fall back to workflow_activity_id */
   const getEntryId = (item) => item?.workflow_activity_id;
 
-  /* ── unlock mode: only the record/field actually edited changes — its own total time
-      changes and nobody else is touched. The day's overall total is now off, so flag
-      every other record for the user to manually reconcile. ── */
-  const applyUnlockedEdit = (patch, editedId, newMoment) => {
-    patch(editedId, {
-      [selectedType === "START" ? "start_time" : "end_time"]: newMoment.toISOString(),
+  const sumDurationMinutes = (items) => {
+    let total = 0;
+    items.forEach((it) => {
+      if (!it.start_time || !it.end_time) return;
+      const s = moment(it.start_time);
+      const e = moment(it.end_time);
+      if (!s.isValid() || !e.isValid()) return;
+      let diff = e.diff(s, "minutes");
+      if (diff < 0) diff += 24 * 60;
+      if (diff > 0) total += diff;
     });
-    setFlaggedIds((prev) => {
-      const next = new Set(prev);
-      data.forEach((item) => {
-        const id = getEntryId(item);
-        if (id !== editedId) next.add(id);
-      });
-      next.delete(editedId);
-      return next;
-    });
+    return total;
   };
 
-  /* ── save edited time: locked mode shifts every record's own start/end by the same
-      delta, so no record's own total time ever changes; unlocked mode only touches the
-      record/field actually edited (see applyUnlockedEdit) ── */
+  const rangesOverlap = (aStart, aEnd, bStart, bEnd) => {
+    if (!aStart || !bStart) return false;
+    const FAR_FUTURE = 100;
+    const aS = moment(aStart);
+    const aE = aEnd ? moment(aEnd) : moment(aStart).add(FAR_FUTURE, "years");
+    const bS = moment(bStart);
+    const bE = bEnd ? moment(bEnd) : moment(bStart).add(FAR_FUTURE, "years");
+    if (!aS.isValid() || !bS.isValid()) return false;
+    return aS.isBefore(bE) && bS.isBefore(aE);
+  };
+
+  const applyUnlockedEdit = (patch, editedId, newMoment) => {
+    const field = selectedType === "START" ? "start_time" : "end_time";
+    patch(editedId, { [field]: newMoment.toISOString() });
+
+    const patchedItems = filteredData.map((item) =>
+      getEntryId(item) === editedId ? { ...item, [field]: newMoment.toISOString() } : item
+    );
+    const editedItem = patchedItems.find((item) => getEntryId(item) === editedId);
+
+    const overlapping = new Set();
+    patchedItems.forEach((item) => {
+      const id = getEntryId(item);
+      if (id === editedId) return;
+      if (rangesOverlap(editedItem?.start_time, editedItem?.end_time, item.start_time, item.end_time)) {
+        overlapping.add(id);
+      }
+    });
+    setFlaggedIds(overlapping);
+
+    // the first time we drift out of sync, remember the total we need to get back to
+    const baseline = baselineTotalMinutes ?? sumDurationMinutes(filteredData);
+    const newTotal = sumDurationMinutes(patchedItems);
+    const reconciled = newTotal === baseline;
+    setBaselineTotalMinutes(reconciled ? null : baseline);
+
+    // no overlap conflict, so nothing would otherwise indicate the total's now off —
+    // tell the user right away instead of leaving them to notice the "Total Hours" bar quietly
+    if (!reconciled && overlapping.size === 0) {
+      Alert.alert(
+        "Total time changed",
+        "This change doesn't overlap with any other record, but the sum of all records' total times no longer matches the Total Hours. Edit another record to bring it back in balance."
+      );
+    }
+  };
+
   const handleTimeConfirm = useCallback(async (time) => {
     try {
       if (!getEntryId(selectedItem)) return;
 
+      if (selectedType === "TOTAL" && !selectedItem.start_time) return;
+
       const baseTime = selectedType === "START" ? selectedItem.start_time : selectedItem.end_time;
-      // stored times encode wall-clock time in the UTC fields (see formatTo12Hour/toPickerDate),
-      // so the new value must be built in UTC mode too — building it in local mode and calling
-      // toISOString() would shift the instant by the device's timezone offset.
       const picked = moment(time);
-      const newMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({
-        hour: picked.hours(),
-        minute: picked.minutes(),
-        second: 0,
-        millisecond: 0,
-      });
+
+      let newMoment;
+      if (selectedType === "TOTAL") {
+        const durationMinutes = picked.hours() * 60 + picked.minutes();
+        newMoment = moment.utc(selectedItem.start_time).add(durationMinutes, "minutes");
+      } else {
+        newMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({
+          hour: picked.hours(),
+          minute: picked.minutes(),
+          second: 0,
+          millisecond: 0,
+        });
+      }
       const editedId = getEntryId(selectedItem);
 
       /* patches keyed by entry id */
@@ -541,13 +602,11 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         const deltaMs = newMoment.diff(moment.utc(baseTime || undefined));
         // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
         setFlaggedIds(new Set());
+        setBaselineTotalMinutes(null);
         data.forEach((item) => {
           const id = getEntryId(item);
           const fields = {};
           if (item.start_time) {
-            // the record/field the user actually picked gets the exact picked value;
-            // everything else (this record's other field, and every other record) just
-            // rides along by the same delta so its own duration never changes
             fields.start_time = id === editedId && selectedType === "START"
               ? newMoment.toISOString()
               : moment(item.start_time).add(deltaMs, "ms").toISOString();
@@ -561,9 +620,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
         });
       }
 
-      // warn if this edit pushed any record's start/end (including the one directly
-      // edited) onto a different calendar day than today (UTC fields, matching the
-      // display convention used throughout this screen)
       const today = moment.utc().format("YYYY-MM-DD");
       const crossesDay = Array.from(patches.values()).some(
         (fields) =>
@@ -592,9 +648,14 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           // return updateTimeSheetasync(apiObj, "TEMP_TOKEN");
         })
       );
-console.log(results,'urdhfugbuefgbugef')
 
-      setAlteredRecords(results || []);
+      setAlteredRecords((prev) => {
+        const merged = new Map(prev.map((r) => [getEntryId(r), r]));
+        (results || []).forEach((r) => {
+          if (r) merged.set(getEntryId(r), r);
+        });
+        return Array.from(merged.values());
+      });
 
       
 
@@ -611,13 +672,24 @@ console.log(results,'urdhfugbuefgbugef')
     } finally {
       setTimePickerVisible(false);
     }
-  }, [selectedItem, selectedType, data, isLocked]);
+  }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalMinutes]);
 
   const handleSaveRecords = async () => {
     if (!isLocked && flaggedIds.size > 0) {
       Alert.alert(
+        "Overlapping times",
+        "Some records' start/end time overlaps with another record. Edit the highlighted (red) records to resolve the overlap before saving."
+      );
+      return;
+    }
+
+    const [dispH, dispM] = getDisplayedTotalHours().split(":").map(Number);
+    const displayedMinutes = dispH * 60 + dispM;
+    const liveMinutes = sumDurationMinutes(filteredData);
+    if (displayedMinutes !== liveMinutes) {
+      Alert.alert(
         "Unresolved changes",
-        "Some records' start/end time no longer match the total. Edit the highlighted (red) records to reconcile the total time before saving."
+        "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."
       );
       return;
     }
@@ -626,7 +698,6 @@ console.log(results,'urdhfugbuefgbugef')
     if (alteredRecords?.length > 0) {
       const payloadObj = alteredRecords
       const data = await ActivityLineUpdate(payloadObj)
-      console.log(data, 'rudhfuhbrdvujrdv')
     } else {
       Alert.alert('no changes found')
     }
@@ -654,21 +725,22 @@ console.log(results,'urdhfugbuefgbugef')
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
 
-        <Pressable style={[styles.editButtonView, {pointerEvents: true ? 'none' : 'auto'}]} onPress={() => setIsLocked(prev => !prev)}>
+        <Pressable style={[styles.editButtonView, {pointerEvents: hasChanges ? 'none' : 'auto'}]} onPress={() => setIsLocked(prev => !prev)}>
           {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
         </Pressable>
 
-        {isSaving ? (
-          <ActivityIndicator size="small" color={Colors.blue7} />
-        ) :
-          (
+        {hasChanges && (
+          isSaving ? (
+            <ActivityIndicator size="small" color={Colors.blue7} />
+          ) : (
             <Pressable
               style={styles.editButtonView}
               onPress={handleSaveRecords}
             >
-              {hasChanges && <SaveIcon width={22} height={22} />}
+              <SaveIcon width={22} height={22} />
             </Pressable>
-          )}
+          )
+        )}
       </View>
 
       <View style={styles.borderLine} />
@@ -925,7 +997,7 @@ console.log(results,'urdhfugbuefgbugef')
       {filteredData.length > 0 && (
         <View style={styles.floatingBottom}>
           <Text style={styles.bottomLabel}>Total Hours :</Text>
-          <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
+          <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
         </View>
       )}
 
@@ -965,10 +1037,12 @@ console.log(results,'urdhfugbuefgbugef')
       <DateTimePickerModal
         isVisible={timePickerVisible}
         mode={Strings.TIME}
-        is24Hour={false}
-        date={toPickerDate(
-          selectedType === "START" ? selectedItem?.start_time : selectedItem?.end_time
-        )}
+        is24Hour={selectedType === "TOTAL"}
+        date={
+          selectedType === "TOTAL"
+            ? toPickerDuration(selectedItem)
+            : toPickerDate(selectedType === "START" ? selectedItem?.start_time : selectedItem?.end_time)
+        }
         onCancel={() => setTimePickerVisible(false)}
         onConfirm={handleTimeConfirm}
         modalPropsIOS={styles.modalPropsIOS}
@@ -1055,6 +1129,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
+  totalColEditable: {
+    borderWidth: 1,
+    borderColor: "#eee",
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 6,
+    backgroundColor: "#fafafa",
+  },
+
   totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
 
   woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7,textDecorationLine:'underline'},
