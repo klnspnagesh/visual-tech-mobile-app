@@ -44,6 +44,7 @@ import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
+// import ClockIcon from 'react-native-vector-icons/MaterialIcons';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { reusable_component_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
@@ -379,12 +380,12 @@ const closeSyncErrorModal = () => {
             </Pressable>
           ) : (
             <View style={styles.mainView}>
+              {/* <View style={styles.avatarWrapper}> */}
               <Pressable
                hitSlop={styles.hitSlopAvatar}
                testID={reusable_component_test_ids.home_technician_icon}
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
-                //  style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
@@ -402,6 +403,10 @@ const closeSyncErrorModal = () => {
                   />
                 )}
               </Pressable>
+                {/* <View style={styles.clockBadge}>
+                  <ClockIcon name="access-time" size={13} color={Colors.black} />
+                </View> */}
+              {/* </View> */}
               {!IsConnected ?
                 (<Pressable
                onPress={handleOpenDataSyncModal}
@@ -530,6 +535,22 @@ backbtnIconStyle: {
     pressed: {
       backgroundColor: 'rgba(0,0,0,0.08)',
     },
+  avatarWrapper: {
+    position: 'relative',
+  },
+  clockBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2.5,
+    borderColor: Colors.green,
+    backgroundColor: Colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
 
 export default Header;
