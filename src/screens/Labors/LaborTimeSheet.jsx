@@ -62,12 +62,14 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [selectedFilterType, setSelectedFilterType] = useState("time");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
   const [isLocked, setIsLocked] = useState(true);
+  const [isTotalTimeEditable, setIsTotalTimeEditable] = useState(true);
   const [alteredRecords, setAlteredRecords] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [flaggedIds, setFlaggedIds] = useState(new Set());
   const [baselineTotalMinutes, setBaselineTotalMinutes] = useState(null);
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
+  const [clockText, setClockText] = useState('');
 
   useEffect(() => {
     fetchData();
@@ -77,23 +79,13 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     try {
       setLoading(true);
       const network = await InternetConnectionCheck();
-      let res = [];
+      let res;
       if (network) {
-        const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-        const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-        const payload = {
-          TechnicianCode: String(currentTechCode),
-          SponsorId: sponsor_id,
-          WorkOrderId: 0,
-          FromDate: new Date().toISOString(),
-          ToDate: new Date().toISOString(),
-          // HasActivity: true,
-        }
-        res = await getActivityLines(payload);
-      } else {
-        res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
+        res = await getActivityLines();
       }
-      setData(res);
+      setData(res?.data || []);
+      setClockText(res?.Clock || '');
+      
     } catch (err) {
 
     } finally {
@@ -102,17 +94,19 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   };
 
   const handleClockIn = useCallback(async () => {
-    const work_order_id = sono || route?.params?.sono;
-    const asgId = assignmentId || route?.params?.assignmentId || '';
+    // const work_order_id = sono || route?.params?.sono;
+    // const asgId = assignmentId || route?.params?.assignmentId || '';
     const apiObj = {
-      workorder_id: Number(work_order_id),
-      laborstatus: 'IN',
+      workorder_id: 0,
+      laborstatus: clockText,
       starttime: getRoundedHHMM(new Date()),
-      stoptime: null,
-      reference_id: Number(work_order_id),
-      reference_type: notesTagsTypes.work_order,
+      stoptime: '',
+      reference_id: 0,
+      LunchStatus: '',
+      DepartStatus: '',
+      reference_type: notesTagsTypes.unapplied_time,
       uuid: await generateUUID(),
-      assignmentid: asgId,
+      assignmentid: 0,
     };
     try {
       await statusChangeApi(apiObj);
@@ -637,8 +631,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           onDatePress={openFilterDatePicker}
           onClearDate={clearFilterDate}
           hasChanges={hasChanges}
-          canClockIn={data?.length === 0}
           onClockIn={handleClockIn}
+          clockText={clockText}
         />
       )}
 
@@ -675,6 +669,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             orientation={orientation}
             flaggedIds={flaggedIds}
             isLocked={isLocked}
+            isTotalTimeEditable={isTotalTimeEditable}
           />
         )}
       </View>
@@ -690,8 +685,12 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           )} */}
           <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              {isLocked ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
-              <Text style={styles.bottomLabel}>Total Hours :</Text>
+              {!isLocked &&
+              (<Pressable onPress={() => setIsTotalTimeEditable(prev => !prev)}>
+                {isTotalTimeEditable ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
+              </Pressable>
+              )}
+              <Text style={styles.bottomLabel}>Total Hours</Text>
             </View>
             <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
           </Animated.View>

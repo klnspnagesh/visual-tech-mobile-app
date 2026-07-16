@@ -96,34 +96,36 @@ export const createActivityLine = async (workOrderId, status, workOrderWorkflowI
   }
 };
 
-export const getActivityLines = async (payload) => {
-  
+export const getActivityLines = async () => {
   const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-  console.log(currentTechCode,sponsor_id,'uerhgreiugfbhrujrw')
-  // const payload = {
-  //   TechnicianCode: String(currentTechCode),
-  //   SponsorId: sponsor_id
-  // }
+  const payload = {
+    TechnicianCode: String(currentTechCode),
+    SponsorId: sponsor_id,
+    WorkOrderId: 0,
+    FromDate: new Date().toISOString(),
+    ToDate: new Date().toISOString(),
+    // HasActivity: true,
+  }
   try {
 
-      const response = await fetch(
-         Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Get`,
-        {
-          method: APIMETHODS.POST,
-          headers: {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `${BEARER_VALUE} ${getToken()}`,
-          },
-          body: JSON.stringify(payload),
+    const response = await fetch(
+      Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Get`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
-      );
-      if (!response.ok) {
-        throw new Error('Failed to fetch timeshet');
-      }
-      const resJson = await response.json();
-      return resJson?.data;
+        body: JSON.stringify(payload),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch timeshet');
+    }
+    const resJson = await response.json();
+    return resJson;
 
   } catch (error) {
     throw error;

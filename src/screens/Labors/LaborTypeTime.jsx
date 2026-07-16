@@ -10,7 +10,7 @@ import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
     ROW COMPONENT — flat list row
 ======================================================= */
 const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked }) => {
+  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
     const duration = calcDuration(item?.start_time, item?.end_time);
     const canEditTotal = !isLocked && !!item?.start_time;
 
@@ -72,7 +72,7 @@ const Row = memo(
         </Pressable>
 
         <Pressable
-          style={[styles.totalCol, canEditTotal && styles.totalColEditable]}
+          style={[styles.totalCol, canEditTotal && styles.totalColEditable, {pointerEvents: (duration && !isTotalTimeEditable) ? 'auto' : 'none'}]}
           onPress={() => canEditTotal && onEdit(item, "TOTAL")}
           disabled={!canEditTotal}
         >
@@ -90,7 +90,8 @@ const Row = memo(
     prev.inCard === next.inCard &&
     prev.hideActivity === next.hideActivity &&
     prev.flagged === next.flagged &&
-    prev.isLocked === next.isLocked
+    prev.isLocked === next.isLocked &&
+    prev.isTotalTimeEditable === next.isTotalTimeEditable
 );
 
 /* =======================================================
@@ -102,6 +103,7 @@ function LaborTypeTime({
   orientation,
   flaggedIds,
   isLocked,
+  isTotalTimeEditable,
 }) {
   const renderItem = useCallback(
     ({ item }) => (
@@ -111,9 +113,10 @@ function LaborTypeTime({
         orientation={orientation}
         flagged={flaggedIds.has(item?.workflow_activity_id)}
         isLocked={isLocked}
+        isTotalTimeEditable={isTotalTimeEditable}
       />
     ),
-    [onEdit, orientation, flaggedIds, isLocked]
+    [onEdit, orientation, flaggedIds, isLocked, isTotalTimeEditable]
   );
 
   return (

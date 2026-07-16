@@ -23,7 +23,8 @@ export const calcDuration = (start, end) => {
   if (!s.isValid() || !e.isValid()) return null;
   let diff = e.diff(s, "minutes");
   if (diff < 0) diff += 24 * 60;
-  if (diff <= 0) return null;
+  if (diff < 0) return null;
+  if (diff === 0) return "0h 0m";
   const h = Math.floor(diff / 60);
   const m = diff % 60;
   return m === 0 ? `${h}h` : `${h}h ${m}m`;

@@ -7,7 +7,7 @@ import { labor_test_ids } from "../../utils/AutomationTestId";
 import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
 
 const LaborDropdownHeader = memo(
-  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, canClockIn, onClockIn }) => (
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText}) => (
     <View style={styles.filterRow}>
       <View style={[styles.filterLeftGroup, {pointerEvents: hasChanges ? 'none' : 'auto'}]}>
         <Pressable
@@ -48,18 +48,16 @@ const LaborDropdownHeader = memo(
         </Pressable>
       </View>
 
-       {/* {canClockIn && ( */}
         <Pressable
           testID={labor_test_ids.labor_time_filter_clock_in}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
-          // onPress={onClockIn}
+          onPress={onClockIn}
           style={styles.filterBtn}
         >
-          <Text style={styles.filterText}>Clock In</Text>
+          <Text style={styles.filterText}>{clockText}</Text>
           <Icon name="time-outline" size={20} color="#000" style={{ marginLeft: 4 }} />
         </Pressable>
-      {/* )} */}
     </View>
   )
 );

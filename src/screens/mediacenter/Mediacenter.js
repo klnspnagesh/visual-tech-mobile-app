@@ -251,8 +251,7 @@ const Mediacenter = ({ navigation }) => {
     let res = [];
     if (network) {
       res = await getActivityLines(payload);
-      console.log(res,'mediacenter')
-      setTimeLogData(res)
+      setTimeLogData(res?.data)
       return;
     } else {
       return new Promise((resolve) => {
