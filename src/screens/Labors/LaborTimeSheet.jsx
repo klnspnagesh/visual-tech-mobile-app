@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { View, Text, Pressable, Alert } from "react-native";
+import Animated, { SlideInRight } from "react-native-reanimated";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
@@ -15,8 +16,8 @@ import {
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
 import SaveIcon from "../../assets/Images/save.svg";
-import LockIcon from "../../assets/Images/lock_main.svg";
-import UnlockIcon from "../../assets/Images/Unlock_main.svg";
+import LockIcon from "../../assets/Images/LockIcon";
+import UnlockIcon from "../../assets/Images/UnlockIcon";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
@@ -201,7 +202,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     );
   }, [data, filterDate]);
 
-  /* ── sorted data (flat view only) ── */
+/* ── sorted data (flat view only) ── */
   const sortedData = useMemo(() => {
     if (!woSort) return filteredData;
     return [...filteredData].sort((a, b) => {
@@ -679,7 +680,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       </View>
 
       {/* Floating total hours bar(s) */}
-      {filteredData.length > 0 && (
+      {filteredData?.length > 0 && (
         <View style={styles.floatingRow}>
           {/* {!isLocked && (
             <View style={[styles.floatingBottom, styles.floatingCurrentTotal]}>
@@ -687,13 +688,13 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
               <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
             </View>
           )} */}
-          <View style={styles.floatingBottom}>
+          <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               {isLocked ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
               <Text style={styles.bottomLabel}>Total Hours :</Text>
             </View>
             <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
-          </View>
+          </Animated.View>
         </View>
       )}
 
