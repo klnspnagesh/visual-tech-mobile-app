@@ -44,7 +44,10 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
   return (
     <View style={styles.timeEntryRow}>
       {/* Status */}
-      <Text style={styles.entryStatusCol}>{status}</Text>
+      <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ fontSize: 11, color: "#333", fontWeight: "700" }}>{status}</Text>
+        {status ? <View style={styles.statusDot} /> : null}
+      </View>
 
       {/* Start */}
       <View style={styles.entryTimeCol}>

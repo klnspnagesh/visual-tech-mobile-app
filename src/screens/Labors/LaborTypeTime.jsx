@@ -16,60 +16,71 @@ const Row = memo(
 
     return (
     <View style={styles.row}>
+      {/* Line 1: WO number - name (full width, single line) */}
       {!inCard && (
-        <View style={styles.colWO(orientation)}>
-          <Text style={styles.woText}>
-            #{!item?.status && item?.work_order_workflow_id ? (item?.work_order_workflow_id || item?.work_order_id) : (item?.work_order_interface_number || item?.work_order_id)}
-          </Text>
-          <Text style={styles.woText}>{!item?.status && item?.work_order_workflow_id ? (item?.workflow_name || item?.work_order_name || "") : (item?.work_order_name || "")}</Text>
-        </View>
-      )}
-
-      {!hideActivity && (
-        <View style={styles.colActivity(orientation)}>
-          <Text style={styles.activityText}>{item?.status || ''}</Text>
-        </View>
-      )}
-
-      <Pressable
-        testID={labor_test_ids.labor_time_sheet_start_time}
-        accessible={true}
-        accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
-        onPress={() => onEdit(item, "START")}
-        disabled={!item?.start_time}
-        style={[styles.timeCol, flagged && styles.timeColFlagged]}
-      >
-        {item?.start_time ? (
-          <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
-        ) : (
-          <Text style={styles.timeText}>---</Text>
-        )}
-      </Pressable>
-
-      <Pressable
-        testID={labor_test_ids.labor_time_sheet_end_time}
-        accessible={true}
-        accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
-        onPress={() => onEdit(item, "END")}
-        disabled={!item?.end_time}
-        style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
-      >
-        {item?.end_time ? (
-          <Text style={styles.timeText}>{formatTo12Hour(item.end_time)}</Text>
-        ) : (
-          <Text style={styles.timeText}>---</Text>
-        )}
-      </Pressable>
-
-      <Pressable
-        style={[styles.totalCol, canEditTotal && styles.totalColEditable]}
-        onPress={() => canEditTotal && onEdit(item, "TOTAL")}
-        disabled={!canEditTotal}
-      >
-        <Text style={styles.totalColText}>
-          {duration ?? "---"}
+        <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
+          #{!item?.status && item?.work_order_workflow_id
+            ? (item?.work_order_workflow_id || item?.work_order_id)
+            : (item?.work_order_interface_number || item?.work_order_id)
+          }{" - "}
+          {!item?.status && item?.work_order_workflow_id
+            ? (item?.workflow_name || item?.work_order_name || "")
+            : (item?.work_order_name || "")
+          }
         </Text>
-      </Pressable>
+      )}
+
+      {/* Line 2: status | start | end | total */}
+      <View style={styles.rowLine2}>
+        {!hideActivity && (
+          <View style={styles.colActivity(orientation)}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={styles.activityText}>{item?.status || ''}</Text>
+              {item?.status ? <View style={styles.statusDot} /> : null}
+            </View>
+          </View>
+        )}
+
+        <Pressable
+          testID={labor_test_ids.labor_time_sheet_start_time}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
+          onPress={() => onEdit(item, "START")}
+          disabled={!item?.start_time}
+          style={[styles.timeCol, flagged && styles.timeColFlagged]}
+        >
+          {item?.start_time ? (
+            <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
+          ) : (
+            <Text style={styles.timeText}>---</Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          testID={labor_test_ids.labor_time_sheet_end_time}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
+          onPress={() => onEdit(item, "END")}
+          disabled={!item?.end_time}
+          style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
+        >
+          {item?.end_time ? (
+            <Text style={styles.timeText}>{formatTo12Hour(item.end_time)}</Text>
+          ) : (
+            <Text style={styles.timeText}>---</Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          style={[styles.totalCol, canEditTotal && styles.totalColEditable]}
+          onPress={() => canEditTotal && onEdit(item, "TOTAL")}
+          disabled={!canEditTotal}
+        >
+          <Text style={styles.totalColText}>
+            {duration ?? "---"}
+          </Text>
+        </Pressable>
+      </View>
     </View>
     );
   },
@@ -110,9 +121,9 @@ function LaborTypeTime({
       {sortedData.length > 0 && (
         <View style={styles.headerRow}>
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
-            <Text style={styles.headerText}>WO #</Text>
+            <Text style={styles.headerText}>Wo # / Name / Status  </Text>
           </View>
-          <Text style={[styles.headerText, { flex: 2 }]}>Status</Text>
+          {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
           <View style={{ width: 70, alignItems: "center" }}>
             <Text style={styles.headerText}>Start</Text>
           </View>

@@ -25,12 +25,17 @@ export const styles = StyleSheet.create({
 
   /* ── flat list row ── */
   row: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: "column",
     paddingVertical: 6,
     paddingHorizontal: 6,
     borderBottomWidth: 1,
     borderBottomColor: "#ddd",
+  },
+
+  rowLine2: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
   },
 
   separator: { height: 1, backgroundColor: "#ddd" },
@@ -42,6 +47,7 @@ export const styles = StyleSheet.create({
 
   colActivity: (orientation) => ({
     flex: orientation === "landscape" ? 3.2 : 2,
+    paddingLeft: 14,
   }),
 
   timeHeaderCol: {
@@ -87,8 +93,9 @@ export const styles = StyleSheet.create({
 
   totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
 
-  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7,textDecorationLine:'underline'},
-  activityText: { fontSize: 12, color: "#444", textAlign: "center" },
+  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7, textDecorationLine: "underline", flex: 1 },
+  activityText: { fontSize: 12, color: "#444", fontWeight: "700", textAlign: "center" },
+  statusDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#444", marginLeft: 4 },
 
   card: {
     marginTop: 8,
@@ -153,7 +160,7 @@ export const styles = StyleSheet.create({
   },
 
   floatingBottom: {
-    width: "48%",
+    width: "55%",
     paddingVertical: 12,
     paddingHorizontal: 16,
     backgroundColor: Colors.blue7,
@@ -161,8 +168,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ccc",
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     alignItems: "center",
+    gap: 10,
     shadowColor: "#000",
     shadowOpacity: 0.15,
     shadowRadius: 4,

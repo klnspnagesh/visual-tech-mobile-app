@@ -681,14 +681,17 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       {/* Floating total hours bar(s) */}
       {filteredData.length > 0 && (
         <View style={styles.floatingRow}>
-          {!isLocked && (
+          {/* {!isLocked && (
             <View style={[styles.floatingBottom, styles.floatingCurrentTotal]}>
               <Text style={styles.bottomLabel}>Current :</Text>
               <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
             </View>
-          )}
+          )} */}
           <View style={styles.floatingBottom}>
-            <Text style={styles.bottomLabel}>Total Hours :</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              {isLocked ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
+              <Text style={styles.bottomLabel}>Total Hours :</Text>
+            </View>
             <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
           </View>
         </View>
