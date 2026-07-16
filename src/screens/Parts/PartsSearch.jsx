@@ -16,7 +16,7 @@ import GridIcon from '../../assets/Images/TableView.svg';
 import FilterIcon from '../../assets/Images/Filter.svg';
 
 import PartsFilterModal from '../../Models/PartsFilterModal';
-import { registry_test_ids } from '../../utils/AutomationTestId';
+import { parts_test_ids } from '../../utils/AutomationTestId';
 
 const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur }) => {
   const [filterVisible, setFilterVisible] = useState(false);
@@ -26,11 +26,11 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
-      <Pressable 
+      <Pressable
         onPress={() => setViewMode('list')}
-         testID={registry_test_ids.registry_list}
-         accessible={true}
-         accessibilityLabel={registry_test_ids.registry_list}
+        testID={parts_test_ids.parts_list_toggle}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_list_toggle}
         style={[
           styles.toggleBtn,
           viewMode === 'list' && styles.toggleBtnActive,
@@ -39,11 +39,11 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
       </Pressable>
 
-      <Pressable 
+      <Pressable
         onPress={() => setViewMode('grid')}
-         testID={registry_test_ids.registry_grid}
-         accessible={true}
-         accessibilityLabel={registry_test_ids.registry_grid}
+        testID={parts_test_ids.parts_grid_toggle}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_grid_toggle}
         style={[
           styles.toggleBtn,
           viewMode === 'grid' && styles.toggleBtnActive,
@@ -77,6 +77,7 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
         isIconVisible={true}
         onFocus={onFocus}
         onBlur={onBlur}
+        automationTestId={parts_test_ids.parts_search_input}
       />
 
       {/* Filter */}
