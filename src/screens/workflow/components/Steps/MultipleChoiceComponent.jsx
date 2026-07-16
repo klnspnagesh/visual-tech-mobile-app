@@ -211,6 +211,8 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={StatusListIcon}
         iconSize={30}
         handleCheckbox={handleCheckbox}

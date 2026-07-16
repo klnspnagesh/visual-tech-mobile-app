@@ -1,3 +1,4 @@
+import { EventRegister } from "react-native-event-listeners";
 import useIsConnected from "../../../../../components/atoms/useIsConnected";
 import { MathTruncStringHandler } from "../../../../../components/MathTruncHandler";
 import { generateUuiduuidv4 } from "../../../../../services/Uuid";
@@ -71,6 +72,76 @@ export const getAutoStepOutstandingItems = (stepItem) => {
   };
 };
 
+export const gateStepAction = async ({
+  specificStep,
+  sono,
+  assignmentId,
+  onProceed, // Callback to execute if action can proceed
+  workflowId, // Optional: pass workflow ID directly to avoid deriving from step
+}) => {
+  const canProceed = await checkWorkflowStatusBeforeStepAction({
+    specificStep,
+    sono,
+    assignmentId,
+    onConfirmProceed: onProceed,
+    workflowId, 
+  });
+
+  if (canProceed) {
+    await onProceed();
+  }
+
+  return canProceed;
+};
+
+
+export const checkWorkflowStatusBeforeStepAction = async ({
+  specificStep,
+  sono,
+  assignmentId,
+  onConfirmProceed,
+  workflowId: providedWorkflowId, // Optional: workflow ID can be passed directly
+}) => {
+  const subscribedPackage = await getFeatureFlags();
+
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+
+  // Use provided workflowId if available, otherwise derive from step
+  let effectiveWorkflowId = providedWorkflowId
+    ? MathTruncStringHandler(providedWorkflowId)
+    : MathTruncStringHandler(specificStep.work_order_workflow_id);
+
+  // If no workflowId provided and step's workflow_id is 0 (nested step), find parent
+  if (!providedWorkflowId && String(effectiveWorkflowId) === '0') {
+    const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+    const currentStepsById = useWorkflowDataStore.getState().stepsById;
+    const autoParentStep = findParentStepOf(stepId, currentStepsById);
+
+    if (autoParentStep) {
+      effectiveWorkflowId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+    }
+  }
+
+  if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor && isConnected) {
+    const { workflowsById } = useWorkflowDataStore.getState();
+    const parentWorkflow = workflowsById[effectiveWorkflowId];
+
+    // If parent workflow is completed, block action and show modal
+    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete)) {
+      EventRegister.emit('STEP_ACTION_IN_COMPLETED_WF', {
+        workflow: parentWorkflow,
+        sono,
+        assignmentId,
+        onConfirmProceed, // Pass callback to modal
+      });
+      return false; 
+    } else {
+      handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
+    }
+  }
+  return true; // ALLOW: Action can proceed
+};
+
 // ─── Automation step completion evaluator ──────────────────────────────────
 // Called when a nested step or child workflow changes — re-evaluates whether
 // the parent Yes/No automation step can now be marked complete.
@@ -115,13 +186,11 @@ export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
 export const processWorkflowCompletion = async ({
   specificStep,
   sono,
-  assignmentId
+  assignmentId,
 }) => {
   const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
   const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
-  const subscribedPackage = await getFeatureFlags();
 
-  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
   // ── Automation nested-step propagation ─────────────────────────────────
   // If this step lives inside a parent Yes/No automation step (its ID is in
@@ -131,13 +200,9 @@ export const processWorkflowCompletion = async ({
 
   // Wostepsid child steps have work_order_workflow_id = 0. Use the parent
   // step's workflow ID for the timer so it doesn't reset all timers to paused.
-  const effectiveWorkflowId = (String(workflowId) === '0' && autoParentStep)
-    ? MathTruncStringHandler(autoParentStep.work_order_workflow_id)
-    : workflowId;
 
-  if (assignmentId && subscribedPackage?.hasVisualTechLabor && isConnected) {
-      handleTimerClickEvent({workflowId: effectiveWorkflowId, sono, assignmentId});
-  }
+
+
   if (autoParentStep) {
     if (isIncomplete(specificStep.step_complete)) {
       // Cascade: parent step can no longer be complete
@@ -310,7 +375,21 @@ if (isIncomplete(specificStep.step_complete)) {
 
 
 export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmentId = null) => {
-  updateWorkflow(WoWfId, { workflow_complete: type });
+ 
+  const updateData = { workflow_complete: type };
+
+  if (type === 1) {
+    updateData.is_started_workflow = 0;
+
+    const { workflowsById, updateWorkflow: updateWf } = useWorkflowDataStore.getState();
+    Object.keys(workflowsById).forEach(id => {
+      if (String(id) !== String(WoWfId) && workflowsById[id]?.is_started_workflow == 1) {
+        updateWf(id, { is_started_workflow: 0 });
+      }
+    });
+  }
+
+  updateWorkflow(WoWfId, updateData);
   const uuidNo = await generateUuiduuidv4();
   workflowCompelteUpdate(WoWfId, type, uuidNo);
   await workflowCmpltStatus(WoWfId, type);
@@ -329,11 +408,17 @@ export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmen
     if (isComplete(autoParentStep.step_complete)) {
       updateStep(autoParentStep.workorder_step_id, { step_complete: 0 });
       await updateStepComplete(autoParentStep.workorder_step_id, true);
-      await processWorkflowCompletion({
-        specificStep: { ...autoParentStep, step_complete: 0 },
-        sono,
-        assignmentId,
-      });
+      // await processWorkflowCompletion({
+      //   specificStep: { ...autoParentStep, step_complete: 0 },
+      //   sono,
+      //   assignmentId,
+      // });
+      const parentWfId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+      const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
+      if (isComplete(parentWfComplete)) {
+        await updateWorkflow(parentWfId, { workflow_complete: 0, is_started_workflow: 0 });
+        await workflowCmpltStatus(parentWfId, 0);
+      }
     }
   }
 };

@@ -10,6 +10,7 @@ import { HandleModeChange } from '../../../../../utils/OrientationChange';
 import MemoryBoardModalPreview from '../../../../memoryBoard/MemoryBoardModalPreview';
 import AddMemoryBoardNote from '../../../../memoryBoard/AddMemoryBoardNote';
 import RequiredStepsExistModal from '../../../WorkFlowModals/RequiredStepsExistModal';
+import GenericActionModal from '../../../WorkFlowModals/GenericActionModal';
 import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
@@ -20,6 +21,10 @@ import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncSt
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
 import useLabourStore from '../../../../../components/TopDetailLabour/LabourStore';
 import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
+import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
+import { getFeatureFlags } from '../../../../login/pinStore';
+import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 
 const SectionHeaderMainRow = ({
     section,
@@ -39,6 +44,8 @@ const SectionHeaderMainRow = ({
     const [selectedItem, setSelectedItem] = useState(null);
     const [wfId, setWfId] = useState(null);
     const [getIsReqWWID, setIsReqWWID] = React.useState(null);
+    const [restartModalVisible, setRestartModalVisible] = useState(false);
+    const [workflowToRestart, setWorkflowToRestart] = useState(null);
     const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
     const { fontSize, iconSize } = useFontSize();
     const orientation = HandleModeChange();
@@ -56,6 +63,7 @@ const SectionHeaderMainRow = ({
     const stepsById = useWorkflowDataStore(state => state.stepsById);
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
     const statusData = useLabourStore(state => state.statusData);
+    
     
     const { analyzedData, pendingFormSteps } = useMemo(() => {
         const tree = stepsByWorkflowId?.[section?.work_order_workflow_id] || [];
@@ -200,21 +208,36 @@ const SectionHeaderMainRow = ({
 
     const handleOpenRequiredStepsModal = useCallback(async (workflowItem) => {
         try {
+            const subscribedPackage = await getFeatureFlags();
             const stepsById = useWorkflowDataStore.getState().stepsById;
             const stepsByWorkflowId = useWorkflowDataStore.getState().stepsByWorkflowId;
             if (statusData?.complete_status == 1) return;
 
-            const { workflow_complete, work_order_workflow_id } = workflowItem;
+            const { workflow_complete, work_order_workflow_id, is_started_workflow } = workflowItem;
             const isIncomplete = workflow_complete === 0 || workflow_complete === null;
 
 
             if (!isIncomplete) {
+            if (subscribedPackage?.hasVisualTechLabor) {
+                setWorkflowToRestart(workflowItem);
+                setRestartModalVisible(true);
+                return;
+
+            } else {
                 return completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1,
+                    0,
                     sono,
                     assignmentId
                 );
+            }
+
+        } else if (isIncomplete && is_started_workflow !== 1) {
+            handleTimerClickEvent({
+                workflowId: work_order_workflow_id,
+                sono,
+                assignmentId
+            });
             }
 
             // const isIncomplete =  !(await getWoFlowResponseFlag(
@@ -254,7 +277,7 @@ const SectionHeaderMainRow = ({
         } catch (error) {
             console.error('❌ handleOpenRequiredStepsModal error:', error);
         }
-    }, []);
+    }, [sono, assignmentId]);
 
     async function setWorkflowsCounts(wfStepData) {
         if (!Array.isArray(wfStepData) || wfStepData.length === 0) {
@@ -342,13 +365,41 @@ const SectionHeaderMainRow = ({
         setWorkflowStepType([]);
     };
 
+    const handleRestartWorkflow = useCallback(async () => {
+        if (!workflowToRestart) return;
+
+        try {
+            const { work_order_workflow_id } = workflowToRestart;
+
+            // Start the timer
+            await handleTimerClickEvent({
+                workflowId: MathTruncHandler(work_order_workflow_id),
+                sono,
+                assignmentId
+            });
+
+            // Toggle the workflow completion status (uncheck)
+            await completeworkflowLevel(
+                MathTruncHandler(work_order_workflow_id),
+                0,
+                sono,
+                assignmentId
+            );
+        } catch (error) {
+            console.error('❌ Error restarting workflow:', error);
+        } finally {
+            setRestartModalVisible(false);
+            setWorkflowToRestart(null);
+        }
+    }, [workflowToRestart, sono, assignmentId]);
+
     const forciblyCompletes = useCallback(async (key) => {
         try {
             const WoWfId = typeof key === "object"
                 ? key.work_order_workflow_id
                 : key;
 
-            await completeworkflowLevel(WoWfId, 1, sono, assignmentId);
+            await completeworkflowLevel(MathTruncHandler(WoWfId), 1, sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
@@ -365,7 +416,7 @@ const SectionHeaderMainRow = ({
     }, []);
     const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
-        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+        updateWorkflowArray(MathTruncHandler(workflowIdToUpdate), "isInMemoryBoard", () =>
             true
         );
     }, [])
@@ -550,6 +601,30 @@ const safePressIn = useCallback((action) => {
             allStepsChecked={allStepsChecked}
             workflowStepType={workflowStepType}
           />
+      )}
+
+      {restartModalVisible && (
+        <GenericActionModal
+          modalVisible={restartModalVisible}
+          title="Reopen the Workflow"
+          description={`This will re-open the ${workflowToRestart?.workflow_name}. Continue?`}
+          actions={[
+            ModalActions.CANCEL,
+            ModalActions.REOPEN,
+          ]}
+          onSelectAction={(actionKey) => {
+            if (actionKey === ModalActions.REOPEN.key) {
+              handleRestartWorkflow();
+            } else {
+              setRestartModalVisible(false);
+              setWorkflowToRestart(null);
+            }
+          }}
+          onClose={() => {
+            setRestartModalVisible(false);
+            setWorkflowToRestart(null);
+          }}
+        />
       )}
         </View>
     )

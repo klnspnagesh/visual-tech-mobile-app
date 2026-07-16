@@ -222,6 +222,8 @@ const YesNoSelectionComponent = ({
     ]}>
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={YesNofill}
         iconSize={30}
         handleCheckbox={handleCheckbox}

@@ -6,196 +6,319 @@ export const localdbTimeSheet = async (woId) => {
   const allRecords = await getTimeSheetService(woId);
   //  if (!allRecords) return;
   try {
-    allRecords?.objects.forEach(async (item) => {
-      await insertOrUpdateTimeSheetFromStatusChange(item);
+    // Handle timesheet table
+    if (allRecords?.timesheet?.objects) {
+      allRecords.timesheet.objects.forEach(async (item) => {
+        await insertOrUpdateTimeSheetFromStatusChange(item, 'timesheet');
+      });
     }
-    )
+
+    // Handle activity_line table
+    if (allRecords?.activity_line?.objects) {
+      allRecords.activity_line.objects.forEach(async (item) => {
+        await insertOrUpdateTimeSheetFromStatusChange(item, 'activity_line');
+      });
+    }
   } catch (error) {
     console.error('Error in localdbTimeSheet:', error);
   }
 };
 
-export const insertOrUpdateTimeSheetFromStatusChange = async (item) => {
-  if (!item?.work_order_timesheet_id) return;
+export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'timesheet') => {
+  const primaryKey = tableName === 'activity_line' ? 'workflow_activity_id' : 'work_order_timesheet_id';
+  const primaryKeyValue = item[primaryKey];
+
+  if (!primaryKeyValue) return;
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      tx.executeSql(
-        `
-        INSERT INTO activity (
-          work_order_timesheet_id,
-          assignment_id,
-          work_order_id,
-          sponsor_id,
-          start_time,
-          end_time,
-          created_date,
-          manual_start_time,
-          manual_end_time,
-          status,
-          technician_code,
-          reference_id,
-          reference_type,
-          is_started_workflow,
-          uuid_id,
-          is_departed
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(work_order_timesheet_id)
-        DO UPDATE SET
-          assignment_id         = excluded.assignment_id,
-          work_order_id         = excluded.work_order_id,
-          sponsor_id            = excluded.sponsor_id,
-          start_time            = excluded.start_time,
-          end_time              = excluded.end_time,
-          created_date          = excluded.created_date,
-          manual_start_time     = excluded.manual_start_time,
-          manual_end_time       = excluded.manual_end_time,
-          status                = excluded.status,
-          technician_code       = excluded.technician_code,
-          reference_id          = excluded.reference_id,
-          reference_type        = excluded.reference_type,
-          is_started_workflow   = excluded.is_started_workflow,
-          uuid_id               = excluded.uuid_id,
-          is_departed           = excluded.is_departed
-        `,
-        [
-          item.work_order_timesheet_id,
-          Number(item.assignment_id),
-          item.work_order_id,
-          item.sponsor_id,
-          item.start_time,
-          item.end_time,
-          item.created_date,
-          item.manual_start_time ?? null,
-          item.manual_end_time ?? null,
-          item.status || item.timesheet_status,
-          item.technician_code,
-          item.reference_id,
-          item.reference_type,
-          Number(item.is_started_workflow) || 0,
-          item.uuid_id,
-          String(item.is_departed ?? '0'),
-        ],
-        (_, result) => {
-          resolve(result.rowsAffected);
-        },
-        (_, error) => {
-          reject(error);
-          return false;
-        }
-      );
+      if (tableName === 'timesheet') {
+        // timesheet: no is_started_workflow field
+        tx.executeSql(
+          `
+          INSERT INTO timesheet (
+            work_order_timesheet_id,
+            assignment_id,
+            work_order_id,
+            sponsor_id,
+            start_time,
+            end_time,
+            created_date,
+            manual_start_time,
+            manual_end_time,
+            status,
+            technician_code,
+            reference_id,
+            reference_type,
+            uuid_id,
+            is_departed
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(work_order_timesheet_id)
+          DO UPDATE SET
+            assignment_id         = excluded.assignment_id,
+            work_order_id         = excluded.work_order_id,
+            sponsor_id            = excluded.sponsor_id,
+            start_time            = excluded.start_time,
+            end_time              = excluded.end_time,
+            created_date          = excluded.created_date,
+            manual_start_time     = excluded.manual_start_time,
+            manual_end_time       = excluded.manual_end_time,
+            status                = excluded.status,
+            technician_code       = excluded.technician_code,
+            reference_id          = excluded.reference_id,
+            reference_type        = excluded.reference_type,
+            uuid_id               = excluded.uuid_id,
+            is_departed           = excluded.is_departed
+          `,
+          [
+            item.work_order_timesheet_id,
+            Number(item.assignment_id),
+            item.work_order_id,
+            item.sponsor_id,
+            item.start_time,
+            item.end_time,
+            item.created_date,
+            item.manual_start_time ?? null,
+            item.manual_end_time ?? null,
+            item.status || item.timesheet_status,
+            item.technician_code,
+            item.reference_id,
+            item.reference_type,
+            item.uuid_id,
+            String(item.is_departed ?? '0'),
+          ],
+          (_, result) => {
+            resolve(result.rowsAffected);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      } else if (tableName === 'activity_line') {
+        // activity_line: includes is_started_workflow
+        tx.executeSql(
+          `
+          INSERT INTO activity_line (
+            workflow_activity_id,
+            work_order_workflow_id,
+            work_order_id,
+            sponsor_id,
+            start_time,
+            end_time,
+            total_time,
+            assignment_id,
+            work_order_timesheet_id,
+            is_started_workflow,
+            activity_id,
+            technician_code
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(workflow_activity_id)
+          DO UPDATE SET
+            work_order_workflow_id    = excluded.work_order_workflow_id,
+            work_order_id             = excluded.work_order_id,
+            sponsor_id                = excluded.sponsor_id,
+            start_time                = excluded.start_time,
+            end_time                  = excluded.end_time,
+            total_time                = excluded.total_time,
+            assignment_id             = excluded.assignment_id,
+            work_order_timesheet_id   = excluded.work_order_timesheet_id,
+            is_started_workflow       = excluded.is_started_workflow,
+            activity_id               = excluded.activity_id,
+            technician_code           = excluded.technician_code
+          `,
+          [
+            item.workflow_activity_id,
+            item.work_order_workflow_id,
+            item.work_order_id,
+            item.sponsor_id,
+            item.start_time,
+            item.end_time,
+            item.total_time ?? null,
+            Number(item.assignment_id),
+            item.work_order_timesheet_id,
+            item.is_started_workflow ?? 0,
+            item.activity_id,
+            item.technician_code,
+          ],
+          (_, result) => {
+            resolve(result.rowsAffected);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      }
     });
   });
 };
 
 
 
-export const upsertTimeSheet = async (data) => {
-  const {
-    work_order_timesheet_id,
-    work_order_id,
-    sponsor_id,
-    start_time,
-    end_time,
-    created_date,
-    manual_start_time,
-    manual_end_time,
-    status,
-    technician_code,
-    reference_id,
-    reference_type,
-    is_started_workflow,
-    assignment_id,
-    is_departed,
-    uuid_id,
-  } = data;
+export const upsertTimeSheet = async (responseData) => {
+  // Handle nested structures from API response or direct data
+  let data = responseData;
+  let tableName = 'timesheet';
 
-  const deactivateOthersQuery = `
-    UPDATE activity
-    SET is_started_workflow = 0
-    WHERE reference_id != ?
-  `;
+  // If timesheet exists in the response, use it
+  if (responseData?.timesheet) {
+    data = responseData.timesheet;
+    tableName = 'timesheet';
+  }
+  // If activity_line exists in the response, use it
+  else if (responseData?.activity_line) {
+    data = responseData.activity_line;
+    tableName = 'activity_line';
+  }
+  // Otherwise auto-detect based on presence of primary key
+  else if (responseData?.workflow_activity_id) {
+    tableName = 'activity_line';
+  }
 
-  const upsertQuery = `
-    INSERT INTO activity (
-      work_order_timesheet_id,
-      work_order_id,
-      sponsor_id,
-      start_time,
-      end_time,
-      created_date,
-      manual_start_time,
-      manual_end_time,
-      status,
-      technician_code,
-      reference_id,
-      reference_type,
-      is_started_workflow,
-      assignment_id,
-      is_departed,
-      uuid_id
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(work_order_timesheet_id)
-    DO UPDATE SET
-      work_order_id       = excluded.work_order_id,
-      sponsor_id          = excluded.sponsor_id,
-      start_time          = excluded.start_time,
-      end_time            = excluded.end_time,
-      created_date        = excluded.created_date,
-      manual_start_time   = excluded.manual_start_time,
-      manual_end_time     = excluded.manual_end_time,
-      status              = excluded.status,
-      technician_code     = excluded.technician_code,
-      reference_id        = excluded.reference_id,
-      reference_type      = excluded.reference_type,
-      is_started_workflow = excluded.is_started_workflow,
-      assignment_id       = excluded.assignment_id,
-      is_departed        = excluded.is_departed,
-      uuid_id            = excluded.uuid_id
-  `;
+  const primaryKey = tableName === 'activity_line' ? 'workflow_activity_id' : 'work_order_timesheet_id';
+  const primaryKeyValue = data[primaryKey];
 
-  const upsertParams = [
-    work_order_timesheet_id,
-    work_order_id,
-    sponsor_id,
-    start_time,
-    end_time,
-    created_date,
-    manual_start_time,
-    manual_end_time,
-    status,
-    technician_code,
-    reference_id,
-    reference_type,
-    is_started_workflow,
-    Number(assignment_id),
-    is_departed,
-    uuid_id,
-  ];
+  if (!primaryKeyValue) return;
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-
-      // 1️⃣ Deactivate others ONLY if this one is started
-      if (is_started_workflow === '1' || is_started_workflow === 1) {
+      if (tableName === 'timesheet') {
+        // timesheet: no is_started_workflow field
         tx.executeSql(
-          deactivateOthersQuery,
-          [reference_id],
+          `
+          INSERT INTO timesheet (
+            work_order_timesheet_id,
+            assignment_id,
+            work_order_id,
+            sponsor_id,
+            start_time,
+            end_time,
+            created_date,
+            manual_start_time,
+            manual_end_time,
+            status,
+            technician_code,
+            reference_id,
+            reference_type,
+            uuid_id,
+            is_departed
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(work_order_timesheet_id)
+          DO UPDATE SET
+            assignment_id         = excluded.assignment_id,
+            work_order_id         = excluded.work_order_id,
+            sponsor_id            = excluded.sponsor_id,
+            start_time            = excluded.start_time,
+            end_time              = excluded.end_time,
+            created_date          = excluded.created_date,
+            manual_start_time     = excluded.manual_start_time,
+            manual_end_time       = excluded.manual_end_time,
+            status                = excluded.status,
+            technician_code       = excluded.technician_code,
+            reference_id          = excluded.reference_id,
+            reference_type        = excluded.reference_type,
+            uuid_id               = excluded.uuid_id,
+            is_departed           = excluded.is_departed
+          `,
+          [
+            data.work_order_timesheet_id,
+            Number(data.assignment_id),
+            data.work_order_id,
+            data.sponsor_id,
+            data.start_time,
+            data.end_time,
+            data.created_date,
+            data.manual_start_time ?? null,
+            data.manual_end_time ?? null,
+            data.status || data.timesheet_status,
+            data.technician_code,
+            data.reference_id,
+            data.reference_type,
+            data.uuid_id,
+            String(data.is_departed ?? '0'),
+          ],
+          (_, result) => {
+            resolve(result.rowsAffected);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      } else if (tableName === 'activity_line') {
+        // activity_line: includes is_started_workflow
+        const deactivateOthersQuery = `
+          UPDATE activity_line
+          SET is_started_workflow = 0
+          WHERE reference_id != ?
+        `;
+
+        // Deactivate others ONLY if this one is started
+        if (data.is_started_workflow === '1' || data.is_started_workflow === 1) {
+          tx.executeSql(
+            deactivateOthersQuery,
+            [data.reference_id],
+          );
+        }
+
+        tx.executeSql(
+          `
+          INSERT INTO activity_line (
+            workflow_activity_id,
+            work_order_workflow_id,
+            work_order_id,
+            sponsor_id,
+            start_time,
+            end_time,
+            total_time,
+            assignment_id,
+            work_order_timesheet_id,
+            is_started_workflow,
+            activity_id,
+            technician_code
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(workflow_activity_id)
+          DO UPDATE SET
+            work_order_workflow_id    = excluded.work_order_workflow_id,
+            work_order_id             = excluded.work_order_id,
+            sponsor_id                = excluded.sponsor_id,
+            start_time                = excluded.start_time,
+            end_time                  = excluded.end_time,
+            total_time                = excluded.total_time,
+            assignment_id             = excluded.assignment_id,
+            work_order_timesheet_id   = excluded.work_order_timesheet_id,
+            is_started_workflow       = excluded.is_started_workflow,
+            activity_id               = excluded.activity_id,
+            technician_code           = excluded.technician_code
+          `,
+          [
+            data.workflow_activity_id,
+            data.work_order_workflow_id,
+            data.work_order_id,
+            data.sponsor_id,
+            data.start_time,
+            data.end_time,
+            data.total_time ?? null,
+            Number(data.assignment_id),
+            data.work_order_timesheet_id,
+            data.is_started_workflow ?? 0,
+            data.activity_id,
+            data.technician_code,
+          ],
+          (_, result) => {
+            resolve(result.rowsAffected);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
         );
       }
-
-      // 2️⃣ Upsert current row
-      tx.executeSql(
-        upsertQuery,
-        upsertParams,
-        (_, result) => resolve(result),
-        (_, error) => {
-          reject(error);
-          return false;
-        }
-      );
     });
   });
 };
