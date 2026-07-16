@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
+import { parts_test_ids } from '../../utils/AutomationTestId';
 import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
@@ -36,6 +37,9 @@ const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerial
   >
     <View style={styles.checkboxWrapper}>
       <Pressable
+        testID={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
         onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
       >
@@ -172,6 +176,9 @@ const PartsTableView = ({
               {item.cost_method === '7' && (
                 <View style={styles.costRow}>
                   <TextInput
+                    testID={parts_test_ids.parts_table_cost_input(serialItem?.serialNo)}
+                    accessible={true}
+                    accessibilityLabel={parts_test_ids.parts_table_cost_input(serialItem?.serialNo)}
                     style={[styles.costInput, !!errorMsg && styles.costInputError]}
                     value={String(editCostVal)}
                     maxLength={10}
@@ -274,7 +281,13 @@ const PartsTableView = ({
                       onLayout={(e) => handleRowLayout(key, e.nativeEvent.layout.height)}
                     >
                       {isSerialPart ? (
-                        <Pressable style={styles.rowContent} onPress={() => toggleExpand(key)}>
+                        <Pressable
+                          testID={parts_test_ids.parts_table_row_expand(item?.part_number)}
+                          accessible={true}
+                          accessibilityLabel={parts_test_ids.parts_table_row_expand(item?.part_number)}
+                          style={styles.rowContent}
+                          onPress={() => toggleExpand(key)}
+                        >
                           <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={14} color="black" style={styles.chevron} />
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
