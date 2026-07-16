@@ -355,7 +355,11 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
-      <Pressable style={styles.header}
+      <Pressable
+        testID={registry_test_ids.registry_cart_header}
+        accessible={true}
+        accessibilityLabel={registry_test_ids.registry_cart_header}
+        style={styles.header}
         onPress={() => funExpand(RegistryCategories.CART)}>
         <View style={styles.headerLeft}>
           <Pressable style={styles.addButton}>
@@ -375,11 +379,17 @@ useEffect(() => {
           {renderViewToggle()}
           {hideSaveIcon && (
             <Pressable
+              testID={registry_test_ids.registry_save}
+              accessible={true}
+              accessibilityLabel={registry_test_ids.registry_save}
               onPress={handleSave}>
               {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
             </Pressable>
           )}
           <Pressable
+            testID={registry_test_ids.registry_add_parts}
+            accessible={true}
+            accessibilityLabel={registry_test_ids.registry_add_parts}
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>

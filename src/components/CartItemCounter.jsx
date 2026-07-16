@@ -10,6 +10,7 @@ import { FontsFamily, JustifyContentProps } from '../utils/Values';
 import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../utils/Responsive';
+import { cart_counter_test_ids } from '../utils/AutomationTestId';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description }) => {
 
@@ -23,6 +24,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               style={[styles.serialCheckRow, idx < serialData.length - 1 && styles.serialCheckRowBorder]}
             >
               <Checkbox
+                testID={cart_counter_test_ids.serial_checkbox(serialItem.serialNo ?? idx)}
+                accessible={true}
+                accessibilityLabel={cart_counter_test_ids.serial_checkbox(serialItem.serialNo ?? idx)}
                 color={Colors.blue7}
                 uncheckedColor="#dcdcdc"
                 status={serialItem.matched ? 'checked' : 'unchecked'}
@@ -41,6 +45,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
 
           {value === 0 && editingPartNumber !== item.part_number ? (
             <Pressable
+              testID={cart_counter_test_ids.add(item.part_number)}
+              accessible={true}
+              accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
               disabled={disable}
               onPress={() => handleAddPress(item)}
               style={styles.animatedWrapper}>
@@ -50,6 +57,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
             <View style={styles.verticalLayout}>
               <View style={styles.deleteContainerVertical}>
                 <Pressable
+                  testID={cart_counter_test_ids.delete(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
                   onPress={() => onDeletePress(item)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 >
@@ -59,6 +69,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               <View style={[styles.qtyInner, disable && styles.qtyInnerCompact]}>
                 {!disable && (
                   <Pressable
+                    testID={cart_counter_test_ids.decrement(item.part_number)}
+                    accessible={true}
+                    accessibilityLabel={cart_counter_test_ids.decrement(item.part_number)}
                     onPress={() => handleDecrement(item)}
                     style={styles.qtyButtonFull}
                     hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
@@ -67,6 +80,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   </Pressable>
                 )}
                 <TextInput
+                  testID={cart_counter_test_ids.qty_input(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.qty_input(item.part_number)}
                   style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
                   value={value?.toString()}
                   onChangeText={(text) => handleManualChange(item, text)}
@@ -84,6 +100,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                 />
                 {!disable && (
                   <Pressable
+                    testID={cart_counter_test_ids.increment(item.part_number)}
+                    accessible={true}
+                    accessibilityLabel={cart_counter_test_ids.increment(item.part_number)}
                     onPress={() => handleIncrement(item)}
                     style={styles.qtyButtonFull}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -97,6 +116,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
             <View style={{flexDirection:'row'}}>
               <View style={styles.deleteContainer}>
                 <Pressable
+                  testID={cart_counter_test_ids.delete(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
                   onPress={() => onDeletePress(item)}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
                 >
@@ -108,6 +130,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               >
                 {!disable && (
                 <Pressable
+                  testID={cart_counter_test_ids.decrement(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.decrement(item.part_number)}
                   onPress={() => handleDecrement(item)}
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
@@ -116,6 +141,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                 </Pressable>
                 )}
                 <TextInput
+                  testID={cart_counter_test_ids.qty_input(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.qty_input(item.part_number)}
                   style={[styles.qtyInput, { width: Math.max(32, value?.toString().length * 12) }]}
                   value={value?.toString()}
                   onChangeText={(text) => handleManualChange(item, text)}
@@ -133,6 +161,9 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                 />
                 {!disable && (
                 <Pressable
+                  testID={cart_counter_test_ids.increment(item.part_number)}
+                  accessible={true}
+                  accessibilityLabel={cart_counter_test_ids.increment(item.part_number)}
                   onPress={() => handleIncrement(item)}
                   style={styles.qtyButtonFull}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
