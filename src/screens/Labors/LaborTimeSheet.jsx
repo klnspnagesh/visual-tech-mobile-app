@@ -99,7 +99,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     const apiObj = {
       workorder_id: 0,
       laborstatus: clockText,
-      starttime: getRoundedHHMM(new Date()),
+      starttime: new Date().toISOString(),
       stoptime: '',
       reference_id: 0,
       LunchStatus: '',
