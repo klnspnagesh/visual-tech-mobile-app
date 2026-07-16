@@ -16,6 +16,7 @@ import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowService
 import { getResponseWorkflow, getworkflows, insertNestedWOSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
@@ -467,6 +468,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
   };
   
+  const handleRadioButtonPress = async (obj, item) => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => handleChangeRadioEventsInAutomation(obj, item),
+    });
+  };
+
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     Keyboard.dismiss();
     const currentChoiceId = obj.choice_id;
@@ -513,7 +523,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
           disabled={statusData?.complete_status == 1}
-          onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+          onPress={() => handleRadioButtonPress(obj, item)}
           testID={`dropdown_button_${String(obj.choice_id)}`}
           accessible={true}
           accessibilityLabel={`dropdown_button_${String(obj.choice_id)}`}
@@ -552,7 +562,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         .map((obj, i) => (
           <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
-            onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            onPress={() => handleRadioButtonPress(obj, item)}
             disabled={statusData?.complete_status == 1}
             testID={`yesorno_button_${String(obj.choice_id)}`}
             accessible={true}

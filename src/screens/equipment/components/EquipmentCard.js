@@ -84,6 +84,7 @@ import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const EMPTY_TAGS = [];
 
@@ -794,6 +795,37 @@ const handleEquipNav = () => {
     });
   };
 
+
+  const openWorkflowEquipmentWithGate = useCallback(async () => {
+    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
+      await gateStepAction({
+        // specificStep: stepData,
+        sono: woId || route?.params?.sono,
+        assignmentId: route?.params?.assignmentId,
+        workflowId: workorderworkflowid,
+        onProceed: () => handleEquipNav(),
+      });
+    } else {
+      handleEquipNav();
+    }
+  }, []);
+
+  const deleteWfEquipmentWithGate = useCallback(async (item) => {
+    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
+      await gateStepAction({
+        // specificStep: stepData,
+        sono: woId || route?.params?.sono,
+        assignmentId: route?.params?.assignmentId,
+        workflowId: workorderworkflowid,
+        onProceed: () => HandleEqpDelModal(item),
+      });
+    } else {
+      HandleEqpDelModal(item);
+    }
+  }, []);
+
+  
+
   const closeShowMessageModal = () => {
     setMessageModalVisible(false);
     setShowMessage('');
@@ -891,10 +923,10 @@ const goToEquipLink = async () => {
         accessible={true}
         accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
-        onPress={handleEquipNav}
+        onPress={openWorkflowEquipmentWithGate}
         onLongPress={() => {
           if (pageName !== 'Customer') {
-            HandleEqpDelModal(item);
+            deleteWfEquipmentWithGate(item);
           }
         }}
       // }}
