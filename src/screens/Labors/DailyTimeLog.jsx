@@ -49,15 +49,6 @@ const TimeEntry = memo(({ entry, onEdit }) => {
         </View>
 
         <View style={styles.timeBtnsRow}>
-          {isEditable && (
-            <Pressable
-              hitSlop={8}
-              onPress={() => onEdit?.(entry, 'START')}
-              style={styles.editIconWrap}
-            >
-              <EditIcon width={14} height={14} />
-            </Pressable>
-          )}
           {startStr && (
             <TimeBtn time={startStr} onPress={() => onEdit?.(entry, 'START')} />
           )}
