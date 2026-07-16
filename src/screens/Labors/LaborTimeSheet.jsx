@@ -96,16 +96,17 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const handleClockIn = async () => {
     // const work_order_id = sono || route?.params?.sono;
     // const asgId = assignmentId || route?.params?.assignmentId || '';
+    const uuid = await generateUUID()
     const apiObj = {
       workorder_id: 0,
       laborstatus: clockText,
-      starttime: new Date().toISOString(),
+      starttime: getRoundedHHMM(new Date()),
       stoptime: '',
       reference_id: 0,
-      LunchStatus: '',
-      DepartStatus: '',
+      // LunchStatus: '',
+      // DepartStatus: '',
       reference_type: notesTagsTypes.unapplied_time,
-      uuid: await generateUUID(),
+      uuid: uuid,
       assignmentid: 0,
     };
     try {
