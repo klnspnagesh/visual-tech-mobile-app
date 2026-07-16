@@ -19,9 +19,9 @@ const Row = memo(
       {!inCard && (
         <View style={styles.colWO(orientation)}>
           <Text style={styles.woText}>
-            #{item?.is_started_workflow ? (item?.work_order_workflow_id || item?.work_order_id) : (item?.work_order_interface_number || item?.work_order_id)}
+            #{!item?.status && item?.work_order_workflow_id ? (item?.work_order_workflow_id || item?.work_order_id) : (item?.work_order_interface_number || item?.work_order_id)}
           </Text>
-          <Text style={styles.woText}>{item?.is_started_workflow ? (item?.workflow_name || "") : (item?.work_order_name || "")}</Text>
+          <Text style={styles.woText}>{!item?.status && item?.work_order_workflow_id ? (item?.workflow_name || item?.work_order_name || "") : (item?.work_order_name || "")}</Text>
         </View>
       )}
 

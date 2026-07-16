@@ -45,7 +45,11 @@ function LaborTypeActivity({
                     style={{ marginRight: 4 }}
                   />
                     <Text style={styles.wfName}>
-                    #{wo.work_order_interface_number || wo.work_order_id} {' -- '}{wo.work_order_name}
+                    {
+                      !wo?.status && wo?.work_order_workflow_id 
+                      ? `#${wo?.work_order_workflow_id} -- ${wo?.workflow_name}` 
+                      : `#${wo.work_order_interface_number || wo.work_order_id} -- ${wo.work_order_name}`
+                    }
                   </Text>
                 </Pressable>
 

@@ -349,6 +349,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           work_order_id: woKey,
           work_order_interface_number: item.work_order_interface_number,
           work_order_name: item.work_order_name,
+          status: item?.status,
+          workflow_name: item?.workflow_name,
+          work_order_workflow_id: item?.work_order_workflow_id,
           dateMap: {},
           dateOrder: [],
         };
@@ -370,6 +373,9 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             work_order_id: wo.work_order_id,
             work_order_interface_number: wo.work_order_interface_number,
             work_order_name: wo.work_order_name,
+            status: wo?.status,
+            workflow_name: wo?.workflow_name,
+            work_order_workflow_id: wo?.work_order_workflow_id,
             dates: wo.dateOrder.map((dk) => ({ date: dk, items: wo.dateMap[dk] })),
           };
         }),
