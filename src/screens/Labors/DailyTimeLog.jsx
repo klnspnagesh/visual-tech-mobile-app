@@ -41,27 +41,30 @@ const TimeEntry = memo(({ entry, onEdit }) => {
   return (
     <View style={styles.entryBlock}>
       <View style={styles.entryTopRow}>
-        <Text style={styles.entryStatusText} numberOfLines={2}>
-          {entry.assignment_status}
-          {entry.assignment_status && ' •'}
-        </Text>
+        <View style={styles.entryStatusWrap}>
+          <Text style={styles.entryStatusText}>
+            {entry.status || ''}
+          </Text>
+          {!!entry.status && <View style={styles.statusDot} />}
+        </View>
 
-        {isEditable && (
-          <Pressable
-            hitSlop={8}
-            onPress={() => onEdit?.(entry, 'START')}
-            style={styles.editIconWrap}
-          >
-            <EditIcon width={14} height={14} />
-          </Pressable>
-        )}
-
-        {startStr && (
-          <TimeBtn time={startStr} onPress={() => onEdit?.(entry, 'START')} />
-        )}
-        {endStr && (
-          <TimeBtn time={endStr} onPress={() => onEdit?.(entry, 'END')} />
-        )}
+        <View style={styles.timeBtnsRow}>
+          {isEditable && (
+            <Pressable
+              hitSlop={8}
+              onPress={() => onEdit?.(entry, 'START')}
+              style={styles.editIconWrap}
+            >
+              <EditIcon width={14} height={14} />
+            </Pressable>
+          )}
+          {startStr && (
+            <TimeBtn time={startStr} onPress={() => onEdit?.(entry, 'START')} />
+          )}
+          {endStr && (
+            <TimeBtn time={endStr} onPress={() => onEdit?.(entry, 'END')} />
+          )}
+        </View>
       </View>
 
       {!!entry.workflow_name && (
@@ -80,10 +83,8 @@ const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => (
     <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
       <Text style={styles.jobNumber}>
         #{group.work_order_interface_number || group.work_order_id}
+        {!!group.work_order_name && `  ${group.work_order_name}`}
       </Text>
-      {!!group.work_order_name && (
-        <Text style={styles.workOrderName}>{group.work_order_name}</Text>
-      )}
     </Pressable>
 
     {/* Right — stacked time entries */}
@@ -191,7 +192,7 @@ export default function DailyTimeLog({
 /* ──────────────────────────────────────────────────────────────
    Styles
 ────────────────────────────────────────────────────────────── */
-const JOB_COL_WIDTH = 110;
+const JOB_COL_WIDTH = 80;
 
 const styles = StyleSheet.create({
   card: {
@@ -320,15 +321,35 @@ const styles = StyleSheet.create({
   },
   entryTopRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    alignItems: 'flex-start',
     gap: 6,
+  },
+  entryStatusWrap: {
+    width: 130,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#444',
+    marginLeft: 5,
   },
   entryStatusText: {
     fontSize: 12,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black2,
-    flexShrink: 1,
+    fontWeight: '700',
+    color: '#444',
+    textAlign: 'center',
+  },
+  timeBtnsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   editIconWrap: {
     padding: 2,
