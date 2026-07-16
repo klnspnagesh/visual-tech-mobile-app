@@ -93,7 +93,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     }
   };
 
-  const handleClockIn = useCallback(async () => {
+  const handleClockIn = async () => {
     // const work_order_id = sono || route?.params?.sono;
     // const asgId = assignmentId || route?.params?.assignmentId || '';
     const apiObj = {
@@ -114,7 +114,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     } catch (err) {
       console.error('Clock in error:', err);
     }
-  }, [sono, assignmentId, route]);
+  };
 
   const toPickerDate = useCallback((time) => {
     if (!time) return new Date();

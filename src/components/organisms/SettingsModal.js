@@ -268,7 +268,7 @@ handleIsFromPinManager(true)
                 text="Time Log"
               />
             </Pressable>
-            {isClockedIn ? (
+            {/* {isClockedIn ? (
               <>
                 <Pressable style={styles.timeLogBtn} onPress={handleClockOut}>
                   <CustomText
@@ -298,7 +298,7 @@ handleIsFromPinManager(true)
                 />
                 <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
               </Pressable>
-            )}
+            )} */}
           </View>
 
               <ScrollView
