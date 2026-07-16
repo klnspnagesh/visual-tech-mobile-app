@@ -334,11 +334,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
     backgroundColor: '#444',
-    marginLeft: 5,
+    marginLeft: 4,
   },
   entryStatusText: {
     fontSize: 12,
@@ -349,6 +349,7 @@ const styles = StyleSheet.create({
   timeBtnsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    alignSelf: 'center',
     gap: 6,
   },
   editIconWrap: {
@@ -366,6 +367,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black2,
+    textAlign: 'center',
   },
   workflowName: {
     fontSize: 11,

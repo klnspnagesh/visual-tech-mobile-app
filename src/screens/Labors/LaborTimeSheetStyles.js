@@ -66,7 +66,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 6,
     backgroundColor: "#fafafa",
-    justifyContent: "space-between",
+    justifyContent: "center",
   },
 
   timeColFlagged: {
