@@ -18,6 +18,7 @@ import {
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
+import { parts_test_ids } from '../../utils/AutomationTestId';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import { getPartsDataAync } from '../../services/PartsService';
 import PartsFilterModal from '../../Models/PartsFilterModal';
@@ -31,7 +32,7 @@ const TRACK_HEIGHT = 28;
 const THUMB_SIZE = 22;
 const THUMB_MARGIN = 3;
 
-const ToggleSwitch = ({ value, onValueChange }) => {
+const ToggleSwitch = ({ value, onValueChange, testID }) => {
   const translateX = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN)).current;
   const colorAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
 
@@ -56,7 +57,13 @@ const ToggleSwitch = ({ value, onValueChange }) => {
   });
 
   return (
-    <Pressable onPress={() => onValueChange?.(!value)} hitSlop={8}>
+    <Pressable
+      testID={testID}
+      accessible={true}
+      accessibilityLabel={testID}
+      onPress={() => onValueChange?.(!value)}
+      hitSlop={8}
+    >
       <Animated.View style={[toggleStyles.track, { backgroundColor: trackColor }]}>
         <Animated.View style={[toggleStyles.thumb, { transform: [{ translateX }] }]} />
       </Animated.View>
@@ -291,6 +298,7 @@ const searchFilterFunction = useCallback((text) => {
             <ToggleSwitch
               value={warehouseChecked}
               onValueChange={handleWarehouseToggle}
+              testID={parts_test_ids.parts_warehouse_toggle}
             />
           </View>
         </View>
