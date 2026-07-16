@@ -297,31 +297,12 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       });
     }
 
-    // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
-    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo, item.wostepsids || []);
-
-    const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
-    const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
-
-    if (newWorkflowIds.length > 0 || removeIds.length > 0) {
-      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
-        workflow: true,
-        ...(removeIds.length > 0 && { attachment: true }),
-      });
-    }
-
     const oldWostepsids = item.wostepsids || [];
 
-    // For any wostepsid that was an equipment step, clear the equipment from the
-    // parent WF in both store and DB *before* batchUpdateWorkflows runs.
-    // These steps have work_order_workflow_id = 0, so their equipment is stored
-    // under parent_work_order_workflow_id.  batchUpdateWorkflows calls
-    // fetchWOEquipmentDetails which re-reads equipment_id from the DB row — if
-    // that row still has equipment_id set, the equipment reappears after refresh.
-    const { stepsById: preUpdateStepsById } = useWorkflowDataStore.getState();
+    const { stepsById: preDeleteStepsById } = useWorkflowDataStore.getState();
     const equipWfIdsToClear = new Set();
     for (const stepId of oldWostepsids) {
-      const step = preUpdateStepsById[stepId] || preUpdateStepsById[Number(stepId)];
+      const step = preDeleteStepsById[stepId] || preDeleteStepsById[Number(stepId)];
       if (!step) { continue; }
       if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
         const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
@@ -329,8 +310,23 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
       }
     }
+
+    // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
+    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo, item.wostepsids || []);
+
+    const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
+    const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
+
+    const hadWostepsDeletions = oldWostepsids.length > 0;
+    if (newWorkflowIds.length > 0 || removeIds.length > 0 || hadWostepsDeletions) {
+      useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
+        workflow: true,
+        ...((removeIds.length > 0 || hadWostepsDeletions) && { attachment: true }),
+      });
+    }
+
     for (const wfId of equipWfIdsToClear) {
-      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []);
+      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []); 
       await clearWorkflowEquipmentId(wfId);
     }
 

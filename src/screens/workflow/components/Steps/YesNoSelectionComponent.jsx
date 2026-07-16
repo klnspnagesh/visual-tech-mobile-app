@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, Platform, StyleSheet } from 'react-native';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
@@ -18,8 +18,24 @@ import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
-import WorkFlowSteps from '../../WorkFlowSteps';
 import NestedWorkflowSection from './NestedWorkflowSection';
+import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
+
+const EMPTY_CHILDREN = Object.freeze([]);
+
+const buildWostepNode = (stepId, stepsById, visited) => {
+  const nextVisited = new Set(visited);
+  nextVisited.add(String(stepId));
+
+  const s = stepsById[stepId] ?? stepsById[Number(stepId)];
+  const childrenIds = (s?.childrenIds?.length ? s.childrenIds : EMPTY_CHILDREN)
+    .filter(cid => !visited.has(String(cid)));
+
+  return {
+    id: stepId,
+    children: childrenIds.map(cid => buildWostepNode(cid, stepsById, nextVisited)),
+  };
+};
 
 const YesNoSelectionComponent = ({
   item,
@@ -106,8 +122,17 @@ const YesNoSelectionComponent = ({
     );
   }, [sono, assignmentId, loadIncompleteWorkflowSteps]);
 
-  const visibleWostepIds = visibleWostepIdsSnapshot ?? (item.wostepsids || []);
+  const visibleWostepIds = useMemo(
+    () => visibleWostepIdsSnapshot ?? (item.wostepsids || EMPTY_CHILDREN),
+    [visibleWostepIdsSnapshot, item.wostepsids]
+  );
   const visibleAutomationWfIds = visibleWfIdsSnapshot ?? (item.automation_work_flow_ids || []);
+
+  const stepsById = useWorkflowDataStore(state => state.stepsById);
+  const wostepNodes = useMemo(
+    () => visibleWostepIds.map(id => buildWostepNode(id, stepsById, new Set())),
+    [visibleWostepIds, stepsById]
+  );
 
   const handleCheckbox = useCallback(async (item) => {
     const AttachContentRules = [];
@@ -219,12 +244,12 @@ const YesNoSelectionComponent = ({
         assignmentId={assignmentId}
       />
 
-      {visibleWostepIds.length > 0 && (
+      {wostepNodes.length > 0 && (
         <View style={styles.nestedContainer}>
-          {visibleWostepIds.map(stepId => (
-            <View key={stepId} style={styles.nestedStep}>
-              <WorkFlowSteps
-                stepId={stepId}
+          {wostepNodes.map(node => (
+            <View key={node.id} style={styles.nestedStep}>
+              <RecursiveStep
+                node={node}
                 navigation={navigation}
                 route={route}
                 sono={sono}

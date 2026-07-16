@@ -70,6 +70,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
         // 2.5. Worklist loop — fetch and register wostepsids nested steps
         // -----------------------------------------------------------------
         const processedInWf = new Set();
+        const nestedChildStepIds = new Set();
         let wfWorklist = [...stepsByWorkflowId[wfId]];
 
         while (wfWorklist.length > 0) {
@@ -82,14 +83,19 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
             const step = stepsById[stepId];
             if (!step) continue;
 
-            // Use ?? (not ||) so work_order_workflow_id = 0 is preserved for nested steps
             const stepWfId = step.work_order_workflow_id ?? wfId;
             for (const nestedId of (step.wostepsids || [])) {
               const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
               if (!nestedStep) continue;
-              nestedStep.isParentStep = false;
-              nestedStep.parent_work_order_workflow_id = wfId;
+
               const nKey = nestedStep.workorder_step_id;
+
+              nestedStep.isParentStep = nestedStep.type === "Create Series";
+              if (!nestedStep.isParentStep) {
+                nestedStep.parent_work_order_workflow_id = wfId;
+              }
+              nestedChildStepIds.add(String(nKey));
+
               stepsById[nKey] = nestedStep;
               nextWfWorklist.push(String(nKey));
             }
@@ -101,13 +107,14 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
         // -----------------------------------------------------------------
         // 3. Build hierarchy and convert to CLEAN NODE TREE (safer version)
         // -----------------------------------------------------------------
-        const allStepIds = stepsByWorkflowId[wfId]; // every step ID
+        const allStepIds = stepsByWorkflowId[wfId];
+        const stepIds = Object.keys(stepsById);
 
         // ---- 3a. Index parents by series_number and link children safely ----
         const seriesParentIndex = Object.create(null);
 
         // First pass: index "Create Series" parents (use the first one found)
-        for (const stepId of allStepIds) {
+        for (const stepId of stepIds) {
           const s = stepsById[stepId];
           if (!s) continue;
 
@@ -124,14 +131,14 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
         }
 
         // Ensure childrenIds arrays exist
-        for (const stepId of allStepIds) {
+        for (const stepId of stepIds) {
           const s = stepsById[stepId];
           if (!s) continue;
           if (!Array.isArray(s.childrenIds)) s.childrenIds = [];
         }
 
         // Second pass: attach non-parent steps to their parent for the same series_number
-        for (const stepId of allStepIds) {
+        for (const stepId of stepIds) {
           const s = stepsById[stepId];
           if (!s) continue;
 
@@ -146,6 +153,25 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
                 parentChildren.push(stepId);
               }
             }
+          }
+        }
+
+        for (const stepId of stepIds) {
+          const s = stepsById[stepId];
+          if (!s || !Array.isArray(s.wostepsids) || s.wostepsids.length === 0) continue;
+
+          const wostepsidsSet = new Set(s.wostepsids.map(String));
+          const filteredWostepsids = s.wostepsids.filter(wid => {
+            const childStep = stepsById[wid] ?? stepsById[Number(wid)];
+            if (!childStep || childStep.series_number == null || childStep.type === "Create Series") {
+              return true;
+            }
+            const parentId = seriesParentIndex[childStep.series_number];
+            return !(parentId != null && wostepsidsSet.has(String(parentId)));
+          });
+
+          if (filteredWostepsids.length !== s.wostepsids.length) {
+            s.wostepsids = filteredWostepsids;
           }
         }
 
@@ -185,6 +211,7 @@ export const fetchNormalizedWorkflows = async (sono, assignmentId) => {
 
         // ---- 3c. Collect TRUE TOP-LEVEL nodes only ------------------------
         const topLevelIds = allStepIds.filter((id) => {
+          if (nestedChildStepIds.has(String(id))) { return false; }
           const s = stepsById[id];
           if (!s) return false;
 
@@ -405,27 +432,28 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         const step = stepsById[stepId];
         if (!step) continue;
 
-        // wostepsids — fetch nested steps from Yes/No choices and register them
         const nestedIds = step.wostepsids || [];
-        // Use ?? (not ||) so work_order_workflow_id = 0 is preserved for already-nested steps
         const stepWfId = step.work_order_workflow_id ?? wfId;
 
         for (const nestedId of nestedIds) {
           const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
 
           if (!nestedStep) continue;
-          nestedStep.isParentStep = false;
-          nestedStep.parent_work_order_workflow_id = wfId;
+
           const nKey = nestedStep.workorder_step_id;
-          stepsById[nKey] = nestedStep;
+          nestedStep.isParentStep = nestedStep.type === "Create Series";
+          if (!nestedStep.isParentStep) {
+            nestedStep.parent_work_order_workflow_id = wfId;
+          }
           nestedChildStepIds.add(String(nKey));
+
+          stepsById[nKey] = nestedStep;
           nextWorklist.push(String(nKey));
         }
       }
 
       worklist = nextWorklist;
     }
-
 
     // -----------------------------------------------------------------------
     // STEP 4: Build parent-child relationships (SAFE version)
@@ -449,10 +477,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
       if (s.type === "Create Series" && s.series_number != null) {
         if (!(s.series_number in seriesParentIndex)) {
           seriesParentIndex[s.series_number] = id;
-        } else {
-          // Optional: keep only first parent; others treated as normal steps
-          // console.warn(`Duplicate parent for series_number=${s.series_number}:`,
-          //              seriesParentIndex[s.series_number], 'and', id);
         }
       }
     }
@@ -467,11 +491,28 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         if (parentId && parentId !== id) {
           const parentChildren = stepsById[parentId].childrenIds;
 
-          // Avoid duplicates and self-links
           if (!parentChildren.includes(id)) {
             parentChildren.push(id);
           }
         }
+      }
+    }
+    for (const id of stepIds) {
+      const s = stepsById[id];
+      if (!s || !Array.isArray(s.wostepsids) || s.wostepsids.length === 0) continue;
+
+      const wostepsidsSet = new Set(s.wostepsids.map(String));
+      const filteredWostepsids = s.wostepsids.filter(wid => {
+        const childStep = stepsById[wid] ?? stepsById[Number(wid)];
+        if (!childStep || childStep.series_number == null || childStep.type === "Create Series") {
+          return true;
+        }
+        const parentId = seriesParentIndex[childStep.series_number];
+        return !(parentId != null && wostepsidsSet.has(String(parentId)));
+      });
+
+      if (filteredWostepsids.length !== s.wostepsids.length) {
+        s.wostepsids = filteredWostepsids;
       }
     }
 
@@ -535,7 +576,6 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
         .map((id) => convertToNode(id))
         .filter(Boolean),
     };
-
 
     // -----------------------------------------------------------------------
     // STEP 6: Tags + memory board
@@ -731,6 +771,7 @@ export const fetchIncompleteNormalizedWorkflows = async (
               choice_result: choiceResdata?.choice_result,
               automation_work_flow_ids: choiceResdata?.work_order_workflow_ids || [],
               automation_workflows_name: choiceResdata?.workflows_name,
+              wostepsids: choiceResdata?.wostepsids || [],
               step_required: stepAttr.step_required,
               resallowNote: notesDetails.workorder_workflow_step_notes?.length > 0,
               resallowAttachment: attachmentDetails?.length > 0,
@@ -747,6 +788,38 @@ export const fetchIncompleteNormalizedWorkflows = async (
             stepsByWorkflowId[wfId].push(stepId);
           })
         );
+
+
+        const processedInWf = new Set();
+        let wfWorklist = [...stepsByWorkflowId[wfId]];
+
+
+        while (wfWorklist.length > 0) {
+          const nextWfWorklist = [];
+          for (const stepId of wfWorklist) {
+            if (processedInWf.has(String(stepId))) continue;
+            processedInWf.add(String(stepId));
+            const step = stepsById[stepId];
+            if (!step) continue;
+            const stepWfId = step.work_order_workflow_id ?? wfId;
+            for (const nestedId of (step.wostepsids || [])) {
+              const nestedStep = await getSpecificWfStepByStepId(workOrderID, stepWfId, nestedId);
+              if (!nestedStep) continue;
+
+              const nKey = nestedStep.workorder_step_id;
+              if (nestedStep.type === "Create Series") {
+                nestedStep.isParentStep = true;
+              } else {
+                nestedStep.isParentStep = false;
+                nestedStep.parent_work_order_workflow_id = wfId;
+              }
+
+              stepsById[nKey] = nestedStep;
+              nextWfWorklist.push(String(nKey));
+            }
+          }
+          wfWorklist = nextWfWorklist;
+        }
 
         // Build hierarchy (same as fetchNormalizedWorkflows)
         const allStepIds = stepsByWorkflowId[wfId];
@@ -989,6 +1062,7 @@ export const fetchNonCompletedNormalizedWorkflows = async (
         // WOSTEPSIDS — fetch nested steps from Yes/No choices and register them
         // (same worklist pattern as fetchNormalizedWorkflows / fetchIncompleteNormalizedWorkflows)
         const processedInWf = new Set();
+        const nestedChildStepIds = new Set();
         let wfWorklist = [...stepsByWorkflowId[wfId]];
 
         while (wfWorklist.length > 0) {
@@ -1002,9 +1076,15 @@ export const fetchNonCompletedNormalizedWorkflows = async (
             for (const nestedId of (step.wostepsids || [])) {
               const nestedStep = await getSpecificWfStepByStepId(sono, stepWfId, nestedId);
               if (!nestedStep) continue;
-              nestedStep.isParentStep = false;
-              nestedStep.parent_work_order_workflow_id = wfId;
+
               const nKey = nestedStep.workorder_step_id;
+
+              nestedStep.isParentStep = nestedStep.type === "Create Series";
+              if (!nestedStep.isParentStep) {
+                nestedStep.parent_work_order_workflow_id = wfId;
+              }
+              nestedChildStepIds.add(String(nKey));
+
               stepsById[nKey] = nestedStep;
               nextWfWorklist.push(String(nKey));
             }
@@ -1012,13 +1092,42 @@ export const fetchNonCompletedNormalizedWorkflows = async (
           wfWorklist = nextWfWorklist;
         }
 
+        const seriesParentIndexNonCompleted = Object.create(null);
+        for (const stepId of Object.keys(stepsById)) {
+          const s = stepsById[stepId];
+          if (!s) continue;
+          if (s.type === "Create Series" && s.series_number != null) {
+            if (!(s.series_number in seriesParentIndexNonCompleted)) {
+              seriesParentIndexNonCompleted[s.series_number] = stepId;
+            }
+          }
+        }
+
+        for (const stepId of Object.keys(stepsById)) {
+          const s = stepsById[stepId];
+          if (!s || !Array.isArray(s.wostepsids) || s.wostepsids.length === 0) continue;
+
+          const wostepsidsSet = new Set(s.wostepsids.map(String));
+          const filteredWostepsids = s.wostepsids.filter(wid => {
+            const childStep = stepsById[wid] ?? stepsById[Number(wid)];
+            if (!childStep || childStep.series_number == null || childStep.type === "Create Series") {
+              return true;
+            }
+            const parentId = seriesParentIndexNonCompleted[childStep.series_number];
+            return !(parentId != null && wostepsidsSet.has(String(parentId)));
+          });
+          if (filteredWostepsids.length !== s.wostepsids.length) {
+            s.wostepsids = filteredWostepsids;
+          }
+        }
+
         // HIERARCHY (100% identical to fetchNormalizedWorkflows)
         const allIds = stepsByWorkflowId[wfId];
-
-        allIds.forEach((id) => {
+        const allStepIdsForHierarchy = Object.keys(stepsById);
+        allStepIdsForHierarchy.forEach((id) => {
           const s = stepsById[id];
           if (s.series_number != null) {
-            const parentId = allIds.find(
+            const parentId = allStepIdsForHierarchy.find(
               (p) =>
                 p !== id &&
                 stepsById[p]?.series_number === s.series_number &&
@@ -1045,7 +1154,8 @@ export const fetchNonCompletedNormalizedWorkflows = async (
         };
 
         const topLevelIds = allIds.filter(id =>
-          stepsById[id].series_number == null || stepsById[id].type === "Create Series"
+          !nestedChildStepIds.has(String(id)) &&
+          (stepsById[id].series_number == null || stepsById[id].type === "Create Series")
         );
 
         // NEW: Sort topLevelIds by line_number
