@@ -193,6 +193,8 @@ const CreateSeriesComponent = ({ item, route, sono, navigation, assignmentId }) 
       <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
         <StepNameIconsHeader
           item={item}
+          sono={sono}
+          assignmentId={assignmentId}
           IconComponent={MenuIcon}
           iconSize={30}
           handleCheckbox={handleCheckbox}

@@ -9,6 +9,7 @@ import {
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import TimeLogIcon from '../../../assets/Images/TimeLog.svg';
+import DiscardIcon from '../../../assets/Images/Refresh.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { increaseIconSize, FontsFamily, increaseFontSize, FontsValues } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
@@ -41,6 +42,7 @@ const GenericActionModal = ({
     const defaultIconMap = {
       [ModalActions.CANCEL.key]: CloseRoundIcon,
       [ModalActions.CALCULATE.key]: TimeLogIcon,
+      [ModalActions.REOPEN.key]: DiscardIcon,
     };
 
     return defaultIconMap[action.key] || null;

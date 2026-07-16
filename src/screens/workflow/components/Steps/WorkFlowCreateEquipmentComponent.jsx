@@ -18,7 +18,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { itemValidation } from '../utils/workflowStepUtils'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
+import { gateStepAction, processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
@@ -60,6 +60,15 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
       },
     });
   };
+
+    const handleAddEquipment = async (item) => {
+      await gateStepAction({
+        specificStep: item,
+        sono,
+        assignmentId,
+        onProceed: () => addEquipmentHandler(),
+      });
+    };
 
   const addEquipmentHandler = () => {
     SubNavigation({
@@ -140,6 +149,8 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={EquipmentIcon}
         iconSize={25}
         handleCheckbox={handleCheckbox}
@@ -175,13 +186,15 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
                 referencetype={'workflows'}
                 work_order_workflow_id={effectiveWoWfId}
                 deleteProp={equipmentDeleteProp.workflow}
+                sono={sono}
+                assignmentId={assignmentId}
               />
             ))}
           </View>
         ) : (
           <View style={WorkFlowStyles.reconizeFromCamView}>
             <Pressable
-              onPress={addEquipmentHandler}
+              onPress={() => handleAddEquipment(item)}
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>
               <View style={WorkFlowStyles.galleryView}>

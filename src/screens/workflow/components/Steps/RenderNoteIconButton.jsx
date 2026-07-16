@@ -8,8 +8,9 @@ import BlackIcon from "../../../../assets/Images/BlackPencil.svg";
 import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
+import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
 
-const RenderNoteIconButton = ({ item }) => {
+const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
   const { iconSize } = useFontSize();
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
    const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
@@ -51,14 +52,22 @@ const RenderNoteIconButton = ({ item }) => {
   }, [item, iconSize]);
 
   // ✅ Stable handler
-  const handleNote = useCallback(() => {
+  const handleNote = useCallback(async () => {
     const noteCallbacks = useWorkflowUIStore.getState().noteStepCallbacks[item.workorder_step_id];
-    if (noteCallbacks?.openNoteModal) {
-      noteCallbacks.openNoteModal();
-    } else {
-      openAttachNoteModal('note', item.workorder_step_id);
-    }
-  }, [item.workorder_step_id]);
+
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: async () => {
+        if (noteCallbacks?.openNoteModal) {
+          noteCallbacks.openNoteModal();
+        } else {
+          openAttachNoteModal('note', item.workorder_step_id);
+        }
+      },
+    });
+  }, [item.workorder_step_id, item, sono, assignmentId, openAttachNoteModal]);
 
   return (
     <View

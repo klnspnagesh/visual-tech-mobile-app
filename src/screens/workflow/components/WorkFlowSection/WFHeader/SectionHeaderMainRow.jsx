@@ -24,6 +24,7 @@ import { workflows_test_ids } from '../../../../../utils/AutomationTestId';
 import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
+import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 
 const SectionHeaderMainRow = ({
     section,
@@ -369,14 +370,14 @@ const SectionHeaderMainRow = ({
 
             // Start the timer
             await handleTimerClickEvent({
-                workflowId: work_order_workflow_id,
+                workflowId: MathTruncHandler(work_order_workflow_id),
                 sono,
                 assignmentId
             });
 
             // Toggle the workflow completion status (uncheck)
             await completeworkflowLevel(
-                work_order_workflow_id,
+                MathTruncHandler(work_order_workflow_id),
                 0,
                 sono,
                 assignmentId
@@ -395,7 +396,7 @@ const SectionHeaderMainRow = ({
                 ? key.work_order_workflow_id
                 : key;
 
-            await completeworkflowLevel(WoWfId, 1, sono, assignmentId);
+            await completeworkflowLevel(MathTruncHandler(WoWfId), 1, sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
@@ -412,7 +413,7 @@ const SectionHeaderMainRow = ({
     }, []);
     const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
-        updateWorkflowArray(workflowIdToUpdate, "isInMemoryBoard", () =>
+        updateWorkflowArray(MathTruncHandler(workflowIdToUpdate), "isInMemoryBoard", () =>
             true
         );
     }, [])
@@ -605,11 +606,11 @@ const safePressIn = useCallback((action) => {
           title="Reopen the Workflow"
           description={`This will re-open the ${workflowToRestart?.workflow_name}. Continue?`}
           actions={[
+            ModalActions.CANCEL,
             ModalActions.REOPEN,
-            ModalActions.CANCEL
           ]}
           onSelectAction={(actionKey) => {
-            if (actionKey === 'restart') {
+            if (actionKey === ModalActions.REOPEN.key) {
               handleRestartWorkflow();
             } else {
               setRestartModalVisible(false);

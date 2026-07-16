@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import NetInfo from "@react-native-community/netinfo";
+import { Keyboard } from "react-native";
 
 // Modals
 import RequiredStepsExistAllModal from "../../../WorkFlowModals/RequiredStepsExistAllModal";
 import CompleteWoModal from "../../../WorkFlowModals/CompleteWoModal";
 import YesOrNoModal from "../../../WorkFlowModals/YesOrNoModal";
+import GenericActionModal from "../../../WorkFlowModals/GenericActionModal";
 
 // Utils
 import { completeworkflowLevel } from "../../utils/CompletionUtils/wfCompleteEvaluation";
@@ -34,6 +36,8 @@ import CameraVideoModalHost from "./CameraVideoModalHost";
 import NoteModalHost from "./NoteModalHost";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
+import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
+import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 
 
 
@@ -55,6 +59,8 @@ export default function WorkflowModalHost({
   const [isAllStepsChecked, setIsAllStepsChecked] = useState(false);
   const [statusUpdateVisible, setStatusUpdateVisible] = useState(false);
   const [lunchUpdate, setLunchUpdate] = useState(false);
+  const [stepInCompletedWfModalVisible, setStepInCompletedWfModalVisible] = useState(false);
+  const [stepInCompletedWfData, setStepInCompletedWfData] = useState(null);
 
 
   const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
@@ -152,6 +158,20 @@ export default function WorkflowModalHost({
       EventRegister.removeEventListener(zoneWoStatusListener);
     };
   }, [setCompleteWoFun]);
+
+  React.useEffect(() => {
+    const stepActionListener = EventRegister.addEventListener(
+      'STEP_ACTION_IN_COMPLETED_WF',
+      (data) => {
+        setStepInCompletedWfData(data);
+        setStepInCompletedWfModalVisible(true);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(stepActionListener);
+    };
+  }, []);
+
 
   const viewRemainingOpenSteps = useCallback(async (val, id, wflows) => {
       const setData = useWorkflowDataStore.getState();
@@ -410,11 +430,33 @@ const handleLunchStatusPush = async (status) => {
     setStatusUpdateVisible(false)
   }
 
-    const closeLunchUpdateModal = () => { 
+    const closeLunchUpdateModal = () => {
     setRequiredStepExistAllModalVisible(false);
     setLunchUpdate(false)
   }
 
+  const handleStepInCompletedWfConfirm = useCallback(async () => {
+    if (!stepInCompletedWfData) return;
+    try {
+      const { workflow, sono: stepSono, assignmentId: stepAssignmentId, onConfirmProceed } = stepInCompletedWfData;
+
+      if (stepAssignmentId) {
+        completeworkflowLevel(workflow?.work_order_workflow_id, 0, stepSono, stepAssignmentId);
+        handleTimerClickEvent({workflowId: workflow?.work_order_workflow_id, sono: stepSono, assignmentId: stepAssignmentId});
+      }
+
+      if (onConfirmProceed && typeof onConfirmProceed === 'function') {
+         onConfirmProceed();
+         setStepInCompletedWfModalVisible(false);
+         setStepInCompletedWfData(null);
+      }
+    } catch (error) {
+      console.error('❌ Error completing step in completed workflow:', error);
+    } finally {
+      setStepInCompletedWfModalVisible(false);
+      setStepInCompletedWfData(null);
+    }
+  }, [stepInCompletedWfData]);
 
 
   // ------------- Memoized Render -------------
@@ -462,6 +504,33 @@ const handleLunchStatusPush = async (status) => {
             isPrevAssignment={null}
           />
         )}
+
+        {stepInCompletedWfModalVisible && (
+          <GenericActionModal
+            modalVisible={stepInCompletedWfModalVisible}
+            title="Reopen Workflow"
+            description={`This will re-open the "${stepInCompletedWfData?.workflow?.workflow_name || 'workflow'}". Continue?`}
+            actions={[
+              ModalActions.CANCEL,
+              ModalActions.REOPEN,
+            ]}
+            onSelectAction={(actionKey) => {
+              if (actionKey === ModalActions.REOPEN.key) {
+                handleStepInCompletedWfConfirm();
+              } else {
+                Keyboard.dismiss();
+                setStepInCompletedWfModalVisible(false);
+                setStepInCompletedWfData(null);
+              }
+            }}
+            onClose={() => {
+              Keyboard.dismiss();
+              setStepInCompletedWfModalVisible(false);
+              setStepInCompletedWfData(null);
+            }}
+          />
+        )}
+
          <CameraVideoModalHost
   navigation={navigation}
 />
@@ -480,6 +549,9 @@ const handleLunchStatusPush = async (status) => {
     workFlowStatus,
     statusUpdateVisible,
     lunchUpdate,
+    stepInCompletedWfModalVisible,
+    stepInCompletedWfData,
+    handleStepInCompletedWfConfirm,
   ]);
 
   return renderedModals;
