@@ -11,6 +11,7 @@ import { useFontSize } from './FontSizeContext';
 import usePartsStore from '../store/PartsStore';
 import {  Badge } from 'react-native-paper';
 import { addPartToCartApi } from '../services/PartsService';
+import { dynamic_screen_header_test_ids } from '../utils/AutomationTestId';
 import Strings from '../utils/Strings';
 import { notesTagsTypes, partsCostMethod } from '../utils/constants';
 import { useRoute } from '@react-navigation/native';
@@ -190,6 +191,9 @@ const handleSerialPartdata = (partNumber, item) => {
     <>
     <View style={styles.header}>
       <Pressable
+        testID={dynamic_screen_header_test_ids.back_button}
+        accessible={true}
+        accessibilityLabel={dynamic_screen_header_test_ids.back_button}
         onPress={handleBackPress}
         hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
         style={({ pressed }) => [
@@ -209,7 +213,13 @@ const handleSerialPartdata = (partNumber, item) => {
       </Text>
 
       <View style={styles.rightsideView}>
-        {headerTitle === 'Parts Catalog' ? <Pressable style={styles.padding8} onPress={handleBarcodeScan}>
+        {headerTitle === 'Parts Catalog' ? <Pressable
+            testID={dynamic_screen_header_test_ids.barcode_button}
+            accessible={true}
+            accessibilityLabel={dynamic_screen_header_test_ids.barcode_button}
+            style={styles.padding8}
+            onPress={handleBarcodeScan}
+          >
           <BarCodeIcon
             width={iconSizeValue}
             height={iconSizeValue}
@@ -221,7 +231,13 @@ const handleSerialPartdata = (partNumber, item) => {
           /> */}
         </Pressable>}
         <View style={{ flexDirection: 'row' }}>
-            <Pressable style={styles.padding8} onPress={handleCartPress}>
+            <Pressable
+              testID={dynamic_screen_header_test_ids.cart_button}
+              accessible={true}
+              accessibilityLabel={dynamic_screen_header_test_ids.cart_button}
+              style={styles.padding8}
+              onPress={handleCartPress}
+            >
               {totalPartsCount > 0 && (
                 <Badge
                   visible={totalPartsCount}
@@ -237,10 +253,14 @@ const handleSerialPartdata = (partNumber, item) => {
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
               
             </Pressable>
-            <Pressable onPress={handleSave}>
-            <View style={styles.padding8}>
-                 {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
-            </View>
+            <Pressable
+              testID={dynamic_screen_header_test_ids.save_button}
+              accessible={true}
+              accessibilityLabel={dynamic_screen_header_test_ids.save_button}
+              style={styles.padding8}
+              onPress={handleSave}
+            >
+              {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
             </Pressable>
           </View>
 
