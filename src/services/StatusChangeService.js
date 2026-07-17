@@ -472,3 +472,26 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
     });
   });
 };
+
+export const getUsersActiveWo = async () => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/User/Clock`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch userwo');
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};

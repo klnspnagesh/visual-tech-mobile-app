@@ -41,6 +41,15 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
   const styles = getStyles(fontSize, iconSize);
 
   const status = item?.status || "";
+  const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
+  const workflowStatus = isWorkflowEntry
+    ? (item?.start_time && item?.end_time
+      ? "Done"
+      : item?.start_time
+        ? "Started"
+        : "")
+    : "";
+    const displayStatus = item?.status || workflowStatus;
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
 
@@ -51,7 +60,7 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
     <View style={styles.timeEntryRow}>
       {/* Status */}
       <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
-        <Text style={{ fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", fontWeight: "700" }}>{status}</Text>
+        <Text style={{ fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", fontWeight: "700" }}>{displayStatus}</Text>
       </View>
 
       {/* Start */}

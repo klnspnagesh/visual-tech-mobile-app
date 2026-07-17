@@ -17,17 +17,26 @@ const Row = memo(
     const duration = calcDuration(item?.start_time, item?.end_time);
     const canEditTotal = !isLocked && !!item?.start_time;
     const isClockEntry = /clock/i.test(item?.status || '');
+    const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
+    const workflowStatus = isWorkflowEntry
+      ? (item?.start_time && item?.end_time
+          ? "Done"
+          : item?.start_time
+          ? "Started"
+          : "")
+      : "";
+    const displayStatus = item?.status || workflowStatus;
 
     return (
     <View style={styles.row}>
       {/* Line 1: WO number - name (full width, single line) */}
       {!inCard && !isClockEntry && (
         <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
-          #{!item?.status && item?.work_order_workflow_id
+          #{isWorkflowEntry
             ? (item?.work_order_workflow_id || item?.work_order_id)
             : (item?.work_order_interface_number || item?.work_order_id)
           }{" - "}
-          {!item?.status && item?.work_order_workflow_id
+          {isWorkflowEntry
             ? (item?.workflow_name || item?.work_order_name || "")
             : (item?.work_order_name || "")
           }
@@ -39,7 +48,7 @@ const Row = memo(
         {!hideActivity && (
           <View style={styles.colActivity(orientation)}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={styles.activityText}>{item?.status || ''}</Text>
+              <Text style={styles.activityText}>{displayStatus}</Text>
             </View>
           </View>
         )}

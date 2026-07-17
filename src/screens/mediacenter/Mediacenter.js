@@ -482,7 +482,7 @@ const Mediacenter = ({ navigation }) => {
   const renderTimeLogItem = useCallback(() => (
     <View style={{ paddingHorizontal: scale(8), paddingBottom: scale(8) }}>
       <DailyTimeLog
-        data={timeLogData}
+        data={[...timeLogData].reverse()}
         showHeader={false}
         onPressArrow={() => {
           const first = timeLogData?.[0];

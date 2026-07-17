@@ -436,6 +436,8 @@ export default {
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
   REPORTABUG:'Report a Bug',
+  TIMELOG:'Time Log',
+  ACTIVEWORKORDER:'Active WorkOrder',
   LARGE: 'large',
   CHECKED: 'checked',
   UNCHECKED: 'unchecked',

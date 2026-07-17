@@ -55,6 +55,7 @@ import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Respons
 import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 import Toast from '../../utils/Toast';
+import { getUsersActiveWo } from '../../services/StatusChangeService';
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -72,6 +73,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
   const { handlePinVerification,handleIsFromPinManager,userDetails} =
     state;
+  const [activeWo, setActiveWo] = useState({});
+  const [activeWoLoading, setActiveWoLoading] = useState(false);
 
   const orientation = HandleModeChange();
 
@@ -196,7 +199,25 @@ handleIsFromPinManager(true)
 
   useEffect(() => {
     getTransData();
+    if (ModalVisible) {
+      fetchActiveWo();
+    }
   }, [ModalVisible]);
+
+  const fetchActiveWo = async () => {
+    setActiveWoLoading(true);
+    try {
+      const res = await getUsersActiveWo();
+      console.log(res, 'resres')
+      setActiveWo(res?.data || {});
+    } catch (err) {
+      console.error('fetchActiveWo error:', err);
+      setActiveWo({});
+    } finally {
+      setActiveWoLoading(false);
+    }
+  };
+ 
 
   const getTransData = async () => {
     const data = await getTransactions();
@@ -254,7 +275,22 @@ handleIsFromPinManager(true)
           )}
           {/* TIME LOG & CLOCK IN */}
           <View style={styles.timeLogRow}>
-            <Pressable
+            {activeWoLoading ? (
+                <ActivityIndicator size="small" />
+              ) : activeWo?.interface_number ? (
+                <View style={styles.activeWorkOrderRow}>
+                  <View style={styles.greenDot} />
+                  <CustomText
+                    txtStyle={styles.innerTextView(fontSize)}
+                    text={Strings.ACTIVEWORKORDER}
+                  />
+                  <CustomText
+                    txtStyle={styles.innerTextView(fontSize)}
+                    text={`#${activeWo.interface_number}`}
+                  />
+                </View>
+              ) : null}
+            {/* <Pressable
               style={styles.timeLogBtn}
               onPress={() => {
                 handleModal();
@@ -267,7 +303,7 @@ handleIsFromPinManager(true)
                 txtStyle={styles.timeLogBtnText(fontSize)}
                 text="Time Log"
               />
-            </Pressable>
+            </Pressable> */}
             {/* {isClockedIn ? (
               <>
                 <Pressable style={styles.timeLogBtn} onPress={handleClockOut}>
@@ -575,4 +611,15 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
   }),
+  activeWorkOrderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: moderateScale(6),
+  },
+  greenDot: {
+    width: moderateScale(8),
+    height: moderateScale(8),
+    borderRadius: moderateScale(4),
+    backgroundColor: '#22C55E',
+  },
 });
