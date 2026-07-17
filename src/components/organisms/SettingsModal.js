@@ -16,6 +16,7 @@ import {
   ENTERPASSCODE,
   LABORTIMESHEET,
   RESET_PASSWORD,
+  TOP_TABS_NAVIGATION,
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
@@ -56,6 +57,9 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 import Toast from '../../utils/Toast';
 import { getUsersActiveWo } from '../../services/StatusChangeService';
+import useIsConnected from '../atoms/useIsConnected';
+
+
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -75,6 +79,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     state;
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
+  const isConnected = useIsConnected();
+
 
   const orientation = HandleModeChange();
 
@@ -128,6 +134,17 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     const m = Math.floor(secs / 60).toString().padStart(2, '0');
     const s = (secs % 60).toString().padStart(2, '0');
     return `${m}:${s}`;
+  };
+
+  const formatTimeHHMM = isoString => {
+    if (!isoString) return '';
+    const match = isoString.match(/T(\d{2}):(\d{2})/);
+    if (!match) return '';
+    const hours = parseInt(match[1], 10);
+    const h = hours % 12 || 12;
+    const m = match[2];
+    const ampm = hours < 12 ? 'AM' : 'PM';
+    return `${h}:${m} ${ampm}`;
   };
 
   const handleClockIn = () => {
@@ -199,10 +216,10 @@ handleIsFromPinManager(true)
 
   useEffect(() => {
     getTransData();
-    if (ModalVisible) {
+    if (ModalVisible && isConnected) {
       fetchActiveWo();
     }
-  }, [ModalVisible]);
+  }, [ModalVisible, isConnected]);
 
   const fetchActiveWo = async () => {
     setActiveWoLoading(true);
@@ -278,17 +295,44 @@ handleIsFromPinManager(true)
             {activeWoLoading ? (
                 <ActivityIndicator size="small" />
               ) : activeWo?.interface_number ? (
-                <View style={styles.activeWorkOrderRow}>
-                  <View style={styles.greenDot} />
-                  <CustomText
-                    txtStyle={styles.innerTextView(fontSize)}
-                    text={Strings.ACTIVEWORKORDER}
-                  />
-                  <CustomText
-                    txtStyle={styles.innerTextView(fontSize)}
-                    text={`#${activeWo.interface_number}`}
-                  />
-                </View>
+                <Pressable
+                  style={styles.activeWorkOrderRow}
+                  onPress={() => {
+                    handleModal();
+                    SubNavigation({
+                      to: TOP_TABS_NAVIGATION,
+                      params: {
+                        sono: activeWo.id || activeWo.work_order_id,
+                        interfacenumber: activeWo.interface_number,
+                        screen: Strings.DETAILS,
+                      },
+                      navigation,
+                    });
+                  }}
+                >
+                  <View style={{ flexDirection: 'column' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: moderateScale(6) }}>
+                      <View style={styles.greenDot} />
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.ACTIVEWORKORDER}
+                      />
+                    </View>
+                    <CustomText
+                      txtStyle={styles.innerWOView(fontSize)}
+                      text={`WO-${activeWo.interface_number}`}
+                    />
+                  </View>
+                  {activeWo.clock_In_start_time ? (
+                    <View style={styles.clockInPill}>
+                      <CustomText
+                        txtStyle={styles.clockInPillText(fontSize)}
+                        text={formatTimeHHMM(activeWo.clock_In_start_time)}
+                      />
+                      <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
+                    </View>
+                  ) : null}
+                </Pressable>
               ) : null}
             {/* <Pressable
               style={styles.timeLogBtn}
@@ -358,6 +402,20 @@ handleIsFromPinManager(true)
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.CHANGEPSWD}
+              />
+            </View>
+          </Pressable>
+
+           <Pressable  onPress={() => {
+                handleModal();
+                navigation.navigate(LABORTIMESHEET,{
+                  sono: 0
+                });
+              }}>
+            <View style={styles.firstView}>
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text={Strings.TIMELOG}
               />
             </View>
           </Pressable>
@@ -578,6 +636,14 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
   }),
+    innerWOView: fontSize => ({
+    letterSpacing: LettersSpacing.EMSMALLWide,
+  fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
+  marginLeft:20,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+    textDecorationLine:'underline'
+  }),
   versionView: {
     alignItems: 'flex-end',
     marginTop: moderateScale(10),
@@ -593,6 +659,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: moderateScale(8),
     marginBottom: moderateScale(8),
+    width: '100%',
   },
   timeLogBtn: {
     flexDirection: 'row',
@@ -612,10 +679,27 @@ const styles = StyleSheet.create({
     color: Colors.black3,
   }),
   activeWorkOrderRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  clockInPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: moderateScale(6),
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(20),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(6),
+    backgroundColor: Colors.white,
   },
+  clockInPillText: (fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+  }),
   greenDot: {
     width: moderateScale(8),
     height: moderateScale(8),
