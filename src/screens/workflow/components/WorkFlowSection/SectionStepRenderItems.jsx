@@ -3,6 +3,7 @@ import React from 'react'
 import WorkFlowSteps from "../../WorkFlowSteps";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
+import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 import { useWorkflowContext } from "../../WorkflowContext";
 
 
@@ -19,6 +20,15 @@ const RecursiveStep = React.memo(
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);
     const toggleStep = useWorkflowUIStore(state => state.toggleStep);
     const { focusedInputStepId } = useWorkflowContext();
+
+    const step = useWorkflowDataStore(state => state.stepsById[node.id]);
+    const remainingView = useWorkflowUIStore(
+      state => !!state.remainingViewWorkflowIds[step?.work_order_workflow_id]
+    );
+    if (remainingView && step?.step_complete === 1) {
+      return null;
+    }
+
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}

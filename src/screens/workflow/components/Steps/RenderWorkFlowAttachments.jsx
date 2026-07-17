@@ -577,7 +577,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       const yesNoReqStatus =
         (stepUpdate?.type === ContentTypes.YESNO ||
           stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.image_required ?? stepUpdate?.image_required
+          ?  stepUpdate?.image_required ? stepUpdate?.image_required : matchedChoice?.image_required ?? stepUpdate?.image_required
           : stepUpdate.image_required;
 
       const viewFormdeleteAttach =

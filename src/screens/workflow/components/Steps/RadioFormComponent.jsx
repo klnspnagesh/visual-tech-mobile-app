@@ -13,7 +13,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { getWorkOrderAttachments } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { bulkUpdateUsers, clearWorkflowEquipmentId, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds, getSeriesCompletedstepsFormatted } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
@@ -140,6 +140,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           }
         }
 
+        if (step.type === ContentTypes.CREATESERIES) {
+          const { Workflows_steps } = await getSeriesCompletedstepsFormatted(step);
+          for (const child of (Workflows_steps || [])) {
+            const childStr = String(child.workorder_step_id);
+            if (!allWostepsIds.has(childStr)) {
+              allWostepsIds.add(childStr);
+              nextWostepsQueue.push(childStr);
+            }
+          }
+        }
 
         if (step.workflow_step_id) {
           const templateNestedIds = await getReferencedTemplateStepIds(step.workflow_step_id);
@@ -290,8 +300,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     let matchedChoice = null;
     if (updateReqStatus?.success === true) {
-      matchedChoice = (updateReqStatus?.data?.choice_attribute || [])
-        .find(c => c.workflow_step_choice_id === choiceId);
+      matchedChoice = (updateReqStatus?.data?.choice_attribute || []).find(c => c.workflow_step_choice_id === choiceId);
       const wfNames = updateReqStatus?.data?.choice_result?.workflows_name;
       useWorkflowUIStore.getState().updateRadioModal({
         workFlowAdding: Array.isArray(wfNames) ? wfNames.join(', ') : (wfNames || ''),
@@ -391,8 +400,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       await completeStepLevel({
         ...(freshStep || choiceStepItem),
         ...(matchedChoice && {
-          image_required: matchedChoice.image_required ?? item?.image_required,
-          note_required: matchedChoice.note_required ?? item?.note_required,
+          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
         }),
       });
     }
