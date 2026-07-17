@@ -250,6 +250,19 @@ export const registry_test_ids = {
   registry_add_parts: 'registry_add_parts',
 };
 
+export const parts_cancel_discard_modal_test_ids = {
+  close_button: 'parts_cancel_discard_modal_close_button',
+  cancel_button: 'parts_cancel_discard_modal_cancel_button',
+  discard_button: 'parts_cancel_discard_modal_discard_button',
+};
+
+export const dynamic_screen_header_test_ids = {
+  back_button: 'dynamic_screen_header_back_button',
+  barcode_button: 'dynamic_screen_header_barcode_button',
+  cart_button: 'dynamic_screen_header_cart_button',
+  save_button: 'dynamic_screen_header_save_button',
+};
+
 export const cart_counter_test_ids = {
   add: (partNumber) => `cart_counter_add_${partNumber}`,
   decrement: (partNumber) => `cart_counter_decrement_${partNumber}`,
