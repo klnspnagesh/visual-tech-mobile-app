@@ -355,27 +355,25 @@ useEffect(() => {
 
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
+    <View style={styles.header}>
       <Pressable
         testID={registry_test_ids.registry_cart_header}
         accessible={true}
         accessibilityLabel={registry_test_ids.registry_cart_header}
-        style={styles.header}
+        style={styles.headerLeft}
         onPress={() => funExpand(RegistryCategories.CART)}>
-        <View style={styles.headerLeft}>
-          <Pressable style={styles.addButton}>
+        <View style={styles.addButton}>
             <CartIcon
               width={iconSizeValue}
               height={iconSizeValue}
             />
-          </Pressable>
+          </View>
           <Text style={styles.headerTitle}>
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
-        </View>
+        </Pressable>
 
-       
-        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center' }}>
-
+        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center'}}>
           {renderViewToggle()}
           {hideSaveIcon && (
             <Pressable
@@ -390,11 +388,12 @@ useEffect(() => {
             testID={registry_test_ids.registry_add_parts}
             accessible={true}
             accessibilityLabel={registry_test_ids.registry_add_parts}
+            style={styles.toggleBtn}
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>
         </View>
-      </Pressable>
+      </View>
          
         <CartList
         data={productData}
