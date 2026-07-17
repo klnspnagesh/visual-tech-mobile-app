@@ -31,11 +31,12 @@ import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import {ActivityIndicator} from 'react-native-paper';
 
-import { styles } from "./LaborTimeSheetStyles";
+import { getStyles } from "./LaborTimeSheetStyles";
 import LaborTypeTime from "./LaborTypeTime";
 import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
 import { generateUUID } from "../../services/uuidOperations";
+import { useFontSize } from "../../components/FontSizeContext";
 
 /* =======================================================
     MAIN COMPONENT
@@ -43,6 +44,8 @@ import { generateUUID } from "../../services/uuidOperations";
 export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const { sono } = route?.params;
   const orientation = HandleModeChange();
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);

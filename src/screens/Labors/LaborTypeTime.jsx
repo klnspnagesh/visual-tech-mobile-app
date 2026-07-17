@@ -3,14 +3,17 @@ import { View, Text, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { styles } from "./LaborTimeSheetStyles";
+import { getStyles } from "./LaborTimeSheetStyles";
 import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
+import { useFontSize } from "../../components/FontSizeContext";
 
 /* =======================================================
     ROW COMPONENT — flat list row
 ======================================================= */
 const Row = memo(
   ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
+    const { fontSize, iconSize } = useFontSize();
+    const styles = getStyles(fontSize, iconSize);
     const duration = calcDuration(item?.start_time, item?.end_time);
     const canEditTotal = !isLocked && !!item?.start_time;
     const isClockEntry = /clock/i.test(item?.status || '');
@@ -37,7 +40,6 @@ const Row = memo(
           <View style={styles.colActivity(orientation)}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Text style={styles.activityText}>{item?.status || ''}</Text>
-              {item?.status ? <View style={styles.statusDot} /> : null}
             </View>
           </View>
         )}
@@ -51,9 +53,9 @@ const Row = memo(
           style={[styles.timeCol, flagged && styles.timeColFlagged]}
         >
           {item?.start_time ? (
-            <Text style={styles.timeText}>{formatTo12Hour(item.start_time)}</Text>
+            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.start_time)}</Text>
           ) : (
-            <Text style={styles.timeText}>---</Text>
+            <Text style={styles.timeText} numberOfLines={1}>---</Text>
           )}
         </Pressable>
 
@@ -66,9 +68,9 @@ const Row = memo(
           style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
         >
           {item?.end_time ? (
-            <Text style={styles.timeText}>{formatTo12Hour(item.end_time)}</Text>
+            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.end_time)}</Text>
           ) : (
-            <Text style={styles.timeText}>---</Text>
+            <Text style={styles.timeText} numberOfLines={1}>---</Text>
           )}
         </Pressable>
 
@@ -77,7 +79,7 @@ const Row = memo(
           onPress={() => canEditTotal && onEdit(item, "TOTAL")}
           disabled={!canEditTotal}
         >
-          <Text style={styles.totalColText}>
+          <Text style={styles.totalColText} numberOfLines={1}>
             {duration ?? "---"}
           </Text>
         </Pressable>
@@ -106,6 +108,8 @@ function LaborTypeTime({
   isLocked,
   isTotalTimeEditable,
 }) {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
   const renderItem = useCallback(
     ({ item }) => (
       <Row
@@ -128,13 +132,13 @@ function LaborTypeTime({
             <Text style={styles.headerText}>Wo # / Name / Status  </Text>
           </View>
           {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
-          <View style={{ width: 70, alignItems: "center" }}>
+          <View style={{ width: 82, alignItems: "center" }}>
             <Text style={styles.headerText}>Start</Text>
           </View>
-          <View style={{ width: 70, marginLeft: 10, alignItems: "center" }}>
+          <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
             <Text style={styles.headerText}>End</Text>
           </View>
-          <View style={{ width: 55, marginLeft: 10, alignItems: "center" }}>
+          <View style={{ width: 72, marginLeft: 10, alignItems: "center" }}>
             <Text style={styles.headerText}>Total</Text>
           </View>
         </View>

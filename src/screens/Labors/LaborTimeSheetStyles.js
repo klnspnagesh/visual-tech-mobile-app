@@ -1,8 +1,8 @@
 import { StyleSheet } from "react-native";
-import { FontsFamily } from "../../utils/Values";
+import { FontsFamily, FontsValues, increaseFontSize } from "../../utils/Values";
 import Colors from "../../utils/Colors";
 
-export const styles = StyleSheet.create({
+export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   container: { flex: 1, backgroundColor: "#fff" },
 
   tableWrapper: { paddingHorizontal: 12 },
@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
   },
 
   headerText: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontWeight: "bold",
     color: "#333",
     textAlign: "center",
@@ -42,7 +42,7 @@ export const styles = StyleSheet.create({
 
   colWO: (orientation) => ({
     flex: orientation === "landscape" ? 1.8 : 1,
-    paddingLeft:8
+    paddingLeft: 8,
   }),
 
   colActivity: (orientation) => ({
@@ -57,7 +57,7 @@ export const styles = StyleSheet.create({
   },
 
   timeCol: {
-    width: 70,
+    width: 82,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
@@ -73,10 +73,10 @@ export const styles = StyleSheet.create({
     borderColor: Colors.red,
   },
 
-  timeText: { fontSize: 12, color: "#333", textAlign: "center" },
+  timeText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#333", textAlign: "center" },
 
   totalCol: {
-    width: 55,
+    width: 72,
     marginLeft: 10,
     alignItems: "center",
     justifyContent: "center",
@@ -91,10 +91,10 @@ export const styles = StyleSheet.create({
     backgroundColor: "#fafafa",
   },
 
-  totalColText: { fontSize: 11, color: "#555", fontWeight: "600", textAlign: "center" },
+  totalColText: { fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#555", fontWeight: "600", textAlign: "center" },
 
-  woText: { fontSize: 12, fontWeight: "600", color: Colors.blue7, textDecorationLine: "underline", flex: 1 },
-  activityText: { fontSize: 12, color: "#444", fontWeight: "700", textAlign: "center" },
+  woText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "600", color: Colors.blue7, textDecorationLine: "underline", flex: 1 },
+  activityText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#444", fontWeight: "700", textAlign: "center" },
   statusDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#444", marginLeft: 4 },
 
   card: {
@@ -107,7 +107,7 @@ export const styles = StyleSheet.create({
   },
 
   emptyView: { padding: 20, alignItems: "center" },
-  emptyText: { fontSize: 14, color: "#777" },
+  emptyText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#777" },
 
   /* ── page header ── */
   mainView: {
@@ -135,7 +135,7 @@ export const styles = StyleSheet.create({
   },
 
   headerTextView: {
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     letterSpacing: 0.5,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
@@ -184,14 +184,14 @@ export const styles = StyleSheet.create({
   },
 
   bottomLabel: {
-    fontSize: 17,
+    fontSize: increaseFontSize(FontsValues.SMALLMEDIUM, fontSize),
     letterSpacing: 0.5,
     fontWeight: "600",
     color: "white",
   },
 
   bottomValue: {
-    fontSize: 16,
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontWeight: "bold",
     color: "#fff",
   },
@@ -218,7 +218,7 @@ export const styles = StyleSheet.create({
   },
 
   woCardHeaderText: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontWeight: "700",
     color: "#fff",
   },
@@ -242,7 +242,7 @@ export const styles = StyleSheet.create({
   },
 
   timeLogWOCol: {
-    width: 90,
+    width: 80,
     paddingRight: 6,
   },
 
@@ -264,14 +264,14 @@ export const styles = StyleSheet.create({
 
   /* WO link text */
   woLinkText: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: "700",
     color: Colors.blue7,
     textDecorationLine: "underline",
   },
 
   woNameText: {
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.blue7,
     marginTop: 2,
     flexWrap: "wrap",
@@ -297,19 +297,19 @@ export const styles = StyleSheet.create({
   },
 
   wfName: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: "600",
     color: "#222",
     flex: 1,
   },
 
   totalHrsLabel: {
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#555",
   },
 
   totalHrsValue: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontWeight: "700",
     color: "#222",
   },
@@ -321,7 +321,7 @@ export const styles = StyleSheet.create({
   },
 
   dateGroupText: {
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#666",
     fontWeight: "600",
     marginBottom: 2,
@@ -338,7 +338,7 @@ export const styles = StyleSheet.create({
 
   entryStatusCol: {
     flex: 1.2,
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#333",
   },
 
@@ -363,7 +363,7 @@ export const styles = StyleSheet.create({
   },
 
   entryTimeDash: {
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#aaa",
     textAlign: "center",
     borderWidth: 1,
@@ -375,7 +375,7 @@ export const styles = StyleSheet.create({
   },
 
   entryTime: {
-    fontSize: 11,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#333",
     textAlign: "center",
   },
@@ -394,3 +394,5 @@ export const styles = StyleSheet.create({
     presentationStyle: "pageSheet",
   },
 });
+
+export const styles = getStyles(0, 0);

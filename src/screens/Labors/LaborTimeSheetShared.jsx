@@ -3,7 +3,9 @@ import { View, Text, Pressable } from "react-native";
 import moment from "moment";
 
 import EditIcon from "../../assets/Images/EditPencil.svg";
-import { styles } from "./LaborTimeSheetStyles";
+import { getStyles } from "./LaborTimeSheetStyles";
+import { useFontSize } from "../../components/FontSizeContext";
+import { FontsValues, increaseFontSize } from "../../utils/Values";
 
 /* ── pure utility ── */
 export const formatTo12Hour = (isoString) => {
@@ -35,6 +37,9 @@ export const calcDuration = (start, end) => {
     (shared by LaborTypeWO and LaborTypeActivity)
 ======================================================= */
 export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
+
   const status = item?.status || "";
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
@@ -46,8 +51,7 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
     <View style={styles.timeEntryRow}>
       {/* Status */}
       <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
-        <Text style={{ fontSize: 11, color: "#333", fontWeight: "700" }}>{status}</Text>
-        {status ? <View style={styles.statusDot} /> : null}
+        <Text style={{ fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", fontWeight: "700" }}>{status}</Text>
       </View>
 
       {/* Start */}

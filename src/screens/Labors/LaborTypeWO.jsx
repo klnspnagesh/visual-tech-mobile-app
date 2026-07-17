@@ -3,8 +3,10 @@ import { View, Text, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import Icon from "react-native-vector-icons/Ionicons";
 
-import { styles } from "./LaborTimeSheetStyles";
+import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
+import { useFontSize } from "../../components/FontSizeContext";
+import { increaseIconSize } from "../../utils/Values";
 
 /* =======================================================
     LABOR TYPE WO — hierarchical WO → Workflow → Date → entries view
@@ -17,6 +19,9 @@ function LaborTypeWO({
   onEdit,
   flaggedIds,
 }) {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
+  const iconSizeValue = increaseIconSize(14, iconSize);
   const renderItem = useCallback(
     ({ item: wo, index: woIdx }) => (
       <View
@@ -49,7 +54,7 @@ function LaborTypeWO({
                 >
                   <Icon
                     name={isExpanded ? "chevron-down" : "chevron-forward"}
-                    size={14}
+                    size={iconSizeValue}
                     color="#333"
                     style={{ marginRight: 4 }}
                   />

@@ -3,9 +3,10 @@ import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 import Colors from '../../utils/Colors';
-import { FontsFamily } from '../../utils/Values';
+import { FontsFamily, FontsValues, increaseFontSize, increaseIconSize } from '../../utils/Values';
 import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import EditIcon from '../../assets/Images/EditPencil.svg';
+import { useFontSize } from '../../components/FontSizeContext';
 
 /* ──────────────────────────────────────────────────────────────
    Helper: format ISO / DDMMYYYYHHmm → "3:00 PM"
@@ -35,16 +36,24 @@ const formatDuration = (start, end) => {
 /* ──────────────────────────────────────────────────────────────
    TimeBtn — bordered pill button showing a single time value
 ────────────────────────────────────────────────────────────── */
-const TimeBtn = memo(({ time, onPress }) => (
-  <Pressable style={styles.timeBtn} onPress={onPress}>
-    <Text style={styles.timeBtnText}>{time}</Text>
-  </Pressable>
-));
+const TimeBtn = memo(({ time, onPress }) => {
+  const { fontSize } = useFontSize();
+  const styles = getStyles(fontSize);
+  return (
+    <Pressable style={styles.timeBtn} onPress={onPress}>
+      <Text style={styles.timeBtnText}>{time}</Text>
+    </Pressable>
+  );
+});
 
 /* ──────────────────────────────────────────────────────────────
    WorkflowEntry — collapsible row for entries that have a workflow
 ────────────────────────────────────────────────────────────── */
 const WorkflowEntry = memo(({ entry, onEdit }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize);
+  const iconSizeValue = increaseIconSize(14, iconSize);
+
   const [expanded, setExpanded] = useState(false);
   const startStr = formatTime(entry.start_time);
   const endStr = formatTime(entry.end_time);
@@ -55,7 +64,7 @@ const WorkflowEntry = memo(({ entry, onEdit }) => {
       <Pressable style={styles.workflowEntryHeader} onPress={() => setExpanded(v => !v)}>
         <Icon
           name={expanded ? 'chevron-down' : 'chevron-forward'}
-          size={14}
+          size={iconSizeValue}
           color="#333"
         />
         <Text style={styles.workflowEntryId}>
@@ -79,7 +88,6 @@ const WorkflowEntry = memo(({ entry, onEdit }) => {
                 <Text style={styles.entryStatusText}>
                   {entry.status}
                 </Text>
-                {entry.status ? <View style={styles.statusDot} /> : null}
               </View>
             </View>
             <View style={styles.timeBtnsRow}>
@@ -101,6 +109,9 @@ const WorkflowEntry = memo(({ entry, onEdit }) => {
    TimeEntry — one timesheet row; delegates to WorkflowEntry when workflow present
 ────────────────────────────────────────────────────────────── */
 const TimeEntry = memo(({ entry, onEdit }) => {
+  const { fontSize } = useFontSize();
+  const styles = getStyles(fontSize);
+
   if (entry.workflow_name) {
     return <WorkflowEntry entry={entry} onEdit={onEdit} />;
   }
@@ -116,7 +127,6 @@ const TimeEntry = memo(({ entry, onEdit }) => {
             <Text style={styles.entryStatusText}>
               {entry.status}
             </Text>
-            {entry.status ? <View style={styles.statusDot} /> : null}
           </View>
         </View>
 
@@ -136,27 +146,32 @@ const TimeEntry = memo(({ entry, onEdit }) => {
 /* ──────────────────────────────────────────────────────────────
    WorkOrderRow — grouped row per work order (job link + entries)
 ────────────────────────────────────────────────────────────── */
-const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => (
-  <View style={styles.groupRow}>
-    {/* Left — job number + location as blue tappable links */}
-    <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
-      <Text style={styles.jobNumber}>
-        #{group.work_order_interface_number || group.work_order_id}
-        {!!group.work_order_name && `  ${group.work_order_name}`}
-      </Text>
-    </Pressable>
+const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => {
+  const { fontSize } = useFontSize();
+  const styles = getStyles(fontSize);
 
-    {/* Right — stacked time entries */}
-    <View style={styles.entriesColumn}>
-      {group.entries.map((entry, idx) => (
-        <React.Fragment key={entry.work_order_timesheet_id ?? idx}>
-          {idx > 0 && <View style={styles.entrySeparator} />}
-          <TimeEntry entry={entry} onEdit={onEdit} />
-        </React.Fragment>
-      ))}
+  return (
+    <View style={styles.groupRow}>
+      {/* Left — job number + location as blue tappable links */}
+      <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
+        <Text style={styles.jobNumber}>
+          #{group.work_order_interface_number || group.work_order_id}
+          {!!group.work_order_name && `  ${group.work_order_name}`}
+        </Text>
+      </Pressable>
+
+      {/* Right — stacked time entries */}
+      <View style={styles.entriesColumn}>
+        {group.entries.map((entry, idx) => (
+          <React.Fragment key={entry.work_order_timesheet_id ?? idx}>
+            {idx > 0 && <View style={styles.entrySeparator} />}
+            <TimeEntry entry={entry} onEdit={onEdit} />
+          </React.Fragment>
+        ))}
+      </View>
     </View>
-  </View>
-));
+  );
+});
 
 /* ──────────────────────────────────────────────────────────────
    DailyTimeLog — main exported component
@@ -175,6 +190,10 @@ export default function DailyTimeLog({
   onPressArrow,
   showHeader = true,
 }) {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize);
+  const iconSizeValue = increaseIconSize(16, iconSize);
+
   /* Group flat entries by work_order_id, preserving insertion order */
   const grouped = useMemo(() => {
     const map = new Map();
@@ -217,7 +236,7 @@ export default function DailyTimeLog({
 
           <Pressable style={styles.clockInBtn} onPress={onClockIn}>
             <Text style={styles.clockInText}>Clock In</Text>
-            <Icon name="time-outline" size={16} color={Colors.black} />
+            <Icon name="time-outline" size={iconSizeValue} color={Colors.black} />
           </Pressable>
         </View>
       )}
@@ -227,7 +246,7 @@ export default function DailyTimeLog({
         {/* Column label */}
         <Pressable style={styles.tableHeader} onPress={onPressArrow} disabled={!onPressArrow}>
           <Text style={styles.tableHeaderText}>Time</Text>
-          <Icon name="arrow-forward" size={16} color={onPressArrow ? Colors.black : Colors.gray1} />
+          <Icon name="arrow-forward" size={iconSizeValue} color={onPressArrow ? Colors.black : Colors.gray1} />
         </Pressable>
 
         <FlatList
@@ -253,7 +272,7 @@ export default function DailyTimeLog({
 ────────────────────────────────────────────────────────────── */
 const JOB_COL_WIDTH = 64;
 
-const styles = StyleSheet.create({
+const getStyles = (fontSize = 0) => StyleSheet.create({
   card: {
     backgroundColor: Colors.white,
     borderRadius: 12,
@@ -280,7 +299,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    fontSize: 15,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
     letterSpacing: 0.2,
@@ -297,7 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   clockInText: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
   },
@@ -318,7 +337,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
   },
   tableHeaderText: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.gray1,
   },
@@ -345,21 +364,21 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   jobNumber: {
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.blue7,
     textDecorationLine: 'underline',
     marginBottom: 2,
   },
   locationName: {
-    fontSize: 14,
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.blue7,
     textDecorationLine: 'underline',
     flexWrap: 'wrap',
   },
   workOrderName: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.blue7,
     flexWrap: 'wrap',
@@ -403,7 +422,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   entryStatusText: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontWeight: '700',
     color: '#444',
     textAlign: 'center',
@@ -423,7 +442,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
   },
   timeBtnText: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.black2,
     textAlign: 'center',
@@ -443,23 +462,23 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   workflowEntryId: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.blue7,
   },
   workflowEntryName: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.blue7,
     flex: 1,
   },
   workflowEntryTotalLabel: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.gray1,
   },
   workflowEntryTotalValue: {
-    fontSize: 12,
+    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.gray1,
   },
@@ -474,7 +493,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 13,
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: Colors.gray3,
   },
 });
