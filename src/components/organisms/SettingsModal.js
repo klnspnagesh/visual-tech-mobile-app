@@ -297,18 +297,6 @@ handleIsFromPinManager(true)
               ) : activeWo?.interface_number ? (
                 <Pressable
                   style={styles.activeWorkOrderRow}
-                  onPress={() => {
-                    handleModal();
-                    SubNavigation({
-                      to: TOP_TABS_NAVIGATION,
-                      params: {
-                        sono: activeWo.id || activeWo.work_order_id,
-                        interfacenumber: activeWo.interface_number,
-                        screen: Strings.DETAILS,
-                      },
-                      navigation,
-                    });
-                  }}
                 >
                   <View style={{ flexDirection: 'column' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: moderateScale(6) }}>
