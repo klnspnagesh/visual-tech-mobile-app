@@ -5,6 +5,7 @@ import {
   notesTagsTypes,
   tableName,
   transactionType,
+  getRoundedHHMM,
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
@@ -1244,6 +1245,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     const updateStepobj = {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
+      endtime: getRoundedHHMM(new Date()),
     };
     const actionType = transactionType.TYPE_ADD
     const transaction_object = {
