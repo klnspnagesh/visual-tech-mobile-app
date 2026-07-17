@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useMemo } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -21,6 +21,17 @@ const formatTime = (isoString) => {
   return `${hours}:${minutes} ${ampm}`;
 };
 
+const formatDuration = (start, end) => {
+  if (!start || !end) return null;
+  const s = new Date(start);
+  const e = new Date(end);
+  if (isNaN(s) || isNaN(e) || e <= s) return null;
+  const diff = e - s;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+};
+
 /* ──────────────────────────────────────────────────────────────
    TimeBtn — bordered pill button showing a single time value
 ────────────────────────────────────────────────────────────── */
@@ -31,21 +42,82 @@ const TimeBtn = memo(({ time, onPress }) => (
 ));
 
 /* ──────────────────────────────────────────────────────────────
-   TimeEntry — one timesheet row (status + edit + time buttons + workflow)
+   WorkflowEntry — collapsible row for entries that have a workflow
 ────────────────────────────────────────────────────────────── */
-const TimeEntry = memo(({ entry, onEdit }) => {
+const WorkflowEntry = memo(({ entry, onEdit }) => {
+  const [expanded, setExpanded] = useState(false);
   const startStr = formatTime(entry.start_time);
   const endStr = formatTime(entry.end_time);
-  const isEditable = !!entry.is_editable || !!entry.is_started_workflow;
+  const totalStr = formatDuration(entry.start_time, entry.end_time);
+
+  return (
+    <View style={styles.workflowEntryCard}>
+      <Pressable style={styles.workflowEntryHeader} onPress={() => setExpanded(v => !v)}>
+        <Icon
+          name={expanded ? 'chevron-down' : 'chevron-forward'}
+          size={14}
+          color="#333"
+        />
+        <Text style={styles.workflowEntryId}>
+          #{entry.work_order_workflow_id || ''}
+        </Text>
+        <Text style={styles.workflowEntryName} numberOfLines={1}>
+          {'-- '}{entry.workflow_name}
+        </Text>
+        {totalStr && (
+          <Text style={styles.workflowEntryTotalLabel}>
+            {'Total '}<Text style={styles.workflowEntryTotalValue}>{totalStr}</Text>
+          </Text>
+        )}
+      </Pressable>
+
+      {expanded && (
+        <View style={styles.workflowEntryBody}>
+          <View style={styles.entryTopRow}>
+            <View style={styles.entryStatusWrap}>
+              <View style={styles.statusRow}>
+                <Text style={styles.entryStatusText}>
+                  {entry.status}
+                </Text>
+                {entry.status ? <View style={styles.statusDot} /> : null}
+              </View>
+            </View>
+            <View style={styles.timeBtnsRow}>
+              {startStr && (
+                <TimeBtn time={startStr} onPress={() => onEdit?.(entry, 'START')} />
+              )}
+              {endStr && (
+                <TimeBtn time={endStr} onPress={() => onEdit?.(entry, 'END')} />
+              )}
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+});
+
+/* ──────────────────────────────────────────────────────────────
+   TimeEntry — one timesheet row; delegates to WorkflowEntry when workflow present
+────────────────────────────────────────────────────────────── */
+const TimeEntry = memo(({ entry, onEdit }) => {
+  if (entry.workflow_name) {
+    return <WorkflowEntry entry={entry} onEdit={onEdit} />;
+  }
+
+  const startStr = formatTime(entry.start_time);
+  const endStr = formatTime(entry.end_time);
 
   return (
     <View style={styles.entryBlock}>
       <View style={styles.entryTopRow}>
         <View style={styles.entryStatusWrap}>
-          <Text style={styles.entryStatusText}>
-            {entry.status || ''}
-          </Text>
-          {!!entry.status && <View style={styles.statusDot} />}
+          <View style={styles.statusRow}>
+            <Text style={styles.entryStatusText}>
+              {entry.status}
+            </Text>
+            {entry.status ? <View style={styles.statusDot} /> : null}
+          </View>
         </View>
 
         <View style={styles.timeBtnsRow}>
@@ -57,10 +129,6 @@ const TimeEntry = memo(({ entry, onEdit }) => {
           )}
         </View>
       </View>
-
-      {!!entry.workflow_name && (
-        <Text style={styles.workflowName}>{entry.workflow_name}</Text>
-      )}
     </View>
   );
 });
@@ -183,7 +251,7 @@ export default function DailyTimeLog({
 /* ──────────────────────────────────────────────────────────────
    Styles
 ────────────────────────────────────────────────────────────── */
-const JOB_COL_WIDTH = 80;
+const JOB_COL_WIDTH = 64;
 
 const styles = StyleSheet.create({
   card: {
@@ -259,8 +327,8 @@ const styles = StyleSheet.create({
   groupRow: {
     flexDirection: 'row',
     paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginHorizontal: 8,
+    paddingHorizontal: 8,
+    marginHorizontal: 4,
     marginVertical: 4,
     borderWidth: 1,
     borderColor: Colors.gray5,
@@ -273,7 +341,7 @@ const styles = StyleSheet.create({
   /* Job column (left) */
   jobColumn: {
     width: JOB_COL_WIDTH,
-    paddingRight: 10,
+    paddingRight: 6,
     justifyContent: 'flex-start',
   },
   jobNumber: {
@@ -316,10 +384,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   entryStatusWrap: {
-    width: 130,
+    width: 115,
     paddingHorizontal: 4,
     paddingVertical: 2,
     borderRadius: 4,
+    flexDirection: 'column',
+  },
+  statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -343,9 +414,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 6,
   },
-  editIconWrap: {
-    padding: 2,
-  },
   timeBtn: {
     borderWidth: 1,
     borderColor: Colors.gray4,
@@ -360,11 +428,44 @@ const styles = StyleSheet.create({
     color: Colors.black2,
     textAlign: 'center',
   },
-  workflowName: {
-    fontSize: 11,
+  /* Workflow collapsible entry */
+  workflowEntryCard: {
+    paddingBottom: 4,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 6,
+    paddingHorizontal: 6,
+  },
+  workflowEntryHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 6,
+  },
+  workflowEntryId: {
+    fontSize: 13,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+  },
+  workflowEntryName: {
+    fontSize: 13,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray6,
-    marginTop: 2,
+    color: Colors.blue7,
+    flex: 1,
+  },
+  workflowEntryTotalLabel: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray1,
+  },
+  workflowEntryTotalValue: {
+    fontSize: 12,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.gray1,
+  },
+  workflowEntryBody: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
   },
 
   /* Empty state */

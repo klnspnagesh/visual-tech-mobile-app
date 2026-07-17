@@ -13,11 +13,12 @@ const Row = memo(
   ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
     const duration = calcDuration(item?.start_time, item?.end_time);
     const canEditTotal = !isLocked && !!item?.start_time;
+    const isClockEntry = /clock/i.test(item?.status || '');
 
     return (
     <View style={styles.row}>
       {/* Line 1: WO number - name (full width, single line) */}
-      {!inCard && (
+      {!inCard && !isClockEntry && (
         <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
           #{!item?.status && item?.work_order_workflow_id
             ? (item?.work_order_workflow_id || item?.work_order_id)
