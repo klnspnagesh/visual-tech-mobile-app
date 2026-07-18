@@ -24,24 +24,21 @@ import RecursiveStep from '../WorkFlowSection/SectionStepRenderItems';
 const EMPTY_CHILDREN = Object.freeze([]);
 
 
-const buildWostepNode = (stepId, stepsById, visited, filterComplete) => {
+// visibleChildrenIds (when present) is a snapshot taken when "view remaining"
+// fetched this data — same idea as visibleWostepsids. Reading it instead of
+// live step_complete here means checking a step off doesn't yank it out of
+// the list you're actively working through.
+const buildWostepNode = (stepId, stepsById, visited) => {
   const nextVisited = new Set(visited);
   nextVisited.add(String(stepId));
 
   const s = stepsById[stepId] ?? stepsById[Number(stepId)];
-  let childrenIds = (s?.childrenIds?.length ? s.childrenIds : EMPTY_CHILDREN)
+  const childrenIds = (s?.visibleChildrenIds ?? s?.childrenIds ?? EMPTY_CHILDREN)
     .filter(cid => !visited.has(String(cid)));
-
-  if (filterComplete) {
-    childrenIds = childrenIds.filter(cid => {
-      const c = stepsById[cid] ?? stepsById[Number(cid)];
-      return !c || c.step_complete !== 1;
-    });
-  }
 
   return {
     id: stepId,
-    children: childrenIds.map(cid => buildWostepNode(cid, stepsById, nextVisited, filterComplete)),
+    children: childrenIds.map(cid => buildWostepNode(cid, stepsById, nextVisited)),
   };
 };
 
@@ -122,8 +119,6 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
     );
   }, [sono, assignmentId, loadIncompleteWorkflowSteps]);
 
-  // Set only by "view remaining" fetches; absent on a normal load.
-  const filterComplete = visibleWostepIdsSnapshot != null || item.visibleWostepsids != null;
   const visibleWostepIds = useMemo(
     () => visibleWostepIdsSnapshot ?? (item.visibleWostepsids ?? item.wostepsids ?? EMPTY_CHILDREN),
     [visibleWostepIdsSnapshot, item.visibleWostepsids, item.wostepsids]
@@ -132,8 +127,8 @@ const MultipleChoiceComponent = ({ item, sono, route, navigation, assignmentId }
 
   const stepsById = useWorkflowDataStore(state => state.stepsById);
   const wostepNodes = useMemo(
-    () => visibleWostepIds.map(id => buildWostepNode(id, stepsById, new Set(), filterComplete)),
-    [visibleWostepIds, stepsById, filterComplete]
+    () => visibleWostepIds.map(id => buildWostepNode(id, stepsById, new Set())),
+    [visibleWostepIds, stepsById]
   );
 
   const handleCheckbox = useCallback(async (item) => {

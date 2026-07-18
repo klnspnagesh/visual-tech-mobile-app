@@ -35,6 +35,26 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
   );
 };
 
+// Fallback when a Create Series step is itself wostepsids-nested — DB-sourced
+// WFStepData excludes those rows, so look it up in stepsById instead.
+const findSeriesParentInStore = (seriesNumber, workflowId) => {
+  const { stepsById } = useWorkflowDataStore.getState();
+  const parent = Object.values(stepsById).find(s =>
+    Number(s.series_number) === Number(seriesNumber) &&
+    (s.type || '').trim() === 'Create Series' &&
+    Number(s.work_order_workflow_id) === Number(workflowId)
+  );
+  if (!parent) { return null; }
+
+  return {
+    workorder_step_id: parent.workorder_step_id,
+    step_complete: parent.step_complete,
+    children: (parent.childrenIds || []).map(cid => ({
+      step_complete: (stepsById[cid] ?? stepsById[Number(cid)])?.step_complete ?? 0,
+    })),
+  };
+};
+
 
 export const getAutoStepOutstandingItems = (stepItem) => {
   const { stepsById, workflowsById } = useWorkflowDataStore.getState();
@@ -252,13 +272,27 @@ if (isIncomplete(specificStep.step_complete)) {
       step =>
         Number(step.series_number) === Number(clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
-    );
+    ) || findSeriesParentInStore(clickedSeries, workflowId);
 
     if (parentSeries && parentSeries.step_complete !== 0) {
       parentSeries.step_complete = 0;
       await updateStep(parentSeries.workorder_step_id, { step_complete: 0 });
       // Preserving your existing convention: when incomplete, pass 1
       await updateStepComplete(parentSeries.workorder_step_id, 1);
+
+      // The series parent itself may be wostepsids-nested (e.g. an
+      // automation-embedded series) — cascade the incomplete up to its own
+      // parent too, same as the specificStep cascade below.
+      const wostepsParent = findParentStepOf(parentSeries.workorder_step_id, useWorkflowDataStore.getState().stepsById);
+      if (wostepsParent && isComplete(wostepsParent.step_complete)) {
+        updateStep(wostepsParent.workorder_step_id, { step_complete: 0 });
+        await updateStepComplete(wostepsParent.workorder_step_id, true);
+        await processWorkflowCompletion({
+          specificStep: { ...wostepsParent, step_complete: 0 },
+          sono,
+          assignmentId,
+        });
+      }
     }
     }
 
@@ -298,7 +332,7 @@ if (isIncomplete(specificStep.step_complete)) {
     const seriesValid = await checkStepRules({ item: seriesItem, autoCheck: true });
     if (!seriesValid) return;
 
-    const allChildrenComplete = areAllStepsCompleted(parentSeries.children);
+    const allChildrenComplete = parentSeries.children?.length > 0 && areAllStepsCompleted(parentSeries.children);
 
     // Upgrade parent to 1 only if currently 0 and ALL children complete.
     if (allChildrenComplete && parentSeries.step_complete !== 1) {
@@ -308,6 +342,13 @@ if (isIncomplete(specificStep.step_complete)) {
       await updateStep(parentSeries.workorder_step_id, { step_complete: 1 });
       // When complete, pass 0 per your convention
       await updateStepComplete(parentSeries.workorder_step_id, 0);
+
+      // Mirrors the downgrade cascade above: the series parent may itself be
+      // wostepsids-nested, so re-check whether its own parent can now complete.
+      const wostepsParent = findParentStepOf(parentSeries.workorder_step_id, useWorkflowDataStore.getState().stepsById);
+      if (wostepsParent) {
+        await evaluateAutoStepCompletion(wostepsParent, sono, assignmentId);
+      }
     }
     // IMPORTANT: Do NOT downgrade parent here; downgrades happen in the early block when a child becomes 0.
   };
@@ -317,7 +358,7 @@ if (isIncomplete(specificStep.step_complete)) {
       step =>
         Number(step.series_number) === Number(clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
-    );
+    ) || findSeriesParentInStore(clickedSeries, workflowId);
     await tryUpgradeParentSeries(parentSeries);
   } else if (isDirectParent) {
     // specificStep itself is the parent; find it in WFStepData to access up-to-date children structure

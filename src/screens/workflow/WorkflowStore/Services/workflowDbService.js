@@ -899,14 +899,24 @@ export const fetchIncompleteNormalizedWorkflows = async (
       })
     );
 
-    // Render-only hint for "view remaining" — leaves the real wostepsids untouched.
+    // Render-only hints for "view remaining" — snapshotted once here, at fetch
+    // time, so checking a step off afterward doesn't live-prune it out of the
+    // list you're actively working through. Real wostepsids/childrenIds untouched.
     for (const sid of Object.keys(stepsById)) {
       const s = stepsById[sid];
-      if (!s || !Array.isArray(s.wostepsids) || s.wostepsids.length === 0) continue;
-      s.visibleWostepsids = s.wostepsids.filter(wid => {
-        const child = stepsById[wid] ?? stepsById[Number(wid)];
-        return !child || child.step_complete !== 1;
-      });
+      if (!s) continue;
+      if (Array.isArray(s.wostepsids) && s.wostepsids.length > 0) {
+        s.visibleWostepsids = s.wostepsids.filter(wid => {
+          const child = stepsById[wid] ?? stepsById[Number(wid)];
+          return !child || child.step_complete !== 1;
+        });
+      }
+      if (Array.isArray(s.childrenIds) && s.childrenIds.length > 0) {
+        s.visibleChildrenIds = s.childrenIds.filter(cid => {
+          const child = stepsById[cid] ?? stepsById[Number(cid)];
+          return !child || child.step_complete !== 1;
+        });
+      }
     }
 
     return { workflows, stepsById, stepsByWorkflowId };
