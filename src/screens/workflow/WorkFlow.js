@@ -259,6 +259,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     onReadOnlyPress
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
     const currentScrollY = useRef(0);
@@ -498,14 +499,14 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
       return sortedWorkflows.map((wf) => {
         const wfId = wf.work_order_workflow_id;
-        const tree = stepsByWorkflowId[wfId] || [];
+        const tree = remainingByWorkflowId[wfId] ?? stepsByWorkflowId[wfId] ?? [];
         return {
           title: wf.workflow_name || wf.work_order_label,
           data: collapsedSections[wfId] ? tree : [],
           wf
         };
       });
-    }, [workflows, stepsByWorkflowId, collapsedSections]);
+    }, [workflows, stepsByWorkflowId, remainingByWorkflowId, collapsedSections]);
 
     useEffect(() => {
       sectionHasItemsRef.current = processedWorkflows.reduce((acc, section) => {

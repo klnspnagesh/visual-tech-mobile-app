@@ -8,6 +8,8 @@ const useWorkflowUIStore = create(set => ({
   expandedSteps: {},
   collapsedSections: {},
 
+  remainingByWorkflowId: {},
+
   attachNoteModal: {
     visible: false,
     type: null,
@@ -94,6 +96,13 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   setCollapsedSections: (obj) => set({ collapsedSections: obj }),
+
+  setRemainingTree: (wfId, nodes) =>
+    set(state => ({
+      remainingByWorkflowId: { ...state.remainingByWorkflowId, [String(wfId)]: nodes },
+    })),
+
+  clearRemainingTrees: () => set({ remainingByWorkflowId: {} }),
 
   // Attach picker — stores active step + callbacks
   openAttachNoteModal: (type, woStepId, stepData) =>
@@ -202,6 +211,7 @@ const useWorkflowUIStore = create(set => ({
       initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},
+      remainingByWorkflowId: {},
       attachNoteModal:  { visible: false, type: null, woStepId: null },
       activeStepData:   null,
       cameraModal:      { visible: false, stepId: null },

@@ -899,6 +899,16 @@ export const fetchIncompleteNormalizedWorkflows = async (
       })
     );
 
+    // Render-only hint for "view remaining" — leaves the real wostepsids untouched.
+    for (const sid of Object.keys(stepsById)) {
+      const s = stepsById[sid];
+      if (!s || !Array.isArray(s.wostepsids) || s.wostepsids.length === 0) continue;
+      s.visibleWostepsids = s.wostepsids.filter(wid => {
+        const child = stepsById[wid] ?? stepsById[Number(wid)];
+        return !child || child.step_complete !== 1;
+      });
+    }
+
     return { workflows, stepsById, stepsByWorkflowId };
   } catch (error) {
     console.error("fetchIncompleteNormalizedWorkflows error:", error);
