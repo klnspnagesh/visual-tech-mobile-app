@@ -12,12 +12,12 @@ import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrder
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import { getAttachmentSasUrlByPathUrl } from '../services/AttachmentServices';
+import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
 
   if (!netState.isConnected) {
-    console.log('No internet connection');
     return false; // or handle offline case as required
   }
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
@@ -92,13 +92,20 @@ export const SocketDataDeleteFunction = async (
   const netState = await NetInfo.fetch();
 
   if (!netState.isConnected) {
-    console.log('No internet connection');
     return false; // Handle this as needed (e.g., throw error, show alert, etc.)
   }
 
   const {tableName, objects} = data;
   if (!tableName || !Array.isArray(objects) || objects.length === 0) {
     return;
+  }
+
+  if (tableName === 'note' && objects[0]?.reference_type === notesTagsTypes.work_order_step) {
+    const deleteResult = await deleteNotesBasedOnStepIds([objects[0]?.reference_id], notesTagsTypes.work_order_step, data?.work_order_id)
+    if (deleteResult > 0) {
+      await saveFlagForSocketRender({ flag: true, data });
+      return
+    }
   }
 
   for (const obj of objects) {

@@ -8,6 +8,8 @@ import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 
 const StepNameIconsHeader = ({
   item,
+  sono,
+  assignmentId,
   IconComponent,
   iconSize = 30,
   handleCheckbox,
@@ -17,7 +19,7 @@ const StepNameIconsHeader = ({
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
       
-      <View style={styles.stepIcon} accessible={true} accessibilityLabel={item?.type}>
+      <View style={styles.stepIcon} testID={item?.type} accessible={true} accessibilityLabel={item?.type}>
         <IconComponent width={iconSize} height={iconSize} />
       </View>
 
@@ -27,12 +29,14 @@ const StepNameIconsHeader = ({
       <View style={styles.stepRightSideIcons}>
         {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
           <>
-            <RenderAttachmentIconButton item={item} onOpenAttachPicker={onOpenAttachPicker}/>
-            <RenderNoteIconButton item={item} />
+            <RenderAttachmentIconButton item={item} sono={sono} assignmentId={assignmentId} onOpenAttachPicker={onOpenAttachPicker}/>
+            <RenderNoteIconButton item={item} sono={sono} assignmentId={assignmentId}/>
           </>
         }
         {statusData?.complete_status !== 1 && <CheckMarakIconComponent
           item={item}
+          sono={sono} 
+          assignmentId={assignmentId}
           handleCheckbox={handleCheckbox}
         />}
       </View>

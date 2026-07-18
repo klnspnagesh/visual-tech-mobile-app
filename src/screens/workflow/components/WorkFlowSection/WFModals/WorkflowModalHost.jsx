@@ -1,14 +1,15 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import NetInfo from "@react-native-community/netinfo";
+import { Keyboard } from "react-native";
 
 // Modals
 import RequiredStepsExistAllModal from "../../../WorkFlowModals/RequiredStepsExistAllModal";
 import CompleteWoModal from "../../../WorkFlowModals/CompleteWoModal";
 import YesOrNoModal from "../../../WorkFlowModals/YesOrNoModal";
+import GenericActionModal from "../../../WorkFlowModals/GenericActionModal";
 
 // Utils
 import { completeworkflowLevel } from "../../utils/CompletionUtils/wfCompleteEvaluation";
-import { getRequiredCompletedWorkflowStepsCount, getWorkflowNamesWithIncompleteSteps } from "../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository";
 import { wostatusasync } from "../../../../../services/WorkOrderService";
 import { updateOfflineStatus } from "../../../../../sqlDatabase/LocalDbComponents/WorkOrderRepository";
 import { saveUserInLocalStorageAsync } from "../../../../../services/LocalStorage";
@@ -19,7 +20,7 @@ import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/Cr
 import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
-import { fetchIncompleteNormalizedWorkflows } from "../../../WorkflowStore/Services/workflowDbService";
+import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
@@ -35,15 +36,15 @@ import CameraVideoModalHost from "./CameraVideoModalHost";
 import NoteModalHost from "./NoteModalHost";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../../workorder/Store/WorkOrderListStore";
+import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
+import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 
 
 
 
 export default function WorkflowModalHost({
   sono,
-  workflows,
   navigation,
-  //handleWoStatusFun,
   assignmentId
 }) {
   // ------------- State -------------
@@ -51,20 +52,78 @@ export default function WorkflowModalHost({
   const [requiredCount, setRequiredCount] = useState(null);
   const [nonRequiredCount, setNonRequiredCount] = useState(null);
   const [incompleteWorkflowNames, setIncompleteWorkflowNames] = useState([]);
+  const [filteredWflows, setFilteredWflows] = useState([]);
   const [RequiredStepExistAllModalVisible, setRequiredStepExistAllModalVisible] =
     useState(false);
   const [workFlowStatus, setWorkFlowStatus] = useState(null);
   const [isAllStepsChecked, setIsAllStepsChecked] = useState(false);
   const [statusUpdateVisible, setStatusUpdateVisible] = useState(false);
   const [lunchUpdate, setLunchUpdate] = useState(false);
+  const [stepInCompletedWfModalVisible, setStepInCompletedWfModalVisible] = useState(false);
+  const [stepInCompletedWfData, setStepInCompletedWfData] = useState(null);
 
 
   const radioModalIsOpen = useWorkflowUIStore(state => state.radioModal.isOpen);
   const initialLoading = useWorkflowUIStore(state => state.initialLoading);
+  const pendingStatusTrigger = useWorkflowUIStore(state => state.pendingStatusTrigger);
   const { workFlowModal, handleWorkFlowModalClose } = WorkOrderUseContext();
   const setLabourStatus = useLabourStore(state => state.setLabourStatus);
   const setLoadingStatus = useLabourStore(state => state.setLoadingStatus);
-  // ------------- Effects -------------
+  // ------------- Functions -------------
+    const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
+
+    const setCompleteWoFun = useCallback(async () => {
+        try {
+            // Always re-fetch from DB first — viewRemainingOpenSteps may have
+            // filtered the store to a subset, so we cannot trust its current state.
+            await fetchWorkflows(sono, assignmentId);
+
+            const workflowsById = useWorkflowDataStore.getState().workflowsById;
+            const allWfs = Object.values(workflowsById);
+
+            const isIncomplete = wf => {
+                const v = wf.workflow_complete;
+                return !(v === 1 || v === '1' || v === true || v === 'true');
+            };
+
+            const incompleteWfs = allWfs.filter(isIncomplete);
+            const requiredWfs = incompleteWfs.filter(wf => wf.workflow_required === true);
+            const nonRequiredWfs = incompleteWfs.filter(wf => wf.workflow_required !== true);
+
+            const reqCount = requiredWfs.length;
+            setRequiredCount(reqCount);
+
+            if (reqCount > 0) {
+                setFilteredWflows(requiredWfs);
+                setIncompleteWorkflowNames(
+                    requiredWfs.map(wf => ({
+                        work_order_workflow_id: wf.work_order_workflow_id,
+                        label: wf.work_order_label || 'Unnamed Workflow',
+                    }))
+                );
+            } else {
+                setFilteredWflows(nonRequiredWfs);
+                setNonRequiredCount(nonRequiredWfs.length);
+                setIncompleteWorkflowNames(
+                    nonRequiredWfs.map(wf => ({
+                        work_order_workflow_id: wf.work_order_workflow_id,
+                        label: wf.work_order_label || 'Unnamed Workflow',
+                    }))
+                );
+            }
+            setIsAllStepsChecked(reqCount === 0);
+        } catch (error) {
+            console.error('[WFModal] setCompleteWoFun error:', error);
+            setRequiredCount(0);
+            setIsAllStepsChecked(true);
+            setIncompleteWorkflowNames([]);
+            setFilteredWflows([]);
+        } finally {
+            setRequiredStepExistAllModalVisible(true);
+        }
+    }, [sono, assignmentId, fetchWorkflows]);
+
+  // ------------- Effects (defined after setCompleteWoFun to avoid TDZ) -------------
   useEffect(() => {
     if (workFlowModal === true && !initialLoading) {
       setCompleteWoFun();
@@ -72,6 +131,16 @@ export default function WorkflowModalHost({
     }
   }, [workFlowModal, initialLoading, handleWorkFlowModalClose, setCompleteWoFun]);
 
+  useEffect(() => {
+    if (!pendingStatusTrigger) return;
+    if (pendingStatusTrigger.toUpperCase() === 'LUNCHCOMPLETE') {
+      setLunchUpdate(true);
+    } else {
+      setWorkFlowStatus(pendingStatusTrigger);
+      setCompleteWoFun();
+    }
+    useWorkflowUIStore.getState().clearPendingStatusTrigger();
+  }, [pendingStatusTrigger, setCompleteWoFun]);
 
   React.useEffect(() => {
     const zoneWoStatusListener = EventRegister.addEventListener(
@@ -90,65 +159,48 @@ export default function WorkflowModalHost({
     };
   }, [setCompleteWoFun]);
 
-  // ------------- Functions -------------
-    const setCompleteWoFun = useCallback(async () => {
-        const getRequiredCount = await getRequiredCompletedWorkflowStepsCount(
-            sono,
-            false,
-            true,
-        );
+  React.useEffect(() => {
+    const stepActionListener = EventRegister.addEventListener(
+      'STEP_ACTION_IN_COMPLETED_WF',
+      (data) => {
+        setStepInCompletedWfData(data);
+        setStepInCompletedWfModalVisible(true);
+      }
+    );
+    return () => {
+      EventRegister.removeEventListener(stepActionListener);
+    };
+  }, []);
 
-        setRequiredCount(getRequiredCount);
-
-        if (getRequiredCount > 0) {
-            const requiredNames = await getWorkflowNamesWithIncompleteSteps(sono, true);
-            setIncompleteWorkflowNames(requiredNames);
-        } else {
-            const getNonRequiredCount = await getRequiredCompletedWorkflowStepsCount(
-                sono,
-                false,
-                false,
-            );
-            setNonRequiredCount(getNonRequiredCount);
-
-          if (getNonRequiredCount > 0) {
-            const nonRequiredNames = await getWorkflowNamesWithIncompleteSteps(sono, false);
-            setIncompleteWorkflowNames(nonRequiredNames);
-          } else {
-            setIncompleteWorkflowNames([]);
-          }
-        }
-
-        setIsAllStepsChecked(getRequiredCount === 0);
-        setRequiredStepExistAllModalVisible(true);
-    }, [sono]);
 
   const viewRemainingOpenSteps = useCallback(async (val, id, wflows) => {
       const setData = useWorkflowDataStore.getState();
 
+      if (!wflows?.length) {
+        setRequiredStepExistAllModalVisible(false);
+        return;
+      }
+
+      // Both phases: load all steps of the filtered workflows (filtering is done via filteredWflows,
+      // based on workflow_required — not inner step_required)
       const results = await Promise.all(
         wflows.map(async (w) =>
-          await fetchIncompleteNormalizedWorkflows(
-            sono,
-            w.work_order_workflow_id,
-            false,
-            val,
-            assignmentId
-          )
+          fetchSingleNormalizedWorkflow(sono, w.work_order_workflow_id, assignmentId)
         )
       );
-      const allWorkflows = results.map(r => r.workflows).flat();
-      const allStepsById = results.reduce((acc, r) => ({ ...acc, ...r.stepsById }), {});
-      const allStepsByWorkflowId = results.reduce((acc, r) => ({ ...acc, ...r.stepsByWorkflowId }), {});
+      const allWorkflows = results.filter(Boolean).map(r => r.workflows).flat();
+      const allStepsById = results.filter(Boolean).reduce((acc, r) => ({ ...acc, ...r.stepsById }), {});
+      const allStepsByWorkflowId = results.filter(Boolean).reduce((acc, r) => ({ ...acc, ...r.stepsByWorkflowId }), {});
 
-      setData.setWorkflows({
-        workflows: allWorkflows,
-        stepsById: allStepsById,
-        stepsByWorkflowId: allStepsByWorkflowId,
-      });
-      setRequiredStepExistAllModalVisible(false); 
-      
-  }, [sono]);
+      if (allWorkflows.length > 0) {
+        setData.setWorkflows({
+          workflows: allWorkflows,
+          stepsById: allStepsById,
+          stepsByWorkflowId: allStepsByWorkflowId,
+        });
+      }
+      setRequiredStepExistAllModalVisible(false);
+  }, [sono, assignmentId]);
 
   const forciblyCompletesAll = async (wflows, work_order_id, status) => {
      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
@@ -378,11 +430,33 @@ const handleLunchStatusPush = async (status) => {
     setStatusUpdateVisible(false)
   }
 
-    const closeLunchUpdateModal = () => { 
+    const closeLunchUpdateModal = () => {
     setRequiredStepExistAllModalVisible(false);
     setLunchUpdate(false)
   }
 
+  const handleStepInCompletedWfConfirm = useCallback(async () => {
+    if (!stepInCompletedWfData) return;
+    try {
+      const { workflow, sono: stepSono, assignmentId: stepAssignmentId, onConfirmProceed } = stepInCompletedWfData;
+
+      if (stepAssignmentId) {
+        completeworkflowLevel(workflow?.work_order_workflow_id, 0, stepSono, stepAssignmentId);
+        handleTimerClickEvent({workflowId: workflow?.work_order_workflow_id, sono: stepSono, assignmentId: stepAssignmentId});
+      }
+
+      if (onConfirmProceed && typeof onConfirmProceed === 'function') {
+         onConfirmProceed();
+         setStepInCompletedWfModalVisible(false);
+         setStepInCompletedWfData(null);
+      }
+    } catch (error) {
+      console.error('❌ Error completing step in completed workflow:', error);
+    } finally {
+      setStepInCompletedWfModalVisible(false);
+      setStepInCompletedWfData(null);
+    }
+  }, [stepInCompletedWfData]);
 
 
   // ------------- Memoized Render -------------
@@ -396,11 +470,10 @@ const handleLunchStatusPush = async (status) => {
             onClose={closeRequiredStepsExistAllModal}
             isOpen={RequiredStepExistAllModalVisible}
             viewRemaingOpenStepsFun={viewRemainingOpenSteps}
-            isAllStepsChecked={isAllStepsChecked}
             nonRequiredCount={nonRequiredCount}
             requiredCount={requiredCount}
             forciblyCompletesAll={forciblyCompletesAll}
-            wflows={workflows}
+            wflows={filteredWflows}
             work_order_id={sono}
             status={workFlowStatus}
             navigation={navigation}
@@ -431,6 +504,33 @@ const handleLunchStatusPush = async (status) => {
             isPrevAssignment={null}
           />
         )}
+
+        {stepInCompletedWfModalVisible && (
+          <GenericActionModal
+            modalVisible={stepInCompletedWfModalVisible}
+            title="Reopen Workflow"
+            description={`This will re-open the "${stepInCompletedWfData?.workflow?.workflow_name || 'workflow'}". Continue?`}
+            actions={[
+              ModalActions.CANCEL,
+              ModalActions.REOPEN,
+            ]}
+            onSelectAction={(actionKey) => {
+              if (actionKey === ModalActions.REOPEN.key) {
+                handleStepInCompletedWfConfirm();
+              } else {
+                Keyboard.dismiss();
+                setStepInCompletedWfModalVisible(false);
+                setStepInCompletedWfData(null);
+              }
+            }}
+            onClose={() => {
+              Keyboard.dismiss();
+              setStepInCompletedWfModalVisible(false);
+              setStepInCompletedWfData(null);
+            }}
+          />
+        )}
+
          <CameraVideoModalHost
   navigation={navigation}
 />
@@ -445,9 +545,13 @@ const handleLunchStatusPush = async (status) => {
     nonRequiredCount,
     isAllStepsChecked,
     incompleteWorkflowNames,
+    filteredWflows,
     workFlowStatus,
     statusUpdateVisible,
     lunchUpdate,
+    stepInCompletedWfModalVisible,
+    stepInCompletedWfData,
+    handleStepInCompletedWfConfirm,
   ]);
 
   return renderedModals;

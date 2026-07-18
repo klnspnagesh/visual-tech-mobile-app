@@ -381,6 +381,16 @@ export const WoListImageScreen = memo((props) => {
               };
             },
           },
+          'Work Flow Step': {
+            sql: `SELECT ws.step_name, ws.step_type, ws.workflow_id, wf.workflow_name
+                  FROM workflow_step ws
+                  LEFT JOIN work_Flows wf ON wf.workflow_id = ws.workflow_id
+                  WHERE ws.workflow_step_id = ?`,
+            parse: (r) => ({
+              name: r.step_name || 'Step Instruction',
+              obj: { ...r },
+            }),
+          },
         };
 
           const conf = queries[type];
@@ -422,24 +432,21 @@ export const WoListImageScreen = memo((props) => {
 
   const attachmentDownload = useCallback(async () => {
     try {
-      const path = activeObject?.original_file_path || activeObject?.
-        original_path_url
-        ;
+      const path = activeObject?.original_file_path || activeObject?.original_path_url;
       if (!path) return showToast("No file to download");
 
       const uri = getValidUri(path);
       if (!uri) return showToast("Invalid file path");
 
-      const ext = uri.split(".").pop();
-      const name =
-        activeAttachment.attachment_name || `file_${Date.now()}.${ext}`;
+      const ext = uri.split("?")[0].split(".").pop();
+      const name = activeAttachment.attachment_name || `file_${Date.now()}.${ext}`;
 
       const basePath =
         Platform.OS === "android"
           ? `${RNFS.ExternalStorageDirectoryPath}/Download`
           : RNFS.DocumentDirectoryPath;
 
-      await RNFS.mkdir(basePath).catch(() => { });
+      await RNFS.mkdir(basePath).catch(() => {});
       let finalPath = `${basePath}/${name}`;
       let n = 1;
 
@@ -448,8 +455,12 @@ export const WoListImageScreen = memo((props) => {
         n++;
       }
 
-      const fileData = await RNFS.readFile(uri, "base64");
-      await RNFS.writeFile(finalPath, fileData, "base64");
+      if (uri.startsWith("http")) {
+        await RNFS.downloadFile({ fromUrl: uri, toFile: finalPath }).promise;
+      } else {
+        const fileData = await RNFS.readFile(uri, "base64");
+        await RNFS.writeFile(finalPath, fileData, "base64");
+      }
 
       if (Platform.OS === "android") {
         NativeModules.MediaScannerConnection?.scanFile(finalPath);
@@ -461,7 +472,6 @@ export const WoListImageScreen = memo((props) => {
   }, [activeAttachment]);
 
   const openPdf = useCallback((item) => {
-    console.log(item,'itemmmmmmmmmmmmmmmmmmmm')
     SubNavigation({
       to: PDFCOMVIEW,
       navigation,
@@ -482,7 +492,12 @@ export const WoListImageScreen = memo((props) => {
 
   const shouldPagerScroll = !isRotating;
 
-
+  const currentAttachment = attachments[currentIndex];
+  const fileName =
+    currentAttachment?.attachment_name ??
+    currentAttachment?.file_name ??
+    currentAttachment?.filename ??
+    Strings.IMAGEGALLERY;
 
   const onPageSelected = useCallback((e) => {
     if (isRotating) return;
@@ -547,8 +562,9 @@ export const WoListImageScreen = memo((props) => {
           onClose={ImageModal}
           onDelete={() => HandleAttachmentDeleteModal(attachments[currentIndex])}
           workOrderAttachments={attachments?.length}
-          onDownload={isVideo(attachments[currentIndex]?.file_type) ? undefined : attachmentDownload}
+          onDownload={isVideo(currentAttachment?.file_type) ? undefined : attachmentDownload}
           screenName={screenName}
+          fileName={fileName}
         />
 
         <View style={styles.indexWrapper}>

@@ -207,7 +207,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
         route?.params?.assignmentId
       );
     } catch (err) {
-      console.log(err, 'handleSaveFun');
+      console.error(err, 'handleSaveFun');
     }
   };
 
@@ -260,7 +260,8 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             work_order_workflow_id,
             item,
             sono,
-            assignmentId
+            assignmentId,
+            route?.params?.workorder_step_id ?? null
           );
 
           // --- Handle Duplicate Equipment Tags ---

@@ -15,6 +15,7 @@ import {
   insertAttachmentLinks,
   originalWoDownLoadAttachments,
   processEquipmentAttachments,
+  processStepInstructionAttachments,
 } from '../../services/AttachmentServices';
 
 import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
@@ -35,6 +36,9 @@ import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
 import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
+import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { EventRegister } from 'react-native-event-listeners';
 import DeviceInfo from 'react-native-device-info';
@@ -269,6 +273,23 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
               processEquipmentAttachments(equipmentList, workorderId);
             } catch { }
           }
+
+          try {
+            const stepList = await getWorkflowStepsWithAttachments();
+            await processStepInstructionAttachments(stepList);
+            // Patch Zustand store so StepInstruction renders without needing re-login
+            const { stepsById, updateStep } = useWorkflowDataStore.getState();
+            await Promise.all(
+              Object.entries(stepsById ?? {}).map(async ([workorderStepId, step]) => {
+                try {
+                  const attachments = await getStepInstructionAttachments(step?.workflow_step_id);
+                  if (attachments?.length > 0) {
+                    updateStep(workorderStepId, { step_instruction_list: attachments });
+                  }
+                } catch {}
+              })
+            );
+          } catch { }
 
           /* -------- device info -------- */
           const deviceName =

@@ -94,3 +94,27 @@ export const useLoginDetailsStore = create(
     }
   )
 );
+
+
+export const useNoteTypeList = create(
+  persist(
+    (set) => ({
+      noteTypeList: [],
+
+      setNoteTypeList: (list) =>
+        set(() => ({
+          noteTypeList: list,
+        })),
+
+      clearNoteTypeList: () =>
+        set(() => ({
+          noteTypeList: [],
+        })),
+    }),
+    {
+      name: 'note-type-list',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);
+

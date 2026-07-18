@@ -15,8 +15,13 @@ import CustomText from '../../../components/atoms/CustomText';
 import {WorningCancelDeleteModalStyles} from './WorningCancelDeleteModalStyles.js';
 import {useFontSize} from '../../../components/FontSizeContext';
 
-import SaveIcon from '../../../assets/Images/save.svg';
+import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DynamicButton from '../../../components/DynamicButton.jsx';
+import { workflows_test_ids } from '../../../utils/AutomationTestId.js';
+import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
+import Strings from '../../../utils/Strings.js';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 
 const WorningCancelDeleteModal = ({
   isVisible,
@@ -41,13 +46,17 @@ const WorningCancelDeleteModal = ({
             <TouchableWithoutFeedback>
               <View style={WorningCancelDeleteModalStyles.modalView}>
                 <View style={WorningCancelDeleteModalStyles.ImageGalleryView}>
-                  <View style={WorningCancelDeleteModalStyles.fisrtView}>
+                  <View style={WorkflowIsOnWorkOrderModalStyles.fisrtView}>
                     <CustomText
                       txtStyle={WorningCancelDeleteModalStyles.ImageGallerytxt(
                         fontSize,
                       )}
                       text={'Warning!!!'}
                     />
+
+                    <Pressable onPress={onClose}>
+                      <CloseIcon width={24} height={24} />
+                    </Pressable>
                   </View>
                 </View>
 
@@ -60,7 +69,7 @@ const WorningCancelDeleteModal = ({
                     {'This workflow has information attached to it,'}
                   </Text>
                   <Text
-                    numberOfLines={1}
+                    // numberOfLines={1}
                     style={WorningCancelDeleteModalStyles.custdescTxtStyle2(
                       fontSize,
                     )}>
@@ -68,40 +77,34 @@ const WorningCancelDeleteModal = ({
                   </Text>
                 </View>
                 <View>
-                  <View style={WorningCancelDeleteModalStyles.iconTop}>
-                    <View style={WorningCancelDeleteModalStyles.button1}>
-                      <Pressable onPress={onClose}>
-                        <View
-                          style={WorningCancelDeleteModalStyles.buttonDiscard}>
-                          <Text
-                            style={WorningCancelDeleteModalStyles.buttonDiscardText(
-                              fontSize,
-                            )}>
-                            {'Cancel'}
-                          </Text>
+                  <View style={WorkflowIsOnWorkOrderModalStyles.iconTop}>
+                      <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder_cancel}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder_cancel}
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      btnSizeValue={iconSizeValue}
+                     onPress={onClose}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
 
-                          <CloseMainIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                      <Pressable onPress={() => takeAction('DELETE')}>
-                        <View
-                          style={WorningCancelDeleteModalStyles.buttonReturn}>
-                          <Text
-                            style={WorningCancelDeleteModalStyles.buttonReturnText(
-                              fontSize,
-                            )}>
-                            {'Delete'}
-                          </Text>
-                          <SaveIcon
-                            width={iconSizeValue}
-                            height={iconSizeValue}
-                          />
-                        </View>
-                      </Pressable>
-                    </View>
+                    <DynamicButton
+                      testID={workflows_test_ids.workflow_ison_workorder}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_ison_workorder}
+                      title={'Delete'}
+                      Icon={DeleteIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={() => takeAction('DELETE')}
+                      style={{
+                        container: WorkflowIsOnWorkOrderModalStyles.btn,
+                        text: WorkflowIsOnWorkOrderModalStyles.btnText,
+                      }}
+                    />
                   </View>
                 </View>
               </View>

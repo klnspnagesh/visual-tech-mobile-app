@@ -99,13 +99,17 @@ const RenderWorkFlowAttachments = ({route,
   const handleimgChange = useCallback(async (
     img,
     inpObj,
+    _selectedStep,
+    _localinpObj,
+    _companyId,
+    batchContext = null,
   ) => {
     const item             = itemRef.current;
     const completeStepLevel = completeStepRef.current;
 
     if (inpObj?.type?.includes('video/')) {
-      await handleMediaCaptured(inpObj, 'video');
-      return;
+      await handleMediaCaptured(inpObj, 'video', batchContext);
+      return true;
     }
 
     const stepUpdate = {
@@ -159,6 +163,7 @@ const RenderWorkFlowAttachments = ({route,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      mergedObj.uuid_uuid || mergedObj.id,
+          display_name:   item.name,
         };
         uploadMediaToBlob(localUri, meta, null).then(result => {
           if (!result) return;
@@ -202,12 +207,24 @@ const RenderWorkFlowAttachments = ({route,
           reference_id:   MathTruncHandler(item?.workorder_step_id),
           reference_type: notesTagsTypes.work_order_step,
           uuid_uuid:      inpObj.uuid_uuid || inpObj.id,
+          display_name:   item?.name,
         };
-        const mediaLabel = inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File';
-        useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
-        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
+        const mediaLabel = batchContext && batchContext.total > 1 ? 'files' : (inpObj?.type?.startsWith('image/') ? 'image' : inpObj?.type?.startsWith('video/') ? 'video' : 'File');
+        // For batch uploads, set label and progress only on first file
+        if (!batchContext || batchContext.index === 0) {
+          useWorkflowUIStore.getState().setVideoUpload(true, 0, mediaLabel);
+        }
+
+        // Seed progress based on batch position
+        const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+        const batchShare = batchContext ? 1 / batchContext.total : 1;
+
+        uploadMediaToBlob(localUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(batchBase + batchShare * p, 0)).then(result => {
           if (!result) {
-            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+            // Only reset if this is the last file in batch
+            if (!batchContext || batchContext.isLast) {
+              useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+            }
             return;
           }
           const { attachmentRecord, sasUrl } = result;
@@ -242,9 +259,15 @@ const RenderWorkFlowAttachments = ({route,
             attachmentRecord?.work_order_id,
             { attachment: true },
           );
-          setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
+          // Only reset loading after the last file in a batch
+          if (!batchContext || batchContext.isLast) {
+            setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel), 800);
+          }
         }).catch(e => {
-          useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+          // Only reset on error if this is the last file
+          if (!batchContext || batchContext.isLast) {
+            useWorkflowUIStore.getState().setVideoUpload(false, 0, mediaLabel);
+          }
           console.error('[handleimgChange] blob upload error:', e);
         });
       }
@@ -266,9 +289,16 @@ const RenderWorkFlowAttachments = ({route,
   useEffect(() => {
     const photoListener = EventRegister.addEventListener(
       'CAMERA_PHOTO_TAKEN',
-      async ({ photo, type, stepId }) => {
+      async ({ photo, type, stepId, batchIndex = 0 }) => {
         if (stepId !== itemRef.current.workorder_step_id) return;
-        await PostAttachmentMedia(photo, type);
+        if (batchIndex > 0) {
+          await new Promise(resolve => setTimeout(resolve, batchIndex * 30));
+        }
+        try {
+          await PostAttachmentMedia(photo, type);
+        } catch (e) {
+          console.error('[CAMERA_PHOTO_TAKEN] unhandled error:', e);
+        }
       },
     );
     const videoListener = EventRegister.addEventListener(
@@ -320,12 +350,18 @@ const PostAttachmentMedia = async (data, _type) => {
       reference_id:   MathTruncHandler(item?.workorder_step_id),
       reference_type: notesTagsTypes.work_order_step,
       uuid_uuid:      uuid,
+      display_name:   item?.name,
     };
 
     useWorkflowUIStore.getState().setVideoUpload(true, 0, 'image');
     uploadMediaToBlob(resolvedUri, meta, p => useWorkflowUIStore.getState().setVideoUploadProgress(p, 0)).then(result => {
       if (!result) {
         useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+        const { stepsById, updateStep } = useWorkflowDataStore.getState();
+        const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+        updateStep(item.workorder_step_id, { attachment_list: curList.filter(att => att?.id !== uuid) });
+        attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
+        setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
         return;
       }
       const { attachmentRecord, sasUrl } = result;
@@ -364,6 +400,12 @@ const PostAttachmentMedia = async (data, _type) => {
       setTimeout(() => useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image'), 800);
     }).catch(e => {
       useWorkflowUIStore.getState().setVideoUpload(false, 0, 'image');
+      // Remove the optimistic placeholder so a failed upload doesn't leave a broken thumbnail
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const curList = stepsById[item.workorder_step_id]?.attachment_list ?? [];
+      updateStep(item.workorder_step_id, { attachment_list: curList.filter(att => att?.id !== uuid) });
+      attachmentsRef.current = attachmentsRef.current.filter(att => att?.id !== uuid);
+      setWorkorderAttachments(prev => prev.filter(att => att?.id !== uuid));
       console.error('[PostAttachmentMedia] blob upload error:', e);
     });
   } catch (error) {
@@ -436,11 +478,19 @@ const handlenoteImageFun = (img, item) => {
   handlePostUpdate(stepUpdate);
 };
 
-const handleMediaCaptured = async (video, type) => {
+const handleMediaCaptured = async (video, type, batchContext = null) => {
   if (type !== 'video') return;
 
-  setIsVideoUploading(true, 'video');
-  const resetLoadingStates = () => _setVideoUpload(false, 0, 'video');
+  // For batch uploads, set label only on first file to avoid flickering
+  const mediaLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+  if (!batchContext || batchContext.index === 0) {
+    setIsVideoUploading(true, mediaLabel);
+  }
+  const resetLoadingStates = () => _setVideoUpload(false, 0, mediaLabel);
+
+  // Seed progress based on batch position
+  const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+  const batchShare = batchContext ? 1 / batchContext.total : 1;
 
   const originalUri = decodeURIComponent(video.path);
 
@@ -450,7 +500,7 @@ const handleMediaCaptured = async (video, type) => {
     if (up.current < up.target) {
       const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
       up.current = Math.min(up.current + step, up.target);
-      setUploadProgress(Math.min(99, Math.round(up.current)), currentSpeed);
+      setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)), currentSpeed);
     }
   }, 80);
 
@@ -461,6 +511,7 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   MathTruncHandler(itemRef.current?.workorder_step_id),
         reference_type: notesTagsTypes.work_order_step,
         work_order_id:  sonoRef.current,
+        display_name:   itemRef.current?.name,
       },
       {
         onProgress: p => { up.target = p; },
@@ -497,7 +548,10 @@ const handleMediaCaptured = async (video, type) => {
   } finally {
     clearInterval(smoother);
     await RNFS.unlink(originalUri).catch(() => {});
-    resetLoadingStates();
+    // Only reset loading states after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
 };
 

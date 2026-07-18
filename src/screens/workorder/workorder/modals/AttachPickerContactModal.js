@@ -20,6 +20,7 @@ import { requestPickerPermission } from '../../../../components/Permissions/perm
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
 import { compressImagefun } from '../../../../components/organisms/CompressFunction';
+import RNFS from 'react-native-fs';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -93,7 +94,21 @@ const openDocumentPicker = async type => {
       setLoading(true);
       const uri = decodeURIComponent(item.fileCopyUri || item.uri);
 
+      const localPath = uri.replace(/^file:\/\//, '');
+      const exists = await RNFS.exists(localPath);
+      if (!exists) {
+        Alert.alert(
+          'Image unavailable',
+          'This photo could not be loaded. If it is stored in iCloud, please connect to the internet and try again.',
+        );
+        return;
+      }
+
       const compressed = await compressImagefun(uri);
+      if (!compressed?.base64) {
+        Alert.alert('Error', 'Could not process the selected image. Please try another one.');
+        return;
+      }
       const base64Uri = `data:${item.type || 'image/jpeg'};base64,${compressed?.base64}`;
 
       const img = {

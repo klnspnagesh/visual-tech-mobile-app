@@ -48,6 +48,7 @@ import {
 } from '../../utils/Values';
 import Colors from '../../utils/Colors';
 import ImageFilled from '../../assets/Images/Galleryimg.png';
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import CommonEquipObj from './CommonEquipObj';
 
@@ -86,7 +87,7 @@ import OcrResultModal from './modals/OcrResultModal';
 import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import TextRecognition, { TextRecognitionScript } from '@react-native-ml-kit/text-recognition';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
-import { isAtleastOneRequiredAdditionalField } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
 import { uploadDataplate, uploadDataplateOcr } from '../../services/AIServices';
 import { analyzeDataplate } from '../../utils/DataplateAnalyzer';
@@ -1906,14 +1907,10 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
   const dateIcon = () => {
     return (
-        <Icon
-          name={'calendar'}
-          size={increaseIconSize(
-            IconSizes.LITTLESMALL,
-            iconSize,
-          )}
-          color={'gray'}
-        />
+      <CalendarIcon
+        width={20}
+        height={20}
+      />
     )
   }
   return (
@@ -2338,7 +2335,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                       >
 
                         <Image
-                          source={resolveImageSource(data, data?.file_type)}
+                          source={resolveImageSource(data, getFileCategory(data?.file_type))}
                           style={styles.excelandText(iconSize)}
                           resizeMode="cover"
                         />
@@ -2370,7 +2367,7 @@ const dropdownErrorModalScroll = (fieldRef) => {
                                   HandleAttachmentDeleteModal(it)
                                 }>
                                 <Image
-                                  source={resolveImageSource(it, it?.file_type)}
+                                  source={resolveImageSource(it, getFileCategory(it?.file_type))}
                                   style={styles.excelandText(iconSize)}
                                   resizeMode="cover"
                                 />

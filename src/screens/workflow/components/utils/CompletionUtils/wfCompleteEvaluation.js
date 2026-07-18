@@ -1,3 +1,4 @@
+import { EventRegister } from "react-native-event-listeners";
 import useIsConnected from "../../../../../components/atoms/useIsConnected";
 import { MathTruncStringHandler } from "../../../../../components/MathTruncHandler";
 import { generateUuiduuidv4 } from "../../../../../services/Uuid";
@@ -14,25 +15,176 @@ import NetInfo from '@react-native-community/netinfo';
 const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
 const updateStep = useWorkflowDataStore.getState().updateStep;
 
+// ─── Shared helpers ────────────────────────────────────────────────────────
+const isComplete = (v) => v === 1 || v === '1' || v === true;
+const isIncomplete = (v) => !isComplete(v);
 
-export const processWorkflowCompletion = async ({
+// Scan stepsById for the step that owns stepId in its wostepsids
+const findParentStepOf = (stepId, stepsById) => {
+  const num = Number(stepId);
+  return Object.values(stepsById).find(s =>
+    (s.wostepsids || []).some(id => Number(id) === num)
+  );
+};
+
+// Scan stepsById for the step that owns wfId in its automation_work_flow_ids
+const findParentStepOfWorkflow = (wfId, stepsById) => {
+  const num = Number(wfId);
+  return Object.values(stepsById).find(s =>
+    (s.automation_work_flow_ids || []).some(id => Number(id) === num)
+  );
+};
+
+export const gateStepAction = async ({
   specificStep,
   sono,
-  assignmentId
+  assignmentId,
+  onProceed, // Callback to execute if action can proceed
+  workflowId, // Optional: pass workflow ID directly to avoid deriving from step
 }) => {
-  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
-  const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+  const canProceed = await checkWorkflowStatusBeforeStepAction({
+    specificStep,
+    sono,
+    assignmentId,
+    onConfirmProceed: onProceed,
+    workflowId, 
+  });
+
+  if (canProceed) {
+    await onProceed();
+  }
+
+  return canProceed;
+};
+
+
+export const checkWorkflowStatusBeforeStepAction = async ({
+  specificStep,
+  sono,
+  assignmentId,
+  onConfirmProceed,
+  workflowId: providedWorkflowId, // Optional: workflow ID can be passed directly
+}) => {
   const subscribedPackage = await getFeatureFlags();
 
   const isConnected = await NetInfo.fetch().then(state => state.isConnected);
 
-  if (assignmentId && subscribedPackage?.hasVisualTechLabor && isConnected) {
-      handleTimerClickEvent({workflowId, sono, assignmentId});
+  // Use provided workflowId if available, otherwise derive from step
+  let effectiveWorkflowId = providedWorkflowId
+    ? MathTruncStringHandler(providedWorkflowId)
+    : MathTruncStringHandler(specificStep.work_order_workflow_id);
+
+  // If no workflowId provided and step's workflow_id is 0 (nested step), find parent
+  if (!providedWorkflowId && String(effectiveWorkflowId) === '0') {
+    const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+    const currentStepsById = useWorkflowDataStore.getState().stepsById;
+    const autoParentStep = findParentStepOf(stepId, currentStepsById);
+
+    if (autoParentStep) {
+      effectiveWorkflowId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+    }
   }
 
-  // helper: normalize complete flag
-  const isComplete = (v) => v === 1 || v === '1' || v === true;
-  const isIncomplete = (v) => !isComplete(v);
+  if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor && isConnected) {
+    const { workflowsById } = useWorkflowDataStore.getState();
+    const parentWorkflow = workflowsById[effectiveWorkflowId];
+
+    // If parent workflow is completed, block action and show modal
+    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete)) {
+      EventRegister.emit('STEP_ACTION_IN_COMPLETED_WF', {
+        workflow: parentWorkflow,
+        sono,
+        assignmentId,
+        onConfirmProceed, // Pass callback to modal
+      });
+      return false; 
+    } else {
+      handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
+    }
+  }
+  return true; // ALLOW: Action can proceed
+};
+
+// ─── Automation step completion evaluator ──────────────────────────────────
+// Called when a nested step or child workflow changes — re-evaluates whether
+// the parent Yes/No automation step can now be marked complete.
+// Mirrors the pattern of processWorkflowCompletion but at the step level.
+export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
+  const hasAutomation = step.wostepsids?.length > 0 || step.automation_work_flow_ids?.length > 0;
+  if (!hasAutomation) return;
+
+  // Always read fresh state so we see latest nested completions
+  const { stepsById, workflowsById } = useWorkflowDataStore.getState();
+  const freshStep = stepsById[Number(step.workorder_step_id)] || step;
+
+  // Must have a choice selected
+  if (!freshStep.choice_result) { return; }
+
+  // All nested wostepsids steps must be complete
+  const allNestedDone = (freshStep.wostepsids || []).every(id =>
+    isComplete(stepsById[Number(id)]?.step_complete)
+  );
+  if (!allNestedDone) { return; }
+
+  // All child automation workflows must be complete
+  const allWfsDone = (freshStep.automation_work_flow_ids || []).every(id =>
+    isComplete(workflowsById[Number(id)]?.workflow_complete)
+  );
+  if (!allWfsDone) { return; }
+
+  // Validate step rules (notes, attachments, etc.)
+  const stepValid = await checkStepRules({ item: freshStep, autoCheck: true });
+  if (!stepValid) { return; }
+
+  // All conditions met — mark this automation step complete
+  if (!isComplete(freshStep.step_complete)) {
+    const completedStep = { ...freshStep, step_complete: 1 };
+    updateStep(freshStep.workorder_step_id, { step_complete: 1 });
+    await updateStepComplete(freshStep.workorder_step_id, false);
+    await processWorkflowCompletion({ specificStep: completedStep, sono, assignmentId });
+  }
+};
+
+export const processWorkflowCompletion = async ({
+  specificStep,
+  sono,
+  assignmentId,
+}) => {
+  const workflowId = MathTruncStringHandler(specificStep.work_order_workflow_id);
+  const stepId = MathTruncStringHandler(specificStep.workorder_step_id);
+
+
+  // ── Automation nested-step propagation ─────────────────────────────────
+  // If this step lives inside a parent Yes/No automation step (its ID is in
+  // some parent's wostepsids), propagate instead of doing workflow completion.
+  const currentStepsById = useWorkflowDataStore.getState().stepsById;
+  const autoParentStep = findParentStepOf(stepId, currentStepsById);
+
+  // Wostepsid child steps have work_order_workflow_id = 0. Use the parent
+  // step's workflow ID for the timer so it doesn't reset all timers to paused.
+
+
+
+  if (autoParentStep) {
+    if (isIncomplete(specificStep.step_complete)) {
+      // Cascade: parent step can no longer be complete
+      if (isComplete(autoParentStep.step_complete)) {
+        updateStep(autoParentStep.workorder_step_id, { step_complete: 0 });
+        await updateStepComplete(autoParentStep.workorder_step_id, true);
+        const parentWfId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+        const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
+        if (isComplete(parentWfComplete)) {
+          await updateWorkflow(parentWfId, { workflow_complete: 0 });
+          await workflowCmpltStatus(parentWfId, 0);
+        }
+      }
+    } else {
+      // Nested step completed — re-evaluate parent automation step
+      await evaluateAutoStepCompletion(autoParentStep, sono, assignmentId);
+    }
+    return;
+  }
+  // ───────────────────────────────────────────────────────────────────────
 
   // Load full workflow steps (parents + children attached under each parent)
   let WFStepData = await getWoFlowStepAndType(sono, workflowId);
@@ -76,6 +228,21 @@ if (isIncomplete(specificStep.step_complete)) {
       await workflowCmpltStatus(workflowId, 0);
     }
 
+    // If this workflow is a child automation (e.g. "Time Workflow" inside "3rd step"),
+    // cascade the incomplete up to the parent automation step.
+    const { stepsById: cascadeStepsById } = useWorkflowDataStore.getState();
+    const autoParentForWf = findParentStepOfWorkflow(workflowId, cascadeStepsById);
+    if (autoParentForWf && isComplete(autoParentForWf.step_complete)) {
+      updateStep(autoParentForWf.workorder_step_id, { step_complete: 0 });
+      await updateStepComplete(autoParentForWf.workorder_step_id, true);
+      const parentWfId = MathTruncStringHandler(autoParentForWf.work_order_workflow_id);
+      const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
+      if (isComplete(parentWfComplete)) {
+        await updateWorkflow(parentWfId, { workflow_complete: 0 });
+        await workflowCmpltStatus(parentWfId, 0);
+      }
+    }
+
     // Since we forced the incomplete cascade, return early.
     return;
   }
@@ -117,8 +284,9 @@ if (isIncomplete(specificStep.step_complete)) {
       step => String(step.workorder_step_id) === String(stepId) && (step.step_type || '').trim() === 'Create Series'
     ) || specificStep; // fallback to specificStep if not found
     await tryUpgradeParentSeries(parentSeries);
-    parentChanged = true; // maintain your original signal for recompute
-  } else if (!!specificStep?.childrenIds) {
+    parentChanged = true;
+  } else {
+    // Regular top-level step (Yes/No, automation, form, etc.) — always recompute workflow completion.
     parentChanged = true;
   }
 
@@ -130,20 +298,78 @@ if (isIncomplete(specificStep.step_complete)) {
     return;
   }
 
-  const allStepsComplete = areAllStepsCompleted(WFStepData);
+  // Use store's stepsByWorkflowId tree — it only contains currently visible
+  // steps (filtered by choice selection). getWoFlowStepAndType returns ALL DB
+  // rows including hidden automation-nested steps, which would falsely block
+  // completion even when the user's visible 2/2 are done.
+  const { stepsByWorkflowId: wfTree, stepsById: storeStepsById } = useWorkflowDataStore.getState();
+  const visibleSteps = [];
+  const collectVisible = (nodes) => {
+    for (const node of (nodes || [])) {
+      const s = storeStepsById[node.id];
+      if (s) { visibleSteps.push(s); }
+      collectVisible(node.children);
+    }
+  };
+  collectVisible(wfTree[workflowId]);
+  const allStepsComplete = visibleSteps.length > 0
+    ? visibleSteps.every(s => isComplete(s.step_complete))
+    : false;
 
   // If all steps are complete and workflow is currently 0, upgrade to 1.
   if (allStepsComplete && existingWfComplete === 0) {
-  await updateWorkflow(workflowId, { workflow_complete: 1 });
-  await workflowCmpltStatus(workflowId, 1);
-}
+    await updateWorkflow(workflowId, { workflow_complete: 1 });
+    await workflowCmpltStatus(workflowId, 1);
+
+    // If this workflow is a child automation of some step, re-evaluate that step.
+    // e.g. WorkflowtestActivity completes → re-check "step auto"'s parent conditions.
+    const { stepsById: freshStepsById } = useWorkflowDataStore.getState();
+    const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
+    if (autoParentStepForWf) {
+      await evaluateAutoStepCompletion(autoParentStepForWf, sono, assignmentId);
+    }
+  }
 };
 
 
 
-export const completeworkflowLevel = async (WoWfId, type) => {
-  updateWorkflow(WoWfId, { workflow_complete: type });
+export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmentId = null) => {
+ 
+  const updateData = { workflow_complete: type };
+
+  if (type === 1) {
+    updateData.is_started_workflow = 0;
+
+    const { workflowsById, updateWorkflow: updateWf } = useWorkflowDataStore.getState();
+    Object.keys(workflowsById).forEach(id => {
+      if (String(id) !== String(WoWfId) && workflowsById[id]?.is_started_workflow == 1) {
+        updateWf(id, { is_started_workflow: 0 });
+      }
+    });
+  }
+
+  updateWorkflow(WoWfId, updateData);
   const uuidNo = await generateUuiduuidv4();
   workflowCompelteUpdate(WoWfId, type, uuidNo);
   await workflowCmpltStatus(WoWfId, type);
+
+  const { stepsById } = useWorkflowDataStore.getState();
+  const autoParentStep = findParentStepOfWorkflow(String(WoWfId), stepsById);
+
+  if ((type === 1 || type === '1') && sono !== null && autoParentStep) {
+    // Workflow completed → re-evaluate parent automation step
+    await evaluateAutoStepCompletion(autoParentStep, sono, assignmentId);
+  } else if ((type === 0 || type === '0') && autoParentStep) {
+    // Workflow unchecked → cascade incomplete up to parent automation step
+    if (isComplete(autoParentStep.step_complete)) {
+      updateStep(autoParentStep.workorder_step_id, { step_complete: 0 });
+      await updateStepComplete(autoParentStep.workorder_step_id, true);
+      const parentWfId = MathTruncStringHandler(autoParentStep.work_order_workflow_id);
+      const parentWfComplete = useWorkflowDataStore.getState().workflowsById[parentWfId]?.workflow_complete;
+      if (isComplete(parentWfComplete)) {
+        await updateWorkflow(parentWfId, { workflow_complete: 0, is_started_workflow: 0 });
+        await workflowCmpltStatus(parentWfId, 0);
+      }
+    }
+  }
 };

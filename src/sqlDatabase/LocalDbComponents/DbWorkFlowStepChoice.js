@@ -68,7 +68,7 @@ export const localdbStepChoice = async (stepChoice) => {
              modified_by = excluded.modified_by,
              modified_date = excluded.modified_date`,
           params,
-          (_tx, _results) => console.log(`✅ Batch inserted ${batch.length} step choices`),
+          (_tx, _results) => {},
           (_tx, error) => console.error('❌ Batch insert failed', error)
         );
       }

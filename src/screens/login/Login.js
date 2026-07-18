@@ -26,6 +26,7 @@ import Strings from '../../utils/Strings';
 import {
   ENTERPASSCODE,
   equipmentAssignArr,
+  FALLBACK_TYPE_OPTIONS,
   FORGET_PASSWORD,
   inputErrors,
   loadingMessages,
@@ -53,7 +54,6 @@ import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultipl
 import {
   downloadMasterFields,
   downloadPreferences,
-  downloadTagsBasedOnSponsor,
   initialBrowseData,
 } from '../../services/WorkOrderService';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
@@ -69,10 +69,12 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
+import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
+import { getNotesTypes } from '../../services/NotesService';
 
 const Login = ({ navigation }) => {
 
@@ -89,6 +91,9 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
+  const {
+  setNoteTypeList,
+} = useNoteTypeList();
   const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
     setUserDetails, handleSubscribedPackages } =
     UseAppContext();
@@ -145,13 +150,23 @@ const Login = ({ navigation }) => {
   };
 
 
-  const UserData = async () => {
+  const UserData = async (userId, sponsorId) => {
     try {
-      const response = await loginUserDataAsync();
+      const response = await loginUserDataAsync(userId, sponsorId);
       setUserDetails(response.data);
       insertUser(response.data);
     } catch (error) {}
   };
+
+  const getNoteTypeListHandler = async () => {
+    const allNotesTypes = await getNotesTypes();
+    if(allNotesTypes?.data?.length > 0){
+      setNoteTypeList(allNotesTypes?.data)
+    } else {
+      setNoteTypeList(FALLBACK_TYPE_OPTIONS || [])
+    }
+    
+  }
 
   const getUserId = async () => {
     const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -165,12 +180,14 @@ const Login = ({ navigation }) => {
   // -----------------------------
   // 1️⃣ onLoginSuccessApiHandlers
   // -----------------------------
-  const onLoginSuccessApiHandlers = async () => {
+  const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
 
     try {
-       UserData();
+       UserData(userId, sponsorId);
+       insertWorkFlowFolders();
        insertWorkFlowlistFn();
        localdbStepSummary();
+       getNoteTypeListHandler()
 
       // const equipAndManufacture = await localEquipAndManufactureTypes(undefined);
       const equipAndManufacture = await getMaintenanceData();
@@ -188,7 +205,6 @@ const Login = ({ navigation }) => {
         downloadPreferences(),
         downloadMasterFields(),
         localdbSponsor(),
-        // downloadTagsBasedOnSponsor(),
         initialBrowseData(),
         localdbAllCountries(),
         getAllTagMaintanceData(),
@@ -204,19 +220,13 @@ const Login = ({ navigation }) => {
   // -----------------------------
   // 2️⃣ Run login tasks directly (no background fetch)
   // -----------------------------
-  const runOnLoginSuccessDirectly = async () => {
-    await onLoginSuccessApiHandlers();
-    // if (Platform.OS === 'android' && scheduleLoginSuccess) {
-    //   await scheduleLoginSuccess(); // just schedule future tasks
-    // }
-  };
 
   // -----------------------------
   // 3️⃣ createTable
   // -----------------------------
-  const createTable = async () => {
+  const createTable = async (userId, sponsorId) => {
     try {
-      await runOnLoginSuccessDirectly();
+      await onLoginSuccessApiHandlers(userId, sponsorId);
 
       const res = await workorderListAsync();
       if (!res?.data) throw new Error('workorderListAsync returned no data');
@@ -249,6 +259,8 @@ const Login = ({ navigation }) => {
     }
 
     const responseData = res?.data;
+    const userId = responseData?.user_id;
+    const sponsorId = responseData?.sponsor;
   // 🔹 update context
   handleSetInitialLogin(true);
     const storageData = {
@@ -284,7 +296,7 @@ const Login = ({ navigation }) => {
     setisvalid(false);
 
     // Run DB and inserts safely
-    await createTable();
+    await createTable(userId, sponsorId);
     // Navigation
     if (!hasPin) {
       SubNavigation({ to: 'PinLogin', params: username, navigation });
@@ -363,12 +375,12 @@ const Login = ({ navigation }) => {
   };
 
   const onChangeUserName = (text) => {
-    setUsername(text);
+    setUsername(text.replace(/\s/g, ''));
     handleemptyErrors();
   };
 
   const onChangePassword = (text) => {
-    setPassword(text);
+    setPassword(text.replace(/\s/g, ''));
     handleemptyErrors();
   };
 

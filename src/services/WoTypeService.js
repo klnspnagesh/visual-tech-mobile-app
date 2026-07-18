@@ -2,53 +2,6 @@ import db from '../sqlDatabase/SqliteMainDb';
 import Environment from '../config/Environment';
 import { getToken } from '../store/globalStore';
 
-export const getWoTypeAync = async () => {
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM sponsor_maintenance',
-          [],
-          (tx, result) => {
-            const sponsorMaintenanceArray = [];
-            for (let i = 0; i < result.rows.length; i++) {
-              sponsorMaintenanceArray.push(result.rows.item(i));
-            }
-
-            resolve(sponsorMaintenanceArray);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
-
-export const getSponsorMaintenanceData = async () => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM sponsor_maintenance',
-        [],
-        (tx, result) => {
-          const sponsorMaintenanceArray = [];
-          for (let i = 0; i < result.rows.length; i++) {
-            sponsorMaintenanceArray.push(result.rows.item(i));
-          }
-
-          resolve(sponsorMaintenanceArray);
-        },
-        error => {
-          reject(error);
-        },
-      );
-    });
-  });
-};
 
 export const getStatusListAsync = async () => {
   try {
@@ -74,28 +27,3 @@ export const getStatusListAsync = async () => {
   }
 };
 
-export const getCallTypeListAsync = async () => {
-  try {
-    const headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${getToken()}`,
-    };
-    const url = Environment.ninePackUrl + '/maintenance/call/type';
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: headers,
-    });
-
-    if (!response.ok) {
-      throw new Error('error');
-    }
-    const responseData = await response.json();
-
-    return responseData;
-  } catch (error) {
-    throw error;
-  }
-};
-
-// Usage

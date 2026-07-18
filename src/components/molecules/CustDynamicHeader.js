@@ -1,4 +1,4 @@
-﻿import React, {useCallback, useEffect, useRef, useState } from 'react';
+import React, {useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import {
   FontsValues,
   FontsFamily,
   FlexProps,
-  JustifyContentProps,
   increaseFontSize,
   alignProps,
 } from '../../utils/Values';
@@ -24,9 +23,7 @@ import {
   ADDEQUIPMENT,
   NOTES,
   Varaitions,
-  WINDOWHEIGHT,
   WINDOWWIDTH,
-  APIMETHODS,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
@@ -35,35 +32,29 @@ import db from '../../sqlDatabase/SqliteMainDb';
 import {useFontSize} from '../FontSizeContext';
 import {EventRegister} from 'react-native-event-listeners';
 import {useIsFocused} from '@react-navigation/native';
-import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import useCustInfoStore from '../../screens/customer/info/CustInfoStore';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import EditPencilIcon from '../../assets/Images/EditPencil.svg';
-import { generateUuidGlobal } from '../../services/Uuid';
 import { customer_test_ids } from '../../utils/AutomationTestId';
 import { useWindowDimensions } from 'react-native';
-import CustomIcon from '../atoms/CustomIcon';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import { useLoginDetailsStore } from '../../store/globalStore';
 import {VideoUploadProgressModal} from './VideoUploadProgressModal';
 import { scale } from '../../utils/Responsive';
 
-const formatSpeed = (bps) => {
-  if (!bps || bps <= 0) return null;
-  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
-  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
-  return '< 1 KB/s';
-};
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  const collapseStates = useCustInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
+
   const [customerTotalData, setcustomerTotalData] = useState([]);
   const [RecVideo, setRecVideo] = useState(false);
   const [videoSwitch, setVideoSwitch] = useState(false);
@@ -78,7 +69,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
   const [cameraModalVisible, setcameraModalVisible] = useState(false);
   const [videoModalVisible, setvideoModalVisible] = useState(false);
   const orientation = HandleModeChange();
-  const {fontSize, iconSize} = useFontSize();
+  const {fontSize} = useFontSize();
   const [cameraSwitch, setcameraSwitch] = useState(false);
   const [custEquipCount, setCustEquipCount] = useState(0);
   const [libraryExpanded, setLibraryExpanded] = useState(true);
@@ -118,7 +109,7 @@ const CustDynamicHeader = ({route, navigation, title}) => {
         await cameraRef.current.startRecording({
           flash: 'off',
           videoCodec: 'h265',
-          onRecordingError: (err) => {
+          onRecordingError: () => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
@@ -149,13 +140,20 @@ const CustDynamicHeader = ({route, navigation, title}) => {
     setCompressionProgress(0);
   };
  
-const handleMediaCaptured = async (video, type) => {
+const handleMediaCaptured = async (video, type, batchContext = null) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
-  setUploadMediaLabel('video');
-  setIsVideoUploading(true);
-  setUploadProgress(0);
+  // For batch uploads, set label only on first file to avoid flickering
+  if (!batchContext || batchContext.index === 0) {
+    const batchLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+    setUploadMediaLabel(batchLabel);
+    setIsVideoUploading(true);
+  }
+  // Seed progress based on batch position
+  const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+  const batchShare = batchContext ? 1 / batchContext.total : 1;
+  setUploadProgress(batchBase);
 
   const originalUri = decodeURIComponent(video.path);
 
@@ -165,7 +163,7 @@ const handleMediaCaptured = async (video, type) => {
     if (up.current < up.target) {
       const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
       up.current = Math.min(up.current + step, up.target);
-      setUploadProgress(Math.min(99, Math.round(up.current)));
+      setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)));
       setUploadSpeed(currentSpeed);
     }
   }, 80);
@@ -177,11 +175,12 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   route?.custItem,
         reference_type: notesTagsTypes.customer,
         work_order_id:  0,
+        display_name:   route?.custName,
       },
       {
         onProgress: p => { up.target = p; },
         onSpeed:    s => { currentSpeed = s; },
-        onCompressionProgress: p => setCompressionProgress(p),
+        onCompressionProgress: p => batchContext ? setCompressionProgress(Math.round(batchBase + batchShare * p)) : setCompressionProgress(p),
       },
     );
 
@@ -203,7 +202,10 @@ const handleMediaCaptured = async (video, type) => {
   } finally {
     clearInterval(smoother);
     await RNFS.unlink(originalUri).catch(() => {});
-    resetLoadingStates();
+    // Only reset loading states after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
 };
  
@@ -253,36 +255,43 @@ const handleMediaCaptured = async (video, type) => {
     setDetailsHeaderModalVisable(false);
   }, [isFocused]);
  
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel('image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route?.custItem,
-          reference_type: notesTagsTypes.customer,
-          work_order_id: 0,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        EventRegister.emit('EventListener for Customer Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route?.custItem,
+            reference_type: notesTagsTypes.customer,
+            work_order_id: 0,
+            display_name: route?.custName,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          EventRegister.emit('EventListener for Customer Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+          });
+        }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
-      resetLoadingStates();
     }
+    resetLoadingStates();
   };
   const handleimgChange = async (
     _img,
@@ -290,32 +299,38 @@ const handleMediaCaptured = async (video, type) => {
     _selectedStep,
     _localinpObj,
     _companyId,
+    batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-      setUploadMediaLabel('video');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      setCompressionProgress(0);
-      handleMediaCaptured(inpObj, 'video');
-      return;
+      await handleMediaCaptured(inpObj, 'video', batchContext);
+      return true;
     }
-    const local_id = Date.now().toString();
-    EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
-    setDetailsHeaderModalVisable(false);
+    const local_id = inpObj.uuid_uuid || Date.now().toString();
     try {
       const ft = inpObj?.file_type || inpObj?.type || '';
-      setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
+      // Only set label and open modal on first file of a batch
+      if (!batchContext || batchContext.index === 0) {
+        const batchLabel = batchContext && batchContext.total > 1
+          ? 'files'
+          : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+        setUploadMediaLabel(batchLabel);
+        setIsVideoUploading(true);
+      }
+      // Each file gets its own slice of the progress ring
+      const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+      const batchShare = batchContext ? 1 / batchContext.total : 1;
+      setUploadProgress(batchBase);
+      EventRegister.emit('EventListener for Customer Library add', { ...inpObj, local_id });
       const result = await uploadMediaToBlob(
         inpObj.file_path || inpObj.uri,
         {
           reference_id: inpObj.reference_id,
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id ?? 0,
-          uuid_uuid: inpObj.uuid_uuid,
+          uuid_uuid: local_id,
+          display_name: route?.custName,
         },
-        p => setUploadProgress(p),
+        p => setUploadProgress(batchBase + batchShare * p),
       );
       if (result?.attachmentRecord) {
         const { attachmentRecord, sasUrl } = result;
@@ -329,10 +344,16 @@ const handleMediaCaptured = async (video, type) => {
         });
       }
     } catch (error) {
+      EventRegister.emit('EventListener for Customer Library add', { local_id, _remove: true });
       Alert.alert('Upload failed', error.message || 'Please try again.');
     } finally {
-      resetLoadingStates();
+      setDetailsHeaderModalVisable(false);
+      // Only dismiss the progress modal after the last file in a batch
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
+    return true;
   };
  
   const handleTakeaPhoto = () => {
@@ -346,22 +367,7 @@ const handleMediaCaptured = async (video, type) => {
     setcameraLoading(false);
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
-const toggleLibraryExpand = () => {
-  setLibraryExpanded(prev => {
-    const newValue = !prev;
-    EventRegister.emit('EXPANDED_LIBRARY', newValue);
-    return newValue;
-  });
-};
-const expandAllCustomersHandle = () => {
-  setcollapsableValue(prev => {
-    const newValue = !prev;
-    EventRegister.emit('EXPANDED_ALL_CUSTOMERS', newValue);
-    return newValue;
-  });
-};
- 
- 
+
   const getActionOnHeader = async () => {
     if (title === 'Library') {
       setDetailsHeaderModalVisable(true);
@@ -376,8 +382,19 @@ const expandAllCustomersHandle = () => {
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
- 
- 
+
+const toggleLibraryExpand = useCallback(() => {
+  setLibraryExpanded(prev => {
+    const newValue = !prev;
+    EventRegister.emit('EXPANDED_LIBRARY', newValue);
+    return newValue;
+  });
+}, []);
+
+const expandAllCustomersHandle = useCallback(() => {
+  EventRegister.emit('EXPANDED_ALL_CUSTOMERS', true);
+}, []);
+
   const handleBackPress = () => {
     const {
       from_screen,
@@ -387,7 +404,6 @@ const expandAllCustomersHandle = () => {
       custItem,
       custName,
       customerDesc,
-      status,
       params,
       assignmentId
     } = route || {};
@@ -455,21 +471,19 @@ const expandAllCustomersHandle = () => {
       expandAllCustomersHandle();
     }
   }, [title, toggleLibraryExpand, expandAllCustomersHandle]);
+
+const showCustomerDetailsHandle = useCallback((newStatus) => {
+  setAllCollapsesState(newStatus);
+}, [setAllCollapsesState]);
  
  
 const renderNameView = useCallback(
   (item) => {
-    const containerWidth =
-      orientation === Varaitions.LANDSCAPE
-        ? WINDOWWIDTH
-        : WINDOWWIDTH * 70/100;
-        
- 
     return (
-      <View style={[styles.nameView, { width: containerWidth}]}>
+      <View style={[styles.nameView, { width: '100%' }]}>
      <View style={styles.nameSubView}>
   <Text
-    numberOfLines={orientation === Varaitions.LANDSCAPE ? undefined : 1}
+    numberOfLines={1}
     ellipsizeMode="tail"
     style={styles.title1(fontSize, orientation)}
   >
@@ -618,6 +632,7 @@ const closeSyncErrorModal = () => {
                 key={index}
                 disabled={isEquipmentOrSettings}
                 onPress={() => handleItemPress(item)}
+                style={{ width: '100%' }}
               >
                 {content}
               </Pressable>
@@ -756,6 +771,7 @@ title2: (fontSize) => ({
   backButtonView: {
     alignSelf:'center',
     justifyContent:'center',
+    padding:4,
     // paddingHorizontal:scale(4),
   },
 

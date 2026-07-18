@@ -229,7 +229,6 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
     setSaving(true);
     try {
       const geoData = await getMapsFromLatitudeLongitude(pos.latitude, pos.longitude);
-      console.log(geoData, "flfnsdghdsfvsdfbdf")
       if(!geoData?.country) {
         Alert.alert("Please Select Valid Address")
         return
@@ -243,7 +242,7 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
         state = get('administrative_area_level_1');
         zip = get('postal_code');
         country = get('country');
-        address = `${get('street_number')} ${get('route')}`.trim() || geoData?.results?.[0]?.formatted_address || '';
+        address = `${get('street_number')} ${get('route')}`.trim();
       } else {
         city = geoData?.city || geoData?.municipality || '';
         state = geoData?.state || geoData?.region || '';

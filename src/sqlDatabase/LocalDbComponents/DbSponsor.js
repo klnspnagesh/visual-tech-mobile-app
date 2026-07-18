@@ -162,7 +162,7 @@ export const fetchSponsorDetails = async () => {
       });
     });
   } catch (error) {
-    console.log(error, 'fetchSponsorDetails error');
+    console.error(error, 'fetchSponsorDetails error');
     throw error;
   }
 };

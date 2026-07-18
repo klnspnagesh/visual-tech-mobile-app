@@ -13,6 +13,8 @@ import {
   increaseFontSize,
 } from '../../../utils/Values';
 import {WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
+import { moderateScale } from '../../../utils/Responsive';
+
 
 export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
   mainView: {
@@ -22,7 +24,9 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   fisrtView: {
+    flex:1,
     flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent:'space-between'
   },
   modalView: {
     // margin: 20,
@@ -58,7 +62,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     letterSpacing: LettersSpacing.NORMAL,
     paddingHorizontal: 10,
     color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
     textAlign: alignProps.ITEMSCENTER,
   }),
@@ -153,7 +157,7 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: LettersSpacing.NORMAL,
   },
-  iconTop: {marginTop: 15},
+  iconTop: {marginTop: 15,flexDirection:'row',justifyContent:'space-evenly'},
   button1: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEEVENLY,
@@ -203,9 +207,22 @@ export const WorkflowIsOnWorkOrderModalStyles = StyleSheet.create({
     marginRight: 5,
     letterSpacing: LettersSpacing.EMSMALLWide,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
-    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
     textAlign: alignProps.ITEMSCENTER,
   }),
   icon2: {marginRight: 5, color: Colors.black3, marginBottom: 1},
+      btn: {
+        borderRadius: moderateScale(8),
+        borderWidth: 1,
+        borderColor: Colors.gray4,
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'row',
+      },
+    btnText: {
+      fontSize: 14,
+      fontFamily:
+        FontsFamily.SOFIAPROMEDIUM,
+    },
 });

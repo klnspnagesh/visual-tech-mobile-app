@@ -92,7 +92,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
               } else {
                 // note_id does not exist, perform an insert
                 tx.executeSql(
-                  'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id, userDetails) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)',
+                  'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id, userDetails, sub_reference_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)',
                   [
                     it.note_id,
                     it.workorder_id,
@@ -108,6 +108,7 @@ export const insertOrUpdateNotesToDb = async (item, identifier, customerId) => {
                     it.uuid_id,
                     it.transaction_id,
                     it.userDetails,
+                    it?.sub_reference_id
                   ],
                   (txinsert, insertResults) => {
                     if (insertResults.rowsAffected > 0) {
@@ -156,7 +157,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
             if (selectResults.rows.length > 0) {
               // note_id exists, perform an update
               tx.executeSql(
-                'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ? WHERE note_id = ?',
+                'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ?, title = ?, reference_type = ?, reference_id = ?, created_by = ?, created_date = ?, modified_by = ?, modified_date = ?, uuid_id = ?, transaction_id = ?, sub_reference_id = ? WHERE note_id = ?',
                 [
                   item.note_id,
                   item.workorder_id,
@@ -171,6 +172,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                   item.modified_date || '',
                   item.uuid_id,
                   item.transaction_id,
+                  item?.sub_reference_id,
                   item.note_id,
                 ],
                 (txupdate, updateResults) => {
@@ -185,7 +187,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
             } else {
               // note_id does not exist, perform an insert
               tx.executeSql(
-                'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                'INSERT INTO note (note_id, work_order_id, type, note, title, reference_type, reference_id, created_by, created_date, modified_by, modified_date, uuid_id, transaction_id, sub_reference_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                 [
                   item.note_id,
                   item.workorder_id,
@@ -200,6 +202,7 @@ export const insertOrUpdateNotesToDbTransactionUploader = async (
                   item.modified_date || '',
                   item.uuid_id,
                   item.transaction_id,
+                  item?.sub_reference_id,
                 ],
                 (txinsert, insertResults) => {
                   if (insertResults.rowsAffected > 0) {
@@ -228,7 +231,7 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
     try {
       db.transaction(tx => {
         tx.executeSql(
-          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?  WHERE transaction_id=? OR note_id = ? OR uuid_id = ?',
+          'UPDATE note SET note_id = ?, work_order_id = ?, type = ?, note = ? , title = ? , reference_type = ? , reference_id = ? , created_date = ? , transaction_id = ? , uuid_id = ?, sub_reference_id = ?  WHERE transaction_id=? OR note_id = ? OR uuid_id = ?',
           [
             data?.note_id,
             data?.work_order_id,
@@ -240,6 +243,7 @@ export const upDateNotesAfterAsyn = async (transID, data, clientId, type) => {
             data?.created_date,
             data?.transaction_id,
             data?.uuid_id,
+            data?.sub_reference_id,
             transID,
             clientId,
           ],

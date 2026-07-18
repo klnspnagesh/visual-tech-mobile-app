@@ -5,7 +5,6 @@ import moment from "moment";
 
 import {
   fetchLabourTimeSheetFromdb,
-  getUpdatedDataTime,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
@@ -52,7 +51,7 @@ const Row = memo(
         testID={labor_test_ids.labor_time_sheet_start_time}
         accessible={true}
         accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
-          onPress={() => onEdit(item, "START")}
+          // onPress={() => onEdit(item, "START")}
           style={styles.timeCol}
         > {item?.start_time ? (
           <>
@@ -68,7 +67,7 @@ const Row = memo(
          testID={labor_test_ids.labor_time_sheet_end_time}
          accessible={true}
          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
-          onPress={() => onEdit(item, "END")}
+          // onPress={() => onEdit(item, "END")}
           style={[styles.timeCol, { marginLeft: 10 }]}
         >
           {item?.end_time ? (
@@ -110,7 +109,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await fetchLabourTimeSheetFromdb(sono, assignmentId);
+      const res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
       setData(res || []);
     } finally {
       setLoading(false);

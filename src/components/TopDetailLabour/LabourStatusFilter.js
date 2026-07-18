@@ -24,6 +24,7 @@ import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
+import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
@@ -65,19 +66,19 @@ const StatusButton = memo(
                 ]}
                 onPress={onPress}
             >
-                {loading && active && (
+                {loading && active ? (
                     <ActivityIndicator size="small" color="#fff" style={{ marginRight: 6 }} />
                 ) 
-                // : (
-                //     iconName && (
-                //         <Icon
-                //             name={iconName}
-                //             size={16}
-                //             color={active ? "#fff" : "#555"}
-                //             style={{ marginRight: 6 }}
-                //         />
-                //     )
-                // )
+                : (
+                    iconName && (
+                        <Icon
+                            name={iconName}
+                            size={14}
+                            color={active ? "#fff" : "#555"}
+                            style={{ marginRight: 4 }}
+                        />
+                    )
+                )
                 }
 
                 <Text style={[styles.tabText, active && styles.activeTabText]}>
@@ -230,7 +231,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
         const workflowsById = useWorkflowDataStore.getState().workflowsById;
-        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
+        const wfEntriesDone = Object.values(workflowsById);
+        const areAllWfComplete = wfEntriesDone.length > 0 && wfEntriesDone.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
         if (areAllWfComplete) {
           const timeData = await doStatusChange({
@@ -284,21 +286,20 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
           return timeData;
         }
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
         return;
       }
 
       if (uiStatus === 'Departure') {
         onGoToWorkflow?.();
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
         return;
       }
 
       if (uiStatus === 'Lunch') {
-        const workflowsById = useWorkflowDataStore.getState().workflowsById;
-        const areAllWfComplete = Object.values(workflowsById).every(wf => wf.workflow_complete);
         onGoToWorkflow?.();
-        EventRegister.emit(EquipmentWorkFlows_Values.eventListener, areAllWfComplete ? 'LUNCHCOMPLETE' : apiStatus);
+        // Always pass apiStatus — setCompleteWoFun queries DB directly to decide required/non-required
+        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
         return;
       }
 
@@ -417,7 +418,7 @@ const styles = StyleSheet.create({
     // columnGap: 6,
     width: "100%",
     padding:scale(2),
-    margin:scale(4),
+    // marginVertical:scale(2),
     // justifyContent:'center',
     // alignItems:'center',
     gap: scale(4),
@@ -433,7 +434,7 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: "#ccc",
         borderRadius: 8,
-        paddingHorizontal: 8,
+         paddingHorizontal: 4,
         paddingVertical: 4,
         backgroundColor: "#fff",
     },

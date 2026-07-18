@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   ActivityIndicator,
+  BackHandler,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
-import CartIcon from '../../assets/Images/Cart.svg';
+import CartIcon from '../../assets/Images/CartFilled.svg';
+import ListIcon from '../../assets/Images/RowView.svg';
+import GridIcon from '../../assets/Images/TableView.svg';
 import { useFontSize } from '../../components/FontSizeContext';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import AddCartItemModal from '../../Models/AddCartModal';
@@ -15,20 +18,22 @@ import Colors from '../../utils/Colors';
 import { EventRegister } from 'react-native-event-listeners';
 import Strings from '../../utils/Strings';
 import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsService';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import useRegistryStore from '../../store/RegistryStore';
+import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
-// import PartsList from '../Parts/PartsList';
+import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
-import { scale } from '../../utils/Responsive';
+import { registry_test_ids } from '../../utils/AutomationTestId';
 
 const Registry = ({ navigation, route }) => {
-  const { RegistrycartCounter, RegistrypartSerialChecksApiData,RegistryHandleBulkDataCartCounter,RegistrySetPartSerialChecksApiData,handleBulkDataCartCounter } = useTabData()
+  const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
+  const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const labourStatus = useLabourStore(state => state.labourStatus);
   const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const { iconSize } = useFontSize();
@@ -45,6 +50,9 @@ const Registry = ({ navigation, route }) => {
   const [saveLoading, setSaveLoading] = useState(false)
   const [disableSave, setDisableSave] = useState(false);
   const [hideSaveIcon, setHideSaveIcon] = useState(false)
+  const [navWarningModalVisible, setNavWarningModalVisible] = useState(false);
+  const viewMode = partsViewMode;
+  const setViewMode = setPartsViewMode;
 
   const showRegistryCollapseHandle = () => {
     const shouldExpandAll = !(CartViewExpanded && ProposalViewExpanded);
@@ -52,16 +60,28 @@ const Registry = ({ navigation, route }) => {
     setProposalViewExpanded(shouldExpandAll);
   };
 
+  const showRegistryCollapseHandleRef = useRef(showRegistryCollapseHandle);
+  showRegistryCollapseHandleRef.current = showRegistryCollapseHandle;
+  const navWarningDiscardRef = useRef(null);
+
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
       'EXPANDED_ALL_REGISTRY',
       _newStatus => {
-        showRegistryCollapseHandle();
+        showRegistryCollapseHandleRef.current();
       },
     );
     return () => {
       EventRegister.removeEventListener(showInst);
     };
+  }, []);
+
+  useEffect(() => {
+    const sub = EventRegister.addEventListener('REGISTRY_SHOW_ADD_MODAL', () => {
+      navWarningDiscardRef.current = () => navigation.goBack();
+      setNavWarningModalVisible(true);
+    });
+    return () => EventRegister.removeEventListener(sub);
   }, []);
 
 
@@ -80,7 +100,12 @@ const Registry = ({ navigation, route }) => {
   };
 
   const handleNavigation = (selectedType) => {
-    setAddCartModal(false)
+    setAddCartModal(false);
+    if (hideSaveIcon) {
+      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params: route?.params, navigation });
+      setNavWarningModalVisible(true);
+      return;
+    }
     SubNavigation({
       to: selectedType,
       params: route?.params,
@@ -89,8 +114,12 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
-    // setAddCartModal(prev => !prev);
-     SubNavigation({
+    if (hideSaveIcon) {
+      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
+      setNavWarningModalVisible(true);
+      return;
+    }
+    SubNavigation({
       to: PARTSSCREEN,
       params: route?.params,
       navigation: navigation,
@@ -105,20 +134,26 @@ const prepopulateCart = (apiData) => {
       description: item.description || "",
       // optional: other fields if needed
       isChange: false,
-      costMethod: item.cost_method || '',
+      costMethod: String(item.cost_method || ''),
       lineItemId: item.line_item_id,
-      part_number: item.part_number
+      part_number: item.part_number,
+      whscode: item.WhsCode || '',
     };
     return acc;
   }, {});
-  // Dispatch a single action to update the reducer
-  RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart})
+  RegistryHandleBulkDataCartCounter({type:"BULK_DATA", data:bulkCart});
+
+  // Reset to empty so the save payload only includes serials the user
+  // explicitly checks/unchecks in this session. Pre-existing matched serials
+  // must NOT be included — re-sending them causes the API to reject or
+  // double-count them. Display state comes from productData (item.matched),
+  // not from this store, so nothing breaks visually.
+  RegistrySetPartSerialChecksApiData({});
 };
 
 
   const getPartsinCartList = async (isLoad) => {
-    setLoading(isLoad);
-    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];;     
+    setLoading(isLoad);   
     const interface_number = 
       route?.params?.interfacenumber
     ;
@@ -154,7 +189,7 @@ const prepopulateCart = (apiData) => {
 
 
   const totalPartsCount = Object.values(RegistrycartCounter || {}).reduce(
-    (acc, curr) => acc + curr?.count,
+    (acc, curr) => acc + (curr?.count || 0),
     0
   );
 
@@ -180,20 +215,16 @@ const prepopulateCart = (apiData) => {
       return;
     }
 
-    const wareHouseCode = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
     const userId = useLoginDetailsStore.getState()?.[Strings.USERINTERFACENUMBER];
     const referenceType = String(notesTagsTypes.work_order);
 
     const apiCommonData = {
       schrowid: 0,
       // serialnumbers: [],
-      whscode: wareHouseCode,
       reference_type: referenceType,
       userid: userId,
       wono: String(route?.params?.sono),
-      interface_number: route?.params?.interfacenumber
-        ? String(route?.params?.interfacenumber)
-        : "",
+      // interface_number: "0",
     };
     // ✅ Build array
     const payload = Object.entries(RegistrycartCounter)
@@ -202,6 +233,9 @@ const prepopulateCart = (apiData) => {
         itemno: productData.find((val) => val.line_item_id === Number(line_item_id))?.part_number || '',
         line_item_id: Number(line_item_id) || 0,
         description: item.description,
+        whscode: item?.whscode,
+        cost_method: item?.costMethod,
+            interface_number: String(line_item_id) ,
         ...handleSerialPartdata(line_item_id, item),
         ...apiCommonData,
       }));
@@ -209,11 +243,11 @@ const prepopulateCart = (apiData) => {
     
     // return
     if (payload.length > 0) {
-     const response = await addPartToCartApi(payload);
-     if(response?.data?.length > 0 || response?.length > 0){
-setHideSaveIcon(false)
-       getPartsinCartList(false);
-     }
+      const response = await addPartToCartApi(payload);
+      if (response?.success !== false) {
+        setHideSaveIcon(false);
+        getPartsinCartList(false);
+      }
     }
 
   } catch (err) {
@@ -224,78 +258,142 @@ setHideSaveIcon(false)
 };
 
 const handleSerialPartdata = (lineItemId, item) => {
-  if(partsCostMethod.includes(item.costMethod)) {
+  const result = productData.find(cartItem=> cartItem?.line_item_id == lineItemId)
+  if(partsCostMethod.includes(String(item.costMethod))) {
     const checked_serialnumbers = [];
   const unchecked_serialnumbers = []
 
-  Object.entries(RegistrypartSerialChecksApiData?.[lineItemId]).forEach(([serialNo, value]) => {
-    
-    const entry = { SerialNo: serialNo, matched: Boolean(value?.isChecked), cost: value?.cost  };
-    if (value) {
+    // Serials the user manually toggled — tracked in RegistrypartSerialChecksApiData
+    const userToggledSerials = new Set(Object.keys(RegistrypartSerialChecksApiData?.[lineItemId] || {}));
+
+    // Include API pre-matched serials that the user hasn't manually toggled
+    (result?.data || []).forEach(serialItem => {
+      const isPreMatched = serialItem?.matched === 1 || serialItem?.matched === true;
+      const isToggled = userToggledSerials.has(serialItem.serialNo);
+      if (!isToggled) {
+        if (isPreMatched) {
+          const entry = { SerialNo: serialItem.serialNo, matched: true };
+          checked_serialnumbers.push(entry);
+        } else {
+          const entry = { SerialNo: serialItem.serialNo, matched: false };
+          unchecked_serialnumbers.push(entry);
+        }
+      }
+    });
+
+    // Include user-toggled serials
+    Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
+      const isChecked = value?.isChecked === 1 || value?.isChecked === true;
+
+      const serialItem = (result?.data || []).find(s => s.serialNo === serialNo);
+      const costEntry = (item.costMethod === "7" && value?.cost !== undefined)
+        ? { Cost: Number(value.cost) - Number(serialItem?.edit_cost ?? 0) }
+        : {};
+      const entry = { SerialNo: serialNo, matched: isChecked, ...costEntry };
+    if (isChecked) {
       checked_serialnumbers.push(entry);
     } else {
       unchecked_serialnumbers.push(entry);
-    }
-  });
-   RegistrySetPartSerialChecksApiData(prev => {
-    const updatedState = { ...prev };
-    delete updatedState[lineItemId];
-    return updatedState;
-  });
-  return  {serialnumbers:[{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: item.count};
-  }
-  else {
-    return { serialnumbers: [], qtyshipped: item.count }
+      }
+    });
+
+    const returnValue = { serialnumbers: [{ checked_serialnumbers, unchecked_serialnumbers }], qtyshipped: checked_serialnumbers.length > 0 ? checked_serialnumbers.length : item.count };
+    return returnValue;
+  } else {
+    return { serialnumbers: [], qtyshipped: item.count };
   }
 }
 
 
-      const onRefresh =  () => {
-  setIsRefresh(true);
-  try {
-     getPartsinCartList(false);
-  } finally {
-    setIsRefresh(false);
-  }
-};
+  const renderViewToggle = () => (
+    <View style={styles.viewToggle}>
+      <Pressable 
+        testID={registry_test_ids.registry_list}
+        accessible={true}
+        accessibilityLabel={registry_test_ids.registry_list}
+        onPress={() => setViewMode('list')}
+        style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
+      >
+        <ListIcon width={24} height={24} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
+      </Pressable>
+      <Pressable
+       testID={registry_test_ids.registry_grid}
+       accessible={true}
+       accessibilityLabel={registry_test_ids.registry_grid}
+        onPress={() => setViewMode('grid')}
+        style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
+      >
+        <GridIcon width={24} height={24} fill={viewMode === 'grid' ? '#1A1A1A' : '#757575'} />
+      </Pressable>
+    </View>
+  );
+
+  const onRefresh = async () => {
+    setIsRefresh(true);
+    try {
+      await getPartsinCartList(false);
+    } finally {
+      setIsRefresh(false);
+    }
+  };
 useEffect(()=>{
   const hasChanges = Object.values(RegistrycartCounter || {}).some(
     item => item?.isChange === true
   );
   setHideSaveIcon(hasChanges)
-}, [RegistrycartCounter, hideSaveIcon])
+}, [RegistrycartCounter])
+
+useEffect(() => {
+  if (!hideSaveIcon || !isFocused) return;
+  const handler = BackHandler.addEventListener('hardwareBackPress', () => {
+    navWarningDiscardRef.current = () => navigation.goBack();
+    setNavWarningModalVisible(true);
+    return true;
+  });
+  return () => handler.remove();
+}, [hideSaveIcon, isFocused]);
 
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
-      <Pressable style={styles.header}
+    <View style={styles.header}>
+      <Pressable
+        testID={registry_test_ids.registry_cart_header}
+        accessible={true}
+        accessibilityLabel={registry_test_ids.registry_cart_header}
+        style={styles.headerLeft}
         onPress={() => funExpand(RegistryCategories.CART)}>
-        <View style={styles.headerLeft}>
-          <Pressable style={styles.addButton}>
+        <View style={styles.addButton}>
             <CartIcon
               width={iconSizeValue}
               height={iconSizeValue}
             />
-          </Pressable>
+          </View>
           <Text style={styles.headerTitle}>
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 16 }}>
-        {hideSaveIcon && (
-  <Pressable onPress={handleSave}>
-    {saveLoading ? (
-      <ActivityIndicator size="small" color={Colors.blue7} />
-    ) : (
-      <SaveIcon width={26} height={26} />
-    )}
-  </Pressable>
-)}
+        </Pressable>
+
+        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center'}}>
+          {renderViewToggle()}
+          {hideSaveIcon && (
             <Pressable
+              testID={registry_test_ids.registry_save}
+              accessible={true}
+              accessibilityLabel={registry_test_ids.registry_save}
+              onPress={handleSave}>
+              {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
+            </Pressable>
+          )}
+          <Pressable
+            testID={registry_test_ids.registry_add_parts}
+            accessible={true}
+            accessibilityLabel={registry_test_ids.registry_add_parts}
+            style={styles.toggleBtn}
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>
         </View>
-      </Pressable>
+      </View>
          
         <CartList
         data={productData}
@@ -304,6 +402,7 @@ useEffect(()=>{
         onRefresh={onRefresh}
         isRefresh={isRefresh}
         setDisableSave={setDisableSave}
+        viewMode={viewMode} 
         />
 
       
@@ -323,6 +422,18 @@ useEffect(()=>{
           primaryResponseButton={Strings.BTNPOSITIVE}
         />)}
 
+        {navWarningModalVisible && (
+          <PartsCancelDiscardModal
+            visible={navWarningModalVisible}
+            onCancel={() => setNavWarningModalVisible(false)}
+            onDiscard={() => {
+              setNavWarningModalVisible(false);
+              RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+              navWarningDiscardRef.current?.();
+            }}
+          />
+        )}
+
     </View>
   );
 };
@@ -333,6 +444,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     // padding: 10,
+    // paddingHorizontal:scale(4),    paddingHorizontal:scale(4),
     backgroundColor: Colors.INWHITE,
     // marginTop:32
   },
@@ -340,8 +452,8 @@ const styles = StyleSheet.create({
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
-    paddingHorizontal:scale(8),
-    marginTop:scale(4),
+    paddingHorizontal:8,
+    marginTop:4,
   },
   headerLeft: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -356,6 +468,29 @@ const styles = StyleSheet.create({
   addButton: {
     borderRadius: 20,
   },
-  emptyCartText:{ fontSize: 16, color: '#666' },
-  emptyCartContainer:{ flex:1,justifyContent:JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER }
+  toggleBtn: {
+  width: 38,
+  height: 36,
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 6,
+  backgroundColor: 'transparent',
+},
+
+toggleBtnActive: {
+  backgroundColor: Colors.white,
+  shadowColor: '#000',
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.12,
+  shadowRadius: 2,
+  elevation: 2,
+},
+
+viewToggle: {
+  flexDirection: 'row',
+  backgroundColor: '#E0E0E0',
+  borderRadius: 8,
+  padding: 3,
+  gap: 2,
+},
 });

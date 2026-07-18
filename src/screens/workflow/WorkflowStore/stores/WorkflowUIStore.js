@@ -40,9 +40,17 @@ const useWorkflowUIStore = create(set => ({
     workFlowAdding: '',
     selectedResponse: '',
     removedWorkflows: '',
+    removedSteps: [],
+    addedWorkflows: '',
+    addedSteps: [],
     onProceed: null,
     onCancel: null,
   },
+
+  // Pending status trigger — survives lazy-tab mount (set before WorkflowModalHost exists)
+  pendingStatusTrigger: null,
+  setPendingStatusTrigger: (status) => set({ pendingStatusTrigger: status }),
+  clearPendingStatusTrigger: () => set({ pendingStatusTrigger: null }),
 
   setLoading: (loading) => set({ loading }),
   setInitialLoading: (x) => set({ initialLoading: x }),
@@ -148,7 +156,7 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   // Radio modal actions
-  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, onProceed, onCancel }) =>
+  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, removedSteps = [], addedWorkflows = '', onProceed, onCancel }) =>
     set({
       radioModal: {
         isOpen: true,
@@ -158,6 +166,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse,
         removedWorkflows,
+        removedSteps,
+        addedWorkflows,
+        addedSteps: [],
         onProceed,
         onCancel,
       },
@@ -176,6 +187,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse: '',
         removedWorkflows: '',
+        removedSteps: [],
+        addedWorkflows: '',
+        addedSteps: [],
         onProceed: null,
         onCancel: null,
       },
@@ -184,6 +198,7 @@ const useWorkflowUIStore = create(set => ({
   clearUI: () =>
     set({
       loading: false,
+      pendingStatusTrigger: null,
       initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},
@@ -197,8 +212,8 @@ const useWorkflowUIStore = create(set => ({
       noteStepCallbacks: {},
       radioModal: {
         isOpen: false, phase: null, isLoading: false, isAddOrRemoveText: false,
-        workFlowAdding: '', selectedResponse: '', removedWorkflows: '',
-        onProceed: null, onCancel: null,
+        workFlowAdding: '', selectedResponse: '', removedWorkflows: '', removedSteps: [],
+        addedWorkflows: '', addedSteps: [], onProceed: null, onCancel: null,
       },
     }),
 }));

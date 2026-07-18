@@ -4,9 +4,11 @@ import {
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableWithoutFeedback,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,22 +44,44 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const [email, setEmail] = useState('');
   const [telephone, setTelephone] = useState('');
   const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [addrState, setAddrState] = useState('');
+  const [zipCode, setZipCode] = useState('');
+  const [country, setCountry] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   const [defaultCustomer, setDefaultCustomer] = useState(null);
   const [mapModalVisible, setMapModalVisible] = useState(false);
 
+  const window = useWindowDimensions();
+  // Measure the modal's own container: on iOS the Modal is presented in its
+  // own view controller, so useWindowDimensions can report stale/portrait
+  // values in landscape. Fall back to the window until we have a measurement.
+  const [modalSize, setModalSize] = useState({ width: 0, height: 0 });
+  const width = modalSize.width || window.width;
+  const height = modalSize.height || window.height;
+  const isLandscape = width > height;
+
   const iconSizeValue = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
   const headerFontSize = useMemo(() => increaseFontSize(FontsValues.MEDIUM, fontSize), [fontSize]);
   const locationIconSize = useMemo(() => increaseIconSize(20, iconSize), [iconSize]);
   const closeIconSize = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
+
+  const addressDisplay = useMemo(
+    () => [address, city, addrState, zipCode, country].filter(Boolean).join(', '),
+    [address, city, addrState, zipCode, country],
+  );
 
   const resetFields = useCallback(() => {
     setCustomerName('');
     setEmail('');
     setTelephone('');
     setAddress('');
+    setCity('');
+    setAddrState('');
+    setZipCode('');
+    setCountry('');
     setLatitude('');
     setLongitude('');
     setErrors(EMPTY_ERRORS);
@@ -74,10 +98,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     const nameErr = customerName.trim() === '';
     const emailErr = email.trim() === '' || !EMAIL_REGEX.test(email.trim());
     const telephoneErr = telephone.trim() === '' || !PHONE_REGEX.test(telephone.trim());
-    const addressErr = address.trim() === '' || address.trim().length < 5;
+    const addressErr = addressDisplay.trim() === '' || addressDisplay.trim().length < 5;
     setErrors({ customerName: nameErr, email: emailErr, telephone: telephoneErr, address: addressErr });
     return !nameErr && !emailErr && !telephoneErr && !addressErr;
-  }, [customerName, email, telephone, address]);
+  }, [customerName, email, telephone, addressDisplay]);
 
   const handleSave = useCallback(() => {
     Keyboard.dismiss();
@@ -86,8 +110,12 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     resetFields();
   }, [validate, onSave, customerName, email, telephone, address, latitude, longitude, resetFields]);
 
-  const handleMapSave = useCallback(({ address: mapAddress, latitude: lat, longitude: lng }) => {
-    if (mapAddress) setAddress(mapAddress);
+  const handleMapSave = useCallback(({ address: mapAddress, city: mapCity, state: mapStateVal, zip: mapZip, country: mapCountry, latitude: lat, longitude: lng }) => {
+    if (mapAddress !== undefined) setAddress(mapAddress);
+    if (mapCity !== undefined) setCity(mapCity);
+    if (mapStateVal !== undefined) setAddrState(mapStateVal);
+    if (mapZip !== undefined) setZipCode(mapZip);
+    if (mapCountry !== undefined) setCountry(mapCountry);
     if (lat) setLatitude(String(lat));
     if (lng) setLongitude(String(lng));
     setMapModalVisible(false);
@@ -113,6 +141,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
   const handleAddressChange = useCallback((t) => {
     setAddress(t);
+    setCity('');
+    setAddrState('');
+    setZipCode('');
+    setCountry('');
     setErrors(prev => ({ ...prev, address: false }));
   }, []);
 
@@ -129,10 +161,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   }, [telephone]);
 
   const handleAddressBlur = useCallback(() => {
-    if (address.trim() !== '' && address.trim().length < 5) {
+    if (addressDisplay.trim() !== '' && addressDisplay.trim().length < 5) {
       setErrors(prev => ({ ...prev, address: true }));
     }
-  }, [address]);
+  }, [addressDisplay]);
 
   const LocationIcon = useCallback(() => (
     <Pressable onPress={openMapModal} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -147,9 +179,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
   const mapLocation = useMemo(
     () => latitude && longitude
-      ? { lat: parseFloat(latitude), lng: parseFloat(longitude), address }
+      ? { lat: parseFloat(latitude), lng: parseFloat(longitude), address: addressDisplay }
       : undefined,
-    [latitude, longitude, address],
+    [latitude, longitude, addressDisplay],
   );
 
   const getDefaultCustomer = useCallback(() => {
@@ -181,7 +213,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     setCustomerName(defaultCustomer.name ?? '');
     setEmail(defaultCustomer.email ?? '');
     setTelephone(defaultCustomer.telephone ?? '');
-    setAddress([defaultCustomer?.address, defaultCustomer?.city, defaultCustomer?.state, defaultCustomer?.zip_code, defaultCustomer?.country].filter(Boolean).join(', '));
+    setAddress(defaultCustomer.address || '');
+    setCity(defaultCustomer.city || '');
+    setAddrState(defaultCustomer.state || '');
+    setZipCode(defaultCustomer.zip_code || '');
+    setCountry(defaultCustomer.country || '');
     setLatitude(defaultCustomer.latitude ?? '');
     setLongitude(defaultCustomer.longitude ?? '');
   }, [defaultCustomer]);
@@ -196,17 +232,23 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     >
       <KeyboardAvoidingView
         style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
+        // iOS keeps the modal fixed and lets the ScrollView inset for the
+        // keyboard (automaticallyAdjustKeyboardInsets); Android keeps avoidance.
+        behavior={Platform.OS === 'ios' ? undefined : 'translate-with-padding'}
+        onLayout={({ nativeEvent }) => {
+          const { width: w, height: h } = nativeEvent.layout;
+          setModalSize(prev => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        }}
       >
         <SafeAreaView style={styles.safeArea}>
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={StyleSheet.absoluteFillObject} />
           </TouchableWithoutFeedback>
 
-          <View style={styles.centerWrapper}>
+          <View style={[styles.centerWrapper, isLandscape && styles.centerWrapperLandscape]}>
             <View style={styles.modalCard}>
 
-              <View style={styles.header}>
+              <View style={[styles.header, isLandscape && styles.headerLandscape]}>
                 <Text style={styles.headerText(headerFontSize)}>
                   Create Customer
                 </Text>
@@ -215,7 +257,13 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 </Pressable>
               </View>
 
-              <View style={styles.body}>
+              <ScrollView
+                style={isLandscape && { maxHeight: height * (Platform.OS === 'ios' ? 0.45 : 0.55) }}
+                keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+                contentInsetAdjustmentBehavior="never"
+              >
+              <View style={[styles.body, isLandscape && styles.bodyLandscape]}>
 
                 <CustomTextInputField
                   label="Customer Name"
@@ -254,7 +302,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 <CustomTextInputField
                   label="Address"
                   errorBorder={errors.address}
-                  value={address}
+                  value={addressDisplay}
                   onChangeText={handleAddressChange}
                   onBlur={handleAddressBlur}
                   placeholder="Please enter address"
@@ -263,21 +311,22 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 />
                 {errors.address && <Text style={styles.errorMsg}>{address.trim() === '' ? 'Address is required' : 'Address must be at least 5 characters'}</Text>}
 
-                <View style={styles.footer}>
-                  <DynamicButton
-                    title="Cancel"
-                    Icon={CloseSVGIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleClose}
-                  />
-                  <DynamicButton
-                    title="Save"
-                    Icon={SaveSVGIcon}
-                    btnSizeValue={iconSizeValue}
-                    onPress={handleSave}
-                  />
-                </View>
+              </View>
+              </ScrollView>
 
+              <View style={styles.footer}>
+                <DynamicButton
+                  title="Cancel"
+                  Icon={CloseSVGIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleClose}
+                />
+                <DynamicButton
+                  title="Save"
+                  Icon={SaveSVGIcon}
+                  btnSizeValue={iconSizeValue}
+                  onPress={handleSave}
+                />
               </View>
             </View>
           </View>
@@ -307,7 +356,10 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
-    maxWidth: 480,
+    // maxWidth: 480,
+  },
+  centerWrapperLandscape: {
+    width: '70%',
   },
   modalCard: {
     borderRadius: 10,
@@ -323,7 +375,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: scale(16),
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(3),
+  },
+  headerLandscape: {
+    paddingVertical: scale(3),
   },
   headerText: (fontSize) => ({
     color: Colors.black,
@@ -332,7 +388,6 @@ const styles = StyleSheet.create({
   }),
   body: {
     paddingHorizontal: scale(12),
-    paddingBottom: 16,
   },
   errorMsg: {
     color: Colors.red,
@@ -347,6 +402,10 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 18,
+    paddingHorizontal: scale(12),
+    paddingTop: scale(6),
+    paddingBottom: scale(10),
+    backgroundColor: Colors.white,
   },
 });
+ 

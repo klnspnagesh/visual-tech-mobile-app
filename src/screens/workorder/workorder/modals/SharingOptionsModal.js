@@ -1,6 +1,7 @@
 import {
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -53,6 +54,7 @@ const SharingOptionsModal = ({ visible, close, url, item,custId }) => {
   };
 
   const handleCopyToClipboard = url => {
+    Platform.OS === 'ios' && showToast('Copied to clipboard');
     Clipboard.setString(url);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
@@ -191,13 +193,13 @@ const styles = StyleSheet.create({
   modalView: {
     backgroundColor: Colors.white,
     borderRadius: moderateScale(8),
-    padding:  scale(12),
+     padding:  moderateScale(6),
     justifyContent: 'space-around',
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: scale(6),
+    marginBottom: moderateScale(6),
   },
 
   hitSlop: {
@@ -218,7 +220,7 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: moderateScale(5),
-    padding: scale(5),
+    padding: moderateScale(5),
     fontSize:increaseFontSize(FontsValues.SMALLMEDIUM,fontSize),
   }),
   textclipStyle: {
@@ -236,8 +238,8 @@ const styles = StyleSheet.create({
   buttonsView: {
     flexDirection: 'row',
     justifyContent: 'center',
-     gap: scale(20),
-    padding: scale(10),
+    gap: moderateScale(20),
+    padding: moderateScale(10),
 
   },
 
@@ -248,7 +250,7 @@ const styles = StyleSheet.create({
     color: 'black',
   }),
       touchWrapper: {
-      padding: scale(4),
+      padding: moderateScale(4),
       borderRadius: moderateScale(8),
       justifyContent: 'center',
       alignItems: 'center',

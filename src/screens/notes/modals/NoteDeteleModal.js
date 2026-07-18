@@ -14,18 +14,30 @@ import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {generateUuidGlobal} from '../../../services/Uuid';
 import {HandleModeChange} from '../../../utils/OrientationChange';
-import {Varaitions} from '../../../utils/constants';
+import {notesTagsTypes, Varaitions} from '../../../utils/constants';
 import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { scale } from '../../../utils/Responsive';
+import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize,iconSize} = useFontSize();
     const iconSizeValue = increaseIconSize(22, iconSize);
   const orientation = HandleModeChange();
+  const [deleting, setDeleting] = React.useState(false);
   const deleteNote = async noteId => {
+    setDeleting(true);
     const uuidNo = await generateUuidGlobal();
+
+    const refType = props?.wholeNoteItem?.reference_type
+    if (refType == notesTagsTypes.work_order || refType == notesTagsTypes.work_order_workflow_step) {
+      await updateWoColumnsBasedOnNoteDelete(
+        props?.wholeNoteItem,
+        props?.wholeNoteItem?.work_order_id || props?.wholeNoteItem?.wrk_ord_nbr || props?.params?.sono
+      );
+    }
+
     const res = await deleteNoteAsync(noteId, uuidNo);
     await deleteNoteOffline(noteId);
 
@@ -34,6 +46,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
     onClose(false);
     props.props(false);
     when(noteId);
+    setDeleting(false);
   };
 
   return (
@@ -73,7 +86,7 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                       onPress={props.props}
                     />
                     <DynamicButton
-                      title={Strings.DELETE}
+                      title={deleting ? Strings.DELETING : Strings.DELETE}
                       Icon={DeleteIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => deleteNote(props?.noteId)}

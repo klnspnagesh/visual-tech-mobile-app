@@ -305,7 +305,7 @@ const showPdfFun = async (attachObj, realIndex) => {
         to: PDFCOMVIEW,
         navigation,
         params: {
-          fileName: currentItem?.attachment_name || currentItem?.filename || '',
+          fileName: currentItem?.attachment_name || currentItem?.filename || currentItem?.file_name || '',
           filePath: currentItem?.original_file_path || currentItem?.original_path_url || currentItem?.path_url,
           action: 'view',
         },
@@ -418,8 +418,28 @@ const screenWidth =
 const ANDROID_SAFE_MARGIN = Platform.OS === 'android' ? 6 : 0;
 
 const containerPadding = 8;
+
+// The attachment grid sits inside the work-order card, so the usable width is
+// the window width minus every bit of horizontal chrome around the grid — not
+// just an arbitrary padding. Ignoring this made rows overflow the card border,
+// which only became visible on wider (tablet) screens.
+//   listPageMainView: marginHorizontal 12 (both sides) + borderWidth 1.5 (both sides)
+//   woView:           paddingRight 5
+const CARD_MARGIN_HORIZONTAL = 12;
+const CARD_BORDER_WIDTH = 1.5;
+const WO_VIEW_PADDING_RIGHT = 5;
+
+// Rows are indented from the card's left edge (see rowFirst / rowWrap marginLeft).
+const rowMarginLeft = isLandscape ? 2 : containerPadding;
+
+const cardHorizontalInset =
+  CARD_MARGIN_HORIZONTAL * 2 +
+  CARD_BORDER_WIDTH * 2 +
+  WO_VIEW_PADDING_RIGHT +
+  rowMarginLeft;
+
 const totalAvailableWidth = round(
-  screenWidth - containerPadding * 2 - ANDROID_SAFE_MARGIN
+  screenWidth - cardHorizontalInset - ANDROID_SAFE_MARGIN
 );
 
 const baseIconWidth = round(
@@ -430,16 +450,23 @@ const totalAttachments = wolistImages?.data?.length || 0;
 
 const MIN_GAP = 6;
 
-let maxFit = Math.floor(totalAvailableWidth / baseIconWidth);
-maxFit = Math.max(1, maxFit);
+// Spread the leftover width as EVEN gaps *between* the icons (space-between)
+// so a full row spans edge-to-edge — the last icon sits against the right
+// border instead of leaving a big trailing gap. Dividing by (count - 1) counts
+// only the real between-icon gaps; the old (count + 1) reserved phantom
+// leading/trailing gaps we never render, so ~2 gaps of slack pooled at the end
+// of every row (very visible on phones, where a row has few columns).
+const gapForCount = count =>
+  count > 1 ? (totalAvailableWidth - count * baseIconWidth) / (count - 1) : 0;
 
-let usedWidth = maxFit * baseIconWidth;
-let dynamicGap = (totalAvailableWidth - usedWidth) / (maxFit + 1);
+let maxFit = Math.max(1, Math.floor(totalAvailableWidth / baseIconWidth));
+let dynamicGap = gapForCount(maxFit);
 
-if (dynamicGap < MIN_GAP) {
+// If the icons pack so tightly that the even gap would fall below the minimum,
+// drop one column so the remaining icons keep a comfortable gap.
+if (maxFit > 1 && dynamicGap < MIN_GAP) {
   maxFit = Math.max(1, maxFit - 1);
-  usedWidth = maxFit * baseIconWidth;
-  dynamicGap = (totalAvailableWidth - usedWidth) / (maxFit + 1);
+  dynamicGap = gapForCount(maxFit);
 }
 
 dynamicGap = Math.floor(dynamicGap);
@@ -465,6 +492,7 @@ const numRows = Math.ceil(
     const fileType = getFileCategory(it?.file_type);
     if (!fileType) return null;
     const imageSource = resolveImageSource(it, fileType);
+    const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
     return (
       <Pressable
@@ -482,7 +510,7 @@ const numRows = Math.ceil(
         <Image
           source={imageSource}
           style={styles.excelandText(iconSize)}
-          resizeMode="cover"
+          resizeMode={isSignature ? 'contain' : 'cover'}
           fadeDuration={0}
         />
         {it?._loading && (
@@ -499,7 +527,7 @@ const numRows = Math.ceil(
       <View
         style={[
           styles.rowFirst,
-          {marginLeft:orientation === Varaitions.LANDSCAPE ? 2 : 8}
+          {marginLeft: rowMarginLeft}
         ]}>
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) )}
         {remainingAttachments?.length > 0 && !showAll && (
@@ -507,7 +535,7 @@ const numRows = Math.ceil(
             onPress={() => setShowAll(true)}
             style={[
               Workorderstyles.newdotView,
-              { width: baseIconWidth, height: baseIconWidth },
+              { width: baseIconWidth, height: baseIconWidth, marginLeft: dynamicGap },
             ]}
             hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
             <Text style={styles.ellipsisText}>...</Text>
@@ -526,7 +554,7 @@ const numRows = Math.ceil(
       const isLastRow = rowIndex === numRows - 1;
  
       return (
-        <View key={rowIndex} style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+        <View key={rowIndex} style={[styles.rowWrap, { marginLeft: rowMarginLeft }]}>
           {rowItems.map((it, index) =>
             renderAttachment(it, index, globalIndex, rowItems)
           )}
@@ -552,7 +580,7 @@ const numRows = Math.ceil(
  
     {/* Up arrow on new row ONLY if last row is full */}
     {remainingAttachments?.length > 0 && remainingAttachments?.length % imagesPerRow === 0 && (
-      <View style={[styles.rowWrap, { marginLeft: containerPadding }]}>
+      <View style={[styles.rowWrap, { marginLeft: rowMarginLeft }]}>
         <Pressable
           onPress={() => setShowAll(false)}
           style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>

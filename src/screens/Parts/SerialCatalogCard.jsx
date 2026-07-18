@@ -1,7 +1,7 @@
 import React from "react";
-import { StyleSheet, View, Text, TextInput } from "react-native";
+import { StyleSheet, View, Text, TextInput, Pressable } from "react-native";
 import Colors from "../../utils/Colors";
-import { Checkbox } from "react-native-paper";
+import Icon from "react-native-vector-icons/Ionicons";
 import { scale } from "../../utils/Responsive";
 
 export default function SerialCatalogCard({
@@ -16,6 +16,8 @@ export default function SerialCatalogCard({
   costMethod,
   costErrorMsg
 }) {
+  const isChecked = checked || (costMethod === "7" && !!editCost);
+
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
       <View style={styles.row}>
@@ -24,12 +26,11 @@ export default function SerialCatalogCard({
         </View>
 
         <View style={styles.checkboxWrapper}>
-          <Checkbox
-            color={Colors.blue7}
-            uncheckedColor="#dcdcdc"
-            status={checked ? "checked" : "unchecked"}
-            onPress={onPress}
-          />
+          <Pressable onPress={onPress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+              {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+            </View>
+          </Pressable>
         </View>
       </View>
       {costMethod === "7" && (
@@ -65,7 +66,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    padding: scale(10),
+    paddingHorizontal: scale(10),
+    paddingVertical: scale(4),
   },
   title: {
     fontSize: 16,
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
     marginHorizontal: scale(8),
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical:scale(6)
+    paddingVertical: scale(3)
   },
   textInput: {
     borderWidth: 1,
@@ -98,7 +100,20 @@ const styles = StyleSheet.create({
     transform: [{ scale: 1.4 }],
     justifyContent: "center",
     alignItems: "center",
-    // marginRight: -8,
+     marginRight: 10,
+  },
+  checkboxBox: {
+    width: 18,
+    height: 18,
+    borderWidth: 1,
+    borderRadius: 2,
+    borderColor: '#dcdcdc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxBoxChecked: {
+    borderColor: Colors.blue7,
+    backgroundColor: Colors.blue7,
   },
   error:{
     color: "red",

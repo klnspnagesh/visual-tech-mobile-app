@@ -34,13 +34,22 @@ const getInitials = name =>
 import UserCircleIcon from '../../assets/Images/UserCircle.svg';
 import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import {
+  deleteNoteAsync,
+  deleteNoteOffline,
+  UpdateForDeleteNote,
+} from '../../services/NotesService';
+import { generateUuidGlobal } from '../../services/Uuid';
+import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
+import DeleteIcon from '../../assets/Images/Delete.svg';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 
 const WorkflowNoteItem = ({
   item,
   params,
   action,
   refresh,
-  lock,
   id,
   when,
   isDetailsNotes,
@@ -51,6 +60,8 @@ const WorkflowNoteItem = ({
   editNoteForStepSoftReload,
   sono,
   isEdited,
+  onReCreateNote,
+  stepItem,
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const [notesViewExpanded] = useState(true);
@@ -63,6 +74,7 @@ const WorkflowNoteItem = ({
   const [techname, settechName] = React.useState('');
   const [isNoteModalVisible, setNoteModalVisible] = React.useState(false);
   const [selectedNoteItem, setselectedNoteItem] = useState('');
+  const [showMessageModal, setShowMessageModal] = useState(false);
 
   const navigation = useNavigation();
 
@@ -100,18 +112,48 @@ const WorkflowNoteItem = ({
     setNoteModalVisible(!isNoteModalVisible);
   };
 
+  const openEditNoteModal = () => {
+    setselectedNoteItem(item);
+    setNoteModalVisible(true);
+  };
+
+  const handleNotePress = async () => {
+    openEditNoteModal();
+  };
+
+  const closeMessageModal = () => {
+    setShowMessageModal(false);
+  };
+
+  const handleDeleteAndReCreateNote = async () => {
+    const noteId = item?.note_id ?? item?.id;
+    const uuidNo = await generateUuidGlobal();
+    await removeNoteForStep?.(
+      noteId,
+      stepItem?.work_order_workflow_id,
+      stepItem?.workorder_step_id,
+    );
+    await deleteNoteAsync(noteId, uuidNo);
+    await deleteNoteOffline(noteId);
+    await UpdateForDeleteNote(noteId);
+    closeMessageModal();
+    onReCreateNote?.();
+  };
+
   const handleOpenModal = (itemId, position) => {
     setSelectedItemId(itemId);
     setIconPosition(position);
     setNotesHistoryModalVisible(true);
   };
 
-  EsLintIssue && handleOpenModal();
+  void (EsLintIssue && handleOpenModal);
 
   const handleCloseModal = item2 => {
     setSelectedItemId('');
     setNotesHistoryModalVisible(false);
   };
+
+  const extractedNote = extractNoteDescription(item?.note || item?.content)
 
   return (
     <>
@@ -123,11 +165,7 @@ const WorkflowNoteItem = ({
         <Pressable
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
-          onPress={() => {
-            const { date_created, ...newItem } = item;
-            setNoteModalVisible(!isNoteModalVisible);
-            setselectedNoteItem(item);
-          }}>
+          onPress={handleNotePress}>
           <View style={WoDetailsStyles.IconNoteView}>
             <View style={WoDetailsStyles.threeiconsView}>
               <View style={WoDetailsStyles.oneView}>
@@ -154,7 +192,7 @@ const WorkflowNoteItem = ({
                     numberOfLines={1}>
                     {item?.title ? item.title : techname}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}>
+                  <Text style={styles.itemYou}>
                     {+item?.owner === +id}
                   </Text>
                 </View>
@@ -198,21 +236,21 @@ const WorkflowNoteItem = ({
           {notesViewExpanded === true && (
             <View style={styles.custContentView}>
               <View style={WoDetailsStyles.NotesDetailMainView}>
-                {item?.content ? (
+                {extractedNote ? (
                   numberOfLinesTwo ? (
                     <Text
                       style={WoDetailsStyles.NotesDetailTextView(fontSize)}
                       numberOfLines={2}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   ) : (
                     <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                      {item?.content}
+                      {extractedNote}
                     </Text>
                   )
                 ) : (
                   <Text style={WoDetailsStyles.NotesDetailTextView(fontSize)}>
-                    {item?.note}
+                    {extractedNote}
                   </Text>
                 )}
               </View>
@@ -239,13 +277,14 @@ const WorkflowNoteItem = ({
       {noteDeleteModal && (<WorkflowNoteDeleteModal
         props={() => setNoteDeleteModal(false)}
         props3={noteDeleteModal}
-        content={item?.content || item?.note}
+        content={extractedNote}
         navigation={navigation}
         onClose={handleCloseModal}
         referenceId={item?.reference_id}
         referenceType={item?.reference_type}
         noteId={item?.note_id ? item?.note_id : item?.id}
         removeNoteForStep={removeNoteForStep}
+        wholeNoteItem={item}
       />)}
 
       {isNoteModalVisible && (<AddEditNoteNewModal
@@ -268,12 +307,28 @@ const WorkflowNoteItem = ({
         editNoteForStepSoftReload={editNoteForStepSoftReload}
         isEdited={isEdited}
       />)}
+
+      {showMessageModal && (
+        <ShowMessageModal
+          messageModalVisible={!!showMessageModal}
+          showMessage={
+            'This note is missing closing delimiter or is not properly formatted and connot be safely edited.Please recreate it or contact your administrator. Deleting it will not remove from the attached fields.'
+          }
+          multipleActions={true}
+          secondaryResponseButton={'Delete and Re-Create Note'}
+          primaryResponseButton={'Cancel'}
+          closeModal={handleDeleteAndReCreateNote}
+          handleMessageModal={closeMessageModal}
+          secondaryButtonIcon={DeleteIcon}
+          primaryButtonIcon={CloseRoundIcon}
+        />
+      )}
     </>
   );
 };
 const styles = StyleSheet.create({
   custContentView: { paddingHorizontal:2 },
-  itemYou: fontSize => ({ marginLeft: 7 }),
+  itemYou: { marginLeft: 7 },
   itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
   SelectedNote: {
     flex: 1,
@@ -281,7 +336,10 @@ const styles = StyleSheet.create({
     alignSelf: alignProps.ITEMSCENTER,
     marginTop: 2,
     width: '99%',
-    borderRadius: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    padding: 8,
   },
   imageHW: {height:30,width:30},
   mT5:{ marginTop: 5 }

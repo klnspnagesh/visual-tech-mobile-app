@@ -586,7 +586,7 @@ const customerFlex = customerCount === 0 ? 0.3 : customerCount / total;
         customerDesc: route?.params?.customerDesc,
         work_order_workflow_id: route?.params?.work_order_workflow_id || 0,
         workorder_step_id: route?.params?.workorder_step_id || 0,
-        equipObj: {...item, serial_number: ''},
+        equipObj: {...item, serial_number: '', unit_reference: 0},
         type: 'Edit',
         refreshnewEquipment: refreshnewEquipment,
         screen: 'Duplicate_Equipment',
@@ -819,11 +819,11 @@ const RenderCustomerEquipment = () => {
       <View style={styles.currentCustomerView(orientation)}>
        {pageName !== ADD_WORKFLOW_PAGE && (
         <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
-          <RenderCurrentEquipment />
+          {RenderCurrentEquipment()}
         </View>
         )}
         <View style={styles.flexContainer(orientation)}>
-          <RenderCustomerEquipment />
+          {RenderCustomerEquipment()}
         </View>
       </View>
       {messageModalVisible && (<ShowMessageModal

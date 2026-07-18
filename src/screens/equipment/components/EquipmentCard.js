@@ -72,7 +72,7 @@ import { getFileCategory, isAudio, isDoc, isImage, isPdf, isText, isVideo } from
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import DynamicTagRow from '../../../components/DynamicTagRow';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
-import { deleteWorkflowEquipFun } from '../workflows/workflowEquipUtils';
+import { deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../workflows/workflowEquipUtils';
 import Environment from '../../../config/Environment';
 import { resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
@@ -84,6 +84,7 @@ import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const EMPTY_TAGS = [];
 
@@ -559,6 +560,9 @@ const EquipmentCard = ({
           route,
         });
       }
+
+      const sono = eqpDeleteItem?.work_order_id || route?.params?.sono;
+      await uncheckCreateEquipmentStep(wowfId, sono, route?.params?.assignmentId, workflowSteps);
       // DB DELETE
       await deleteEquipmentByIdLocal(
         String(eqpDeleteItem?.equipment_id),
@@ -791,6 +795,37 @@ const handleEquipNav = () => {
     });
   };
 
+
+  const openWorkflowEquipmentWithGate = useCallback(async () => {
+    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
+      await gateStepAction({
+        // specificStep: stepData,
+        sono: woId || route?.params?.sono,
+        assignmentId: route?.params?.assignmentId,
+        workflowId: workorderworkflowid,
+        onProceed: () => handleEquipNav(),
+      });
+    } else {
+      handleEquipNav();
+    }
+  }, []);
+
+  const deleteWfEquipmentWithGate = useCallback(async (item) => {
+    if ((woId || route?.params?.sono) && route?.params?.assignmentId && workorderworkflowid) {
+      await gateStepAction({
+        // specificStep: stepData,
+        sono: woId || route?.params?.sono,
+        assignmentId: route?.params?.assignmentId,
+        workflowId: workorderworkflowid,
+        onProceed: () => HandleEqpDelModal(item),
+      });
+    } else {
+      HandleEqpDelModal(item);
+    }
+  }, []);
+
+  
+
   const closeShowMessageModal = () => {
     setMessageModalVisible(false);
     setShowMessage('');
@@ -882,16 +917,16 @@ const goToEquipLink = async () => {
 };
   return (
     <>
-    <View style={EquipmentStyles.equipViewDetails}
-        testID={equipment_test_ids.equipment_card}
-        accessible={true}
-        accessibilityLabel={equipment_test_ids.equipment_card}>
+    <View style={EquipmentStyles.equipViewDetails}>
       <Pressable
+        testID={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
+        accessible={true}
+        accessibilityLabel={pageName === 'Customer' ? equipment_test_ids.cust_equipment_card : equipment_test_ids.equipment_card}
         style={{ paddingHorizontal:scale(6), alignSelf: 'center' }}
-        onPress={handleEquipNav}
+        onPress={openWorkflowEquipmentWithGate}
         onLongPress={() => {
           if (pageName !== 'Customer') {
-            HandleEqpDelModal(item);
+            deleteWfEquipmentWithGate(item);
           }
         }}
       // }}
@@ -937,7 +972,12 @@ const goToEquipLink = async () => {
       
                 <View style={EquipmentStyles.memoView}>
                   {currentMode !== 'production' &&
-                 <Pressable onPress={handleEquipInfoPress} style ={styles.touchWrapper}>
+                 <Pressable 
+                      testID={equipment_test_ids.equipment_info_icon}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_info_icon}
+                 onPress={handleEquipInfoPress} 
+                 style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
                       height={iconSizeValue}
@@ -947,12 +987,11 @@ const goToEquipLink = async () => {
 }
              </View>
                      {isInMemoryBoard ? (
-                <View style={EquipmentStyles.memoView} 
-                testID={equipment_test_ids.equipment_add_to_memory_board_blue}
-                 accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
-                >
+                <View style={EquipmentStyles.memoView}>
                   <Pressable
+                    testID={equipment_test_ids.equipment_add_to_memory_board_blue}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board_blue}
                     onPress={() => {
                       setMemoryBoardPreview(!MemoryBoardPreview);
                       setSelectedItem({ ...item, type: 'EQUIPMENT' });
@@ -966,9 +1005,10 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable  testID={equipment_test_ids.equipment_memory_board}
+                <Pressable  
+                 testID={equipment_test_ids.equipment_add_to_memory_board}
                  accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_memory_board} 
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board} 
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}

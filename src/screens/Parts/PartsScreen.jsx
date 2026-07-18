@@ -1,13 +1,14 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
   View,
   Animated,
   Easing,
+  Pressable,
+  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import Search from '../workorder/search/Search';
 import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import {
@@ -17,25 +18,97 @@ import {
   JustifyContentProps,
   SearchDimensions,
 } from '../../utils/Values';
+import { parts_test_ids } from '../../utils/AutomationTestId';
 import DynamicScreenHeader from '../../components/DynamicScreenHeader';
 import { getPartsDataAync } from '../../services/PartsService';
 import PartsFilterModal from '../../Models/PartsFilterModal';
 import { notesTagsTypes } from '../../utils/constants';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import usePartsStore from '../../store/PartsStore';
 import PartsList from './PartsList';
+import PartsSearch from './PartsSearch';
+
+const TRACK_WIDTH = 48;
+const TRACK_HEIGHT = 28;
+const THUMB_SIZE = 22;
+const THUMB_MARGIN = 3;
+
+const ToggleSwitch = ({ value, onValueChange, testID }) => {
+  const translateX = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN)).current;
+  const colorAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.spring(translateX, {
+        toValue: value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN,
+        useNativeDriver: true,
+        bounciness: 4,
+      }),
+      Animated.timing(colorAnim, {
+        toValue: value ? 1 : 0,
+        duration: 200,
+        useNativeDriver: false,
+      }),
+    ]).start();
+  }, [value]);
+
+  const trackColor = colorAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['#D1D1D6', Colors.blue7],
+  });
+
+  return (
+    <Pressable
+      testID={testID}
+      accessible={true}
+      accessibilityLabel={testID}
+      onPress={() => onValueChange?.(!value)}
+      hitSlop={8}
+    >
+      <Animated.View style={[toggleStyles.track, { backgroundColor: trackColor }]}>
+        <Animated.View style={[toggleStyles.thumb, { transform: [{ translateX }] }]} />
+      </Animated.View>
+    </Pressable>
+  );
+};
+
+const toggleStyles = StyleSheet.create({
+  track: {
+    width: TRACK_WIDTH,
+    height: TRACK_HEIGHT,
+    borderRadius: TRACK_HEIGHT / 2,
+    justifyContent: 'center',
+  },
+  thumb: {
+    position: 'absolute',
+    width: THUMB_SIZE,
+    height: THUMB_SIZE,
+    borderRadius: THUMB_SIZE / 2,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
+});
 
 const PartsScreen = ({ navigation, route }) => {
-  const { handleBulkDataCartCounter, cartCounter, partSerialChecksApiData } = useTabData();
+  const { partsViewMode, setPartsViewMode } = usePartsStore();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [filterModal, setfilterModal] = useState(false);
   const [disableSave, setDisableSave] = useState(false);
+  const [warehouseChecked, setWarehouseChecked] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-const [hasSearched, setHasSearched] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState('');
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false); 
+  const viewMode = partsViewMode;
+  const setViewMode = setPartsViewMode;
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
@@ -70,14 +143,14 @@ const [hasSearched, setHasSearched] = useState(false);
         isChange: false,
         costMethod: item.cost_method || '',
       };
+      }
       return acc;
-    }
     }, {});
     // handleBulkDataCartCounter({ type: 'BULK_DATA', data: bulkCart });
   };
 
   // ✅ updated with pagination
-  const getPartsList = async (searchText = '', pageNo = 1) => {
+  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false) => {
     if (!searchText || searchText.trim().length === 0) return;
 
     const PartsObj = {
@@ -85,6 +158,7 @@ const [hasSearched, setHasSearched] = useState(false);
       wono: route?.params?.sono,
       reference_id: route?.params?.sono,
       reference_type: notesTagsTypes.work_order,
+      warehouseList,
     };
 
     try {
@@ -92,8 +166,8 @@ const [hasSearched, setHasSearched] = useState(false);
       if (pageNo === 1) startRotation();
 
       const res = await getPartsDataAync(PartsObj, pageNo, 20);
-
-      const filteredArray = res?.filter(
+      Keyboard.dismiss();
+      const filteredArray = (res ?? []).filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
           item.manufacturer_description?.trim() !== '',
@@ -121,21 +195,23 @@ const [hasSearched, setHasSearched] = useState(false);
     }
   };
 
-  const handleCartResponse = (res) => {
-    if (res?.length > 0) {
-      
-      setFilteredData(res);
-      prepopulateCart(res);
 
-    } else {
-      setFilteredData([]);
-      handleBulkDataCartCounter({ type: 'RESET_CART' });
+  const handleWarehouseToggle = useCallback(async () => {
+    const newChecked = !warehouseChecked;
+    setWarehouseChecked(newChecked);
+    if (!search || search.trim().length === 0) {
+      setSearchError('Please enter a search value');
+      return;
     }
-  };
-
+    setSearchError('');
+    setPage(1);
+    setHasMore(true);
+    await getPartsList(search, 1, newChecked);
+  }, [warehouseChecked, search]);
 
 const searchFilterFunction = useCallback((text) => {
   setSearch(text);
+  setSearchError('');
 
   if (debounceRef.current) {
     clearTimeout(debounceRef.current);
@@ -157,29 +233,29 @@ const searchFilterFunction = useCallback((text) => {
       setPage(1);
       setHasMore(true);
 
-      await getPartsList(text, 1);
+      await getPartsList(text, 1, warehouseChecked);
 
       setIsSearching(false);
       setHasSearched(true);
     }, 1000);
 
-  }, []);
+  }, [warehouseChecked]);
 
-  const handleBarcodeScanned = async (barcode) => {
+  const handleBarcodeScanned = useCallback(async (barcode) => {
     setPage(1);
     setHasMore(true);
-    getPartsList(barcode, 1);
+    getPartsList(barcode, 1, warehouseChecked);
     setSearch(barcode);
-  };
+  }, [warehouseChecked]);
 
   // ✅ load more
-const loadMore = () => {
-  if (Loading || loadingMore || !hasMore) return;
+  const loadMore = useCallback(() => {
+    if (Loading || loadingMore || !hasMore) return;
 
-  const nextPage = page + 1;
-  setPage(nextPage);
-  getPartsList(search, nextPage);
-};
+    const nextPage = page + 1;
+    setPage(nextPage);
+    getPartsList(search, nextPage, warehouseChecked);
+  }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -194,35 +270,51 @@ const loadMore = () => {
         headerTitle={'Parts Catalog'}
         onBarcodeScanned={handleBarcodeScanned}
         disableSave={disableSave}
+        warehouseChecked={warehouseChecked}
+        onWarehouseToggle={() => setWarehouseChecked(prev => !prev)}
       />
-      <View style={styles.searchView}>
-        <Search
-          onChangeText={searchFilterFunction}
-          value={search}
-          placeholder={Strings.CatalogSearch}
-          borderWidth={1}
-          borderColor={Colors.gray4}
-          elevation={5}
-          width={'100%'}
-          height={SearchDimensions.HEIGHT}
-          backgroundColor={Colors.white}
-          inputStyle={styles.containerStyle}
-          borderBottomWidth={4}
-          borderBottomColor={Colors.shadowColor}
-          isIconVisible={true}
-        />
+      <View style={styles.searchWrapper}>
+        <View style={styles.searchView}>
+          <PartsSearch
+            onChangeText={searchFilterFunction}
+            value={search}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+          />
+        </View>
       </View>
+
+      {searchError ? (
+        <Text style={styles.searchErrorText}>{searchError}</Text>
+      ) : null}
+
+      {searchFocused && (
+        <View style={styles.warehouseRow}>
+          <View style={styles.warehouseBox}>
+            <Icon name="business-outline" size={18} color={Colors.black} />
+            <Text style={styles.checkboxLabel}>Warehouse</Text>
+            <ToggleSwitch
+              value={warehouseChecked}
+              onValueChange={handleWarehouseToggle}
+              testID={parts_test_ids.parts_warehouse_toggle}
+            />
+          </View>
+        </View>
+      )}
 
       <View style={styles.listWrapper}>
         <PartsList
         data={filteredData}
         setFilteredData={setFilteredData}
-        screenName={"screenName"}
+        screenName={"Parts"}
         setDisableSave={setDisableSave}
         isSearching={isSearching}
   hasSearched={hasSearched}
           loadMore={loadMore}        
           loadingMore={loadingMore} 
+            viewMode={viewMode}
         />
         {Loading && (
           <View style={[StyleSheet.absoluteFillObject, styles.loaderContainer]}>
@@ -236,8 +328,8 @@ const loadMore = () => {
 
       {filterModal && (
         <PartsFilterModal
-          filterModal={filterModal}
-          setfilterModal={setfilterModal}
+          visible={filterModal}
+          onClose={() => setfilterModal(false)}
         />
       )}
     </View>
@@ -269,10 +361,45 @@ const styles = StyleSheet.create({
     color: Colors.gray1,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
+  searchWrapper: {},
   searchView: {
     marginTop: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    paddingHorizontal: 7,
+    paddingHorizontal: 10,
+  },
+  warehouseRow: {
+    alignItems: 'flex-end',
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+  },
+  warehouseBox: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    backgroundColor: Colors.white,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 3,
+  },
+  searchErrorText: {
+    color: Colors.red,
+    fontSize: 12,
+    paddingHorizontal: 10,
+    marginTop: -2,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    textAlign: 'center',
+  },
+  checkboxLabel: {
+    fontSize: 14,
+    color: Colors.black,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
   contantStyle: {
     marginTop: 10,

@@ -58,7 +58,7 @@ export const insertWorkFlowlistFn = async (workflows) => {
       );
     },
     error => console.error('❌ Batch UPSERT work_Flows failed:', error.message),
-    () => console.log('✅ Batch UPSERT work_Flows completed successfully')
+    () => {}
   );
 };
 
@@ -456,15 +456,15 @@ export const getAttachCountBasedOnReferenceId = (reference_id) => {
 export const deleteRecentViewOnWorkorderWFById =async (reference_id)=>{
     try {
       return await new Promise((resolve, reject) => {
-        db.transaction(tx => {  
+        db.transaction(tx => {
                 tx.executeSql(
-                  `DELETE FROM recent_view 
+                  `DELETE FROM recent_view
                    WHERE reference_id = ?`,
                   [reference_id],
                   () => resolve(true),
                   (_, error) => reject(error),
                 );
-  
+
                  },
             (_, error) => reject(error),
           );
@@ -473,3 +473,16 @@ export const deleteRecentViewOnWorkorderWFById =async (reference_id)=>{
       throw error;
     }
 }
+
+export const clearWorkflowEquipmentId = (wfId) => {
+  return new Promise((resolve) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE work_order_workflow SET equipment_id = '' WHERE work_order_workflow_id = ?`,
+        [MathTruncStringHandler(wfId)],
+        () => resolve(),
+        (_, error) => { console.error('clearWorkflowEquipmentId error', error); resolve(); },
+      );
+    });
+  });
+};

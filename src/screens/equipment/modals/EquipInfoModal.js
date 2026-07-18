@@ -11,7 +11,6 @@ import {
 import { alignProps, FontsFamily, FontsValues, increaseIconSize, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Colors from '../../../utils/Colors';
-import { HandleModeChange } from '../../../utils/OrientationChange';
 import DynamicButton from '../../../components/DynamicButton';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
@@ -32,10 +31,11 @@ const EquipInfoModal = ({
   handlecloseModal,
   handleModal,
   equipmentData,
-  handleEquipNav
-}) => {   
+  handleEquipNav,
+  hideOpenButton = false,
+}) => {
   const { width, height } = useWindowDimensions();
-  const orientation = HandleModeChange();
+  const isLandscape = width > height;
   const { iconSize } = useFontSize();
   const btnSizeValue = increaseIconSize(20, iconSize);
   const [user, setUser] = useState('');
@@ -48,18 +48,18 @@ const EquipInfoModal = ({
   }, []);
 
   const modalWidth = useMemo(() => {
-    if (orientation === 'LANDSCAPE') {
+    if (isLandscape) {
       return isTablet() ? width * 0.6 : width * 0.65;
     }
     return width * 0.95;
-  }, [orientation, width]);
+  }, [isLandscape, width]);
 
 const modalHeight = useMemo(() => {
-  if (orientation === 'LANDSCAPE') {
+  if (isLandscape) {
     return height * 0.8;
   }
   return height * 0.45;
-}, [orientation, height]);
+}, [isLandscape, height]);
 
   const rows = useMemo(() => {
     return [
@@ -190,20 +190,22 @@ const modalHeight = useMemo(() => {
             {/* FOOTER */}
             <View style={styles.footer}>
               <DynamicButton
-                title={'Cancel'}
+                title={'Close'}
                 Icon={CloseMainIcon}
                 btnSizeValue={btnSizeValue}
                 onPress={handlecloseModal}
                 style={{ container: styles.btn, text: styles.btnText }}
               />
 
-              <DynamicButton
-                title="Open"
-                Icon={EqptIcon}
-                btnSizeValue={btnSizeValue}
-                onPress={handleEquipNav}
-                style={{ container: styles.btn, text: styles.btnText }}
-              />
+              {!hideOpenButton && (
+                <DynamicButton
+                  title="Open"
+                  Icon={EqptIcon}
+                  btnSizeValue={btnSizeValue}
+                  onPress={handleEquipNav}
+                  style={{ container: styles.btn, text: styles.btnText }}
+                />
+              )}
             </View>
 
           </View>

@@ -49,8 +49,10 @@ import {
 } from '../services/AuthService';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
 import { fetchOpenWoList } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { syncAttachmentsForCustomers } from '../services/AttachmentServices';
+import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '../services/AttachmentServices';
+import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -125,8 +127,17 @@ const BottomtabsNavigation = ({navigation, _route}) => {
         socketData = await SocketChangesFunction(dataBatch);
       }
       socketData && (await saveFlagForSocketRender({flag: true, data}));
-    } else if (data?.[0]?.tableName === 'time_sheet') {
-     await upsertTimeSheet(data?.[0]?.objects?.[0]);
+    } else if (data?.[0]?.tableName === 'timesheet' || data?.[0]?.tableName === 'activity_line') {
+      const socketBatch = data?.[0];
+      const tableName = socketBatch?.tableName;
+      const objects = socketBatch?.objects || [];
+
+      // Process each object in the batch
+      for (const obj of objects) {
+        await upsertTimeSheet({
+          [tableName]: obj, // Wrap in the expected structure
+        });
+      }
       await saveFlagForSocketRender({flag: true, data});
     } else {
       await SocketChangesFunction(data, saveFlagForSocketRender);
@@ -209,6 +220,10 @@ if (!beforeLockTime) {
             }],
           });
           await syncAttachmentsForCustomers(res?.data);
+          try {
+            const stepList = await getWorkflowStepsWithAttachments();
+            processStepInstructionAttachments(stepList);
+          } catch {}
           await fetchOpenWoList();
         }
       } catch (error) {
@@ -313,6 +328,9 @@ if (!beforeLockTime) {
             tabBarButton: props => (
               <Pressable
                 {...props}
+                  testID={reusable_component_test_ids.bottomtab_media_center}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.bottomtab_media_center}
                 onPress={() => {
                   SubNavigation({
                     to: BOTTOM_TAB_NAVIGATION,

@@ -10,10 +10,13 @@ import {
   Keyboard,
   Text,
   Pressable,
+  FlatList,
+  ScrollView,
   useWindowDimensions
 } from 'react-native';
 import {
   Mediacenter_values,
+  NOTES,
   Varaitions,
   notesTagsTypes,
 } from '../../utils/constants';
@@ -36,7 +39,7 @@ import {useFontSize} from '../../components/FontSizeContext';
 import {
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
-import {addWorkFlowNotesAsync} from '../../services/NotesService';
+import {addWorkFlowNotesAsync, getAllNotesTypesFromLocalDb, getNotesTypes, getSelectedNoteTypeFromDb} from '../../services/NotesService';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -48,9 +51,11 @@ import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import DynamicButton from '../../components/DynamicButton';
 import { notes_test_ids } from '../../utils/AutomationTestId';
+import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const AddEditNoteNewModal = React.memo(({
   NoteModalVisible,
@@ -92,9 +97,32 @@ const AddEditNoteNewModal = React.memo(({
   const [openModal, setOpenModal] = useState(NoteModalVisible)
   const [showMessage, setShowMessage] = useState('');
   const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [selectedTypeValue, setSelectedTypeValue] = useState("");
+  const [existedNoteType, setExistedNoteType] = useState("");
+
+  const {
+    noteTypeList,
+  } = useNoteTypeList();
+  const [stampVisibility, setStampVisibility] = useState({
+    techCode: true,
+    name: true,
+    date: true,
+    time: true,
+  });
+
+  const toggleStamp = key =>
+    setStampVisibility(prev => ({...prev, [key]: !prev[key]}));
+
+  const stampToggles = [
+    {key: 'techCode', label: 'Tech Code'},
+    {key: 'name', label: 'Name'},
+    {key: 'date', label: 'Date'},
+    {key: 'time', label: 'Time'},
+  ];
 
 
-
+  const insets = useSafeAreaInsets();
   const {width, height} = useWindowDimensions()
   const orientation = HandleModeChange();
   const uuid = Uuid();
@@ -127,10 +155,13 @@ const AddEditNoteNewModal = React.memo(({
 
   useEffect(() => {
     getWorkOrdersDetails();
-    setDiscription(flag ? '' : item?.content || item?.note);
+    setDiscription(flag ? '' : extractNoteDescription(item?.content || item?.note));
+    if (!flag && isEdited) {
+      setStampVisibility(parseStampVisibility(item?.content || item?.note));
+    }
     setTitle(item?.title ? item?.title : '');
+    getSelectedNoteType();
     setNoteCannotBeSavedModal(false);
-
     if (!isConnected) {
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
     }
@@ -140,13 +171,105 @@ const AddEditNoteNewModal = React.memo(({
   useEffect(() => {
     if (isConnected && item !== undefined) {
       setNoteId(item?.note_id ? item?.note_id : item?.id ? item?.id : 0);
-      setDiscription(item?.content ? item?.content : item?.note);
+      setDiscription(extractNoteDescription(item?.content ? item?.content : item?.note));
     }
   }, []);
 
+  const getSelectedNoteType = async () => {
+    if (item?.note && item?.type) {
+      setSelectedTypeValue(item?.type || '')
+    } else {
+      const storedType = await getSelectedNoteTypeFromDb(item?.note_id || item?.id, item?.reference_id);
+      setSelectedTypeValue(storedType?.type || '')
+      setExistedNoteType(storedType?.type || '');
+    }
+  }
+
+  const buildEnabledStampParts = () => {
+    const now = new Date();
+    return [
+      {key: 'techCode', text: useLoginDetailsStore.getState()?.[Strings.TECH_ID]},
+      {key: 'name', text: useLoginDetailsStore.getState()?.[Strings.TECH_NAME]},
+      {
+        key: 'date',
+        text: now.toLocaleDateString('en-US', {
+          month: '2-digit',
+          day: '2-digit',
+          year: 'numeric',
+        }), // 06/08/2026
+      },
+      {
+        key: 'time',
+        text: now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+        }), // 10:56 AM
+      },
+    ]
+      .filter(part => stampVisibility[part.key])
+      .map(part => part.text);
+  };
+
+  // Looks at a saved stamped note and decides which toggles were on when it was saved,
+  // so re-opening it for editing restores the same Tech Code / Name / Date / Time state.
+  const parseStampVisibility = (raw) => {
+    const result = { techCode: false, name: false, date: false, time: false };
+    if (!raw) return result;
+
+    // handles both ["Descfirst" | 99 | SCOTT HEIER] and "Descfirst" | 99 | SCOTT HEIER
+    const cleaned = raw.trim().replace(/^\[/, '').replace(/\]$/, '');
+
+    const match = cleaned.match(
+      /^\d+\s+'[^']*'\s*\|([\s\S]*)$|^'[^']*'\s*\|([\s\S]*)$|^\d+\s+"[^"]*"\s*\|([\s\S]*)$|^"[^"]*"\s*\|([\s\S]*)$/
+    );
+    if (!match) return result;
+
+    const afterNote = match[1] || match[2] || match[3] || match[4] || '';
+    const parts = afterNote.split('|').map(p => p.trim()).filter(Boolean);
+
+    const dateRe = /^\d{1,2}\/\d{1,2}\/\d{4}$/;
+    const timeRe = /^\d{1,2}:\d{2}\s*(AM|PM)$/i;
+    const techId = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID] ?? '');
+    const techName = String(useLoginDetailsStore.getState()?.[Strings.TECH_NAME] ?? '');
+
+    const leftovers = [];
+    parts.forEach(p => {
+      if (timeRe.test(p)) result.time = true;
+      else if (dateRe.test(p)) result.date = true;
+      else leftovers.push(p);
+    });
+
+    leftovers.forEach((p, index) => {
+      if (techId && p === techId) result.techCode = true;
+      else if (techName && p === techName) result.name = true;
+      else if (index === 0) result.techCode = true;
+      else result.name = true;
+    });
+
+    return result;
+  };
+
+  const completeDescriptionWithDateAndTime = (text) => {
+    const stampParts = buildEnabledStampParts();
+
+    // No stamp items enabled → just keep the description as-is
+    if (stampParts.length === 0) {
+      return text;
+    }
+
+    return `["${text}" | ${stampParts.join(' | ')}]`;
+    // → [Description Wo comment ABAR | Alan Bargerstock | 06/08/2026 | 10:56 AM]
+  };
+
   const addEditNoteFun = async () => {
     if (isAddWorkflowNotes) {
-      handleinstantNotePush(discription);
+      const trimmed = discription?.trim();
+      if (!trimmed) {
+        Alert.alert('Description should not be empty.');
+        return;
+      }
+      handleinstantNotePush(trimmed);
       return
     };
     try {
@@ -168,8 +291,9 @@ const AddEditNoteNewModal = React.memo(({
           let res;
           if (isConnected && (flag || isEdited)) {
             const requestBody = {
-              content: discription,
+              content: (isCustomerNotes === true || !selectedTypeValue) ? discription : completeDescriptionWithDateAndTime(discription),
               title: '',
+              type: selectedTypeValue,
             };
             const response = await addWorkFlowNotesAsync(
               item?.uuid_id,
@@ -202,7 +326,7 @@ const AddEditNoteNewModal = React.memo(({
               data: {
                 note: {
                   id: data?.notesResponse?.note_id,
-                  type: '',
+                  type: data?.notesResponse?.type || '',
                   note: data?.notesResponse?.note,
                   title: data?.notesResponse?.title,
                   reference_type: data?.notesResponse?.reference_type,
@@ -223,9 +347,10 @@ const AddEditNoteNewModal = React.memo(({
             if (discription !== item?.content) {
               const uuidNo = await generateUuidGlobal();
               const requestBody = {
-                content: discription,
+                content: (isCustomerNotes === true || !selectedTypeValue) ? discription : completeDescriptionWithDateAndTime(discription),
                 title: title,
                 technician: user,
+                type: selectedTypeValue, 
               };
 
               const offlineData = await addWorkFlowNotesAsync(
@@ -259,7 +384,7 @@ const AddEditNoteNewModal = React.memo(({
                 data: {
                   note: {
                     id: offlineData?.data?.notesResponse?.note_id,
-                    type: '',
+                    type: offlineData?.data?.notesResponse?.type || '',
                     note: offlineData?.data?.notesResponse?.note,
                     title: offlineData?.data?.notesResponse?.title,
                     reference_type:
@@ -334,31 +459,7 @@ const AddEditNoteNewModal = React.memo(({
               handleNoteModal();
             }
           } else {
-            if (res?.success) {
-              setDiscription('');
-              setTitle('');
-              handleNoteModal();
-              navBack
-                ? SubNavigation({
-                    navigation: navigation.goBack(),
-                  })
-                : SubNavigation({
-                    to: NOTES,
-                    params: {
-                      sono: sono,
-                      custNo: custNo,
-                      customerName: customerName,
-                      action: Strings.WORKORDERNOTE,
-                      work_order_workflow_id: work_order_workflow_id,
-                      workorder_step_id: workorder_step_id,
-                      selectedNoteId: flag ? res?.data?.note?.id : item?.id,
-                      navigateTwoStop: navigateTwoStop,
-                      custnotes: false,
-                    },
 
-                  navigation: navigation,
-                });
-          }
         }
       } catch (err) {}
     } else {
@@ -398,8 +499,9 @@ const AddEditNoteNewModal = React.memo(({
 
     if (!error) {
       const requestBody = {
-        content: discription,
+        content: selectedTypeValue ? completeDescriptionWithDateAndTime(discription) : discription,
         title: name,
+        type: selectedTypeValue,
         technician: user,
       };
       setNoteLoading(true);
@@ -488,8 +590,9 @@ const AddEditNoteNewModal = React.memo(({
 
     if (!error) {
       const requestBody = {
-        content: discription,
+        content: selectedTypeValue ? completeDescriptionWithDateAndTime(discription) : discription,
         title: name,
+        type: selectedTypeValue,
         technician: user,
       };
 
@@ -592,6 +695,8 @@ const AddEditNoteNewModal = React.memo(({
   }, [openModal]);
 
 
+  const buildStampPreview = () => buildEnabledStampParts().join('  |  ');
+
  const aiHandler = async () => {
     try {
        Keyboard.dismiss();
@@ -610,6 +715,21 @@ const AddEditNoteNewModal = React.memo(({
   };
              
  
+  // On iOS landscape the modal is short and the keyboard clips the action buttons,
+  // so wrap the content in a ScrollView. Portrait/Android keep the original layout.
+  const isScrollWrapper =
+    Platform.OS === 'ios' && orientation === Varaitions.LANDSCAPE;
+  const ContentWrapper = isScrollWrapper ? ScrollView : React.Fragment;
+  const contentWrapperProps = isScrollWrapper
+    ? {
+        style: {flex: 1},
+        contentContainerStyle: {flexGrow: 1, flexDirection: 'column'},
+        keyboardShouldPersistTaps: 'handled',
+        showsVerticalScrollIndicator: false,
+        nestedScrollEnabled: true,
+      }
+    : {};
+
   return (
     <Modal
       animationType={Strings.FADE}
@@ -620,7 +740,7 @@ const AddEditNoteNewModal = React.memo(({
       visible={openModal}
       style={{ flex: 1 }}>
       <KeyboardAvoidingView
-        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)" }}
+        style={{ flex: 1, backgroundColor:"rgba(0, 0, 0, 0.6)", paddingTop: insets.top }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
       >
         <View style={styles.modalOverlay}>
@@ -633,6 +753,7 @@ const AddEditNoteNewModal = React.memo(({
               height
             )}
             pointerEvents={noteLoading || aiLoading ? 'none' : 'auto'}>
+            <ContentWrapper {...contentWrapperProps}>
             <View style={styles.settingstxtView}>
               <CustomText
                 txtStyle={styles.headertext(fontSize)}
@@ -649,8 +770,86 @@ const AddEditNoteNewModal = React.memo(({
 
                 </View>
 
+              {isDetailsNotes && (
+                <View style={styles.dropdownWrapper}>
+                  
+                  <Pressable
+                    style={styles.dropdownTrigger}
+                    disabled={isEdited && (Boolean(item?.type) || Boolean(existedNoteType))}
+                    onPress={() => setDropdownOpen(prev => !prev)}>
+                    <CustomText
+                      txtStyle={styles.dropdownTriggerText(fontSize)}
+                      text={selectedTypeValue || 'Please select type'}
+                    />
+                    <CustomText
+                      txtStyle={styles.dropdownTriggerText(fontSize)}
+                      text={dropdownOpen ? '▲' : '▼'}
+                    />
+                  </Pressable>
+
+                  {dropdownOpen && (
+                    <FlatList
+                      style={styles.dropdownList}
+                      data={noteTypeList}
+                      keyExtractor={(option, index) =>
+                        String(option?.id ?? index)
+                      }
+                      nestedScrollEnabled={true}
+                      keyboardShouldPersistTaps="handled"
+                      renderItem={({item: option, index}) => (
+                        <Pressable
+                          style={[
+                            styles.dropdownItem,
+                            index === noteTypeList.length - 1 && {
+                              borderBottomWidth: 0,
+                            },
+                          ]}
+                          onPress={() => {
+                            setSelectedTypeValue(option);
+                            setDropdownOpen(false);
+                          }}>
+                          <CustomText
+                            txtStyle={styles.dropdownItemText(fontSize)}
+                            text={option || ""}
+                          />
+                        </Pressable>
+                      )}
+                    />
+                  )}
+                </View>
+              )}
+
+
+            {selectedTypeValue && (
+              <View style={styles.stampToggleRow}>
+                {stampToggles.map(({ key, label }) => {
+                  const enabled = stampVisibility[key];
+                  return (
+                    <Pressable
+                      key={key}
+                      onPress={() => toggleStamp(key)}
+                      style={[
+                        styles.stampToggleButton,
+                        enabled && styles.stampToggleButtonActive,
+                      ]}>
+                      <CustomText
+                        txtStyle={[
+                          styles.stampToggleText(fontSize),
+                          enabled && styles.stampToggleTextActive,
+                        ]}
+                        text={label}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+
                 <View style={[ styles.memorycontainer,
-                    {minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 0},
+                    {
+                      minHeight: orientation === Varaitions.LANDSCAPE ? 40 : 60,
+                      flex: 1,
+                    },
                   ]}>
                   <TextInput
                     multiline
@@ -669,6 +868,14 @@ const AddEditNoteNewModal = React.memo(({
                     ref={noteRef}
                   />
                 </View>
+
+            {selectedTypeValue && (
+              <View style={{flexDirection: 'row',alignItems: 'center',justifyContent: 'flex-end', paddingHorizontal: 10}}>
+              <Text style={{fontSize: 12}}>
+                {buildStampPreview()}
+              </Text>
+            </View>
+          )}
 
 
             <View style={styles.buttons}>
@@ -697,6 +904,7 @@ const AddEditNoteNewModal = React.memo(({
                 }
               />
             </View>
+            </ContentWrapper>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -755,19 +963,24 @@ const styles = StyleSheet.create({
     const actualHeight = isLandscape ? Math.min(screenWidth, screenHeight) : Math.max(screenWidth, screenHeight);
     const actualWidth = isLandscape ? Math.max(screenWidth, screenHeight) : Math.min(screenWidth, screenHeight);
 
-    const MAX_MODAL_HEIGHT = actualHeight * 0.8;
-    const BASE_MODAL_PADDING = 165;
+    const MAX_MODAL_HEIGHT = isLandscape ? actualHeight * 0.75 : actualHeight * 0.85;
+    // Accounts for header, type dropdown, stamp-toggle row, preview row and action buttons
+    const BASE_MODAL_PADDING = 225;
+    // Floor matching the input container's minHeight so the modal always reserves
+    // room for the input + buttons even when the typed content is short
+    const MIN_INPUT_HEIGHT = isLandscape ? 40 : 250;
+    const effectiveInputHeight = Math.max(inputHeight, MIN_INPUT_HEIGHT);
     const modalWidth = isLandscape ? actualWidth * 0.80 : actualWidth * 0.95;
 
     let dynamicHeight;
     if (keyboardVisible) {
       dynamicHeight = isLandscape && Platform.OS === 'ios'
-        ? actualHeight * 0.55
-        : actualHeight * 0.32;
+        ? actualHeight * 0.45
+        : actualHeight * 0.50;
     } else {
       dynamicHeight = isLandscape
-        ? Math.min(inputHeight + BASE_MODAL_PADDING, actualHeight * 0.65)
-        : Math.min(inputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
+        ? Math.min(effectiveInputHeight + BASE_MODAL_PADDING, actualHeight * 0.75)
+        : Math.min(effectiveInputHeight + BASE_MODAL_PADDING, MAX_MODAL_HEIGHT);
     }
 
     return {
@@ -788,6 +1001,36 @@ const styles = StyleSheet.create({
     alignItems: alignProps.ITEMSCENTER,
   },
 
+  stampToggleRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    gap: 8,
+    marginTop: 8,
+    marginBottom: 8,
+  },
+  stampToggleButton: {
+    flex: 1,
+    paddingVertical: 4,
+    paddingHorizontal: 2,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    backgroundColor: Colors.white,
+    alignItems: alignProps.ITEMSCENTER,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+  },
+  stampToggleButtonActive: {
+    backgroundColor: Colors.customBtnColor,
+    borderColor: Colors.customBtnColor,
+  },
+  stampToggleText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SEMISMALL13, fontSize),
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
+  stampToggleTextActive: {
+    color: Colors.white,
+  },
   memorycontainer: {
     flex: 1,
     borderWidth: 1,
@@ -796,4 +1039,53 @@ const styles = StyleSheet.create({
     marginTop: 5,
     backgroundColor: Colors.searchbgColor,
   },
+  dropdownWrapper: {
+    // keeps the absolutely-positioned list above sibling views
+    zIndex: 10,
+    elevation: 10,
+  },
+  dropdownTrigger: {
+    height: 35,
+    flexDirection: FlexProps.DIRECTIONROW,
+    justifyContent: JustifyContentProps.SPACEBETWEEN,
+    alignItems: alignProps.ITEMSCENTER,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+  },
+  dropdownTriggerText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
+  dropdownList: {
+    position: 'absolute',
+    top: '100%', // sits directly below the trigger
+    left: 0,
+    right: 0,
+    maxHeight: 260, // caps the list so it scrolls instead of growing
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+    zIndex: 20,
+    elevation: 20,
+    shadowColor: Colors.shadow,
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    shadowOffset: {width: 0, height: 2},
+  },
+  dropdownItem: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray4,
+  },
+  dropdownItemText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    color: Colors.black3,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
 });

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, SectionList, StyleSheet, Text } from 'react-native';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
+import usePartsStore from '../../store/PartsStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
@@ -13,14 +13,14 @@ import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import PartsTableView from './PartsTableView';
 
 
 const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,setDisableSave, isSearching, hasSearched,   loadMore,
-  loadingMore }) => {
+  loadingMore,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
-    const [wareHouseCode, setWareHouseCode] = useState(null);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
     const [scannedSerialPart, setScannedSerialPart] = useState(null);
@@ -30,14 +30,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
 
-    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData,handleBulkDataCartCounter } = useTabData();
+    const { cartCounter, setCartCounter, setPartSerialChecksApiData, partSerialChecksApiData, handleBulkDataCartCounter, pendingSerialUncheck, clearSerialUncheckQueue } = usePartsStore();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
-        setWareHouseCode(wareHouseCodeValue);
     }
     useEffect(() => {
         getInitialData();
@@ -46,23 +44,43 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         };
     }, [])
 
+    useEffect(() => {
+        if (pendingSerialUncheck.length === 0) return;
+        setFilteredData(prevData =>
+            prevData.map(section => {
+                const unchecked = pendingSerialUncheck.filter(u => u.partNumber === section.part_number);
+                if (unchecked.length === 0) return section;
+                const uncheckedSet = new Set(unchecked.map(u => u.serialNo));
+                return {
+                    ...section,
+                    data: (section.data || []).map(serialItem =>
+                        uncheckedSet.has(serialItem.serialNo)
+                            ? { ...serialItem, matched: false }
+                            : serialItem
+                    ),
+                };
+            })
+        );
+        clearSerialUncheckQueue();
+    }, [pendingSerialUncheck]);
+
 
     const handleIncrement = (item) =>
-        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method });
+        setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
 
     const handleDecrement = (item) =>
-        cartCounter[item.part_number]?.count === 1
+        cartCounter[item.part_number + (item?.WhsCode || '')]?.count === 1
             ? deleteApiCallHandler(item)
-            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+            : setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.cost_method, whscode: item?.WhsCode });
 
     const deleteApiCallHandler = async (item) => {
-        
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,
             reference_id: route?.params?.sono,
             line_item_id: 0,
             reference_type: notesTagsTypes.work_order,
+            whsCode: item?.WhsCode,
         };
 
         const deleteApiObj = await deletePartApi(delObj);
@@ -80,13 +98,13 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         section.part_number === item.part_number
                             ? {
                                   ...section,
-                                  data: section.data.map(serialItem => ({ ...serialItem, matched: false })),
+                                  data: (section.data || []).map(serialItem => ({ ...serialItem, matched: false })),
                               }
                             : section
                     )
                 );
             }
-            setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+            setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item?.WhsCode });
         }
     };
 
@@ -101,6 +119,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             net_price: item.net_price ?? item.unit_price ?? 0,
             quantity_on_hand: item.quantity_on_hand,
             manufacturer_code: item.manufacturer_code,
+            whscode: item?.WhsCode,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -111,6 +130,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 quantity: 0,
                 isChange: true,
                 costMethod: item.cost_method,
+                whscode: item?.WhsCode,
             });
         }
 
@@ -122,45 +142,47 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 quantity: num,
                 isChange: true,
                 costMethod: item.cost_method,
+                whscode: item?.WhsCode,
             });
         }
     };
 
 
-    const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod }) => {
-        handleSerialCheck(scannedSerialPart, partNumber, costMethod);
+    const onSerialPartBarcodeScanned = ({ scannedSerialPart, partNumber, costMethod, whscode }) => {
+        handleSerialCheck(scannedSerialPart, partNumber, costMethod, undefined, whscode);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod, description) => {
-        const isEnterTotalCost = costMethod === "7" && !item.matched;
+    const handleSerialCheck = async (item, partNumber, costMethod, description, whscode) => {
+        const isCurrentlyChecked = !!partSerialChecksApiData?.[partNumber]?.[item.serialNo]?.isChecked;
+        const effectiveItem = { ...item, matched: isCurrentlyChecked };
+        const isEnterTotalCost = costMethod === "7" && !isCurrentlyChecked;
 
         if(costMethod !== "7" ) {
-        await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod, description)
-        await serialCheck(item, partNumber)
-    }
-    if(costMethod === "7" && !item.matched) {
-        
-            await stateUpdateHandler(item, partNumber);
-            // await cartHandler(item, partNumber, costMethod)
-            setCartCounter({
-            part_number: partNumber,
-            operation: 'ADD',
-            // description: item.description,
-            isChange: true,
-            costMethod: costMethod,
-        });
-            await serialCheck(item, partNumber, isEnterTotalCost)
+            stateUpdateHandler(effectiveItem, partNumber);
+            await cartHandler(effectiveItem, partNumber, costMethod, whscode, description);
+            serialCheck(effectiveItem, partNumber);
         }
-    if(costMethod === "7" && item.matched) {
-            stateUpdateHandler(item, partNumber);
+        if(costMethod === "7" && !isCurrentlyChecked) {
+            stateUpdateHandler(effectiveItem, partNumber);
             setCartCounter({
-            part_number: partNumber,
-            operation: 'DEC',
-            isChange: true,
-            costMethod: costMethod,
-        });
-            serialCheck(item, partNumber)
+                part_number: partNumber,
+                operation: 'ADD',
+                isChange: true,
+                costMethod: costMethod,
+                whscode,
+            });
+            serialCheck(effectiveItem, partNumber, isEnterTotalCost);
+        }
+        if(costMethod === "7" && isCurrentlyChecked) {
+            stateUpdateHandler(effectiveItem, partNumber);
+            setCartCounter({
+                part_number: partNumber,
+                operation: 'DEC',
+                isChange: true,
+                costMethod: costMethod,
+                whscode,
+            });
+            serialCheck(effectiveItem, partNumber)
         }
     };
 
@@ -172,16 +194,18 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     }
 
-    const cartHandler = (item, partNumber, costMethod, description = "") => {
-        if(cartCounter[partNumber]?.count === 1 && item.matched){
-            deleteApiCallHandler({ part_number: partNumber });
+    const cartHandler = async (item, partNumber, costMethod, whscode, description = "") => {
+        if(cartCounter[partNumber + (whscode || '')]?.count === 1 && item.matched){
+            await deleteApiCallHandler({ part_number: partNumber, WhsCode: whscode });
+            return;
         }
         setCartCounter({
             part_number: partNumber,
             operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
-             description,
+            whscode,
+            description,
         });
     }
 
@@ -191,7 +215,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 section.part_number === partNumber
                     ? {
                           ...section,
-                          data: section.data.map(serialItem =>
+                          data: (section.data || []).map(serialItem =>
                               serialItem.serialNo === item.serialNo
                                   ? { ...serialItem, matched: !serialItem.matched }
                                   : serialItem
@@ -204,7 +228,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
 
     const updateSerialChange = (prevState, partNumber, item, isEnterTotalCost) => {
         const partData = prevState?.[partNumber] || {};
-        const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
+        const initialCost = isEnterTotalCost ? Number(item?.cost) + Number(item?.old_edit_cost) : undefined;
+        const costObject = isEnterTotalCost ? { cost: initialCost, originalCost: initialCost } : {};
 
         if (item?.matched) {
             const updatedPart = { ...partData };
@@ -228,7 +253,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 ...partData,
                 [item?.serialNo]: {
                     ...partData?.[item?.serialNo],
-                    checked: item?.matched,
+                    isChecked: !item?.matched,
                     ...costObject
                 },
             },
@@ -245,7 +270,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
             
-            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description);
+            handleSerialCheck(serialPartItem, scannedSerialPart?.part_number, scannedSerialPart?.cost_method, scannedSerialPart?.description, scannedSerialPart?.WhsCode);
         }
     }
 
@@ -280,17 +305,11 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             });
     }
 
-    const onToggleSerialParts = ({partNumber, isSerialExist}) => {
-        setToggleSerialParts((prev)=>{
-            const val = {
-                ...prev,
-                [partNumber]: !prev[partNumber]
-                
-            }
-            
-                return val
-            })
-        // }
+    const onToggleSerialParts = ({partNumber}) => {
+        setToggleSerialParts((prev) => ({
+            ...prev,
+            [partNumber]: !prev[partNumber],
+        }));
     }
 
    const handleEditCost = (cost, item, section) => {
@@ -307,8 +326,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     ...prev?.[section?.part_number],
                     [item?.serialNo]: {
                         ...prev?.[section?.part_number]?.[item?.serialNo],
-                        
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -316,7 +335,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
             return
         }
         else if( Number(cost) < item?.edit_cost) {
-            
+
             errorMessage = "Edit cost cannot be lesser than prevoius edit cost";
             setDisableSave(true)
             setPartSerialChecksApiData(prev => ({
@@ -325,8 +344,8 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     ...prev?.[section?.part_number],
                     [item?.serialNo]: {
                         ...prev?.[section?.part_number]?.[item?.serialNo],
-                        
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -345,6 +364,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                         ...prev?.[section?.part_number]?.[item?.serialNo],
                         isChecked: Number(cost) > 0,
                         cost: cost,
+                        originalCost: prev?.[section?.part_number]?.[item?.serialNo]?.originalCost ?? totalCost,
                         errorMsg: errorMessage,
                     }
                 }
@@ -357,7 +377,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                     data.part_number === section?.part_number
                         ? {
                                 ...data,
-                                data: data.data.map(serialItem =>
+                                data: (data.data || []).map(serialItem =>
                                     serialItem.serialNo === item.serialNo
                                         ? { ...serialItem, matched: Number(cost) > 0 }
                                         : serialItem
@@ -367,6 +387,46 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
                 )
             );
         // }
+    }
+
+    //  Only addition: show "hi" when grid mode is active
+if (viewMode === 'grid') {
+    return (
+        <View style={{ flex: 1 }}>
+
+            <PartsTableView
+                data={data}
+                RegistrycartCounter={cartCounter}
+                handleAddPress={handleAddPress}
+                handleIncrement={handleIncrement}
+                handleDecrement={handleDecrement}
+                handleManualChange={handleManualChange}
+                onDeletePress={onDeletePress}
+                editingPartNumber={editingPartNumber}
+                setEditingPartNumber={setEditingPartNumber}
+                navigateToPartsDetails={navigateToPartsDetails}
+                hasSearched={hasSearched}
+                isSearching={isSearching}
+                screenName={screenName}
+                onSerialCheck={handleSerialCheck}
+                partSerialChecksApiData={partSerialChecksApiData}
+                onEditCost={handleEditCost}
+                getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
+            />
+            {partsDeleteModal && (
+                <ContactDeleteModal
+                    isDeleteModal={partsDeleteModal}
+                    closeModal={() => setPartsDeleteModal(false)}
+                    handleDeleteItem={onConfirmDeletePart}
+                    deleteText={'Are you sure you want to delete the Part?'}
+                    deleteProgress={deleteLoading}
+                    deleteButtonText={Strings.DELETE}
+                    deleteProgressButtonText={Strings.DELETING}
+                    deleteCartLoader={deleteLoading}
+                />
+            )}
+        </View>
+    );
     }
 
     return (
@@ -380,27 +440,26 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
       handleDecrement={handleDecrement}
       handleIncrement={handleIncrement}
       handleManualChange={handleManualChange}
-      value={cartCounter[section.part_number]?.['count'] || 0}
+      value={cartCounter[section.part_number + (section?.WhsCode || '')]?.['count'] || 0}
       partDelLoader={partDelLoader}
       setPartDelLoader={setPartDelLoader}
       partslogo={partslogo}
       onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-      wareHouseCode={wareHouseCode}
       handleBarcodeScan={handleBarcodeScan}
       onDeletePress={onDeletePress}
       navigateToPartsDetails={navigateToPartsDetails}
       onToggleSerialParts={() =>
         onToggleSerialParts({
-          partNumber: section?.part_number,
+          partNumber: section?.part_number + (section?.WhsCode || ''),
           isSerialExist: section?.data?.length > 0,
         })
       }
-      disbleToggleSerialParts={section?.data?.length < 1}
+      disbleToggleSerialParts={!(section?.data?.length > 0)}
       screenName={screenName}
       editingPartNumber={editingPartNumber}
       setEditingPartNumber={setEditingPartNumber}
       serialData={section.data}
-      isSerialOpen={toggleSerialsParts[section?.part_number]}
+      isSerialOpen={toggleSerialsParts[section?.part_number + (section?.WhsCode || '')]}
       partSerialChecksApiData={partSerialChecksApiData}
       onSerialCheck={handleSerialCheck}
       onEditCost={handleEditCost}
@@ -417,13 +476,12 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   refreshing={isRefresh}
   onRefresh={onRefresh}
   
-  // ✅ IMPORTANT FIX (scroll issue)
+
   contentContainerStyle={{
     ...styles.contantStyle,
     flexGrow: 1
   }}
 
-  // ✅ MAIN PAGINATION FIX
   onEndReached={() => {
     if (!isSearching && hasSearched && loadMore) {
       loadMore();
@@ -431,7 +489,6 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   }}
   onEndReachedThreshold={0.7}
 
-  // ✅ FOOTER LOADER
   ListFooterComponent={
     loadingMore ? (
       <Text style={styles.emptyText}>Loading more...</Text>
@@ -478,7 +535,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     )
 }
 
-export default PartsList
+export default React.memo(PartsList)
 
 const styles = StyleSheet.create({
     emptyText: {
@@ -487,6 +544,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         color: Colors.gray1,
         fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    },
+    gridContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     contantStyle: {
         marginTop: 10,

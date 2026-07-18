@@ -100,7 +100,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
           setHistoryData([]);
         }
       })
-      .catch(err => console.log('Reports fetch error', err))
+      .catch(err => console.error('Reports fetch error', err))
       .finally(() => setLoading(false));
   }, [equipmentId, fetchTrigger]);
 
@@ -113,6 +113,17 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
         .filter(r => r.created_date)
         .map(r => new Date(r.created_date)),
     [historyData],
+  );
+
+  const hasChartData = useMemo(
+    () =>
+      allWorkOrders.some(
+        record =>
+          record.chart_fields &&
+          typeof record.chart_fields === 'object' &&
+          Object.values(record.chart_fields).some(v => v !== null && v !== undefined),
+      ),
+    [allWorkOrders],
   );
 
   const extraFieldKeys = useMemo(() => {
@@ -280,7 +291,7 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
 
   return (
     <View>
-      {(historyData?.length > 0 || fetchTrigger > 0) &&
+      {hasChartData && (historyData?.length > 0 || fetchTrigger > 0) &&
       <>
       <Pressable onPress={toggleExpanded}>
         <View style={styles.sectionHeader}>

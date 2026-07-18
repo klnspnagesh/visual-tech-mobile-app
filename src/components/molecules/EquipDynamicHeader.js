@@ -1,4 +1,4 @@
-﻿import React, { useRef } from 'react';
+﻿import React, { useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import RNShare from 'react-native-share';
 import {
   FontsValues,
   FontsFamily,
@@ -20,31 +21,27 @@ import {
 } from '../../utils/Values';
 import {
   ADDEQUIPMENT,
-  APIMETHODS,
   CREATEEQUIPMENT,
-  Status,
   notesTagsTypes,
 } from '../../utils/constants';
 import Colors from '../../utils/Colors';
 import SoStatusModal from './SoStatusModal';
-import {useIsFocused} from '@react-navigation/native';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {useFontSize} from '../FontSizeContext';
-import {generateUuidGlobal} from '../../services/Uuid';
 import {getCustomerDataFromDb} from '../../utils/CustomerNameById';
 import {HandleModeChange} from '../../utils/OrientationChange';
-import {useTabData} from '../../navigation/CreateTopTabContext/TabDataContext';
 import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPickerModal';
-import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
+import {uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import useEquipmentAttachmentStore from '../../screens/equipment/library/EquipmentAttachmentStore';
 import useIsConnected from '../atoms/useIsConnected';
 import RNFS from 'react-native-fs';
-import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
-
+import {EventRegister} from 'react-native-event-listeners';
+import useEquipInfoStore from '../../screens/equipment/info/EquipInfoStore';
 
 import BlackIcon from '../../assets/Images/EditPencil.svg';
+import ShareIcon from '../../assets/Images/share.svg';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import AddIcon from '../../assets/Images/plus.svg';
@@ -52,26 +49,33 @@ import {MathTruncHandler} from '../MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import useLabourStore from '../TopDetailLabour/LabourStore';
 import Strings from '../../utils/Strings';
-import { useLoginDetailsStore } from '../../store/globalStore';
-import { scale } from '../../utils/Responsive';
+import { scale, moderateScale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
+import Orientation from 'react-native-orientation-locker';
+import { shareFun } from '../../services/WorkOrderService';
 
-const formatSpeed = (bps) => {
-  if (!bps || bps <= 0) return null;
-  if (bps >= 1024 * 1024) return `${(bps / (1024 * 1024)).toFixed(1)} MB/s`;
-  if (bps >= 1024)        return `${Math.round(bps / 1024)} KB/s`;
-  return '< 1 KB/s';
-};
+
+function sortObjectKeys(obj) {
+  if (Array.isArray(obj)) return obj.map(sortObjectKeys);
+  if (obj && typeof obj === 'object') {
+    return Object.keys(obj).sort().reduce((acc, key) => {
+      acc[key] = sortObjectKeys(obj[key]);
+      return acc;
+    }, {});
+  }
+  return obj;
+}
 
 const EquipDynamicHeader = ({
   route,
   navigation,
-  title,
   scrName,
   libraryProp,
   navigateToDuplicateScreen,
 }) => {
   const statusData = useLabourStore(state => state.statusData);
+  const collapseStates = useEquipInfoStore(state => state.collapseStates);
+  const setAllCollapsesState = useEquipInfoStore(state => state.setAllCollapsesState);
 
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -81,8 +85,7 @@ const EquipDynamicHeader = ({
   });
   const [isInSelection, setIsInSelection] = React.useState(false);
   
-  const [action, setAction] = React.useState(false ? action : true);
-  const [custNameFromdb, setcustNameFromdb] = React.useState('');
+const [custNameFromdb, setcustNameFromdb] = React.useState('');
   const [selectedDocPickerModalVisible, setSelectedDocPickerModalVisible] =
     React.useState(false);
 
@@ -101,7 +104,7 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
   const isRecordingRef = useRef(false);
 
 
-  useIsConnected();
+  const isConnected = useIsConnected();
 
   const orientation = HandleModeChange();
 
@@ -168,7 +171,7 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
 
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: (err) => {
+          onRecordingError: (_err) => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
@@ -198,13 +201,20 @@ const [uploadProgress, setUploadProgress] = React.useState(0);
     setCompressionProgress(0);
   };
   
-const handleMediaCaptured = async (video, type) => {
+const handleMediaCaptured = async (video, type, batchContext = null) => {
   if (type !== 'video') return;
 
   setcameraLoading(true);
-  setUploadMediaLabel('video');
-  setIsVideoUploading(true);
-  setUploadProgress(0);
+  // For batch uploads, set label only on first file to avoid flickering
+  if (!batchContext || batchContext.index === 0) {
+    const batchLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+    setUploadMediaLabel(batchLabel);
+    setIsVideoUploading(true);
+  }
+  // Seed progress based on batch position
+  const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+  const batchShare = batchContext ? 1 / batchContext.total : 1;
+  setUploadProgress(batchBase);
 
   const originalUri = decodeURIComponent(video.path);
 
@@ -214,7 +224,7 @@ const handleMediaCaptured = async (video, type) => {
     if (up.current < up.target) {
       const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
       up.current = Math.min(up.current + step, up.target);
-      setUploadProgress(Math.min(99, Math.round(up.current)));
+      setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)));
       setUploadSpeed(currentSpeed);
     }
   }, 80);
@@ -226,11 +236,12 @@ const handleMediaCaptured = async (video, type) => {
         reference_id:   MathTruncHandler(route?.params?.equipmentId),
         reference_type: notesTagsTypes.equipment,
         work_order_id:  MathTruncHandler(route?.params?.sono),
+        display_name:   route?.params?.equipObj?.note,
       },
       {
         onProgress: p => { up.target = p; },
         onSpeed:    s => { currentSpeed = s; },
-        onCompressionProgress: p => setCompressionProgress(p),
+        onCompressionProgress: p => batchContext ? setCompressionProgress(Math.round(batchBase + batchShare * p)) : setCompressionProgress(p),
       },
     );
 
@@ -252,7 +263,10 @@ const handleMediaCaptured = async (video, type) => {
   } finally {
     clearInterval(smoother);
     await RNFS.unlink(originalUri).catch(() => {});
-    resetLoadingStates();
+    // Only reset loading states after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
+      resetLoadingStates();
+    }
   }
 };
 
@@ -268,14 +282,51 @@ const handleMediaCaptured = async (video, type) => {
     stopRecordingHandler()
   };
 
-  const getCustItem = (params, route) => {
-    if (params?.route?.custItem) {
-      return params?.route?.custNo
-        ? params?.route?.custNo
-        : params?.route?.custItem;
-    }
-    return route?.params?.route?.params?.custNo;
+  // const handleShare = async () => {
+  //   try {
+  //     const equipObj = route?.params?.equipObj;
+  //     console.log(equipObj,'equipObjequipObj')
+  //     // https://thankful-field-07bf45b0f.4.azurestaticapps.net/#/AddEquipments/38303/127596/U2FsdGVkX1-ABwhebB6e_SoAiV4baNZ15njmGT1B650=/U2FsdGVkX19zgFTCWRm33MxUU-nULn-8T2UjVEWnJ08=/0/1/0
+  //     const formattedData = JSON.stringify(sortObjectKeys(equipObj), null, 2);
+  //     const note = equipObj?.note ?? 'equipment';
+  //     const unitRef = equipObj?.unit_reference ?? 'info';
+  //     const name = note.replace(/\s+/g, '_');
+  //     const fileName = `${name}_${unitRef}.txt`;
+  //     const filePath = `${RNFS.CachesDirectoryPath}/${fileName}`;
+  //     await RNFS.writeFile(filePath, formattedData, 'utf8');
+  //     await RNShare.open({
+  //       url: `file://${filePath}`,
+  //       type: 'text/plain',
+  //       filename: fileName,
+  //       failOnCancel: false,
+  //     });
+  //   } catch (error) {
+  //     console.error(error);
+  //     Alert.alert('Error', 'Failed to share data.');
+  //   }
+  // };
+
+
+  const handleShare = async () => {
+    const equipObj = route?.params?.equipObj;
+    const custId = route?.params?.custNo ?? route?.params?.custNum ?? route?.params?.customer_id;
+    Orientation.getOrientation(async (orientation) => {
+      if (orientation.includes('LANDSCAPE')) {
+        Orientation.lockToLandscape();
+      } else {
+        Orientation.lockToPortrait();
+      }
+
+      try {
+        await shareFun(route?.params, custId, equipObj);
+      } finally {
+        setTimeout(() => {
+          Orientation.unlockAllOrientations();
+        }, 1500);
+      }
+    });
   };
+
 
   const handleBackButton = () => {
     navigation.goBack();
@@ -303,35 +354,41 @@ const handleimgChange = async (
   _selectedStep,
   _localinpObj,
   _companyId,
+  batchContext = null,
 ) => {
   if (inpObj?.type?.includes('video/')) {
-    setUploadMediaLabel('video');
-    setIsVideoUploading(true);
-    setUploadProgress(0);
-    setCompressionProgress(0);
-    handleMediaCaptured(inpObj, 'video');
-    return;
+    await handleMediaCaptured(inpObj, 'video', batchContext);
+    return true;
   }
 
-  const local_id = Date.now().toString();
+  const local_id = inpObj.uuid_uuid || Date.now().toString();
   const tempObj = { ...inpObj, local_id, id: local_id, isUploading: true };
   useEquipmentAttachmentStore.getState().addOrUpdateAttachment(tempObj);
-  setSelectedDocPickerModalVisible(false);
 
   try {
     const ft = inpObj?.file_type || inpObj?.type || '';
-    setUploadMediaLabel(ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File');
-    setIsVideoUploading(true);
-    setUploadProgress(0);
+    // Only set label and open modal on the first file of a batch
+    if (!batchContext || batchContext.index === 0) {
+      const batchLabel = batchContext && batchContext.total > 1
+        ? 'files'
+        : ft.startsWith('image/') ? 'image' : ft.startsWith('video/') ? 'video' : 'File';
+      setUploadMediaLabel(batchLabel);
+      setIsVideoUploading(true);
+    }
+    // Each file gets its own slice of the progress ring
+    const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+    const batchShare = batchContext ? 1 / batchContext.total : 1;
+    setUploadProgress(batchBase);
     const result = await uploadMediaToBlob(
       inpObj.file_path || inpObj.uri,
       {
         reference_id: inpObj.reference_id,
         reference_type: inpObj.reference_type,
         work_order_id: inpObj.work_order_id,
-        uuid_uuid: inpObj.uuid_uuid,
+        uuid_uuid: local_id,
+        display_name: route?.params?.equipObj?.note,
       },
-      p => setUploadProgress(p),
+      p => setUploadProgress(batchBase + batchShare * p),
     );
     if (result?.attachmentRecord) {
       const { attachmentRecord, sasUrl } = result;
@@ -345,45 +402,58 @@ const handleimgChange = async (
       });
     }
   } catch (error) {
+    useEquipmentAttachmentStore.getState().removeAttachment(local_id);
     Alert.alert('Upload failed', error.message || 'Please try again.');
   } finally {
-    resetLoadingStates();
-  }
-};
-
-  const takePicture = async photo => {
-    if (!photo) return;
-    setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel('image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: route?.params?.equipmentId,
-          reference_type: notesTagsTypes.equipment,
-          work_order_id: route?.params?.sono,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        const local_id = Date.now().toString();
-        useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-          local_id,
-          isUploading: false,
-        });
-      }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
+    setSelectedDocPickerModalVisible(false);
+    // Only dismiss the progress modal after the last file in a batch
+    if (!batchContext || batchContext.isLast) {
       resetLoadingStates();
     }
+  }
+  return true;
+};
+
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
+    setcameraModalVisible(false);
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: route?.params?.equipmentId,
+            reference_type: notesTagsTypes.equipment,
+            work_order_id: route?.params?.sono,
+            display_name: route?.params?.equipObj?.note,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          const local_id = Date.now().toString();
+          useEquipmentAttachmentStore.getState().addOrUpdateAttachment({
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+            local_id,
+            isUploading: false,
+          });
+        }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
+      }
+    }
+    resetLoadingStates();
   };
 
   const switchCameraFun = () => {
@@ -392,6 +462,20 @@ const handleimgChange = async (
   const switchVideoFun = () => {
     setVideoSwitch(!videoSwitch);
   };
+
+  const [libraryExpanded, setLibraryExpanded] = React.useState(true);
+
+  const toggleLibraryExpand = useCallback(() => {
+    setLibraryExpanded(prev => {
+      const newValue = !prev;
+      EventRegister.emit('EXPANDED_LIBRARY', newValue);
+      return newValue;
+    });
+  }, []);
+
+  const expandAllEquipmentDetailsHandle = useCallback(() => {
+    EventRegister.emit('EXPANDED_ALL_EQUIPMENT_DETAILS', true);
+  }, []);
 
   return (
     <View style={{width: '100%'}}>
@@ -406,7 +490,7 @@ const handleimgChange = async (
               <ArrowIcon width={28} height={28} />
             </Pressable>
           </View>
-          <View style={styles.titleView}>
+          <Pressable style={styles.titleView} onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -430,7 +514,7 @@ const handleimgChange = async (
                 )}
               </View>
             </View>
-          </View>
+          </Pressable>
           <View style={styles.cameraIcon}>
             <View>
               {route?.pageName === 'equipmentList' ||
@@ -492,14 +576,19 @@ const handleimgChange = async (
               ) : (
                 statusData?.complete_status != 1 &&
                 scrName && (
-                  <Pressable
-                    testID={equipment_test_ids.equipment_edit}
-                    accessible={true}
-                    accessibilityLabel={equipment_test_ids.equipment_edit}
-                    onPress={handleCreateButton}
-                    style={styles.rightIcon}>
-                    <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                  </Pressable>
+                  <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+                    <Pressable
+                      testID={equipment_test_ids.equipment_edit}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_edit}
+                      onPress={handleCreateButton}
+                      style={styles.rightIcon}>
+                      <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                    </Pressable>
+                    <Pressable onPress={isConnected && handleShare} disabled={!isConnected}>
+                      <ShareIcon width={iconSizeValue} height={iconSizeValue} style={{opacity: isConnected ? 1 : 0.4}} />
+                    </Pressable>
+                  </View>
                 )
               )}
             </View>
@@ -649,10 +738,9 @@ const styles = StyleSheet.create({
   },
   cameraIcon: {
     flexDirection: FlexProps.DIRECTIONROW,
-    width: 30,
     justifyContent: 'center',
+    alignItems: 'center',
     // backgroundColor:'blue'
-    // alignItems: 'center',
   },
   eqinfoDetailsText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
@@ -686,7 +774,8 @@ const styles = StyleSheet.create({
     alignSelf:'center',
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.SPACEBETWEEN,
-     paddingHorizontal: scale(4),
+     paddingLeft: scale(4),
+     paddingRight: moderateScale(12),
     //  backgroundColor:'red',
     marginTop: 1,
   }),

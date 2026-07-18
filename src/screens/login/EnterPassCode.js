@@ -137,7 +137,6 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const getbackgroundDBdata=async ()=>{
-
  const res = await getModifiedWoByDate(0);
             await insertOrReplaceBulkObjects(res);
             await getAllTagMaintanceData();

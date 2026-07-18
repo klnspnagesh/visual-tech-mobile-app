@@ -48,6 +48,7 @@ import { modal_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const ColorModal = ({
   handlecolorModal,
@@ -151,12 +152,12 @@ const ColorModal = ({
     let res;
     const error = !title ? Strings.TAGERROR : '';
 
-    const getReferenceId = (
+const getReferenceId = (
       equipmentId, workorderworkflowId, custNo, serviceId) => {
-      if (equipmentId) return equipmentId;
-      else if (workorderworkflowId) return workorderworkflowId;
-      else if (custNo) return custNo;
-      else return serviceId;
+      if (equipmentId) return MathTruncStringHandler(equipmentId);
+      else if (workorderworkflowId) return MathTruncStringHandler(workorderworkflowId);
+      else if (custNo) return MathTruncStringHandler(custNo);
+      else return MathTruncStringHandler(serviceId);
     };
     const refId = getReferenceId(equipmentId,workorderworkflowId,custNo,serviceId)
     const matched = allTags?.filter(
@@ -383,7 +384,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 />
 
                   {showDropdown &&
-                   (filteredTags?.length > 0 ? (
+                   (filteredTags?.length > 0 && (
                     <View style={styles.dropdownContainer(orientation)}>
                         <FlatList
                           data={filteredTags}
@@ -422,11 +423,7 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                           }}
                         />
                     </View>
-                  ) : (
-                      <View>
-                        <Text style={styles.noTagText}>{'No options'}</Text>
-                      </View>
-                    ))}
+                  ))}
                 </View>
 
                 <View style={styles.buttons}>

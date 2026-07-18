@@ -375,12 +375,13 @@ const closeSyncErrorModal = () => {
       {!dynamicHeader && (
         <View>
           <View style={styles.threeViews}>
-            <View style={styles.backButtonView} 
+            <View style={styles.backButtonView}>
+              <Pressable 
             testID={equipment_test_ids.equipment_back_icon} 
             accessible={true}
             accessibilityLabel={equipment_test_ids.equipment_back_icon}
-            >
-              <Pressable onPress={handleBackButton}  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              onPress={handleBackButton}
+             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <ArrowIcon width={28} height={28} />
               </Pressable>
             </View>
@@ -404,14 +405,15 @@ const closeSyncErrorModal = () => {
               </View>
             </View>
             <View style={styles.cameraIcon}>
-              <View   testID={equipment_test_ids.work_order_equipment_plus}
-                      accessible={true}
-                      accessibilityLabel={equipment_test_ids.work_order_equipment_plus}>
+              <View>
           
                 <Pressable
                   style={({ pressed }) => ({
                     opacity: pressed ? 0.4 : 1,
                   })}
+                   testID={equipment_test_ids.work_order_equipment_plus}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
                   onPress={handleAddEquipmentPress}>
                   <AddIcon width={24} height={24} />
 
@@ -647,7 +649,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   titleView: {
-    width: '85%',
+    flex: 1,
     alignItems: 'center',
   },
   cameraIcon: {

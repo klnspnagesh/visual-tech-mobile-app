@@ -44,6 +44,7 @@ export const work_order_test_ids = {
   work_order_card_media: 'work_order_card_media',
   work_order_card_description: 'work_order_card_description',
   work_order_creation : 'work_order_creation',
+  work_order_details_location_icon: 'work_order_details_location_icon'
 }
  
 export const equipment_test_ids = {
@@ -74,6 +75,8 @@ export const equipment_test_ids = {
   equipment_icon: 'equipment_icon',
   equipment_create:'equipment_create',
   equipment_add_tag: 'equipment_add_tag',
+  equipment_info_icon:'equipment_info_icon',
+  cust_equipment_card: 'cust_equipment_card'
 }
  
  
@@ -81,6 +84,7 @@ export const customer_test_ids = {
   customer_info_edit: 'customer_info_edit',
   customer_header_back_button: 'customer_header_back_arrow',
   customer_edit_back_button: 'customer_edit_back_arrow',
+  customer_memory_board_press: 'customer_memory_board_press',
   customer_memory_board: 'customer_memory_board_button',
   customer_blue_memory_board: 'customer_memory_board_button_blue',
   customer_tag_add_button: 'customer_tag_add_button',
@@ -88,6 +92,9 @@ export const customer_test_ids = {
   customer_equipment_add: 'customer_equipment_add_icon',
   customer_notes_list: 'customer_notes_list',
   customer_notes_add: 'customer_notes_add_icon',
+  customer_memory_board_press: 'customer_memory_board_press',
+  customer_contact_add:'customer_contact_add',
+  customer_contact_list:'customer_contact_list',
 }
  
  
@@ -103,6 +110,8 @@ export const modal_test_ids = {
   multi_modal_ai_icon: 'multi_modal_ai_icon',
   share_modal_close: 'share_modal_close_icon',
   tag_cancel: 'tag_cancel_button',
+  workflow_folder_discard_changes: 'workflow_folder_discard_changes',
+  workflow_folder_edit_changes: 'workflow_folder_edit_changes',
 }
  
  
@@ -113,6 +122,7 @@ export const reusable_component_test_ids = {
   use_password_login_1: 'use_password_login_1',
   use_password_login_2: 'use_password_login_2',
   custom_input: 'custom_text_input',
+  bottomtab_media_center:'bottomtab_media_center'
 }
  
 export const workflows_test_ids = {
@@ -138,6 +148,21 @@ export const workflows_test_ids = {
   workflow_step_mode: 'workflow_step_mode',
   workflow_share: 'workflow_share',
   workflow_search: 'workflow_search',
+  workflow_add:'workflow_add',
+  workflow_folder_close:'workflow_folder_close',
+  workflow_note_add:'workflow_note_add',
+  workflow_note_edit:'workflow_note_edit',
+  workflow_equip_Info:'workflow_equip_Info',
+  workflow_remove_eqpt:'workflow_remove_eqpt',
+  workflow_add_button:'workflow_add_button',
+  workflow_increment:'workflow_increment',
+  workflow_decrement:'workflow_decrement',
+  workflow_trash_icon:'workflow_trash_icon',
+  workflow_ison_workorder:'workflow_ison_workorder',
+  workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel',
+  signature_for_the_step: 'signature_for_the_step',
+  checkbox_complete: 'checkbox_complete',
+  checkbox_incomplete: 'checkbox_incomplete'
 };
  
 export const login_test_ids = {
@@ -189,6 +214,14 @@ export const parts_test_ids = {
   barcode_scanner_open_settings: 'barcode_scanner_open_settings_button',
   barcode_scanner_cancel: 'barcode_scanner_cancel_button',
   barcode_scanner_sim_close: 'barcode_scanner_simulator_close_button',
+  barcode_scanner_warehouse_toggle: 'barcode_scanner_warehouse_toggle_button',
+  parts_search_input: 'parts_search_input',
+  parts_list_toggle: 'parts_list_toggle',
+  parts_grid_toggle: 'parts_grid_toggle',
+  parts_warehouse_toggle: 'parts_warehouse_toggle',
+  parts_table_row_expand: (partNumber) => `parts_table_row_expand_${partNumber}`,
+  parts_table_serial_checkbox: (serialNo) => `parts_table_serial_checkbox_${serialNo}`,
+  parts_table_cost_input: (serialNo) => `parts_table_cost_input_${serialNo}`,
 };
  
 export const labor_test_ids = {
@@ -207,3 +240,34 @@ export const update_modal_test_ids = {
 navigate_to: 'navigate_to',
 cancel:'cancel',
 }
+
+
+export const registry_test_ids = {
+  registry_list: 'registry_list',
+  registry_grid: 'registry_grid',
+  registry_cart_header: 'registry_cart_header',
+  registry_save: 'registry_save',
+  registry_add_parts: 'registry_add_parts',
+};
+
+export const parts_cancel_discard_modal_test_ids = {
+  close_button: 'parts_cancel_discard_modal_close_button',
+  cancel_button: 'parts_cancel_discard_modal_cancel_button',
+  discard_button: 'parts_cancel_discard_modal_discard_button',
+};
+
+export const dynamic_screen_header_test_ids = {
+  back_button: 'dynamic_screen_header_back_button',
+  barcode_button: 'dynamic_screen_header_barcode_button',
+  cart_button: 'dynamic_screen_header_cart_button',
+  save_button: 'dynamic_screen_header_save_button',
+};
+
+export const cart_counter_test_ids = {
+  add: (partNumber) => `cart_counter_add_${partNumber}`,
+  decrement: (partNumber) => `cart_counter_decrement_${partNumber}`,
+  increment: (partNumber) => `cart_counter_increment_${partNumber}`,
+  qty_input: (partNumber) => `cart_counter_qty_input_${partNumber}`,
+  delete: (partNumber) => `cart_counter_delete_${partNumber}`,
+  serial_checkbox: (serialNo) => `cart_counter_serial_checkbox_${serialNo}`,
+};

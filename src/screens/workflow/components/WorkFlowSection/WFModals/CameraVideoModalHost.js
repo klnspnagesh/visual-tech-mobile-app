@@ -38,25 +38,25 @@ const CameraVideoModalHost = ({ navigation }) => {
     !!activeStepData;
 
   // ── Camera handlers ───────────────────────────────────────────────────────
-const takePicture = useCallback(async (photo) => {
-  if (!photo) return;
-  try {
-    // Close the camera modal first so its iOS native dismiss animation can start.
-    // Then wait for the animation to finish before emitting the event that triggers
-    // the upload progress modal — presenting a new modal while the previous one is
-    // still mid-dismiss freezes iOS touch events.
-    closeCameraModal();
-    setCameraLoading(false);
-    if (Platform.OS === 'ios') {
-      await new Promise(resolve => setTimeout(resolve, 450));
-    }
+const takePicture = useCallback(async (photos) => {
+  const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+  if (!photoArray.length) return;
+  // Close the camera modal first so its iOS native dismiss animation can start.
+  // Then wait for the animation to finish before emitting the events that trigger
+  // the upload progress modal — presenting a new modal while the previous one is
+  // still mid-dismiss freezes iOS touch events.
+  closeCameraModal();
+  setCameraLoading(false);
+  if (Platform.OS === 'ios') {
+    await new Promise(resolve => setTimeout(resolve, 450));
+  }
+  for (let i = 0; i < photoArray.length; i++) {
     EventRegister.emit('CAMERA_PHOTO_TAKEN', {
-      photo: { ...photo, uri: photo.path },
+      photo: {...photoArray[i], uri: photoArray[i].path},
       type:  DocumentPickerTabs.IMAGE,
       stepId: activeStepId,
+      batchIndex: i,
     });
-  } catch (error) {
-    setCameraLoading(false);
   }
 }, [activeStepId, closeCameraModal, setCameraLoading]);
 

@@ -63,7 +63,8 @@ import GalleryAddIcon from '../../assets/Images/GalleryAdd.svg';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { workflows_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import { getWoName } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import useRegistryStore from '../../store/RegistryStore';
+import usePartsStore from '../../store/PartsStore';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
 import useLabourStore from '../TopDetailLabour/LabourStore';
@@ -125,7 +126,10 @@ const DynamicHeader = ({
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const recordingTimeoutRef = useRef(null);
   const isRecordingRef = useRef(false);
-  const { RegistrycartCounter,handleBulkDataCartCounter} = useTabData();
+  const pendingNavRef = useRef(null);
+  const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
+  const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
+  const { handleBulkDataCartCounter } = usePartsStore();
 
   const HeaderName = () => {
     
@@ -134,8 +138,7 @@ const DynamicHeader = ({
   }
   return route?.customerName ?? route?.woObject?.Customer?.name;
 };
-  const [detailsFieldsExpand, setDetailsFieldsExpand] = useState(true)
-   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
+  const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const isLunchTask = useMemo(() => {
     return Boolean(
       route?.woObject?.isTaskLunch ??
@@ -200,8 +203,18 @@ const DynamicHeader = ({
     else if (title === Strings.WORKFLOW) {
       setWorkFlowsHeaderModalVisable(true);
     }
-    else if (title === Strings.MEDIACENTER2 || title === Strings.REGISTRY  ) {
+    else if (title === Strings.MEDIACENTER2) {
       setDetailsHeaderModalVisable(true);
+    }
+    else if (title === Strings.REGISTRY) {
+      const hasChange = Object.values(RegistrycartCounter || {}).some(
+        item => item?.isChange === true
+      );
+      if (hasChange) {
+        EventRegister.emit('REGISTRY_SHOW_ADD_MODAL', true);
+      } else {
+        setDetailsHeaderModalVisable(true);
+      }
     }
   };
 
@@ -219,8 +232,7 @@ const DynamicHeader = ({
   };
 
   const expandAllWorkOrderDetailsHandle = async () => {
-    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', detailsFieldsExpand);
-    setDetailsFieldsExpand(!detailsFieldsExpand)
+    EventRegister.emit('EXPANDED_ALL_WORKORDER_DETAILS', true);
   };
     const expandAllMediaHandle = async () => {
     EventRegister.emit('EXPANDED_ALL_MEDIA', true);
@@ -246,44 +258,51 @@ const DynamicHeader = ({
     setTimeout(() => setvideoModalVisible(true), Platform.OS === 'ios' ? 300 : 0);
   };
 
-  const takePicture = async photo => {
-    if (!photo) return;
+  const takePicture = async photos => {
+    const photoArray = Array.isArray(photos) ? photos : (photos ? [photos] : []);
+    if (!photoArray.length) return;
     setcameraModalVisible(false);
-    try {
-      setUploadMediaLabel('image');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      const woOrRefId = route.sono || route?.wonum || route?.custItem;
-      const result = await uploadMediaToBlob(
-        photo.path,
-        {
-          reference_id: woOrRefId,
-          reference_type: route?.custItem ? 10 : 100,
-          work_order_id: woOrRefId,
-        },
-        p => setUploadProgress(p),
-      );
-      if (result?.attachmentRecord) {
-        const { attachmentRecord, sasUrl } = result;
-        EventRegister.emit('EventListener for Library add', {
-          ...attachmentRecord,
-          file_path: attachmentRecord?.path_url,
-          original_file_path: sasUrl,
-          id: attachmentRecord?.attachment_id,
-        });
-        if (
-          attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
-          attachmentRecord?.reference_type === notesTagsTypes.work_order
-        ) {
-          useWorkOrderListStore.getState().getWoStatsBasedOnId(
-            attachmentRecord?.work_order_id, { attachment: true });
+    setUploadMediaLabel(photoArray.length > 1 ? 'images' : 'image');
+    setIsVideoUploading(true);
+    setUploadProgress(0);
+    const woOrRefId = route.sono || route?.wonum || route?.custItem;
+    for (let i = 0; i < photoArray.length; i++) {
+      const photo = photoArray[i];
+      const batchBase = (i / photoArray.length) * 100;
+      const batchShare = 1 / photoArray.length;
+      setUploadProgress(batchBase);
+      try {
+        const result = await uploadMediaToBlob(
+          photo.path,
+          {
+            reference_id: woOrRefId,
+            reference_type: route?.custItem ? 10 : 100,
+            work_order_id: woOrRefId,
+            display_name: route?.woName,
+          },
+          p => setUploadProgress(batchBase + batchShare * p),
+        );
+        if (result?.attachmentRecord) {
+          const {attachmentRecord, sasUrl} = result;
+          EventRegister.emit('EventListener for Library add', {
+            ...attachmentRecord,
+            file_path: attachmentRecord?.path_url,
+            original_file_path: sasUrl,
+            id: attachmentRecord?.attachment_id,
+          });
+          if (
+            attachmentRecord?.reference_type === notesTagsTypes.work_order_step ||
+            attachmentRecord?.reference_type === notesTagsTypes.work_order
+          ) {
+            useWorkOrderListStore.getState().getWoStatsBasedOnId(
+              attachmentRecord?.work_order_id, {attachment: true});
+          }
         }
+      } catch (photoError) {
+        console.error(`[takePicture] photo ${i + 1} upload failed:`, photoError);
       }
-    } catch (error) {
-      Alert.alert('Upload failed', error.message || 'Please try again.');
-    } finally {
-      resetLoadingStates();
     }
+    resetLoadingStates();
   };
 
   const isConnected = useIsConnected();
@@ -311,7 +330,7 @@ const DynamicHeader = ({
 
         await cameraRef.current.startRecording({
           flash: 'off',
-          onRecordingError: (err) => {
+          onRecordingError: () => {
             clearTimeout(recordingTimeoutRef.current);
             stopRecordingHandler();
           },
@@ -342,14 +361,21 @@ const DynamicHeader = ({
     setCompressionProgress(0);
   };
 
-  const handleMediaCaptured = async (video, type) => {
+  const handleMediaCaptured = async (video, type, batchContext = null) => {
     if (type !== 'video') return;
 
     setvideoModalVisible(false);
     setVideoSwitch(false);
-    setUploadMediaLabel('video');
-    setIsVideoUploading(true);
-    setUploadProgress(0);
+    // For batch uploads, set label only on first file to avoid flickering
+    if (!batchContext || batchContext.index === 0) {
+      const batchLabel = batchContext && batchContext.total > 1 ? 'files' : 'video';
+      setUploadMediaLabel(batchLabel);
+      setIsVideoUploading(true);
+    }
+    // Seed progress based on batch position
+    const batchBase  = batchContext ? (batchContext.index / batchContext.total) * 100 : 0;
+    const batchShare = batchContext ? 1 / batchContext.total : 1;
+    setUploadProgress(batchBase);
 
     const originalUri = decodeURIComponent(video.path);
     const woOrRefId = route.sono || route?.wonum || route?.custItem;
@@ -360,7 +386,7 @@ const DynamicHeader = ({
       if (up.current < up.target) {
         const step = Math.min(3, Math.max(0.5, (up.target - up.current) * 0.15));
         up.current = Math.min(up.current + step, up.target);
-        setUploadProgress(Math.min(99, Math.round(up.current)));
+        setUploadProgress(Math.min(batchBase + batchShare * 99, Math.round(batchBase + batchShare * up.current)));
         setUploadSpeed(currentSpeed);
       }
     }, 80);
@@ -373,11 +399,12 @@ const DynamicHeader = ({
           reference_type: route?.custItem ? notesTagsTypes.customer : notesTagsTypes.work_order,
           work_order_id:  MathTruncStringHandler(woOrRefId),
           maxSizeMB: 1000,
+          display_name: route?.woName,
         },
         {
           onProgress: p => { up.target = p; },
           onSpeed:    s => { currentSpeed = s; },
-          onCompressionProgress: p => setCompressionProgress(p),
+          onCompressionProgress: p => batchContext ? setCompressionProgress(Math.round(batchBase + batchShare * p)) : setCompressionProgress(p),
         },
       );
 
@@ -404,7 +431,10 @@ const DynamicHeader = ({
     } finally {
       clearInterval(smoother);
       await RNFS.unlink(originalUri).catch(() => {});
-      resetLoadingStates();
+      // Only reset loading states after the last file in a batch
+      if (!batchContext || batchContext.isLast) {
+        resetLoadingStates();
+      }
     }
   };
 
@@ -428,12 +458,7 @@ const DynamicHeader = ({
     batchContext = null,
   ) => {
     if (inpObj?.type?.includes('video/')) {
-      // Set modal visible immediately so it appears before the async chain runs
-      setUploadMediaLabel('video');
-      setIsVideoUploading(true);
-      setUploadProgress(0);
-      setCompressionProgress(0);
-      handleMediaCaptured(inpObj, 'video');
+      await handleMediaCaptured(inpObj, 'video', batchContext);
       return true;
     }
     const local_id = inpObj.uuid_uuid || await generateUuidGlobal();
@@ -462,6 +487,7 @@ const DynamicHeader = ({
           reference_type: inpObj.reference_type,
           work_order_id: inpObj.work_order_id,
           uuid_uuid: local_id,
+          display_name: route?.woName,
         },
         p => setUploadProgress(batchBase + batchShare * p),
       );
@@ -550,16 +576,25 @@ const config = getTitleConfig();
   };
 
 const navigateToCustomerScreen = () => {
-              navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                screen: 'INFO_CUSTOMER',
-                custItem: route?.custNo || route?.custId,
-                wonum: route?.sono,
-                interfacenumber: route?.interfacenumber,
-                custName: route?.customerName,
-                woName: route?.woName ?? '',
-                assignmentId: assignmentId,
-              });
-}
+  const hasChange = title === Strings.REGISTRY && Object.values(RegistrycartCounter || {}).some(
+    item => item?.isChange === true
+  );
+  const customerNavTarget = () => navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+    screen: 'INFO_CUSTOMER',
+    custItem: route?.custNo || route?.custId,
+    wonum: route?.sono,
+    interfacenumber: route?.interfacenumber,
+    custName: route?.customerName,
+    woName: route?.woName ?? '',
+    assignmentId: assignmentId,
+  });
+  if (hasChange) {
+    pendingNavRef.current = customerNavTarget;
+    setMessageModalVisible(true);
+  } else {
+    customerNavTarget();
+  }
+};
 
   const RenderTitleAction = () => {
 
@@ -631,7 +666,8 @@ const backNavigationHandler = () => {
   );
 
   if (hasChange) {
- setMessageModalVisible(true);
+    pendingNavRef.current = () => navigation.dispatch(StackActions.popToTop());
+    setMessageModalVisible(true);
   } else {
     navigation.dispatch(StackActions.popToTop());
   }
@@ -646,8 +682,13 @@ const closeSyncErrorModal = () => {
 
   const handleDiscard = () => {
     setMessageModalVisible(false);
-     handleBulkDataCartCounter({ type: 'RESET_CART' });
-    navigation.goBack();
+    RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+    if (pendingNavRef.current) {
+      pendingNavRef.current();
+      pendingNavRef.current = null;
+    } else {
+      navigation.goBack();
+    }
   };
 
     const handleCancel = () =>{
@@ -689,17 +730,19 @@ const closeSyncErrorModal = () => {
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
-    style={styles.mainNameView}
+    style={[styles.mainNameView, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
   >
     <View
-      style={styles.prefixView}
+      style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
     >
       <Text
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1, maxWidth: '68%' }, // 🔥 prefix constrained
+          orientation === Strings.LANDSCAPE
+            ? { flexShrink: 1 }
+            : { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}
@@ -710,8 +753,8 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          { flexShrink: 1 }
-          
+           { flexShrink: 0, marginRight: scale(15),
+            maxWidth: orientation === Strings.LANDSCAPE ? undefined : (!isConnected ? '30%' : undefined) }
         ]}
       >
          {' '}{config.labelSuffix}
@@ -723,7 +766,7 @@ const closeSyncErrorModal = () => {
         </View>
         
         {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
-        <RenderTitleAction/>
+        {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
           onPress={getActionOnHeader}

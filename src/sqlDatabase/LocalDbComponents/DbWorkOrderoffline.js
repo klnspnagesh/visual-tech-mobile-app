@@ -16,16 +16,17 @@ import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOr
 import { getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import { getAttachmentByWoId } from './DbAttachments';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { getSelectedNoteTypeFromDb } from '../../services/NotesService';
 
 async function fetchWorkOrders(workorder) {
-  
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   try {
     return new Promise((resolve, reject) => {
       db.transaction(
         tx => {
           tx.executeSql(
-            'SELECT * FROM work_order WHERE work_order_id=?',
-            [MathTruncHandler(workorder)],
+            'SELECT * FROM work_order WHERE work_order_id=? AND sponsor_id=?',
+            [MathTruncHandler(workorder), MathTruncHandler(loggedInSponsor)],
             async (_, res) => {
               const woDetails = [];
               for (let i = 0; i < res.rows.length; i++) {
@@ -1243,6 +1244,200 @@ export const getUUidBasedOnId = async (tableName, conditionKey, conditionValue) 
           (_, error) => {
             reject(error);
           },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getWorkOrderColumnValues = async workOrderId => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT description, work_comment, bill_comment FROM work_order WHERE work_order_id = ?',
+        [MathTruncStringHandler(workOrderId)],
+        (_, { rows }) => resolve(rows.length ? rows.item(0) : null),
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
+export const getNoteBySubReferenceId = async (subReferenceId, workOrderId, type) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM note WHERE sub_reference_id = ? AND work_order_id = ? AND type = ?',
+        [MathTruncStringHandler(subReferenceId), MathTruncStringHandler(workOrderId), type],
+        (_, { rows }) => resolve(rows.length ? rows.item(0) : null),
+        (_, error) => reject(error),
+      );
+    });
+  });
+};
+
+export const updateWoColumnsBasedOnNoteAddEdit = async (noteObj, workOrderId) => {
+  try {
+    const columnMap = {
+      'Wo Comment': 'description',
+      'Work Comment': 'work_comment',
+      'Bill Comment': 'bill_comment',
+    };
+
+    const columnToUpdate = columnMap[noteObj?.type];
+    if (!columnToUpdate) return;
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE work_order_id = ?',
+          [MathTruncStringHandler(workOrderId)],
+          (_, { rows }) => {
+            const workOrder = rows.item(0);
+            if (!workOrder) {
+              reject(new Error('Work order not found'));
+              return;
+            }
+
+            const existingValue = workOrder[columnToUpdate] || '';
+
+            const escapedSubRefId = String(noteObj?.sub_reference_id).replace(
+              /[.*+?^${}()|[\]\\]/g,
+              '\\$&',
+            );
+            const entryRegex = new RegExp(`\\[${escapedSubRefId}\\s[^\\]]*\\]`);
+            const subRefExists = entryRegex.test(existingValue);
+
+            // ✅ insert sub_reference_id after the opening bracket of the note
+            const formattedNote = noteObj?.note?.startsWith('[')
+              ? `[${noteObj?.sub_reference_id} ${noteObj?.note.slice(1)}`
+              : `[${noteObj?.sub_reference_id} ${noteObj?.note}]`;
+
+            const newEntry = formattedNote;
+            let updatedValue;
+
+            if (subRefExists) {
+              updatedValue = existingValue.replace(entryRegex, newEntry).trim();
+            } else {
+              updatedValue = existingValue
+                ? `${existingValue} ${newEntry}`
+                : newEntry;
+            }
+
+            tx.executeSql(
+              `UPDATE work_order SET ${columnToUpdate} = ? WHERE work_order_id = ?`,
+              [updatedValue, MathTruncStringHandler(workOrderId)],
+              (_, result) => {
+                if (result?.rowsAffected > 0) {
+                  tx.executeSql(
+                    'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
+                    [MathTruncStringHandler(workOrderId)],
+                    (_, { rows }) => {
+                      const { updateWorkOrderField } = useWorkOrderListStore.getState();
+                      for (let i = 0; i < rows.length; i++) {
+                        const assignmentId = rows.item(i)?.assignment_id;
+                        updateWorkOrderField(assignmentId, columnToUpdate, updatedValue);
+                      }
+                      resolve(result);
+                    },
+                    (_, error) => {
+                      reject(error);
+                      return true;
+                    },
+                  );
+                } else {
+                  resolve(result);
+                }
+              },
+              (_, error) => reject(error),
+            );
+          },
+          (_, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const updateWoColumnsBasedOnNoteDelete = async (noteObj, workOrderId) => {
+  try {
+    const noteobject = await getSelectedNoteTypeFromDb(noteObj?.note_id || noteObj?.id, noteObj?.reference_id);
+    if(!noteobject?.sub_reference_id || !noteobject?.type){
+      return
+    }
+    const columnMap = {
+      'Wo Comment': 'description',
+      'Work Comment': 'work_comment',
+      'Bill Comment': 'bill_comment',
+    };
+
+    const columnToUpdate = columnMap[noteObj?.type || noteobject?.type];
+    if (!columnToUpdate) return;
+
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          'SELECT * FROM work_order WHERE work_order_id = ?',
+          [MathTruncStringHandler(workOrderId)],
+          (_, { rows }) => {
+            const workOrder = rows.item(0);
+            if (!workOrder) {
+              reject(new Error('Work order not found'));
+              return;
+            }
+
+            const existingValue = workOrder[columnToUpdate] || '';
+
+            // Check if sub_reference_id exists
+            const subRefId = String(noteobject?.sub_reference_id);
+            const subRefTag = `[${subRefId} `;
+            const subRefExists = existingValue.includes(subRefTag);
+
+            let updatedValue = existingValue;
+
+            if (subRefExists) {
+              const regex = new RegExp(
+                `\\s*\\[${subRefId}\\s[^\\]]*\\]`
+              );
+              updatedValue = existingValue.replace(regex, '').trim();
+            } else {
+              resolve(null);
+              return;
+            }
+
+            tx.executeSql(
+              `UPDATE work_order SET ${columnToUpdate} = ? WHERE work_order_id = ?`,
+              [updatedValue, MathTruncStringHandler(workOrderId)],
+              (_, result) => {
+                if (result?.rowsAffected > 0) {
+                  tx.executeSql(
+                    'SELECT assignment_id FROM assignment WHERE work_order_id = ?',
+                    [MathTruncStringHandler(workOrderId)],
+                    (_, { rows }) => {
+                      const { updateWorkOrderField } = useWorkOrderListStore.getState();
+                      for (let i = 0; i < rows.length; i++) {
+                        const assignmentId = rows.item(i)?.assignment_id;
+                        updateWorkOrderField(assignmentId, columnToUpdate, updatedValue);
+                      }
+                      resolve(result);
+                    },
+                    (_, error) => {
+                      reject(error);
+                      return true;
+                    },
+                  );
+                } else {
+                  resolve(result);
+                }
+              },
+              (_, error) => reject(error),
+            );
+          },
+          (_, error) => reject(error),
         );
       });
     });

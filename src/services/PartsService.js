@@ -10,26 +10,27 @@ import {
 } from '../utils/constants';
 import Strings from '../utils/Strings';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Alert } from 'react-native';
 
 
 export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
+  const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
   const {
-    itemNo = ''
+    itemNo = '',
+    warehouseList = false,
+    WarehouseCode = whsCode
   } = PartsObj;
 
-  const wareHouseCodeValue =
-    useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
+
 
   const network = await InternetConnectionCheck();
 
-  const query = itemNo ? `&itemNo=${itemNo}` : '';
 
   try {
     if (network) {
+        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+
       const response = await fetch(
-        Environment.middleWareUrl +
-          `/PartsAndLabour/Item/List?whsCode=${wareHouseCodeValue}${query}&pageNo=${pageNo}&pageSize=${pageSize}`,
+        url,
         {
           method: APIMETHODS.GET,
           headers: {
@@ -39,6 +40,7 @@ export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
           },
         }
       );
+
 
       if (!response.ok) {
         throw new Error('Failed to fetch parts');
@@ -70,6 +72,10 @@ export const addPartToCartApi = async inpObj => {
     const rawText = await response?.text();
 
     if (!rawText || !rawText.trim()) {
+      // HTTP 2xx with empty body is a valid success (e.g. decrement/update operations)
+      if (response.ok) {
+        return { success: true };
+      }
       return {
         success: false,
         message: 'Empty response from server',
@@ -88,22 +94,22 @@ export const addPartToCartApi = async inpObj => {
       };
     }
 
-    // Handle vt_response inside array
-    if (parsed?.data && Array.isArray(parsed?.data)) {
-      parsed?.data?.forEach(item => {
-        try {
-          const vt = JSON.parse(item?.vt_response);
-          if (vt?.success === false) {
-            Alert.alert(
-              'Error',
-              vt?.message || 'VT response failed'
-            );
-          }
-        } catch (e) {
-          console.error('Invalid vt_response:', item.vt_response);
-        }
-      });
-    }
+    // // Handle vt_response inside array
+    // if (parsed?.data && Array.isArray(parsed?.data)) {
+    //   parsed?.data?.forEach(item => {
+    //     try {
+    //       const vt = JSON.parse(item?.vt_response);
+    //       if (vt?.success === false) {
+    //         Alert.alert(
+    //           'Error',
+    //           vt?.message || 'VT response failed'
+    //         );
+    //       }
+    //     } catch (e) {
+    //       console.error('Invalid vt_response:', item.vt_response);
+    //     }
+    //   });
+    // }
     return parsed;
 
   } catch (error) {
@@ -153,10 +159,9 @@ export const deletePartApi = async ({
   reference_id,
   reference_type,
   line_item_id,
+  whsCode
 }) => {
   try {
-    const whsCode =
-      useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
  
     const url =
       `${Environment.middleWareUrl}/PartsAndLabour/Item/DeleteItemWo` +
@@ -178,7 +183,6 @@ export const deletePartApi = async ({
     );
  
     const resJson = await response.json();
-
     return resJson; // 🔴 FIXED (you were returning undefined "json")
   } catch (error) {
     return { success: false, error: error.message };

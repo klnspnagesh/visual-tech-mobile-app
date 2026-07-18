@@ -18,17 +18,20 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore'
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal'
 import { itemValidation } from '../utils/workflowStepUtils'
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository'
-import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
+import { gateStepAction, processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation'
 import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
 
 
-const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {
-
+const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
+  // Automation steps have work_order_workflow_id = 0; fall back to parent ID
+  const workflowId = MathTruncHandler(item.work_order_workflow_id);
+  const parentWorkflowId = MathTruncHandler(item.parent_work_order_workflow_id);
+  const effectiveWoWfId = workflowId == 0 ? parentWorkflowId : workflowId;
   const workflowsById = useWorkflowDataStore(state => state.workflowsById);
-  const EquipmentSection = workflowsById[MathTruncHandler(item.work_order_workflow_id)] || [];
+  const EquipmentSection = workflowsById[effectiveWoWfId] || [];
   const updateStep = useWorkflowDataStore(state => state.updateStep);
   const statusData = useLabourStore(state => state.statusData);
   const [errorModal, setErrorModal] = useState({
@@ -50,13 +53,22 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         sono: route.params.sono,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
-        work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
+        work_order_workflow_id: effectiveWoWfId,
         workorder_step_id: item.workorder_step_id,
         type: 'Add',
         refreshnewEquipment: () => { },
       },
     });
   };
+
+    const handleAddEquipment = async (item) => {
+      await gateStepAction({
+        specificStep: item,
+        sono,
+        assignmentId,
+        onProceed: () => addEquipmentHandler(),
+      });
+    };
 
   const addEquipmentHandler = () => {
     SubNavigation({
@@ -66,12 +78,13 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         sono: route.params.sono,
         custNo: route.params.custNo,
         customerName: route.params.customerName,
-        work_order_workflow_id: MathTruncHandler(item.work_order_workflow_id),
+        work_order_workflow_id: effectiveWoWfId,
         workorder_step_id: item.workorder_step_id,
         pageName: 'workflows',
         interfacenumber: route.params.interfacenumber,
         customerDesc: route.params.customerDesc,
         type: 'Add',
+        assignmentId: assignmentId,
         refreshnewEquipment: () => { },
       },
     });
@@ -136,6 +149,8 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={EquipmentIcon}
         iconSize={25}
         handleCheckbox={handleCheckbox}
@@ -169,15 +184,17 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
                 route={route}
                 equipmentUpdate={equipmentUpdate}
                 referencetype={'workflows'}
-                work_order_workflow_id={EquipmentSection?.work_order_workflow_id}
+                work_order_workflow_id={effectiveWoWfId}
                 deleteProp={equipmentDeleteProp.workflow}
+                sono={sono}
+                assignmentId={assignmentId}
               />
             ))}
           </View>
         ) : (
           <View style={WorkFlowStyles.reconizeFromCamView}>
             <Pressable
-              onPress={addEquipmentHandler}
+              onPress={() => handleAddEquipment(item)}
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>
               <View style={WorkFlowStyles.galleryView}>

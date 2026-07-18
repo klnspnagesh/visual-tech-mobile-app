@@ -88,7 +88,7 @@ const fetchSingeResultSet = request => {
         // ---------------- CUSTOMER ----------------
         else if (referenceType === 'CUSTOMER') {
         query = `
-                SELECT address,address_2,city,country,name
+                SELECT address,address_2,city,state,zip_code,country,name
                 FROM customer
                 WHERE customer_id=?
               `;
@@ -152,7 +152,7 @@ const fetchSingeResultSet = request => {
 
           else if (referenceType === 'CUSTOMER') {
             response.customer_name = row.name;
-            response.address = `${row.address}, ${row.address_2} ${row.city} ${row.country}`;
+            response.address = [row.address, row.city, row.state, row.country, row.zip_code].filter(Boolean).join(', ');
             response.type = 'CUSTOMER';
           }
         }
@@ -230,7 +230,7 @@ export const findByCustomerRcentViewExists = async (
            AND reference_id = ? 
            AND reference_type = ? 
            AND sponsor_id = ?`,
-          [viewType, String(referenceId), referenceType, loggedInSponsor],
+          [viewType, MathTruncStringHandler(referenceId), referenceType, loggedInSponsor],
           (_, results) => {
             resolve(results.rows.item(0).count > 0);
           },

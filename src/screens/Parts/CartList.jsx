@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react'
-import { SectionList, StyleSheet, Text } from 'react-native';
-import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import React, { useEffect, useRef, useState } from 'react'
+import { SectionList, StyleSheet, Text, View } from 'react-native';
+import useRegistryStore from '../../store/RegistryStore';
 import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
@@ -12,14 +12,13 @@ import Strings from '../../utils/Strings';
 import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { useLoginDetailsStore } from '../../store/globalStore';
+import PartsTableView from './PartsTableView';
 
 
-const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave }) => {
+const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
     const [partDelLoader, setPartDelLoader] = useState(false);
-    const [wareHouseCode, setWareHouseCode] = useState(null);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
     const [scannedSerialPart, setScannedSerialPart] = useState(null);
@@ -28,16 +27,16 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const [deleteItem, setDeleteItem] = useState({});
     const [toggleSerialsParts, setToggleSerialParts] = useState({});
     const [editingPartNumber, setEditingPartNumber] = useState(null);
+    const [serialLastUncheckModal, setSerialLastUncheckModal] = useState(false);
+    const pendingSerialUncheckRef = useRef(null);
     
 
-    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, handleBulkDataCartCounter } = useTabData();
+    const { RegistrycartCounter, RegistrySetCartCounter, RegistrySetPartSerialChecksApiData, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter } = useRegistryStore();
     
     const getInitialData = async () => {
         const partLogo = await getUserFromStorageAsync('companyLogo');
-        const wareHouseCodeValue = useLoginDetailsStore.getState()?.[Strings.WAREHOUSECODE];
         
         setPartslogo(partLogo ? { uri: `file://${partLogo}` } : require('../../assets/Images/nlogo.png'));
-        setWareHouseCode(wareHouseCodeValue);
     }
     useEffect(() => {
         getInitialData();
@@ -45,12 +44,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
 
     const handleIncrement = (item) =>
-        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: item.cost_method });
+        RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'INC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
 
     const handleDecrement = (item) =>
         RegistrycartCounter[item.line_item_id]?.count === 1
             ? deleteApiCallHandler(item)
-            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: item.cost_method });
+            : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
 
     const deleteApiCallHandler = async (item) => {
         const delObj = {
@@ -59,6 +58,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             line_item_id: item?.line_item_id,
             reference_id: route?.params?.sono,
             reference_type: notesTagsTypes.work_order,
+            whsCode: item?.WhsCode,
         };
         
 
@@ -80,8 +80,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const filterCheck = (data, item) => {
         const updatedData = data.filter(section => section.line_item_id !== item.line_item_id)
         if(updatedData.length === 0){
-             handleBulkDataCartCounter({ type: 'RESET_CART' });
-              return updatedData;
+            RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+            return updatedData;
         }
 
         return updatedData;
@@ -93,7 +93,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             operation: 'ADD',
             description: item.description,
             isChange: true,
-            costMethod: item.cost_method,
+            costMethod: String(item.cost_method ?? ''),
+            whscode: item?.WhsCode,
         });
 
     const handleManualChange = (item, inputValue) => {
@@ -103,7 +104,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: 0,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
+                whscode: item?.WhsCode,
             });
         }
 
@@ -114,7 +116,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 operation: 'INPUT',
                 quantity: num,
                 isChange: true,
-                costMethod: item.cost_method,
+                costMethod: String(item.cost_method ?? ''),
+                whscode: item?.WhsCode,
             });
         }
     };
@@ -124,36 +127,62 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         handleSerialCheck(scannedSerialPart, partNumber, costMethod);
     };
 
-    const handleSerialCheck = async (item, partNumber, costMethod) => {
-        const isEnterTotalCost = costMethod === "7" && !item.matched;
-
-        if(costMethod !== "7" ) {
-        await stateUpdateHandler(item, partNumber);
-        await cartHandler(item, partNumber, costMethod)
-        await serialCheck(item, partNumber)
-    }
-    if(costMethod === "7" && !item.matched) {
-        
-            await stateUpdateHandler(item, partNumber);
-            // await cartHandler(item, partNumber, costMethod)
-            RegistrySetCartCounter({
-            lineItemId: partNumber,
-            operation: 'ADD',
-            // description: item.description,
-            isChange: true,
-            costMethod: costMethod,
-        });
-            await serialCheck(item, partNumber, isEnterTotalCost)
+    const applySerialCheck = (item, partNumber, strCostMethod, whscode) => {
+        const isEnterTotalCost = strCostMethod === "7" && !item.matched;
+        if (strCostMethod !== "7") {
+            stateUpdateHandler(item, partNumber);
+            cartHandler(item, partNumber, strCostMethod, whscode);
+            serialCheck(item, partNumber);
         }
-    if(costMethod === "7" && item.matched) {
-            await stateUpdateHandler(item, partNumber);
+        if (strCostMethod === "7" && !item.matched) {
+            stateUpdateHandler(item, partNumber);
             RegistrySetCartCounter({
-            lineItemId: partNumber,
-            operation: 'DEC',
-            isChange: true,
-            costMethod: costMethod,
-        });
-            await serialCheck(item, partNumber)
+                lineItemId: partNumber,
+                operation: 'ADD',
+                isChange: true,
+                costMethod: strCostMethod,
+                whscode,
+            });
+            serialCheck(item, partNumber, isEnterTotalCost);
+        }
+        if (strCostMethod === "7" && item.matched) {
+            stateUpdateHandler(item, partNumber);
+            RegistrySetCartCounter({
+                lineItemId: partNumber,
+                operation: 'DEC',
+                isChange: true,
+                costMethod: strCostMethod,
+                whscode,
+            });
+            serialCheck(item, partNumber);
+        }
+    };
+
+    const handleSerialCheck = (item, partNumber, costMethod, _description, whscode) => {
+        const strCostMethod = String(costMethod ?? '');
+        const isUnchecking = item.matched === true || item.matched === 1;
+        if (isUnchecking) {
+            const section = data?.find(s => s.line_item_id === partNumber);
+            const checkedCount = (section?.data || []).filter(s => s.matched === true || s.matched === 1).length;
+            if (checkedCount === 1) {
+                pendingSerialUncheckRef.current = section;
+                setSerialLastUncheckModal(true);
+                return;
+            }
+        }
+        applySerialCheck(item, partNumber, strCostMethod, whscode);
+    };
+
+    const onConfirmSerialUncheck = async () => {
+        try {
+            setDeleteLoading(true);
+            await deleteApiCallHandler(pendingSerialUncheckRef.current);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setDeleteLoading(false);
+            pendingSerialUncheckRef.current = null;
+            setSerialLastUncheckModal(false);
         }
     };
 
@@ -166,15 +195,13 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
 
     }
 
-    const cartHandler = (item, lineItemId, costMethod) => {
-        if(RegistrycartCounter[lineItemId]?.count === 1 && item.matched){
-            deleteApiCallHandler({ line_item_id: lineItemId, part_number: item?.part_number });
-        }
+    const cartHandler = (item, lineItemId, costMethod, whscode) => {
         RegistrySetCartCounter({
             lineItemId: lineItemId,
             operation: !item.matched ? "INC" : "DEC",
             isChange: true,
             costMethod: costMethod,
+            whscode,
         });
     }
 
@@ -184,7 +211,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 section.line_item_id === partNumber
                     ? {
                           ...section,
-                          data: section.data.map(serialItem =>
+                          data: (section.data || []).map(serialItem =>
                               serialItem.serialNo === item.serialNo
                                   ? { ...serialItem, matched: !serialItem.matched }
                                   : serialItem
@@ -199,24 +226,6 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         const partData = prevState?.[partNumber] || {};
         const costObject = isEnterTotalCost ? { cost: Number(item?.cost) + Number(item?.old_edit_cost) } : {};
 
-        if (item?.matched) {
-            const updatedPart = { ...partData };
-            delete updatedPart[item?.serialNo];
-
-            // Remove partNumber if empty
-            if (Object.keys(updatedPart).length === 0) {
-                const updatedState = { ...prevState };
-                delete updatedState[partNumber];
-                return updatedState;
-            }
-
-            return {
-                ...prevState,
-                [partNumber]: updatedPart,
-            };
-        }
-
-        // Add serial with its new value (opposite of initial item.checked)
         return {
             ...prevState,
             [partNumber]: {
@@ -239,8 +248,8 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
         setBarcodeScannerVisible(false);
         const serialPartItem = scannedSerialPart?.data?.find(part => part.serialNo === barcode && !part.matched);
         if (serialPartItem) {
-            
-            handleSerialCheck(serialPartItem, scannedSerialPart?.line_item_id, scannedSerialPart?.cost_method);
+
+            handleSerialCheck(serialPartItem, scannedSerialPart?.line_item_id, scannedSerialPart?.cost_method, undefined, scannedSerialPart?.WhsCode);
         }
     }
 
@@ -274,17 +283,11 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             });
     }
 
-    const onToggleSerialParts = ({partNumber, isSerialExist}) => {
-        setToggleSerialParts((prev)=>{
-            const val = {
-                ...prev,
-                [partNumber]: !prev[partNumber]
-                
-            }
-            
-                return val
-            })
-        // }
+    const onToggleSerialParts = ({partNumber}) => {
+        setToggleSerialParts((prev) => ({
+            ...prev,
+            [partNumber]: !prev[partNumber],
+        }));
     }
 
    const handleEditCost = (cost, item, section) => {
@@ -339,30 +342,27 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                 }
             }
         }));
-        // if (numericCost >= item?.edit_cost && numericCost <= item?.cost) {
-            // ✅ Valid — update state
+        handleAddPress(section);
 
-            handleAddPress(section);
-
-            setFilteredData(prevData =>
-                prevData.map(data =>
-                    data.line_item_id === section?.line_item_id
-                        ? {
-                                ...data,
-                                data: data.data.map(serialItem =>
-                                    serialItem.serialNo === item.serialNo
-                                        ? { ...serialItem, matched: Number(cost) > 0 }
-                                        : serialItem
-                                )
-                            }
-                        : data
-                )
-            );
-        // }
+        setFilteredData(prevData =>
+            prevData.map(data =>
+                data.line_item_id === section?.line_item_id
+                    ? {
+                            ...data,
+                            data: (data.data || []).map(serialItem =>
+                                serialItem.serialNo === item.serialNo
+                                    ? { ...serialItem, matched: Number(cost) > 0 }
+                                    : serialItem
+                            )
+                        }
+                    : data
+            )
+        );
     }
 
     return (
         <>
+          {viewMode === 'list' ? (
             <SectionList
                 sections={data}
                 renderSectionHeader={({ section }) => (
@@ -377,13 +377,12 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         setPartDelLoader={setPartDelLoader}
                         partslogo={partslogo}
                         onSerialPartBarcodeScanned={onSerialPartBarcodeScanned}
-                        wareHouseCode={wareHouseCode}
                         handleBarcodeScan={handleBarcodeScan}
                         onDeletePress={onDeletePress}
                         navigateToPartsDetails={navigateToPartsDetails}
                         onToggleSerialParts={() => onToggleSerialParts({partNumber: section?.line_item_id, isSerialExist:section?.data?.length > 0 })}
                         isSerialOpen={toggleSerialsParts[section?.line_item_id]}
-                        disbleToggleSerialParts={section?.data?.length < 1}
+                        disbleToggleSerialParts={!(section?.data?.length > 0)}
                         screenName={screenName}
                         editingPartNumber={editingPartNumber}
                         setEditingPartNumber={setEditingPartNumber}
@@ -407,6 +406,33 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                     <Text style={styles.emptyText}>{screenName === "Registry" ? "No cart items" : "No Parts Found"}</Text>
                 )}
             />
+          ): (
+                    data?.length === 0 ? (
+                        <View style={styles.emptyContainer}>
+                            <Text style={styles.emptyText}>
+                                {screenName === "Registry" ? "No cart items" : "No Parts Found"}
+                            </Text>
+                        </View>
+                    ) : (
+                        <PartsTableView
+                            data={data}
+                            RegistrycartCounter={RegistrycartCounter}
+                            handleIncrement={handleIncrement}
+                            handleDecrement={handleDecrement}
+                            handleAddPress={handleAddPress}
+                            handleManualChange={handleManualChange}
+                            onDeletePress={onDeletePress}
+                            editingPartNumber={editingPartNumber}
+                            setEditingPartNumber={setEditingPartNumber}
+                            navigateToPartsDetails={navigateToPartsDetails}
+                            counterKeyField="line_item_id"
+                            onSerialCheck={handleSerialCheck}
+                            partSerialChecksApiData={RegistrypartSerialChecksApiData}
+                            onEditCost={handleEditCost}
+                            screenName={screenName}
+                        />
+  )
+          )}
             {barcodeScannerVisible && (<BarcodeScanner
                 visible={barcodeScannerVisible}
                 onClose={handleCloseScanner}
@@ -419,6 +445,18 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                               closeModal={() => setPartsDeleteModal(false)}
                               handleDeleteItem={onConfirmDeletePart}
                               deleteText={'Are you sure you want to delete the Part?'}
+                              deleteProgress={deleteLoading}
+                              deleteButtonText={Strings.DELETE}
+                              deleteProgressButtonText={Strings.DELETING}
+                              deleteCartLoader={deleteLoading}
+                            />
+                          )}
+            {serialLastUncheckModal && (
+                            <ContactDeleteModal
+                              isDeleteModal={serialLastUncheckModal}
+                              closeModal={() => setSerialLastUncheckModal(false)}
+                              handleDeleteItem={onConfirmSerialUncheck}
+                              deleteText={'Are you sure you want to delete the part?'}
                               deleteProgress={deleteLoading}
                               deleteButtonText={Strings.DELETE}
                               deleteProgressButtonText={Strings.DELETING}
@@ -445,4 +483,10 @@ const styles = StyleSheet.create({
         alignSelf: alignProps.SELFCENTER,
         paddingBottom: 20,
     },
+    emptyContainer: {
+  flex: 1,
+//   justifyContent: 'center',
+//   alignItems: 'center',
+  marginTop: 20,
+},
 });

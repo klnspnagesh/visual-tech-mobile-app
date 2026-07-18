@@ -29,6 +29,9 @@ import {deleteWoAssignment} from '../../sqlDatabase/LocalDbComponents/DbAssignme
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import {ActivityIndicator} from 'react-native-paper';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -39,6 +42,9 @@ const AllTechnicians = ({route, navigation}) => {
   const [filteredTechnicianList, setFilteredTechnicianList] = useState([]);
   const [selectedTechs, setselectedTechs] = useState([]);
   const [unselectedTechs, setunselectedTechs] = useState([]);
+  const [isTechniciansSaving, setIsTechniciansSaving] = useState(false);
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
   let orientation = HandleModeChange();
 
   const getTechniciansList = useCallback(async () => {
@@ -133,20 +139,33 @@ const AllTechnicians = ({route, navigation}) => {
   };
 
   const handleTechSave = async () => {
+    if (selectedTechs.length === 0) {
+      setShowMessage('Please select at least one technician.');
+      setMessageModalVisible(true);
+      return;
+    }
+    setIsTechniciansSaving(true)
     const removedTech = await delTechnicianFromLocaldb(unselectedTechs);
     if (removedTech === true) {
-      route.params.getTechFromStorage(selectedTechs);
+      await route.params.getTechFromStorage(selectedTechs);
       navigation.goBack();
     }
+    setIsTechniciansSaving(false)
   };
 
   const filterTechnicians = text => {
     setSearchText(text);
-    const filteredList = technicianList.filter(item =>
-      item?.name.toLowerCase().includes(text.toLowerCase()),
-    );
-    setFilteredTechnicianList(filteredList);
   };
+
+  useEffect(() => {
+    if (searchText.length > 0) {
+      setFilteredTechnicianList(
+        technicianList.filter(item =>
+          item?.name.toLowerCase().includes(searchText.toLowerCase()),
+        ),
+      );
+    }
+  }, [technicianList, searchText]);
 
   const uniqueTechnicians = (list) => {
   const seen = new Set();
@@ -166,6 +185,8 @@ const dataToRender =
   searchText.length > 0
     ? uniqueTechnicians(filteredTechnicianList)
     : uniqueTechnicians(technicianList);
+
+const closeMessageModal = () => setMessageModalVisible(false);
 
 return (
   <View style={styles.safeView}>
@@ -194,7 +215,12 @@ return (
               opacity: pressed ? 0.5 : 1, // 👈 opacity effect
             },
           ]}>
-            <SaveIcon width={26} height={26} />
+            {isTechniciansSaving ? (
+              <ActivityIndicator size="small" color={Colors.blue7} />
+            ) : (
+              <SaveIcon width={26} height={26} />
+            )}
+            
           </Pressable>
         </View>
       </View>
@@ -251,6 +277,17 @@ return (
       }
       contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
     />
+
+    {messageModalVisible && (
+      <ShowMessageModal
+        handleMessageModal={closeMessageModal}
+        messageModalVisible={messageModalVisible}
+        showMessage={showMessage}
+        multipleActions={false}
+        primaryResponseButton={Strings.BTNPOSITIVE}
+        primaryButtonIcon={CheckRing}
+      />
+    )}
   </View>
 );
 
@@ -285,9 +322,11 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   noResultsText: fontSize => ({
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray3,
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black,
+    // fontFamily: FontsFamily.SOFIAPROBOLD,
+    // color: Colors.black,
   }),
   noResultsContainer: {
     justifyContent: 'center',

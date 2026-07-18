@@ -9,7 +9,7 @@ import {
 import Colors from '../../utils/Colors';
 import {FontsFamily,} from '../../utils/Values';
 import CartItemCounter from '../../components/CartItemCounter';
-import BarCodeIcon from '../../assets/Images/Qr_code.svg';
+import BarCodeIcon from '../../assets/Images/Bar_code_outline.svg';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
@@ -26,7 +26,6 @@ const PartsCatalogCard = ({
   value,
   screenName,
   partslogo,
-  wareHouseCode,
   handleBarcodeScan,
   onDeletePress,
   navigateToPartsDetails,
@@ -46,15 +45,15 @@ const PartsCatalogCard = ({
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
   const description = product?.description;
-  const netPrice = product?.net_price ?? product?.unit_price ?? 0;
+  const netPrice = Number(product?.net_price ?? product?.unit_price ?? 0);
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
-  const isCostMethod = partsCostMethod.includes(product?.cost_method)
+  const isCostMethod = partsCostMethod.includes(String(product?.cost_method))
 
 
   const price =
     product?.line_item_count === value
-      ? product?.extended_price
+      ? Number(product?.extended_price ?? 0)
       : netPrice * value;
 
   return (
@@ -74,14 +73,14 @@ const PartsCatalogCard = ({
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
           <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-            <Icon name="information-circle-outline" size={30} color={"#222"} />
+            <Icon name="information-circle-outline" size={29} color={"#222"} />
           </Pressable>
           {product?.cost_method === "4" &&
             <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
               <BarCodeIcon
-                width={28}
-                height={28}
-                style={{ color: 'red' }}
+                width={24}
+                height={24}
+                style={{ marginTop:3}}
               />
             </Pressable>
           }
@@ -115,6 +114,11 @@ const PartsCatalogCard = ({
                 Part # : {itemType}
               </Text>
             )}
+             {product?.WhsCode &&
+                <Text style={styles.subtitle}>
+                Warehouse : {product?.WhsCode}
+              </Text>
+            }
  
             <View style={styles.NetPriceView}>
               {screenName === 'Registry' && (
@@ -125,15 +129,13 @@ const PartsCatalogCard = ({
               <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
             </View>
 
-            {screenName === 'Registry' ? (
+            {screenName === 'Registry' &&
               <Text style={styles.subtitle}>
                 Ext. Price : ${price?.toFixed(2)}
               </Text>
-            ) : (
-              <Text style={styles.subtitle}>
-                Warehouse : {wareHouseCode}
-              </Text>
-            )}
+            }
+
+           
           {description && (
             <View>
               <Text style={styles.subtitle}>
@@ -174,6 +176,10 @@ const PartsCatalogCard = ({
 
       {isCostMethod && isSerialOpen && serialData?.length > 0 && (
         <View style={styles.serialContainer}>
+          <View style={styles.serialHeader}>
+            <Text style={styles.serialHeaderText}>Serial Parts</Text>
+          
+          </View>
           {serialData.map((item, index) => {
             const serialKey = sectionId ?? section?.part_number;
             return (
@@ -189,7 +195,7 @@ const PartsCatalogCard = ({
                   ""
                 }
                 defaultEditCost={item?.edit_cost}
-                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description)}
+                onPress={() => onSerialCheck(item, serialKey, section?.cost_method, section?.description, section?.WhsCode)}
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}
@@ -225,6 +231,26 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
     marginBottom: 10,
     overflow: 'hidden',
+  },
+  serialHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: '#f5f5f5',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#ccc',
+  },
+  serialHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
+    color: Colors.blue7,
+  },
+  serialHeaderCount: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
+    color: Colors.DEFAULTGREEN,
   },
 
   cameraIconWrapper: {

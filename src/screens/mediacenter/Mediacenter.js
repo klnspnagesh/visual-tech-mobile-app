@@ -2,10 +2,8 @@ import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
-  SectionList,
   Pressable,
   RefreshControl,
-  Image,
   StyleSheet,
   useWindowDimensions,
 } from 'react-native';
@@ -20,7 +18,6 @@ import {
   increaseIconSize,
   IconSizes,
   FontsValues,
-  FontsFamily,
 } from '../../utils/Values';
 import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
@@ -30,35 +27,36 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
 import FileIcon from '../../assets/Images/File.svg';
-import { getFileCategory, isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
-import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDF, PDFCOMVIEW, PICK_MEDIA } from '../../utils/constants';
 import FileViewer from 'react-native-file-viewer';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect } from '@react-navigation/native';
-import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { getDateRelativeToToday } from '../../services/AuthService';
 import { getDateRange } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { useWebSocket } from '../WebSocket/WebSocketContext';
-import { moderateScale, scale } from '../../utils/Responsive';
+import { scale } from '../../utils/Responsive';
+import { FlashList } from '@shopify/flash-list';
+import AttachmentSectionHeader from '../../components/molecules/AttachmentSectionHeader';
+import ViewToggle from '../../components/molecules/ViewToggle';
+import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
+import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 
+// Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
   const visibleItems = useMemo(() => items.slice(0, limit), [items, limit]);
   const hasMore = items.length > limit;
   const showToggle = items.length > step;
-
-  const toggle = () => {
-    if (hasMore) {
-      setLimit(prev => prev + step);
-    } else {
-      setLimit(step);
-    }
-  };
+  const toggle = useCallback(() => {
+    setLimit(prev => (prev < items.length ? prev + step : step));
+  }, [items.length, step]);
   return { visibleItems, hasMore, showToggle, toggle };
 };
+
+// Fix #3: defined outside component — no closure deps, never recreated
+const getItemType = (item) => (item.type === 'header' ? 'header' : item.type);
 
 const Mediacenter = ({ navigation }) => {
 
@@ -74,21 +72,33 @@ const Mediacenter = ({ navigation }) => {
     gallery: true,
     docs: true,
   });
+  const [galleryViewMode, setGalleryViewMode] = useState('grid');
+  const [docsViewMode, setDocsViewMode] = useState('grid');
 
   const { width } = useWindowDimensions();
 
-const CONTAINER_PADDING = 0; // paddingHorizontal:10 + 10
-const MIN_ITEM_SIZE = 48; // your base size
-
-const itemsPerRow = Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE);
-
-const ITEM_SIZE =
-  (width - CONTAINER_PADDING) / itemsPerRow;
+  const CONTAINER_PADDING = 0;
+  const MIN_ITEM_SIZE = 48;
+  const itemsPerRow = Math.max(1, Math.floor((width - CONTAINER_PADDING) / MIN_ITEM_SIZE));
+  const ITEM_SIZE = (width - CONTAINER_PADDING) / itemsPerRow;
 
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const THUMB_SIZE = increaseIconSize(IconSizes.SIZE50, iconSize);
 
-  const galleryPagination = usePagination(galleryAttachments, 10);
-  const docsPagination = usePagination(documentView, 10);
+  // Fix #1: destructure individual stable values instead of passing the object as a dep
+  const {
+    visibleItems: galleryVisibleItems,
+    hasMore: galleryHasMore,
+    showToggle: galleryShowToggle,
+    toggle: galleryToggle,
+  } = usePagination(galleryAttachments, 10);
+
+  const {
+    visibleItems: docsVisibleItems,
+    hasMore: docsHasMore,
+    showToggle: docsShowToggle,
+    toggle: docsToggle,
+  } = usePagination(documentView, 10);
 
   const toggleSection = useCallback((key) => {
     setExpanded(prev => ({
@@ -104,62 +114,64 @@ const ITEM_SIZE =
     const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
     const { startDate, endDate } = getDateRange(getDateRelativeToToday(viewLimit));
 
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT DISTINCT a.* FROM attachment a
-         INNER JOIN attachment_link al ON (
-           CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-           CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
-           a.id = al.attachment_id
-         )
-         INNER JOIN assignment asgn ON (
-           CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-           CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-           asgn.work_order_id = al.reference_id
-         )
-         WHERE al.sponsor_id = ?
-         AND asgn.technician_code = ?
-         AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
-         AND (a.file_type LIKE 'image%'
-           OR a.file_type LIKE 'video%'
-           OR a.file_type LIKE 'signature%'
-           OR a.file_type LIKE 'audio%')`,
-        [String(sponsor_id), Tech_Id, startDate, endDate],
-        (_, results) => {
-          const gallery = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            gallery.push(results.rows.item(i));
+    return new Promise((resolve) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT DISTINCT a.* FROM attachment a
+           INNER JOIN attachment_link al ON (
+             CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+             CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
+             a.id = al.attachment_id
+           )
+           INNER JOIN assignment asgn ON (
+             CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+             CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+             asgn.work_order_id = al.reference_id
+           )
+           WHERE al.sponsor_id = ?
+           AND asgn.technician_code = ?
+           AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
+           AND (a.file_type LIKE 'image%'
+             OR a.file_type LIKE 'video%'
+             OR a.file_type LIKE 'signature%'
+             OR a.file_type LIKE 'audio%')`,
+          [String(sponsor_id), Tech_Id, startDate, endDate],
+          (_, results) => {
+            const gallery = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              gallery.push(results.rows.item(i));
+            }
+            setgalleryAttachments(gallery);
           }
-          setgalleryAttachments(gallery);
-        }
-      );
+        );
 
-      tx.executeSql(
-        `SELECT DISTINCT a.* FROM attachment a
-         INNER JOIN attachment_link al ON (
-           CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-           CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
-           a.id = al.attachment_id
-         )
-         INNER JOIN assignment asgn ON (
-           CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
-           CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
-           asgn.work_order_id = al.reference_id
-         )
-         WHERE al.sponsor_id = ?
-         AND asgn.technician_code = ?
-         AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
-         AND (a.file_type LIKE 'application%'
-           OR a.file_type LIKE 'text/plain%')`,
-        [String(sponsor_id), Tech_Id, startDate, endDate],
-        (_, results) => {
-          const docs = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            docs.push(results.rows.item(i));
+        tx.executeSql(
+          `SELECT DISTINCT a.* FROM attachment a
+           INNER JOIN attachment_link al ON (
+             CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
+             CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR
+             a.id = al.attachment_id
+           )
+           INNER JOIN assignment asgn ON (
+             CAST(asgn.work_order_id AS INTEGER) = CAST(al.reference_id AS INTEGER) OR
+             CAST(asgn.work_order_id AS TEXT) = CAST(al.reference_id AS TEXT) OR
+             asgn.work_order_id = al.reference_id
+           )
+           WHERE al.sponsor_id = ?
+           AND asgn.technician_code = ?
+           AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
+           AND (a.file_type LIKE 'application%'
+             OR a.file_type LIKE 'text/plain%')`,
+          [String(sponsor_id), Tech_Id, startDate, endDate],
+          (_, results) => {
+            const docs = [];
+            for (let i = 0; i < results.rows.length; i++) {
+              docs.push(results.rows.item(i));
+            }
+            setdocumentView(docs);
           }
-          setdocumentView(docs);
-        }
-      );
+        );
+      }, null, resolve);
     });
   }, []);
 
@@ -177,7 +189,7 @@ const ITEM_SIZE =
            WHERE user_id = ?
            AND sponsor_id = ?
            AND view_type = ?
-           AND SUBSTR(modified_date,1,10) BETWEEN ? AND ?
+           AND date(datetime(SUBSTR(modified_date,1,19), 'localtime')) BETWEEN ? AND ?
            ORDER BY recent_view_id DESC
            LIMIT 5`,
           [
@@ -202,24 +214,24 @@ const ITEM_SIZE =
             setLoading(false);
           },
           (_, error) => {
-            console.log(error);
+            console.error(error);
             setLoading(false);
           }
         );
       });
 
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setLoading(false);
     }
   }, []);
 
-useFocusEffect(
-  useCallback(() => {
-    getMemoryInfo();
-    getAllAttachments();
-  }, [getMemoryInfo, getAllAttachments])
-);
+  useFocusEffect(
+    useCallback(() => {
+      getMemoryInfo();
+      getAllAttachments();
+    }, [getMemoryInfo, getAllAttachments])
+  );
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
 
@@ -243,224 +255,15 @@ useFocusEffect(
     }
   }, [getFlagForSocketRender, getAllAttachments, resetFlagForSocketRender]);
 
-  const onMediaCenterRefresh = async () => {
+  // Fix #2: memoize so RefreshControl doesn't re-render on every parent render
+  const onMediaCenterRefresh = useCallback(async () => {
     setRefreshing(true);
     await getMemoryInfo();
     await getAllAttachments();
     setRefreshing(false);
-  };
+  }, [getMemoryInfo, getAllAttachments]);
 
-
-  const renderMemoryItem = useCallback(({ item }) => (
-    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
-      <MemoryBoardNoteItem
-        item={item}
-        removeItem={removeItem}
-        onRefresh={onRefresh}
-      />
-    </View>
-  ), []);
-
-
-  const showPdfFun = async data => {
-    try {
-      if (data.file_type.includes(PDF)) {
-        SubNavigation({
-          to: PDFCOMVIEW,
-          navigation: navigation,
-          params: {
-            fileName: data?.file_name,
-            filePath: data?.original_path_url,
-            workorder: '',
-            action: 'view',
-          },
-        });
-      }
-    } catch (err) { }
-  };
-
-  const NavigateToImage = (it, index, attachments) => {
-    const activeIndex = attachments.findIndex(
-      x => x.path_url === it.path_url
-    );
-
-    const activeObject = attachments[activeIndex >= 0 ? activeIndex : index];
-
-    if (isPdf(it.file_type)) {
-      showPdfFun(it);
-    }
-    else if (isText(it.file_type) || isDoc(it?.file_type)) {
-      FileViewer.open(it?.original_file_path || it?.original_path_url).catch(() => { });
-    }
-    else {
-      //This need to be discuss
-      navigation.navigate("WoListImageScreen", {
-        activeObject,
-        workOrderAttachments: attachments,
-        Index: activeIndex >= 0 ? activeIndex : index,
-        handleImageIndex: () => { },
-        // HandleAttachmentDeleteModal: () => { },
-        // AttachmentCloseModal: () => { },
-        // deleteModal: false,
-        // attachmentItem: {},
-        deleteAttachment: () => { },
-        TotalAttachmentsFilter: () => { },
-        screenName: "FileRoom",
-        specificStepItem: null,
-      });
-    }
-  };
-
- 
-
-
-const renderGalleryViewItem = useCallback(
-  ({ item, index }) => {
-    if (!item?.file_type) return null;
-
-    const fileType = getFileCategory(item?.file_type);
-    if (!fileType) return null;
-
-
-    const handlePress = () => {
-      NavigateToImage(item, index,galleryAttachments);
-    };
-
-    // const handleLongPress = () => {
-    //   HandleAttachmentDeleteModal(item, true);
-    // };
-
-    const imageSource = resolveImageSource(item, fileType);
-    return (
-      <View style={Workorderstyles.mediaimageLeft}>
-        <Pressable
-          onPress={handlePress}
-          // onLongPress={handleLongPress}
-          delayLongPress={300}
-        >
-          <Image
-            source={imageSource}
-             style={styles.excelandText(iconSize,ITEM_SIZE)}
-            resizeMode="cover"
-          
-          />
-        </Pressable>
-      </View>
-    );
-  },
-  [ NavigateToImage]
-);
-
-
-
-  const renderDocumentViewItem = useCallback(
-  ({ item, index }) => {
-    if (!item) return null;
-    const fileType = getFileCategory(item?.file_type);
-    if (!fileType) return null;
-    const isPdf = fileType === PICK_MEDIA.PDF;
-    // const imageSource = isPdf
-    //   ? fileTypeMapping[fileType]
-    //   : getThumbnailSource(item, fileType);
-         const imageSource = resolveImageSource(item, fileType);
-
-    return (
-      <View style={Workorderstyles.mediaimageLeft}>
-        <Pressable
-          onPress={() => NavigateToImage(item, index,documentView)}
-          // onLongPress={() => HandleAttachmentDeleteModal(item, true)}
-          delayLongPress={300}
-        >
-          <Image
-            source={imageSource}
-            style={styles.excelandText(iconSize,ITEM_SIZE)}
-            resizeMode="cover"
-          />
-        </Pressable>
-      </View>
-    );
-  },
-  []
-);
-
-
-
-
-  const renderGalleryItem = () => (
-    <View
-      style={{
-        paddingHorizontal: scale(8),
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-      }}
-    >
-      {galleryPagination.visibleItems.map((item, index) =>
-        renderGalleryViewItem({ item, index })
-      )}
-
-      {galleryPagination.showToggle && (
-        <Pressable
-          onPress={galleryPagination.toggle}
-          style={{
-            justifyContent: 'flex-end',
-            paddingHorizontal: scale(10),
-            height: Workorderstyles.mediaImageStyle(iconSize).height,
-          }}
-        >
-          <Text
-            style={{
-              color: Colors.blue7,
-              fontFamily: FontsFamily.SOFIAPROMEDIUM,
-            }}
-          >
-            {galleryPagination.hasMore ? <Text style={styles.ellipsisText}>...</Text> : <Icon
-              name={Strings.UPARROW}
-              size={20}
-              color={Colors.black2}
-              style={Workorderstyles.imgLstIcon}
-            />}
-          </Text>
-        </Pressable>
-      )}
-    </View>
-  );
-const renderDocumentItem = () => (
-  <View style={{ paddingHorizontal: scale(8) }}>
-
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
-      
-      {docsPagination.visibleItems.map((item, index) =>
-        renderDocumentViewItem({ item, index })
-      )}
-
-      {docsPagination.showToggle && (
-        <Pressable
-          onPress={docsPagination.toggle}
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: Workorderstyles.mediaImageStyle(iconSize).height,
-            paddingHorizontal: scale(6),
-          }}
-        >
-          {docsPagination.hasMore ? (
-            <Text style={styles.ellipsisText}>...</Text>
-          ) : (
-            <Icon
-              name={Strings.UPARROW}
-              size={20}
-              color={Colors.black2}
-              style={Workorderstyles.imgLstIcon}
-            />
-          )}
-        </Pressable>
-      )}
-
-    </View>
-
-  </View>
-);
+  // Fix #5: moved removeItem/onRefresh above renderMemoryItem and added to deps
   const removeItem = useCallback((woId, recentViewId) => {
     setmemoryBoardNote(prev =>
       prev.filter(note =>
@@ -483,34 +286,196 @@ const renderDocumentItem = () => (
     );
   }, []);
 
-  const sections = useMemo(() => [
-    {
-      key: 'memory',
-      title: 'Memory Board',
-      icon: MboardIcon,
-      data: expanded.memory ? memoryBoardNote : [],
-      count: memoryBoardNote?.length,
-    },
-    {
-      key: 'gallery',
-      title: 'Gallery',
-      icon: GalleryIcon,
-      data: expanded.gallery ? [{}] : [],
-      count: galleryAttachments?.length,
-    },
-    {
-      key: 'docs',
-      title: 'Documents',
-      icon: FileIcon,
-      data: expanded.docs ? [{}] : [],
-        count: documentView?.length,
-    },
-  ], [expanded, memoryBoardNote, galleryAttachments, documentView]);
+  const renderMemoryItem = useCallback(({ item }) => (
+    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+      <MemoryBoardNoteItem
+        item={item}
+        removeItem={removeItem}
+        onRefresh={onRefresh}
+      />
+    </View>
+  ), [removeItem, onRefresh]);
 
-  const renderItem = ({ item, section }) => {
-    switch (section.key) {
+  const showPdfFun = useCallback(data => {
+    openPdfAttachment(navigation, data);
+  }, [navigation]);
+
+  const NavigateToImage = useCallback((it, index, attachments) => {
+    const activeIndex = attachments.findIndex(
+      x => x.path_url === it.path_url
+    );
+
+    const activeObject = attachments[activeIndex >= 0 ? activeIndex : index];
+
+    if (isPdf(it.file_type)) {
+      showPdfFun(it);
+    }
+    else if (isText(it.file_type) || isDoc(it?.file_type)) {
+      FileViewer.open(it?.original_file_path || it?.original_path_url).catch(() => { });
+    }
+    else {
+      navigation.navigate("WoListImageScreen", {
+        activeObject,
+        workOrderAttachments: attachments,
+        Index: activeIndex >= 0 ? activeIndex : index,
+        handleImageIndex: () => { },
+        deleteAttachment: () => { },
+        TotalAttachmentsFilter: () => { },
+        screenName: "FileRoom",
+        specificStepItem: null,
+      });
+    }
+  }, [navigation, showPdfFun]);
+
+  // Fix #1 + #4: use destructured stable values as deps; add missing iconSize dep
+  const renderGalleryItem = useCallback(() => {
+    if (galleryViewMode === 'list') {
+      return (
+        <View>
+          {galleryAttachments.map((item, index) => (
+            <AttachmentListItem
+              key={item.id ?? item.attachment_id ?? index}
+              item={item}
+              thumbSize={THUMB_SIZE}
+              onPress={() => NavigateToImage(item, index, galleryAttachments)}
+            />
+          ))}
+        </View>
+      );
+    }
+    return (
+      <View style={{ paddingHorizontal: scale(8), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+        {galleryVisibleItems.map((item, index) => (
+          <View key={item.id ?? item.attachment_id ?? index} style={Workorderstyles.mediaimageLeft}>
+            <AttachmentGridThumb
+              item={item}
+              itemSize={ITEM_SIZE}
+              showFileName
+              onPress={() => NavigateToImage(item, index, galleryAttachments)}
+              delayLongPress={300}
+            />
+          </View>
+        ))}
+        {galleryShowToggle && (
+          <Pressable
+            onPress={galleryToggle}
+            style={{ justifyContent: 'flex-end', paddingHorizontal: scale(10), height: Workorderstyles.mediaImageStyle(iconSize).height }}
+          >
+            {galleryHasMore
+              ? <Text style={styles.ellipsisText}>...</Text>
+              : <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
+          </Pressable>
+        )}
+      </View>
+    );
+  }, [galleryViewMode, galleryVisibleItems, galleryHasMore, galleryShowToggle, galleryToggle, THUMB_SIZE, ITEM_SIZE, NavigateToImage, galleryAttachments, iconSize]);
+
+  // Fix #1 + #4: use destructured stable values as deps; add missing iconSize dep
+  const renderDocumentItem = useCallback(() => {
+    if (docsViewMode === 'list') {
+      return (
+        <View>
+          {documentView.map((item, index) => (
+            <AttachmentListItem
+              key={item.id ?? item.attachment_id ?? index}
+              item={item}
+              thumbSize={THUMB_SIZE}
+              onPress={() => NavigateToImage(item, index, documentView)}
+            />
+          ))}
+        </View>
+      );
+    }
+    return (
+      <View style={{ paddingHorizontal: scale(8) }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+          {docsVisibleItems.map((item, index) => (
+            <View key={item.id ?? item.attachment_id ?? index} style={Workorderstyles.mediaimageLeft}>
+              <AttachmentGridThumb
+                item={item}
+                itemSize={ITEM_SIZE}
+                showFileName
+                onPress={() => NavigateToImage(item, index, documentView)}
+                delayLongPress={300}
+              />
+            </View>
+          ))}
+          {docsShowToggle && (
+            <Pressable
+              onPress={docsToggle}
+              style={{ justifyContent: 'center', alignItems: 'center', height: Workorderstyles.mediaImageStyle(iconSize).height, paddingHorizontal: scale(6) }}
+            >
+              {docsHasMore
+                ? <Text style={styles.ellipsisText}>...</Text>
+                : <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />}
+            </Pressable>
+          )}
+        </View>
+      </View>
+    );
+  }, [docsViewMode, docsVisibleItems, docsHasMore, docsShowToggle, docsToggle, THUMB_SIZE, ITEM_SIZE, NavigateToImage, documentView, iconSize]);
+
+  const listData = useMemo(() => {
+    const result = [];
+
+    result.push({ type: 'header', key: 'memory_header', sectionKey: 'memory', title: 'Memory Board', icon: MboardIcon, count: memoryBoardNote?.length });
+    if (expanded.memory) {
+      memoryBoardNote.forEach((item, index) => {
+        result.push({ type: 'memory', key: `memory_${item?.id ?? index}`, item, index });
+      });
+    }
+
+    result.push({ type: 'header', key: 'gallery_header', sectionKey: 'gallery', title: 'Gallery', icon: GalleryIcon, count: galleryAttachments?.length });
+    if (expanded.gallery) {
+      result.push({ type: 'gallery', key: 'gallery_content' });
+    }
+
+    result.push({ type: 'header', key: 'docs_header', sectionKey: 'docs', title: 'Documents', icon: FileIcon, count: documentView?.length });
+    if (expanded.docs) {
+      result.push({ type: 'docs', key: 'docs_content' });
+    }
+
+    return result;
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView]);
+
+  const overrideItemLayout = useCallback((layout, item) => {
+    if (item.type === 'header') {
+      layout.span = 1;
+      layout.size = 44;
+    } else if (item.type === 'memory') {
+      layout.span = 1;
+      layout.size = 100;
+    } else {
+      layout.span = 1;
+      layout.size = ITEM_SIZE * 2;
+    }
+  }, [ITEM_SIZE]);
+
+  const renderItem = useCallback(({ item }) => {
+    if (item.type === 'header') {
+      const SectionIcon = item.icon;
+      const isGallery = item.sectionKey === 'gallery';
+      const isDocs = item.sectionKey === 'docs';
+      const sectionViewMode = isGallery ? galleryViewMode : docsViewMode;
+      const setSectionViewMode = isGallery ? setGalleryViewMode : setDocsViewMode;
+      const rightContent = (isGallery || isDocs) && item.count > 0
+        ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
+        : undefined;
+      return (
+        <AttachmentSectionHeader
+          onPress={() => toggleSection(item.sectionKey)}
+          renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
+          title={item.title}
+          count={item.count > 0 ? item.count : undefined}
+          containerStyle={{ backgroundColor: 'transparent', paddingHorizontal: 5 }}
+          titleStyle={MediacenterStyles.typeText(fontSize)}
+          rightContent={rightContent}
+        />
+      );
+    }
+    switch (item.type) {
       case 'memory':
-        return renderMemoryItem({ item });
+        return renderMemoryItem({ item: item.item });
       case 'gallery':
         return renderGalleryItem();
       case 'docs':
@@ -518,30 +483,8 @@ const renderDocumentItem = () => (
       default:
         return null;
     }
-  };
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem]);
 
-  const getSectionTitle = (title, count) => {
-  if (count > 0) {
-    return `${title} (${count})`;
-  }
-  return title;
-};
-
-  const renderSectionHeader = ({ section }) => {
-    const Icon = section.icon;
-    return (
-      <Pressable onPress={() => toggleSection(section.key)}>
-        <View style={MediacenterStyles.MainIconsContainer}>
-          <View style={MediacenterStyles.iconTxt}>
-            <Icon width={iconSizeValue} height={iconSizeValue} />
-            <Text style={MediacenterStyles.typeText(fontSize)}>
-              {getSectionTitle(section.title, section.count)}
-            </Text>
-          </View>
-        </View>
-      </Pressable>
-    );
-  };
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -560,22 +503,19 @@ const renderDocumentItem = () => (
         textSize={increaseFontSize(FontsValues.SEMILARGE, fontSize)}
         navigation={navigation}
       />
-      <SectionList
-        sections={sections}
-        keyExtractor={(item, index) => String(item?.id || index)}
+      <FlashList
+        data={listData}
         renderItem={renderItem}
-        renderSectionHeader={renderSectionHeader}
-        stickySectionHeadersEnabled={false}
+        keyExtractor={(item) => item.key}
+        estimatedItemSize={100}
+        overrideItemLayout={overrideItemLayout}
+        getItemType={getItemType}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onMediaCenterRefresh}
           />
         }
-        initialNumToRender={5}
-        maxToRenderPerBatch={5}
-        windowSize={5}
-        removeClippedSubviews
       />
       <View style={MediacenterStyles.bottomLine} />
     </View>
@@ -591,10 +531,4 @@ const styles = StyleSheet.create({
     marginTop: scale(4),
     color: 'black',
   },
-
-  excelandText: (size,ITEM_SIZE) => ({
-    height: ITEM_SIZE,
-    width: ITEM_SIZE,
-    borderRadius: moderateScale(4),
-  }),
 });

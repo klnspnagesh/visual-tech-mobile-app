@@ -1,6 +1,22 @@
 
+import RNFS from 'react-native-fs';
+import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { DOCUMENT_TYPES, PDF, PDFCOMVIEW, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { SubNavigation } from "../../navigation/SubNavigation";
+import Colors from '../../utils/Colors';
+import { alignProps } from '../../utils/Values';
+
+export const attachmentScreenBase = {
+  mainView: { flex: 1, backgroundColor: Colors.INWHITE },
+  bottomLine: { height: 10 },
+  bottomLineTop: { marginBottom: 80 },
+  onLine: { alignSelf: alignProps.ITEMSCENTER, marginRight: 10 },
+  icon: { marginTop: 2, marginLeft: 4 },
+  collapseView: { marginTop: 5 },
+  innerView: { marginTop: 8 },
+  secondView: { marginTop: 12 },
+};
 
 const _resolveUri = (item) => {
   // 1. Thumbnail FIRST
@@ -62,6 +78,19 @@ export const fileTypeMapping = {
      default: require('../../assets/Images/Notes.png'),
 };
 
+export const openPdfAttachment = (navigation, data, workorder = '') => {
+  try {
+    if (!data?.file_type?.includes(PDF)) return;
+    const fileName = data?.attachment_name || data?.filename || data?.file_name || '';
+    const filePath = data?.original_file_path || data?.original_path_url || '';
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation,
+      params: { fileName, filePath, workorder, action: 'view' },
+    });
+  } catch (err) {}
+};
+
 export const filterAttachmentsByType = (attachments, type) => {
   if (!attachments?.length) return [];
 
@@ -91,26 +120,46 @@ export const filterAttachmentsByType = (attachments, type) => {
 };
 
 
+// Capture the current iOS Documents dir once — used to detect stale container UUID paths.
+// On iOS each app install/reinstall gets a new UUID in the container path
+// (e.g. /var/mobile/Containers/Data/Application/<UUID>/Documents). Paths stored in the DB
+// from a previous install point to the old UUID and are unreadable by the current app.
+const _docDirPrefix = Platform.OS === 'ios' ? RNFS.DocumentDirectoryPath : null;
+
+const isStaleLocalPath = path => {
+  if (!path || !_docDirPrefix) return false;
+  if (path.startsWith('http') || path.startsWith('file://') || path.startsWith('data:')) return false;
+  return (
+    path.startsWith('/var/mobile/Containers/Data/Application/') &&
+    !path.startsWith(_docDirPrefix)
+  );
+};
+
 const imageSourceCache = new Map();
 
 const normalizeUri = uri => {
   if (!uri) return null;
 
+  // Encode literal spaces so iOS NSURLSession doesn't reject the URL
+  // (a bare space in a path causes URLWithString: to return nil, breaking Image loads)
+  const safe = uri.replace(/ /g, '%20');
+
   if (
-    uri.startsWith('http://') ||
-    uri.startsWith('https://') ||
-    uri.startsWith('file://') ||
-    uri.startsWith('data:')
+    safe.startsWith('http://') ||
+    safe.startsWith('https://') ||
+    safe.startsWith('file://') ||
+    safe.startsWith('data:')
   ) {
-    return uri;
+    return safe;
   }
 
-  return `file://${uri}`;
+  return `file://${safe}`;
 };
 
 export const resolveImageSource = (
   attachment,
   fileType,
+  _debugTag = '',
 ) => {
   if (!attachment) {
     return fileTypeMapping[fileType];
@@ -122,18 +171,13 @@ export const resolveImageSource = (
   }
 
   let uri = null;
+  let branch = 'none';
 
   // Thumbnail priority
   if (attachment?.thumbnail_url) {
     uri = attachment.thumbnail_url;
+    branch = 'thumbnail_url';
   }
-
-  // // Base64 fallback
-  // else if (attachment?.thumbnail) {
-  //   uri = attachment.thumbnail.startsWith('data:')
-  //     ? attachment.thumbnail
-  //     : `data:${attachment?.file_type};base64,${attachment.thumbnail}`;
-  // }
 
   // Local cache fallback (mapped field name)
   else if (
@@ -141,6 +185,7 @@ export const resolveImageSource = (
     !attachment.local_file_path.endsWith('/undefined')
   ) {
     uri = attachment.local_file_path;
+    branch = 'local_file_path';
   }
 
   // Local path fallback — raw DB rows use file_path / path_url instead of local_file_path
@@ -150,6 +195,7 @@ export const resolveImageSource = (
     !attachment.file_path.endsWith('/undefined')
   ) {
     uri = attachment.file_path;
+    branch = 'file_path';
   }
   else if (
     attachment?.path_url &&
@@ -157,16 +203,27 @@ export const resolveImageSource = (
     !attachment.path_url.endsWith('/undefined')
   ) {
     uri = attachment.path_url;
+    branch = 'path_url';
   }
 
-  // Original fallback (mapped field name)
-  else if (attachment?.original_file_path) {
+  // Original fallback (mapped field name) — skip if pointing to a stale iOS container UUID
+  else if (attachment?.original_file_path && !isStaleLocalPath(attachment.original_file_path)) {
     uri = attachment.original_file_path;
+    branch = 'original_file_path';
   }
 
   // Raw DB original fallback — Media Center uses raw DB rows where column is original_path_url
   else if (attachment?.original_path_url) {
     uri = attachment.original_path_url;
+    branch = 'original_path_url';
+  }
+
+  // Remote SAS fallback — file_path is a SAS URL when the local original_file_path was stale
+  // (http file_path is intentionally skipped earlier to prefer local paths, but here all local
+  // options have been exhausted so we use it as a last resort over showing a placeholder)
+  else if (attachment?.file_path?.startsWith?.('http')) {
+    uri = attachment.file_path;
+    branch = 'file_path_sas';
   }
 
   if (!uri) {

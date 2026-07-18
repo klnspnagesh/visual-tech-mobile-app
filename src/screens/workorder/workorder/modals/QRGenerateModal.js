@@ -8,6 +8,7 @@ import {
   TouchableWithoutFeedback,
   Image,
   Pressable,
+  useWindowDimensions,
 } from 'react-native';
 import RNQRGenerator from 'rn-qr-generator';
 import {makeImageFromView} from '@shopify/react-native-skia';
@@ -15,7 +16,6 @@ import RNFS from 'react-native-fs';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Colors from '../../../../utils/Colors';
-import {WINDOWWIDTH} from '../../../../utils/constants';
 import {
   FontsFamily,
   FontsValues,
@@ -28,7 +28,12 @@ import {check, request, PERMISSIONS, RESULTS} from 'react-native-permissions';
 const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
+import DownloadIcon from '../../../../assets/Images/download.svg';
 import { modal_test_ids } from '../../../../utils/AutomationTestId';
+import DynamicButton from '../../../../components/DynamicButton';
+import Strings from '../../../../utils/Strings';
+import { isTablet, moderateScale } from '../../../../utils/Responsive';
 
 const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
@@ -37,6 +42,12 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const [qrCodeValue, setQRCodeValue] = useState('');
   const [qrCodeCount, setQRCodeCount] = useState(1); // Initialize count state
   const uniqueQRName = `staticURLQR_${qrCodeCount}`; // Generate unique name
+
+  const {width, height} = useWindowDimensions();
+  const isLandscape = width > height;
+  const modalWidth = isTablet()
+    ? isLandscape ? width * 0.5 : width * 0.6
+    : isLandscape ? width * 0.7 : width * 0.9;
 
   const {fontSize, iconSize} = useFontSize();
   const downloadQRCode = async () => {
@@ -106,8 +117,8 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       onRequestClose={closeModal}>
       <Pressable style={styles.maindateView} onPress={closeModal}>
         <TouchableWithoutFeedback>
-          <View style={styles.mainView}>
-            <View style={styles.modalView}>
+          <View style={[styles.mainView, {width: modalWidth}]}>
+            <View style={[styles.modalView, {width: modalWidth}]}>
               <View
                 style={{
                   flexDirection: 'row',
@@ -136,14 +147,30 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                 />
               </View>
               <View style={styles.buttonsView}>
-                <Pressable style={styles.btnView} onPress={closeModal}>
-                  <Text style={styles.textStyle}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  style={styles.btnView}
-                  onPress={downloadQRCode}>
-                  <Text style={styles.textStyle}>Download</Text>
-                </Pressable>
+
+
+
+
+                  <DynamicButton
+                      title={Strings.CANCEL}
+                      Icon={CloseMainIcon}
+                      onPress={closeModal}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
+
+                    <DynamicButton
+                      title={"Download"}
+                      Icon={DownloadIcon}
+                      btnSizeValue={iconSizeValue}
+                      onPress={downloadQRCode}
+                      style={{
+                        container: styles.btn,
+                        text: styles.btnText,
+                      }}
+                    />
               </View>
             </View>
           </View>
@@ -161,18 +188,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   mainView: {
-    width: (WINDOWWIDTH * 90) / 100,
-    height: 290,
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalView: {
-    width: (WINDOWWIDTH * 90) / 100,
-    height: 290,
     backgroundColor: Colors.white,
     borderRadius: 8,
     padding: 8,
     justifyContent: 'space-around',
+    minHeight: 290,
   },
   qrImageView: {
     width: '95%',
@@ -192,16 +216,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
     color: 'black',
   },
-  btnView: {
-    width: '45%',
-    borderBottomWidth: 3,
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    height: 35,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: 8,
-  },
   textStyle: {
     color: Colors.black,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
@@ -211,6 +225,19 @@ const styles = StyleSheet.create({
     width: increaseIconSize(20, iconSize),
     marginLeft: 5,
   }),
+      btn: {
+        borderRadius: moderateScale(8),
+        borderWidth: 1,
+        borderColor: Colors.gray4,
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexDirection: 'row',
+      },
+    btnText: {
+      fontSize: 14,
+      fontFamily:
+        FontsFamily.SOFIAPROMEDIUM,
+    },
 });
 
 export default QRGenerateModal;

@@ -212,6 +212,7 @@ const NotesItemFlows = ({
         navigation={navigation}
         params={params}
         onClose={handleCloseModal}
+        wholeNoteItem={item}
       />
     </View>
   );

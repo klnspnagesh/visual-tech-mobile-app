@@ -17,12 +17,14 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import CreateWoUiStyles from '../createWo/CreateWoUiStyles';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import {
+  NOTE_DUPLICATE_ID_WARNING,
+  NOTE_EMPTY_CONTENT_WARNING,
+  NOTE_STRUCTURE_WARNING,
   ORIGINALWOMASTERFIELDS,
   PREFERENCES,
   TOP_TABS_NAVIGATION,
   Varaitions,
   WINDOWHEIGHT,
-  WINDOWWIDTH,
   WORK_ORDER_DETAILS,
   action,
   createworkorderUI_keys,
@@ -87,11 +89,14 @@ import { getDynamicPreferences } from '../../../../sqlDatabase/LocalDbComponents
 
 import SaveIcon from '../../../../assets/Images/save.svg';
 import ListIcon from '../../../../assets/Images/list.svg';
+import CalendarIcon from '../../../../assets/Images/calendarFilled.svg';
+import LocationIcon from '../../../../assets/Images/location.svg';
 import PersonsIcon from '../../../../assets/Images/Persons.svg';
 import AddFieldsIcon from '../../../../assets/Images/addFields.svg';
 import AddIcon from '../../../../assets/Images/plus.svg';
 import ArrowIcon from '../../../../assets/Images/arrow.svg';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import CheckRing from '../../../../assets/Images/CheckRing.svg';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { disableBackButton, enableBackButton } from '../../../../utils/BackButtonHandler';
 import {CreateWoDuplicate, equipmentDuplicateDetails } from '../../../../services/CustomerService';
 import { handleBulkEquipmentSaveDeleteOfline } from '../../../../services/EquipmentServices';
@@ -101,6 +106,8 @@ import { postTagsAsync } from '../../../../services/TagService';
 import MultiSelectDropDown from '../../../../components/MultiSelectDropDown';
 import parsePhoneNumberFromString, { isValidPhoneNumber } from 'libphonenumber-js';
 import { getAiNotesApiHandler, workorderListAsync } from '../../../../services/AuthService';
+import { syncNotesFromWoColumnsEdit, hasInvalidWoColumnNoteFormatChange, hasDuplicateNoteSubReferenceIds, hasEmptyNoteContent } from '../../../../services/NotesService';
+import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
 import insertOrReplaceBulkObjects from '../../../../sqlDatabase/DownloadWoData';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import AiEnableDisableHandler from '../../../../components/AIModal/AiEnadleDisableHandler';
@@ -112,7 +119,7 @@ import DataSyncModal from '../../../../components/organisms/DataSyncModal';
 import { localdbAllCities, localdbAllStates } from '../../../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { getStateByIdSearchAync, getStatesAync, searchLocationAsync } from '../../../../services/CountriesStatesCitiesService';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
-import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getUUidBasedOnId, getWorkOrderColumnValues, insertSingleAssignmentWithDetails } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { useAuthStore, useLoginDetailsStore } from '../../../../store/globalStore';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
@@ -123,6 +130,9 @@ import { countByServiceOrderId } from '../../../../sqlDatabase/LocalDbComponents
 
 
 let previousDate = new Date();
+
+// Comment columns whose note entries carry the protected "[id 'text' | ... ]" format.
+const NOTE_COMMENT_FIELDS = ['description', 'work_comment', 'bill_comment'];
 
 const CreateWorkOrderUi = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -142,6 +152,8 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
   const storeContactsById = useWorkOrderListStore(state => state.contactsById);
   const [spinnerSave, setSpinnerSave] = useState(false);
   const [errorModal, setErrorModal] = useState(false);
+  const [noteFormatWarning, setNoteFormatWarning] = useState(false);
+  const [noteWarningMessage, setNoteWarningMessage] = useState('');
   const [createContactModal, setCreateContactModal] = useState(false);
   const [WorkOrderTypeObj, setWorkOrderTypeObj] = useState({});
   const [StatusTypeObj, setStatusTypeObj] = useState({});
@@ -305,10 +317,14 @@ const CreateWorkOrderUi = ({ route, navigation }) => {
     };
   }, [showWorkOrderSectionsHandle]);
 
-  const title =
-    (route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE)
-      ? 'Create Work Order'
-      : ` ${route?.params?.woName ? route?.params?.woName : `Work Order`} #${route?.params?.interfacenumber  ? route?.params?.interfacenumber : route?.params?.sono}`;
+  const isAddOrDuplicate = route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE;
+  const title = isAddOrDuplicate ? 'Create Work Order' : '';
+  const woDisplayName = !isAddOrDuplicate
+    ? (route?.params?.woName ? route?.params?.woName : 'Work Order')
+    : '';
+  const woNumber = !isAddOrDuplicate
+    ? `#${route?.params?.interfacenumber ? route?.params?.interfacenumber : route?.params?.sono}`
+    : '';
 
 const roundUpToNextHalfHour = timeString => {
   // Parse the given time (e.g., "2:35 PM")
@@ -382,9 +398,7 @@ const roundUpToNextHalfHour = timeString => {
         scheduled: formattedscheduledDate,
         scheduled_time: formattedscheduledTime,
         description: workOrderData.description,
-        contact_id: isFieldEnabled(ORIGINALWOMASTERFIELDS.CONTACT)
-          ? customerContact?.contact_id ?? 0
-          : 0,
+        contact_id: customerContact?.contact_id ?? 0,
         uuid_id: newWorkorder
           ? uuid
           : existed_uuid,
@@ -955,7 +969,7 @@ const resolveScheduledDate = (scheduledValue) => {
               setiscontactEmpty(false);
             }
           },
-          _error => console.log('SQLite query error')
+          _error => console.error('SQLite query error')
         );
       });
     } else {
@@ -1492,21 +1506,64 @@ const handleChangeText = (value, item) => {
       setErrorModal(true);
       return Errormsg;
     } else {
+      // Block the save if a comment column has duplicate note reference ids.
+      if (
+        hasDuplicateNoteSubReferenceIds({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_DUPLICATE_ID_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
+
+      if (
+        hasEmptyNoteContent({
+          description: workOrderData.description,
+          work_comment: workOrderData.work_comment,
+          bill_comment: workOrderData.bill_comment,
+        })
+      ) {
+        showNoteWarning(NOTE_EMPTY_CONTENT_WARNING);
+        setSpinnerSave(false);
+        enableBackButton(navigation);
+        return;
+      }
+
+      const isWoEdit =
+        route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
+      const previousWoColumns = isWoEdit
+        ? await getWorkOrderColumnValues(route?.params?.sono)
+        : null;
       const res = await CreateWoFun();
       await insertSingleAssignmentWithDetails(res?.data);
       saveFlagForTabRender(true);
       if (res.success) {
         enableBackButton(navigation)
+        if (isWoEdit) {
+          await syncNotesFromWoColumnsEdit(route?.params?.sono, previousWoColumns, {
+            description: workOrderData.description,
+            work_comment: workOrderData.work_comment,
+            bill_comment: workOrderData.bill_comment,
+          });
+        }
 scrollToOriginal();
       const getWorkOrderName = () => {
         return workOrderData?.name?.trim()
           || route?.params?.woName?.trim()
           || '';
       };
-      
       const response_assignment = res?.data?.workOrderResponse?.data?.assignmentData?.find((item)=>
         item?.technician_code == Tech_Id
       )
+      const response_assignment_id = response_assignment?.assignment_id ||
+              route?.params?.woObject?.assignmentId ||
+              route?.params?.assignmentId ||
+              0;
       const woName = getWorkOrderName();
           const obj = {
             sono: res?.data?.workOrderResponse?.data?.work_order_id || 0,
@@ -1521,10 +1578,7 @@ scrollToOriginal();
             route: route?.params?.route ? route?.params?.route : {},
             screen: route?.params?.screen ? route?.params?.screen : '',
             from_screen: route?.params?.from_screen || '',
-            assignmentId: response_assignment?.assignment_id ||
-              route?.params?.woObject?.assignmentId ||
-              route?.params?.assignmentId ||
-              0,
+            assignmentId: MathTruncStringHandler(response_assignment_id),
           }
           const readOnlyParams = await getReadOnlyParams(subscribedPackages, obj?.assignmentId, obj?.sono);
 
@@ -1701,7 +1755,7 @@ const country = response.country
       true,
     );
 
-    return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
+    return parsedDate.isValid() ? parsedDate.format('MM/DD/YYYY') : '';
   };
 
   const scheduledDateFun = () => {
@@ -2370,10 +2424,29 @@ const getCountryFromSponsor = async() =>{
   const zIndexHandler = (id) => activeDropdownId === id ? 999 : 0
 
 
+const showNoteWarning = message => {
+  setNoteWarningMessage(message);
+  setNoteFormatWarning(true);
+};
+
 const handleFieldChange = (field, text, resetErrorField = null) => {
   let formattedText = text;
   formattedText = formattedText.replace(/^\s+/, '');
   formattedText = formattedText.replace(/\s{2,}$/, ' ');
+
+  if (NOTE_COMMENT_FIELDS.includes(field)) {
+    const previousValue = workOrderData[field] || '';
+    if (
+      hasInvalidWoColumnNoteFormatChange(
+        { [field]: previousValue },
+        { [field]: formattedText },
+      )
+    ) {
+      showNoteWarning(NOTE_STRUCTURE_WARNING);
+      return; // reject the keystroke — keep the previous value
+    }
+  }
+
   setWorkOrderData(prev => ({
     ...prev,
     [field]: formattedText,
@@ -2492,7 +2565,7 @@ const handleStateSelect = async (item) => {
   }));
  
   } catch (err) {
-    console.log('Error fetching cities:', err);
+    console.error('Error fetching cities:', err);
   }
 };
 
@@ -2540,7 +2613,7 @@ stateList = stateObj;
       }
     }
   } catch (err) {
-    console.log('Error fetching state/country:', err);
+    console.error('Error fetching state/country:', err);
   }
 };
 
@@ -2585,7 +2658,7 @@ const handleZipBasedcityStateSelect = async (item) => {
       }
     }
   } catch (err) {
-    console.log("Error fetching state/country:", err);
+    console.error("Error fetching state/country:", err);
   }
 };
 
@@ -2650,13 +2723,9 @@ const locationIcon = () => {
         left: 12,
         right: 12,
       }}>
-      <Icon
-        name={'location-outline'}
-        size={increaseIconSize(
-          IconSizes.SEMISMALL,
-          iconSize,
-        )}
-        color={'black'}
+      <LocationIcon
+        width={20}
+        height={20}
       />
     </Pressable>
   );
@@ -2664,13 +2733,9 @@ const locationIcon = () => {
 
   const dateIcon = () => {
     return (
-      <Icon
-        name={'calendar'}
-        size={increaseIconSize(
-          IconSizes.LITTLESMALL,
-          iconSize,
-        )}
-        color={'gray'}
+      <CalendarIcon
+        width={20}
+        height={20}
       />
     )
   }
@@ -2863,8 +2928,17 @@ const locationIcon = () => {
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
               onPress={() => expandAllWoSectionsHandle()}
-              disabled={Boolean(activeDropdownId)}>
-              <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+              disabled={Boolean(activeDropdownId)}
+               style={{alignSelf: 'stretch', alignItems: 'center'}}
+              >
+              {isAddOrDuplicate ? (
+                <Text style={CreateWoUiStyles.woText(fontSize)} numberOfLines={1}>{title}</Text>
+              ) : (
+                <View style={{flexDirection: 'row', alignItems: 'center', width: '100%', justifyContent: 'center'}}>
+                  <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 1, width: undefined, textAlign: 'right'}]} numberOfLines={1}>{woDisplayName}</Text>
+                  <Text style={[CreateWoUiStyles.woText(fontSize), {flexShrink: 0, width: undefined, textAlign: 'left'}]}> {woNumber}</Text>
+                </View>
+              )}
             </Pressable>
           </View>
 
@@ -3869,6 +3943,17 @@ const locationIcon = () => {
           dynamicFieldErrors={dynamicFieldErrors}
           modalErrors={modalErrors}
           onErrorPress={handleErrorPress}
+        />
+      )}
+
+      {noteFormatWarning && (
+        <ShowMessageModal
+          messageModalVisible={noteFormatWarning}
+          showMessage={noteWarningMessage}
+          multipleActions={false}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+          primaryButtonIcon={CheckRing}
+          handleMessageModal={() => setNoteFormatWarning(false)}
         />
       )}
 

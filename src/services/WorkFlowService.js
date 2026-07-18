@@ -53,25 +53,6 @@ export const getWorkFlowsAsync = async sono => {
   } catch (error) {}
 };
 
-export const PostWorkFlowsAsync = async inpObj => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        Environment.ninePackUrl + '/workorder_workflow',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
-};
 
 export const getSpecificWorkFlowsAsync = async () => {
   try {
@@ -110,8 +91,8 @@ export const UpdateWorkorderstep = async inpObj => {
       workorder_workflow_id: MathTruncStringHandler(inpObj?.workorder_workflow_id),
       content_note: inpObj?.content_note,
       choice_result: inpObj?.choice_result ?? null,
-      reference_type: notesTagsTypes.work_order_workflow_step,
-      device_local_db_id: 2,
+       reference_type: notesTagsTypes.work_order_workflow_step,
+      device_local_db_id: 0,
       action: APIMETHODS.POST,
       uuid: inpObj?.uuid_id
     };
@@ -130,30 +111,33 @@ export const UpdateWorkorderstep = async inpObj => {
       return;
     }
 
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(UpdatedObject),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => { 
-        if (resJson.success === true) {
-          await insertTransactionFromObject({
-          ...transaction_object,
-          server_sync: true,
-          server_id: resJson?.data?.work_order_workflow_step_id,
-        });
-        } else {
-          await insertTransactionFromObject(transaction_object);
-        }
-        return resJson;
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(UpdatedObject),
+    });
+    const text = await response.text();
+
+    let resJson;
+    try {
+      resJson = text && text.trim() ? JSON.parse(text) : null;
+    } catch {
+      resJson = null;
+    }
+    if (resJson?.success === true) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        server_id: resJson?.data?.work_order_workflow_step_id,
       });
-    return res;
+    } else {
+      await insertTransactionFromObject(transaction_object);
+    }
+    return resJson;
   } catch (error) {
     console.error(error, 'Error in UpdateWorkorderstep>>>>>>');
   }
@@ -186,6 +170,7 @@ export const UpdateWorkorderstepsInput = async inpObj => {
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      return;
     }
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.POST,
@@ -413,26 +398,6 @@ export const DeleteTransactionforWorkFlowDeleteTag = wowfId => {
   });
 };
 
-export const updateWorkFlowAsync = async inpObj => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.PUT,
-        Environment.ninePackUrl + '/workorder_workflow/update/steps',
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(inpObj),
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      })
-      .catch(_err => {});
-    return res;
-  } catch (error) {}
-};
 
 export const getStepsSummary = async () => {
   try {
@@ -760,7 +725,7 @@ export const insertWorkflowData = async (dataArray) => {
           const w = data?.WoWorkflow || {};
 
           const insertQuery = `
-            INSERT INTO work_order_workflow (
+            INSERT OR REPLACE INTO work_order_workflow (
               workflow_id,
               work_order_workflow_id,
               work_order_id,
@@ -775,8 +740,9 @@ export const insertWorkflowData = async (dataArray) => {
               uuid_id,
               workflow_complete,
               modified_by,
-              modified_date
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              modified_date,
+              response_workflow_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           `;
 
           const insertParams = [
@@ -794,7 +760,10 @@ export const insertWorkflowData = async (dataArray) => {
             w.uuid_id ?? null,
             Number(w.workflow_complete) ? 1 : 0,
             Number(w.modified_by ?? data.modified_by ?? null),
-            w.modified_date ?? data.modified_date ?? null
+            w.modified_date ?? data.modified_date ?? null,
+            // NULL for top-level WFs (so getWoWorkFlow's IS NULL filter includes them);
+            // non-null only for automation WFs (which carry response_workflow_id from the server).
+            w.response_workflow_id ?? data.response_workflow_id ?? null,
           ];
           tx.executeSql(
             insertQuery,
@@ -1068,56 +1037,6 @@ export const insertWorkflowDataOffline = (
   });
 };
 
-export const insertWorkflowDataDuplicate = (dataArray, steps) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      // Directly map dataArray and execute SQL inside the map
-      const promises = dataArray.map(data => {
-        return new Promise((resolve, reject) => {
-          tx.executeSql(
-            'INSERT INTO work_order_workflow(workflow_id, work_order_workflow_id, work_order_id, sponsor_id, label_workflow, note, created_by, created_date, exchangeId) VALUES (?,?,?,?,?,?,?,?,?)',
-            [
-              data?.WoWorkflow?.workflow_id,
-              data?.WoWorkflow?.work_order_workflow_id,
-              data?.WoWorkflow?.work_order_id,
-              data?.WoWorkflow?.sponsor_id,
-              data?.WoWorkflow?.label_workflow,
-              data?.WoWorkflow?.note || null,
-              data?.WoWorkflow?.created_by,
-              data?.WoWorkflow?.created_date,
-              true,
-            ],
-            (tx, result) => {
-              if (result.rowsAffected > 0) {
-                insertWorkOrderStepData(data?.Steps)
-                  .then(() => {
-                    resolve('Workflow inserted successfully');
-                  })
-                  .catch(error => {
-                    reject(error);
-                  });
-              } else {
-                reject('No rows were affected by the insert operation.');
-              }
-            },
-            (tx, error) => {
-              reject(error);
-            },
-          );
-        });
-      });
-
-      // Wait for all insert operations to complete
-      Promise.all(promises)
-        .then(() => {
-          resolve({message: 'All data inserted successfully!'});
-        })
-        .catch(err => {
-          reject(err);
-        });
-    });
-  });
-};
 
 
 
@@ -1256,29 +1175,6 @@ export const InsertWorkorderstep = async inpObj => {
   } catch (error) {}
 };
 
-export const getEquipmentWorkFlows = async equipmentId => {
-  try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/workorder_workflow/equipment/${MathTruncHandler(equipmentId)}`,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {
-    throw error;
-  }
-};
-
-
 export const workflowUpDateStep = async (
   woWorkflowid,
   wostepId,
@@ -1305,6 +1201,7 @@ export const workflowUpDateStep = async (
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
+      return {};
     }
 
     if (isConnected) {

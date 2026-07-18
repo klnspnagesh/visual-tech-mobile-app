@@ -809,6 +809,12 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         ? Math.max(0, pinnedFullHeaderH - STICKY_COMPACT_H)
         : 0;
 
+    const sectionListContentStyle = useMemo(() => ({
+      flexGrow: workflows.length === 0 ? 1 : 0,
+      paddingTop: stickyTopCompensation,
+      paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1 : screenHeight * 0.27,
+    }), [workflows.length, stickyTopCompensation, screenHeight]);
+
     return (
       <>
       {compactStickyHeaderId && (
@@ -885,12 +891,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{
-              flexGrow: workflows.length === 0 ? 1 : 0,
-              paddingTop: stickyTopCompensation,
-              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1
-              : screenHeight * 0.27
-            }}
+            contentContainerStyle={sectionListContentStyle}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}

@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useReducer} from 'react';
+import React, {createContext, useContext, useMemo, useReducer} from 'react';
 import {tabDataReducer, initialState} from './TabDataReducer';
 
 const TabDataContext = createContext();
@@ -175,32 +175,7 @@ const setcontactDisplayObj = contactDisplayObj => {
     dispatch({type: 'SET_FETCH_EQLOAD', payload: value});
   };
 
-  const setCartCounter = (count) => {
-    dispatch({type:"SET_CART_COUNTER", payload:count})
-  }
-  
-  const handleBulkDataCartCounter = (data) => {
-    dispatch({type:"SET_CART_COUNTER_BATCH", payload: data})
-  }
-
-  const setPartSerialChecksApiData = (payload) => {
-
-    dispatch({type:"SET_PART_SERIAL_CHECKS_API_DATA", payload})
-  }
-  const RegistrySetCartCounter = (count) => {
-    dispatch({type:"REGISTRY_SET_CART_COUNTER", payload:count})
-  }
-  
-  const RegistryHandleBulkDataCartCounter = (data) => {
-    dispatch({type:"REGISTRY_SET_CART_COUNTER_BATCH", payload: data})
-  }
-
-  const RegistrySetPartSerialChecksApiData = (payload) => {
-
-    dispatch({type:"REGISTRY_SET_PART_SERIAL_CHECKS_API_DATA", payload})
-  }
-
-const contextValue = {
+const contextValue = useMemo(() => ({
       ...state,
       setworkflows,
       setExpandedSteps,
@@ -227,21 +202,15 @@ const contextValue = {
       getFlagForTabRender,
       resetFlagForTabRender,
       seteqptWoAttachments,
-      resetState, // Include the resetState function
+      resetState,
       handleIsInMemoryBoard,
 
       /////////////////////////////// WorkFlow Children Steps Modal Handlers Start////////////////////////////////
       handleWorkFlowChildrenNoteModal,
       /////////////////////////////// WorkFlow Children Steps Modal Handlers End////////////////////////////////
       eqptScanLoader,
-      setCartCounter,
-      handleBulkDataCartCounter,
-      setPartSerialChecksApiData,
-      RegistrySetCartCounter,
-      RegistryHandleBulkDataCartCounter,
-      RegistrySetPartSerialChecksApiData,
-
-}
+// eslint-disable-next-line react-hooks/exhaustive-deps
+}), [state]);
   return (
     <TabDataContext.Provider value={contextValue}>
       {children}

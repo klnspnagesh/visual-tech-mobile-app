@@ -4,8 +4,6 @@ import {
   Pressable,
   Image,
   StyleSheet,
-  useWindowDimensions,
-  Platform,
 } from 'react-native';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -19,9 +17,7 @@ import { WoListImageScreen } from '../workorder/modals/wolistimagemodal/WoListIm
 import { useFontSize } from '../../components/FontSizeContext';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { SubNavigation } from '../../navigation/SubNavigation';
-import { PDFCOMVIEW, Varaitions } from '../../utils/constants';
-import { HandleModeChange } from '../../utils/OrientationChange';
-import { isTablet } from 'react-native-device-info';
+import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
@@ -48,6 +44,7 @@ const WorkFlowAttachments = ({
   const [WoImage, SetWoImage] = useState('');
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
+  const [containerWidth, setContainerWidth] = useState(0);
 
 
   /* ===============================
@@ -76,35 +73,16 @@ const WorkFlowAttachments = ({
   }, [activeAttachment, media, getAttachemetsList]);
 
   /* =====================================================
-     ✅ DYNAMIC WIDTH LOGIC (SAME AS WoListAttachments)
+     ✅ DYNAMIC WIDTH LOGIC — measured from actual container
      ===================================================== */
-  const orientation = HandleModeChange();
-  const { width: fullWidth, height: fullHeight } = useWindowDimensions();
+  const ICON_SIZE = increaseIconSize(IconSizes.SIZE44, iconSize);
+  const ITEM_MARGIN = 4;
+  const baseItemWidth = ICON_SIZE + ITEM_MARGIN;
 
-  const isLandscape = orientation === Varaitions.LANDSCAPE;
-  const isIphone = Platform.OS === 'ios' && !isTablet();
-
-  const IPHONE_LANDSCAPE_SAFE_AREA = (44 * 2);
-
-  const rawWidth = isLandscape
-    ? Math.max(fullWidth , fullHeight) - 55 
-    : Math.min(fullWidth , fullHeight) - 30;
-
-  const screenWidth =
-    isIphone && isLandscape
-      ? rawWidth - IPHONE_LANDSCAPE_SAFE_AREA 
-      : rawWidth;
-
-  const containerPadding = 8;
-  const totalAvailableWidth = screenWidth - containerPadding * 2;
-
- const ICON_SIZE = increaseIconSize(IconSizes.SIZE44, iconSize);
-const ITEM_MARGIN = 2; // 4 left + 4 right
-
-const baseItemWidth = ICON_SIZE + ITEM_MARGIN;
-
- let imagesPerRow = Math.floor(totalAvailableWidth / baseItemWidth);
-if (imagesPerRow < 1) imagesPerRow = 1;
+  let imagesPerRow = containerWidth > 0
+    ? Math.floor(containerWidth / baseItemWidth)
+    : 1;
+  if (imagesPerRow < 1) imagesPerRow = 1;
   /* ===================================================== */
 
   const rowsCollapsed = 1;
@@ -271,12 +249,16 @@ if (imagesPerRow < 1) imagesPerRow = 1;
      RENDER
      =============================== */
   return (
-    <View style={styles.flexContainer}>
+    <View
+      style={styles.flexContainer}
+      onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}
+    >
       {/* FIRST ROW */}
       <View style={styles.rowFirst}>
     {firstRow?.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
   const imageSource = resolveImageSource(it, fileType);
+  const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
     <Pressable
@@ -287,6 +269,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
       />
     </Pressable>
@@ -321,6 +304,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
               {rowItems.map((it, index) => {
   const fileType = getFileCategory(it?.file_type);
   const imageSource = resolveImageSource(it, fileType);
+  const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
   return (
     <Pressable
@@ -333,6 +317,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
       <Image
         source={imageSource}
         style={styles.imgStyle(iconSize)}
+        resizeMode={isSignature ? 'contain' : 'cover'}
         fadeDuration={0}
       />
     </Pressable>
@@ -394,7 +379,7 @@ if (imagesPerRow < 1) imagesPerRow = 1;
 
 const styles = StyleSheet.create({
   flexContainer: {
-    flex: 1,
+    width: '100%',
   },
 
   /* FIRST ROW — NO WRAP */

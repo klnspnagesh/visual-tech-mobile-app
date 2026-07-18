@@ -1,209 +1,182 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
-    View,
-    Text,
-    Modal,
-    FlatList,
-    TextInput,
-    Pressable,
-    Animated,
-    Easing,
-    StyleSheet,
-    useWindowDimensions,
+  Modal,
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  TextInput,
+  ScrollView,
 } from 'react-native';
-import DynamicButton from '../components/DynamicButton';
-import { alignProps, FlexProps, increaseIconSize, JustifyContentProps } from '../utils/Values';
-import { useFontSize } from '../components/FontSizeContext';
+
 import Colors from '../utils/Colors';
+import { scale } from '../utils/Responsive';
+import Icon from 'react-native-vector-icons/Ionicons';
+import CustomSearchDropdown from '../components/CustomSearchDropdown';
+import DynamicButton from '../components/DynamicButton';
 
+const PartsFilterModal = ({ visible, onClose, partsData, onApply }) => {
+  const [sortBy, setSortBy] = useState('parts');
+  const [partNumber, setPartNumber] = useState('');
+  const [category, setCategory] = useState('');
+  const [sku, setSku] = useState('');
+  const [model, setModel] = useState('');
+  const [selectedManufacturer, setSelectedManufacturer] = useState(null);
+  const [activeDropdownId, setActiveDropdownId] = useState(null);
 
-const PartsFilterModal = ({ filterModal, setFilterModal }) => {
-    const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = useWindowDimensions();
-    const isLandscape = SCREEN_WIDTH > SCREEN_HEIGHT;
-    const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
-    const { iconSize } = useFontSize();
-    const btnSizeValue = increaseIconSize(20, iconSize);
+  // Transform partsData into dropdown-compatible format with unique manufacturer codes
+  const manufacturerData = useMemo(() => {
+    if (!partsData || !Array.isArray(partsData)) return [];
+    const seen = new Set();
+    return partsData
+      .filter(item => {
+        if (!item.manufacturer_code || seen.has(item.manufacturer_code)) return false;
+        seen.add(item.manufacturer_code);
+        return true;
+      })
+      .map(item => ({
+        id: item.manufacturer_code,
+        name: `${item.manufacturer_code} - ${item.manufacturer_description ?? ''}`.trim(),
+      }));
+  }, [partsData]);
 
-    const [sortOptions, setSortOptions] = useState({
-        partName: true,
-        model: false,
-        manufacturer: false,
-        unitPrice: false,
-        inStock: false,
-    });
-
-    const [filterValues, setFilterValues] = useState({
-        name: '',
-        category: '',
-        sku: '',
-        partNumber: '',
-    });
-
-
-    // Animation on open/close
-    useEffect(() => {
-        if (filterModal) {
-            Animated.timing(slideAnim, {
-                toValue: 0,
-                duration: 300,
-                easing: Easing.out(Easing.ease),
-                useNativeDriver: false,
-            }).start();
-        } else {
-            Animated.timing(slideAnim, {
-                toValue: SCREEN_HEIGHT,
-                duration: 200,
-                useNativeDriver: false,
-            }).start();
-        }
-    }, [filterModal]);
-
-    const toggleSort = (key) => {
-        setSortOptions((prev) => ({
-            ...prev,
-            [key]: !prev[key],
-        }));
+  const handleApply = () => {
+    const filters = {
+      sortBy,
+      partNumber,
+      category,
+      sku,
+      model,
+      manufacturerCode: selectedManufacturer?.id ?? null,
     };
+    onApply && onApply(filters);
+  };
 
+  const handleReset = () => {
+    setSortBy('parts');
+    setPartNumber('');
+    setCategory('');
+    setSku('');
+    setModel('');
+    setSelectedManufacturer(null);
+    setActiveDropdownId(null);
+  };
 
-    return (
-        <Modal
-            animationType="none"
-            transparent
-            visible={filterModal}
-            onRequestClose={() => setFilterModal(false)}
-            supportedOrientations={['portrait', 'landscape']}
-        >
-            {/* Backdrop */}
-            <Pressable style={styles.overlay} onPress={() => setFilterModal(false)} />
+  const renderChip = (label, value) => (
+    <Pressable
+      onPress={() => setSortBy(value)}
+      style={[styles.chip, sortBy === value && styles.chipActive]}
+    >
+      <Text style={[styles.chipText, sortBy === value && styles.chipTextActive]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
 
-            {/* Animated Bottom Sheet */}
-            <Animated.View
-                style={[
-                    styles.bottomSheet(isLandscape),
-                    { transform: [{ translateY: slideAnim }] },
-                ]}
-            >
-                {/* Handle Bar */}
-                <View style={styles.handleBar} />
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.overlay}>
+        <View style={styles.container}>
 
-                {/* Header */}
-                <View style={styles.header}>
-                    <Text style={styles.headerTitle}>Catalog filters</Text>
-                    <Pressable>
-                        <Text style={styles.clearAll}>Clear All</Text>
-                    </Pressable>
-                </View>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>Filters</Text>
+            <View style={styles.headerRight}>
+              <Pressable onPress={handleReset} style={styles.resetBtn}>
+                <Text style={styles.resetText}>Reset</Text>
+              </Pressable>
+              <Pressable onPress={onClose}>
+                <Icon name="close" size={22} color="#666" />
+              </Pressable>
+            </View>
+          </View>
 
-                {/* Scrollable Content */}
-                <FlatList
-                    data={[]}
-                    keyExtractor={() => 'empty'}
-                    ListHeaderComponent={
-                        <>
-                            {/* Sort By Section */}
-                            <View style={styles.section}>
-                                <Text style={styles.sectionTitle}>Sort by:</Text>
-                                {[
-                                    { key: 'partName', label: 'Part name' },
-                                    { key: 'model', label: 'Model' },
-                                    { key: 'manufacturer', label: 'Manufacturer' },
-                                    { key: 'unitPrice', label: 'Unit Price' },
-                                    { key: 'inStock', label: '(Inventory Status) In Stock' },
-                                ].map((item) => (
-                                    <Pressable
-                                        key={item.key}
-                                        style={styles.checkboxRow}
-                                        onPress={() => toggleSort(item.key)}
-                                        activeOpacity={0.7}
-                                    >
-                                        <View
-                                            style={[
-                                                styles.checkbox,
-                                                sortOptions[item.key] && styles.checkboxSelected,
-                                            ]}
-                                        >
-                                            {sortOptions[item.key] && (
-                                                <View style={styles.checkboxIcon} />
-                                            )}
-                                        </View>
-                                        <Text style={styles.checkboxLabel}>{item.label}</Text>
-                                    </Pressable>
-                                ))}
-                            </View>
+          <ScrollView showsVerticalScrollIndicator={false}>
 
-                            {/* Filter By Section */}
-                            <View style={styles.section}>
-                                <Text style={styles.sectionTitle}>Filter By</Text>
-                                <View style={styles.inputRow}>
-                                    <Text style={styles.inputLabel}>Name</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="Enter a name"
-                                        value={filterValues.name}
-                                        onChangeText={(text) =>
-                                            setFilterValues((prev) => ({ ...prev, name: text }))
-                                        }
-                                        placeholderTextColor="#999"
-                                    />
-                                </View>
-                                <View style={styles.inputRow}>
-                                    <Text style={styles.inputLabel}>Category</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="Enter a category"
-                                        value={filterValues.category}
-                                        onChangeText={(text) =>
-                                            setFilterValues((prev) => ({ ...prev, category: text }))
-                                        }
-                                        placeholderTextColor="#999"
-                                    />
-                                </View>
-                                <View style={styles.inputRow}>
-                                    <Text style={styles.inputLabel}>SKU</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="Enter SKU"
-                                        value={filterValues.sku}
-                                        onChangeText={(text) =>
-                                            setFilterValues((prev) => ({ ...prev, sku: text }))
-                                        }
-                                        placeholderTextColor="#999"
-                                    />
-                                </View>
-                                <View style={styles.inputRow}>
-                                    <Text style={styles.inputLabel}>Part number</Text>
-                                    <TextInput
-                                        style={styles.input}
-                                        placeholder="Enter part number"
-                                        value={filterValues.partNumber}
-                                        onChangeText={(text) =>
-                                            setFilterValues((prev) => ({ ...prev, partNumber: text }))
-                                        }
-                                        placeholderTextColor="#999"
-                                    />
-                                </View>
-                            </View>
+            {/* Sort */}
+            <Text style={styles.sectionTitle}>Sort by</Text>
+            <View style={styles.chipRow}>
+              {renderChip('Parts Catalog', 'parts')}
+              {renderChip('Labors Catalog', 'labors')}
+              {renderChip('Miscellaneous', 'misc')}
+            </View>
 
-                            {/* Tags Section */}
+            {/* Filters */}
+            <Text style={styles.sectionTitle}>Specific Filters</Text>
 
-                        </>
-                    }
-                    ListEmptyComponent={<View />}
-                    contentContainerStyle={styles.listContainer}
-                    showsVerticalScrollIndicator={false}
-                    nestedScrollEnabled
-                />
+            {/* Manufacturer Code */}
+            <Text style={styles.label}>Mftr Part #:</Text>
+            <CustomSearchDropdown
+              data={manufacturerData}
+              dropDownLabel="Manufacturer Code"
+              dropdownIdLabel="id"
+              dropdownNameLabel="name"
+              value={selectedManufacturer}
+              placeholder="Select a manufacturer"
+              activeDropdownId={activeDropdownId}
+              setActiveDropdownId={setActiveDropdownId}
+              dropdownMargin={8}
+              onSelect={(item) => setSelectedManufacturer(item)}
+            />
 
-                {/* Sticky Footer Buttons */}
-                <View style={styles.footer}>
+            {/* Model */}
+         
+
+            {/* Part Number */}
+            <Text style={styles.label}>Part Number:</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Enter part #"
+              value={partNumber}
+              onChangeText={setPartNumber}
+              placeholderTextColor="#aaa"
+            />
+
+            {/* Category */}
+            <Text style={styles.label}>Category</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Enter a category"
+              value={category}
+              onChangeText={setCategory}
+              placeholderTextColor="#aaa"
+            />
+
+            {/* SKU */}
+            <Text style={styles.label}>SKU</Text>
+            <TextInput
+              style={styles.textInput}
+              placeholder="Enter SKU"
+              value={sku}
+              onChangeText={setSku}
+              placeholderTextColor="#aaa"
+            />
+
+            <View style={{ height: scale(20) }} />
+          </ScrollView>
+
+          {/* Footer */}
+          <View style={styles.footer}>
+            {/* <Pressable style={styles.cancelBtn} onPress={onClose}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </Pressable>
+            <Pressable style={styles.applyBtn} onPress={handleApply}>
+              <Text style={styles.applyText}>Apply</Text>
+            </Pressable> */}
+             <View style={styles.footer}>
                     <DynamicButton
+                    onPress={onClose}
                         title={'Cancel'}
                         // Icon={LaborIcon}
-                        btnSizeValue={btnSizeValue}
-                        onPress={() => console.log('Add Labour pressed')}
+                        btnSizeValue={20}
+                       
                         style={{
-                            container: styles.cancelButton,
+                            container: styles.cancelBtn,
                             text: styles.buttonText2,
                             icon: { marginLeft: 8 },
                         }}
@@ -212,138 +185,132 @@ const PartsFilterModal = ({ filterModal, setFilterModal }) => {
                     <DynamicButton
                         title={'Save'}
                         // Icon={MiscIcon}
-                        btnSizeValue={btnSizeValue}
-                        onPress={() => console.log('Misc pressed')}
+                        btnSizeValue={20}
+                        onPress={handleApply}
                         style={{
-                            container: styles.cancelButton,
+                            container: styles.cancelBtn,
                             text: styles.buttonText2,
                             icon: { marginLeft: 8 },
                         }}
                     />
                 </View>
-            </Animated.View>
-        </Modal>
-    );
+          </View>
+
+        </View>
+      </View>
+    </Modal>
+  );
 };
 
-export default PartsFilterModal;
+export default React.memo(PartsFilterModal);
 
 const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    bottomSheet: (isLandscape) => ({
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: isLandscape ? '100%' : '80%',
-        backgroundColor: '#fff',
-        borderTopLeftRadius: isLandscape ? 0 : 16,
-        borderTopRightRadius: isLandscape ? 0 : 16,
-        paddingHorizontal: 20,
-        paddingVertical: 16,
-        shadowColor: '#000',
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 10,
-    }),
-    handleBar: {
-        alignSelf: 'center',
-        width: 60,
-        height: 5,
-        backgroundColor: '#ccc',
-        borderRadius: 3,
-        // marginVertical: 8,
-    },
-    header: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-         marginBottom: 12,
-    },
-    headerTitle: {
-        fontSize: 18,
-        fontWeight: '600',
-        color: '#000',
-    },
-    clearAll: {
-        fontSize: 14,
-        color: '#999',
-    },
-    section: {
-        marginBottom: 20,
-    },
-    sectionTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: '#000',
-        marginBottom: 8,
-    },
-    checkboxRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-    checkbox: {
-        height: 20,
-        width: 20,
-        borderRadius: 3,
-        borderWidth: 2,
-        marginRight: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    checkboxSelected: {
-        backgroundColor: '#007AFF',
-    },
-    checkboxIcon: {
-        height: 10,
-        width: 10,
-        backgroundColor: '#fff',
-        borderRadius: 2,
-    },
-    checkboxLabel: {
-        fontSize: 16,
-        color: '#000',
-    },
-    inputRow: {
-        marginBottom: 12,
-    },
-    inputLabel: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#555',
-        marginBottom: 4,
-    },
-    input: {
-        borderWidth: 1,
-        borderColor: '#ddd',
-        borderRadius: 8,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        backgroundColor: '#f9f9f9',
-    },
-    listContainer: {
-        paddingBottom: 10,
-    },
-    footer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        marginTop: 16,
-        paddingBottom: 20,
-    },
-    cancelButton: {
-        width: '45%',
-        backgroundColor: Colors.white,
-        height: 37,
-        justifyContent: JustifyContentProps.CONTENTCENTER,
-        alignItems: alignProps.ITEMSCENTER,
-        borderRadius: 8,
-        borderColor: Colors.gray4,
-        borderWidth: 1,
-        flexDirection: FlexProps.DIRECTIONROW,
-        borderBottomWidth: 3,
-    },
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'flex-end',
+  },
+  container: {
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: scale(16),
+    borderTopRightRadius: scale(16),
+    padding: scale(16),
+    maxHeight: '85%',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: scale(12),
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(12),
+  },
+  title: {
+    fontSize: scale(18),
+    fontWeight: '600',
+  },
+  resetBtn: {
+    paddingVertical: scale(4),
+    paddingHorizontal: scale(8),
+  },
+  resetText: {
+    fontSize: scale(13),
+    color: '#4c7bd9',
+    fontWeight: '500',
+  },
+  sectionTitle: {
+    padding: scale(4),
+    fontSize: scale(14),
+    fontWeight: '600',
+    marginTop: scale(8),
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: scale(8),
+    paddingHorizontal: scale(4),
+  },
+  chip: {
+    paddingVertical: scale(6),
+    paddingHorizontal: scale(12),
+    borderRadius: scale(20),
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+  chipActive: {
+    backgroundColor: '#4c7bd9',
+    borderColor: '#4c7bd9',
+  },
+  chipText: {
+    fontSize: scale(12),
+    color: '#444',
+  },
+  chipTextActive: {
+    color: '#fff',
+  },
+  label: {
+    marginTop: scale(12),
+    marginBottom: scale(4),
+    fontSize: scale(13),
+    color: '#444',
+  },
+  textInput: {
+    height: scale(42),
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: scale(8),
+    paddingHorizontal: scale(12),
+    color: '#333',
+    fontSize: scale(13),
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: scale(10),
+    paddingTop: scale(10),
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  cancelBtn: {
+    padding: scale(10),
+  },
+  applyBtn: {
+    backgroundColor: '#4c7bd9',
+    paddingVertical: scale(10),
+    paddingHorizontal: scale(28),
+    borderRadius: scale(8),
+  },
+  cancelText: {
+    color: '#888',
+    fontSize: scale(14),
+  },
+  applyText: {
+    fontWeight: '600',
+    color: '#fff',
+    fontSize: scale(14),
+  },
 });

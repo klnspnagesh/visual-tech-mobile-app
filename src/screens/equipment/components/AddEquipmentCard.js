@@ -177,7 +177,8 @@ const AddEquipmentCard = ({
         MathTruncStringHandler(woWfId),
         item,
         sono,
-        assignmentId
+        assignmentId,
+        route?.params?.workorder_step_id ?? null
       );
       
       updateWoWfEquipment(request_body);

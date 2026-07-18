@@ -40,7 +40,7 @@ import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
 import {Alert} from 'react-native';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { getToken, useLoginDetailsStore } from '../store/globalStore';
-import { createWorkflowEquipFun, deleteWorkflowEquipFun } from '../screens/equipment/workflows/workflowEquipUtils';
+import { createWorkflowEquipFun, deleteWorkflowEquipFun, uncheckCreateEquipmentStep } from '../screens/equipment/workflows/workflowEquipUtils';
 import { getUUidBasedOnId } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
 export const addEquipmentFun = async (
@@ -234,49 +234,6 @@ export const addEquipmentFun = async (
   }
 };
 
-export const equipAdditionalFieldFun = async () => {
-  const sponsor_id =  useLoginDetailsStore.getState()?.[Strings.SPONSOR];
-  try {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          'SELECT * FROM sponsor WHERE sponsor_id =?',
-          [sponsor_id],
-          async (_tx, result) => {
-            const sponsorArray = [];
-            for (let i = 0; i < result.rows.length; i++) {
-              sponsorArray.push(result.rows.item(i));
-            }
-            let AdditionalFields = sponsorArray[0]?.equipment_preferences;
-            let n = [];
-            const dataArray = JSON.parse(AdditionalFields);
-
-            dataArray.forEach(field => {
-              n.push({
-                field_id: field.field_id,
-                control_type: field.control_type,
-                name: field.name,
-                value: '',
-                required: field.required,
-                order: field.order,
-                active: field.active,
-                browse: field.browse,
-                browsecheck: field.browsecheck,
-                packcolumn: field.packcolumn,
-              });
-            });
-            resolve(n);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const equipmentDelete = async (eqid, woid, wowfid) => {
     const isConnected = await InternetConnectionCheck();
@@ -911,6 +868,7 @@ export const updateEquipmentForExistedWorkorderWorkflows = async (allWorkflows, 
             sono,
             assignmentId
           );
+          await uncheckCreateEquipmentStep(workflow?.work_order_workflow_id, sono, assignmentId);
           await deleteEquipmentByIdLocal(
             String(workflow?.equipmentResultValue),
             workflow?.work_order_workflow_id,

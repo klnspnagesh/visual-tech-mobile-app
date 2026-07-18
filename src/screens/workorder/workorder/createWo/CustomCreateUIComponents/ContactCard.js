@@ -271,8 +271,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: moderateScale(4),
-    margin: scale(4),
-    width: '97%',
+    margin: 4,
+    width: '98%',
   },
   avatar: {
     backgroundColor: Colors.tochableColor,
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: scale(4)
+    // padding: scale(4)
   }),
   topRow: {
     flexDirection: 'row',
@@ -325,7 +325,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: scale(2),
-    paddingVertical:scale(1)
+     paddingVertical:scale(1)
   },
 
   label: {
@@ -336,8 +336,8 @@ const styles = StyleSheet.create({
 
   value: {
     flex: 1,
-    marginLeft: scale(6),
-    marginTop: scale(2),
+     marginLeft: scale(2),
+    marginTop: 1,
     fontSize: FontsValues.SMALL,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
   },

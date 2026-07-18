@@ -548,8 +548,7 @@ export const WorkFlowStyles = StyleSheet.create({
   }),
   attachmentView: {
     // marginTop: 5,
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: "center",
+    width: '100%',
   },
   iconView: {
     flexDirection: FlexProps.DIRECTIONROW,
@@ -793,6 +792,7 @@ export const WorkFlowStyles = StyleSheet.create({
   topview: { marginTop: 5 },
   topradio: {
     // marginTop: 8,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     // justifyContent: 'space-aroun',

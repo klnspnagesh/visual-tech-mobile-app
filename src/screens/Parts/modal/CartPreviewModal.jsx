@@ -9,21 +9,21 @@ import {
   Image,
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
+import { partsCostMethod } from '../../../utils/constants';
+import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
 import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
+import SerialCatalogCard from '../SerialCatalogCard';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
-  const { cartCounter, setCartCounter, handleBulkDataCartCounter } = useTabData();
+  const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
   const [search, setSearch] = useState('');
   const [partslogo, setPartslogo] = useState(null);
   const [editingPartNumber, setEditingPartNumber] = useState(null);
@@ -34,14 +34,13 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         setPartslogo(logo ? { uri: `file://${logo}` } : require('../../../assets/Images/nlogo.png'));
       });
     }
-  }, []);
+  }, [visible]);
 
   const cartData = useMemo(() =>
-    Object.entries(cartCounter)
-      .map(([key, value]) => ({ part_number: key, ...value }))
+    Object.values(cartCounter)
       .filter(item =>
         !search.trim() ||
-        item.part_number.toLowerCase().includes(search.toLowerCase()) ||
+        (item.part_number || '').toLowerCase().includes(search.toLowerCase()) ||
         (item.description || '').toLowerCase().includes(search.toLowerCase())
       ),
     [cartCounter, search]
@@ -53,41 +52,93 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   );
 
   const handleIncrement = useCallback((item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.costMethod }),
+    setCartCounter({ part_number: item.part_number, operation: 'INC', isChange: true, costMethod: item.costMethod, whscode: item.whscode }),
     [setCartCounter]
   );
 
   const handleDecrement = useCallback((item) => {
     if (item.count <= 1) {
-      setCartCounter({ part_number: item.part_number, operation: 'REMOVE' });
+      setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode });
     } else {
-      setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod });
+      setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
   }, [setCartCounter]);
 
   const handleRemove = useCallback((item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'REMOVE' }),
+    setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode }),
     [setCartCounter]
   );
 
   const handleManualChange = useCallback((item, inputValue) => {
     if (inputValue === '' || inputValue === '0') {
-      return setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: 0, isChange: true, costMethod: item.costMethod });
+      return setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: 0, isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
     const num = parseInt(inputValue, 10);
     if (!isNaN(num) && num > 0) {
-      setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: num, isChange: true, costMethod: item.costMethod });
+      setCartCounter({ part_number: item.part_number, operation: 'INPUT', quantity: num, isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
   }, [setCartCounter]);
 
-  const handleClearAll = useCallback(() =>
-    handleBulkDataCartCounter({ type: 'RESET_CART' }),
-    [handleBulkDataCartCounter]
-  );
+  const handleClearAll = useCallback(() => {
+    const currentSerialData = usePartsStore.getState().partSerialChecksApiData;
+    const toUncheck = [];
+    Object.entries(currentSerialData).forEach(([partNumber, serials]) => {
+      Object.entries(serials).forEach(([serialNo, data]) => {
+        if (data?.isChecked) toUncheck.push({ partNumber, serialNo });
+      });
+    });
+    if (toUncheck.length > 0) queueSerialUncheck(toUncheck);
+    setPartSerialChecksApiData({});
+    handleBulkDataCartCounter({ type: 'RESET_CART' });
+  }, [handleBulkDataCartCounter, setPartSerialChecksApiData, queueSerialUncheck]);
+
+  const handleSerialToggle = useCallback((serialNo, partNumber, costMethod, whscode) => {
+    const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
+    if (isCurrentlyChecked) {
+      queueSerialUncheck({ partNumber, serialNo });
+    }
+    setPartSerialChecksApiData(prev => {
+      const partData = prev?.[partNumber] || {};
+      if (isCurrentlyChecked) {
+        const updatedPart = { ...partData };
+        delete updatedPart[serialNo];
+        if (Object.keys(updatedPart).length === 0) {
+          const updated = { ...prev };
+          delete updated[partNumber];
+          return updated;
+        }
+        return { ...prev, [partNumber]: updatedPart };
+      }
+      return { ...prev, [partNumber]: { ...partData, [serialNo]: { ...partData[serialNo], isChecked: true } } };
+    });
+    setCartCounter({
+      part_number: partNumber,
+      operation: isCurrentlyChecked ? 'DEC' : 'INC',
+      isChange: true,
+      costMethod,
+      whscode,
+    });
+  }, [setPartSerialChecksApiData, setCartCounter]);
+
+  const handleSerialCostEdit = useCallback((cost, serialNo, partNumber) => {
+    setPartSerialChecksApiData(prev => ({
+      ...prev,
+      [partNumber]: {
+        ...prev?.[partNumber],
+        [serialNo]: {
+          ...prev?.[partNumber]?.[serialNo],
+          isChecked: Number(cost) > 0,
+          cost,
+        },
+      },
+    }));
+  }, [setPartSerialChecksApiData]);
 
   const renderItem = useCallback(({ item }) => {
     const price = ((item.net_price ?? 0) * item.count).toFixed(2);
     const stock = item.quantity_on_hand;
+    const isSerialPart = partsCostMethod.includes(String(item.costMethod));
+    const serialEntries = Object.entries(partSerialChecksApiData?.[item.part_number] ?? {});
 
     return (
       <View style={styles.itemCard}>
@@ -114,26 +165,46 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             <Text style={styles.infoText}>Part # : {item.part_number}</Text>
             <View style={styles.priceQtyRow}>
               <Text style={styles.priceText}>${price}</Text>
-              <View style={styles.counterWrapper}>
-                <CartItemCounter
-                  handleAddPress={handleIncrement}
-                  handleDecrement={handleDecrement}
-                  handleIncrement={handleIncrement}
-                  handleManualChange={handleManualChange}
-                  onDeletePress={handleRemove}
-                  item={item}
-                  value={item.count}
-                  disable={false}
-                  editingPartNumber={editingPartNumber}
-                  setEditingPartNumber={setEditingPartNumber}
-                />
-              </View>
+              {!isSerialPart && (
+                <View style={styles.counterWrapper}>
+                  <CartItemCounter
+                    handleAddPress={handleIncrement}
+                    handleDecrement={handleDecrement}
+                    handleIncrement={handleIncrement}
+                    handleManualChange={handleManualChange}
+                    onDeletePress={handleRemove}
+                    item={item}
+                    value={item.count}
+                    disable={false}
+                    editingPartNumber={editingPartNumber}
+                    setEditingPartNumber={setEditingPartNumber}
+                  />
+                </View>
+              )}
             </View>
           </View>
         </View>
+        {serialEntries?.length > 0 && (
+          <View style={styles.serialContainer}>
+            {serialEntries?.map(([serialNo, data], index) => (
+              <SerialCatalogCard
+                key={serialNo}
+                serialNo={serialNo}
+                isLastItem={index === serialEntries.length - 1}
+                checked={data?.isChecked}
+                cost={data?.originalCost ?? data?.cost}
+                editCost={data?.cost ?? ''}
+                onPress={() => handleSerialToggle(serialNo, item.part_number, item.costMethod, item.whscode)}
+                onChangeText={(cost) => handleSerialCostEdit(cost, serialNo, item.part_number)}
+                costMethod={item.costMethod}
+                costErrorMsg={data?.errorMsg}
+              />
+            ))}
+          </View>
+        )}
       </View>
     );
-  }, [partslogo, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber]);
+  }, [partslogo, partSerialChecksApiData, handleIncrement, handleDecrement, handleRemove, handleManualChange, editingPartNumber, setEditingPartNumber, handleSerialToggle, handleSerialCostEdit]);
 
   return (
     <Modal
@@ -144,10 +215,10 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     >
       <KeyboardAvoidingView
         style={styles.keyboardView}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
       >
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={styles.container}>
 
           {/* Drag handle */}
@@ -195,7 +266,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled={true}
-            contentContainerStyle={{ flexGrow: 1,marginTop:scale(8) }}
+            contentContainerStyle={{ flexGrow: 1, marginTop: scale(2) }}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
                 <Text style={styles.emptyText}>No parts added yet</Text>
@@ -240,6 +311,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
 
+  backdrop: {
+    flex: 1,
+  },
+
   container: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 20,
@@ -256,14 +331,14 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: '#ccc',
     alignSelf: 'center',
-    marginVertical: scale(10),
+    marginVertical: scale(4),
   },
 
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(10),
+    marginBottom: scale(4),
   },
 
   title: {
@@ -309,8 +384,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "#ccc",
     borderRadius: scale(8),
-    marginBottom: scale(10),
-    padding: scale(10),
+    marginBottom: scale(6),
+    padding: scale(8),
     backgroundColor: Colors.white,
   },
 
@@ -354,7 +429,7 @@ const styles = StyleSheet.create({
 
   partName: {
     flex: 1,
-    fontSize: scale(14),
+    fontSize: 14,
     fontFamily: FontsFamily?.SOFIAPROBOLD,
     marginRight: scale(6),
   },
@@ -403,7 +478,7 @@ const styles = StyleSheet.create({
   },
 
   saveButton: {
-    marginTop: scale(12),
+    // marginTop: scale(12),
     // backgroundColor: Colors.blue7 || '#1A73E8',
     paddingVertical: scale(4),
     borderRadius: scale(8),
@@ -425,5 +500,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     height: 42,
     marginTop: 2,
+  },
+
+  serialContainer: {
+    marginTop: scale(8),
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    paddingTop: scale(6),
+    borderWidth: 0.5,
+    borderColor: '#ccc',
+    borderRadius: 8,
+    overflow: 'hidden',
   },
 });

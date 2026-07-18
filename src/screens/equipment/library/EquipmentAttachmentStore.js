@@ -47,6 +47,16 @@ const useEquipmentAttachmentStore = create(set => ({
     }),
 
   /**
+   * Remove an attachment by local_id (e.g. after a failed upload).
+   */
+  removeAttachment: (local_id) =>
+    set(state => ({
+      galleryAttachments: state.galleryAttachments.filter(
+        item => item.local_id !== local_id,
+      ),
+    })),
+
+  /**
    * Clear all attachments (e.g. on equipment change / unmount).
    */
   clearAttachments: () => set({ galleryAttachments: [] }),

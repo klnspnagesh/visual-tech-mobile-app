@@ -33,7 +33,7 @@ const CustomTextInputField = forwardRef((
     const [hasTyped, setHasTyped] = useState(false);
 
     if (!preferancesVisibilty) return null;
-    
+
 
 const currentLength = value?.length > 0 ? value.length : 0;
 
@@ -71,7 +71,7 @@ const counterText =
                         value={value}
                         placeholder={placeholder}
                         onChangeText={(text) => { setHasTyped(true); onChangeText(text); }}
-                        style={styles.inputText}
+                        style={[styles.inputText, WorkFlowCustomTextInput && styles.workflowInputText]}
                         editable={editable}
                         placeholderTextColor={WorkFlowCustomTextInput ? '#CCCCCC' : Colors.black}
                         maxLength={maxLength}
@@ -103,8 +103,8 @@ const counterText =
         </View>
     )
 })
- 
- 
+
+
 const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => ({
     flexDirection: 'row',
     borderColor: WorkFlowCustomTextInput ? Colors.bgColor : errorBorder ? Colors.red : '#ccc',
@@ -112,9 +112,11 @@ const getFieldBoxStyle = (errorBorder, isDisabled, WorkFlowCustomTextInput) => (
     borderRadius: 8,
     backgroundColor: isDisabled ? Colors.gray5 : undefined,
     position: 'relative',
-    ...(Platform.OS === 'ios' && { minHeight: 30, 
-        // paddingTop: 6,
-         paddingVertical: 10, alignSelf:"center", }),
+    ...(WorkFlowCustomTextInput
+        ? { minHeight: 28 }
+        : Platform.OS === 'ios' && { minHeight: 30,
+            // paddingTop: 6,
+            paddingVertical: 10, alignSelf:"center", }),
 });
 
 export default CustomTextInputField;
@@ -136,8 +138,12 @@ const styles = StyleSheet.create({
     inputText: {
       paddingLeft: 8
     },
+    workflowInputText: {
+      minHeight: 28,
+      paddingVertical: 4,
+    },
     textContainer: {
-        flex: 1,       
+        flex: 1,
     },
     fullWidthContainer:{
         width:'100%'

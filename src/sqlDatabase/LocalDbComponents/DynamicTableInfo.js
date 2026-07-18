@@ -8,6 +8,7 @@ import {
   Pressable
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import ShareIcon from '../../assets/Images/share.svg';
 import {
   alignProps,
   FlexProps,
@@ -23,7 +24,8 @@ import Strings from '../../utils/Strings';
 import {useNavigation} from '@react-navigation/native';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
 import Search from '../../screens/workorder/search/Search';
-import Clipboard from '@react-native-clipboard/clipboard';
+import RNFS from 'react-native-fs';
+import RNShare from 'react-native-share';
 
 
 const DynamicTableInfo = ({ route }) => {
@@ -108,17 +110,54 @@ const DynamicTableInfo = ({ route }) => {
   }, [searchQuery, filteredData]);
 
 
-const handleCopy = (item) => {
+const sortObjectKeys = (obj) => {
+  if (Array.isArray(obj)) return obj.map(sortObjectKeys);
+  if (obj !== null && typeof obj === 'object')
+    return Object.keys(obj).sort().reduce((acc, key) => { acc[key] = sortObjectKeys(obj[key]); return acc; }, {});
+  return obj;
+};
+
+const deepParseJson = (value) => {
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (
+      (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+      (trimmed.startsWith('[') && trimmed.endsWith(']'))
+    ) {
+      try {
+        return deepParseJson(JSON.parse(trimmed));
+      } catch {
+        return value;
+      }
+    }
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(deepParseJson);
+  }
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, deepParseJson(v)])
+    );
+  }
+  return value;
+};
+
+const handleShare = async (item) => {
   try {
-    const cleanedItem = Object.hasOwn(item, 'pdf_mapping_fields')
-      ? { ...item, pdf_mapping_fields: JSON.parse(item.pdf_mapping_fields) }
-      : item;
-    const formattedData = JSON.stringify(cleanedItem, null, 2);
-    Clipboard.setString(formattedData);
-    Alert.alert('Copied', 'Transaction data copied to clipboard.');
+    const formattedData = JSON.stringify(sortObjectKeys(deepParseJson(item)), null, 2);
+    const title = (totalObj?.title ?? 'log').replace(/\s+/g, '_');
+    const filePath = `${RNFS.CachesDirectoryPath}/${title}_log.txt`;
+    await RNFS.writeFile(filePath, formattedData, 'utf8');
+    await RNShare.open({
+      url: `file://${filePath}`,
+      type: 'text/plain',
+      filename: `${title}_log.txt`,
+      failOnCancel: false,
+    });
   } catch (error) {
-    console.log(error);
-    Alert.alert('Error', 'Failed to copy data.');
+    console.error(error);
+    Alert.alert('Error', 'Failed to share data.');
   }
 };
 
@@ -201,8 +240,8 @@ const handleCopy = (item) => {
                 <View style={styles.flatListSubView}>
                   {renderItemText(item)}
                 </View>
-                <Pressable onPress={() => handleCopy(item)}  style={{ marginLeft: 10 }}>
-                  <Icon name="copy-outline" size={22} color={Colors.black} />
+                <Pressable onPress={() => handleShare(item)} style={{ marginLeft: 10 }}>
+                  <ShareIcon width={22} height={22} />
                 </Pressable>
               </View>
               {expandedItems.includes(index) && (

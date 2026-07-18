@@ -133,6 +133,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   return (
     <>
       <Collapse
+        key={`notes-${collapseStates[Strings.WODETAILSNOTES]}`}
         isExpanded={!collapseStates[Strings.WODETAILSNOTES]}
         onToggle={() => toggleCollapse(Strings.WODETAILSNOTES)}>
             <CollapseHeader>
@@ -214,6 +215,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                       handleinstantNotePush={handleinstantNotePush}
                       numberOfLinesTwo={false}
                       noteIdUrl={item.sono}
+                      onReCreateNote={handleNotesModal}
                       index={index}
                     />
                   ))

@@ -1,4 +1,4 @@
-﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
+﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager, Modal } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
@@ -10,7 +10,7 @@ import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { uploadMediaToBlob } from '../../../../services/AttachmentServices';
+import { getFileTimestamp, sanitizeDisplayName, uploadMediaToBlob } from '../../../../services/AttachmentServices';
 import {
   getAttachmentId,
   DeleteAttachmnetById,
@@ -21,6 +21,7 @@ import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
@@ -30,6 +31,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 
 
@@ -55,6 +57,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
   const handleSignatureSave = async (signatureData) => {
     let matchedWorkflowSteps;
+    let signaturePdfNames = [];
     // Captured for deferred execution after modal closes
     let pendingStepUpdate = null;
     let pendingDataFlag = false;
@@ -70,10 +73,19 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       // Generate UUID and get company ID
       const uuidNo = await generateUuidGlobal();
       const currentAttachments = item?.attachment_list || [];
+      const fileType = 'Signature';
+      const existed_Signature = currentAttachments.find(
+        attachment => (attachment?.file_type || attachment?.filetype) === fileType
+      );
 
       // Create signature object
-      const filename = `signature_${MathTruncStringHandler(selectedSignatureStep?.workorder_step_id)}.png`;
-      const fileType = 'Signature';
+      const fileBase = sanitizeDisplayName(item?.name) || String(item?.workorder_step_id);
+      const timestamp = getFileTimestamp();
+      const displayName = `${fileBase}_${timestamp}.png`;
+      const filename = existed_Signature 
+      ? (existed_Signature?.attachment_name || existed_Signature?.file_name || existed_Signature?.filename)
+      : displayName;
+      
       const signatureObj = {
         file_type: fileType,
         filename,
@@ -179,6 +191,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             if (pdfResult && pdfResult.success && pdfResult.filePath && pdfResult.base64Data) {
 
               try {
+                signaturePdfNames.push(pdfResult?.fileName)
                 // Generate UUID for the PDF attachment
                 const pdfUuid = await generateUuidGlobal();
                 // Create PDF attachment object
@@ -276,9 +289,6 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       if (pendingStepUpdate && pendingSignatureAttachment) {
         try {
           // Delete old signature DB record before uploading new one to prevent duplication.
-          // uploadMediaToBlob stores file_name as `${reference_id}_${uuid}_media.png` (blob name),
-          // not the original signature filename — so we look up by blob name to get the real DB id.
-
           uploadMediaToBlob(
             pendingSignatureAttachment.file_path || pendingSignatureAttachment.original_file_path,
             {
@@ -286,8 +296,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
               reference_type: pendingSignatureAttachment.reference_type,
               work_order_id:  pendingSignatureAttachment.work_order_id || sono,
               uuid_uuid:      pendingSignatureAttachment.uuid_uuid,
-              file_type: pendingFileType,
-              file_name: pendingSignatureAttachment?.filename,
+              file_type:      pendingFileType,
+              file_name: pendingSignatureAttachment?.filename ,
               signature_exists: pendingSignatureIndex !== -1
             },
           ).then(result => {
@@ -328,7 +338,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
             const index = prev?.findIndex(
               attachment =>
                 (attachment?.file_type || attachment?.filetype) === pendingFileType &&
-                (attachment?.filename || attachment?.attachment_name)?.includes(pendingStepId)
+                (attachment?.filename || attachment?.attachment_name) === (pendingSignatureAttachment?.attachment_name || pendingSignatureAttachment?.filename)
             );
             if (index !== -1) {
               const updated = [...prev];
@@ -347,7 +357,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 
       if (item?.signature_attribute?.master_form) {
         matchedWorkflowSteps?.length > 0
-          ? onFormSubmit(matchedWorkflowSteps)
+          ? onFormSubmit(matchedWorkflowSteps, signaturePdfNames[0])
           : (setShowMessage(
             'No master form is tied to this workflow. Please contact your administrator or check the workflow in Maintenance.'
           ),
@@ -361,6 +371,15 @@ const closeSignatureModal = () => {
   setSignatureModalVisible(false);
   setSelectedSignatureStep(null);
 };
+
+  const handleSignatureButtonPressWithGate = useCallback(async (step) => {
+    await gateStepAction({
+      specificStep: step,
+      sono,
+      assignmentId,
+      onProceed: () => handleSignatureButtonPress(step),
+    });
+  }, [sono, assignmentId]);
 
   const handleSignatureButtonPress = async (step) => {
     const isWorkflowSignature = step?.signature_attribute?.workflow;
@@ -442,7 +461,7 @@ const getCachedSplitFields = async () => {
 };
 
 
-  const onFormSubmit = async (formSteps) => {
+  const onFormSubmit = async (formSteps, signaturePdfFileName = null) => {
   Keyboard.dismiss();
   setLoading(true);
 
@@ -513,7 +532,8 @@ const getCachedSplitFields = async () => {
       calculationFields,
       remoteFields,
       navigation,
-      assignmentId
+      assignmentId,
+      signaturePdfFileName
     );
     if (!pdfResponse?.success) {
       throw new Error('PDF generation failed');
@@ -617,6 +637,15 @@ const getCachedSplitFields = async () => {
       }, []);
 
 
+  const handleViewFormPress = useCallback(async () => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => onFormSubmit([]),
+    });
+  }, [item, sono, assignmentId]);
+
   const ViewFormComponent = () => {
     if (loading) {
       return (
@@ -635,7 +664,7 @@ const getCachedSplitFields = async () => {
         <View>
           <Pressable
             disabled={statusData?.complete_status == 1}
-            onPress={() => onFormSubmit([])}>
+            onPress={() => handleViewFormPress()}>
             <View
               style={styles.viewFormBtnContainer}>
               <View
@@ -669,7 +698,11 @@ const getCachedSplitFields = async () => {
         <View>
           <Pressable
             disabled={statusData?.complete_status == 1 || loading}
-            onPress={() => handleSignatureButtonPress(item)}>
+            onPress={() => handleSignatureButtonPressWithGate(item)}
+            testID={workflows_test_ids.signature_for_the_step}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step}
+            >
             <View
               style={styles.signOffWorkflowContainer(loading)}>
               <View
@@ -718,6 +751,9 @@ const getCachedSplitFields = async () => {
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
           />)}
+      {loading && (
+        <Modal visible={loading} transparent />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+      )}
       </>
   )
 }

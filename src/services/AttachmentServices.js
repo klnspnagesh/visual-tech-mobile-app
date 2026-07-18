@@ -22,6 +22,25 @@ import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from '.
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 
+// Strip only NTFS-illegal chars — preserve spaces so the display name reads naturally.
+// Do NOT replace spaces with underscores; underscores are reserved for the _YYYYMMDD suffix.
+export const sanitizeDisplayName = name => {
+  if (!name) return '';
+  return String(name)
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(/[ .]+$/, '')
+    .trim()
+    .slice(0, 60);
+};
+
+// Returns a compact timestamp with milliseconds: YYYYMMDD_HHmmssSSS
+export const getFileTimestamp = () => {
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  const p3 = n => String(n).padStart(3, '0');
+  return `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}T${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}${p3(d.getMilliseconds())}`;
+};
+
 export const insertAttachmentLinks = async (links) => {
   if (!Array.isArray(links)) return;
   for (const link of links) {
@@ -49,23 +68,6 @@ export const getWoAttachmentsWithLinks = async (referenceId, referenceType, spon
   }
 };
 
-export const getMediaOriginalImg = async id => {
-  try {
-    const numericId = Math.trunc(Number(id));
-    if (!Number.isFinite(numericId) || numericId <= 0) {
-      return { success: false, data: null, reason: 'Invalid attachment ID' };
-    }
-    const url = Environment.ninePackUrl + `/attachment/getbyattachment_id/${numericId}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-    });
-    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
-    return await response.json();
-  } catch (error) {
-    throw error;
-  }
-};
 
 export const originalWoDownLoadAttachments = async (inputList, _woId, onItemReady) => {
   const settled = await Promise.allSettled(
@@ -173,10 +175,15 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
  */
 export const uploadFileToAzureBlob = async (filePath, uploadUrl, onProgress) => {
   const cleanPath = filePath.startsWith('file://') ? filePath.slice(7) : filePath;
+  // iOS NSURLSession rejects URLs with literal spaces in the path — it falls back to
+  // stringByAddingPercentEncodingWithAllowedCharacters which double-encodes any existing
+  // %XX sequences (e.g. %2C → %252C), causing Azure SAS signature mismatches.
+  // Encoding only literal spaces here avoids that without touching already-encoded chars.
+  const safeUrl = uploadUrl.replace(/ /g, '%20');
 
   const task = ReactNativeBlobUtil.config({ timeout: FULL_UPLOAD_TIMEOUT_MS }).fetch(
     'PUT',
-    uploadUrl,
+    safeUrl,
     {
       'Content-Type': 'application/octet-stream',
       'x-ms-blob-type': 'BlockBlob',
@@ -284,9 +291,13 @@ const _buildPendingRecord = async (localUri, meta) => {
   const rawExt  = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
   const mime    = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
   const ext     = MIME_BY_EXT[rawExt] ? rawExt : (Object.entries(MIME_BY_EXT).find(([, v]) => v === mime)?.[0] ?? 'bin');
-  const fileName = isVideo
-    ? `${meta.reference_id}_${uuid}_video.mp4`
-    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
+  const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
+  const timestamp = getFileTimestamp();
+  const fileName = meta?.file_name
+    ? meta.file_name
+    : isVideo
+      ? `${fileBase}_${timestamp}.mp4`
+      : `${fileBase}_${timestamp}.${ext}`;
 
   // Copy to persistent storage — temp camera files in /cache are cleared by Android
   // when the app is backgrounded, so we need a stable path for the retry upload.
@@ -417,9 +428,12 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext    = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime   = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
-    const fileName = isVideo
-      ? `${meta.reference_id}_${uuid}_video.mp4`
-      : meta?.file_name ?? `${meta.reference_id}_${uuid}_media.${ext}`;
+    // Always prefer the stored filename from the pending record so the retry path
+    // uses the same name that was generated (and shown to the user) during offline capture.
+    const fileName = meta?.file_name
+      ?? (isVideo
+        ? `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.mp4`
+        : `${sanitizeDisplayName(meta.display_name) || String(meta.reference_id)}_${getFileTimestamp()}.${ext}`);
     // ── 3. SAS upload URL ─────────────────────────────────────────────────
     const sasData = await postMediaAttachByUrl(fileName, uuid);
     const { upload_url, blob_url, filename } = sasData;
@@ -566,9 +580,13 @@ const _uploadAttachmentToBlob = async (localUri, meta, onProgress, options = {})
     const rawExt = localUri.split('.').pop()?.split('?')[0]?.toLowerCase() ?? 'bin';
     const ext = MIME_BY_EXT[rawExt] ? rawExt : 'bin';
     const mime = isVideo ? 'video/mp4' : (meta.file_type ?? MIME_BY_EXT[rawExt] ?? 'application/octet-stream');
-    const fileName = isVideo 
-    ? `${meta.reference_id}_${uuid}_video.mp4` 
-    : meta?.file_name ? meta?.file_name : `${meta.reference_id}_${uuid}_media.${ext}`;
+    const fileBase = sanitizeDisplayName(meta.display_name) || String(meta.reference_id);
+    const timestamp = getFileTimestamp();
+    const fileName = meta?.file_name
+      ? meta.file_name
+      : isVideo
+        ? `${fileBase}_${timestamp}.mp4`
+        : `${fileBase}_${timestamp}.${ext}`;
     // ── UUID + Transaction Sync ─────────────────────────────
 const requestUrl = Environment.middleWareUrl + '/Attachment/AddAttachmentMobile';
 
@@ -835,23 +853,6 @@ export const postAttachmentUUID = async (newObj) => {
   return await response.json();
 };
 
-/**
- * DELETE an attachment record via the transactional ninePackUrl endpoint.
- * Used by DeleteAttachmnetById (DbAttachments).
- */
-export const deleteAttachmentRecord = async (attachId, uuidNo) => {
-  const requestUrl =
-    Environment.ninePackUrl + `/attachment/attachment/${attachId}/delete/${uuidNo}`;
-  return await ReactNativeBlobUtil.fetch(
-    APIMETHODS.DELETE,
-    requestUrl,
-    {
-      'Content-Type': CONTENT_TYPE,
-      Accept: ACCEPT,
-      Authorization: `Bearer ${getToken()}`,
-    },
-  ).then(resp => resp.json());
-};
 
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
@@ -1079,119 +1080,25 @@ const insertAttachmentLinksfirsttime = async inpObj => {
   }
 };
 
-export const PostAttachMediaAsync = async (inpObj, handleAttachmentTable) => {
-  const netState = await NetInfo.fetch();
-  try {
-    let UpdatedDBStatus;
-    const newObj = {
-      file_type: inpObj.file_type,
-      filename: inpObj.filename,
-      content: inpObj?.content,
-      work_order_id: inpObj.reference_type === notesTagsTypes.equipment ? 0 : isNaN(Number(inpObj.work_order_id))
-        ? String(inpObj.work_order_id)
-        : MathTruncStringHandler(inpObj.work_order_id),
-      reference_id: isNaN(Number(inpObj.reference_id))
-        ? String(inpObj.reference_id)
-        : MathTruncStringHandler(inpObj.reference_id),
-      reference_type: inpObj.reference_type,
-      uuid_uuid: inpObj.uuid_uuid,
-      device_local_db_id: 2,
-      action: APIMETHODS.POST,
-    };
-    const requestUrl =
-      Environment.ninePackUrl + '/attachment/AddAttachmentUUID';
+export const processStepInstructionAttachments = async (stepList) => {
+  if (!stepList?.length) return;
 
-    await addTransactionInUUID(inpObj, inpObj?.uuid_uuid);
-    const results = await insertTransactionFun(
-      'attachment',
-      'Add',
-      0,
-      inpObj?.isConnected,
-      inpObj?.uuid_uuid,
-      requestUrl,
-      newObj,
-      inpObj?.isConnected,
-    );
-    const transId = await getTransactionIdFun(inpObj?.uuid_uuid);
-    await UpdateTransactionIdInUUID(
-      transId[0]?.transaction_id,
-      inpObj?.uuid_uuid,
-    );
-    UpdatedDBStatus = await insertOrUpdateAttachment(
-      inpObj,
-      handleAttachmentTable,
-      inpObj?.isConnected,
-    );
-    await insertAttachmentLinksfirsttime(inpObj);
-    if (results.rowsAffected > 0) {
-      await selectUUID();
-    }
-
-    let res = null;
-    if (netState.isConnected) {
+  await Promise.all(
+    stepList.map(async item => {
+      const step_id = MathTruncStringHandler(item?.workflow_step_id);
       try {
-        res = await postAttachmentUUID(newObj);
-      } catch (fetchError) {
-        console.error(
-          'Error during ReactNativeBlobUtil fetch:',
-          fetchError.message || fetchError,
-        );
-        return false;
+        const result = await getWoAttachmentsWithLinks(step_id, notesTagsTypes.work_flow_step);
+        const resultArr = Array.isArray(result) ? result : [];
+        const attachments = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
+        const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+        if (!attachments.length && !links.length) return;
+        await insertAttachmentLinks(links);
+        await originalWoDownLoadAttachments(attachments);
+      } catch (err) {
+        console.error('step instruction attachment error:', step_id, err);
       }
-    }
-    if (res?.success) {
-      const attachmentData = res?.data?.attachment?.attachResponses;
-      if (inpObj?.file_type?.toLowerCase() === 'signature') {
-        const { stepsById: _sBg, updateStep: _updateBg } = useWorkflowDataStore.getState();
-        const _bgList = _sBg[attachmentData?.reference_id]?.attachment_list ?? [];
-        _updateBg(attachmentData?.reference_id, {
-          attachment_list: _bgList.map(att =>
-            att?.id === inpObj?.id || att?.attachment_name === inpObj?.attachment_name
-              ? { ...att, id: attachmentData?.attachment_id } : att
-          ),
-        });
-      }
-      await updateAttachment(
-        attachmentData,
-        inpObj?.uuid_uuid,
-        handleAttachmentTable,
-      );
-      if (Array.isArray(res?.data?.attachment?.attachment_link)) {
-        for (const attachLink of res?.data?.attachment?.attachment_link) {
-          await updateAttachmentLink(attachLink, inpObj?.uuid_uuid);
-        }
-      }
-      if (attachmentData?.reference_type === notesTagsTypes.work_order_step || attachmentData?.reference_type === notesTagsTypes.work_order) {
-        const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
-        getWoStatsBasedOnId(MathTruncStringHandler(attachmentData?.work_order_id), { attachment: true });
-      }
-      await UpdateTransactionFun(
-        inpObj?.isConnected,
-        attachmentData?.attachment_id != null
-          ? MathTruncStringHandler(attachmentData?.attachment_id)
-          : 0,
-        inpObj?.uuid_uuid,
-        res?.data ? JSON.stringify(res?.data) : null,
-      );
-
-      await UpdateTransactionInUUID(
-        res?.data?.attachment,
-        transId[0]?.transaction_id,
-        inpObj?.uuid_uuid,
-      );
-
-      return res;
-    } else if (
-      UpdatedDBStatus === 'inserted' ||
-      UpdatedDBStatus === 'updated'
-    ) {
-      return true;
-    } else {
-      return false;
-    }
-  } catch (error) {
-    return false;
-  }
+    }),
+  );
 };
 
 export const processEquipmentAttachments = async (equipmentList) => {

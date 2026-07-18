@@ -1,14 +1,768 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  Pressable,
+  useWindowDimensions,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { scale, isTablet, responsiveFont } from '../../utils/Responsive';
+import { parts_test_ids } from '../../utils/AutomationTestId';
+import CartItemCounter from '../../components/CartItemCounter';
+import { FontsFamily } from '../../utils/Values';
+import { partsCostMethod } from '../../utils/constants';
+import Colors from '../../utils/Colors';
 
-const PartsTableView = () => {
-  return (
-    <View>
-      <Text>PartsTableView</Text>
+const PART_WIDTH = isTablet() ? 130 : scale(110);
+const DESC_WIDTH = scale(200);
+const STOCK_WIDTH = isTablet() ? 90 : scale(80);
+const WHS_WIDTH = isTablet() ? 100 : scale(90);
+const NET_PRICE_WIDTH = isTablet() ? 100 : scale(90);
+const EXT_PRICE_WIDTH = isTablet() ? 100 : scale(90);
+const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
+const HEADER_HEIGHT = 40;
+const ROW_HEIGHT = isTablet() ? 50 : 60;
+
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => (
+  <View
+    style={[
+      styles.serialCheckboxRow,
+      itemH ? { height: itemH } : undefined,
+      item?.cost_method === '7' && styles.serialCheckboxRowTop,
+      !isLast && styles.serialCheckboxRowBorder,
+    ]}
+  >
+    <View style={styles.checkboxWrapper}>
+      <Pressable
+        testID={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
+        onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+      >
+        <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+          {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+        </View>
+      </Pressable>
     </View>
-  )
-}
+  </View>
+));
 
-export default PartsTableView
+const PartsTableView = ({
+  data = [],
+  RegistrycartCounter = {},
+  handleIncrement,
+  handleDecrement,
+  handleAddPress,
+  handleManualChange,
+  onDeletePress,
+  editingPartNumber,
+  setEditingPartNumber,
+  navigateToPartsDetails,
+  counterKeyField = 'part_number',
+  getCounterKey,
+  hasSearched,
+  isSearching,
+  screenName,
+  onSerialCheck,
+  partSerialChecksApiData,
+  onEditCost,
+}) => {
+  const { width, height } = useWindowDimensions();
+  const isLandscape = width > height;
+  // scrollAreaWidth = container inner width minus the sticky cart column
+  // subtract 2×scale(8) for container margin and 2 for container borderWidth
+  const scrollAreaWidth = width - 2 * scale(8) - 2 - CART_COL_WIDTH;
+  const descWidth = isTablet()
+    ? scrollAreaWidth - PART_WIDTH - WHS_WIDTH - STOCK_WIDTH - NET_PRICE_WIDTH - (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) - 20
+    : isLandscape
+    ? width * 0.6
+    : DESC_WIDTH;
 
-const styles = StyleSheet.create({})
+  const headerScrollRef = useRef(null);
+  const contentScrollRef = useRef(null);
+  const pendingRowHeights = useRef({});
+  const rowHeightRafRef = useRef(null);
+  const pendingSerialRowHeights = useRef({});
+  const serialRowHeightRafRef = useRef(null);
+
+  const [rowHeights, setRowHeights] = useState({});
+  const [serialRowHeights, setSerialRowHeights] = useState({});
+  const [expandedPart, setExpandedPart] = useState(null);
+
+  const toggleExpand = useCallback((key) => {
+    setExpandedPart(prev => (prev === key ? null : key));
+  }, []);
+
+  const handleRowLayout = useCallback((key, height) => {
+    pendingRowHeights.current[key] = height;
+    if (rowHeightRafRef.current) return;
+    rowHeightRafRef.current = requestAnimationFrame(() => {
+      rowHeightRafRef.current = null;
+      const pending = pendingRowHeights.current;
+      pendingRowHeights.current = {};
+      setRowHeights(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const k in pending) {
+          if (prev[k] !== pending[k]) { next[k] = pending[k]; changed = true; }
+        }
+        return changed ? next : prev;
+      });
+    });
+  }, []);
+
+  const handleContentScroll = useCallback((event) => {
+    const x = event.nativeEvent.contentOffset.x;
+    headerScrollRef.current?.scrollTo({ x, animated: false });
+  }, []);
+
+  const handleSerialRowLayout = useCallback((partKey, serialKey, h) => {
+    if (!pendingSerialRowHeights.current[partKey]) {
+      pendingSerialRowHeights.current[partKey] = {};
+    }
+    pendingSerialRowHeights.current[partKey][serialKey] = h;
+    if (serialRowHeightRafRef.current) return;
+    serialRowHeightRafRef.current = requestAnimationFrame(() => {
+      serialRowHeightRafRef.current = null;
+      const pending = pendingSerialRowHeights.current;
+      pendingSerialRowHeights.current = {};
+      setSerialRowHeights(prev => {
+        let changed = false;
+        const next = { ...prev };
+        for (const pk in pending) {
+          for (const sk in pending[pk]) {
+            if (prev[pk]?.[sk] !== pending[pk][sk]) {
+              if (!next[pk]) next[pk] = { ...(prev[pk] ?? {}) };
+              next[pk][sk] = pending[pk][sk];
+              changed = true;
+            }
+          }
+        }
+        return changed ? next : prev;
+      });
+    });
+  }, []);
+
+  const renderSerialRows = useCallback((item) => {
+    const partKey = (getCounterKey ? getCounterKey(item) : item?.[counterKeyField])?.toString();
+    const serialId = item?.[counterKeyField];
+    return (
+      <View style={styles.serialContainer}>
+        {item.data.map((serialItem, si) => {
+          const isLastSerial = si === item.data.length - 1;
+          const serialKey = serialItem.serialNo ?? si;
+          const editCostVal =
+            partSerialChecksApiData?.[serialId]?.[serialItem.serialNo]?.cost ??
+            serialItem.edit_cost ?? '';
+          const errorMsg =
+            partSerialChecksApiData?.[serialId]?.[serialItem.serialNo]?.errorMsg;
+
+          return (
+            <View
+              key={serialKey}
+              style={[!isLastSerial && styles.serialRowBorder]}
+              onLayout={(e) => handleSerialRowLayout(partKey, serialKey, e.nativeEvent.layout.height)}
+            >
+              <View style={styles.serialRow}>
+                <View style={styles.serialContent}>
+                  <Text style={styles.serialNo}>{serialItem.serialNo}</Text>
+                </View>
+              </View>
+
+              {item.cost_method === '7' && (
+                <View style={styles.costRow}>
+                  <TextInput
+                    testID={parts_test_ids.parts_table_cost_input(serialItem?.serialNo)}
+                    accessible={true}
+                    accessibilityLabel={parts_test_ids.parts_table_cost_input(serialItem?.serialNo)}
+                    style={[styles.costInput, !!errorMsg && styles.costInputError]}
+                    value={String(editCostVal)}
+                    maxLength={10}
+                    onChangeText={(cost) => onEditCost?.(cost, serialItem, item)}
+                    placeholder="Enter Cost"
+                    placeholderTextColor="#bbb"
+                    keyboardType="decimal-pad"
+                  />
+                  <Text style={styles.costLabel}>/ {serialItem.cost}</Text>
+                </View>
+              )}
+              {!!errorMsg && <Text style={styles.costError}>{errorMsg}</Text>}
+            </View>
+          );
+        })}
+      </View>
+    );
+  }, [counterKeyField, getCounterKey, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
+
+  const safeData = Array.isArray(data) ? data : [];
+
+  const rows = useMemo(() =>
+    safeData.map((item, index) => {
+      const counterKey = getCounterKey ? getCounterKey(item) : item?.[counterKeyField];
+      const key = counterKey?.toString() ?? String(index);
+      const qty = RegistrycartCounter?.[counterKey]?.count || 0;
+      const isSerialPart =
+        partsCostMethod.includes(item?.cost_method) && Array.isArray(item?.data) && item.data.length > 0;
+      const isLast = index === safeData.length - 1;
+      const netPrice = Number(item?.net_price ?? item?.unit_price ?? 0);
+      const itemPrice = item?.line_item_count === qty
+        ? Number(item?.extended_price ?? 0)
+        : netPrice * qty;
+      return { item, key, counterKey, qty, isSerialPart, isLast, netPrice, itemPrice };
+    }),
+  [safeData, getCounterKey, counterKeyField, RegistrycartCounter]);
+
+  return (
+    <View style={styles.container}>
+      {/* Sticky header — outside the vertical ScrollView so it never scrolls away */}
+      <View style={styles.stickyHeaderRow}>
+        <ScrollView
+          horizontal
+          ref={headerScrollRef}
+          scrollEnabled={false}
+          showsHorizontalScrollIndicator={false}
+          style={styles.horizontalScroll}
+        >
+          <View style={[styles.scrollableHeader, { height: HEADER_HEIGHT, width: PART_WIDTH + descWidth + WHS_WIDTH + STOCK_WIDTH + NET_PRICE_WIDTH + (screenName === 'Registry' ? EXT_PRICE_WIDTH : 0) + 20 }]}>
+            <Text style={styles.headerPart}>Part Number</Text>
+            <Text style={[styles.headerDesc, { width: descWidth }]}>Description</Text>
+            <Text style={styles.headerWhs}>Warehouse</Text>
+            <Text style={styles.headerStock}>Stock</Text>
+            <Text style={styles.headerNetPrice}>Net Price</Text>
+            {screenName === 'Registry' && <Text style={styles.headerExtPrice}>Ext. Price</Text>}
+          </View>
+        </ScrollView>
+        <View style={[styles.cartHeaderCell, { height: HEADER_HEIGHT }]}>
+          <Text style={styles.cartHeaderText}>Cart</Text>
+        </View>
+      </View>
+
+      {/* Outer vertical ScrollView — handles up/down scrolling for the entire table */}
+      <ScrollView
+        style={styles.verticalScroll}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {safeData.length === 0 && !isSearching && (
+          <Text style={styles.emptyText}>
+            {screenName === 'Registry'
+              ? 'No cart items'
+              : !hasSearched
+              ? 'Please search a part number'
+              : 'No Parts Found'}
+          </Text>
+        )}
+        <View style={styles.tableWrapper}>
+
+          {/* LEFT: horizontal ScrollView for scrollable columns */}
+          <ScrollView
+            horizontal
+            ref={contentScrollRef}
+            onScroll={handleContentScroll}
+            scrollEventThrottle={16}
+            showsHorizontalScrollIndicator={false}
+            nestedScrollEnabled
+            style={styles.horizontalScroll}
+          >
+            <View>
+              {/* Rows */}
+              {rows.length > 0 && (
+                rows.map(({ item, key, isSerialPart, isLast, netPrice, itemPrice }) => {
+                  const isExpanded = expandedPart === key;
+
+                  return (
+                    <View
+                      key={key}
+                      style={[styles.itemContainer, isLast && styles.lastItemContainer]}
+                      onLayout={(e) => handleRowLayout(key, e.nativeEvent.layout.height)}
+                    >
+                      {isSerialPart ? (
+                        <Pressable
+                          testID={parts_test_ids.parts_table_row_expand(item?.part_number)}
+                          accessible={true}
+                          accessibilityLabel={parts_test_ids.parts_table_row_expand(item?.part_number)}
+                          style={styles.rowContent}
+                          onPress={() => toggleExpand(key)}
+                        >
+                          <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={14} color="black" style={styles.chevron} />
+                          <Text style={styles.partNumber}>{item?.part_number}</Text>
+                          <Text
+                            ellipsizeMode="tail"
+                            style={[styles.description, { width: descWidth }]}
+                            onPress={() => navigateToPartsDetails?.(item)}
+                          >
+                            {item?.description}
+                          </Text>
+                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                        </Pressable>
+                      ) : (
+                        <View style={styles.rowContent}>
+                          <Text style={styles.partNumber}>{item?.part_number}</Text>
+                          <Text
+                            // numberOfLines={1}
+                            ellipsizeMode="tail"
+                            style={[styles.description, { width: descWidth }]}
+                            onPress={() => navigateToPartsDetails?.(item)}
+                          >
+                            {item?.description}
+                          </Text>
+                          <Text style={styles.whsText}>{item?.WhsCode ?? '-'}</Text>
+                          <Text style={styles.stockText}>{item?.quantity_on_hand ?? '-'}</Text>
+                          <Text style={styles.netPriceText}>${netPrice.toFixed(2)}</Text>
+                          {screenName === 'Registry' && <Text style={styles.extPriceText}>${itemPrice.toFixed(2)}</Text>}
+                        </View>
+                      )}
+                      {isSerialPart && isExpanded && renderSerialRows(item)}
+                    </View>
+                  );
+                })
+              )}
+            </View>
+          </ScrollView>
+
+          {/* RIGHT: sticky cart column — never scrolls horizontally */}
+          <View style={[styles.cartSection, rows.length === 0 && { borderLeftWidth: 0 }]}>
+            {rows.map(({ item, key, qty, isSerialPart, isLast }) => {
+              const cellHeight = rowHeights[key];
+
+              if (isSerialPart) {
+                const partSerialHeights = serialRowHeights[key] ?? {};
+                const isExpanded = expandedPart === key;
+                return (
+                  <View
+                    key={key}
+                    style={[
+                      styles.cartCell,
+                      styles.serialCartCell,
+                      { height: cellHeight ?? ROW_HEIGHT },
+                      isLast && styles.lastCartCell,
+                    ]}
+                  >
+                    <View style={[{ height: ROW_HEIGHT }, styles.serialHeaderCartCell]}>
+                      <CartItemCounter
+                        handleAddPress={handleAddPress}
+                        handleDecrement={handleDecrement}
+                        handleIncrement={handleIncrement}
+                        handleManualChange={handleManualChange}
+                        onDeletePress={onDeletePress}
+                        value={qty}
+                        item={item}
+                        setEditingPartNumber={setEditingPartNumber}
+                        editingPartNumber={editingPartNumber}
+                        containerStyle={styles.counterContainer}
+                        floatingStyle={styles.counterFloating}
+                        vertical
+                        disable
+                      />
+                    </View>
+                    {isExpanded && item.data.map((serialItem, si) => {
+                      const serialKey = serialItem.serialNo ?? si;
+                      const serialDataKey = item?.[counterKeyField];
+                      return (
+                        <SerialCheckboxRow
+                          key={serialKey}
+                          serialItem={serialItem}
+                          itemH={partSerialHeights[serialKey]}
+                          isChecked={
+                            !!serialItem.matched ||
+                            !!partSerialChecksApiData?.[serialDataKey]?.[serialItem.serialNo]?.isChecked ||
+                            (item.cost_method === '7' && !!(partSerialChecksApiData?.[serialDataKey]?.[serialItem.serialNo]?.cost ?? serialItem.edit_cost))
+                          }
+                          isLast={si === item.data.length - 1}
+                          onSerialCheck={onSerialCheck}
+                          item={item}
+                          serialDataKey={serialDataKey}
+                        />
+                      );
+                    })}
+                  </View>
+                );
+              }
+
+              return (
+                <View
+                  key={key}
+                  style={[
+                    styles.cartCell,
+                    { height: cellHeight ?? ROW_HEIGHT },
+                    isLast && styles.lastCartCell,
+                  ]}
+                >
+                  <CartItemCounter
+                    handleAddPress={handleAddPress}
+                    handleDecrement={handleDecrement}
+                    handleIncrement={handleIncrement}
+                    handleManualChange={handleManualChange}
+                    onDeletePress={onDeletePress}
+                    value={qty}
+                    item={item}
+                    setEditingPartNumber={setEditingPartNumber}
+                    editingPartNumber={editingPartNumber}
+                    containerStyle={styles.counterContainer}
+                    floatingStyle={styles.counterFloating}
+                    vertical
+                    isSerialPart={false}
+                    onSerialCheck={onSerialCheck}
+                    partNumber={item.part_number}
+                    costMethod={item.cost_method}
+                    description={item.description}
+                    disable={partsCostMethod.includes(item?.cost_method)}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default memo(PartsTableView);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    margin: scale(8),
+    borderWidth: 1,
+    borderRadius: 8,
+    borderColor: '#ccc',
+    overflow: 'hidden',
+  },
+
+  stickyHeaderRow: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ccc',
+    backgroundColor: '#f2f2f2',
+  },
+
+  verticalScroll: {
+    flex: 1,
+  },
+
+  tableWrapper: {
+    flexDirection: 'row',
+  },
+
+  // Left: horizontal scroll area
+  horizontalScroll: {
+    flex: 1,
+  },
+
+  scrollableHeader: {
+    flexDirection: 'row',
+    backgroundColor: '#f2f2f2',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+  },
+
+  headerPart: {
+    width: PART_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  headerDesc: {
+    width: DESC_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  headerWhs: {
+    width: WHS_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerStock: {
+    width: STOCK_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerNetPrice: {
+    width: NET_PRICE_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  headerExtPrice: {
+    width: EXT_PRICE_WIDTH,
+    fontWeight: '600',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  whsText: {
+    width: WHS_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  stockText: {
+    width: STOCK_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  netPriceText: {
+    width: NET_PRICE_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+    fontWeight: '700',
+  },
+
+  extPriceText: {
+    width: EXT_PRICE_WIDTH,
+    fontSize: 14,
+    textAlign: 'center',
+    color: '#333',
+  },
+
+  itemContainer: {
+    borderTopWidth: 1,
+    borderColor: '#eee',
+  },
+
+  lastItemContainer: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+
+  rowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: ROW_HEIGHT,
+    paddingHorizontal: 10,
+  },
+
+  partNumber: {
+    width: PART_WIDTH,
+    fontSize: 14,
+    marginLeft:5
+  },
+
+  description: {
+    width: DESC_WIDTH,
+    fontSize: 14,
+    color: '#1a73e8',
+    textDecorationLine: 'underline',
+  },
+
+  // Right: sticky cart column
+  cartSection: {
+    width: CART_COL_WIDTH,
+    backgroundColor: '#fff',
+    borderLeftWidth: 1,
+    borderLeftColor: '#ccc',
+  },
+
+  cartHeaderCell: {
+    backgroundColor: '#f2f2f2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: CART_COL_WIDTH,
+  },
+
+  cartHeaderText: {
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  cartCell: {
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: scale(5),
+    paddingVertical: 0,
+  },
+
+  serialCartCell: {
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingVertical: 0,
+  },
+
+  serialHeaderCartCell: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  serialCheckboxRow: {
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+  },
+
+  serialCheckboxRowTop: {
+    justifyContent: 'flex-start',
+    paddingTop: 11,
+  },
+
+  serialCheckboxRowBorder: {
+    // borderBottomWidth:1,
+    borderBottomColor: '#c0c0c0',
+  },
+
+  checkboxWrapper: {
+    transform: [{ scale: 1.5 }],
+    marginRight: '5%',
+  },
+
+  checkboxBox: {
+    width: 18,
+    height: 18,
+    borderWidth: 1,
+    borderRadius: 2,
+    borderColor: '#dcdcdc',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  checkboxBoxChecked: {
+    borderColor: Colors.blue7,
+    backgroundColor: Colors.blue7,
+  },
+
+  lastCartCell: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+
+  counterContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  counterFloating: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: CART_COL_WIDTH - scale(10),
+  },
+
+
+  chevron: {
+    fontSize: 18,
+    color: 'black',
+    // marginLeft: 6,
+  },
+
+  serialContainer: {
+    marginHorizontal: 4,
+    marginBottom: 4,
+    overflow: 'hidden',
+  },
+
+  serialHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    // backgroundColor: '#f5f5f5',
+    // borderBottomWidth: 0.5,
+    borderBottomColor: '#ccc',
+  },
+
+  serialHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap:7
+  },
+
+  serialHeaderText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(13),
+    color: Colors.black,
+  },
+
+  serialRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  serialRowBorder: {
+    // borderBottomWidth: 1,
+    borderBottomColor: '#c0c0c0',
+  },
+
+  serialContent: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+
+  serialNo: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#222',
+  },
+
+  costRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    marginTop:4
+    // marginHorizontal: scale(8),
+    // paddingVertical: scale(6),
+    // gap: scale(6),
+  },
+
+  costInput: {
+    borderWidth: 1,
+    borderColor: '#dcdcdc',
+    borderRadius: 8,
+    fontSize: isTablet() ? responsiveFont(8) : 16,
+    fontWeight: '500',
+    color: '#222',
+    // padding: isTablet() ? 4 : 6,
+    width: isTablet() ? 100 : scale(100),
+  },
+
+  costInputError: {
+    borderColor: '#e53935',
+  },
+
+  costLabel: {
+    fontSize: isTablet() ? responsiveFont(8) : 16,
+    fontWeight: '700',
+    color: '#222',
+    marginLeft:4
+  },
+
+  costError: {
+    fontSize: scale(10),
+    color: '#e53935',
+    marginTop: scale(2),
+    marginLeft: scale(8),
+  },
+
+  emptyText: {
+    textAlign: 'center',
+    marginTop: 20,
+    fontSize: 14,
+    color: 'black',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    width: '100%',
+  },
+});
