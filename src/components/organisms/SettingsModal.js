@@ -58,6 +58,7 @@ import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 import Toast from '../../utils/Toast';
 import { getUsersActiveWo } from '../../services/StatusChangeService';
 import useIsConnected from '../atoms/useIsConnected';
+import { getTechWoRefreshAync } from '../../services/TechnicianService';
 
 
 
@@ -208,6 +209,15 @@ handleIsFromPinManager(true)
       await uploadTransactions();
       handleSyncComplete();
     }, 0);
+  };
+
+  const handleSyncToGE = async () => {
+    try {
+     const res = await getTechWoRefreshAync();
+     console.log(res,'Testttt')
+    } catch (error) {
+      console.error('Sync to GE failed:', error);
+    }
   };
 
   const handleOpenTextManagerModal = () => {
@@ -447,38 +457,39 @@ handleIsFromPinManager(true)
           </Pressable>
 
           {/* Sync Offline */}
-          {workOrderState.transactionProcess === false ? (
-            <Pressable
-              onPress={() => {
-                handleSyncOfflineTransactionsButtonClick();
-                handleSyncInProgress();
-              }}
-            >
-              <View
-                style={[
-                  styles.firstView,
-                  transData.length > 0
-                    ? {backgroundColor: '#ffcccb'}
-                    : {backgroundColor: '#ffffff'},
-                ]}
+          <View style={styles.syncRow}>
+            {workOrderState.transactionProcess === false ? (
+              <Pressable
+                style={styles.syncBtn(transData.length > 0 ? '#ffcccb' : '#ffffff')}
+                onPress={() => {
+                  handleSyncOfflineTransactionsButtonClick();
+                  handleSyncInProgress();
+                }}
               >
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
                   text="Sync Offline Transactions"
                 />
-              </View>
-            </Pressable>
-          ) : (
-            <Pressable disabled>
-              <View style={styles.firstView}>
+              </Pressable>
+            ) : (
+              <Pressable disabled style={styles.syncBtn('#ffffff')}>
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
-                  text="Sync Offline in Progression"
+                  text="Sync in Progression"
                 />
-                <ActivityIndicator size="small" style={{marginLeft: 10}} />
-              </View>
+                <ActivityIndicator size="small" style={{marginLeft: 6}} />
+              </Pressable>
+            )}
+            <Pressable
+              style={[styles.syncBtn('#ffffff'), {flex: 0, paddingHorizontal: scale(10)}]}
+              onPress={handleSyncToGE}
+            >
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text="Sync to GE"
+              />
             </Pressable>
-          )}
+          </View>
 
           <Pressable
             testID={reusable_component_test_ids.logout_button}
@@ -694,4 +705,20 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(4),
     backgroundColor: '#22C55E',
   },
+  syncRow: {
+    flexDirection: 'row',
+    gap: moderateScale(6),
+    marginTop: moderateScale(4),
+  },
+  syncBtn: bgColor => ({
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: scale(6),
+    borderRadius: moderateScale(6),
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    backgroundColor: bgColor,
+  }),
 });

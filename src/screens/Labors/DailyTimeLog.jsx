@@ -67,12 +67,25 @@ const WorkflowEntry = memo(({ entry, onEdit }) => {
           size={iconSizeValue}
           color="#333"
         />
-        <Text style={styles.workflowEntryId}>
-          #{entry.work_order_workflow_id || ''}
-        </Text>
-        <Text style={styles.workflowEntryName} numberOfLines={1}>
-          {'-- '}{entry.workflow_name}
-        </Text>
+        <View style={{ flex: 1 }}>
+          {/clock/i.test(entry.status || '') ? (
+            <Text style={styles.workflowEntryName} numberOfLines={1}>Clock</Text>
+          ) : (
+            <>
+              <Text style={[styles.workflowEntryName, { color: Colors.black, fontFamily: FontsFamily.SOFIAPROBOLD }]} numberOfLines={1}>
+                {(entry.work_order_interface_number || entry.work_order_id)
+                  ? `#${entry.work_order_interface_number || entry.work_order_id} - `
+                  : ''}
+                {entry.work_order_name || ''}
+              </Text>
+              {!!entry.workflow_name && (
+                <Text style={[styles.workflowEntryName, { color: Colors.black, fontFamily: FontsFamily.SOFIAPROBOLD }]} numberOfLines={1}>
+                  {entry.workflow_name}
+                </Text>
+              )}
+            </>
+          )}
+        </View>
         {totalStr && (
           <Text style={styles.workflowEntryTotalLabel}>
             {'Total '}<Text style={styles.workflowEntryTotalValue}>{totalStr}</Text>
@@ -154,10 +167,14 @@ const WorkOrderRow = memo(({ group, onPressJob, onEdit }) => {
     <View style={styles.groupRow}>
       {/* Left — job number + location as blue tappable links */}
       <Pressable style={styles.jobColumn} onPress={() => onPressJob?.(group)}>
-        <Text style={styles.jobNumber}>
-          #{group.work_order_interface_number || group.work_order_id}
-          {!!group.work_order_name && `  ${group.work_order_name}`}
-        </Text>
+        {/clock/i.test(group.entries?.[0]?.status || '') ? (
+          <Text style={styles.jobNumber}>Clock</Text>
+        ) : (
+          <Text style={styles.jobNumber}>
+            #{group.work_order_interface_number || group.work_order_id}
+            {!!group.work_order_name && `  ${group.work_order_name}`}
+          </Text>
+        )}
       </Pressable>
 
       {/* Right — stacked time entries */}

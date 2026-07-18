@@ -42,13 +42,14 @@ import { useFontSize } from "../../components/FontSizeContext";
     MAIN COMPONENT
 ======================================================= */
 export default function LaborTimeSheet({ route, navigation, assignmentId }) {
-  const { sono } = route?.params;
+  const { sono, initialFilterType } = route?.params;
   const orientation = HandleModeChange();
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
@@ -62,7 +63,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const [typesModalVisible, setTypesModalVisible] = useState(false);
-  const [selectedFilterType, setSelectedFilterType] = useState("time");
+  const [selectedFilterType, setSelectedFilterType] = useState(initialFilterType ?? "work_order");
   const [timeBtnLayout, setTimeBtnLayout] = useState(null);
   const [isLocked, setIsLocked] = useState(true);
   const [isTotalTimeEditable, setIsTotalTimeEditable] = useState(true);
@@ -73,14 +74,16 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
   const [clockText, setClockText] = useState('');
+  const hasAutoExpanded = useRef(false);
 
   useEffect(() => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (silent) setRefreshing(true);
+      else setLoading(true);
       const network = await InternetConnectionCheck();
       let res;
       if (network) {
@@ -88,13 +91,14 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       }
       setData(res?.data || []);
       setClockText(res?.Clock || '');
-      
     } catch (err) {
-
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
+
+  const onRefresh = useCallback(() => fetchData({ silent: true }), []);
 
   const handleClockIn = async () => {
     // const work_order_id = sono || route?.params?.sono;
@@ -265,7 +269,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           work_order_interface_number: item.work_order_interface_number,
           work_order_name: item.work_order_name,
           status: item?.status,
-          workflow_name: item?.workflow_name || "Workflow",
+          workflow_name: item?.workflow_name || null,
           work_order_workflow_id: item?.work_order_workflow_id,
           wfMap: {},
           wfOrder: [],
@@ -278,9 +282,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       if (!wo.wfMap[wfKey]) {
         wo.wfMap[wfKey] = {
           workflow_id: wfKey,
-          workflow_name: item.workflow_name || "Workflow",
+          workflow_name: item?.workflow_name || null,
           status: item?.status,
-          workflow_name: item?.workflow_name || "Workflow",
           work_order_workflow_id: item?.work_order_workflow_id,
           dateMap: {},
           dateOrder: [],
@@ -317,7 +320,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             workflow_name: wf.workflow_name,
             totalHrs: calcWorkflowHours(wf.allItems),
             status: wf?.status,
-            workflow_name: wf?.workflow_name,
             work_order_workflow_id: wf?.work_order_workflow_id,
             dates: wf.dateOrder.map((dateKey) => ({
               date: dateKey,
@@ -329,13 +331,29 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     });
   }, [filteredData, calcWorkflowHours]);
 
+  useEffect(() => {
+    if (!sono || hasAutoExpanded.current || timeLogSections.length === 0) return;
+    const targetWO = timeLogSections.find(
+      (wo) =>
+        String(wo.work_order_id) === String(sono) ||
+        String(wo.work_order_interface_number) === String(sono)
+    );
+    if (!targetWO) return;
+    hasAutoExpanded.current = true;
+    setExpandedWorkflows(
+      new Set(targetWO.workflows.map((wf) => `${targetWO.work_order_id}-${wf.workflow_id}`))
+    );
+  }, [timeLogSections, sono]);
+
   /* ── grouped for activities view: workflow → WO → date → entries ── */
   const activitySections = useMemo(() => {
     const groupMap = {};
     const groupOrder = [];
 
     filteredData.forEach((item) => {
-      const actKey = item.workflow_name || item.assignment_status || "Unknown";
+      const actKey = /clock/i.test(item?.status || '')
+        ? "Clock"
+        : (item.workflow_name || item.assignment_status || "Unknown");
       if (!groupMap[actKey]) {
         groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [] };
         groupOrder.push(actKey);
@@ -570,14 +588,25 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     }
 
     setIsSaving(true);
-    if (alteredRecords?.length > 0) {
-      const payloadObj = alteredRecords
-      await ActivityLineUpdate(payloadObj)
-    } else {
-      Alert.alert('no changes found')
+    try {
+      if (alteredRecords?.length > 0) {
+        const response = await ActivityLineUpdate(alteredRecords);
+        const message = response?.message || response?.Message || 'Changes saved successfully';
+        Alert.alert(
+          'Save Result',
+          message,
+          [{ text: 'OK', onPress: () => fetchData() }]
+        );
+        setHasChanges(false);
+        setAlteredRecords([]);
+      } else {
+        Alert.alert('No changes found');
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to save changes');
+    } finally {
+      setIsSaving(false);
     }
-    setHasChanges(false);
-    setIsSaving(false);
 
   }
 
@@ -657,6 +686,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
             flaggedIds={flaggedIds}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
           />
         ) : selectedFilterType === "activities" ? (
           <LaborTypeActivity
@@ -665,6 +696,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             toggleWorkflow={toggleWorkflow}
             onEdit={onEdit}
             flaggedIds={flaggedIds}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
           />
         ) : (
           <LaborTypeTime
@@ -674,6 +707,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
             flaggedIds={flaggedIds}
             isLocked={isLocked}
             isTotalTimeEditable={isTotalTimeEditable}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
           />
         )}
       </View>

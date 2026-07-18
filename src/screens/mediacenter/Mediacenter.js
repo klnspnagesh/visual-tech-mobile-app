@@ -489,12 +489,14 @@ const Mediacenter = ({ navigation }) => {
           navigation.navigate(LABORTIMESHEET, {
             sono: first?.work_order_id,
             assignmentId: first?.assignment_id,
+            initialFilterType: "time",
           });
         }}
         onPressJob={(group) => {
           navigation.navigate(LABORTIMESHEET, {
             sono: group?.work_order_id,
             assignmentId: group?.entries?.[0]?.assignment_id,
+            initialFilterType: "time",
           });
         }}
       />

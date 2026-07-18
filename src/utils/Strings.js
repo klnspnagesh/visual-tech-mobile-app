@@ -437,7 +437,7 @@ export default {
   TRANSACTIONLOG: 'Transaction Log',
   REPORTABUG:'Report a Bug',
   TIMELOG:'Time Log',
-  ACTIVEWORKORDER:'Active WorkOrder',
+  ACTIVEWORKORDER:'Active Work Order',
   LARGE: 'large',
   CHECKED: 'checked',
   UNCHECKED: 'unchecked',

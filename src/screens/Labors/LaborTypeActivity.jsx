@@ -2,11 +2,29 @@ import React, { memo, useCallback } from "react";
 import { View, Text, Pressable } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import Icon from "react-native-vector-icons/Ionicons";
+import moment from "moment";
 
 import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
 import { increaseIconSize } from "../../utils/Values";
+
+const calcTotalTime = (items) => {
+  let total = 0;
+  items.forEach((it) => {
+    if (!it.start_time || !it.end_time) return;
+    const s = moment(it.start_time);
+    const e = moment(it.end_time);
+    if (!s.isValid() || !e.isValid()) return;
+    let diff = e.diff(s, "minutes");
+    if (diff < 0) diff += 24 * 60;
+    if (diff > 0) total += diff;
+  });
+  if (!total) return null;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+};
 
 /* =======================================================
     LABOR TYPE ACTIVITY — Activity → WO → Date → entries view
@@ -18,12 +36,15 @@ function LaborTypeActivity({
   toggleWorkflow,
   onEdit,
   flaggedIds,
+  refreshing,
+  onRefresh,
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
   const iconSizeValue = increaseIconSize(14, iconSize);
   const renderItem = useCallback(
-    ({ item: section, index: sIdx }) => (
+    ({ item: section, index: sIdx }) => {
+      return (
       <View
         style={[
           styles.timeLogRow,
@@ -32,7 +53,11 @@ function LaborTypeActivity({
       >
         {/* Left: Activity name */}
         <View style={styles.timeLogWOCol}>
-          <Text style={styles.woLinkText}>{section.activity}</Text>
+          <Text style={styles.woLinkText}>
+            {/clock/i.test(section.activity || '')
+              ? "Clock In/Out"
+              : section.activity}
+          </Text>
         </View>
 
         {/* Right: Work orders */}
@@ -40,27 +65,43 @@ function LaborTypeActivity({
           {section.workOrders.map((wo, woIdx) => {
             const woKey = `act-${section.activity}-${wo.work_order_id}`;
             const isExpanded = expandedWorkflows.has(woKey);
+            const woItems = wo.dates.flatMap((d) => d.items);
+            const woTotal = calcTotalTime(woItems);
             return (
               <View key={wo.work_order_id} style={[styles.wfContainer, woIdx > 0 && styles.wfContainerBorder]}>
-                <Pressable style={styles.wfRow} onPress={() => toggleWorkflow(woKey)}>
-                  <Icon
-                    name={isExpanded ? "chevron-down" : "chevron-forward"}
-                    size={iconSizeValue}
-                    color="#333"
-                    style={{ marginRight: 4 }}
-                  />
+                <Pressable style={[styles.wfRow, { flexDirection: "column", alignItems: "stretch" }]} onPress={() => toggleWorkflow(woKey)}>
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Icon
+                      name={isExpanded ? "chevron-down" : "chevron-forward"}
+                      size={iconSizeValue}
+                      color="#333"
+                      style={{ marginRight: 4 }}
+                    />
                     <Text style={styles.wfName}>
-                    {
-                      !wo?.status && wo?.work_order_workflow_id 
-                      ? `#${wo?.work_order_workflow_id} -- ${wo?.workflow_name}` 
-                      : `#${wo.work_order_interface_number || wo.work_order_id} -- ${wo.work_order_name}`
-                    }
-                  </Text>
+                      {/clock/i.test(wo?.status || '')
+                        ? "Clock In/Out"
+                        : [
+                            `#${wo.work_order_interface_number || wo.work_order_id}`,
+                            wo.work_order_name,
+                            wo?.workflow_name || null,
+                          ].filter(Boolean).join(" - ")}
+                    </Text>
+                  </View>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 2, paddingLeft: 18 }}>
+                    <Text style={styles.totalHrsLabel}>
+                      {wo.dates[0]?.date ?? ""}
+                    </Text>
+                    {woTotal && (
+                      <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <Text style={styles.totalHrsLabel}>Total  </Text>
+                        <Text style={styles.totalHrsValue}>{woTotal}</Text>
+                      </View>
+                    )}
+                  </View>
                 </Pressable>
 
                 {isExpanded && wo.dates.map((dateGroup) => (
                   <View key={dateGroup.date} style={styles.dateGroup}>
-                    <Text style={styles.dateGroupText}>{dateGroup.date}</Text>
                     {dateGroup.items.map((item, idx) => (
                       <TimeEntryRow
                         key={item.workflow_activity_id ?? idx}
@@ -76,7 +117,8 @@ function LaborTypeActivity({
           })}
         </View>
       </View>
-    ),
+      );
+    },
     [activitySections.length, expandedWorkflows, toggleWorkflow, onEdit, flaggedIds]
   );
 
@@ -86,6 +128,8 @@ function LaborTypeActivity({
       keyExtractor={(section) => `act-${section.activity}`}
       renderItem={renderItem}
       estimatedItemSize={90}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 80 }}
       ListHeaderComponent={

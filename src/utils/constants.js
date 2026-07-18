@@ -1323,7 +1323,7 @@ export const ICONS = {
 };
 
 
-export const getRoundedHHMM = () => {
+export const getRoundedDDHHMM = () => {
 
   const date = new Date();   // 👈 fresh current time
  
@@ -1334,6 +1334,10 @@ export const getRoundedHHMM = () => {
   return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
 
 };
+
+ export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
+ 
+ 
 
 export const referenceTypeLabels = {
   [notesTagsTypes.company]: 'Company',

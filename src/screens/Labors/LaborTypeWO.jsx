@@ -18,6 +18,8 @@ function LaborTypeWO({
   toggleWorkflow,
   onEdit,
   flaggedIds,
+  refreshing,
+  onRefresh,
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
@@ -32,12 +34,18 @@ function LaborTypeWO({
       >
         {/* Left: WO # and name */}
         <View style={styles.timeLogWOCol}>
-          <Text style={styles.woLinkText}>
-            #{wo.work_order_interface_number || wo.work_order_id}
-          </Text>
-          {wo.work_order_name ? (
-            <Text style={styles.woNameText}>{wo.work_order_name}</Text>
-          ) : null}
+          {/clock/i.test(wo.status || '') ? (
+            <Text style={styles.woLinkText}>Clock In/Out</Text>
+          ) : (
+            <>
+              <Text style={styles.woLinkText}>
+                #{wo.work_order_interface_number || wo.work_order_id}
+              </Text>
+              {wo.work_order_name ? (
+                <Text style={styles.woNameText}>{wo.work_order_name}</Text>
+              ) : null}
+            </>
+          )}
         </View>
 
         {/* Right: Workflows */}
@@ -59,12 +67,10 @@ function LaborTypeWO({
                     style={{ marginRight: 4 }}
                   />
                   <Text style={styles.wfName}>
-                    {
-                    !wf?.status && wf?.work_order_workflow_id 
-                    ? `#${wf?.work_order_workflow_id} -- ${wf?.workflow_name}` 
-                    : `#${wo.work_order_interface_number || wo.work_order_id} -- ${wo.work_order_name}`
-                    }
-
+                    {/clock/i.test(wf?.status || '')
+                      ? "Clock In/Out"
+                      : wf?.workflow_name ||
+                        `#${wo.work_order_interface_number || wo.work_order_id}`}
                   </Text>
                   <Text style={styles.totalHrsLabel}>  Total</Text>
                   <Text style={styles.totalHrsValue}>  {wf.totalHrs}</Text>
@@ -100,6 +106,8 @@ function LaborTypeWO({
       keyExtractor={(wo) => `wo-${wo.work_order_id}`}
       renderItem={renderItem}
       estimatedItemSize={90}
+      refreshing={refreshing}
+      onRefresh={onRefresh}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 80 }}
       ListHeaderComponent={

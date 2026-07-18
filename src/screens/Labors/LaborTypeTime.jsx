@@ -32,14 +32,11 @@ const Row = memo(
       {/* Line 1: WO number - name (full width, single line) */}
       {!inCard && !isClockEntry && (
         <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
-          #{isWorkflowEntry
-            ? (item?.work_order_workflow_id || item?.work_order_id)
-            : (item?.work_order_interface_number || item?.work_order_id)
-          }{" - "}
-          {isWorkflowEntry
-            ? (item?.workflow_name || item?.work_order_name || "")
-            : (item?.work_order_name || "")
-          }
+          {[
+            `#${item?.work_order_interface_number || item?.work_order_id}`,
+            item?.work_order_name,
+            isWorkflowEntry && item?.workflow_name ? item.workflow_name : null,
+          ].filter(Boolean).join(" - ")}
         </Text>
       )}
 
@@ -116,6 +113,8 @@ function LaborTypeTime({
   flaggedIds,
   isLocked,
   isTotalTimeEditable,
+  refreshing,
+  onRefresh,
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
@@ -160,6 +159,8 @@ function LaborTypeTime({
           }
           renderItem={renderItem}
           estimatedItemSize={40}
+          refreshing={refreshing}
+          onRefresh={onRefresh}
           ListEmptyComponent={
             <View style={styles.emptyView}>
               <Text style={styles.emptyText}>No data found</Text>

@@ -272,6 +272,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   woNameText: {
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontWeight: "bold",
     color: Colors.blue7,
     marginTop: 2,
     flexWrap: "wrap",

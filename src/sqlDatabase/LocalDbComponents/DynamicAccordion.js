@@ -4,9 +4,12 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  Pressable
+  Pressable,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import RNFS from 'react-native-fs';
+import RNShare from 'react-native-share';
 import {
   alignProps,
   FlexProps,
@@ -141,24 +144,45 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
       // .filter(item => item?.content && item?.content?.length > 0);
   }, [searchQuery, accordionData]);
 
+  const handleDownload = async () => {
+    try {
+      const formatted = JSON.stringify(allTablesData, null, 2);
+      const filePath = `${RNFS.CachesDirectoryPath}/logs_data.json`;
+      await RNFS.writeFile(filePath, formatted, 'utf8');
+      await RNShare.open({
+        url: `file://${filePath}`,
+        type: 'application/json',
+        filename: 'logs_data.json',
+        failOnCancel: false,
+      });
+    } catch {
+      Alert.alert('Error', 'Failed to download data.');
+    }
+  };
+
   return (
     <View style={{ flex: 1, paddingHorizontal: 10 }}>
-        <View style={{ marginTop: 6 }}>
-          <Search
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder={Strings.SEARCH}
-            borderWidth={1}
-            borderColor={Colors.gray4}
-            elevation={5}
-            width={'100%'}
-            height={SearchDimensions.HEIGHT}
-            backgroundColor={Colors.white}
-            inputStyle={styles.inputStyle}
-            borderBottomWidth={4}
-            borderBottomColor={Colors.shadowColor}
-            isIconVisible={true}
-          />
+        <View style={styles.searchRow}>
+          <View style={styles.searchFlex}>
+            <Search
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              placeholder={Strings.SEARCH}
+              borderWidth={1}
+              borderColor={Colors.gray4}
+              elevation={5}
+              width={'100%'}
+              height={SearchDimensions.HEIGHT}
+              backgroundColor={Colors.white}
+              inputStyle={styles.inputStyle}
+              borderBottomWidth={4}
+              borderBottomColor={Colors.shadowColor}
+              isIconVisible={true}
+            />
+          </View>
+          <Pressable onPress={handleDownload} style={styles.downloadBtn}>
+            <Icon name="cloud-download-outline" size={increaseIconSize(IconSizes.LARGE, iconSize)} color={Colors.blue7} />
+          </Pressable>
         </View>
       <View>
         <FlatList
@@ -249,7 +273,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     height: 42,
     marginTop: 2,
-  }
+  },
+  searchRow: {
+    marginTop: 6,
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: alignProps.ITEMSCENTER,
+  },
+  searchFlex: {
+    flex: 1,
+  },
+  downloadBtn: {
+    marginLeft: 8,
+    padding: 6,
+    justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+  },
 });
 
 export default DynamicAccordion;
