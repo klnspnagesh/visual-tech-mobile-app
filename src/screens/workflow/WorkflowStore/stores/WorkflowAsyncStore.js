@@ -25,7 +25,6 @@ const useWorkflowAsyncStore = create(() => ({
 
     setUI.setLoading(true);
     setUI.setInitialLoading(true);
-    setUI.clearRemainingViews();
 
     try {
       const { workflows, stepsById, stepsByWorkflowId } =
@@ -345,9 +344,8 @@ const useWorkflowAsyncStore = create(() => ({
     }
   },
 
-  loadIncompleteWorkflowSteps: async (sono, workflowId, stepComp, stepReq, assignmentId, _visited = new Set()) => {
+  loadIncompleteWorkflowSteps: async (sono, workflowId, stepComp, stepReq, assignmentId) => {
     const dataStore = useWorkflowDataStore;
-    _visited.add(String(workflowId));
 
     try {
       let { stepsById: newSteps, stepsByWorkflowId: newTree } =
@@ -363,24 +361,10 @@ const useWorkflowAsyncStore = create(() => ({
       }
 
       if (filteredNodes.length === 0) {
+
         dataStore.getState().updateWorkflow(workflowId, { workflow_complete: 1 });
         await workflowCmpltStatus(workflowId, 1);
         return;
-      }
-
-      const automationIds = new Set();
-      for (const step of Object.values(newSteps || {})) {
-        for (const wfId of (step.automation_work_flow_ids || [])) {
-          if (wfId != null) { automationIds.add(String(wfId)); }
-        }
-      }
-      if (automationIds.size > 0) {
-        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
-          sono,
-          newWorkflowIds: [],
-          childWorkflowIds: [...automationIds],
-          assignmentId,
-        });
       }
 
       dataStore.setState(
@@ -399,18 +383,19 @@ const useWorkflowAsyncStore = create(() => ({
         })
       );
 
-      // Marks this workflow as "view remaining" — RecursiveStep hides any of its
-      // steps that are already complete. stepsByWorkflowId above is the same key
-      // every other renderer already reads, so nothing downstream needs to know
-      // this fetch was a filtered one instead of a normal one.
-      useWorkflowUIStore.getState().setRemainingView(workflowId, true);
-
-      const { workflowsById } = useWorkflowDataStore.getState();
-      for (const childWfId of automationIds) {
-        if (_visited.has(childWfId) || workflowsById[childWfId]?.workflow_complete === 1) { continue; }
-        await useWorkflowAsyncStore.getState().loadIncompleteWorkflowSteps(
-          sono, childWfId, stepComp, stepReq, assignmentId, _visited
-        );
+      const automationIds = new Set();
+      for (const step of Object.values(newSteps || {})) {
+        for (const wfId of (step.automation_work_flow_ids || [])) {
+          if (wfId != null) { automationIds.add(String(wfId)); }
+        }
+      }
+      if (automationIds.size > 0) {
+        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+          sono,
+          newWorkflowIds: [],
+          childWorkflowIds: [...automationIds],
+          assignmentId,
+        });
       }
     } catch (e) {
       console.error('loadIncompleteWorkflowSteps error', e);

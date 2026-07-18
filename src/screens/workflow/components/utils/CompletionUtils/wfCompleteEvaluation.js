@@ -8,7 +8,6 @@ import { updateStepComplete, workflowCmpltStatus } from "../../../../../sqlDatab
 import { getFeatureFlags } from "../../../../login/pinStore";
 import { checkStepRules } from "../../../CheckStepRules";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
-import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
@@ -340,32 +339,23 @@ if (isIncomplete(specificStep.step_complete)) {
     return;
   }
 
-  const isFilteredView = !!useWorkflowUIStore.getState().remainingViewWorkflowIds[workflowId];
-  const allStepsComplete = isFilteredView
-    ? (() => {
-        const flatSteps = [];
-        const flatten = (rows) => {
-          for (const r of (rows || [])) {
-            flatSteps.push(r);
-            flatten(r.children);
-          }
-        };
-        flatten(WFStepData);
-        return flatSteps.length > 0 && flatSteps.every(s => isComplete(s.step_complete));
-      })()
-    : (() => {
-        const { stepsByWorkflowId: wfTree, stepsById: storeStepsById } = useWorkflowDataStore.getState();
-        const visibleSteps = [];
-        const collectVisible = (nodes) => {
-          for (const node of (nodes || [])) {
-            const s = storeStepsById[node.id];
-            if (s) { visibleSteps.push(s); }
-            collectVisible(node.children);
-          }
-        };
-        collectVisible(wfTree[workflowId]);
-        return visibleSteps.length > 0 && visibleSteps.every(s => isComplete(s.step_complete));
-      })();
+  // Use store's stepsByWorkflowId tree — it only contains currently visible
+  // steps (filtered by choice selection). getWoFlowStepAndType returns ALL DB
+  // rows including hidden automation-nested steps, which would falsely block
+  // completion even when the user's visible 2/2 are done.
+  const { stepsByWorkflowId: wfTree, stepsById: storeStepsById } = useWorkflowDataStore.getState();
+  const visibleSteps = [];
+  const collectVisible = (nodes) => {
+    for (const node of (nodes || [])) {
+      const s = storeStepsById[node.id];
+      if (s) { visibleSteps.push(s); }
+      collectVisible(node.children);
+    }
+  };
+  collectVisible(wfTree[workflowId]);
+  const allStepsComplete = visibleSteps.length > 0
+    ? visibleSteps.every(s => isComplete(s.step_complete))
+    : false;
 
   // If all steps are complete and workflow is currently 0, upgrade to 1.
   if (allStepsComplete && existingWfComplete === 0) {
