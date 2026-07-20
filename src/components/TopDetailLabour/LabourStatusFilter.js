@@ -1,5 +1,4 @@
 import React, {
-    useState,
     memo,
     useMemo,
     useCallback,
@@ -22,7 +21,6 @@ import {
 import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
-import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import useLabourStore from "./LabourStore";
@@ -202,6 +200,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           );
           updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
+          if (res?.timesheet?.status) {
+            const msg = `${res.timesheet.status} time has been recorded`;
+            useLabourStore.getState().setToastMessage(msg);
+          }
           return res;
         } catch (error) {
           console.error('Error in status change:', error);
@@ -389,24 +391,20 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     [initialParams?.sono]
   );
 
-  if (listToShow.length === 0) {
-    return null;
-  }
+  if (listToShow.length === 0) return null;
 
     return (
-        <>
-            <View style={styles.container}>
-                {listToShow.map((label) => (
-                    <StatusButton
-                        key={label}
-                        label={label}
-                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                        loading={loadingStatus === label}
-                        onPress={() => handleStatusChange(label)}
-                    />
-                ))}
-            </View>
-        </>
+        <View style={styles.container}>
+            {listToShow.map((label) => (
+                <StatusButton
+                    key={label}
+                    label={label}
+                    active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                    loading={loadingStatus === label}
+                    onPress={() => handleStatusChange(label)}
+                />
+            ))}
+        </View>
     );
 }
 

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Toast from '../utils/Toast';
 import { PanResponder, View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
@@ -241,6 +242,18 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // ---------- registry unsaved-changes guard ----------
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const [pendingIndex, setPendingIndex] = useState(null);
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastMessage = useLabourStore(state => state.toastMessage);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    setToastVisible(true);
+    const timer = setTimeout(() => {
+      setToastVisible(false);
+      useLabourStore.getState().setToastMessage('');
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const hasUnsavedCartChanges = useRegistryStore(state =>
     Object.values(state.RegistrycartCounter || {}).some(item => item?.isChange === true)
@@ -434,6 +447,7 @@ const renderScene = useCallback(
         onDiscard={handleDiscardConfirm}
         onCancel={handleDiscardCancel}
       />
+      <Toast visible={toastVisible} message={toastMessage} />
     </View>
   );
 };
