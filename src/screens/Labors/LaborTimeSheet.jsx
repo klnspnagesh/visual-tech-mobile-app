@@ -103,15 +103,15 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     fetchData({ silent: true });
   }, [hasChanges]);
 
-  /* rounds a start/end pair to the nearest minute (never truncates a sub-minute entry to 0) */
+  /* counts a minute whenever start and end fall in different clock minutes, regardless of seconds */
   const diffMinutesRounded = (startTime, endTime) => {
     const s = moment(startTime);
     const e = moment(endTime);
     if (!s.isValid() || !e.isValid()) return 0;
-    let diffSeconds = e.diff(s, "seconds");
-    if (diffSeconds < 0) diffSeconds += 24 * 60 * 60;
-    if (diffSeconds < 0) return 0;
-    return Math.round(diffSeconds / 60);
+    let diff = e.clone().startOf("minute").diff(s.clone().startOf("minute"), "minutes");
+    if (diff < 0) diff += 24 * 60;
+    if (diff < 0) return 0;
+    return diff;
   };
 
   const handleClockIn = async () => {
@@ -489,7 +489,11 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       if (!isLocked) {
         applyUnlockedEdit(patch, editedId, newMoment);
       } else {
-        const deltaMs = newMoment.diff(moment.utc(baseTime || undefined));
+        // newMoment always has seconds zeroed (the picker only edits hour/minute) — zero the
+        // original's seconds too, or the delta drifts by a fractional minute and every other
+        // record's shifted time ends up a minute off once seconds are truncated for display
+        const baseMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({ second: 0, millisecond: 0 });
+        const deltaMs = newMoment.diff(baseMoment);
         // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
         setFlaggedIds(new Set());
         setBaselineTotalMinutes(null);
