@@ -154,7 +154,7 @@ const WorkFlowHeaderModal = ({
         // Call the service function to calculate session for all workflows
         const result = await createActivityLine(
           sono,
-          'DONE',
+          '',
           0
         );
 
