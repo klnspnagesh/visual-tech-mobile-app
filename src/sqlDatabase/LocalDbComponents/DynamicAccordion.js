@@ -1,4 +1,4 @@
-import React, {useState, useMemo} from 'react';
+import React, {useState, useCallback, useMemo} from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   FlatList,
   Pressable,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import RNFS from 'react-native-fs';
@@ -57,44 +58,6 @@ import NotebookIcon from '../../assets/Images/Notebook.svg';
 import WoFlowStepIcon from '../../assets/Images/WorkflowFilled.svg';
 import WoStepIcon from '../../assets/Images/StairsFilled.svg';
 
-const DynamicAccordion = ({ allTablesData, navigation }) => {
-  const { fontSize, iconSize } = useFontSize();
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const accordionData = [
-    { id: 1, title: 'Work Order', content: allTablesData.Work_orders },
-    { id: 2, title: 'Tags', content: allTablesData.Tags },
-    { id: 3, title: 'Equipment', content: allTablesData.Equipments },
-    { id: 4, title: 'Customer', content: allTablesData.Customers },
-    { id: 5, title: 'Attachment', content: allTablesData.Attachments },
-    { id: 6, title: 'Note', content: allTablesData.Notes },
-    { id: 7, title: 'Technician', content: allTablesData.Technicians },
-    { id: 8, title: 'Work Order Workflow', content: allTablesData.Workorder_workflow },
-    { id: 9, title: 'Work Order Step', content: allTablesData.work_order_step },
-    { id: 10, title: 'Workflow', content: allTablesData.work_Flows },
-    { id: 11, title: 'Workflow Step Choice', content: allTablesData.workflow_step_choice },
-    { id: 12, title: 'Workflow Step Table', content: allTablesData.workflow_step },
-    { id: 13, title: 'Sponsor', content: allTablesData.sponsor },
-    { id: 14, title: 'Contact', content: allTablesData.Contact },
-    { id: 15, title: 'WorkOrder Equipment', content: allTablesData.Work_order_equipment },
-    { id: 16, title: 'UUID', content: allTablesData.UUID },
-    { id: 17, title: 'assignment', content: allTablesData.Assignment },
-    { id: 18, title: 'manufacturer', content: allTablesData.manufacturer },
-    { id: 19, title: 'Equipment Type', content: allTablesData.equipment_type },
-    { id: 20, title: 'Division', content: allTablesData.division },
-    { id: 21, title: 'Work Order Type', content: allTablesData.work_order_type },
-    { id: 22, title: 'master_Form', content: allTablesData?.master_form },
-    { id: 23, title: 'call Type', content: allTablesData?.calltype },
-    { id: 24, title: 'browse', content: allTablesData?.browse },
-    { id: 25, title: 'reason', content: allTablesData?.reason },
-    { id: 26, title: 'Recent View', content: allTablesData?.recent_view },
-    { id: 27, title: 'status', content: allTablesData?.status },
-    { id: 28, title: 'user', content: allTablesData?.user },
-    { id: 29, title: 'master_Field', content: allTablesData?.master_field },
-    { id: 30, title: 'sponsor_maintenance', content: allTablesData?.sponsor_maintenance },
-  ];
-
-
   const titleImageMap = {
   'Attachment': AttachContentIcon,
   'browse': BrowseIcon,
@@ -128,37 +91,137 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
   'assignment': NotebookIcon,
 };
 
+const DynamicAccordion = ({ allTablesData, navigation }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [downloading, setDownloading] = useState(false);
 
-  const tableNavigate = item => () =>
+
+  const tableNavigate = useCallback((item) => () =>
     SubNavigation({
       to: DYNAMICTABLEINFO,
       navigation: navigation,
       params: { info: item },
-    });
+    }), [navigation]);
 
   const filteredData = useMemo(() => {
+    const accordionData = [
+      { id: 1,  title: 'Work Order',          content: allTablesData.Work_orders },
+      { id: 2,  title: 'Tags',                content: allTablesData.Tags },
+      { id: 3,  title: 'Equipment',           content: allTablesData.Equipments },
+      { id: 4,  title: 'Customer',            content: allTablesData.Customers },
+      { id: 5,  title: 'Attachment',          content: allTablesData.Attachments },
+      { id: 6,  title: 'Note',               content: allTablesData.Notes },
+      { id: 7,  title: 'Technician',          content: allTablesData.Technicians },
+      { id: 8,  title: 'Work Order Workflow', content: allTablesData.Workorder_workflow },
+      { id: 9,  title: 'Work Order Step',     content: allTablesData.work_order_step },
+      { id: 10, title: 'Workflow',            content: allTablesData.work_Flows },
+      { id: 11, title: 'Workflow Step Choice',content: allTablesData.workflow_step_choice },
+      { id: 12, title: 'Workflow Step Table', content: allTablesData.workflow_step },
+      { id: 13, title: 'Sponsor',             content: allTablesData.sponsor },
+      { id: 14, title: 'Contact',             content: allTablesData.Contact },
+      { id: 15, title: 'WorkOrder Equipment', content: allTablesData.Work_order_equipment },
+      { id: 16, title: 'UUID',               content: allTablesData.UUID },
+      { id: 17, title: 'assignment',          content: allTablesData.Assignment },
+      { id: 18, title: 'manufacturer',        content: allTablesData.manufacturer },
+      { id: 19, title: 'Equipment Type',      content: allTablesData.equipment_type },
+      { id: 20, title: 'Division',            content: allTablesData.division },
+      { id: 21, title: 'Work Order Type',     content: allTablesData.work_order_type },
+      { id: 22, title: 'master_Form',         content: allTablesData?.master_form },
+      { id: 23, title: 'call Type',           content: allTablesData?.calltype },
+      { id: 24, title: 'browse',              content: allTablesData?.browse },
+      { id: 25, title: 'reason',              content: allTablesData?.reason },
+      { id: 26, title: 'Recent View',         content: allTablesData?.recent_view },
+      { id: 27, title: 'status',              content: allTablesData?.status },
+      { id: 28, title: 'user',               content: allTablesData?.user },
+      { id: 29, title: 'master_Field',        content: allTablesData?.master_field },
+      { id: 30, title: 'sponsor_maintenance', content: allTablesData?.sponsor_maintenance },
+    ];
     const query = searchQuery.trim().toLowerCase();
     return [...accordionData]
       .sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()))
-      .filter(item => item.title.toLowerCase().includes(query))
-      // .filter(item => item?.content && item?.content?.length > 0);
-  }, [searchQuery, accordionData]);
+      .filter(item => item.title.toLowerCase().includes(query));
+  }, [searchQuery, allTablesData]);
+
+  const deepParseJSON = (value) => {
+    if (typeof value === 'string') {
+      try {
+        const parsed = JSON.parse(value);
+        if (parsed !== null && typeof parsed === 'object') return deepParseJSON(parsed);
+        return parsed;
+      } catch {
+        return value;
+      }
+    }
+    if (Array.isArray(value)) return value.map(deepParseJSON);
+    if (value !== null && typeof value === 'object') {
+      const result = {};
+      for (const key of Object.keys(value)) result[key] = deepParseJSON(value[key]);
+      return result;
+    }
+    return value;
+  };
 
   const handleDownload = async () => {
+    setDownloading(true);
+    await new Promise(resolve => setTimeout(resolve, 50));
     try {
-      const formatted = JSON.stringify(allTablesData, null, 2);
-      const filePath = `${RNFS.CachesDirectoryPath}/logs_data.json`;
+      const parsed = deepParseJSON(allTablesData);
+      const formatted = JSON.stringify(parsed, null, 2);
+      const filePath = `${RNFS.CachesDirectoryPath}/logs_data.txt`;
       await RNFS.writeFile(filePath, formatted, 'utf8');
+      setDownloading(false);
       await RNShare.open({
         url: `file://${filePath}`,
-        type: 'application/json',
-        filename: 'logs_data.json',
+        type: 'text/plain',
+        filename: 'logs_data.txt',
         failOnCancel: false,
       });
     } catch {
+      setDownloading(false);
       Alert.alert('Error', 'Failed to download data.');
     }
   };
+
+  const renderItem = useCallback(({ item }) => {
+    const IconComponent = titleImageMap[item?.title] || AttachContentIcon;
+    return (
+      <View
+        style={[
+          styles.collapseHeaderView,
+          {
+            marginBottom: 10,
+            borderRadius: 8,
+            backgroundColor: '#fff',
+            elevation: 2,
+            overflow: 'hidden',
+          },
+        ]}>
+        <Pressable onPress={tableNavigate(item)}>
+          <View style={styles.mainView}>
+            <View style={styles.subView}>
+              {IconComponent ? (
+                <IconComponent width={27} height={27} style={{ marginLeft: 6 }} />
+              ) : (
+                <Icon name="document-text-outline" size={24} color={Colors.blue7} />
+              )}
+              <Text style={styles.headerTextStyle(fontSize)}>
+                {item?.title
+                  ?.replace(/\s+/g, ' ')
+                  ?.replace(/[-_]/g, ' ')
+                  ?.replace(/^./, char => char.toUpperCase())}
+              </Text>
+            </View>
+            <Icon
+              name="chevron-forward-outline"
+              size={increaseIconSize(IconSizes.SMALL, iconSize)}
+              color={Colors.shadow}
+            />
+          </View>
+        </Pressable>
+      </View>
+    );
+  }, [tableNavigate, fontSize, iconSize]);
 
   return (
     <View style={{ flex: 1, paddingHorizontal: 10 }}>
@@ -180,8 +243,10 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
               isIconVisible={true}
             />
           </View>
-          <Pressable onPress={handleDownload} style={styles.downloadBtn}>
-            <Icon name="cloud-download-outline" size={increaseIconSize(IconSizes.LARGE, iconSize)} color={Colors.blue7} />
+          <Pressable onPress={handleDownload} disabled={downloading} style={styles.downloadBtn}>
+            {downloading
+              ? <ActivityIndicator size="small" color={Colors.blue7} />
+              : <Icon name="cloud-download-outline" size={increaseIconSize(IconSizes.LARGE, iconSize)} color={Colors.blue7} />}
           </Pressable>
         </View>
       <View>
@@ -189,47 +254,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
           data={filteredData}
           keyExtractor={item => item.id.toString()}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => {
-            const IconComponent = titleImageMap[item?.title] || AttachContentIcon;
-            return (
-              <View
-                style={[
-                  styles.collapseHeaderView,
-                  {
-                    marginBottom: 10,
-                    borderRadius: 8,
-                    backgroundColor: '#fff',
-                    elevation: 2,
-                    overflow: 'hidden',
-                  },
-                ]}>
-                <Pressable onPress={tableNavigate(item)}>
-                  <View
-                    style={styles.mainView}>
-                    <View
-                      style={styles.subView}>
-                      {IconComponent ? (
-                        <IconComponent width={27} height={27} style={{ marginLeft: 6 }} />
-                      ) : (
-                        <Icon name="document-text-outline" size={24} color={Colors.blue7} />
-                      )}
-                      <Text style={styles.headerTextStyle(fontSize)}>
-                        {item?.title
-                          ?.replace(/\s+/g, ' ')
-                          ?.replace(/[-_]/g, ' ')
-                          ?.replace(/^./, char => char.toUpperCase())}
-                      </Text>
-                    </View>
-                    <Icon
-                      name="chevron-forward-outline"
-                      size={increaseIconSize(IconSizes.SMALL, iconSize)}
-                      color={Colors.shadow}
-                    />
-                  </View>
-                </Pressable>
-              </View>
-            );
-          }}
+          renderItem={renderItem}
           ListEmptyComponent={<Text style={styles.noResultText}>No Tables Found.</Text>}
           ListFooterComponent={<View style={{ marginBottom: 40 }} />}
         />
