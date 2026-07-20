@@ -163,6 +163,10 @@ const WorkFlowHeaderModal = ({
         console.error('❌ Error calculating session:', error);
         // TODO: Handle error - show error message to user
       }
+      finally{
+        setCalculateSessionVisible(false)
+        
+      }
     }
   };
 
