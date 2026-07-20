@@ -1,5 +1,5 @@
 import React, {useRef, useEffect} from 'react';
-import {Text, Animated, StyleSheet, Dimensions} from 'react-native';
+import {Text, Animated, StyleSheet, Dimensions, Image, View} from 'react-native';
 
 const Toast = ({visible, message, duration = 2000}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -29,7 +29,10 @@ const Toast = ({visible, message, duration = 2000}) => {
 
   return (
     <Animated.View style={[styles.toastContainer, {opacity: fadeAnim}]}>
-      <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
+      <View style={styles.toastRow}>
+        <Image source={require('../assets/Images/vtLogo.png')} style={styles.vtLogo} resizeMode="contain" />
+        <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
+      </View>
     </Animated.View>
   );
 };
@@ -44,6 +47,15 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 24,
     alignItems: 'center',
+  },
+  toastRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  vtLogo: {
+    width: 24,
+    height: 24,
+    marginRight: 8,
   },
   toastText: {
     color: 'white',
