@@ -30,6 +30,8 @@ import GalleryIcon from '../../assets/Images/GallerySvg.svg';
 import FileIcon from '../../assets/Images/File.svg';
 import TimeLogSvg from '../../assets/Images/TimeLog.svg';
 import DailyTimeLog from '../Labors/DailyTimeLog';
+import { buildWorkOrderSections, buildActivitySections } from './TimeLogGroupUtils';
+import { WorkOrderTimeLogView, ActivityTimeLogView } from './TimeLogGroupedViews';
 import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -479,8 +481,17 @@ const Mediacenter = ({ navigation }) => {
     );
   }, [docsViewMode, docsVisibleItems, docsHasMore, docsShowToggle, docsToggle, THUMB_SIZE, ITEM_SIZE, NavigateToImage, documentView, iconSize]);
 
+  const workOrderTimeLogSections = useMemo(
+    () => buildWorkOrderSections(timeLogData || []),
+    [timeLogData]
+  );
+  const activityTimeLogSections = useMemo(
+    () => buildActivitySections(timeLogData || []),
+    [timeLogData]
+  );
+
   const renderTimeLogItem = useCallback(() => (
-    <View style={{ paddingHorizontal: scale(8), paddingBottom: scale(8) }}>
+    <View style={{ paddingHorizontal: scale(8), paddingBottom: scale(8), gap: scale(10) }}>
       <DailyTimeLog
         data={[...timeLogData].reverse()}
         showHeader={false}
@@ -500,8 +511,48 @@ const Mediacenter = ({ navigation }) => {
           });
         }}
       />
+
+      <WorkOrderTimeLogView
+        title="Work Order"
+        sections={[...workOrderTimeLogSections].reverse()}
+        onPressWorkOrder={(wo) => {
+          navigation.navigate(LABORTIMESHEET, {
+            sono: wo?.work_order_id,
+            assignmentId: wo?.workflows?.[0]?.dates?.[0]?.items?.[0]?.assignment_id,
+            initialFilterType: "work_order",
+          });
+        }}
+        onPressArrow={() => {
+          const first = timeLogData?.[0];
+          navigation.navigate(LABORTIMESHEET, {
+            sono: first?.work_order_id,
+            assignmentId: first?.assignment_id,
+            initialFilterType: "work_order",
+          });
+        }}
+      />
+
+      <ActivityTimeLogView
+        title="Activity"
+        sections={[...activityTimeLogSections].reverse()}
+        onPressWorkOrder={(wo) => {
+          navigation.navigate(LABORTIMESHEET, {
+            sono: wo?.work_order_id,
+            assignmentId: wo?.dates?.[0]?.items?.[0]?.assignment_id,
+            initialFilterType: "activities",
+          });
+        }}
+        onPressArrow={() => {
+          const first = timeLogData?.[0];
+          navigation.navigate(LABORTIMESHEET, {
+            sono: first?.work_order_id,
+            assignmentId: first?.assignment_id,
+            initialFilterType: "activities",
+          });
+        }}
+      />
     </View>
-  ), [timeLogData, navigation]);
+  ), [timeLogData, workOrderTimeLogSections, activityTimeLogSections, navigation]);
 
   const listData = useMemo(() => {
     const result = [];
