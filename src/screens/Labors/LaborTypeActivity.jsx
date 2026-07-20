@@ -16,8 +16,10 @@ const calcTotalTime = (items) => {
     const s = moment(it.start_time);
     const e = moment(it.end_time);
     if (!s.isValid() || !e.isValid()) return;
-    let diff = e.diff(s, "minutes");
-    if (diff < 0) diff += 24 * 60;
+    let diffSeconds = e.diff(s, "seconds");
+    if (diffSeconds < 0) diffSeconds += 24 * 60 * 60;
+    if (diffSeconds < 0) return;
+    const diff = Math.round(diffSeconds / 60);
     if (diff > 0) total += diff;
   });
   if (!total) return null;

@@ -98,7 +98,21 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     }
   };
 
-  const onRefresh = useCallback(() => fetchData({ silent: true }), []);
+  const onRefresh = useCallback(() => {
+    if (hasChanges) return;
+    fetchData({ silent: true });
+  }, [hasChanges]);
+
+  /* rounds a start/end pair to the nearest minute (never truncates a sub-minute entry to 0) */
+  const diffMinutesRounded = (startTime, endTime) => {
+    const s = moment(startTime);
+    const e = moment(endTime);
+    if (!s.isValid() || !e.isValid()) return 0;
+    let diffSeconds = e.diff(s, "seconds");
+    if (diffSeconds < 0) diffSeconds += 24 * 60 * 60;
+    if (diffSeconds < 0) return 0;
+    return Math.round(diffSeconds / 60);
+  };
 
   const handleClockIn = async () => {
     // const work_order_id = sono || route?.params?.sono;
@@ -145,13 +159,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     const d = new Date();
     let minutes = 0;
     if (item?.start_time && item?.end_time) {
-      const start = moment.utc(item.start_time);
-      const end = moment.utc(item.end_time);
-      if (start.isValid() && end.isValid()) {
-        let diff = end.diff(start, "minutes");
-        if (diff < 0) diff += 24 * 60;
-        minutes = diff;
-      }
+      minutes = diffMinutesRounded(item.start_time, item.end_time);
     }
     d.setHours(Math.floor(minutes / 60));
     d.setMinutes(minutes % 60);
@@ -221,11 +229,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     let totalMinutes = 0;
     filteredData.forEach((item) => {
       if (!item.start_time || !item.end_time) return;
-      const start = moment(item.start_time);
-      const end = moment(item.end_time);
-      if (!start.isValid() || !end.isValid()) return;
-      let diff = end.diff(start, "minutes");
-      if (diff < 0) diff += 24 * 60;
+      const diff = diffMinutesRounded(item.start_time, item.end_time);
       if (diff > 0) totalMinutes += diff;
     });
     return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
@@ -244,10 +248,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     let totalMinutes = 0;
     items.forEach((item) => {
       if (!item.start_time || !item.end_time) return;
-      const start = moment(item.start_time);
-      const end = moment(item.end_time);
-      if (!start.isValid() || !end.isValid()) return;
-      const diff = end.diff(start, "minutes");
+      const diff = diffMinutesRounded(item.start_time, item.end_time);
       if (diff > 0) totalMinutes += diff;
     });
     if (!totalMinutes) return "0";
@@ -406,11 +407,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     let total = 0;
     items.forEach((it) => {
       if (!it.start_time || !it.end_time) return;
-      const s = moment(it.start_time);
-      const e = moment(it.end_time);
-      if (!s.isValid() || !e.isValid()) return;
-      let diff = e.diff(s, "minutes");
-      if (diff < 0) diff += 24 * 60;
+      const diff = diffMinutesRounded(it.start_time, it.end_time);
       if (diff > 0) total += diff;
     });
     return total;
