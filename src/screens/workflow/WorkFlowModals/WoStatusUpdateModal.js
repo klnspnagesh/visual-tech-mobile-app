@@ -132,9 +132,9 @@ const WoStatusUpdateModal = ({
 
 
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
-  });
+    NetInfo.fetch().then(state => {
+      setinternetConnection(!state.isConnected);
+    });
 
   const handleStatusChange = async (newstatus, statusColor) => {
     const updatedStatus = allStatus.find(it => it.status === newstatus);
@@ -433,6 +433,22 @@ useEffect(() => {
   const numRows = Math.ceil(Math.max(filteredStatus.length, 1) / numColumns);
   const estimatedListH = numRows * ESTIMATED_ROW_HEIGHT + 16; // +16 for paddingVertical:8
   const modalHeight = Math.min(estimatedListH + fixedOverhead, modalMaxHeight);
+
+
+  const LAYOUT_TOLERANCE = 1;
+  const onHeaderLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setHeaderH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+  const onButtonsLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setButtonsH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+  const onSearchBarLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setSearchBarH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+
   return (
     <>
       <Modal
@@ -445,7 +461,7 @@ useEffect(() => {
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
-                <View onLayout={e => setHeaderH(e.nativeEvent.layout.height)}>
+                <View onLayout={onHeaderLayout}>
                   <WoStatusModalHeader
                     fontSize={fontSize}
                     iconSizeValue={iconSizeValue}
@@ -454,7 +470,7 @@ useEffect(() => {
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>
                   {allStatus?.length > 10 &&
-                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)}>
+                    <View onLayout={onSearchBarLayout}>
                       <Search
                         onChangeText={text => searchFilterFunction(text)}
                         placeholder={Strings.SEARCH}
@@ -488,7 +504,7 @@ useEffect(() => {
                     />
                   </View>
                 </View>
-                <View onLayout={e => setButtonsH(e.nativeEvent.layout.height)}>
+                <View onLayout={onButtonsLayout}>
                   <WoStatusBottomButtons
                     fontSize={fontSize}
                     loading={loading}
