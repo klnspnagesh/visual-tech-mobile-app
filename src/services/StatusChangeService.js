@@ -161,7 +161,49 @@ export const ActivityLineUpdate = async (payload) => {
 };
 
 
-export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
+export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTaskLocal) => {
+  console.log(sono, assignmentId, isLunchTaskLocal, 'sdghrthrtfh');
+  if (isLunchTaskLocal) {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT *
+           FROM assignment
+           WHERE work_order_id = ? and assignment_id = ?`,
+          [0, assignmentId],
+          (_, results) => {
+            if (results.rows.length === 0) {
+              resolve([]);
+              return;
+            }
+            const assignmentRow = results.rows.item(0);
+            resolve([{
+              reference_id: assignmentRow.reference_id,
+              status: assignmentRow.status,
+              technician_code: assignmentRow.technician_code,
+              manual_start_time: null,
+              created_date: null,
+              end_time: null,
+              sponsor_id: assignmentRow.sponsor_id,
+              manual_end_time: null,
+              work_order_timesheet_id: null,
+              reference_type: assignmentRow.reference_type,
+              work_order_id: assignmentRow.work_order_id,
+              uuid_id: assignmentRow.uuid_id,
+              start_time: assignmentRow.scheduled_time,
+              is_departed: null,
+              assignment_id: assignmentRow.assignment_id,
+            }]);
+          },
+          (_, error) => {
+            reject(error);
+            return false;
+          }
+        );
+      });
+    });
+  }
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(

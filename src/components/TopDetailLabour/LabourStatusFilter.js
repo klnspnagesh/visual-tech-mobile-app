@@ -236,7 +236,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const wfEntriesDone = Object.values(workflowsById);
         const areAllWfComplete = wfEntriesDone.length > 0 && wfEntriesDone.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
-        if (areAllWfComplete) {
+        if (areAllWfComplete || isLunchTask) {
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
@@ -331,7 +331,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             closestOpenAssignment?.reference_type
           );
           clearZustData();
-          
           const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
           replaceNavigation({
             to: TOP_TABS_NAVIGATION,

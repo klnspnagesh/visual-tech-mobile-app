@@ -162,7 +162,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       params?.woObject?.Technician?.reference_type ===
       notesTagsTypes.unapplied_time
     );
-    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono || params?.interfacenumber, params?.assignmentId || params?.woObject?.assignmentId);
+    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono || params?.interfacenumber, params?.assignmentId || params?.woObject?.assignmentId, isLunchTaskLocal);
     if( isLunchTaskLocal){
      setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status || params?.woObject?.status?.toUpperCase()] || '');
     } else{

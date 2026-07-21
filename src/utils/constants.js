@@ -1274,7 +1274,7 @@ export const CustomerSearchOptions = [
     LINK: 'Started',   
     RESUME:"Resume",
     UNDO: 'Undo',
-    LUNCH: 'Lunch',
+    LUNCH: 'Started',
 };
 
 
