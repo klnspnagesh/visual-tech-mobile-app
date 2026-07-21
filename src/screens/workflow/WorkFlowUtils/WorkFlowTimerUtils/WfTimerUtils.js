@@ -18,17 +18,17 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
 
   const assignmentStatus = useLabourStore.getState().assignmentStatus;
   const setLabourStatus = useLabourStore.getState().setLabourStatus;
-
   Object.keys(workflowsById).forEach(id => {
     updateWorkflow(id, wf => ({
       ...wf,
       is_started_workflow: String(id) === String(workflowId) ? 1 : 0,
     }));
   });
+  const assignStatus = assignmentStatus ? assignmentStatus : await getAssignmentStatus(sono, assignmentId);
 
   try {
     // If assignment is NOT yet started, first transition it to STARTED
-    if (assignmentStatus !== 'STARTED') {
+    if (assignStatus !== 'STARTED') {
 
       // First API call: transition to STARTED
       const startApiBody = {
@@ -87,12 +87,16 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
 
 
 export const getAssignmentStatus = async (sono, assignmentId) => {
-  console.log(sono, assignmentId)
+
+  if(sono && assignmentId) {
   const setassignmentStatus = useLabourStore.getState().setAssignmentStatus;
   try {
     const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
     setassignmentStatus(dbStatus);
+    return dbStatus
   } catch (error) {
     console.error("Error fetching assignment status:", error);
   }
+  }
+
 }
