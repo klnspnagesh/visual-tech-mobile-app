@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import NetInfo from "@react-native-community/netinfo";
-import { Keyboard } from "react-native";
+import { Keyboard, InteractionManager } from "react-native";
 
 // Modals
 import RequiredStepsExistAllModal from "../../../WorkFlowModals/RequiredStepsExistAllModal";
@@ -218,12 +218,12 @@ export default function WorkflowModalHost({
 
     if (status === 'Departed') {
       setWorkFlowStatus(status);
-      setStatusUpdateVisible(true)
+      InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
       return;
     } if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
-      setLunchUpdate(true);
+      InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
       return;
     }
 
