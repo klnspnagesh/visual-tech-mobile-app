@@ -150,7 +150,6 @@ const WoStatusUpdateModal = ({
       handleNewStatusPush(newstatus, assignmentId)
       return
     }
-    let res;
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);

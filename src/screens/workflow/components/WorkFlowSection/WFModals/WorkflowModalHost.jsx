@@ -276,8 +276,8 @@ export default function WorkflowModalHost({
       const apiObj = {
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
-        starttime: null,
-        stoptime: getRoundedHHMM(new Date()),
+        starttime: getRoundedHHMM(),
+        stoptime: getRoundedHHMM(),
         reference_id: Number(sono),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
@@ -293,7 +293,7 @@ export default function WorkflowModalHost({
         changeFun?.assignment_status,
         assignmentId
       );
-
+      let res;
       if (isConnected) {
         res = await wostatusasync(sono, newstatus);
         updateOfflineStatus(sono, newstatus);

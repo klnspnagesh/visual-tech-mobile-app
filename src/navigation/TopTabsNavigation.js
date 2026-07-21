@@ -167,7 +167,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
      setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
-      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',
+      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase()] || 'Open',
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
     }
