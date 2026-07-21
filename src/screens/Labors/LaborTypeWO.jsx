@@ -21,6 +21,8 @@ function LaborTypeWO({
   flaggedIds,
   refreshing,
   onRefresh,
+  scrollEnabled = true,
+  showHeader = true,
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
@@ -108,19 +110,24 @@ function LaborTypeWO({
       renderItem={renderItem}
       estimatedItemSize={90}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+        scrollEnabled
+          ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+          : undefined
       }
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: 80 }}
+      contentContainerStyle={{ paddingBottom: scrollEnabled ? 80 : 0 }}
+      scrollEnabled={scrollEnabled}
       ListHeaderComponent={
-        <View style={styles.timeLogHeader}>
-          <View style={styles.timeLogWOCol}>
-            <Text style={styles.headerText}>WO #</Text>
+        showHeader ? (
+          <View style={styles.timeLogHeader}>
+            <View style={styles.timeLogWOCol}>
+              <Text style={styles.headerText}>WO #</Text>
+            </View>
+            <View style={styles.timeLogActCol}>
+              <Text style={styles.headerText}>Activities</Text>
+            </View>
           </View>
-          <View style={styles.timeLogActCol}>
-            <Text style={styles.headerText}>Activities</Text>
-          </View>
-        </View>
+        ) : null
       }
       ListEmptyComponent={
         <View style={styles.emptyView}>

@@ -116,6 +116,9 @@ function LaborTypeTime({
   isTotalTimeEditable,
   refreshing,
   onRefresh,
+  scrollEnabled = true,
+  showHeader = true,
+  showCard = true,
 }) {
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
@@ -135,7 +138,7 @@ function LaborTypeTime({
 
   return (
     <>
-      {sortedData.length > 0 && (
+      {showHeader && sortedData.length > 0 && (
         <View style={styles.headerRow}>
           <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
             <Text style={styles.headerText}>Wo # / Name / Status  </Text>
@@ -152,7 +155,7 @@ function LaborTypeTime({
           </View>
         </View>
       )}
-      <View style={[styles.card, { flex: 1 }]}>
+      <View style={[showCard && styles.card, scrollEnabled && { flex: 1 }]}>
         <FlashList
           data={sortedData}
           keyExtractor={(item, index) =>
@@ -161,7 +164,9 @@ function LaborTypeTime({
           renderItem={renderItem}
           estimatedItemSize={40}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+            scrollEnabled
+              ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+              : undefined
           }
           ListEmptyComponent={
             <View style={styles.emptyView}>
@@ -169,7 +174,8 @@ function LaborTypeTime({
             </View>
           }
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 80 }}
+          contentContainerStyle={{ paddingBottom: scrollEnabled ? 80 : 0 }}
+          scrollEnabled={scrollEnabled}
         />
       </View>
     </>

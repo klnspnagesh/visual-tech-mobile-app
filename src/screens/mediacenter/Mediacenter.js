@@ -29,9 +29,8 @@ import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
 import FileIcon from '../../assets/Images/File.svg';
 import TimeLogSvg from '../../assets/Images/TimeLog.svg';
-import DailyTimeLog from '../Labors/DailyTimeLog';
 import { buildWorkOrderSections, buildActivitySections } from './TimeLogGroupUtils';
-import { WorkOrderTimeLogView, ActivityTimeLogView } from './TimeLogGroupedViews';
+import { TimeLogCards } from '../Labors/DailyTimeLog';
 import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -47,10 +46,8 @@ import AttachmentSectionHeader from '../../components/molecules/AttachmentSectio
 import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
 import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
-import { LABORTIMESHEET } from '../../utils/constants';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getActivityLines } from '../../services/StatusChangeService';
-
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -253,40 +250,10 @@ const Mediacenter = ({ navigation }) => {
     let res = [];
     if (network) {
       res = await getActivityLines(payload);
-      setTimeLogData(res?.data)
+     setTimeLogData(res?.data ?? [])
       return;
-    } else {
-      return new Promise((resolve) => {
-        db.transaction(tx => {
-          tx.executeSql(
-            `SELECT al.*, wo.interface_number AS work_order_interface_number, wo.name AS work_order_name,
-                  wf.workflow_name
-             FROM timesheet al
-             LEFT JOIN work_order wo ON CAST(wo.work_order_id AS TEXT) = CAST(al.work_order_id AS TEXT)
-             LEFT JOIN work_order_workflow wow
-               ON CAST(al.reference_type AS TEXT) = '101'
-               AND CAST(wow.work_order_workflow_id AS TEXT) = CAST(al.reference_id AS TEXT)
-             LEFT JOIN work_Flows wf ON CAST(wf.workflow_id AS TEXT) = CAST(wow.workflow_id AS TEXT)
-             WHERE al.technician_code=? AND al.sponsor_id=? AND date(al.start_time) = ?`,
-            [Tech_Id, sponsor_id, today],
-            (_, results) => {
-              const rows = [];
-              for (let i = 0; i < results.rows.length; i++) {
-                rows.push(results.rows.item(i));
-              }
-              console.log(rows,'ajsdhkjshadjasdkjah')
-              setTimeLogData(rows);
-              resolve();
-            },
-            (_, error) => {
-              console.error('getDailyTimeLog error:', error);
-              resolve();
-              return false;
-            }
-          );
-        });
-      });
-    }
+    } 
+    else {setTimeLogData([])}
   }, []);
 
   useFocusEffect(
@@ -490,69 +457,18 @@ const Mediacenter = ({ navigation }) => {
     [timeLogData]
   );
 
+  const timeLogDataSlice = useMemo(() => [...(timeLogData || [])].reverse().slice(0, 5), [timeLogData]);
+  const woTimeLogSlice = useMemo(() => [...(workOrderTimeLogSections || [])].reverse().slice(0, 5), [workOrderTimeLogSections]);
+  const activityTimeLogSlice = useMemo(() => [...(activityTimeLogSections || [])].reverse().slice(0, 5), [activityTimeLogSections]);
+
   const renderTimeLogItem = useCallback(() => (
-    <View style={{ paddingHorizontal: scale(8), paddingBottom: scale(8), gap: scale(10) }}>
-      <DailyTimeLog
-        data={[...timeLogData].reverse()}
-        showHeader={false}
-        onPressArrow={() => {
-          const first = timeLogData?.[0];
-          navigation.navigate(LABORTIMESHEET, {
-            sono: first?.work_order_id,
-            assignmentId: first?.assignment_id,
-            initialFilterType: "time",
-          });
-        }}
-        onPressJob={(group) => {
-          navigation.navigate(LABORTIMESHEET, {
-            sono: group?.work_order_id,
-            assignmentId: group?.entries?.[0]?.assignment_id,
-            initialFilterType: "time",
-          });
-        }}
-      />
-
-      <WorkOrderTimeLogView
-        title="Work Order"
-        sections={[...workOrderTimeLogSections].reverse()}
-        onPressWorkOrder={(wo) => {
-          navigation.navigate(LABORTIMESHEET, {
-            sono: wo?.work_order_id,
-            assignmentId: wo?.workflows?.[0]?.dates?.[0]?.items?.[0]?.assignment_id,
-            initialFilterType: "work_order",
-          });
-        }}
-        onPressArrow={() => {
-          const first = timeLogData?.[0];
-          navigation.navigate(LABORTIMESHEET, {
-            sono: first?.work_order_id,
-            assignmentId: first?.assignment_id,
-            initialFilterType: "work_order",
-          });
-        }}
-      />
-
-      <ActivityTimeLogView
-        title="Activity"
-        sections={[...activityTimeLogSections].reverse()}
-        onPressWorkOrder={(wo) => {
-          navigation.navigate(LABORTIMESHEET, {
-            sono: wo?.work_order_id,
-            assignmentId: wo?.dates?.[0]?.items?.[0]?.assignment_id,
-            initialFilterType: "activities",
-          });
-        }}
-        onPressArrow={() => {
-          const first = timeLogData?.[0];
-          navigation.navigate(LABORTIMESHEET, {
-            sono: first?.work_order_id,
-            assignmentId: first?.assignment_id,
-            initialFilterType: "activities",
-          });
-        }}
-      />
-    </View>
-  ), [timeLogData, workOrderTimeLogSections, activityTimeLogSections, navigation]);
+    <TimeLogCards
+      timeLogData={timeLogDataSlice}
+      woSections={woTimeLogSlice}
+      activitySections={activityTimeLogSlice}
+      navigation={navigation}
+    />
+  ), [timeLogDataSlice, woTimeLogSlice, activityTimeLogSlice, navigation]);
 
   const listData = useMemo(() => {
     const result = [];
@@ -580,7 +496,7 @@ const Mediacenter = ({ navigation }) => {
     }
 
     return result;
-  }, [expanded, memoryBoardNote, galleryAttachments, documentView, timeLogData]);
+  }, [expanded, memoryBoardNote, galleryAttachments, documentView]);
 
   const overrideItemLayout = useCallback((layout, item) => {
     if (item.type === 'header') {
@@ -605,14 +521,15 @@ const Mediacenter = ({ navigation }) => {
       let rightContent;
       if ((isGallery || isDocs) && item.count > 0) {
         rightContent = <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />;
-      } else if (item.sectionKey === 'timelog') {
-        rightContent = (
-          <Pressable style={styles.clockInBtn}>
-            <Text style={styles.clockInText}>Clock In</Text>
-            <Icon name="time-outline" size={20} color={Colors.black} />
-          </Pressable>
-        );
       }
+      //  else if (item.sectionKey === 'timelog') {
+      //   rightContent = (
+      //     <Pressable style={styles.clockInBtn}>
+      //       <Text style={styles.clockInText}>Clock In</Text>
+      //       <Icon name="time-outline" size={20} color={Colors.black} />
+      //     </Pressable>
+      //   );
+      // }
       return (
         <AttachmentSectionHeader
           onPress={() => toggleSection(item.sectionKey)}
