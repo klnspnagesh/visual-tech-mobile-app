@@ -282,7 +282,7 @@ export default function WorkflowModalHost({
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
         assignmentid: assignmentId || '',
-        DepartStatus: '',
+        DepartStatus: newstatus || '',
         LunchStatus: "",
       };
       const changeFun = await statusChangeApi(apiObj);
