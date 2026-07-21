@@ -18,11 +18,16 @@ const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPick
 
     const hasAttachments = item?.attachment_list?.length > 0;
     const choiceId = item?.choice_result;
-    const matchedChoice = item?.step_choice.find((i) => i.choice_id === choiceId);
-    const isRequired = item?.type === ContentTypes.CONTENT_TYPE ? item?.step_required :
-        (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.image_required ?? item?.image_required
-          : item?.image_required;
+    const matchedChoice = item?.step_choice.find((choice) => choice.choice_id === choiceId);
+    const { type, step_required, image_required } = item;
+    const isChoiceStep = type === ContentTypes.YESNO || type === ContentTypes.MULTIPLECHOICE;
+
+    const isRequired =
+        type === ContentTypes.CONTENT_TYPE
+            ? step_required
+            : isChoiceStep
+            ? image_required || (matchedChoice?.image_required ?? image_required)
+            : image_required;
 
     const Icon = hasAttachments ? GalleryIcon : isRequired ? ReqGalleryAddIcon : GalleryAddIcon;
     const iconSizeValue = increaseIconSize(24, iconSize);

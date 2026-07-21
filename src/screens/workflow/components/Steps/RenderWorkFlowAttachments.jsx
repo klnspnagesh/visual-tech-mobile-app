@@ -601,8 +601,8 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       const yesNoReqStatus =
         (stepUpdate?.type === ContentTypes.YESNO ||
           stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
-          ? matchedChoice?.image_required ?? stepUpdate?.image_required
-          : stepUpdate.image_required;
+          ?  stepUpdate?.image_required ? stepUpdate?.image_required : matchedChoice?.image_required ?? stepUpdate?.image_required
+          : false;
 
       const viewFormdeleteAttach =
         step?.type === ContentTypes.COMPLETEFORM && step?.step_complete === 1;
@@ -626,7 +626,9 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
           ...stepUpdate,
           step_complete: 0,
           ...(yesNoReqStatus && {
-            image_required: matchedChoice?.image_required ?? item?.image_required,
+            image_required: stepUpdate?.image_required
+              ? stepUpdate?.image_required
+              : matchedChoice?.image_required ?? stepUpdate?.image_required,
           }),
         };
         await updateStepComplete(item?.workorder_step_id, true);

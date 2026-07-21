@@ -93,14 +93,18 @@ export const checkStepRules = ({
   }
 
 
-  const choiceId = item?.choice_result
-  const matchedChoice = item?.step_choice.find(
-  (item) => item.choice_id === choiceId)
+  const choiceId = item?.choice_result;
+  const matchedChoice = item?.step_choice.find(choice => choice.choice_id === choiceId);
+
   // Normalize values to booleans
   const stepRequired = item.step_required === true || item.step_required === 1;
-  const noteRequired = (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.note_required ?? item?.note_required : item.note_required === true || item.note_required === 1;
-  const imageRequired =
-    (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE) ? matchedChoice?.image_required ?? item?.image_required : item.image_required === true || item.image_required === 1;
+  const isChoiceStep = item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE;
+  const noteRequired = isChoiceStep
+    ? item?.note_required || (matchedChoice?.note_required ?? item?.note_required)
+    : item.note_required === true || item.note_required === 1;
+  const imageRequired = isChoiceStep
+    ? item?.image_required || (matchedChoice?.image_required ?? item?.image_required)
+    : item.image_required === true || item.image_required === 1;
 
   // Helper function to recursively check children
   const areChildrenValid = async childrenIds => {
