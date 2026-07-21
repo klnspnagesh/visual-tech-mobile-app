@@ -59,6 +59,8 @@ function LaborTypeActivity({
           <Text style={styles.woLinkText}>
             {/clock/i.test(section.activity || '')
               ? "Clock In/Out"
+              : /unknown/i.test(section.activity || '')
+              ? " "
               : section.activity}
           </Text>
         </View>
@@ -87,7 +89,7 @@ function LaborTypeActivity({
                             `#${wo.work_order_interface_number || wo.work_order_id}`,
                             wo.work_order_name,
                             wo?.workflow_name || null,
-                          ].filter(Boolean).join(" - ")}
+                          ].filter((v) => v && !/unknown/i.test(v)).join(" - ")}
                     </Text>
                   </View>
                   <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 2, paddingLeft: 18 }}>

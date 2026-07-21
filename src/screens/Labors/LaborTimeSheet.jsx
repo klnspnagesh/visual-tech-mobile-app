@@ -18,6 +18,9 @@ import ArrowIcon from "../../assets/Images/arrow.svg";
 import SaveIcon from "../../assets/Images/save.svg";
 import LockIcon from "../../assets/Images/LockIcon";
 import UnlockIcon from "../../assets/Images/UnlockIcon";
+import ShareIcon from "../../assets/Images/share.svg";
+import RNShare from "react-native-share";
+import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
@@ -605,6 +608,17 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   }
 
+  const handleShare = useCallback(async () => {
+    try {
+      let pdfData;
+      if (selectedFilterType === 'work_order') pdfData = timeLogSections;
+      else if (selectedFilterType === 'activities') pdfData = activitySections;
+      else pdfData = sortedData;
+      const filePath = await generateTimeLogPdf(pdfData, filterDate, selectedFilterType);
+      await RNShare.open({ url: `file://${filePath}`, type: 'application/pdf', failOnCancel: false });
+    } catch (err) {}
+  }, [selectedFilterType, timeLogSections, activitySections, sortedData, filterDate]);
+
   return (
     <View style={styles.container}>
 
@@ -624,21 +638,29 @@ export default function LaborTimeSheet({ route, navigation }) {
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
 
+        <View style={styles.headerSpacer} />
+
+        {/* <Pressable style={styles.editButtonView} onPress={handleShare}>
+          <ShareIcon width={20} height={20} />
+        </Pressable> */}
+
         {selectedFilterType === "time" && (
           <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
-            {isLocked ? <LockIcon width={22} height={22} /> : <UnlockIcon width={22} height={22} />}
+            {isLocked ? <LockIcon width={24} height={24} /> : <UnlockIcon width={24} height={24} />}
           </Pressable>
         )}
 
         {hasChanges && (
           isSaving ? (
-            <ActivityIndicator size={22} color={Colors.blue7} />
+            <View style={styles.editButtonView}>
+              <ActivityIndicator size={22} color={Colors.blue7} />
+            </View>
           ) : (
             <Pressable
               style={styles.editButtonView}
               onPress={handleSaveRecords}
             >
-              <SaveIcon width={22} height={22} />
+              <SaveIcon width={24} height={24} />
             </Pressable>
           )
         )}

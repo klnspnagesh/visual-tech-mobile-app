@@ -34,7 +34,9 @@ const Row = memo(
       {!inCard && !isClockEntry && (
         <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
           {[
-            `#${item?.work_order_interface_number || item?.work_order_id}`,
+            (item?.work_order_interface_number || item?.work_order_id)
+              ? `#${item?.work_order_interface_number || item?.work_order_id}`
+              : null,
             item?.work_order_name,
             isWorkflowEntry && item?.workflow_name ? item.workflow_name : null,
           ].filter(Boolean).join(" - ")}

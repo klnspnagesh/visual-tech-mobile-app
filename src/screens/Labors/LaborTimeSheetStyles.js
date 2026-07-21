@@ -117,19 +117,28 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   backButtonView: {
-    flex: 0.05,
+    width: 40,
     alignItems: "center",
     justifyContent: "center",
+  },
+
+  headerSpacer: {
+    flex: 1,
   },
 
   headerView: {
-    flex: 0.95,
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
     justifyContent: "center",
     alignItems: "center",
+    pointerEvents: "none",
   },
 
   editButtonView: {
-    flex: 0.1,
+    width: 36,
     alignItems: "center",
     justifyContent: "center",
   },
