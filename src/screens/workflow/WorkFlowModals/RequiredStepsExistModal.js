@@ -69,7 +69,6 @@ const RequiredStepsExistModal = ({ ...props }) => {
                   <View
                     style={styles.stepTable}>
                     <View style={styles.remainSteps}>
-                        {!props?.hideViewButton && (
                         <Pressable
                           disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
@@ -96,7 +95,6 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       style={styles.remainStepsSub}>
                       <Text style={styles.cancelTxt(fontSize)}>{props?.requiredCountWorkflow > 0 ?  'View Required Steps' : "View Open Steps"}</Text>
                     </Pressable>
-                    )}
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}

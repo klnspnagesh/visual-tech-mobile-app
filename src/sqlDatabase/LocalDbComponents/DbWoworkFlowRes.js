@@ -9,6 +9,33 @@ import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTru
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 
+
+const excludeNestedWostepRows = (rows) => {
+  const nestedWorkflowStepIds = new Set();
+  for (const step of rows) {
+    try {
+      const choiceAttr = JSON.parse(step.choice_attribute);
+      if (!Array.isArray(choiceAttr)) { continue; }
+      for (const choice of choiceAttr) {
+        if (!Array.isArray(choice.reference_object)) { continue; }
+        for (const ref of choice.reference_object) {
+          if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+            for (const id of ref.reference_ids) {
+              nestedWorkflowStepIds.add(Number(id));
+            }
+          }
+        }
+      }
+    } catch {
+      // unparseable choice_attribute — skip
+    }
+  }
+
+  return nestedWorkflowStepIds.size > 0
+    ? rows.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
+    : rows;
+};
+
 export const getWoWorkFlow = async sono => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -99,31 +126,8 @@ export const getwoworkflowstep = async (sono, work_order_workflow_id) => {
             for (let i = 0; i < RES.rows.length; i++) {
               allSteps.push(RES.rows.item(i));
             }
-            const nestedWorkflowStepIds = new Set();
-            for (const step of allSteps) {
-              try {
-                const choiceAttr = JSON.parse(step.choice_attribute);
-                if (!Array.isArray(choiceAttr)) { continue; }
-                for (const choice of choiceAttr) {
-                  if (!Array.isArray(choice.reference_object)) { continue; }
-                  for (const ref of choice.reference_object) {
-                    if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
-                      for (const id of ref.reference_ids) {
-                        nestedWorkflowStepIds.add(Number(id));
-                      }
-                    }
-                  }
-                }
-              } catch {
-                // unparseable choice_attribute — skip
-              }
-            }
 
-            const workordersteparray = nestedWorkflowStepIds.size > 0
-              ? allSteps.filter(step => !nestedWorkflowStepIds.has(Number(step.workflow_step_id)))
-              : allSteps;
-
-            resolve(workordersteparray);
+            resolve(excludeNestedWostepRows(allSteps));
           },
           (_tx, error) => {
             reject(error);
@@ -160,6 +164,75 @@ export const getSpecificWfStepByStepId = async (sono, work_order_workflow_id, st
           (_tx, error) => {
             reject(error);
           },
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const getReferencedTemplateStepIds = async (workflowStepId) => {
+  if (!workflowStepId) { return []; }
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT response_workflow_id FROM workflow_step_choice
+           WHERE workflow_step_id = ? AND sponsor_id = ?`,
+          [MathTruncStringHandler(workflowStepId), Number(loggedInSponsor)],
+          (_tx, RES) => {
+            const nestedTemplateIds = new Set();
+            for (let i = 0; i < RES.rows.length; i++) {
+              try {
+                const refObjects = JSON.parse(RES.rows.item(i).response_workflow_id);
+                if (!Array.isArray(refObjects)) { continue; }
+                for (const ref of refObjects) {
+                  if (ref.referencetype === 51 && Array.isArray(ref.reference_ids)) {
+                    for (const id of ref.reference_ids) { nestedTemplateIds.add(Number(id)); }
+                  }
+                }
+              } catch {
+                // unparseable response_workflow_id — skip
+              }
+            }
+            resolve([...nestedTemplateIds]);
+          },
+          (_tx, error) => reject(error),
+        );
+      });
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const getWoInstanceStepIdsByTemplateIds = async (sono, templateStepIds) => {
+  if (!templateStepIds || templateStepIds.length === 0) { return []; }
+  try {
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const ph = templateStepIds.map(() => '?').join(',');
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT work_order_workflow_step_id FROM work_order_workflow_step
+           WHERE work_order_id = ? AND sponsor_id = ? AND workflow_step_id IN (${ph})`,
+          [
+            MathTruncStringHandler(sono),
+            Number(loggedInSponsor),
+            ...templateStepIds.map(id => MathTruncStringHandler(id)),
+          ],
+          (_tx, RES) => {
+            const result = [];
+            for (let i = 0; i < RES.rows.length; i++) {
+              result.push(RES.rows.item(i).work_order_workflow_step_id);
+            }
+            resolve(result);
+          },
+          (_tx, error) => reject(error),
         );
       });
     });
@@ -239,7 +312,7 @@ export const getwoworkflowstepNon = async (
               }
             }
 
-            resolve(records);
+            resolve(excludeNestedWostepRows(records));
           },
           (_tx, err) => reject(err),
         );
@@ -372,10 +445,11 @@ export const getRequiredNonCompletedSeriesSteps = async (
           baseQuery,
           params,
           async (_tx, res) => {
-            const rows = [];
+            const rawRows = [];
             for (let i = 0; i < res.rows.length; i++) {
-              rows.push(res.rows.item(i));
+              rawRows.push(res.rows.item(i));
             }
+            const rows = excludeNestedWostepRows(rawRows);
 
             const normalizeStepComplete = val => {
               try {

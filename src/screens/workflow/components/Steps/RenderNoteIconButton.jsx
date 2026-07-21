@@ -22,12 +22,12 @@ const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
     );
 
     const isRequiredCheck =
-      item?.step_required
-        ? item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE
-          ? matchedChoice?.note_required ?? item?.note_required
-          : item?.note_required
-        : item?.note_required;
-
+      // item?.step_required ?
+         item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE
+          ? item?.note_required ? item?.note_required : matchedChoice?.note_required ?? item?.note_required
+          : item?.note_required;
+        // : item?.note_required;
+        
     const hasNotesCheck = item?.notes?.workorder_workflow_step_notes?.length > 0;
 
     const SelectedIcon = hasNotesCheck
