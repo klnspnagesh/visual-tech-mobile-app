@@ -1,5 +1,5 @@
 import useLabourStore from "../../../../components/TopDetailLabour/LabourStore";
-import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
 import { generateUUID } from "../../../../services/uuidOperations";
 import { upsertTimeSheet } from "../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
@@ -78,8 +78,21 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       linkChangeFun?.assignment_status,
       assignmentId,
     );
+    await getAssignmentStatus(sono, assignmentId);
   } catch (error) {
     console.error('Error in handleTimerClickEvent:', error);
     throw error;
   }
 };
+
+
+export const getAssignmentStatus = async (sono, assignmentId) => {
+  console.log(sono, assignmentId)
+  const setassignmentStatus = useLabourStore.getState().setAssignmentStatus;
+  try {
+    const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
+    setassignmentStatus(dbStatus);
+  } catch (error) {
+    console.error("Error fetching assignment status:", error);
+  }
+}
