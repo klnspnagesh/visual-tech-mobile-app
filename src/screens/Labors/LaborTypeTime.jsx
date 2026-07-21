@@ -1,8 +1,9 @@
 import React, { memo, useCallback } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, RefreshControl } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 
 import { labor_test_ids } from "../../utils/AutomationTestId";
+import Colors from "../../utils/Colors";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
@@ -159,8 +160,9 @@ function LaborTypeTime({
           }
           renderItem={renderItem}
           estimatedItemSize={40}
-          refreshing={refreshing}
-          onRefresh={onRefresh}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+          }
           ListEmptyComponent={
             <View style={styles.emptyView}>
               <Text style={styles.emptyText}>No data found</Text>

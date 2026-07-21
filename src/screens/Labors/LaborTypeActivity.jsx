@@ -1,9 +1,10 @@
 import React, { memo, useCallback } from "react";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, RefreshControl } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 import Icon from "react-native-vector-icons/Ionicons";
 import moment from "moment";
 
+import Colors from "../../utils/Colors";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
@@ -128,8 +129,9 @@ function LaborTypeActivity({
       keyExtractor={(section) => `act-${section.activity}`}
       renderItem={renderItem}
       estimatedItemSize={90}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+      }
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 80 }}
       ListHeaderComponent={

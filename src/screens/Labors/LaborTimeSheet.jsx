@@ -25,6 +25,7 @@ import { EDITLABORTIMESHEET, getRoundedHHMM, notesTagsTypes } from "../../utils/
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
+import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
 import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
 import Loader from "../../utils/Loader";
 import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
@@ -41,7 +42,7 @@ import { useFontSize } from "../../components/FontSizeContext";
 /* =======================================================
     MAIN COMPONENT
 ======================================================= */
-export default function LaborTimeSheet({ route, navigation, assignmentId }) {
+export default function LaborTimeSheet({ route, navigation }) {
   const { sono, initialFilterType } = route?.params;
   const orientation = HandleModeChange();
   const { fontSize, iconSize } = useFontSize();
@@ -70,6 +71,8 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
   const [alteredRecords, setAlteredRecords] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [flaggedIds, setFlaggedIds] = useState(new Set());
+  const [warningModalVisible, setWarningModalVisible] = useState(false);
+  const [totalMismatchModalVisible, setTotalMismatchModalVisible] = useState(false);
   const [baselineTotalMinutes, setBaselineTotalMinutes] = useState(null);
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
@@ -200,9 +203,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
   const [woSort, setWoSort] = useState(null); // null | 'asc' | 'desc'
 
-  const toggleWoSort = useCallback(() => {
-    setWoSort((prev) => (prev === "asc" ? "desc" : "asc"));
-  }, []);
 
   /* ── filtered data ── */
   const filteredData = useMemo(() => {
@@ -452,10 +452,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     // no overlap conflict, so nothing would otherwise indicate the total's now off —
     // tell the user right away instead of leaving them to notice the "Total Hours" bar quietly
     if (!reconciled && overlapping.size === 0) {
-      Alert.alert(
-        "Total time changed",
-        "This change doesn't overlap with any other record, but the sum of all records' total times no longer matches the Total Hours. Edit another record to bring it back in balance."
-      );
+      setTotalMismatchModalVisible(true);
     }
   };
 
@@ -521,10 +518,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           (fields.end_time && moment.utc(fields.end_time).format("YYYY-MM-DD") !== today)
       );
       if (crossesDay) {
-        Alert.alert(
-          "Warning",
-          "This change moves one or more records' start/end time outside of today's date."
-        );
+        setWarningModalVisible(true);
       }
 
       const results = await Promise.all(
@@ -638,7 +632,7 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
 
         {hasChanges && (
           isSaving ? (
-            <ActivityIndicator size="small" color={Colors.blue7} />
+            <ActivityIndicator size={22} color={Colors.blue7} />
           ) : (
             <Pressable
               style={styles.editButtonView}
@@ -767,6 +761,22 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
           setDiscardModalVisible(false);
           navigation.goBack();
         }}
+      />
+
+      {/* Warning Modal */}
+      <ShowMessageModal
+        messageModalVisible={warningModalVisible}
+        showMessage="This change moves one or more records' start/end time outside of today's date."
+        primaryResponseButton="OK"
+        handleMessageModal={() => setWarningModalVisible(false)}
+      />
+
+      {/* Total Mismatch Modal */}
+      <ShowMessageModal
+        messageModalVisible={totalMismatchModalVisible}
+        showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
+        primaryResponseButton="OK"
+        handleMessageModal={() => setTotalMismatchModalVisible(false)}
       />
 
       {/* Time picker */}
