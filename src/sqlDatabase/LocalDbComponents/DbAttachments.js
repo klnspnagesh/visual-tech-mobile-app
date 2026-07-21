@@ -386,11 +386,20 @@ export const getAttachmentDetails = async (
     try {
       db.transaction(tx => {
         let attachmentArray = [];
+        const queryArgs = [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step];
+        console.log('[SIG-DEBUG] getAttachmentDetails query args =', JSON.stringify(queryArgs), 'raw work_order_step_id =', work_order_step_id);
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step ],
+          queryArgs,
           async (txsel, results) => {
+            console.log('[SIG-DEBUG] getAttachmentDetails rows.length =', results.rows.length, 'for work_order_step_id', work_order_step_id);
+            for (let i = 0; i < results.rows.length; i++) {
+              const r = results.rows.item(i);
+              if (r?.file_type?.toLowerCase?.() === 'signature') {
+                console.log('[SIG-DEBUG] getAttachmentDetails found SIGNATURE row:', JSON.stringify(r));
+              }
+            }
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
                 const attachment = results.rows.item(i);
@@ -410,6 +419,10 @@ export const getAttachmentDetails = async (
                   if (!sasUrl) continue;
                 }
 
+                if (file_type?.toLowerCase?.() === 'signature' && path_url === null) {
+                  console.log('[SIG-DEBUG] getAttachmentDetails: SIGNATURE row DROPPED because path_url is null — id', attachment.id);
+                }
+
                 if (path_url !== null) {
                   attachmentArray.push({
                     file_path: path_url,
@@ -422,11 +435,26 @@ export const getAttachmentDetails = async (
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
+                    created_date: attachment.created_date,
                     ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
               }
             }
+
+            // Debug-only: check whether ANY signature row exists at all in the raw
+            // table, regardless of reference_type/reference_id matching — helps tell
+            // "never inserted" apart from "inserted with mismatched fields".
+            tx.executeSql(
+              'SELECT id, reference_id, reference_type, path_url, work_order_id FROM attachment WHERE file_type = ? OR file_type = ?',
+              ['Signature', 'signature'],
+              (_t, allSigResults) => {
+                const rows = [];
+                for (let i = 0; i < allSigResults.rows.length; i++) rows.push(allSigResults.rows.item(i));
+                console.log('[SIG-DEBUG] ALL signature rows in local DB (any reference) =', JSON.stringify(rows));
+              },
+              e => console.log('[SIG-DEBUG] debug all-signatures query error =', JSON.stringify(e)),
+            );
 
             resolve(attachmentArray);
           },
@@ -474,6 +502,7 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
+                    created_date: attachment.created_date,
                     ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
@@ -671,29 +700,49 @@ export const insertAttachment = async (
   original_path_url,
   thumbnail_url = null,
 ) => {
+  const isSig = attachmentData?.file_type?.toLowerCase?.() === 'signature';
+  if (isSig) {
+    console.log('[SIG-DEBUG] insertAttachment called with:', JSON.stringify({
+      attachment_id: attachmentData?.attachment_id,
+      work_order_id: attachmentData?.work_order_id,
+      reference_id: attachmentData?.reference_id,
+      reference_type: attachmentData?.reference_type,
+      file_type: attachmentData?.file_type,
+      filename: attachmentData?.filename || attachmentData?.file_name,
+      path_url, original_path_url, thumbnail_url,
+    }));
+  }
 
   let step_type = '';
   if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
     step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);
+    if (isSig) console.log('[SIG-DEBUG] insertAttachment: step_type resolved =', step_type, 'for reference_id', attachmentData?.reference_id);
     if (
       step_type === ContentTypes.SIGNATURE && attachmentData?.file_type?.includes('Signature') ||
       step_type === ContentTypes.COMPLETEFORM
     ) {
       const items = await getAttachCountBasedOnReferenceId(attachmentData?.reference_id);
+      if (isSig) console.log('[SIG-DEBUG] insertAttachment: existing items for reference_id =', JSON.stringify(items));
       const signatureAttachment =
         step_type === ContentTypes.SIGNATURE
           ? items?.find(i => i?.file_type?.includes('Signature'))
           : items?.find(i => i?.file_type?.includes('application/pdf') || i?.file_name?.toLowerCase()?.endsWith('.pdf'))
       if (signatureAttachment) {
+        if (isSig) console.log('[SIG-DEBUG] insertAttachment: routing to updateSignatureAttachment (existing row found)');
         const resp = await updateSignatureAttachment(
           attachmentData,
           signatureAttachment,
           path_url,
           original_path_url,
           thumbnail_url);
+        if (isSig) console.log('[SIG-DEBUG] updateSignatureAttachment resp =', JSON.stringify(resp));
         return resp;
+      } else if (isSig) {
+        console.log('[SIG-DEBUG] insertAttachment: no existing signature row found for reference_id — falling through to plain INSERT');
       }
     }
+  } else if (isSig) {
+    console.log('[SIG-DEBUG] insertAttachment: reference_type', attachmentData?.reference_type, 'does NOT match notesTagsTypes.work_order_workflow_step (', notesTagsTypes.work_order_workflow_step, ') — special-case branch skipped, falling through to plain INSERT');
   }
 
   try {
@@ -704,6 +753,7 @@ export const insertAttachment = async (
       attachmentData.filename || attachmentData.file_name,
       attachmentData.reference_id,
     ];
+    if (isSig) console.log('[SIG-DEBUG] insertAttachment: dedup SELECT values =', JSON.stringify(selectValues));
 
     db.transaction(
       tx => {
@@ -715,6 +765,7 @@ export const insertAttachment = async (
               const count = results.rows.item(0).count;
 
               if (count > 0) {
+                if (isSig) console.log('[SIG-DEBUG] insertAttachment: dedup count > 0 — SKIPPING insert (row already exists)');
                 return;
               }
             }
@@ -748,20 +799,23 @@ export const insertAttachment = async (
               attachmentData?.reference_type,
               attachmentData?.created_date,
             ];
+            if (isSig) console.log('[SIG-DEBUG] insertAttachment: executing INSERT with values =', JSON.stringify(values));
 
             tx.executeSql(
               insertQuery,
               values,
-              () => {},
-              error => {},
+              () => { if (isSig) console.log('[SIG-DEBUG] insertAttachment: INSERT SUCCEEDED'); },
+              error => { if (isSig) console.log('[SIG-DEBUG] insertAttachment: INSERT SQL ERROR =', JSON.stringify(error)); },
             );
           },
-          error => {},
+          error => { if (isSig) console.log('[SIG-DEBUG] insertAttachment: dedup SELECT SQL ERROR =', JSON.stringify(error)); },
         );
       },
-      txError => {},
+      txError => { if (isSig) console.log('[SIG-DEBUG] insertAttachment: TRANSACTION ERROR =', JSON.stringify(txError)); },
     );
-  } catch (error) {}
+  } catch (error) {
+    if (isSig) console.log('[SIG-DEBUG] insertAttachment: outer catch error =', error?.message || error);
+  }
 };
 
 export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, originalPathUrl) => {

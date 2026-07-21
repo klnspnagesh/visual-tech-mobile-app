@@ -1,5 +1,5 @@
 ﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager, Modal } from 'react-native'
-import React,{useCallback, useState} from 'react'
+import React,{useCallback, useEffect, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
@@ -28,18 +28,105 @@ import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceSto
 import { checkForIncompletedSteps, getWoFlowStepAndType } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { completeworkflowLevel } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
+import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import RNFS from 'react-native-fs';
 
 
 
 // Persists loading state across parent-triggered remounts
 const _viewFormLoading = new Map();
 
+// Resigning should show the previously captured signature in the pad rather than
+// a blank canvas. `thumbnail` (set at signing time) is already a data URL; anything
+// synced from the server only has a file path (local, or a remote SAS blob URL once
+// the local cache is cleared) — read/fetch whichever candidate actually resolves.
+const getExistingSignatureAttachment = item =>
+  (item?.attachment_list || []).find(att => att?.file_type?.toLowerCase() === 'signature');
+
+const readLocalFileAsDataUrl = async rawPath => {
+  try {
+    const cleanPath = rawPath.split('?')[0].replace('file://', '');
+    const base64 = await RNFS.readFile(cleanPath, 'base64');
+    console.log('[SIG-DEBUG] readLocalFileAsDataUrl SUCCESS for', cleanPath, 'base64 length =', base64?.length);
+    return `data:image/png;base64,${base64}`;
+  } catch (e) {
+    console.log('[SIG-DEBUG] readLocalFileAsDataUrl FAILED for', rawPath, '-', e?.message || e);
+    return null;
+  }
+};
+
+const fetchRemoteAsDataUrl = async url => {
+  try {
+    const response = await fetch(url);
+    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl response.ok =', response.ok, 'status =', response.status, 'for', url);
+    const blob = await response.blob();
+    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl blob size =', blob?.size, 'type =', blob?.type);
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = e => { console.log('[SIG-DEBUG] fetchRemoteAsDataUrl FileReader onerror', e); reject(e); };
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
+    });
+  } catch (e) {
+    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl FAILED for', url, '-', e?.message || e);
+    return null;
+  }
+};
+
+const resolveSignatureDataUrl = async attachment => {
+  console.log('[SIG-DEBUG] resolveSignatureDataUrl called with attachment =', JSON.stringify(attachment));
+  if (!attachment) return null;
+
+  // `thumbnail` is only trustworthy right after signing, where it's always a
+  // full `data:image/png;base64,...` URL (see cropToContent()'s toDataURL() in
+  // signature.js). The local-DB rehydration path reuses the same field name for
+  // a URL/PATH preview — defaulting to `thumbnail_url`, which after a fresh sync
+  // is a bare local file path like "/storage/.../thumb_....png" (no scheme at
+  // all). That doesn't start with "http", so it used to slip past this check and
+  // get wrapped as `data:image/png;base64,<path string>` — garbage, not an image.
+  // Only ever trust it when it's already a real data: URL.
+  if (attachment.thumbnail?.startsWith('data:')) {
+    console.log('[SIG-DEBUG] resolveSignatureDataUrl using inline thumbnail');
+    return attachment.thumbnail;
+  }
+
+  // original_file_path/original_path_url first — file_path/path_url/local_file_path
+  // can point at a server-resized preview rather than the true original.
+  const candidates = [
+    attachment.original_file_path,
+    attachment.original_path_url,
+    attachment.local_file_path,
+    attachment.file_path,
+    attachment.path_url,
+  ].filter(Boolean);
+  console.log('[SIG-DEBUG] resolveSignatureDataUrl candidates =', JSON.stringify(candidates));
+
+  for (const candidate of candidates) {
+    const isRemote = candidate.startsWith('http://') || candidate.startsWith('https://');
+    console.log('[SIG-DEBUG] resolveSignatureDataUrl trying candidate (isRemote=', isRemote, '):', candidate);
+    // Filenames (e.g. "Signature of customer_....png") carry literal spaces — fine in a
+    // filesystem path, but an unescaped space in a fetch() URL can fail to resolve.
+    const result = isRemote
+      ? await fetchRemoteAsDataUrl(candidate.replace(/ /g, '%20'))
+      : await readLocalFileAsDataUrl(candidate);
+    if (result) {
+      console.log('[SIG-DEBUG] resolveSignatureDataUrl SUCCEEDED with candidate:', candidate, 'result length =', result?.length);
+      return result;
+    }
+  }
+  console.log('[SIG-DEBUG] resolveSignatureDataUrl: ALL candidates failed, returning null');
+
+  return null;
+};
+
 const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
   const {setWorkorderAttachments} = useTabData();
+  const registerStepCallbacks   = useWorkflowUIStore(s => s.registerStepCallbacks);
+  const unregisterStepCallbacks = useWorkflowUIStore(s => s.unregisterStepCallbacks);
     const _stepKey = item?.workorder_step_id;
     const [loading, _setLoading] = useState(() => _viewFormLoading.get(_stepKey) ?? false);
     const setLoading = (value) => {
@@ -51,6 +138,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [signatureModalVisible, setSignatureModalVisible] = useState(false);
       const [selectedSignatureStep, setSelectedSignatureStep] = useState(null);
       const [isSignatureSaving, setIsSignatureSaving] = useState(false);
+      const [existingSignatureUri, setExistingSignatureUri] = useState(null);
       const isConnected = useIsConnected();
     const statusData = useLabourStore((state) => state.statusData);
 
@@ -96,6 +184,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
         uuid_uuid: uuidNo,
         id: uuidNo,
         isConnected: isConnected,
+        created_date: new Date().toISOString(),
       };
 
       const signatureIndex = currentAttachments.findIndex(
@@ -370,6 +459,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
 const closeSignatureModal = () => {
   setSignatureModalVisible(false);
   setSelectedSignatureStep(null);
+  setExistingSignatureUri(null);
 };
 
   const handleSignatureButtonPressWithGate = useCallback(async (step) => {
@@ -391,9 +481,27 @@ const closeSignatureModal = () => {
         return;
       }
     }
+    const foundAttachment = getExistingSignatureAttachment(step);
+    console.log('[SIG-DEBUG] handleSignatureButtonPress: getExistingSignatureAttachment found =', JSON.stringify(foundAttachment));
+    const existingSignature = await resolveSignatureDataUrl(foundAttachment);
+    console.log('[SIG-DEBUG] handleSignatureButtonPress: existingSignature length =', existingSignature?.length, 'isNull =', existingSignature == null);
+    setExistingSignatureUri(existingSignature);
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);
   };
+
+  // Lets SignatureAttachmentCard (rendered higher up by SignatureComponent, for
+  // layout reasons) trigger the same sign/resign flow as the "Sign Form"/"Sign
+  // Workflow" button below, via the shared per-step callback registry.
+  useEffect(() => {
+    registerStepCallbacks(item.workorder_step_id, {
+      openSignatureModal: () => {
+        if (statusData?.complete_status == 1) return;
+        handleSignatureButtonPressWithGate(item);
+      },
+    });
+    return () => unregisterStepCallbacks(item.workorder_step_id, ['openSignatureModal']);
+  }, [item, statusData, handleSignatureButtonPressWithGate, registerStepCallbacks, unregisterStepCallbacks]);
 
   const closeShowMessageModalhandler = () => {
   
@@ -750,9 +858,10 @@ const getCachedSplitFields = async () => {
           signatureData={selectedSignatureStep}
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
+          existingSignatureUri={existingSignatureUri}
           />)}
       {loading && (
-        <Modal visible={loading} transparent />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+        <Modal visible={loading} transparent />
       )}
       </>
   )

@@ -74,9 +74,19 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
     inputList.map(async attachment => {
       const attachmentId = attachment.attachment_id ?? attachment.id;
       const normalized = { ...attachment, attachment_id: attachmentId };
+      const isSig = attachment?.file_type?.toLowerCase?.() === 'signature';
+      if (isSig) {
+        console.log('[SIG-DEBUG] originalWoDownLoadAttachments processing SIGNATURE:', JSON.stringify({
+          attachmentId, file_type: attachment?.file_type, reference_type: attachment?.reference_type,
+          reference_id: attachment?.reference_id, path_url: attachment?.path_url, work_order_id: attachment?.work_order_id,
+        }));
+      }
 
       if (!attachment?.path_url) {
-        await insertAttachment(normalized, null, null).catch(() => {});
+        if (isSig) console.log('[SIG-DEBUG] SIGNATURE has no path_url — inserting with null path_url/original_path_url');
+        await insertAttachment(normalized, null, null).catch(e => {
+          if (isSig) console.log('[SIG-DEBUG] SIGNATURE insertAttachment (no path_url) FAILED:', e?.message || e);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -86,7 +96,10 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
 
       if (!sasUrl) {
         // SAS unavailable — insert with blob URL so DB-backed screens can show it
-        await insertAttachment(normalized, attachment.path_url, null).catch(() => {});
+        if (isSig) console.log('[SIG-DEBUG] SIGNATURE getAttachmentSasUrlByPathUrl returned no sasUrl — inserting with blob path_url directly');
+        await insertAttachment(normalized, attachment.path_url, null).catch(e => {
+          if (isSig) console.log('[SIG-DEBUG] SIGNATURE insertAttachment (no sasUrl) FAILED:', e?.message || e);
+        });
         const result = normalized;
         onItemReady?.(result);
         return result;
@@ -113,7 +126,10 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         console.error('Error downloading thumbnail:', e);
       }
 
-      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
+      if (isSig) console.log('[SIG-DEBUG] SIGNATURE about to insertAttachment (sasUrl path):', JSON.stringify({ sasUrl, localFilePath, localThumbnailPath }));
+      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(e => {
+        if (isSig) console.log('[SIG-DEBUG] SIGNATURE insertAttachment (sasUrl path) FAILED:', e?.message || e);
+      });
       const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
       onItemReady?.(result);
       return result;
@@ -964,11 +980,13 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
 
     // Handle work orders
     const workOrderObjects = workOrderTable?.objects ?? [];
+    console.log('[SIG-DEBUG] syncAttachmentsForCustomers: workOrderObjects.length =', workOrderObjects.length);
     if (workOrderObjects.length === 0) return;
 
     const uniqueWorkOrders = [
       ...new Map(workOrderObjects.map(item => [item.work_order_id, item])).values(),
     ];
+    console.log('[SIG-DEBUG] uniqueWorkOrders =', uniqueWorkOrders.map(w => w.work_order_id));
 
     for (const workOrder of uniqueWorkOrders) {
       const workOrderId = workOrder?.work_order_id;
@@ -979,6 +997,15 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
         const resultArr = Array.isArray(result) ? result : [];
         const attachments = resultArr.find(t => t.tableName === 'attachment')?.objects ?? [];
         const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
+        console.log(
+          `[SIG-DEBUG] workOrderId=${workOrderId} attachments=${attachments.length} links=${links.length}`,
+          'file_types =', attachments.map(a => a?.file_type),
+          'reference_types =', attachments.map(a => a?.reference_type),
+        );
+        const sigRows = attachments.filter(a => a?.file_type?.toLowerCase?.() === 'signature');
+        if (sigRows.length) {
+          console.log('[SIG-DEBUG] SIGNATURE rows in API response for workOrderId', workOrderId, '=', JSON.stringify(sigRows));
+        }
 
         if (!attachments.length) continue;
 

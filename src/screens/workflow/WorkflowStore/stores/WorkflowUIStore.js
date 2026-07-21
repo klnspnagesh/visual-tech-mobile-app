@@ -123,20 +123,36 @@ const useWorkflowUIStore = create(set => ({
   setVideoUpload: (isUploading, progress = 0, mediaLabel = 'video') => set({ videoUpload: { isUploading, progress, mediaLabel } }),
   setVideoUploadProgress: (progress, speed = 0) => set(state => ({ videoUpload: { ...state.videoUpload, progress, speed } })),
 
-  // Step callbacks — registered by RenderWorkFlowAttachments on mount
+  // Step callbacks — registered by RenderWorkFlowAttachments (and, for the
+  // Signature step, ViewFormButtonComponent too) on mount. Merged rather than
+  // replaced so multiple components can each own a slice of the same step's
+  // callback set without clobbering one another.
   registerStepCallbacks: (stepId, callbacks) =>
     set(state => ({
       stepCallbacks: {
         ...state.stepCallbacks,
-        [stepId]: callbacks,
+        [stepId]: { ...state.stepCallbacks[stepId], ...callbacks },
       },
     })),
 
-  unregisterStepCallbacks: (stepId) =>
+  // Pass `keys` to remove only the caller's own entries; omit to drop the
+  // whole entry (back-compat for a step id with a single registrant).
+  unregisterStepCallbacks: (stepId, keys) =>
     set(state => {
-      const next = { ...state.stepCallbacks };
-      delete next[stepId];
-      return { stepCallbacks: next };
+      if (!state.stepCallbacks[stepId]) return {};
+      if (!keys) {
+        const next = { ...state.stepCallbacks };
+        delete next[stepId];
+        return { stepCallbacks: next };
+      }
+      const remaining = { ...state.stepCallbacks[stepId] };
+      keys.forEach(k => delete remaining[k]);
+      return {
+        stepCallbacks: {
+          ...state.stepCallbacks,
+          [stepId]: remaining,
+        },
+      };
     }),
 
   // Note callbacks — registered by RenderNoteComponent on mount
