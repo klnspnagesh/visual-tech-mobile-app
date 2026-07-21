@@ -617,7 +617,7 @@ WITH assi_filt AS (
   WHERE technician_code = ?
     AND sponsor_id = ?
     AND scheduled BETWEEN ? AND ?
-    AND UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+    AND (status IS NULL OR UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE'))
 ),
 
 ranked AS (
@@ -640,7 +640,7 @@ ref120 AS (
     AND a.technician_code = ?
     AND a.sponsor_id = ?
     AND date(a.scheduled) BETWEEN date(?) AND date(?)
-    AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+    AND (a.status IS NULL OR UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE'))
 )
 
 SELECT
