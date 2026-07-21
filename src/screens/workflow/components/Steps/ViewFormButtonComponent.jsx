@@ -51,10 +51,8 @@ const readLocalFileAsDataUrl = async rawPath => {
   try {
     const cleanPath = rawPath.split('?')[0].replace('file://', '');
     const base64 = await RNFS.readFile(cleanPath, 'base64');
-    console.log('[SIG-DEBUG] readLocalFileAsDataUrl SUCCESS for', cleanPath, 'base64 length =', base64?.length);
     return `data:image/png;base64,${base64}`;
   } catch (e) {
-    console.log('[SIG-DEBUG] readLocalFileAsDataUrl FAILED for', rawPath, '-', e?.message || e);
     return null;
   }
 };
@@ -62,23 +60,19 @@ const readLocalFileAsDataUrl = async rawPath => {
 const fetchRemoteAsDataUrl = async url => {
   try {
     const response = await fetch(url);
-    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl response.ok =', response.ok, 'status =', response.status, 'for', url);
     const blob = await response.blob();
-    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl blob size =', blob?.size, 'type =', blob?.type);
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = e => { console.log('[SIG-DEBUG] fetchRemoteAsDataUrl FileReader onerror', e); reject(e); };
+      reader.onerror = reject;
       reader.onload = () => resolve(reader.result);
       reader.readAsDataURL(blob);
     });
   } catch (e) {
-    console.log('[SIG-DEBUG] fetchRemoteAsDataUrl FAILED for', url, '-', e?.message || e);
     return null;
   }
 };
 
 const resolveSignatureDataUrl = async attachment => {
-  console.log('[SIG-DEBUG] resolveSignatureDataUrl called with attachment =', JSON.stringify(attachment));
   if (!attachment) return null;
 
   // `thumbnail` is only trustworthy right after signing, where it's always a
@@ -86,11 +80,8 @@ const resolveSignatureDataUrl = async attachment => {
   // signature.js). The local-DB rehydration path reuses the same field name for
   // a URL/PATH preview — defaulting to `thumbnail_url`, which after a fresh sync
   // is a bare local file path like "/storage/.../thumb_....png" (no scheme at
-  // all). That doesn't start with "http", so it used to slip past this check and
-  // get wrapped as `data:image/png;base64,<path string>` — garbage, not an image.
-  // Only ever trust it when it's already a real data: URL.
+  // all). Only ever trust it when it's already a real data: URL.
   if (attachment.thumbnail?.startsWith('data:')) {
-    console.log('[SIG-DEBUG] resolveSignatureDataUrl using inline thumbnail');
     return attachment.thumbnail;
   }
 
@@ -103,22 +94,16 @@ const resolveSignatureDataUrl = async attachment => {
     attachment.file_path,
     attachment.path_url,
   ].filter(Boolean);
-  console.log('[SIG-DEBUG] resolveSignatureDataUrl candidates =', JSON.stringify(candidates));
 
   for (const candidate of candidates) {
     const isRemote = candidate.startsWith('http://') || candidate.startsWith('https://');
-    console.log('[SIG-DEBUG] resolveSignatureDataUrl trying candidate (isRemote=', isRemote, '):', candidate);
     // Filenames (e.g. "Signature of customer_....png") carry literal spaces — fine in a
     // filesystem path, but an unescaped space in a fetch() URL can fail to resolve.
     const result = isRemote
       ? await fetchRemoteAsDataUrl(candidate.replace(/ /g, '%20'))
       : await readLocalFileAsDataUrl(candidate);
-    if (result) {
-      console.log('[SIG-DEBUG] resolveSignatureDataUrl SUCCEEDED with candidate:', candidate, 'result length =', result?.length);
-      return result;
-    }
+    if (result) return result;
   }
-  console.log('[SIG-DEBUG] resolveSignatureDataUrl: ALL candidates failed, returning null');
 
   return null;
 };
@@ -481,10 +466,7 @@ const closeSignatureModal = () => {
         return;
       }
     }
-    const foundAttachment = getExistingSignatureAttachment(step);
-    console.log('[SIG-DEBUG] handleSignatureButtonPress: getExistingSignatureAttachment found =', JSON.stringify(foundAttachment));
-    const existingSignature = await resolveSignatureDataUrl(foundAttachment);
-    console.log('[SIG-DEBUG] handleSignatureButtonPress: existingSignature length =', existingSignature?.length, 'isNull =', existingSignature == null);
+    const existingSignature = await resolveSignatureDataUrl(getExistingSignatureAttachment(step));
     setExistingSignatureUri(existingSignature);
     setSelectedSignatureStep(step);
     setSignatureModalVisible(true);

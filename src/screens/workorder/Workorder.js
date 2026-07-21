@@ -259,19 +259,13 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           // attachments (e.g. signatures), which have no other cold-start sync path.
           // insertOrReplaceBulkObjects is skipped on initial login since that data
           // was already populated via initialworkorderListAsync above.
-          console.log('[SIG-DEBUG] startBackgroundTask: isInitialLogin =', isInitialLogin);
           const res = await workorderListAsync();
-          console.log('[SIG-DEBUG] workorderListAsync result tables =', res?.data?.map(t => `${t.tableName}:${t.objects?.length ?? 0}`));
 
           if (res?.data) {
             if (!isInitialLogin) {
               await insertOrReplaceBulkObjects(res.data);
             }
-            console.log('[SIG-DEBUG] calling syncAttachmentsForCustomers...');
             await syncAttachmentsForCustomers(res.data);
-            console.log('[SIG-DEBUG] syncAttachmentsForCustomers done');
-          } else {
-            console.log('[SIG-DEBUG] workorderListAsync returned no data — syncAttachmentsForCustomers skipped');
           }
 
           /* -------- non‑critical workorder stuff -------- */
