@@ -1,7 +1,7 @@
 import base64
 import json
 from io import BytesIO
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageFilter, ImageOps
 
 
 def preprocess(base64_str):
@@ -19,18 +19,33 @@ def preprocess(base64_str):
         # Grayscale — eliminates color noise
         img = img.convert('L')
 
-        # Median filter FIRST — suppress metal-texture and sensor noise
-        # without blurring actual text edges (kernel=3 is safe)
+        # Illumination/glare correction — glossy embossed metal dataplates
+        # rarely have even lighting; a bright glare hotspot or a shadowed
+        # corner defeats any single global contrast/threshold value. Estimate
+        # the local background by heavily blurring the image, then subtract
+        # it from the original with a white offset. Where a pixel matches its
+        # local background (bare metal, whatever the local glare/shadow
+        # level) this converges to a uniform white regardless of how bright
+        # or dark that background originally was; where a pixel is darker
+        # than its local background (actual text) it stays darker — so the
+        # lighting gradient is flattened while text-vs-background contrast
+        # is preserved and made uniform across the whole plate.
+        radius = max(15, min(img.size) // 40)
+        background = img.filter(ImageFilter.GaussianBlur(radius=radius))
+        img = ImageChops.subtract(img, background, scale=1.0, offset=255)
+
+        # Stretch the now-flattened dynamic range, clipping outlier pixels
+        # instead of a blind linear contrast multiply on top of glare.
+        img = ImageOps.autocontrast(img, cutoff=1)
+
+        # Median filter — clean up speckle noise introduced by the division
+        # step and the metal's texture, without blurring text edges (kernel=3 is safe)
         img = img.filter(ImageFilter.MedianFilter(size=3))
 
-        # Contrast boost — widens gap between text and background
-        img = ImageEnhance.Contrast(img).enhance(2.0)
-
-        # Sharpness AFTER noise reduction — crisp text edges only
-        img = ImageEnhance.Sharpness(img).enhance(2.0)
-
-        # Unsharp mask — recover fine detail lost in photo blur/glare
-        img = img.filter(ImageFilter.UnsharpMask(radius=1, percent=120, threshold=4))
+        # Single sharpen pass — recover crisp edges without stacking two
+        # full-strength sharpen operations, which can ring/halo on noisy
+        # metal texture and create false strokes that confuse recognition.
+        img = img.filter(ImageFilter.UnsharpMask(radius=1.5, percent=150, threshold=3))
 
         img = img.convert('RGB')
         buf = BytesIO()

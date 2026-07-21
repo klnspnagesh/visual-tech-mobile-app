@@ -3,10 +3,10 @@ import {
   Modal,
   View,
   Text,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
@@ -38,7 +38,17 @@ const FIELD_LABELS = {
   'Warranty Date': 'Warranty Date',
 };
 
-const OcrResultModal = ({ visible, data, rawOcrText, onConfirm, onCancel }) => {
+const OcrResultModal = ({
+  visible,
+  data,
+  rawOcrText,
+  debugRawText,
+  debugImageBase64,
+  debugEdgeCropBase64,
+  edgeDetectorCropped,
+  onConfirm,
+  onCancel,
+}) => {
   const { fontSize } = useFontSize();
 
   const isRawMode = rawOcrText !== null && rawOcrText !== undefined;
@@ -53,53 +63,78 @@ const OcrResultModal = ({ visible, data, rawOcrText, onConfirm, onCancel }) => {
 
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <TouchableWithoutFeedback onPress={onCancel}>
-        <View style={styles.backdrop}>
-          <TouchableWithoutFeedback>
-            <View style={styles.sheet}>
-              <View style={styles.header}>
-                <Text style={styles.title(fontSize)}>OCR Results</Text>
-                <Text style={styles.subtitle(fontSize)}>
-                  Review extracted data before applying
+      <View style={styles.backdrop}>
+        <Pressable style={styles.backdropTapArea} onPress={onCancel} />
+        <View style={styles.sheet}>
+          <View style={styles.header}>
+            <Text style={styles.title(fontSize)}>OCR Results</Text>
+            <Text style={styles.subtitle(fontSize)}>
+              Review extracted data before applying
+            </Text>
+          </View>
+
+          <ScrollView
+            style={styles.scroll}
+            keyboardShouldPersistTaps="handled">
+            {!hasContent ? (
+              <Text style={styles.emptyText(fontSize)}>
+                No data could be extracted from the image.
+              </Text>
+            ) : isRawMode ? (
+              <View style={styles.row}>
+                <Text style={styles.label(fontSize)}>Extracted Text</Text>
+                <Text style={styles.value(fontSize)}>{rawOcrText}</Text>
+              </View>
+            ) : (
+              fields.map(({ key, label, value }) => (
+                <View key={key} style={styles.row}>
+                  <Text style={styles.label(fontSize)}>{label}</Text>
+                  <Text style={styles.value(fontSize)}>{value}</Text>
+                </View>
+              ))
+            )}
+            {!isRawMode && !!debugEdgeCropBase64 && (
+              <View style={styles.row}>
+                <Text style={styles.label(fontSize)}>
+                  OpenCV edge detection (debug) — {edgeDetectorCropped ? 'cropped a quad' : 'no confident quad found, used full scan'}
                 </Text>
+                <Image
+                  source={{ uri: `data:image/jpeg;base64,${debugEdgeCropBase64}` }}
+                  style={styles.debugImage}
+                  resizeMode="contain"
+                />
               </View>
-
-              <ScrollView
-                style={styles.scroll}
-                keyboardShouldPersistTaps="handled">
-                {!hasContent ? (
-                  <Text style={styles.emptyText(fontSize)}>
-                    No data could be extracted from the image.
-                  </Text>
-                ) : isRawMode ? (
-                  <View style={styles.row}>
-                    <Text style={styles.label(fontSize)}>Extracted Text</Text>
-                    <Text style={styles.value(fontSize)}>{rawOcrText}</Text>
-                  </View>
-                ) : (
-                  fields.map(({ key, label, value }) => (
-                    <View key={key} style={styles.row}>
-                      <Text style={styles.label(fontSize)}>{label}</Text>
-                      <Text style={styles.value(fontSize)}>{value}</Text>
-                    </View>
-                  ))
-                )}
-              </ScrollView>
-
-              <View style={styles.buttons}>
-                <Pressable style={styles.cancelBtn} onPress={onCancel}>
-                  <Text style={styles.cancelText(fontSize)}>Cancel</Text>
-                </Pressable>
-                <Pressable
-                  style={[styles.confirmBtn, !hasContent && styles.disabledBtn]}
-                  onPress={hasContent ? onConfirm : undefined}>
-                  <Text style={styles.confirmText(fontSize)}>Apply</Text>
-                </Pressable>
+            )}
+            {!isRawMode && !!debugImageBase64 && (
+              <View style={styles.row}>
+                <Text style={styles.label(fontSize)}>Image sent to OCR (debug)</Text>
+                <Image
+                  source={{ uri: `data:image/jpeg;base64,${debugImageBase64}` }}
+                  style={styles.debugImage}
+                  resizeMode="contain"
+                />
               </View>
-            </View>
-          </TouchableWithoutFeedback>
+            )}
+            {!isRawMode && !!debugRawText?.trim() && (
+              <View style={styles.row}>
+                <Text style={styles.label(fontSize)}>Raw OCR Text (debug)</Text>
+                <Text style={styles.value(fontSize)}>{debugRawText}</Text>
+              </View>
+            )}
+          </ScrollView>
+
+          <View style={styles.buttons}>
+            <Pressable style={styles.cancelBtn} onPress={onCancel}>
+              <Text style={styles.cancelText(fontSize)}>Cancel</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.confirmBtn, !hasContent && styles.disabledBtn]}
+              onPress={hasContent ? onConfirm : undefined}>
+              <Text style={styles.confirmText(fontSize)}>Apply</Text>
+            </Pressable>
+          </View>
         </View>
-      </TouchableWithoutFeedback>
+      </View>
     </Modal>
   );
 };
@@ -112,6 +147,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(0,0,0,0.45)',
   },
+  backdropTapArea: {
+    flex: 1,
+  },
   sheet: {
     backgroundColor: Colors.white,
     borderTopLeftRadius: 20,
@@ -120,6 +158,7 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 24,
     maxHeight: '75%',
+    overflow: 'hidden',
   },
   header: {
     marginBottom: 12,
@@ -136,8 +175,14 @@ const styles = StyleSheet.create({
     marginTop: 2,
   }),
   scroll: {
-    flexGrow: 0,
+    flexShrink: 1,
     marginBottom: 16,
+  },
+  debugImage: {
+    width: '100%',
+    height: 220,
+    marginTop: 6,
+    backgroundColor: '#eee',
   },
   row: {
     paddingVertical: 10,

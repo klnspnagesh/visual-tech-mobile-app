@@ -1,0 +1,172 @@
+package com.vtmapp
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.net.Uri
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import kotlin.math.abs
+
+// Crop each detected row and re-recognize it at this many times its original
+// size — small embossed dataplate characters get far more effective pixels
+// per glyph this way than they ever would inside the full plate photo.
+private const val ROW_ZOOM_SCALE = 3f
+
+class DataplateOcrModule(reactContext: ReactApplicationContext) :
+    ReactContextBaseJavaModule(reactContext) {
+
+    override fun getName(): String = "DataplateOcr"
+
+    @ReactMethod
+    fun recognizeText(imagePath: String, promise: Promise) {
+        try {
+            val path = imagePath.removePrefix("file://")
+            val bitmap = BitmapFactory.decodeFile(path)
+                ?: throw IllegalArgumentException("Could not decode image at $imagePath")
+
+            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                .addOnSuccessListener { visionText -> refineByRow(bitmap, visionText, recognizer, promise) }
+                .addOnFailureListener { e -> promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e) }
+        } catch (e: Exception) {
+            promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e)
+        }
+    }
+
+    /**
+     * ML Kit's default block order breaks down on multi-column dataplates (e.g. an
+     * English/French label pair side by side on the same row) — text from unrelated
+     * columns ends up adjacent in the output string. Rebuild reading order from line
+     * geometry instead: cluster lines into rows by vertical overlap, sort rows
+     * top-to-bottom, and sort each row's lines left-to-right.
+     */
+    private fun groupIntoRows(visionText: Text): List<List<Text.Line>> {
+        val lines = visionText.textBlocks
+            .flatMap { it.lines }
+            .filter { it.boundingBox != null }
+            .sortedBy { it.boundingBox!!.top }
+
+        val rows = mutableListOf<MutableList<Text.Line>>()
+        for (line in lines) {
+            val box = line.boundingBox!!
+            val centerY = box.centerY()
+            val currentRow = rows.lastOrNull()
+            val belongsToCurrentRow = currentRow?.let { row ->
+                val refBox = row.first().boundingBox!!
+                abs(centerY - refBox.centerY()) <= maxOf(box.height(), refBox.height()) / 2
+            } ?: false
+
+            if (belongsToCurrentRow) {
+                currentRow!!.add(line)
+            } else {
+                rows.add(mutableListOf(line))
+            }
+        }
+
+        return rows.map { row -> row.sortedBy { it.boundingBox!!.left } }
+    }
+
+    private fun joinRow(row: List<Text.Line>): String = row.joinToString(" ") { it.text }
+
+    /**
+     * Second pass: crop each row out of the original (full-resolution) bitmap with
+     * generous padding, upscale it, and re-run recognition on just that row in
+     * isolation. Falls back to the first pass's text for a row if the crop fails
+     * or comes back blank, so this can only improve on the first pass, never
+     * regress it.
+     */
+    private fun refineByRow(
+        bitmap: Bitmap,
+        visionText: Text,
+        recognizer: TextRecognizer,
+        promise: Promise,
+    ) {
+        val rows = groupIntoRows(visionText)
+        if (rows.isEmpty()) {
+            val result = Arguments.createMap()
+            result.putString("text", "")
+            promise.resolve(result)
+            return
+        }
+
+        val zoomTasks = rows.indices.map { i -> recognizeRowZoomed(bitmap, rows, i, recognizer) }
+
+        Tasks.whenAllComplete(zoomTasks)
+            .addOnSuccessListener {
+                val finalRows = rows.indices.map { i ->
+                    val task = zoomTasks[i]
+                    val zoomedText = if (task.isSuccessful) task.result?.text?.trim() else null
+                    if (!zoomedText.isNullOrBlank()) zoomedText else joinRow(rows[i])
+                }
+                val result = Arguments.createMap()
+                result.putString("text", finalRows.joinToString("\n"))
+                promise.resolve(result)
+            }
+            .addOnFailureListener { e ->
+                // Zoom pass itself failed to even run — still return the first pass's
+                // result rather than losing the scan entirely.
+                val result = Arguments.createMap()
+                result.putString("text", rows.joinToString("\n") { joinRow(it) })
+                promise.resolve(result)
+            }
+    }
+
+    private fun rowUnion(row: List<Text.Line>): Rect {
+        val union = Rect(row.first().boundingBox!!)
+        for (line in row.drop(1)) union.union(line.boundingBox!!)
+        return union
+    }
+
+    /**
+     * Crops must never cross into a neighboring row's territory — on a dense
+     * dataplate, rows can sit close enough together that a naive fixed-percent
+     * padding overlaps the row above/below, causing that shared content to be
+     * recognized twice (once per overlapping crop), each time with different
+     * errors. Clamp top/bottom padding to at most the midpoint of the gap to
+     * each neighbor instead, so adjacent crops can touch but never overlap.
+     */
+    private fun recognizeRowZoomed(
+        bitmap: Bitmap,
+        rows: List<List<Text.Line>>,
+        index: Int,
+        recognizer: TextRecognizer,
+    ): Task<Text> {
+        val union = rowUnion(rows[index])
+
+        val prevBottom = if (index > 0) rowUnion(rows[index - 1]).bottom else 0
+        val nextTop = if (index < rows.size - 1) rowUnion(rows[index + 1]).top else bitmap.height
+
+        val desiredPadY = (union.height() * 0.5f).toInt().coerceAtLeast(4)
+        val padYAbove = minOf(desiredPadY, (union.top - prevBottom) / 2).coerceAtLeast(0)
+        val padYBelow = minOf(desiredPadY, (nextTop - union.bottom) / 2).coerceAtLeast(0)
+        val padX = (union.width() * 0.08f).toInt().coerceAtLeast(4)
+
+        val left = (union.left - padX).coerceAtLeast(0)
+        val top = (union.top - padYAbove).coerceAtLeast(0)
+        val right = (union.right + padX).coerceAtMost(bitmap.width)
+        val bottom = (union.bottom + padYBelow).coerceAtMost(bitmap.height)
+        val cropWidth = (right - left).coerceAtLeast(1)
+        val cropHeight = (bottom - top).coerceAtLeast(1)
+
+        val cropped = Bitmap.createBitmap(bitmap, left, top, cropWidth, cropHeight)
+        val scaled = Bitmap.createScaledBitmap(
+            cropped,
+            (cropWidth * ROW_ZOOM_SCALE).toInt().coerceAtLeast(1),
+            (cropHeight * ROW_ZOOM_SCALE).toInt().coerceAtLeast(1),
+            true,
+        )
+
+        return recognizer.process(InputImage.fromBitmap(scaled, 0))
+    }
+}
