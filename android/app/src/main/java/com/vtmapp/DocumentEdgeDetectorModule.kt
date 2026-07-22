@@ -2,6 +2,8 @@ package com.vtmapp
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -63,7 +65,7 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             }
 
             val path = imagePath.removePrefix("file://")
-            val bitmap = BitmapFactory.decodeFile(path)
+            val bitmap = decodeBitmapWithOrientation(path)
                 ?: throw IllegalArgumentException("Could not decode image at $imagePath")
 
             val detection = findDocumentQuad(bitmap)
@@ -71,7 +73,11 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             val result = Arguments.createMap()
             result.putString("debug", detection.summary)
             if (quad == null) {
-                result.putString("path", imagePath)
+                // No confident quad — still return the EXIF-corrected image (saved
+                // upright) so OCR and the preview aren't rotated on the fallback path.
+                val orientedFile = File(reactApplicationContext.cacheDir, "edge_oriented_${System.currentTimeMillis()}.jpg")
+                orientedFile.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+                result.putString("path", "file://${orientedFile.absolutePath}")
                 result.putBoolean("cropped", false)
                 promise.resolve(result)
                 return
@@ -86,6 +92,30 @@ class DocumentEdgeDetectorModule(reactContext: ReactApplicationContext) :
             promise.resolve(result)
         } catch (e: Exception) {
             promise.reject("EDGE_DETECT_FAILED", e.message ?: "Document edge detection failed", e)
+        }
+    }
+
+    /** Decode a JPEG applying its EXIF orientation, so photos taken in any
+     *  rotation are upright before detection/OCR (BitmapFactory ignores EXIF). */
+    private fun decodeBitmapWithOrientation(path: String): Bitmap? {
+        val bitmap = BitmapFactory.decodeFile(path) ?: return null
+        return try {
+            val orientation = ExifInterface(path).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            val matrix = Matrix()
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.preScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.preScale(1f, -1f)
+                ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.postRotate(90f); matrix.preScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postRotate(270f); matrix.preScale(-1f, 1f) }
+                else -> return bitmap
+            }
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        } catch (e: Exception) {
+            bitmap
         }
     }
 

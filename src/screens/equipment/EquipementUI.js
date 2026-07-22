@@ -88,12 +88,13 @@ import { launchImageLibrary, launchCamera } from 'react-native-image-picker';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 import { isAtleastOneRequiredAdditionalField, getFileCategory } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { getEquipmentAddPreferencesBasedOnEquipType, getEquipmentModelNumers, getManfAndEquipTypesFromDb } from '../../services/EquipmentServices';
-import { uploadDataplate, uploadDataplateOcr } from '../../services/AIServices';
-import { analyzeDataplate, analyzeDataplateBestEffort } from '../../utils/DataplateAnalyzer';
+import { uploadDataplate, uploadDataplateOcr, syncDataplateAliases, pushDataplateAliases } from '../../services/AIServices';
+import { analyzeDataplate, analyzeDataplateBestEffort, deriveFieldAliases } from '../../utils/DataplateAnalyzer';
 import { saveConfirmedDataplateResult, findClosestDataplateMatch } from '../../sqlDatabase/LocalDbComponents/DbDataplateOcrHistory';
+import { saveDerivedAliases, getAiAliasesByField } from '../../sqlDatabase/LocalDbComponents/DbAiAlias';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { useAuthStore } from '../../store/globalStore';
+import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 
@@ -945,6 +946,81 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     return parsedDate.isValid() ? parsedDate.format('MM/DD/YY') : '';
   };
 
+  // Shared on-device OCR pipeline: edge-crop -> Python glare/illumination fix
+  // -> ML Kit 2-pass recognition. Used by BOTH the live camera scan and
+  // gallery/uploaded images so OCR quality is identical regardless of source.
+  // Returns the recognized text plus the base64 the caller hands to
+  // recognizeText(), and edge-crop debug info.
+  const runDataplateOcrOnImage = async (imagePath) => {
+    let lastImage = imagePath;
+    let edgeDetectorCropped = false;
+    if (DocumentEdgeDetector) {
+      try {
+        const edgeResult = await DocumentEdgeDetector.detectAndCrop(imagePath);
+        if (edgeResult?.path) {
+          lastImage = edgeResult.path;
+          edgeDetectorCropped = !!edgeResult?.cropped;
+        }
+      } catch (e) {
+        console.log('[EdgeDetector] failed:', e?.message);
+        // detection failed — fall back to the original, uncropped image
+      }
+    }
+
+    const base64Image = await RNFS.readFile(lastImage, 'base64');
+    const debugEdgeCropBase64 = base64Image;
+
+    const ocrPath = async (p) => {
+      try {
+        const mlKitPath = p.startsWith('file://') ? p : `file://${p}`;
+        const r = await DataplateOcr.recognizeText(mlKitPath);
+        return r?.text || null;
+      } catch (_) {
+        return null;
+      }
+    };
+    // Score OCR text by how many dataplate fields the parser can pull from it —
+    // a direct, objective measure of how usable the recognized text is.
+    const scoreText = (t) => (t ? Object.keys(analyzeDataplate(t).fields).length : -1);
+
+    // A) OCR the raw (edge-cropped, NON-preprocessed) image.
+    const rawText = await ocrPath(lastImage);
+
+    // B) OCR the Python-preprocessed (glare/illumination-corrected) image.
+    let ppText = null;
+    let ppBase64 = null;
+    let preprocessedPath = null;
+    if (ImagePreprocessor) {
+      try {
+        const ppJson = await ImagePreprocessor.preprocessImage(base64Image);
+        const pp = JSON.parse(ppJson);
+        if (pp.success) {
+          preprocessedPath = `${RNFS.CachesDirectoryPath}/pp_${Date.now()}.jpg`;
+          await RNFS.writeFile(preprocessedPath, pp.data, 'base64');
+          ppBase64 = pp.data;
+          ppText = await ocrPath(preprocessedPath);
+        }
+      } catch (_) {
+        // preprocessing failed — raw-only
+      }
+    }
+    if (preprocessedPath) {
+      await RNFS.unlink(preprocessedPath).catch(() => {});
+    }
+
+    // Use whichever source yields more parseable fields. Tie -> raw (no
+    // preprocessing artifacts, original pixels). Preprocessing frequently
+    // destroys detail on shiny embossed plates, so this lets each scan pick
+    // the source that actually reads better instead of always preprocessing.
+    const rawScore = scoreText(rawText);
+    const ppScore = scoreText(ppText);
+    const useRaw = rawScore >= ppScore;
+    console.log(`[DataplateOCR] field-score raw=${rawScore} preprocessed=${ppScore} -> using ${useRaw ? 'RAW' : 'PREPROCESSED'}`);
+    const ocrText = useRaw ? rawText : ppText;
+    const ocrBase64 = useRaw ? base64Image : (ppBase64 || base64Image);
+    return { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 };
+  };
+
   React.useEffect(() => {
     const processScanner = async () => {
       eqptScanLoader(true);
@@ -975,11 +1051,29 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           if (result.assets && result.assets.length > 0) {
             const asset = result.assets[0];
             if (asset.base64) {
-              const base64Image = asset.base64;
               setShowGalleryModal(false);
-               closeEqAttachModal();
-              HandleCloseErrorModal();             
-              await recognizeText(base64Image, asset);
+              closeEqAttachModal();
+              HandleCloseErrorModal();
+              // Run the SAME on-device OCR pipeline the camera scan uses on the
+              // uploaded image, so a picked photo is OCR'd exactly like a live
+              // scan — no separate scan step. Native modules need a file path,
+              // so stage the picked image to a temp file first.
+              const uploadPath = `${RNFS.CachesDirectoryPath}/upload_${Date.now()}.jpg`;
+              await RNFS.writeFile(uploadPath, asset.base64, 'base64');
+              try {
+                const { ocrText, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+                  await runDataplateOcrOnImage(uploadPath);
+                console.log('[DataplateOCR][gallery] raw text:\n' + ocrText);
+                // Extract fields from the pipeline's OCR text, but save/display
+                // the ORIGINAL picked photo (not the grayscale preprocessed
+                // copy) as the equipment attachment.
+                await recognizeText(asset.base64, lastImage, ocrText, {
+                  debugEdgeCropBase64,
+                  edgeDetectorCropped,
+                });
+              } finally {
+                await RNFS.unlink(uploadPath).catch(() => {});
+              }
             }
           }
 
@@ -1010,62 +1104,14 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         if (scannedImages && scannedImages.length > 0) {
           const rawScanPath = scannedImages[scannedImages.length - 1];
 
-          // Auto-detect and crop to the dataplate's actual quadrilateral
-          // before any other processing — the document scanner's own crop
-          // step is frequently skipped by the user, leaving the plate as a
-          // small fraction of a wide frame.
-          let lastImage = rawScanPath;
-          let edgeDetectorCropped = false;
-          if (DocumentEdgeDetector) {
-            try {
-              const edgeResult = await DocumentEdgeDetector.detectAndCrop(rawScanPath);
-              console.log('[EdgeDetector] cropped:', edgeResult?.cropped, '| path:', edgeResult?.path);
-              console.log('[EdgeDetector] debug:', edgeResult?.debug);
-              if (edgeResult?.path) {
-                lastImage = edgeResult.path;
-                edgeDetectorCropped = !!edgeResult?.cropped;
-              }
-            } catch (e) {
-              console.log('[EdgeDetector] failed:', e?.message);
-              // detection failed — fall back to the original, uncropped scan
-            }
-          }
-
-          const base64Image = await RNFS.readFile(lastImage, 'base64');
-          // Debug snapshot of exactly what OpenCV produced, BEFORE the later
-          // Python illumination-correction step — so it's possible to see
-          // whether OpenCV actually detected/cropped anything, or silently
-          // passed the original scan through untouched.
-          const debugEdgeCropBase64 = base64Image;
           handleclose();
           HandleCloseErrorModal();
           closeEqAttachModal();
 
-          // Python preprocessing — enhance image before OCR for better text extraction
-          let ocrSourcePath = lastImage;
-          let ocrBase64 = base64Image;
-          let preprocessedPath = null;
-          if (ImagePreprocessor) {
-            try {
-              const ppJson = await ImagePreprocessor.preprocessImage(base64Image);
-              const pp = JSON.parse(ppJson);
-              if (pp.success) {
-                preprocessedPath = `${RNFS.CachesDirectoryPath}/pp_${Date.now()}.jpg`;
-                await RNFS.writeFile(preprocessedPath, pp.data, 'base64');
-                ocrSourcePath = preprocessedPath;
-                ocrBase64 = pp.data;
-              }
-            } catch (_) {
-              // preprocessing failed — fall back to original image
-            }
-          }
-
-          const mlKitPath = ocrSourcePath.startsWith('file://') ? ocrSourcePath : `file://${ocrSourcePath}`;
-          const recognized = await DataplateOcr.recognizeText(mlKitPath);
-          if (preprocessedPath) {
-            await RNFS.unlink(preprocessedPath).catch(() => {});
-          }
-          const ocrText = recognized?.text || null;
+          // Full on-device pipeline (edge-crop -> preprocess -> ML Kit) on the
+          // freshly scanned image.
+          const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+            await runDataplateOcrOnImage(rawScanPath);
           console.log('[DataplateOCR] raw text:\n' + ocrText);
           await recognizeText(ocrBase64, lastImage, ocrText, {
             debugEdgeCropBase64,
@@ -1101,10 +1147,17 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 };
 
   const recognizeText = async (base64Image, _uri, ocrText = null, edgeDebug = {}) => {
+    console.log('[Alias] recognizeText entry: ocrTextLen=', ocrText == null ? 'NULL' : ocrText.length, '| IsConnected=', IsConnected);
     try {
       if (ocrText !== null) {
         if (IsConnected) {
-          const apiResponse = await uploadDataplateOcr(ocrText);
+          // Refresh the local alias dictionary from the shared backend table for
+          // NEXT time — fire-and-forget so a slow/absent endpoint never blocks
+          // the scan (this used to await and hung ~30s on a 404).
+          syncDataplateAliases().catch(() => {});
+          // The dataplate AI is IMAGE-based (/Equipment/upload/dataplate) — send
+          // the image, not OCR text (the text /ocr endpoint doesn't exist -> 404).
+          const apiResponse = await uploadDataplate(base64Image, []);
           eqptScanLoader(false);
           if (apiResponse?.success && apiResponse?.data) {
             const resultObject = apiResponse.data?.text?.result || apiResponse.data;
@@ -1117,6 +1170,13 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               serialNumber: resultObject.serialNumber ?? resultObject['Serial Number'] ?? '',
               rawOcrText: ocrText,
             });
+            // Learn the label the AI keyed off each field (e.g. "S/N" -> serial)
+            // by pairing the AI's returned values with our on-device OCR text.
+            // Store locally AND push to the shared table (created_by = device_id).
+            const derivedAliases = deriveFieldAliases(ocrText, resultObject);
+            saveDerivedAliases(derivedAliases);
+            const deviceIdOnline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
+            pushDataplateAliases(derivedAliases, deviceIdOnline);
             setOcrPendingData({ resultObject, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
             setOcrResultModalVisible(true);
             return;
@@ -1126,7 +1186,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         // Offline (or the online lookup failed/found nothing) — layer the
         // local history match over the on-device parser so MFG/Model are
         // always populated with the best available estimate, never blank.
-        const fields = { ...analyzeDataplate(ocrText).fields };
+        // Merge learned/synced AI aliases into the parser's label matching.
+        const aliasesByField = await getAiAliasesByField();
+        const fields = { ...analyzeDataplate(ocrText, aliasesByField).fields };
 
         if (!fields.manufacturerName || !fields.model) {
           const historyMatch = await findClosestDataplateMatch(ocrText);
@@ -1137,10 +1199,19 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         }
 
         if (!fields.manufacturerName || !fields.model) {
-          const bestEffort = analyzeDataplateBestEffort(ocrText);
+          const bestEffort = analyzeDataplateBestEffort(ocrText, aliasesByField);
           fields.manufacturerName = fields.manufacturerName || bestEffort.fields.manufacturerName;
           fields.model = fields.model || bestEffort.fields.model;
         }
+
+        // Learn aliases from the on-device extraction too, so the shared table
+        // populates from local scans even when the AI is unavailable — this is
+        // what lets records flow with the local middleware and no working AI.
+        const offlineDerived = deriveFieldAliases(ocrText, fields);
+        console.log('[Alias] offline block reached. fields=', JSON.stringify(fields), 'derived=', JSON.stringify(offlineDerived));
+        saveDerivedAliases(offlineDerived);
+        const deviceIdOffline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
+        pushDataplateAliases(offlineDerived, deviceIdOffline);
 
         eqptScanLoader(false);
         setOcrPendingData({ resultObject: fields, rawOcrText: null, debugRawText: ocrText, debugImageBase64: base64Image, ...edgeDebug, base64Image, _uri });
@@ -1151,6 +1222,31 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
       const response = await uploadDataplate(base64Image, []);
 
       if (!response?.success) {
+        // AI/API failed (e.g. 500/404) — fall back to the on-device OCR + local
+        // parser instead of failing outright, so a scan always yields a result.
+        try {
+          const tmpPath = `${RNFS.CachesDirectoryPath}/aifallback_${Date.now()}.jpg`;
+          await RNFS.writeFile(tmpPath, base64Image, 'base64');
+          const { ocrText: localOcrText } = await runDataplateOcrOnImage(tmpPath);
+          await RNFS.unlink(tmpPath).catch(() => {});
+          if (localOcrText) {
+            const aliasesByField = await getAiAliasesByField();
+            const localFields = { ...analyzeDataplateBestEffort(localOcrText, aliasesByField).fields };
+            // Learn/push aliases on this path too (the "Camera" option comes in
+            // with no OCR text and lands here), so every scan button contributes.
+            const fbDerived = deriveFieldAliases(localOcrText, localFields);
+            console.log('[Alias] camera-fallback derived=', JSON.stringify(fbDerived));
+            saveDerivedAliases(fbDerived);
+            const fbDevice = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
+            pushDataplateAliases(fbDerived, fbDevice);
+            eqptScanLoader(false);
+            setOcrPendingData({ resultObject: localFields, rawOcrText: null, debugRawText: localOcrText, base64Image, _uri });
+            setOcrResultModalVisible(true);
+            return;
+          }
+        } catch (_) {
+          // fall through to the alert below
+        }
         Alert.alert(
           'Dataplate Scan Failed',
           response?.error || 'Failed to process dataplate image. Please try again.'
@@ -2584,7 +2680,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
               setCameraVisible(!openCamera);
             }}
             onGalleryPress={() => {
-              setShowGalleryModal(!openGallery);
+              closeEqAttachModal();
+              setShowGalleryModal(true);
             }}
             onNativeScanPress={() => {
               closeEqAttachModal();

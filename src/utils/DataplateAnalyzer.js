@@ -107,8 +107,8 @@ const FIELD_VALIDATORS = {
   capacity:        v => /\d/.test(v),
   // serial must have at least one digit and be ≤20 chars, not a sentence
   serialNumber:    v => /\d/.test(v) && v.length <= 20 && v.split(/\s+/).length <= 3,
-  // mfg date must contain a 4-digit year
-  manufactureDate: v => /\b\d{4}\b/.test(v),
+  // mfg date must contain a 4-digit year, or be a MM/YY code (e.g. "04/24")
+  manufactureDate: v => /\b\d{4}\b/.test(v) || /^\d{1,2}\/\d{2}$/.test(v.trim()),
   // model must have a digit, not just common words
   model:           v => /\d/.test(v) && v.split(/\s+/).length <= 4,
   // manufacturer names run a handful of words at most — this exists mainly to
@@ -123,14 +123,25 @@ const JUNK_VALUES = new Set(['NO', 'YES', 'N/A', 'NA', 'SEE', 'FOR', 'THE', 'AND
 
 const REGEX_FALLBACKS = [
   { key: 'serialNumber',    pattern: /\bS\/N[\s:]*([A-Z0-9][A-Z0-9\-]{4,20})/i },
+  // Wye/delta three-phase voltage, e.g. "480Y/277" or "600D/347" — the Y/D
+  // disambiguates this from a plain dual-voltage pair so it's safe to grab.
+  // No trailing \b (would fail before a "V" suffix, e.g. "480Y/277V").
+  { key: 'volts',           pattern: /\b(\d{2,3}[YD]\/\d{2,3})(?=V|\s|$)/i },
+  // Unit-BEFORE-number column layout ("V 208", "V 208/230"), common on plates
+  // that lay out header/value pairs across a row.
+  { key: 'volts',           pattern: /(?:^|\s)V\s+(\d{2,3}(?:[/\-]\d{2,3})?)(?=\s|$)/i },
   { key: 'volts',           pattern: /\b(\d{2,3}(?:[/\-]\d{2,3})?\s*V(?:AC|DC)?(?:[\s]*\d{2,3}\s*Hz)?)\b/i },
   { key: 'capacity',        pattern: /\b(\d+(?:[,.]\d+)?\s*(?:BTU(?:\/HR)?|TON(?:S)?|HP|KW|KCAL(?:\/HR)?))\b/i },
+  // Unit-before-number current ("A 15.2", "A 12") in the same column layout.
+  { key: 'capacity',        pattern: /(?:^|\s)A\s+(\d{1,3}(?:\.\d+)?)(?=\s|$)/i },
   { key: 'manufactureDate', pattern: /\b(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{4}|\d{4}-\d{2}|(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*\.?\s+\d{4})\b/i },
   { key: 'serialNumber',    pattern: /\b([A-Z][A-Z0-9]{2}\d{3,}[A-Z0-9]*)\b/ },
 ];
 
-// Inline voltage: "115 V~" where number precedes the unit
-const INLINE_VOLT_PATTERN = /\b(\d{2,3}(?:[/\-]\d{2,3})?)\s*V[~\s]/i;
+// Inline voltage: "115 V~" where number precedes the unit. The (?<![YD]\/)
+// guard keeps it from grabbing the "277" tail of a wye value like "480Y/277V"
+// so the dedicated wye fallback can capture the whole "480Y/277" instead.
+const INLINE_VOLT_PATTERN = /(?<![YD]\/)\b(\d{2,3}(?:[/\-]\d{2,3})?)\s*V[~\s]/i;
 
 const MIN_VALID_FIELDS = 2;
 const MIN_CONFIDENCE   = 0.25;
@@ -208,8 +219,10 @@ function isNoiseLine(line) {
 }
 
 function cleanValue(raw) {
-  // Strip leading/trailing brackets, pipes, punctuation OCR artifacts
-  return raw.replace(/^[\s\[\]|:=\-./]+/, '').replace(/[\s\[\]|:=\-.]+$/, '').trim();
+  // Strip leading/trailing brackets, pipes, commas, punctuation OCR artifacts.
+  // Comma matters: OCR often reads "MODEL NO." as "MODEL N0," so the value
+  // arrives as ", 21CGA5" — without stripping the comma the value is lost.
+  return raw.replace(/^[\s\[\]|:=\-.,/]+/, '').replace(/[\s\[\]|:=\-.,]+$/, '').trim();
 }
 
 // Model/serial numbers never legitimately contain a space — but the row a
@@ -301,12 +314,34 @@ function isDateLike(line) {
   return /\d{4}[-\/]\d{2}/.test(line) || /\[\s*\d/.test(line);
 }
 
+// A trailing company designation is a strong, junk-resistant signal that a
+// line is the manufacturer name — far more reliable on noisy scans than
+// "first non-noise line", which is often an OCR fragment ("PREFI", "JS").
+const COMPANY_SUFFIXES = /\b(INC|INCORPORATED|CORP|CORPORATION|COMPANY|CO|LTD|LIMITED|LLC|MFG|MANUFACTURING|GMBH|INDUSTRIES)\b\.?/i;
+
 /**
- * Scan first few lines for unlabeled brand name.
+ * Scan the top of the plate for an unlabeled brand name.
  * Skips noise, disclaimers, dates, and address-like content.
  */
 function inferManufacturerFromHeader(lines) {
   const cleanLines = lines.filter(l => !isNoiseLine(l));
+
+  // Preferred pass: a line naming a company (e.g. "Pitco Frialator, Inc.").
+  // Search a wider window since the brand can sit below a few noisy header
+  // fragments. Trim any trailing address ("..., Inc. 552 Rt 3A" -> "..., Inc.").
+  for (let i = 0; i < Math.min(12, cleanLines.length); i++) {
+    const line = cleanLines[i].trim();
+    if (line.length < 3 || line.length > 60) continue;
+    if (DISCLAIMER_WORDS.some(w => line.toUpperCase().includes(w))) continue;
+    if (lineStartsWithAnyLabel(line)) continue;
+    const m = line.match(COMPANY_SUFFIXES);
+    if (m) {
+      const end = m.index + m[0].length;
+      const candidate = cleanValue(line.slice(0, end));
+      if (candidate.length >= 3) return candidate;
+    }
+  }
+
   for (let i = 0; i < Math.min(6, cleanLines.length); i++) {
     const line = cleanLines[i].trim();
     if (!line || line.length < 3 || line.length > 60) continue;
@@ -350,10 +385,14 @@ function extractWithPatterns(lines, patterns) {
         // Avoid partial-word matches
         const charBefore = line[match.index - 1];
         if (charBefore && /[A-Z0-9]/i.test(charBefore)) continue;
+        // A letter right after the label means we matched inside a longer word
+        // ("MODEL" in "MODELING") — skip. A digit, though, almost always means
+        // OCR merged the label with its value ("SN8891234", "MODEL1234",
+        // "VAC120"); allow it so value extraction below picks up from the digit.
         const charAfter = line[match.index + match.length];
-        if (charAfter && /[A-Z0-9]/i.test(charAfter)) continue;
+        if (charAfter && /[A-Za-z]/.test(charAfter)) continue;
 
-        const afterLabel = line.substring(match.index + match.length).replace(/^[\s:=\-./|[\]]+/, '');
+        const afterLabel = line.substring(match.index + match.length).replace(/^[\s:=\-.,/|[\]]+/, '');
 
         if (afterLabel.trim().length > 0) {
           const raw = truncateAtNextLabel(afterLabel);
@@ -368,16 +407,22 @@ function extractWithPatterns(lines, patterns) {
         // plates often stack "LABEL (English)" / "LABEL (French)" / "VALUE" —
         // skip over any intervening line that's itself a label (in any
         // language) instead of giving up after the first peek, but bound the
-        // search so we don't wander off into an unrelated later value.
+        // search so we don't wander off into an unrelated later value. Keep
+        // trying candidates that fail validation (e.g. an "NSF LISTED" cert
+        // line between "MODEL NO" and the real value) rather than stopping at
+        // the first peek.
         const lookaheadWindow = cleanLines.slice(i + 1).filter(l => l.trim().length > 0).slice(0, 3);
-        const nextLine = lookaheadWindow.find(l => !isNoiseLine(l) && !lineContainsAnyLabel(l));
-        if (nextLine) {
-          const candidate = toFieldValue(field.key, cleanValue(nextLine.trim()));
+        let filled = false;
+        for (const cand of lookaheadWindow) {
+          if (isNoiseLine(cand) || lineContainsAnyLabel(cand)) continue;
+          const candidate = toFieldValue(field.key, cleanValue(cand.trim()));
           if (candidate.length > 0 && candidate.length < 80 && validateValue(field.key, candidate)) {
             result[field.key] = candidate;
+            filled = true;
             break;
           }
         }
+        if (filled) break;
       }
     }
   }
@@ -430,6 +475,107 @@ function looseModelGuess(rawText) {
   return null;
 }
 
+// ── AI alias learning ───────────────────────────────────────────────────────
+// The AI_Alias table maps a canonical field to the label strings the AI keyed
+// off on real plates (e.g. serialNumber -> ["S/N","SER NO","N DE SERIE"]). Those
+// aliases are merged into the label lists below so the on-device parser learns
+// from the AI over time. Aliases come from two sources, unioned locally: pulled
+// from the backend, and derived on-device from each AI response.
+
+// Maps AI/API result keys AND the parser's own field keys to a canonical field.
+// Covers every field we extract so each scan can learn a label for all of them.
+const AI_KEY_TO_FIELD = {
+  serialNumber: 'serialNumber',
+  'Serial Number': 'serialNumber',
+  model: 'model',
+  'Model Number': 'model',
+  manufacturerName: 'manufacturerName',
+  Manufacturer: 'manufacturerName',
+  volts: 'volts',
+  Volts: 'volts',
+  capacity: 'capacity',
+  Capacity: 'capacity',
+  manufactureDate: 'manufactureDate',
+  'Install Date': 'manufactureDate',
+  'Manufacture Date': 'manufactureDate',
+};
+
+/**
+ * Infer, from the raw OCR text, the label the plate used for each field the AI
+ * returned — the data for the AI_Alias table. For each returned value, locate it
+ * in the OCR text and take the trailing label word(s) that precede it on the
+ * same line. Returns [{ fieldKey, alias }] (alias uppercased, deduped). Skips
+ * values it can't locate or that sit at the start of a line (no label before).
+ */
+export function deriveFieldAliases(rawText, resultObject) {
+  if (!rawText || !resultObject) return [];
+  const lines = String(rawText).split('\n');
+  const out = [];
+  const seen = new Set();
+  // Trailing few words, stripped of surrounding punctuation, uppercased.
+  const toLabel = s =>
+    (s || '')
+      .replace(/[\s:=\-.,/|[\]()]+$/, '')
+      .split(/\s+/)
+      .slice(-3)
+      .join(' ')
+      .replace(/^[^A-Za-z0-9]+/, '')
+      .trim()
+      .toUpperCase();
+  // A usable label: has letters, sane length, and isn't just the value itself.
+  const okLabel = (a, needle) =>
+    a.length >= 2 && a.length <= 24 && /[A-Z]/.test(a) && a.indexOf(needle) !== 0;
+  const add = (fieldKey, alias) => {
+    const k = `${fieldKey}|${alias}`;
+    if (!seen.has(k)) { seen.add(k); out.push({ fieldKey, alias }); }
+  };
+  for (const [aiKey, fieldKey] of Object.entries(AI_KEY_TO_FIELD)) {
+    const rawVal = resultObject[aiKey];
+    if (!rawVal || typeof rawVal !== 'string') continue;
+    const value = rawVal.trim();
+    if (value.length < 2) continue;
+    // Match on the value's first token so reformatted/truncated values still locate.
+    const needle = value.split(/\s+/)[0].toUpperCase();
+    if (needle.length < 2) continue;
+    let done = false;
+    for (let i = 0; i < lines.length && !done; i++) {
+      const idx = lines[i].toUpperCase().indexOf(needle);
+      if (idx < 0) continue;
+      // 1) Label sits before the value on the SAME line ("MODEL NO 21CGA5").
+      if (idx > 0) {
+        const a = toLabel(lines[i].slice(0, idx));
+        if (okLabel(a, needle)) { add(fieldKey, a); done = true; break; }
+      }
+      // 2) Value at line start -> label is the nearest previous non-empty line
+      //    (the common stacked layout: "MODEL NO." over "21CGA5").
+      for (let j = i - 1; j >= 0 && j >= i - 3; j--) {
+        if (!lines[j].trim()) continue;
+        const a = toLabel(lines[j]);
+        if (okLabel(a, needle)) { add(fieldKey, a); done = true; }
+        break; // only the nearest previous non-empty line
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Returns a new patterns array with the given aliases merged into each field's
+ * label list (longest-first so specific labels still win). Does not mutate the
+ * module-level FIELD_PATTERNS_BY_TYPE constants. aliasesByField maps a canonical
+ * field key -> array of label strings.
+ */
+function withAliases(patterns, aliasesByField) {
+  if (!aliasesByField || Object.keys(aliasesByField).length === 0) return patterns;
+  return patterns.map(field => {
+    const extra = aliasesByField[field.key];
+    if (!extra || extra.length === 0) return field;
+    const merged = [...new Set([...field.labels, ...extra.map(a => String(a).toUpperCase())])]
+      .sort((a, b) => b.length - a.length);
+    return { ...field, labels: merged };
+  });
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
@@ -439,9 +585,10 @@ function looseModelGuess(rawText) {
  * multi-field single lines, unlabeled brand headers, noisy reflective surfaces.
  *
  * @param {string} rawText - OCR output from ML Kit / Tesseract
+ * @param {object} [aliasesByField] - learned/synced AI aliases, keyed by canonical field
  * @returns {{ type: string, fields: object, confidence: number, isValid: boolean }}
  */
-export function analyzeDataplate(rawText) {
+export function analyzeDataplate(rawText, aliasesByField = {}) {
   if (!rawText?.trim()) {
     return { type: DATAPLATE_TYPE.UNKNOWN, fields: {}, confidence: 0, isValid: false };
   }
@@ -450,7 +597,7 @@ export function analyzeDataplate(rawText) {
   const upperText = rawText.toUpperCase();
 
   const type = classifyType(upperText);
-  const patterns = FIELD_PATTERNS_BY_TYPE[type];
+  const patterns = withAliases(FIELD_PATTERNS_BY_TYPE[type], aliasesByField);
 
   const fields = extractWithPatterns(lines, patterns);
   applyRegexFallbacks(rawText, fields);
@@ -476,8 +623,8 @@ export function analyzeDataplate(rawText) {
  * @param {string} rawText - OCR output from ML Kit / Tesseract
  * @returns {{ type: string, fields: object, confidence: number, isValid: boolean }}
  */
-export function analyzeDataplateBestEffort(rawText) {
-  const result = analyzeDataplate(rawText);
+export function analyzeDataplateBestEffort(rawText, aliasesByField = {}) {
+  const result = analyzeDataplate(rawText, aliasesByField);
   const lines = (rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
 
   if (!result.fields.manufacturerName) {

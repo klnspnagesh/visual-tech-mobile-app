@@ -89,6 +89,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
     { id: 28, title: 'user', content: allTablesData?.user },
     { id: 29, title: 'master_Field', content: allTablesData?.master_field },
     { id: 30, title: 'sponsor_maintenance', content: allTablesData?.sponsor_maintenance },
+    { id: 31, title: 'AI Alias', content: allTablesData?.AI_Alias },
   ];
 
 

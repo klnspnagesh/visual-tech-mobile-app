@@ -48,8 +48,8 @@ const EquipAttachmentModal = ({
             </Pressable>
 
             <Pressable
-              onPress={isConnected ? onGalleryPress : undefined}
-              style={[styles.option, !isConnected && styles.optionDisabled]}>
+              onPress={onGalleryPress}
+              style={styles.option}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.DOCUMENT}

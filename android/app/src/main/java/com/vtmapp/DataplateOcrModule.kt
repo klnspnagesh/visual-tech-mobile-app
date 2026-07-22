@@ -2,7 +2,9 @@ package com.vtmapp
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.graphics.Rect
+import android.media.ExifInterface
 import android.net.Uri
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -32,7 +34,7 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
     fun recognizeText(imagePath: String, promise: Promise) {
         try {
             val path = imagePath.removePrefix("file://")
-            val bitmap = BitmapFactory.decodeFile(path)
+            val bitmap = decodeBitmapWithOrientation(path)
                 ?: throw IllegalArgumentException("Could not decode image at $imagePath")
 
             val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -41,6 +43,30 @@ class DataplateOcrModule(reactContext: ReactApplicationContext) :
                 .addOnFailureListener { e -> promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e) }
         } catch (e: Exception) {
             promise.reject("OCR_FAILED", e.message ?: "Text recognition failed", e)
+        }
+    }
+
+    /** Decode applying EXIF orientation so rotated photos are upright before
+     *  ML Kit runs (BitmapFactory.decodeFile ignores EXIF -> upside-down OCR). */
+    private fun decodeBitmapWithOrientation(path: String): Bitmap? {
+        val bitmap = BitmapFactory.decodeFile(path) ?: return null
+        return try {
+            val orientation = ExifInterface(path).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+            val matrix = Matrix()
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+                ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.preScale(-1f, 1f)
+                ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.preScale(1f, -1f)
+                ExifInterface.ORIENTATION_TRANSPOSE -> { matrix.postRotate(90f); matrix.preScale(-1f, 1f) }
+                ExifInterface.ORIENTATION_TRANSVERSE -> { matrix.postRotate(270f); matrix.preScale(-1f, 1f) }
+                else -> return bitmap
+            }
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        } catch (e: Exception) {
+            bitmap
         }
     }
 

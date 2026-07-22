@@ -58,6 +58,7 @@
   "CREATE TABLE IF NOT EXISTS attachment_link(attachment_link_id INTEGER PRIMARY KEY, sponsor_id INTEGER, reference_id INTEGER, reference_type INTEGER, attachment_id INTEGER, is_primary INTEGER, created_by INTEGER, created_date TEXT);",
 
    "CREATE TABLE IF NOT EXISTS workflow_folder(workflow_folder_data TEXT,sponsor_id INTEGER);",
-   "CREATE TABLE IF NOT EXISTS dataplate_ocr_history(dataplate_ocr_history_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, equipment_type VARCHAR(80), manufacturer_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(50), raw_ocr_text TEXT, created_date TEXT)"
+   "CREATE TABLE IF NOT EXISTS dataplate_ocr_history(dataplate_ocr_history_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, equipment_type VARCHAR(80), manufacturer_name VARCHAR(150), model VARCHAR(100), serial_number VARCHAR(50), raw_ocr_text TEXT, created_date TEXT)",
+   "CREATE TABLE IF NOT EXISTS ai_alias(ai_alias_id INTEGER PRIMARY KEY AUTOINCREMENT, sponsor_id INTEGER, field_key VARCHAR(50), alias VARCHAR(100), source VARCHAR(20), created_date TEXT, UNIQUE(sponsor_id, field_key, alias))"
   ]
 }
