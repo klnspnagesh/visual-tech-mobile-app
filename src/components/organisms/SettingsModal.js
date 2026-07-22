@@ -16,7 +16,9 @@ import {
   ENTERPASSCODE,
   LABORTIMESHEET,
   RESET_PASSWORD,
+  STATUS_MAP,
   TOP_TABS_NAVIGATION,
+  notesTagsTypes,
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
@@ -48,7 +50,8 @@ import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
 import LunchIcon from '../../assets/Images/LunchOutline.svg';
-import LunchUpdateModal from '../../screens/workflow/WorkFlowModals/LunchUpdateModal';
+import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -57,7 +60,7 @@ import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Respons
 import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
 import Toast from '../../utils/Toast';
-import { getUsersActiveWo } from '../../services/StatusChangeService';
+import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/StatusChangeService';
 import useIsConnected from '../atoms/useIsConnected';
 import { getTechWoRefreshAync } from '../../services/TechnicianService';
 
@@ -81,7 +84,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     state;
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
-  const [lunchModalVisible, setLunchModalVisible] = useState(false);
+  const [clockText, setClockText] = useState('');
+  const [clockActionLoading, setClockActionLoading] = useState(false);
   const isConnected = useIsConnected();
 
 
@@ -221,6 +225,7 @@ handleIsFromPinManager(true)
     getTransData();
     if (ModalVisible && isConnected) {
       fetchActiveWo();
+      fetchClockText();
     }
   }, [ModalVisible, isConnected]);
 
@@ -237,11 +242,66 @@ handleIsFromPinManager(true)
       setActiveWoLoading(false);
     }
   };
- 
+
+  const fetchClockText = async () => {
+    try {
+      const res = await getActivityLines();
+      setClockText(res?.Clock || '');
+    } catch (err) {
+      console.error('fetchClockText error:', err);
+    }
+  };
+
+  const handleClockInOutPress = async () => {
+    if (clockActionLoading) return;
+    setClockActionLoading(true);
+    try {
+      await clockInOut(clockText);
+      // showToast('Clock Out time has been recorded.');
+      await Promise.all([fetchActiveWo(), fetchClockText()]);
+    } catch (err) {
+      console.error('Clock out error:', err);
+      // showToast('Failed to clock out.');
+    } finally {
+      setClockActionLoading(false);
+    }
+  };
+
 
   const getTransData = async () => {
     const data = await getTransactions();
     setTransData(data);
+  };
+
+  const handleLunchIconPress = async () => {
+    if (!activeWo?.interface_number) return;
+    try {
+      const navWoData = await fetchDetails(
+        activeWo?.work_order_id,
+        activeWo?.customer_id,
+        activeWo?.interface_number,
+        activeWo?.status || '',
+        activeWo?.assignment_id,
+        notesTagsTypes.work_order,
+      );
+      handleModal();
+      navigation.navigate(TOP_TABS_NAVIGATION, {
+        sono: navWoData?.id,
+        interfacenumber: navWoData?.interfacenumber,
+        custNo: navWoData?.Customer?.id,
+        customerName: navWoData?.Customer?.name,
+        customerDesc: navWoData?.Customer?.description || '',
+        cookies: '',
+        attachment: navWoData?.attachments,
+        woObject: navWoData,
+        woName: navWoData?.name || '',
+        screen: Strings.WORKFLOW,
+        assignmentId: navWoData?.assignmentId,
+      });
+      useWorkflowUIStore.getState().setPendingStatusTrigger(STATUS_MAP.Lunch);
+    } catch (err) {
+      console.error('Error navigating to workflow for lunch:', err);
+    }
   };
 
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -314,24 +374,34 @@ handleIsFromPinManager(true)
                       text={`WO-${activeWo.interface_number}`}
                     />
                   </View>
-                  {activeWo.clock_In_start_time ? (
-                    <View style={styles.clockInPill}>
-                      {/* <CustomText
-                        txtStyle={styles.clockInPillText(fontSize)}
-                        text={'Clock out 01:23'}
-                        // text={formatTimeHHMM(activeWo.clock_In_start_time)}
-                      /> */}
-                      <Text style={styles.clockInPillText(fontSize)}>Clock Out</Text>
-                      <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
-                      <Text>{formatTimeHHMM(activeWo.clock_In_start_time)}</Text>
-                    </View>
-                  ) : null}
                 </Pressable>
               ) : null}
-               {activeWo.clock_In_start_time && (
+
+                
+                {clockText && (
+                  <Pressable
+                    style={styles.clockInPill}
+                    disabled={clockActionLoading}
+                    onPress={handleClockInOutPress}
+                  >
+                    <View style={styles.clockInPillTopRow}>
+                      <Text style={styles.clockInPillText(fontSize)}>{clockText}</Text>
+                      {clockActionLoading ? (
+                        <ActivityIndicator size="small" color={Colors.black3} />
+                      ) : (
+                        <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
+                      )}
+                    </View>
+                    {/* <Text style={styles.clockInPillTimeText(fontSize)}>
+                  </Text> */}
+                  </Pressable>
+                )}
+                
+
+               {activeWo?.interface_number && (
               <Pressable
                 style={styles.lunchIcon}
-                onPress={() => activeWo?.interface_number && setLunchModalVisible(true)}
+                onPress={handleLunchIconPress}
               >
                 <LunchIcon width={20} height={20} />
               </Pressable>
@@ -564,23 +634,6 @@ handleIsFromPinManager(true)
       visible={logoutModal}
     />
   )}
-  {lunchModalVisible && (
-    <LunchUpdateModal
-      modalVisible={lunchModalVisible}
-      handleModal={() => setLunchModalVisible(false)}
-      title={`WO-${activeWo?.interface_number} in Progress`}
-      actions={[
-        { key: 'SUSPEND', label: 'Suspend' },
-        { key: 'DONE', label: 'Done' },
-      ]}
-      onSelectStatus={() => {
-        setLunchModalVisible(false);
-        handleModal();
-        navigation.navigate(LABORTIMESHEET, { sono: activeWo?.work_order_id ?? 0 });
-      }}
-      isPrevAssignment={null}
-    />
-  )}
 </Modal>
     </>
   );
@@ -701,16 +754,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   clockInPill: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
-    // gap: moderateScale(3),
+    justifyContent: 'center',
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: moderateScale(6),
-     padding:moderateScale(2),
-    // paddingHorizontal: moderateScale(6),
+    paddingHorizontal: moderateScale(8),
     paddingVertical: moderateScale(6),
     backgroundColor: Colors.white,
+  },
+  clockInPillTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: moderateScale(6),
   },
 
   lunchIcon: {
@@ -730,6 +787,12 @@ const styles = StyleSheet.create({
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black3,
+  }),
+  clockInPillTimeText: (fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: '#585A5B',
+    marginTop: moderateScale(2),
   }),
   greenDot: {
     width: moderateScale(8),

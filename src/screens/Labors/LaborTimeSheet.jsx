@@ -6,9 +6,9 @@ import moment from "moment";
 
 import {
   ActivityLineUpdate,
+  clockInOut,
   fetchLabourTimeSheetFromdb,
   getActivityLines,
-  statusChangeApi,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
@@ -23,7 +23,7 @@ import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { EDITLABORTIMESHEET, getRoundedHHMM, notesTagsTypes } from "../../utils/constants";
+import { EDITLABORTIMESHEET } from "../../utils/constants";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -38,7 +38,6 @@ import { getStyles } from "./LaborTimeSheetStyles";
 import LaborTypeTime from "./LaborTypeTime";
 import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
-import { generateUUID } from "../../services/uuidOperations";
 import { useFontSize } from "../../components/FontSizeContext";
 
 /* =======================================================
@@ -120,23 +119,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   };
 
   const handleClockIn = async () => {
-    // const work_order_id = sono || route?.params?.sono;
-    // const asgId = assignmentId || route?.params?.assignmentId || '';
-    const uuid = await generateUUID()
-    const apiObj = {
-      workorder_id: 0,
-      laborstatus: clockText,
-      starttime: getRoundedHHMM(new Date()),
-      stoptime: '',
-      reference_id: 0,
-      // LunchStatus: '',
-      // DepartStatus: '',
-      reference_type: notesTagsTypes.unapplied_time,
-      uuid: uuid,
-      assignmentid: 0,
-    };
     try {
-      await statusChangeApi(apiObj);
+      await clockInOut(clockText);
       fetchData();
     } catch (err) {
       console.error('Clock in error:', err);
