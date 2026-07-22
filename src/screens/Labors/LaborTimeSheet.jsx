@@ -359,7 +359,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         ? "Clock"
         : (item.workflow_name || item.assignment_status || "Unknown");
       if (!groupMap[actKey]) {
-        groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [] };
+        groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [], activity_code: item?.activity_code, };
         groupOrder.push(actKey);
       }
       const group = groupMap[actKey];
@@ -388,6 +388,7 @@ export default function LaborTimeSheet({ route, navigation }) {
       const g = groupMap[actKey];
       return {
         activity: g.activity,
+        activity_code: g?.activity_code,
         workOrders: g.woOrder.map((woKey) => {
           const wo = g.woMap[woKey];
           return {
