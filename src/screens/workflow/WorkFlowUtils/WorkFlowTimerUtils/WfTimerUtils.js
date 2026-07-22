@@ -28,37 +28,38 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
 
   try {
     // If assignment is NOT yet started, first transition it to STARTED
-    if (assignStatus !== 'STARTED') {
+    // if (assignStatus !== 'STARTED') {
 
-      // First API call: transition to STARTED
-      const startApiBody = {
-        workorder_id: sono,
-        laborstatus: 'STARTED',
-        starttime: roundTime,
-        stoptime: null,
-        reference_id: workflowId,
-        reference_type: notesTagsTypes.work_order_work_flow,
-        uuid: await generateUUID(),
-        assignmentid: assignmentId || '',
-      };
+    //   // First API call: transition to STARTED
+    //   const startApiBody = {
+    //     workorder_id: sono,
+    //     laborstatus: 'STARTED',
+    //     starttime: roundTime,
+    //     stoptime: null,
+    //     reference_id: workflowId,
+    //     reference_type: notesTagsTypes.work_order_work_flow,
+    //     uuid: await generateUUID(),
+    //     assignmentid: assignmentId || '',
+    //   };
 
-      const startChangeFun = await statusChangeApi(startApiBody);
-      if (startChangeFun?.timesheet) {
-        setLabourStatus({currentLabourStatus: 'STARTED'});
-        await upsertTimeSheet(startChangeFun);
-      }
-      await updateStatusForWorkOrderAndAssignment(
-        sono,
-        startChangeFun?.workorderstatus,
-        startChangeFun?.assignment_status,
-        assignmentId,
-      );
-    }
+    //   const startChangeFun = await statusChangeApi(startApiBody);
+    //   if (startChangeFun?.timesheet) {
+    //     setLabourStatus({currentLabourStatus: 'STARTED'});
+    //     await upsertTimeSheet(startChangeFun);
+    //   }
+    //   await updateStatusForWorkOrderAndAssignment(
+    //     sono,
+    //     startChangeFun?.workorderstatus,
+    //     startChangeFun?.assignment_status,
+    //     assignmentId,
+    //   );
+    // }
 
     // Second API call: transition to link
     const linkApiBody = {
       workorder_id: sono,
       laborstatus: 'link',
+      ...(assignStatus !== 'STARTED' && { status: 'STARTED' }),
       starttime: roundTime,
       stoptime: null,
       reference_id: workflowId,

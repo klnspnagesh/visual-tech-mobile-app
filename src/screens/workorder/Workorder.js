@@ -502,7 +502,6 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           // ListHeaderComponentStyle={{borderWidth:1}}
     renderItem={({ item: { assignmentId } }) => {
       const isTaskLunch = workOrdersById?.[assignmentId]?.isTaskLunch;
-      console.log(isTaskLunch, assignmentId,'isTaskLunchisTaskLunc,hisTaskLunch');
       if (isTaskLunch) {
         return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
       }
