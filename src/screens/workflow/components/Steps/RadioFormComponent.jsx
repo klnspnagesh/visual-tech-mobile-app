@@ -4,25 +4,30 @@ import RadioForm, { RadioButton, RadioButtonInput, RadioButtonLabel } from 'reac
 import { WorkFlowStyles } from '../../WorkFlowStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import Colors from '../../../../utils/Colors';
-import { Varaitions } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, Varaitions } from '../../../../utils/constants';
 import { generateUuiduuidv4 } from '../../../../services/Uuid';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
-import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
+import { DeleteOfflineCreatedWorkflow, deleteWorkFlowAsync, DeleteTransactionforWorkFlowDeleteTag, insertWorkflowData, updateLocalDbWorkOrderStep, UpdateWorkorderstep } from '../../../../services/WorkFlowService';
 import useIsConnected from '../../../../components/atoms/useIsConnected';
-import { bulkUpdateUsers, deleteWorkorderWorkflowBasedOnId } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
+import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { getWorkOrderAttachments } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { bulkUpdateUsers, clearWorkflowEquipmentId, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds, getSeriesCompletedstepsFormatted } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
-import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { updateStepComplete, deleteWorkOrderStepsBasedOnWorkOrderWorkflowId, deleteAttachmentsBasedOnWorkOrderWorkflowId, deleteNotesBasedOnWorkOrderWorkflowId, updateWorkflowResponseId, deleteAttachmentsBasedOnStepIds, deleteNotesBasedOnStepIds, deleteWorkOrderStepsByIds } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useWorkflowAsyncStore from '../../WorkflowStore/stores/WorkflowAsyncStore';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
+import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/workflowDbService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -32,6 +37,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const openRadioModalConfirm = useWorkflowUIStore(state => state.openRadioModalConfirm);
   const statusData = useLabourStore(state => state.statusData);
   const batchUpdateWorkflows = useWorkflowAsyncStore((state) => state.batchUpdateWorkflows);
+  const { setWorkorderAttachments } = useTabData();
 
   useEffect(() => {
     if (item?.step_choice?.length > 0) {
@@ -115,27 +121,141 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     return addinputFunction(item, choiceValue, 'dropdown', uuidNo, isSyncApi, skipStep);
   };
 
-  const deleteOldWorkflows = async (ids, uuidNo) => {
-    for (const id of ids) {
-      await deleteWorkorderWorkflowBasedOnId(id, 0, false, sono);
-      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
-      DeleteOfflineCreatedWorkflow(
-        0,
-        sono,
-        id,
-      );
-      
+
+  const deleteOldWorkflows = async (directIds, uuidNo, wostepsIds = []) => {
+
+    const allWostepsIds = new Set(wostepsIds.map(String));
+    let wostepsQueue = [...wostepsIds.map(String)];
+    while (wostepsQueue.length > 0) {
+      const nextWostepsQueue = [];
+      for (const stepId of wostepsQueue) {
+        const step = await getSpecificWfStepByStepId(sono, 0, stepId);
+        if (!step) { continue; }
+
+        for (const nestedId of (step.wostepsids || [])) {
+          const nestedStr = String(nestedId);
+          if (!allWostepsIds.has(nestedStr)) {
+            allWostepsIds.add(nestedStr);
+            nextWostepsQueue.push(nestedStr);
+          }
+        }
+
+        if (step.type === ContentTypes.CREATESERIES) {
+          const { Workflows_steps } = await getSeriesCompletedstepsFormatted(step);
+          for (const child of (Workflows_steps || [])) {
+            const childStr = String(child.workorder_step_id);
+            if (!allWostepsIds.has(childStr)) {
+              allWostepsIds.add(childStr);
+              nextWostepsQueue.push(childStr);
+            }
+          }
+        }
+
+        if (step.workflow_step_id) {
+          const templateNestedIds = await getReferencedTemplateStepIds(step.workflow_step_id);
+          if (templateNestedIds.length > 0) {
+            const instanceIds = await getWoInstanceStepIdsByTemplateIds(sono, templateNestedIds);
+            for (const instId of instanceIds) {
+              const instStr = String(instId);
+              if (!allWostepsIds.has(instStr)) {
+                allWostepsIds.add(instStr);
+                nextWostepsQueue.push(instStr);
+              }
+            }
+          }
+        }
+      }
+      wostepsQueue = nextWostepsQueue;
     }
+    const allWostepsIdsArr = [...allWostepsIds];
+
+    const wostepsPromise = allWostepsIdsArr.length > 0
+      ? Promise.all([
+          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
+          deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
+          deleteWorkOrderStepsByIds(allWostepsIdsArr),
+        ]).catch(() => {})
+      : Promise.resolve();
+
+    if (allWostepsIdsArr.length > 0) {
+      useWorkflowDataStore.getState().removeStepsByIds(allWostepsIdsArr);
+    }
+
+    const hasDirectIds = directIds && directIds.length > 0;
+    if (!hasDirectIds) {
+      await wostepsPromise;
+      const attachmentsList = await getWorkOrderAttachments(sono);
+      setWorkorderAttachments(attachmentsList);
+      return [];
+    }
+
+    // BFS through stepsByWorkflowId / stepsById to find every nested automation WF
+    const { stepsById, stepsByWorkflowId } = useWorkflowDataStore.getState();
+    const allIds = new Set(directIds.map(String));
+    const queue = [...directIds.map(String)];
+
+    while (queue.length > 0) {
+      const wfId = queue.shift();
+      for (const stepId of (stepsByWorkflowId[wfId] || [])) {
+        const step = stepsById[stepId];
+        if (!step) continue;
+        for (const childId of (step.automation_work_flow_ids || [])) {
+          const childStr = String(childId);
+          if (!allIds.has(childStr)) {
+            allIds.add(childStr);
+            queue.push(childStr);
+          }
+        }
+      }
+    }
+
+    // Start fire-and-forget operations for all workflows immediately (don't await)
+    for (const id of allIds) {
+      deleteWorkFlowAsync(0, id, sono, uuidNo, isConnected);
+      DeleteOfflineCreatedWorkflow(0, sono, id);
+      DeleteTransactionforWorkFlowDeleteTag(id);
+      updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted(id);
+    }
+
+    // Batch all database deletions: attachments/notes must complete before steps
+    // Collect all deletion promises and execute them in the proper dependency order
+    const attachmentPromises = Array.from(allIds).map(id =>
+      deleteAttachmentsBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step)
+    );
+    const notePromises = Array.from(allIds).map(id =>
+      deleteNotesBasedOnWorkOrderWorkflowId(id, notesTagsTypes.work_order_step, sono)
+    );
+
+    await Promise.all([...attachmentPromises, ...notePromises]).catch(() => {});
+
+    // Now delete steps and related records
+    const stepPromises = Array.from(allIds).map(id =>
+      Promise.all([
+        deleteWorkOrderStepsBasedOnWorkOrderWorkflowId(id),
+        deleteWorkorderWorkflowBasedOnId(id, 0, false, sono),
+        deleteWorkorderWorkflowBasedOnIdTag(id),
+        deleteRecentViewOnWorkorderWFById(id),
+      ])
+    );
+
+    await Promise.all(stepPromises).catch(() => {});
+    await wostepsPromise;
+
+    const attachmentsList = await getWorkOrderAttachments(sono);
+    setWorkorderAttachments(attachmentsList);
+    return [...allIds];
   };
 
-  const updateReqStatusForYesOrNo = (stepItem) => {
-    if (!isConnected) return;
+  const updateReqStatusForYesOrNo = async (stepItem) => {
+    if (!isConnected) { return; }
+  const uuidNo = await generateUuiduuidv4();
     return UpdateWorkorderstep({
       workorder_step_id: MathTruncHandler(stepItem?.workorder_step_id),
       workorder_id: MathTruncHandler(sono),
       workorder_workflow_id: MathTruncHandler(stepItem?.work_order_workflow_id),
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
+      uuid_id: uuidNo,
     });
   };
 
@@ -146,6 +266,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         await updateLocalDbWorkOrderStep(stepToUpdate?.workorder_step_id, '', response?.data?.choice_result);
         await bulkUpdateUsers(response?.updated_workflows);
         const result = await insertWorkflowData(response?.workflow_response, response?.workflow_response[0]?.Steps);
+        const nestedSteps = (response?.steps || [])
+          .map(s => s?.steps_inserted?.[0])
+          .filter(s => s?.work_order_workflow_step_id && s?.workflow_step_id);
+        if (nestedSteps.length > 0) {
+          await insertNestedWOSteps(nestedSteps);
+        }
+
         return { updatedWorkflows: response?.updated_workflows, newWFData: result?.results };
       }
     } catch (err) {
@@ -170,33 +297,114 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
     }
 
+
+    let matchedChoice = null;
     if (updateReqStatus?.success === true) {
-      const matchedChoice = (updateReqStatus?.data?.choice_attribute || [])
-        .find(c => c.workflow_step_choice_id === choiceId);
-      await completeStepLevel({
-        ...choiceStepItem,
-        image_required: matchedChoice?.image_required ?? item?.image_required,
-        note_required: matchedChoice?.note_required ?? item?.note_required,
-        automation_work_flow_ids: updateReqStatus?.data?.choice_result?.work_order_workflow_ids,
-        automation_workflows_name: updateReqStatus?.data?.choice_result?.workflows_name,
+      matchedChoice = (updateReqStatus?.data?.choice_attribute || []).find(c => c.workflow_step_choice_id === choiceId);
+      const wfNames = updateReqStatus?.data?.choice_result?.workflows_name;
+      useWorkflowUIStore.getState().updateRadioModal({
+        workFlowAdding: Array.isArray(wfNames) ? wfNames.join(', ') : (wfNames || ''),
       });
-      useWorkflowUIStore.getState().updateRadioModal({ workFlowAdding: updateReqStatus?.data?.choice_result?.workflows_name });
     }
 
-    await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo);
+    const oldWostepsids = item.wostepsids || [];
+
+    const { stepsById: preDeleteStepsById } = useWorkflowDataStore.getState();
+    const equipWfIdsToClear = new Set();
+    for (const stepId of oldWostepsids) {
+      const step = preDeleteStepsById[stepId] || preDeleteStepsById[Number(stepId)];
+      if (!step) { continue; }
+      if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
+        const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
+        const pWfId   = MathTruncStringHandler(step.parent_work_order_workflow_id);
+        equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
+      }
+    }
+
+    // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
+    const removeIds = await deleteOldWorkflows(item.automation_work_flow_ids || [], uuidNo, item.wostepsids || []);
 
     const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
     const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
-    const removeIds = item.automation_work_flow_ids || [];
 
-    if (newWorkflowIds.length > 0 || removeIds.length > 0) {
+    const hadWostepsDeletions = oldWostepsids.length > 0;
+    if (newWorkflowIds.length > 0 || removeIds.length > 0 || hadWostepsDeletions) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
         workflow: true,
-        ...(removeIds.length > 0 && { attachment: true }),
+        ...((removeIds.length > 0 || hadWostepsDeletions) && { attachment: true }),
       });
     }
 
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+    for (const wfId of equipWfIdsToClear) {
+      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []); 
+      await clearWorkflowEquipmentId(wfId);
+    }
+
+    // Normalise the id (iOS SQLite returns floats like "60813.0"); otherwise the
+    // String() comparison against topLevelIds below misses and rootIsTopLevel is
+    // wrongly false, mis-classifying the top-level WF as a child → duplicate steps.
+    const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
+
+    // Stamp response_workflow_id on every newly-inserted automation child WF so that
+    // AddWorkFlowPage's getRecursiveWorkflowsToDelete can locate them after re-login.
+    if (newWorkflowIds.length > 0) {
+      await Promise.all(
+        newWorkflowIds
+          .filter(Boolean)
+          .map(childId => updateWorkflowResponseId(childId, rootWfId))
+      );
+    }
+
+    // Determine whether rootWfId is a top-level WF or a child-only (automation) WF.
+    // Automation WFs live only in workflowsById, NOT in workflows[]. If we put them
+    // in newWorkflowIds, batchUpdateWorkflows would push them into draft.workflows[]
+    // and they would appear as duplicate top-level sections.
+    const topLevelIds = new Set(
+      useWorkflowDataStore.getState().workflows.map(w => String(w.work_order_workflow_id))
+    );
+    const rootIsTopLevel = topLevelIds.has(String(rootWfId));
+
+    await batchUpdateWorkflows({
+      sono,
+      newWorkflowIds: rootIsTopLevel ? [rootWfId] : [],
+      childWorkflowIds: rootIsTopLevel ? newWorkflowIds : [rootWfId, ...newWorkflowIds],
+      preNotesEdit: {},
+      combinedLineData: [],
+      removeIds,
+      assignmentId,
+    });
+
+    // After the re-fetch has loaded the new wostepsids, remove only the step IDs that are
+    // no longer referenced by the parent step — avoids a blank flash if we removed before re-fetch.
+    const updatedParent = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
+    const newWostepsids = new Set((updatedParent?.wostepsids || []).map(String));
+    const staleIds = oldWostepsids.filter(id => !newWostepsids.has(String(id)));
+    if (staleIds.length > 0) {
+      useWorkflowDataStore.getState().removeStepsByIds(staleIds);
+    }
+
+    // Collect added step names for the done modal
+    const { stepsById: freshStepsById } = useWorkflowDataStore.getState();
+    const addedStepNames = [...newWostepsids]
+      .map(id => {
+        const s = freshStepsById[id] || freshStepsById[Number(id)];
+        return s?.name || s?.step_name || null;
+      })
+      .filter(Boolean);
+    if (addedStepNames.length > 0) {
+      useWorkflowUIStore.getState().updateRadioModal({ addedSteps: addedStepNames });
+    }
+
+    if (updateReqStatus?.success === true) {
+      const freshStep = useWorkflowDataStore.getState().stepsById[choiceStepItem.workorder_step_id];
+      await completeStepLevel({
+        ...(freshStep || choiceStepItem),
+        ...(matchedChoice && {
+          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
+        }),
+      });
+    }
   };
 
   // ─── Offline path (or online with no automation) ─────────────────────────────
@@ -204,11 +412,12 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   const handleOfflineConfirmation = async (obj, item, getResponseWorkflowData, uuidNo) => {
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
     const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
+    const hasWostepsids = item.wostepsids?.length > 0;
 
-    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf);
+    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf || hasWostepsids);
 
     // No automation to process — addinputFunction already handled the step update
-    if (!(hasAutomation || hasResponseWf) || !choiceStepItem) return;
+    if (!(hasAutomation || hasResponseWf || hasWostepsids) || !choiceStepItem) { return; }
 
     useWorkflowUIStore.getState().updateRadioModal({
       isOpen: true, isLoading: true, workFlowAdding: '',
@@ -224,7 +433,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       uuid_id: uuidNo,
     });
     const removeIds = item.automation_work_flow_ids || [];
-    await deleteOldWorkflows(removeIds, uuidNo);
+    await deleteOldWorkflows(removeIds, uuidNo, item.wostepsids || []);
 
     const responseWorkflowIds = getResponseWorkflowData?.[0]?.response_workflow_id?.[0]?.reference_ids || [];
     const newWorkflowIds = [];
@@ -272,6 +481,11 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       work_order_workflow_ids: newWorkflowIds,
       workflows_name: workflowNames,
     });
+    // Remove stale wostepsids that belong to the old choice
+    if (hasWostepsids) {
+      useWorkflowDataStore.getState().removeStepsByIds(item.wostepsids);
+    }
+
     await completeStepLevel({
       ...choiceStepItem,
       automation_work_flow_ids: newWorkflowIds,
@@ -287,8 +501,9 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       const uuidNo = await generateUuiduuidv4();
       const hasAutomation = item.automation_work_flow_ids?.length > 0;
       const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
+      const hasWostepsids = item.wostepsids?.length > 0;
 
-      if (isConnected && (hasAutomation || hasResponseWf)) {
+      if (isConnected && (hasAutomation || hasResponseWf || hasWostepsids)) {
         await handleOnlineConfirmation(obj, item, uuidNo);
       } else {
         await handleOfflineConfirmation(obj, item, getResponseWorkflowData, uuidNo);
@@ -298,21 +513,41 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
   };
   
+  const handleRadioButtonPress = async (obj, item) => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => handleChangeRadioEventsInAutomation(obj, item),
+    });
+  };
+
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     Keyboard.dismiss();
     const currentChoiceId = obj.choice_id;
+    const previousChoiceId = selectedYesNoChoiceId;
     const getResponseWorkflowData = await getResponseWorkflow(currentChoiceId);
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
+    const hasWostepsids = item.wostepsids?.length > 0;
 
-    if (hasAutomation) {
+    if (hasAutomation || hasWostepsids) {
+      const { stepsById: currentStepsById } = useWorkflowDataStore.getState();
+      const removedStepNames = (item.wostepsids || [])
+        .map(id => {
+          const s = currentStepsById[id] || currentStepsById[Number(id)];
+          return s?.name || s?.step_name || null;
+        })
+        .filter(Boolean);
+
       openRadioModalConfirm({
         selectedResponse: item.step_choice.find(s => s.choice_id === currentChoiceId)?.response,
-        removedWorkflows: item.automation_workflows_name.join(', '),
+        removedWorkflows: hasAutomation ? item.automation_workflows_name.join(', ') : '',
+        removedSteps: removedStepNames,
         onProceed: () => {
           setSelectedYesNoChoiceId(currentChoiceId);
           handleRadioEventsOnModalConfirmation(obj, item, getResponseWorkflowData);
         },
-        onCancel: () => setSelectedYesNoChoiceId(null),
+        onCancel: () => setSelectedYesNoChoiceId(previousChoiceId),
       });
     } else {
       setSelectedYesNoChoiceId(currentChoiceId);
@@ -333,7 +568,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
           disabled={statusData?.complete_status == 1}
-          onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+          onPress={() => handleRadioButtonPress(obj, item)}
           testID={`dropdown_button_${String(obj.choice_id)}`}
           accessible={true}
           accessibilityLabel={`dropdown_button_${String(obj.choice_id)}`}
@@ -372,7 +607,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         .map((obj, i) => (
           <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
-            onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            onPress={() => handleRadioButtonPress(obj, item)}
             disabled={statusData?.complete_status == 1}
             testID={`yesorno_button_${String(obj.choice_id)}`}
             accessible={true}

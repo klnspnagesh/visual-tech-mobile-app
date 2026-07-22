@@ -20,7 +20,7 @@ const WorkFlowSteps = React.memo(
     navigation,
     route,
     sono,
-    assignmentId
+    assignmentId,
   }) => {
     const step = useWorkflowDataStore(
       useCallback(
@@ -90,7 +90,8 @@ const WorkFlowSteps = React.memo(
             {...{
               navigation,
               route,
-              sono
+              sono,
+              assignmentId
             }}
           />
         );

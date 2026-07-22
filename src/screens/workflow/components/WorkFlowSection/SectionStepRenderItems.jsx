@@ -13,7 +13,7 @@ const RecursiveStep = React.memo(
     route,
     sono,
     assignmentId,
-    jobStatus
+    jobStatus,
   }) => {
     const hasChildren = node.children?.length > 0;
     const expanded = useWorkflowUIStore(state => state.expandedSteps[node.id]);

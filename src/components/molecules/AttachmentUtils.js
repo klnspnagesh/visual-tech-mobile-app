@@ -2,7 +2,21 @@
 import RNFS from 'react-native-fs';
 import { Platform } from 'react-native';
 import { getFileCategory } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
-import { DOCUMENT_TYPES, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { DOCUMENT_TYPES, PDF, PDFCOMVIEW, PDF_TYPES, PICK_MEDIA, SIGNATURE, SMALLAUDIO, SMALLIMAGE, SMALLVIDEO, TEXT_TYPES, XML_TYPES } from "../../utils/constants";
+import { SubNavigation } from "../../navigation/SubNavigation";
+import Colors from '../../utils/Colors';
+import { alignProps } from '../../utils/Values';
+
+export const attachmentScreenBase = {
+  mainView: { flex: 1, backgroundColor: Colors.INWHITE },
+  bottomLine: { height: 10 },
+  bottomLineTop: { marginBottom: 80 },
+  onLine: { alignSelf: alignProps.ITEMSCENTER, marginRight: 10 },
+  icon: { marginTop: 2, marginLeft: 4 },
+  collapseView: { marginTop: 5 },
+  innerView: { marginTop: 8 },
+  secondView: { marginTop: 12 },
+};
 
 const _resolveUri = (item) => {
   // 1. Thumbnail FIRST
@@ -62,6 +76,19 @@ export const fileTypeMapping = {
     [PICK_MEDIA.OCTETSTREAM]: require('../../assets/Images/Notes.png'),
     [PICK_MEDIA.XMLFILES]: require('../../assets/Images/Notes.png'),
      default: require('../../assets/Images/Notes.png'),
+};
+
+export const openPdfAttachment = (navigation, data, workorder = '') => {
+  try {
+    if (!data?.file_type?.includes(PDF)) return;
+    const fileName = data?.attachment_name || data?.filename || data?.file_name || '';
+    const filePath = data?.original_file_path || data?.original_path_url || '';
+    SubNavigation({
+      to: PDFCOMVIEW,
+      navigation,
+      params: { fileName, filePath, workorder, action: 'view' },
+    });
+  } catch (err) {}
 };
 
 export const filterAttachmentsByType = (attachments, type) => {

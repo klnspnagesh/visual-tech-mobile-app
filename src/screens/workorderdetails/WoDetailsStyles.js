@@ -635,9 +635,8 @@ descriptionTxt: fontSize => ({
     fontStyle: FontWeight.NORMAL,
     letterSpacing: LettersSpacing.EMSMALLWide,
     color: Colors.details,
-    // marginLeft: 5,
-    margin:4,
-    width: (WINDOWWIDTH * 90) / 100,
+    margin: 4,
+    flex: 1,
   }),
   NotesDetailItemTextView: (fontSize, orientation) => ({
     fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
@@ -670,7 +669,7 @@ descriptionTxt: fontSize => ({
     justifyContent: JustifyContentProps.SPACEBETWEEN,
     marginLeft: 2,
   },
-  NotesDetailMainView: {},
+  NotesDetailMainView: { flex: 1 },
   imageLeft: { marginLeft: 4 },
   apiImage: { flex: 1, flexDirection: FlexProps.DIRECTIONROW },
   reqDatesTxt: fontSize => ({

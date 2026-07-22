@@ -36,7 +36,6 @@ import Strings from '../../utils/Strings';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { extractNoteDescription } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import {
-  checkNoteMatchesWoColumn,
   deleteNoteAsync,
   deleteNoteOffline,
   UpdateForDeleteNote,
@@ -51,7 +50,6 @@ const WorkflowNoteItem = ({
   params,
   action,
   refresh,
-  lock,
   id,
   when,
   isDetailsNotes,
@@ -120,11 +118,6 @@ const WorkflowNoteItem = ({
   };
 
   const handleNotePress = async () => {
-    // const matchResult = await checkNoteMatchesWoColumn(item, sono);
-    // if (matchResult?.applicable && !matchResult?.matches) {
-    //   setShowMessageModal(true);
-    //   return;
-    // }
     openEditNoteModal();
   };
 
@@ -199,7 +192,7 @@ const WorkflowNoteItem = ({
                     numberOfLines={1}>
                     {item?.title ? item.title : techname}
                   </Text>
-                  <Text style={styles.itemYou(fontSize)}>
+                  <Text style={styles.itemYou}>
                     {+item?.owner === +id}
                   </Text>
                 </View>
@@ -335,7 +328,7 @@ const WorkflowNoteItem = ({
 };
 const styles = StyleSheet.create({
   custContentView: { paddingHorizontal:2 },
-  itemYou: fontSize => ({ marginLeft: 7 }),
+  itemYou: { marginLeft: 7 },
   itemTitle: { flexDirection: FlexProps.DIRECTIONROW },
   SelectedNote: {
     flex: 1,

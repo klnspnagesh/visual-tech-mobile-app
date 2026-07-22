@@ -1,4 +1,4 @@
-﻿import React, {useCallback, useEffect, useRef, useState } from 'react';
+import React, {useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -479,17 +479,11 @@ const showCustomerDetailsHandle = useCallback((newStatus) => {
  
 const renderNameView = useCallback(
   (item) => {
-    const containerWidth =
-      orientation === Varaitions.LANDSCAPE
-        ? WINDOWWIDTH
-        : WINDOWWIDTH * 70/100;
-        
- 
     return (
-      <View style={[styles.nameView, { width: containerWidth}]}>
+      <View style={[styles.nameView, { width: '100%' }]}>
      <View style={styles.nameSubView}>
   <Text
-    numberOfLines={orientation === Varaitions.LANDSCAPE ? undefined : 1}
+    numberOfLines={1}
     ellipsizeMode="tail"
     style={styles.title1(fontSize, orientation)}
   >
@@ -638,6 +632,7 @@ const closeSyncErrorModal = () => {
                 key={index}
                 disabled={isEquipmentOrSettings}
                 onPress={() => handleItemPress(item)}
+                style={{ width: '100%' }}
               >
                 {content}
               </Pressable>
@@ -776,6 +771,7 @@ title2: (fontSize) => ({
   backButtonView: {
     alignSelf:'center',
     justifyContent:'center',
+    padding:4,
     // paddingHorizontal:scale(4),
   },
 

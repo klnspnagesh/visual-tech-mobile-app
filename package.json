@@ -12,7 +12,7 @@
     "release": "cd android && gradlew assembleRelease"
   },
   "dependencies": {
-    "@compdfkit_pdf_sdk/react_native": "^2.6.8",
+    "@compdfkit_pdf_sdk/react_native": "^2.6.9",
     "@d11/react-native-fast-image": "^8.13.0",
     "@kesha-antonov/react-native-background-downloader": "^4.5.5",
     "@react-native-async-storage/async-storage": "^2.1.0",
@@ -42,7 +42,7 @@
     "pdf-lib": "^1.17.1",
     "react": "19.0.0",
     "react-native": "0.79.3",
-    "react-native-blob-util": "^0.24.7",
+    "react-native-blob-util": "0.24.7",
     "react-native-compressor": "^1.18.1",
     "react-native-confirmation-code-field": "^7.4.0",
     "react-native-device-info": "^14.0.1",

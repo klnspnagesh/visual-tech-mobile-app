@@ -20,8 +20,11 @@ export const itemValidation = (item, valid_email, valid_phoneNumber, validMaxMin
       const errors = [];
       let Equipments = [];
       if(item.type === EquipmentWorkFlows_Values.Create_Equipment){
+          const workflowId = MathTruncHandler(item.work_order_workflow_id);
+          const parentWorkflowId = MathTruncHandler(item.parent_work_order_workflow_id);
+          const effectiveWoWfId = workflowId == 0 ? parentWorkflowId : workflowId;
         const workflowsById = useWorkflowDataStore.getState().workflowsById;
-        Equipments = workflowsById[MathTruncHandler(item.work_order_workflow_id)]?.Equipments || [];
+        Equipments = workflowsById[effectiveWoWfId]?.Equipments || [];
       }
       // ✅ Update requirements based on choice
       const choiceId = item?.choice_result;

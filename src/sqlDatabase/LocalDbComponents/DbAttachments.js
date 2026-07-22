@@ -18,7 +18,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../../components/MathT
 import { getAttachCountBasedOnReferenceId, getSteptypeBasedOnReferenceId } from './DbWorkFlows';
 import { generateUuidGlobal } from '../../services/Uuid';
 import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
-import { deleteAttachmentRecord, getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
+import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { getToken } from '../../store/globalStore';
 

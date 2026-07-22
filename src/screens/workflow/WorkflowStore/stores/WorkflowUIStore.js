@@ -8,6 +8,8 @@ const useWorkflowUIStore = create(set => ({
   expandedSteps: {},
   collapsedSections: {},
 
+  remainingByWorkflowId: {},
+
   attachNoteModal: {
     visible: false,
     type: null,
@@ -40,6 +42,9 @@ const useWorkflowUIStore = create(set => ({
     workFlowAdding: '',
     selectedResponse: '',
     removedWorkflows: '',
+    removedSteps: [],
+    addedWorkflows: '',
+    addedSteps: [],
     onProceed: null,
     onCancel: null,
   },
@@ -91,6 +96,13 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   setCollapsedSections: (obj) => set({ collapsedSections: obj }),
+
+  setRemainingTree: (wfId, nodes) =>
+    set(state => ({
+      remainingByWorkflowId: { ...state.remainingByWorkflowId, [String(wfId)]: nodes },
+    })),
+
+  clearRemainingTrees: () => set({ remainingByWorkflowId: {} }),
 
   // Attach picker — stores active step + callbacks
   openAttachNoteModal: (type, woStepId, stepData) =>
@@ -153,7 +165,7 @@ const useWorkflowUIStore = create(set => ({
     }),
 
   // Radio modal actions
-  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, onProceed, onCancel }) =>
+  openRadioModalConfirm: ({ selectedResponse, removedWorkflows, removedSteps = [], addedWorkflows = '', onProceed, onCancel }) =>
     set({
       radioModal: {
         isOpen: true,
@@ -163,6 +175,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse,
         removedWorkflows,
+        removedSteps,
+        addedWorkflows,
+        addedSteps: [],
         onProceed,
         onCancel,
       },
@@ -181,6 +196,9 @@ const useWorkflowUIStore = create(set => ({
         workFlowAdding: '',
         selectedResponse: '',
         removedWorkflows: '',
+        removedSteps: [],
+        addedWorkflows: '',
+        addedSteps: [],
         onProceed: null,
         onCancel: null,
       },
@@ -193,6 +211,7 @@ const useWorkflowUIStore = create(set => ({
       initialLoading: Platform.OS === 'ios' ? false : true,
       expandedSteps: {},
       collapsedSections: {},
+      remainingByWorkflowId: {},
       attachNoteModal:  { visible: false, type: null, woStepId: null },
       activeStepData:   null,
       cameraModal:      { visible: false, stepId: null },
@@ -203,8 +222,8 @@ const useWorkflowUIStore = create(set => ({
       noteStepCallbacks: {},
       radioModal: {
         isOpen: false, phase: null, isLoading: false, isAddOrRemoveText: false,
-        workFlowAdding: '', selectedResponse: '', removedWorkflows: '',
-        onProceed: null, onCancel: null,
+        workFlowAdding: '', selectedResponse: '', removedWorkflows: '', removedSteps: [],
+        addedWorkflows: '', addedSteps: [], onProceed: null, onCancel: null,
       },
     }),
 }));

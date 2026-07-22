@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     //   orientation === Varaitions.LANDSCAPE
     //     ? (WINDOWHEIGHT * 17) / 100
     //     : (WINDOWWIDTH * 35) / 100,
-    width: (WINDOWWIDTH * 82) / 100,
+    // width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
   }),
   centeredView: {

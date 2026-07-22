@@ -81,17 +81,18 @@ const RenderNoteComponent = ({ item, route, sono, completeStepLevel }) => {
     const matchedChoice = stepUpdate?.step_choice.find(
       choiceObj => choiceObj.choice_id === choiceId,
     );
+    const resolvedNoteRequired = stepUpdate?.note_required || (matchedChoice?.note_required ?? stepUpdate?.note_required);
 
     const yesNoReqStatus =
       (stepUpdate?.type === ContentTypes.YESNO || stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
-        ? matchedChoice?.note_required ?? stepUpdate?.note_required
+        ? resolvedNoteRequired
         : stepUpdate.note_required === true;
 
     if (yesNoReqStatus) {
       const updatedItem = {
         ...stepUpdate,
         step_complete: 0,
-        note_required: matchedChoice?.note_required ?? stepUpdate?.note_required,
+        note_required: resolvedNoteRequired,
       };
       await updateStepComplete(updatedItem?.workorder_step_id, true);
       await completeStepLevel(updatedItem);

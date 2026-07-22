@@ -83,6 +83,8 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
         item={item}
+        sono={sono}
+        assignmentId={assignmentId}
         IconComponent={SignatureIcon}
         iconSize={30}
         handleCheckbox={handleCheckbox}

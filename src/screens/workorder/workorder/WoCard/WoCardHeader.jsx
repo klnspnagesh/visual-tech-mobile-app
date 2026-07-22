@@ -32,8 +32,12 @@ const WoCardHeader = ({
   const iconSizeValue = increaseIconSize(24, iconSize);
     const headerNumber = (!interfaceNumber || interfaceNumber == '0') ? sono : interfaceNumber;
   const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
-  const [MemoryBoardPreview, setMemoryBoardPreview] = React.useState(false);
-  const [selectedItem, setSelectedItem] = React.useState(null);
+  // Persist the preview-open flag in the store (keyed by assignId) rather than in
+  // local state. On phones, rotating portrait<->landscape can make the FlatList
+  // remount this cell, which would reset local state and close the modal. A
+  // store-backed flag survives the remount. `selectedItem` is derived from the
+  // `item` prop (re-supplied on remount) so it needs no separate state.
+  const MemoryBoardPreview = useWorkOrderListStore(state => !!state.workOrdersById[assignId]?.memoryPreviewOpen);
   const isRecentViewExist = useWorkOrderListStore(state => state.workOrdersById[assignId]?.isRecentViewExist);
   const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
 
@@ -92,10 +96,7 @@ const WoCardHeader = ({
             accessible={true}
             accessibilityLabel={work_order_test_ids.work_order_memory_board_preview}
               hitSlop={{top: 5, bottom: 5, left: 10, right: 5}}              
-              onPress={() => {
-                setMemoryBoardPreview(!MemoryBoardPreview);
-                setSelectedItem({ ...item, type: 'WORKORDER' });
-              }}
+              onPress={() => updateWorkOrderField(assignId, 'memoryPreviewOpen', true)}
               >
               <BlueMemoryBoardIcon
                 width={iconSizeValue}
@@ -132,11 +133,11 @@ const WoCardHeader = ({
       )}
       {MemoryBoardPreview && (
         <MemoryBoardModalPreview
-          ModalVisible={() => setMemoryBoardPreview(false)}
+          ModalVisible={() => updateWorkOrderField(assignId, 'memoryPreviewOpen', false)}
           handleModal={MemoryBoardPreview}
           navigation={navigation}
           assignmentId={assignId}
-          preview={selectedItem}
+          preview={{ ...item, type: 'WORKORDER' }}
           removeItem={removeMemoryItem}
           mBoardProps={{
             sono: sono,

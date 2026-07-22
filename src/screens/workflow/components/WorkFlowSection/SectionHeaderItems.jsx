@@ -11,18 +11,16 @@ import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import DeleteTagModal from '../../../workorder/modals/tagdeletemodal/DeleteTagModal';
 import ColorModal from '../../../workorderdetails/ColorModal';
-import { deleteWfEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
+import { deleteWfEquipFun, uncheckCreateEquipmentStep } from '../../../equipment/workflows/workflowEquipUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import SectionHeaderMainRow from './WFHeader/SectionHeaderMainRow';
-import { getSpecificWfStepByStepId } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import DynamicTagRow from '../../../../components/DynamicTagRow';
 import Workorderstyles from '../../../workorder/workorder/WorkorderStyles';
 import { HandleModeChange } from '../../../../utils/OrientationChange';
 import { isTablet } from 'react-native-device-info';
-import { fetchIsStartedbyRefId } from '../../../../services/StatusChangeService';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { scale } from '../../../../utils/Responsive';
 import Colors from '../../../../utils/Colors';
@@ -150,31 +148,10 @@ const compactEquipmentMeta = [
 
     const equipmentUpdate = useCallback(
     async (equipId, woWfId, workflowSteps) => {
-        if (!Array.isArray(workflowSteps) || workflowSteps.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, sono);
-            return;
-        }
-
-        const stepObjects = await workflowSteps.reduce(async (acc, step) => {
-            const stepData = await getSpecificWfStepByStepId(sono, woWfId, step?.work_order_workflow_step_id)
-            if (stepData) {
-                acc.push({ ...stepData, step_complete: 0 });
-            }
-            return acc;
-        }, []);
-        if (stepObjects.length === 0) {
-            await deleteWfEquipFun(equipId, woWfId, sono);
-            return;
-        } else {
-            await deleteWfEquipFun(equipId, woWfId, sono);
-        }
-        await Promise.all(
-            stepObjects.map(step =>
-                completeStepLevel(step, true)
-            )
-        );
+        deleteWfEquipFun(equipId, woWfId, sono);
+        await uncheckCreateEquipmentStep(woWfId, sono, assignmentId, workflowSteps);
     },
-    [completeStepLevel, sono]
+    [sono, assignmentId]
 );
 
 

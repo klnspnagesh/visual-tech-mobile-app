@@ -14,6 +14,7 @@ import DiscardIcon from '../../../assets/Images/Refresh.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { increaseIconSize } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import { parts_cancel_discard_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const PartsCancelDiscardModal = ({
     visible,
@@ -41,14 +42,19 @@ const PartsCancelDiscardModal = ({
                         <Text style={styles.title}>
                             Discard Changes
                         </Text>
-                        <Pressable onPress={onCancel}>
+                        <Pressable
+                            testID={parts_cancel_discard_modal_test_ids.close_button}
+                            accessible={true}
+                            accessibilityLabel={parts_cancel_discard_modal_test_ids.close_button}
+                            onPress={onCancel}
+                        >
                             <CloseIcon width={btnSizeValue} height={btnSizeValue} />
                         </Pressable>
                        
                     </View>
 
                     {/* Message */}
-                    <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                    <View style={styles.messageContainer}>
                         <Text style={styles.message}>
                             Do you want to discard the changes you've made?
                         </Text>
@@ -58,6 +64,7 @@ const PartsCancelDiscardModal = ({
                     {/* Footer Buttons */}
                     <View style={styles.footer}>
                         <DynamicButton
+                            testID={parts_cancel_discard_modal_test_ids.cancel_button}
                             title={'Cancel'}
                             Icon={CloseMainIcon}
                             btnSizeValue={btnSizeValue}
@@ -65,6 +72,7 @@ const PartsCancelDiscardModal = ({
                         />
 
                         <DynamicButton
+                            testID={parts_cancel_discard_modal_test_ids.discard_button}
                             title="Discard Changes"
                             Icon={DiscardIcon}
                             btnSizeValue={btnSizeValue}
@@ -105,6 +113,11 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: 'black',
         flex: 1,
+    },
+
+    messageContainer: {
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 
     message: {

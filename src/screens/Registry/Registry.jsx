@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Pressable,
   ActivityIndicator,
+  BackHandler,
 } from 'react-native';
 import { alignProps, FlexProps, FontsFamily, increaseIconSize, JustifyContentProps, RegistryCategories } from '../../utils/Values';
 import CartIcon from '../../assets/Images/CartFilled.svg';
@@ -23,6 +24,7 @@ import {useIsFocused } from '@react-navigation/native';
 import { notesTagsTypes, partsCostMethod, PARTSSCREEN } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
+import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
@@ -48,6 +50,7 @@ const Registry = ({ navigation, route }) => {
   const [saveLoading, setSaveLoading] = useState(false)
   const [disableSave, setDisableSave] = useState(false);
   const [hideSaveIcon, setHideSaveIcon] = useState(false)
+  const [navWarningModalVisible, setNavWarningModalVisible] = useState(false);
   const viewMode = partsViewMode;
   const setViewMode = setPartsViewMode;
 
@@ -59,6 +62,7 @@ const Registry = ({ navigation, route }) => {
 
   const showRegistryCollapseHandleRef = useRef(showRegistryCollapseHandle);
   showRegistryCollapseHandleRef.current = showRegistryCollapseHandle;
+  const navWarningDiscardRef = useRef(null);
 
   useEffect(() => {
     const showInst = EventRegister.addEventListener(
@@ -70,6 +74,14 @@ const Registry = ({ navigation, route }) => {
     return () => {
       EventRegister.removeEventListener(showInst);
     };
+  }, []);
+
+  useEffect(() => {
+    const sub = EventRegister.addEventListener('REGISTRY_SHOW_ADD_MODAL', () => {
+      navWarningDiscardRef.current = () => navigation.goBack();
+      setNavWarningModalVisible(true);
+    });
+    return () => EventRegister.removeEventListener(sub);
   }, []);
 
 
@@ -88,7 +100,12 @@ const Registry = ({ navigation, route }) => {
   };
 
   const handleNavigation = (selectedType) => {
-    setAddCartModal(false)
+    setAddCartModal(false);
+    if (hideSaveIcon) {
+      navWarningDiscardRef.current = () => SubNavigation({ to: selectedType, params: route?.params, navigation });
+      setNavWarningModalVisible(true);
+      return;
+    }
     SubNavigation({
       to: selectedType,
       params: route?.params,
@@ -97,8 +114,12 @@ const Registry = ({ navigation, route }) => {
   }
 
   const toggleAddCartModal = () => {
-    // setAddCartModal(prev => !prev);
-     SubNavigation({
+    if (hideSaveIcon) {
+      navWarningDiscardRef.current = () => SubNavigation({ to: PARTSSCREEN, params: route?.params, navigation });
+      setNavWarningModalVisible(true);
+      return;
+    }
+    SubNavigation({
       to: PARTSSCREEN,
       params: route?.params,
       navigation: navigation,
@@ -254,7 +275,7 @@ const handleSerialPartdata = (lineItemId, item) => {
           const entry = { SerialNo: serialItem.serialNo, matched: true };
           checked_serialnumbers.push(entry);
         } else {
-          const entry = { SerialNo: serialItem.serialNo, matched: false };;
+          const entry = { SerialNo: serialItem.serialNo, matched: false };
           unchecked_serialnumbers.push(entry);
         }
       }
@@ -263,7 +284,12 @@ const handleSerialPartdata = (lineItemId, item) => {
     // Include user-toggled serials
     Object.entries(RegistrypartSerialChecksApiData?.[lineItemId] || {}).forEach(([serialNo, value]) => {
       const isChecked = value?.isChecked === 1 || value?.isChecked === true;
-      const entry = { SerialNo: serialNo, matched: isChecked };
+
+      const serialItem = (result?.data || []).find(s => s.serialNo === serialNo);
+      const costEntry = (item.costMethod === "7" && value?.cost !== undefined)
+        ? { Cost: Number(value.cost) - Number(serialItem?.edit_cost ?? 0) }
+        : {};
+      const entry = { SerialNo: serialNo, matched: isChecked, ...costEntry };
     if (isChecked) {
       checked_serialnumbers.push(entry);
     } else {
@@ -281,7 +307,7 @@ const handleSerialPartdata = (lineItemId, item) => {
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
-      <Pressable
+      <Pressable 
         testID={registry_test_ids.registry_list}
         accessible={true}
         accessibilityLabel={registry_test_ids.registry_list}
@@ -317,38 +343,57 @@ useEffect(()=>{
   setHideSaveIcon(hasChanges)
 }, [RegistrycartCounter])
 
+useEffect(() => {
+  if (!hideSaveIcon || !isFocused) return;
+  const handler = BackHandler.addEventListener('hardwareBackPress', () => {
+    navWarningDiscardRef.current = () => navigation.goBack();
+    setNavWarningModalVisible(true);
+    return true;
+  });
+  return () => handler.remove();
+}, [hideSaveIcon, isFocused]);
+
   return (
     <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
-      <Pressable style={styles.header}
+    <View style={styles.header}>
+      <Pressable
+        testID={registry_test_ids.registry_cart_header}
+        accessible={true}
+        accessibilityLabel={registry_test_ids.registry_cart_header}
+        style={styles.headerLeft}
         onPress={() => funExpand(RegistryCategories.CART)}>
-        <View style={styles.headerLeft}>
-          <Pressable style={styles.addButton}>
+        <View style={styles.addButton}>
             <CartIcon
               width={iconSizeValue}
               height={iconSizeValue}
             />
-          </Pressable>
+          </View>
           <Text style={styles.headerTitle}>
             Cart {totalPartsCount > 0 && `(${totalPartsCount})`}
           </Text>
-        </View>
+        </Pressable>
 
-       
-        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center' }}>
-
+        <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center'}}>
           {renderViewToggle()}
           {hideSaveIcon && (
             <Pressable
+              testID={registry_test_ids.registry_save}
+              accessible={true}
+              accessibilityLabel={registry_test_ids.registry_save}
               onPress={handleSave}>
               {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
             </Pressable>
           )}
           <Pressable
+            testID={registry_test_ids.registry_add_parts}
+            accessible={true}
+            accessibilityLabel={registry_test_ids.registry_add_parts}
+            style={styles.toggleBtn}
             onPress={toggleAddCartModal}>
             <PartsIcon width={26} height={26} />
           </Pressable>
         </View>
-      </Pressable>
+      </View>
          
         <CartList
         data={productData}
@@ -376,6 +421,18 @@ useEffect(()=>{
           multipleActions={false}
           primaryResponseButton={Strings.BTNPOSITIVE}
         />)}
+
+        {navWarningModalVisible && (
+          <PartsCancelDiscardModal
+            visible={navWarningModalVisible}
+            onCancel={() => setNavWarningModalVisible(false)}
+            onDiscard={() => {
+              setNavWarningModalVisible(false);
+              RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+              navWarningDiscardRef.current?.();
+            }}
+          />
+        )}
 
     </View>
   );

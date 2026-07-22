@@ -1,4 +1,4 @@
-﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager } from 'react-native'
+﻿import { View, Text, StyleSheet, Pressable, ActivityIndicator, Keyboard, InteractionManager, Modal } from 'react-native'
 import React,{useCallback, useState} from 'react'
 import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
@@ -21,6 +21,7 @@ import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
@@ -30,6 +31,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 
 
@@ -370,6 +372,15 @@ const closeSignatureModal = () => {
   setSelectedSignatureStep(null);
 };
 
+  const handleSignatureButtonPressWithGate = useCallback(async (step) => {
+    await gateStepAction({
+      specificStep: step,
+      sono,
+      assignmentId,
+      onProceed: () => handleSignatureButtonPress(step),
+    });
+  }, [sono, assignmentId]);
+
   const handleSignatureButtonPress = async (step) => {
     const isWorkflowSignature = step?.signature_attribute?.workflow;
     if (isWorkflowSignature) {
@@ -626,6 +637,15 @@ const getCachedSplitFields = async () => {
       }, []);
 
 
+  const handleViewFormPress = useCallback(async () => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => onFormSubmit([]),
+    });
+  }, [item, sono, assignmentId]);
+
   const ViewFormComponent = () => {
     if (loading) {
       return (
@@ -644,7 +664,7 @@ const getCachedSplitFields = async () => {
         <View>
           <Pressable
             disabled={statusData?.complete_status == 1}
-            onPress={() => onFormSubmit([])}>
+            onPress={() => handleViewFormPress()}>
             <View
               style={styles.viewFormBtnContainer}>
               <View
@@ -678,7 +698,11 @@ const getCachedSplitFields = async () => {
         <View>
           <Pressable
             disabled={statusData?.complete_status == 1 || loading}
-            onPress={() => handleSignatureButtonPress(item)}>
+            onPress={() => handleSignatureButtonPressWithGate(item)}
+            testID={workflows_test_ids.signature_for_the_step}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step}
+            >
             <View
               style={styles.signOffWorkflowContainer(loading)}>
               <View
@@ -727,6 +751,9 @@ const getCachedSplitFields = async () => {
           isLoading={isSignatureSaving}
           signatureType={item?.signature_attribute}
           />)}
+      {loading && (
+        <Modal visible={loading} transparent />                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+      )}
       </>
   )
 }

@@ -54,7 +54,13 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const [defaultCustomer, setDefaultCustomer] = useState(null);
   const [mapModalVisible, setMapModalVisible] = useState(false);
 
-  const { width, height } = useWindowDimensions();
+  const window = useWindowDimensions();
+  // Measure the modal's own container: on iOS the Modal is presented in its
+  // own view controller, so useWindowDimensions can report stale/portrait
+  // values in landscape. Fall back to the window until we have a measurement.
+  const [modalSize, setModalSize] = useState({ width: 0, height: 0 });
+  const width = modalSize.width || window.width;
+  const height = modalSize.height || window.height;
   const isLandscape = width > height;
 
   const iconSizeValue = useMemo(() => increaseIconSize(22, iconSize), [iconSize]);
@@ -226,7 +232,13 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     >
       <KeyboardAvoidingView
         style={styles.overlay}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'translate-with-padding'}
+        // iOS keeps the modal fixed and lets the ScrollView inset for the
+        // keyboard (automaticallyAdjustKeyboardInsets); Android keeps avoidance.
+        behavior={Platform.OS === 'ios' ? undefined : 'translate-with-padding'}
+        onLayout={({ nativeEvent }) => {
+          const { width: w, height: h } = nativeEvent.layout;
+          setModalSize(prev => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
+        }}
       >
         <SafeAreaView style={styles.safeArea}>
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -246,8 +258,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
               </View>
 
               <ScrollView
-                style={styles.scroll}
+                style={isLandscape && { maxHeight: height * (Platform.OS === 'ios' ? 0.45 : 0.55) }}
                 keyboardShouldPersistTaps="handled"
+                automaticallyAdjustKeyboardInsets
+                contentInsetAdjustmentBehavior="never"
               >
               <View style={[styles.body, isLandscape && styles.bodyLandscape]}>
 
@@ -342,7 +356,6 @@ const styles = StyleSheet.create({
   },
   centerWrapper: {
     width: '90%',
-    maxHeight: '100%',
     // maxWidth: 480,
   },
   centerWrapperLandscape: {
@@ -352,23 +365,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: Colors.white,
-    flexShrink: 1,
     elevation: 12,
     shadowColor: Colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 6,
   },
-  scroll: {
-    flexShrink: 1,
-    flexGrow: 0,
-  },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: scale(10),
-    paddingVertical: scale(6),
+    paddingVertical: scale(3),
   },
   headerLandscape: {
     paddingVertical: scale(3),
@@ -380,7 +388,6 @@ const styles = StyleSheet.create({
   }),
   body: {
     paddingHorizontal: scale(12),
-    paddingBottom: 16,
   },
   errorMsg: {
     color: Colors.red,
@@ -396,7 +403,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: scale(12),
-    paddingVertical: scale(10),
+    paddingTop: scale(6),
+    paddingBottom: scale(10),
     backgroundColor: Colors.white,
   },
 });
+ 

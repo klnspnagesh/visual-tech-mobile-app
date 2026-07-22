@@ -33,6 +33,7 @@ import {Dimensions} from 'react-native';
 import {FontsFamily} from '../../../../utils/Values';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale } from '../../../../utils/Responsive';
+import { gateStepAction } from '../../components/utils/CompletionUtils/wfCompleteEvaluation';
  
  
 export default function ViewFormIconButton({
@@ -189,6 +190,17 @@ const getCachedSplitFields = async () => {
     setVisible(true);
   });
 };
+
+
+  const handleViewForm = useCallback(async () => {
+    await gateStepAction({
+      specificStep: formItem[0]?.step,
+      sono,
+      assignmentId,
+      onProceed: () => openMenu(),
+    });
+  }, []);
+
  
   const closeMenu = () => setVisible(false);
  
@@ -249,7 +261,7 @@ const getCachedSplitFields = async () => {
  
       <Pressable
         ref={iconRef}
-        onPressIn={openMenu}
+        onPressIn={handleViewForm}
         disabled={loading}
         hitSlop={styles.hitSlopViewFormbtnStyle}
         style={styles.iconButton}>

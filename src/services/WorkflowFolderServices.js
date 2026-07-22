@@ -35,25 +35,3 @@ export const getWorkFlowFoldersAsync = async () => {
     return [];
   }
 };
-
-export const getWorkflowStepCountsAsync = (workflowIds) => {
-  if (!workflowIds?.length) return Promise.resolve({});
-  return new Promise((resolve) => {
-    const placeholders = workflowIds.map(() => '?').join(',');
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT workflow_id, COUNT(*) as count FROM workflow_step WHERE workflow_id IN (${placeholders}) GROUP BY workflow_id`,
-        workflowIds,
-        (_, result) => {
-          const counts = {};
-          for (let i = 0; i < result.rows.length; i++) {
-            const row = result.rows.item(i);
-            counts[row.workflow_id] = row.count;
-          }
-          resolve(counts);
-        },
-        () => resolve({}),
-      );
-    });
-  });
-};

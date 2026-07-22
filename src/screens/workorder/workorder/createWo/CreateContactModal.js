@@ -28,7 +28,6 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   CustomerContactAsyn,
-  getContactId,
 } from '../../../../services/CustomerService';
 import { WorkOrderUseContext } from './CreateWorkOrderContext/WorkOrderContext';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -83,6 +82,7 @@ import CustomTextInputField from '../../../../components/CustomTextInputField';
 import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
+import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
  
 
 const CreateContactModal = ({
@@ -300,7 +300,7 @@ const CreateContactModal = ({
         uuid: editData?.contact_id ? existed_uuid : uuidNo,
         reference_type: notesTagsTypes.contact,
         customer_id: editData?.customer_id ? editData.customer_id : `${cidNo}`,
-        contact_id: editData?.contact_id ? editData.contact_id : 0,
+        contact_id: editData?.contact_id ? MathTruncStringHandler(editData.contact_id) : 0,
         first_name: `${firstName}`,
         last_name: `${lastName}`,
         telephone: `${rawTelephone}`,
@@ -355,7 +355,6 @@ const CreateContactModal = ({
         } else {
           try {
             insertTransactionFromObject(transaction_object, null);
-            // const getmaxContactId = await getContactId();
             custdata.contact_id =
               custdata.contact_id || transaction_object?.client_id || 0;
             responseData = {

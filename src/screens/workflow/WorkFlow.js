@@ -259,6 +259,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     onReadOnlyPress
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
     const currentScrollY = useRef(0);
@@ -498,14 +499,14 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
       return sortedWorkflows.map((wf) => {
         const wfId = wf.work_order_workflow_id;
-        const tree = stepsByWorkflowId[wfId] || [];
+        const tree = remainingByWorkflowId[wfId] ?? stepsByWorkflowId[wfId] ?? [];
         return {
           title: wf.workflow_name || wf.work_order_label,
           data: collapsedSections[wfId] ? tree : [],
           wf
         };
       });
-    }, [workflows, stepsByWorkflowId, collapsedSections]);
+    }, [workflows, stepsByWorkflowId, remainingByWorkflowId, collapsedSections]);
 
     useEffect(() => {
       sectionHasItemsRef.current = processedWorkflows.reduce((acc, section) => {
@@ -809,6 +810,12 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
         ? Math.max(0, pinnedFullHeaderH - STICKY_COMPACT_H)
         : 0;
 
+    const sectionListContentStyle = useMemo(() => ({
+      flexGrow: workflows.length === 0 ? 1 : 0,
+      paddingTop: stickyTopCompensation,
+      paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1 : screenHeight * 0.27,
+    }), [workflows.length, stickyTopCompensation, screenHeight]);
+
     return (
       <>
       {compactStickyHeaderId && (
@@ -885,12 +892,7 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
             viewabilityConfig={viewabilityConfig}
             keyboardShouldPersistTaps='handled'
             style={WorkFlowStyles.mainView}
-            contentContainerStyle={{
-              flexGrow: workflows.length === 0 ? 1 : 0,
-              paddingTop: stickyTopCompensation,
-              paddingBottom: Platform.OS === 'ios' ? screenHeight * 0.1
-              : screenHeight * 0.27
-            }}
+            contentContainerStyle={sectionListContentStyle}
             onScrollToIndexFailed={() => { }}
             ListEmptyComponent={SectionEmptyItems}
             ListFooterComponent={SectionFooterItems}

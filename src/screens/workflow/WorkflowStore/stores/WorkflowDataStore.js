@@ -205,6 +205,25 @@ const useWorkflowDataStore = create((set, get) => ({
         ),
 
 
+    removeStepsByIds: (stepIds) =>
+        set(produce(draft => {
+            const idSet = new Set(stepIds.map(String));
+            for (const id of idSet) {
+                delete draft.stepsById[id];
+            }
+            for (const wfId of Object.keys(draft.stepsByWorkflowId)) {
+                const arr = draft.stepsByWorkflowId[wfId];
+                if (!Array.isArray(arr)) { continue; }
+                const next = arr.filter(sid => !idSet.has(String(sid)));
+                // Only write back when something was actually removed — avoids
+                // creating new array references for unrelated WFs and triggering
+                // unnecessary Zustand notifications on their NestedWorkflowSections.
+                if (next.length < arr.length) {
+                    draft.stepsByWorkflowId[wfId] = next;
+                }
+            }
+        })),
+
     clearZustData: () => {
         useWorkflowUIStore.getState().clearUI();
         useLabourStore.getState().clearLabourUI();

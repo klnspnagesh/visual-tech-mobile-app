@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React from "react";
 import { StyleSheet, View, Text, TextInput, Pressable } from "react-native";
 import Colors from "../../utils/Colors";
 import Icon from "react-native-vector-icons/Ionicons";
@@ -16,7 +16,6 @@ export default function SerialCatalogCard({
   costMethod,
   costErrorMsg
 }) {
-  const originalCost = useRef(cost);
   const isChecked = checked || (costMethod === "7" && !!editCost);
 
   return (
@@ -46,7 +45,7 @@ export default function SerialCatalogCard({
             placeholderTextColor={"#ccc"}
             keyboardType={"decimal-pad"}
           />
-          <Text style={styles.cost}> / {originalCost.current}</Text>
+          <Text style={styles.cost}> / {cost}</Text>
         </View>
         {costErrorMsg && <Text style={styles.error}>{costErrorMsg}</Text>}
         </>
