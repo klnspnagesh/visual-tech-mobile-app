@@ -133,7 +133,6 @@ export const getActivityLines = async () => {
 
 export const ActivityLineUpdate = async (payload) => {
   try {
-    console.log(payload,'yhgdcygbdhycgfbhyd')
       const response = await fetch(
          Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Update`,
         {
@@ -146,23 +145,19 @@ export const ActivityLineUpdate = async (payload) => {
           body: JSON.stringify(payload),
         },
       );
-      console.log(response,'rudvjbhrdvrd')
       if (!response.ok) {
         throw new Error('Failed to fetch timeshet');
       }
       const resJson = await response.json();
-      console.log(resJson,'rhdfurudrdgf')
       return resJson;
  
   } catch (error) {
-    console.log(error,'fyghvygbdhybvcdv')
     throw error;
   }
 };
 
 
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTaskLocal) => {
-  console.log(sono, assignmentId, isLunchTaskLocal, 'sdghrthrtfh');
   if (isLunchTaskLocal) {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {

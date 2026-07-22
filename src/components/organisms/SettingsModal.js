@@ -22,7 +22,6 @@ import {
 } from '../../utils/constants';
 import UpdateModal from './UpdateModal';
 import LogoutModal from './LogoutModal';
-import ClockOutReasonModal from './ClockOutReasonModal';
 import {
   FontsFamily,
   FontsValues,
@@ -157,17 +156,8 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     showToast('Clock started');
   };
 
-  const [clockOutReasonVisible, setClockOutReasonVisible] = useState(false);
 
-  const handleClockOut = () => {
-    setClockOutReasonVisible(true);
-  };
 
-  const doClockOut = () => {
-    setClockOutReasonVisible(false);
-    setIsClockedIn(false);
-    showToast('Clock Out time has been recorded.');
-  };
 
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -214,7 +204,7 @@ handleIsFromPinManager(true)
     }, 0);
   };
 
-  const handleSyncToGE = async () => {
+  const handleSyncToThirdParty = async () => {
     try {
      const res = await getTechWoRefreshAync();
      console.log(res,'Testttt')
@@ -483,7 +473,7 @@ handleIsFromPinManager(true)
               >
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
-                  text="Sync Offline Transactions"
+                  text="Sync Offline"
                 />
               </Pressable>
             ) : (
@@ -496,8 +486,8 @@ handleIsFromPinManager(true)
               </Pressable>
             )}
             <Pressable
-              style={[styles.syncBtn('#ffffff'), {flex: 0, paddingHorizontal: scale(10)}]}
-              onPress={handleSyncToGE}
+              style={styles.syncBtn('#ffffff')}
+              onPress={handleSyncToThirdParty}
             >
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
@@ -574,11 +564,6 @@ handleIsFromPinManager(true)
       visible={logoutModal}
     />
   )}
-  <ClockOutReasonModal
-    visible={clockOutReasonVisible}
-    onSkip={doClockOut}
-    onSubmit={doClockOut}
-  />
   {lunchModalVisible && (
     <LunchUpdateModal
       modalVisible={lunchModalVisible}
