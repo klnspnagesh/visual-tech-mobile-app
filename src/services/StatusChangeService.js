@@ -133,7 +133,6 @@ export const getActivityLines = async () => {
 
 export const ActivityLineUpdate = async (payload) => {
   try {
-    console.log(payload,'yhgdcygbdhycgfbhyd')
       const response = await fetch(
          Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Update`,
         {
@@ -146,54 +145,65 @@ export const ActivityLineUpdate = async (payload) => {
           body: JSON.stringify(payload),
         },
       );
-      console.log(response,'rudvjbhrdvrd')
       if (!response.ok) {
         throw new Error('Failed to fetch timeshet');
       }
       const resJson = await response.json();
-      console.log(resJson,'rhdfurudrdgf')
       return resJson;
  
   } catch (error) {
-    console.log(error,'fyghvygbdhybvcdv')
     throw error;
   }
 };
 
 
 export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTaskLocal) => {
-  console.log(sono, assignmentId, isLunchTaskLocal, 'sdghrthrtfh');
-  if (isLunchTaskLocal) {
     return new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           `SELECT *
            FROM assignment
            WHERE work_order_id = ? and assignment_id = ?`,
-          [0, assignmentId],
+          [isLunchTaskLocal ? 0 : sono, assignmentId],
           (_, results) => {
             if (results.rows.length === 0) {
               resolve([]);
               return;
             }
             const assignmentRow = results.rows.item(0);
-            resolve([{
-              reference_id: assignmentRow.reference_id,
-              status: assignmentRow.status,
-              technician_code: assignmentRow.technician_code,
-              manual_start_time: null,
-              created_date: null,
-              end_time: null,
-              sponsor_id: assignmentRow.sponsor_id,
-              manual_end_time: null,
-              work_order_timesheet_id: null,
-              reference_type: assignmentRow.reference_type,
-              work_order_id: assignmentRow.work_order_id,
-              uuid_id: assignmentRow.uuid_id,
-              start_time: assignmentRow.scheduled_time,
-              is_departed: null,
-              assignment_id: assignmentRow.assignment_id,
-            }]);
+            tx.executeSql(
+              `SELECT is_started_workflow
+               FROM activity_line
+               WHERE work_order_id = ? and assignment_id = ?
+               ORDER BY workflow_activity_id DESC
+               LIMIT 1`,
+              [isLunchTaskLocal ? 0 : sono, assignmentId],
+              (__, activityResults) => {
+                const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
+                resolve([{
+                  reference_id: assignmentRow.reference_id,
+                  status: assignmentRow.status,
+                  technician_code: assignmentRow.technician_code,
+                  manual_start_time: null,
+                  created_date: null,
+                  end_time: null,
+                  sponsor_id: assignmentRow.sponsor_id,
+                  manual_end_time: null,
+                  work_order_timesheet_id: null,
+                  reference_type: assignmentRow.reference_type,
+                  work_order_id: assignmentRow.work_order_id,
+                  uuid_id: assignmentRow.uuid_id,
+                  start_time: assignmentRow.scheduled_time,
+                  is_departed: null,
+                  assignment_id: assignmentRow.assignment_id,
+                  is_started_workflow: activityRow?.is_started_workflow ?? 0,
+                }]);
+              },
+              (__, error) => {
+                reject(error);
+                return false;
+              }
+            );
           },
           (_, error) => {
             reject(error);
@@ -202,30 +212,30 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
         );
       });
     });
-  }
+  
 
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT *
-         FROM timesheet
-         WHERE work_order_id = ? and assignment_id = ?
-         ORDER BY work_order_timesheet_id DESC`,
-        [sono, assignmentId],
-        (_, results) => {
-          const rows = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            rows.push(results.rows.item(i));
-          }
-          resolve(rows);
-        },
-        (_, error) => {
-          reject(error);
-          return false;
-        }
-      );
-    });
-  });
+  // return new Promise((resolve, reject) => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       `SELECT *
+  //        FROM timesheet
+  //        WHERE work_order_id = ? and assignment_id = ?
+  //        ORDER BY work_order_timesheet_id DESC`,
+  //       [sono, assignmentId],
+  //       (_, results) => {
+  //         const rows = [];
+  //         for (let i = 0; i < results.rows.length; i++) {
+  //           rows.push(results.rows.item(i));
+  //         }
+  //         resolve(rows);
+  //       },
+  //       (_, error) => {
+  //         reject(error);
+  //         return false;
+  //       }
+  //     );
+  //   });
+  // });
 };
 
 
@@ -429,11 +439,10 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
       tx.executeSql(
         `
         SELECT status
-        FROM timesheet
-        WHERE (reference_type != 120)
-          AND assignment_id = ?
+        FROM activity_line
+        WHERE assignment_id = ?
           AND work_order_id = ?
-        ORDER BY work_order_timesheet_id DESC
+        ORDER BY workflow_activity_id DESC
         LIMIT 1
         `,
         [assignmentId, workOrderId],
@@ -461,28 +470,26 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
           const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           tx.executeSql(
             `
-            SELECT 
-              t.assignment_id, 
+            SELECT
+              t.assignment_id,
               t.work_order_id,
               a.interface_number AS assignment_interface_number,
               wo.customer_id AS customer_id
-            FROM   timesheet t
+            FROM  activity_line t
             LEFT JOIN assignment a
               ON a.assignment_id = t.assignment_id
              AND a.work_order_id = t.work_order_id
             LEFT JOIN work_order wo
               ON wo.work_order_id = t.work_order_id
-            WHERE t.reference_type != 120
-              AND t.work_order_timesheet_id = (
-                SELECT MAX(t2.work_order_timesheet_id)
-                FROM timesheet t2
-                WHERE t2.reference_type != 120
-                  AND t2.assignment_id = t.assignment_id
+            WHERE t.workflow_activity_id = (
+                SELECT MAX(t2.workflow_activity_id)
+                FROM activity_line t2
+                WHERE t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id
               )
               AND UPPER(t.status) = 'STARTED'
-              AND a.technician_code = ?
-            ORDER BY t.work_order_timesheet_id DESC
+              AND t.technician_code = ?
+            ORDER BY t.workflow_activity_id DESC
             LIMIT 1
             `,
             [currentTechCode],

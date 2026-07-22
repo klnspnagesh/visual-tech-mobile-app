@@ -107,6 +107,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             sponsor_id,
             start_time,
             end_time,
+            status,
             total_time,
             assignment_id,
             work_order_timesheet_id,
@@ -114,7 +115,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             activity_id,
             technician_code
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -122,6 +123,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             sponsor_id                = excluded.sponsor_id,
             start_time                = excluded.start_time,
             end_time                  = excluded.end_time,
+            status                    = excluded.status,
             total_time                = excluded.total_time,
             assignment_id             = excluded.assignment_id,
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
@@ -136,6 +138,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             item.sponsor_id,
             item.start_time,
             item.end_time,
+            item.status,
             item.total_time ?? null,
             Number(item.assignment_id),
             item.work_order_timesheet_id,
@@ -274,6 +277,7 @@ export const upsertTimeSheet = async (responseData) => {
             sponsor_id,
             start_time,
             end_time,
+            status,
             total_time,
             assignment_id,
             work_order_timesheet_id,
@@ -281,7 +285,7 @@ export const upsertTimeSheet = async (responseData) => {
             activity_id,
             technician_code
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -289,6 +293,7 @@ export const upsertTimeSheet = async (responseData) => {
             sponsor_id                = excluded.sponsor_id,
             start_time                = excluded.start_time,
             end_time                  = excluded.end_time,
+            status                    = excluded.status,
             total_time                = excluded.total_time,
             assignment_id             = excluded.assignment_id,
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
@@ -303,6 +308,7 @@ export const upsertTimeSheet = async (responseData) => {
             data.sponsor_id,
             data.start_time,
             data.end_time,
+            data.status,
             data.total_time ?? null,
             Number(data.assignment_id),
             data.work_order_timesheet_id,

@@ -286,7 +286,7 @@ export default function WorkflowModalHost({
         LunchStatus: "",
       };
       const changeFun = await statusChangeApi(apiObj);
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       await updateStatusForWorkOrderAndAssignment(
         sono,
         changeFun?.workorderstatus,
@@ -340,7 +340,7 @@ const handleLunchStatusPush = async (status) => {
 
     const changeFun = await statusChangeApi(reqBody);
 
-    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+    await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
 
     if (changeFun?.assignment) {
       await insertAssignments([changeFun.assignment]);
@@ -405,8 +405,8 @@ const handleLunchStatusPush = async (status) => {
 
       const changeStartFun = await statusChangeApi(startReqBody);
 
-      if (changeStartFun?.timesheet) {
-        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.timesheet);
+      if (changeStartFun?.activity_line) {
+        await insertOrUpdateTimeSheetFromStatusChange(changeStartFun.activity_line);
       }
 
       await updateStatusForWorkOrderAndAssignment(

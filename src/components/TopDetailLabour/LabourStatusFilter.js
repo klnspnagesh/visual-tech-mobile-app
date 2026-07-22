@@ -182,8 +182,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           if (!res) {
             throw new Error('No response from status change API');
           }
-          if (res?.timesheet) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
+          if (res?.activity_line) {
+            await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
           }
           if (res?.assignment) {
             await insertAssignments(
@@ -200,8 +200,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           );
           updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
-          if (res?.timesheet?.status) {
-            const msg = `${res.timesheet.status} time has been recorded`;
+          if (res?.activity_line?.status) {
+            const msg = `${res.activity_line.status} time has been recorded`;
             useLabourStore.getState().setToastMessage(msg);
           }
           return res;
@@ -241,14 +241,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
-            starttime: null,
-            stoptime: rounded,
+            starttime: isLunchTask ? null : rounded,
+            stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
             reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code);
           if (closestOpenAssignment) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,

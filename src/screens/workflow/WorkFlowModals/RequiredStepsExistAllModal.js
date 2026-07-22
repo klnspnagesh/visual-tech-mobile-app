@@ -65,7 +65,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         changeFun?.assignment_status,
         assignmentId
       );
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       setLabourStatus({currentLabourStatus: status});
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
