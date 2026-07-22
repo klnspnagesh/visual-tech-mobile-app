@@ -48,6 +48,8 @@ import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/Cr
 import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import LunchIcon from '../../assets/Images/LunchOutline.svg';
+import LunchUpdateModal from '../../screens/workflow/WorkFlowModals/LunchUpdateModal';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -80,6 +82,7 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
     state;
   const [activeWo, setActiveWo] = useState({});
   const [activeWoLoading, setActiveWoLoading] = useState(false);
+  const [lunchModalVisible, setLunchModalVisible] = useState(false);
   const isConnected = useIsConnected();
 
 
@@ -332,6 +335,15 @@ handleIsFromPinManager(true)
                   ) : null}
                 </Pressable>
               ) : null}
+               {activeWo.clock_In_start_time && (
+              <Pressable
+                style={styles.lunchIcon}
+                onPress={() => activeWo?.interface_number && setLunchModalVisible(true)}
+              >
+                <LunchIcon width={20} height={20} />
+              </Pressable>
+               )}
+
             {/* <Pressable
               style={styles.timeLogBtn}
               onPress={() => {
@@ -486,7 +498,7 @@ handleIsFromPinManager(true)
             >
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
-                text="Sync to GE"
+                text="Sync 3rd Party"
               />
             </Pressable>
           </View>
@@ -564,6 +576,23 @@ handleIsFromPinManager(true)
     onSkip={doClockOut}
     onSubmit={doClockOut}
   />
+  {lunchModalVisible && (
+    <LunchUpdateModal
+      modalVisible={lunchModalVisible}
+      handleModal={() => setLunchModalVisible(false)}
+      title={`WO-${activeWo?.interface_number} in Progress`}
+      actions={[
+        { key: 'SUSPEND', label: 'Suspend' },
+        { key: 'DONE', label: 'Done' },
+      ]}
+      onSelectStatus={() => {
+        setLunchModalVisible(false);
+        handleModal();
+        navigation.navigate(LABORTIMESHEET, { sono: activeWo?.work_order_id ?? 0 });
+      }}
+      isPrevAssignment={null}
+    />
+  )}
 </Modal>
     </>
   );
@@ -689,7 +718,21 @@ const styles = StyleSheet.create({
     gap: moderateScale(6),
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderRadius: moderateScale(20),
+    borderRadius: moderateScale(6),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(6),
+    backgroundColor: Colors.white,
+  },
+
+  lunchIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    gap: moderateScale(6),
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(6),
     paddingHorizontal: moderateScale(12),
     paddingVertical: moderateScale(6),
     backgroundColor: Colors.white,

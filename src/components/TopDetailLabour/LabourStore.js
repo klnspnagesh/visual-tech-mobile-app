@@ -55,6 +55,9 @@ const useLabourStore = create(set => ({
         isWfStarted: 1
       },
     lunchLabourStatus: '',
+    assignmentStatus: '',
+    statusData: {},
+    toastMessage: '',
     })
 }));
 

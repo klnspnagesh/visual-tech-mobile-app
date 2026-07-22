@@ -359,7 +359,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         ? "Clock"
         : (item.workflow_name || item.assignment_status || "Unknown");
       if (!groupMap[actKey]) {
-        groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [] };
+        groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [], activity_code: item?.activity_code, };
         groupOrder.push(actKey);
       }
       const group = groupMap[actKey];
@@ -388,6 +388,7 @@ export default function LaborTimeSheet({ route, navigation }) {
       const g = groupMap[actKey];
       return {
         activity: g.activity,
+        activity_code: g?.activity_code,
         workOrders: g.woOrder.map((woKey) => {
           const wo = g.woMap[woKey];
           return {
@@ -640,9 +641,9 @@ export default function LaborTimeSheet({ route, navigation }) {
 
         <View style={styles.headerSpacer} />
 
-        {/* <Pressable style={styles.editButtonView} onPress={handleShare}>
+        <Pressable style={styles.editButtonView} onPress={handleShare}>
           <ShareIcon width={20} height={20} />
-        </Pressable> */}
+        </Pressable>
 
         {selectedFilterType === "time" && (
           <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
