@@ -61,7 +61,7 @@ function LaborTypeActivity({
               ? "Clock In/Out"
               : /unknown/i.test(section.activity || '')
               ? " "
-              : section.activity}
+              : section.activity_code || section.activity || ''}
           </Text>
         </View>
 
