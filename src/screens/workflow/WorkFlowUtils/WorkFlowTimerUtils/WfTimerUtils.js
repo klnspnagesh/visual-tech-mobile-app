@@ -87,16 +87,14 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
 
 
 export const getAssignmentStatus = async (sono, assignmentId) => {
+  if (!sono || !assignmentId) return null;
 
-  if(sono && assignmentId) {
-  const setassignmentStatus = useLabourStore.getState().setAssignmentStatus;
   try {
     const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
-    setassignmentStatus(dbStatus);
-    return dbStatus
+    useLabourStore.getState().setAssignmentStatus(dbStatus);
+    return dbStatus;
   } catch (error) {
-    console.error("Error fetching assignment status:", error);
+    console.error('Error fetching assignment status:', error);
+    return null;
   }
-  }
-
-}
+};
