@@ -640,9 +640,9 @@ export default function LaborTimeSheet({ route, navigation }) {
 
         <View style={styles.headerSpacer} />
 
-        {/* <Pressable style={styles.editButtonView} onPress={handleShare}>
+        <Pressable style={styles.editButtonView} onPress={handleShare}>
           <ShareIcon width={20} height={20} />
-        </Pressable> */}
+        </Pressable>
 
         {selectedFilterType === "time" && (
           <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
