@@ -416,7 +416,7 @@ const handleLunchStatusPush = async (status) => {
         lunchChangeFun?.assignment?.assignment_id || 0
       );
 
-      setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
+      // setLunchLabourStatus(BACKEND_TO_UI[changeStartFun?.timesheet?.status?.toUpperCase()] || '');
     }
   } catch (err) {
     console.error('handleLunchStatusPush failed:', err);

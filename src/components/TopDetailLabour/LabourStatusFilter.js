@@ -256,11 +256,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               interface_number,
               closestOpenAssignment?.status || '',
               closestOpenAssignment?.assignment_id,
-              closestOpenAssignment?.reference_type
+              closestOpenAssignment?.reference_type,
             );
             clearZustData();
-            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
-            
+            const readOnlyParams = await getReadOnlyParams(
+              subscribedPackages,
+              navWoData?.assignmentId,
+              navWoData?.id,
+            );
+
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
               params: {
@@ -278,12 +282,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
                 ...readOnlyParams,
-              }
-              ,
+              },
               navigation: navigation,
             });
           } else {
+            const {removeAssignmentById} = useWorkOrderListStore.getState();
             navigation.goBack();
+            if (isLunchTask) {
+              removeAssignmentById(assignmentid);
+            }
           }
 
           return timeData;
@@ -307,7 +314,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
-        return doStatusChange({
+        const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
           starttime: rounded,
@@ -317,6 +324,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           uuid: await generateUUID(),
           assignmentid,
         }, { setAssign: true });
+        return result;
       }
 
       if (uiStatus === 'Resume') {

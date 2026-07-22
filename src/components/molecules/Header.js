@@ -52,6 +52,7 @@ import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyn
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 
 const Header = ({
   IconWidth,
@@ -75,7 +76,9 @@ const Header = ({
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
+
+  const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
+  const filterOpen = assignmentFilterMode === 'open';
   const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
   const [details, setDetails] = useState(null);
   const [transData, setTransData] = useState([]);
@@ -94,7 +97,6 @@ const Header = ({
   useEffect(() => {
     if (isFocused){
       setIsFilterLoading(false);
-      setFilterOpen(true)
     }
     setDetails(data);
   }, [isFocused, data]);
@@ -208,8 +210,6 @@ const Header = ({
 
   try {
     const nextValue = !filterOpen;
-    setFilterOpen(nextValue);
-
     await getAssaignmentViaOpen(nextValue);
   } catch (e) {
     console.error('Filter assignment error', e);

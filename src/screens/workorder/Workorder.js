@@ -434,6 +434,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       resetAllWorkOrdersFromStore();
       // const network = await InternetConnectionCheck();
        const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        useWorkOrderListStore.getState().setAssignmentFilterMode(flag ? 'open' : 'all');
         flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
        setLoading(false);
     } catch(error){
@@ -501,6 +502,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
           // ListHeaderComponentStyle={{borderWidth:1}}
     renderItem={({ item: { assignmentId } }) => {
       const isTaskLunch = workOrdersById?.[assignmentId]?.isTaskLunch;
+      console.log(isTaskLunch, assignmentId,'isTaskLunchisTaskLunc,hisTaskLunch');
       if (isTaskLunch) {
         return <LunchWoCard assignmentId={assignmentId} navigation={navigation} />;
       }
