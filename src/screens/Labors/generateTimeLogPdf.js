@@ -193,6 +193,32 @@ function drawTableRow(page, row, font, topY, rowNum, cols, tableX, tableW) {
   });
 }
 
+function sumDurations(rows) {
+  let total = 0;
+  rows.forEach((row) => {
+    const d = row.duration;
+    if (!d || d === '—') return;
+    const parts = d.split(':');
+    if (parts.length !== 2) return;
+    total += parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+  });
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function drawTotalRow(page, font, bold, totalDuration, topY, tableX, tableW) {
+  page.drawLine({
+    start: { x: tableX, y: topY },
+    end:   { x: tableX + tableW, y: topY },
+    color: C_BLACK, thickness: 0.6,
+  });
+  const y = topY - ROW_H + 5;
+  page.drawText('Total:', { x: tableX + 4, y, size: 7.5, font: bold, color: C_BLACK });
+  const tw = bold.widthOfTextAtSize(totalDuration, 7.5);
+  page.drawText(totalDuration, { x: tableX + tableW - tw - 4, y, size: 7.5, font: bold, color: C_BLACK });
+}
+
 function drawFooter(page, font, pageNum) {
   page.drawText(`Page ${pageNum}`, {
     x: PW / 2 - 15, y: M - 12, size: 7, font, color: C_GRAY,
@@ -254,6 +280,16 @@ export async function generateTimeLogPdf(data, filterDate, filterType = 'time') 
       rowTop -= ROW_H;
     }
     rowIdx = endR;
+  }
+
+  if (rows.length > 0) {
+    if (rowTop - ROW_H < M + 10) {
+      pageNum++;
+      page = pdfDoc.addPage([PW, PH]);
+      drawFooter(page, font, pageNum);
+      rowTop = tableTopY2;
+    }
+    drawTotalRow(page, font, bold, sumDurations(rows), rowTop, tableX, tableW);
   }
 
   const bytes = await pdfDoc.save();

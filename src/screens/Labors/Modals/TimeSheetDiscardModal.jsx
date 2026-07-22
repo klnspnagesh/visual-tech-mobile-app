@@ -3,14 +3,12 @@ import {
   View,
   Text,
   Modal,
-  TouchableWithoutFeedback,
   StyleSheet,
   Pressable,
 } from 'react-native';
 import { CreateWoSaveDiscardStyles } from '../../workorder/workorder/modals/CreateWoSaveDiscardStyles';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { increaseIconSize, increaseFontSize, FontsValues, FontsFamily, LettersSpacing, FlexProps, JustifyContentProps } from '../../../utils/Values';
-import Colors from '../../../utils/Colors';
+import { increaseIconSize, FlexProps, JustifyContentProps } from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
@@ -27,7 +25,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
       supportedOrientations={['portrait', 'landscape']}
       visible={isVisible}>
       <Pressable style={CreateWoSaveDiscardStyles.mainView} onPress={onClose}>
-        <TouchableWithoutFeedback>
+        <>
           <View style={CreateWoSaveDiscardStyles.modalView}>
             {/* Header */}
             <View style={CreateWoSaveDiscardStyles.ImageGalleryView}>
@@ -64,7 +62,7 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
               />
             </View>
           </View>
-        </TouchableWithoutFeedback>
+        </>
       </Pressable>
     </Modal>
   );

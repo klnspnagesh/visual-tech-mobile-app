@@ -4,8 +4,9 @@ import Environment from "../config/Environment";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { getToken, useLoginDetailsStore } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, getRoundedHHMM, notesTagsTypes } from "../utils/constants";
 import Strings from "../utils/Strings";
+import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
@@ -32,6 +33,21 @@ export const statusChangeApi = async inpObj => {
     console.error('Error in status change API:', error);
     throw error;
   }
+};
+
+export const clockInOut = async laborstatus => {
+  const uuid = await generateUUID();
+  const apiObj = {
+    workorder_id: 0,
+    laborstatus: laborstatus,
+    starttime: getRoundedHHMM(),
+    stoptime: '',
+    reference_id: 0,
+    reference_type: notesTagsTypes.unapplied_time,
+    uuid: uuid,
+    assignmentid: 0,
+  };
+  return statusChangeApi(apiObj);
 };
 
 

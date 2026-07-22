@@ -221,7 +221,7 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
         </Pressable>
       </View>
     );
-  }, [tableNavigate, fontSize, iconSize]);
+  }, [tableNavigate]);
 
   return (
     <View style={{ flex: 1, paddingHorizontal: 10 }}>

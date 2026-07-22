@@ -33,7 +33,7 @@ import Strings from '../../../utils/Strings';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
-import NetInfo from '@react-native-community/netinfo';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
@@ -67,7 +67,7 @@ const WoStatusUpdateModal = ({
   const insets = useSafeAreaInsets();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
-  const [internetConnection, setinternetConnection] = React.useState(true);
+  const internetConnection = !useIsConnected();
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -131,10 +131,6 @@ const WoStatusUpdateModal = ({
   }, [orientation, status]);
 
 
-
-    NetInfo.fetch().then(state => {
-      setinternetConnection(!state.isConnected);
-    });
 
   const handleStatusChange = async (newstatus, statusColor) => {
     const updatedStatus = allStatus.find(it => it.status === newstatus);

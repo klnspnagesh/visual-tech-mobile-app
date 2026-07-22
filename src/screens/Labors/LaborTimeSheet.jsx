@@ -6,9 +6,9 @@ import moment from "moment";
 
 import {
   ActivityLineUpdate,
+  clockInOut,
   fetchLabourTimeSheetFromdb,
   getActivityLines,
-  statusChangeApi,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
@@ -16,15 +16,14 @@ import {
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
 import SaveIcon from "../../assets/Images/save.svg";
-import LockIcon from "../../assets/Images/LockIcon";
-import UnlockIcon from "../../assets/Images/UnlockIcon";
+import { LockIcon, UnlockIcon } from "../../components/atoms/LockIcons";
 import ShareIcon from "../../assets/Images/share.svg";
 import RNShare from "react-native-share";
 import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
-import { EDITLABORTIMESHEET, getRoundedHHMM, notesTagsTypes } from "../../utils/constants";
+import { EDITLABORTIMESHEET } from "../../utils/constants";
 import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
 import LaborDropdownHeader from "./LaborDropdownHeader";
 import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
@@ -39,7 +38,6 @@ import { getStyles } from "./LaborTimeSheetStyles";
 import LaborTypeTime from "./LaborTypeTime";
 import LaborTypeWO from "./LaborTypeWO";
 import LaborTypeActivity from "./LaborTypeActivity";
-import { generateUUID } from "../../services/uuidOperations";
 import { useFontSize } from "../../components/FontSizeContext";
 
 /* =======================================================
@@ -121,23 +119,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   };
 
   const handleClockIn = async () => {
-    // const work_order_id = sono || route?.params?.sono;
-    // const asgId = assignmentId || route?.params?.assignmentId || '';
-    const uuid = await generateUUID()
-    const apiObj = {
-      workorder_id: 0,
-      laborstatus: clockText,
-      starttime: getRoundedHHMM(new Date()),
-      stoptime: '',
-      reference_id: 0,
-      // LunchStatus: '',
-      // DepartStatus: '',
-      reference_type: notesTagsTypes.unapplied_time,
-      uuid: uuid,
-      assignmentid: 0,
-    };
     try {
-      await statusChangeApi(apiObj);
+      await clockInOut(clockText);
       fetchData();
     } catch (err) {
       console.error('Clock in error:', err);
@@ -620,6 +603,14 @@ export default function LaborTimeSheet({ route, navigation }) {
     } catch (err) {}
   }, [selectedFilterType, timeLogSections, activitySections, sortedData, filterDate]);
 
+  const handleBackPress = () => {
+    if (hasChanges) {
+      setDiscardModalVisible(true);
+    } else {
+      navigation.goBack();
+    }
+  };
+
   return (
     <View style={styles.container}>
 
@@ -629,7 +620,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           testID={labor_test_ids.labor_time_sheet_back}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_back}
-          onPress={() => (hasChanges ? setDiscardModalVisible(true) : navigation.goBack())}
+          onPress={handleBackPress}
           style={styles.backButtonView}
         >
           <ArrowIcon width={28} height={28} />
@@ -755,69 +746,81 @@ export default function LaborTimeSheet({ route, navigation }) {
       )}
 
       {/* Filter date picker */}
-      <DateTimePickerModal
-        isVisible={filterPickerVisible}
-        mode={filterPickerMode}
-        is24Hour={false}
-        date={filterPickerMode === "time" ? filterTime || new Date() : filterDate || new Date()}
-        onCancel={() => setFilterPickerVisible(false)}
-        onConfirm={handleFilterConfirm}
-        modalPropsIOS={styles.modalPropsIOS}
-        pickerStyleIOS={styles.pickerStyleIOS}
-        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-      />
+      {filterPickerVisible && (
+        <DateTimePickerModal
+          isVisible={filterPickerVisible}
+          mode={filterPickerMode}
+          is24Hour={false}
+          date={filterPickerMode === "time" ? filterTime || new Date() : filterDate || new Date()}
+          onCancel={() => setFilterPickerVisible(false)}
+          onConfirm={handleFilterConfirm}
+          modalPropsIOS={styles.modalPropsIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+        />
+      )}
 
       {/* Types Modal */}
-      <LaborTimeSheetTypesModal
-        visible={typesModalVisible}
-        selectedType={selectedFilterType}
-        anchorLayout={timeBtnLayout}
-        onSelect={setSelectedFilterType}
-        onClose={() => setTypesModalVisible(false)}
-      />
+      {typesModalVisible && (
+        <LaborTimeSheetTypesModal
+          visible={typesModalVisible}
+          selectedType={selectedFilterType}
+          anchorLayout={timeBtnLayout}
+          onSelect={setSelectedFilterType}
+          onClose={() => setTypesModalVisible(false)}
+        />
+      )}
 
       {/* Discard Modal */}
-      <TimeSheetDiscardModal
-        isVisible={discardModalVisible}
-        onClose={() => setDiscardModalVisible(false)}
-        onSave={() => {
-          setDiscardModalVisible(false);
-          navigation.goBack();
-        }}
-      />
+      {discardModalVisible && (
+        <TimeSheetDiscardModal
+          isVisible={discardModalVisible}
+          onClose={() => setDiscardModalVisible(false)}
+          onSave={() => {
+            setDiscardModalVisible(false);
+            navigation.goBack();
+          }}
+        />
+      )}
 
       {/* Warning Modal */}
-      <ShowMessageModal
-        messageModalVisible={warningModalVisible}
-        showMessage="This change moves one or more records' start/end time outside of today's date."
-        primaryResponseButton="OK"
-        handleMessageModal={() => setWarningModalVisible(false)}
-      />
+      {warningModalVisible && (
+        <ShowMessageModal
+          messageModalVisible={warningModalVisible}
+          showMessage="This change moves one or more records' start/end time outside of today's date."
+          primaryResponseButton="OK"
+          handleMessageModal={() => setWarningModalVisible(false)}
+        />
+      )}
 
       {/* Total Mismatch Modal */}
-      <ShowMessageModal
-        messageModalVisible={totalMismatchModalVisible}
-        showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
-        primaryResponseButton="OK"
-        handleMessageModal={() => setTotalMismatchModalVisible(false)}
-      />
+      {totalMismatchModalVisible && (
+        <ShowMessageModal
+          messageModalVisible={totalMismatchModalVisible}
+          showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
+          primaryResponseButton="OK"
+          handleMessageModal={() => setTotalMismatchModalVisible(false)}
+        />
+      )}
 
       {/* Time picker */}
-      <DateTimePickerModal
-        isVisible={timePickerVisible}
-        mode={Strings.TIME}
-        is24Hour={selectedType === "TOTAL"}
-        date={
-          selectedType === "TOTAL"
-            ? toPickerDuration(selectedItem)
-            : toPickerDate(selectedType === "START" ? selectedItem?.start_time : selectedItem?.end_time)
-        }
-        onCancel={() => setTimePickerVisible(false)}
-        onConfirm={handleTimeConfirm}
-        modalPropsIOS={styles.modalPropsIOS}
-        pickerStyleIOS={styles.pickerStyleIOS}
-        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-      />
+      {timePickerVisible && (
+        <DateTimePickerModal
+          isVisible={timePickerVisible}
+          mode={Strings.TIME}
+          is24Hour={selectedType === "TOTAL"}
+          date={
+            selectedType === "TOTAL"
+              ? toPickerDuration(selectedItem)
+              : toPickerDate(selectedType === "START" ? selectedItem?.start_time : selectedItem?.end_time)
+          }
+          onCancel={() => setTimePickerVisible(false)}
+          onConfirm={handleTimeConfirm}
+          modalPropsIOS={styles.modalPropsIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+        />
+      )}
     </View>
   );
 }

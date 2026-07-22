@@ -56,7 +56,7 @@ import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
-import { useAuthStore } from '../store/globalStore';
+import { useTimesheetClockInStore } from '../store/TimesheetClockInStore';
 import { statusChangeApi } from '../services/StatusChangeService';
 import { generateUUID } from '../services/uuidOperations';
 import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
@@ -154,8 +154,8 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   });
 
 // ── Clock-in toast ────────────────────────────────────────────────
-const pendingClockIn = useAuthStore(state => state.pendingClockIn);
-const setPendingClockIn = useAuthStore(state => state.setPendingClockIn);
+const pendingClockIn = useTimesheetClockInStore(state => state.pendingClockIn);
+const setPendingClockIn = useTimesheetClockInStore(state => state.setPendingClockIn);
 const [showClockInToast, setShowClockInToast] = useState(false);
 const clockInTimerRef = useRef(null);
 

@@ -16,7 +16,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
-import {useAuthStore} from '../../store/globalStore';
+import { setPendingClockIn } from '../../store/TimesheetClockInStore';
 import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -302,7 +302,7 @@ const Login = ({ navigation }) => {
     // Run DB and inserts safely — only clock in when work orders exist
     const hasWorkOrders = await createTable(userId, sponsorId);
     if (hasWorkOrders) {
-      useAuthStore.getState().setPendingClockIn(true);
+      setPendingClockIn(true);
     }
 
     // Navigation

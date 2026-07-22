@@ -7,8 +7,6 @@ export const useAuthStore = create((set) => ({
   setToken: (token) => set({ token }),
   isOfflineSyncing: false,
   setIsOfflineSyncing: (value) => set({ isOfflineSyncing: value }),
-  pendingClockIn: false,
-  setPendingClockIn: (value) => set({ pendingClockIn: value }),
   preferences: {
     work_order: [],
     equipment: [],
