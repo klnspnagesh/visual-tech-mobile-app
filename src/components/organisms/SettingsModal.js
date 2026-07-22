@@ -326,11 +326,14 @@ handleIsFromPinManager(true)
                   </View>
                   {activeWo.clock_In_start_time ? (
                     <View style={styles.clockInPill}>
-                      <CustomText
+                      {/* <CustomText
                         txtStyle={styles.clockInPillText(fontSize)}
-                        text={formatTimeHHMM(activeWo.clock_In_start_time)}
-                      />
+                        text={'Clock out 01:23'}
+                        // text={formatTimeHHMM(activeWo.clock_In_start_time)}
+                      /> */}
+                      <Text style={styles.clockInPillText(fontSize)}>Clock Out</Text>
                       <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
+                      <Text>{formatTimeHHMM(activeWo.clock_In_start_time)}</Text>
                     </View>
                   ) : null}
                 </Pressable>
@@ -715,11 +718,12 @@ const styles = StyleSheet.create({
   clockInPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: moderateScale(6),
+    // gap: moderateScale(3),
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderRadius: moderateScale(6),
-    paddingHorizontal: moderateScale(12),
+     padding:moderateScale(2),
+    // paddingHorizontal: moderateScale(6),
     paddingVertical: moderateScale(6),
     backgroundColor: Colors.white,
   },

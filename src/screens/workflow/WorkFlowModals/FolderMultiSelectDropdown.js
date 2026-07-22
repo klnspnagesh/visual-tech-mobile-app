@@ -4,6 +4,7 @@ import {
   Alert,
   Keyboard,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -137,6 +138,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const [allItems, setAllItems] = useState([]);
   const [collapsedFolders, setCollapsedFolders] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [additionOrder, setAdditionOrder] = useState([]);
   const [modifiedItems, setModifiedItems] = useState(new Set());
   const [workflowIsOnWorkOrderModalVisible, setWorkflowIsOnWorkOrderModalVisible] = useState(false);
@@ -171,6 +173,24 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       const offlineData = await getWorkflowFolderData();
       setAllItems(offlineData || []);
       setIsLoading(false)
+    }
+  }, []);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+      if (isConnected) {
+        const data = await getWorkFlowFoldersAsync();
+        setAllItems(Array.isArray(data) ? data : []);
+      } else {
+        const offlineData = await getWorkflowFolderData();
+        setAllItems(offlineData || []);
+      }
+    } catch {
+      setAllItems([]);
+    } finally {
+      setRefreshing(false);
     }
   }, []);
 
@@ -455,6 +475,9 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
                 extraData={itemCounts}
+                refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} />
+                }
                 ListEmptyComponent={
                   <View style={styles.emptyContainer}>
                     <Text style={styles.emptyText}>No folders or files found.</Text>
