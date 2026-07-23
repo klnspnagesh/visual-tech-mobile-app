@@ -67,7 +67,7 @@ const WoStatusUpdateModal = ({
   const insets = useSafeAreaInsets();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
-  const internetConnection = !useIsConnected();
+  const internetConnection = useIsConnected();
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -156,7 +156,7 @@ const WoStatusUpdateModal = ({
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             const offlineResp = await updateOfflineStatus(sono, newstatus);
-            res = internetConnection ? offlineResp : onlineResp;
+            res = !internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
             handleNewStatusPush(res);
             handleModal(!modalVisible);
@@ -194,7 +194,7 @@ const WoStatusUpdateModal = ({
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
-          res = internetConnection ? offlineResp : onlineResp;
+          res = !internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
           EventRegister.emit(
             'Wo status change',
