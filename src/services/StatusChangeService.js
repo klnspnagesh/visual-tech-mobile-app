@@ -28,6 +28,7 @@ export const statusChangeApi = async inpObj => {
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
+    console.log(resJson, 'resJson>>>>');
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);
@@ -215,17 +216,19 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
                   is_started_workflow: activityRow?.is_started_workflow ?? 0,
                 }]);
               },
-              (__, error) => {
+              (error) => {
                 reject(error);
                 return false;
               }
             );
           },
-          (_, error) => {
+          (error) => {
             reject(error);
             return false;
           }
         );
+      }, (error) => {
+        reject(error);
       });
     });
   
@@ -317,22 +320,22 @@ export const updateStatusForWorkOrderAndAssignment = (
         () => {
           updateWorkOrderField(assignmentId, 'status', woStatus);
         },
-        (_, error) => {
+        (error) => {
           console.error('Work order update failed:', error);
-          return true; 
+          return false;
         }
       );
       tx.executeSql(
-        `UPDATE assignment 
-         SET status = ? 
+        `UPDATE assignment
+         SET status = ?
          WHERE work_order_id = ? AND assignment_id = ?`,
         [assignStatus, Number(workOrderId), Number(assignmentId)],
         () => {
           updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
         },
-        (_, error) => {
+        (error) => {
           console.error('Assignment update failed:', error);
-          return true; 
+          return false;
         }
       );
     },
@@ -522,17 +525,19 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
                 resolve(null);
               }
             },
-            (_, err2) => {
+            (err2) => {
               reject(err2);
               return false;
             }
           );
         },
-        (_, err1) => {
+        (err1) => {
           reject(err1);
           return false;
         }
       );
+    }, (error) => {
+      reject(error);
     });
   });
 };
