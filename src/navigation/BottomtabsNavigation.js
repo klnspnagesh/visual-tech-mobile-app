@@ -159,32 +159,32 @@ const setPendingClockIn = useTimesheetClockInStore(state => state.setPendingCloc
 const [showClockInToast, setShowClockInToast] = useState(false);
 const clockInTimerRef = useRef(null);
 
-useEffect(() => {
-  if (!pendingClockIn) return;
-  setShowClockInToast(true);
-  clockInTimerRef.current = setTimeout(async () => {
-    setShowClockInToast(false);
-    setPendingClockIn(false);
-    try {
-      const uuid = await generateUUID();
-      await statusChangeApi({
-        workorder_id: 0,
-        laborstatus: 'Clock In',
-        starttime: getRoundedHHMM(new Date()),
-        stoptime: '',
-        reference_id: 0,
-        reference_type: notesTagsTypes.unapplied_time,
-        uuid,
-        assignmentid: 0,
-      });
-    } catch (_) {}
-  }, 5000);
+// useEffect(() => {
+//   if (!pendingClockIn) return;
+//   setShowClockInToast(true);
+//   clockInTimerRef.current = setTimeout(async () => {
+//     setShowClockInToast(false);
+//     setPendingClockIn(false);
+//     try {
+//       const uuid = await generateUUID();
+//       await statusChangeApi({
+//         workorder_id: 0,
+//         laborstatus: 'Clock In',
+//         starttime: getRoundedHHMM(new Date()),
+//         stoptime: '',
+//         reference_id: 0,
+//         reference_type: notesTagsTypes.unapplied_time,
+//         uuid,
+//         assignmentid: 0,
+//       });
+//     } catch (_) {}
+//   }, 5000);
 
 
 
   
-  return () => clearTimeout(clockInTimerRef.current);
-}, [pendingClockIn]);
+//   return () => clearTimeout(clockInTimerRef.current);
+// }, [pendingClockIn]);
 
 const dismissClockInToast = () => {
   clearTimeout(clockInTimerRef.current);
@@ -413,7 +413,7 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
-      {showClockInToast && (
+      {/* {showClockInToast && (
         <View style={styles.clockInToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />
           <Text style={styles.clockInToastText}>Clock in time has been recorded.</Text>
@@ -424,7 +424,7 @@ if (!beforeLockTime) {
             <Text style={styles.clockInToastCloseText}>✕</Text>
           </Pressable>
         </View>
-      )}
+      )} */}
   </>
     //  </SafeAreaView>
   );
