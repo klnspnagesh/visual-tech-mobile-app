@@ -59,7 +59,9 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
     const linkApiBody = {
       workorder_id: sono,
       laborstatus: 'link',
-      ...(assignStatus !== 'STARTED' && { status: 'STARTED' }),
+      ...(assignStatus !== 'STARTED' && { status: 'Started' }),
+      LunchStatus: "",
+      DepartStatus: "",
       starttime: roundTime,
       stoptime: null,
       reference_id: workflowId,

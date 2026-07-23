@@ -451,18 +451,17 @@ export default function LaborTimeSheet({ route, navigation }) {
 
       const baseTime = selectedType === "START" ? selectedItem.start_time : selectedItem.end_time;
       const picked = moment(time);
+      const baseMoment = baseTime ? moment.utc(baseTime) : moment.utc();
 
       let newMoment;
       if (selectedType === "TOTAL") {
         const durationMinutes = picked.hours() * 60 + picked.minutes();
         newMoment = moment.utc(selectedItem.start_time).add(durationMinutes, "minutes");
       } else {
-        newMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({
-          hour: picked.hours(),
-          minute: picked.minutes(),
-          second: 0,
-          millisecond: 0,
-        });
+        // the picker only offers hour/minute, so shift by exactly how many minutes changed —
+        // adding the delta (instead of overwriting hour/minute/second) keeps the original seconds intact
+        const deltaMinutes = (picked.hours() * 60 + picked.minutes()) - (baseMoment.hours() * 60 + baseMoment.minutes());
+        newMoment = baseMoment.clone().add(deltaMinutes, "minutes");
       }
       const editedId = getEntryId(selectedItem);
 
@@ -473,10 +472,6 @@ export default function LaborTimeSheet({ route, navigation }) {
       if (!isLocked) {
         applyUnlockedEdit(patch, editedId, newMoment);
       } else {
-        // newMoment always has seconds zeroed (the picker only edits hour/minute) — zero the
-        // original's seconds too, or the delta drifts by a fractional minute and every other
-        // record's shifted time ends up a minute off once seconds are truncated for display
-        const baseMoment = (baseTime ? moment.utc(baseTime) : moment.utc()).clone().set({ second: 0, millisecond: 0 });
         const deltaMs = newMoment.diff(baseMoment);
         // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
         setFlaggedIds(new Set());
@@ -485,14 +480,10 @@ export default function LaborTimeSheet({ route, navigation }) {
           const id = getEntryId(item);
           const fields = {};
           if (item.start_time) {
-            fields.start_time = id === editedId && selectedType === "START"
-              ? newMoment.toISOString()
-              : moment(item.start_time).add(deltaMs, "ms").toISOString();
+            fields.start_time = moment(item.start_time).add(deltaMs, "ms").toISOString();
           }
           if (item.end_time) {
-            fields.end_time = id === editedId && selectedType === "END"
-              ? newMoment.toISOString()
-              : moment(item.end_time).add(deltaMs, "ms").toISOString();
+            fields.end_time = moment(item.end_time).add(deltaMs, "ms").toISOString();
           }
           if (Object.keys(fields).length) patch(id, fields);
         });
