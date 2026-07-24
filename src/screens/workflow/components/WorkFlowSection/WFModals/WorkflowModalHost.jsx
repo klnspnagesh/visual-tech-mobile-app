@@ -396,10 +396,11 @@ const handleLunchStatusPush = async (status) => {
         laborstatus: "STARTED",
         LunchStatus: "Lunch",
         starttime: rounded,
-        stoptime: null,
+        stoptime: '',
         reference_id: lunchChangeFun?.assignment?.interface_number,
         reference_type: notesTagsTypes.unapplied_time,
         uuid: await generateUUID(),
+        DepartStatus: '',
         assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
       };
 

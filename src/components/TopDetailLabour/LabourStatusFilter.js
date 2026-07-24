@@ -163,7 +163,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
 
       const normalized = uiStatus === 'Undo Travel'
-        ? 'Travelling'
+        ? 'Open'
         : uiStatus;
 
       if (isLunchTask) {
