@@ -1246,7 +1246,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     const updateStepobj = {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
-      endtime: getRoundedDDHHMM(new Date()),
+      endtime: getRoundedHHMM(),
     };
     const actionType = transactionType.TYPE_ADD
     const transaction_object = {
