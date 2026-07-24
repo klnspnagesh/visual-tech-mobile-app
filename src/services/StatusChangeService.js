@@ -28,7 +28,6 @@ export const statusChangeApi = async inpObj => {
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
-    console.log(resJson, 'resJson>>>>');
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);
