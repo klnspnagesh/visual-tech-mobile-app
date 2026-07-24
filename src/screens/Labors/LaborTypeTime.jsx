@@ -152,7 +152,7 @@ function LaborTypeTime({
           <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
             <Text style={styles.headerText}>End</Text>
           </View>
-          <View style={{ width: 72, marginLeft: 10, alignItems: "center" }}>
+          <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>
             <Text style={styles.headerText}>Total</Text>
           </View>
         </View>

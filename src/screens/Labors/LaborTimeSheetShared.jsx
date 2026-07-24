@@ -23,13 +23,13 @@ export const calcDuration = (start, end) => {
   const s = moment(start);
   const e = moment(end);
   if (!s.isValid() || !e.isValid()) return null;
-  let diff = e.clone().startOf("minute").diff(s.clone().startOf("minute"), "minutes");
-  if (diff < 0) diff += 24 * 60;
-  if (diff < 0) return null;
-  if (diff === 0) return "0h 0m";
-  const h = Math.floor(diff / 60);
-  const m = diff % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  let diffSeconds = e.diff(s, "seconds");
+  if (diffSeconds < 0) diffSeconds += 24 * 60 * 60;
+  if (diffSeconds < 0) return null;
+  const h = Math.floor(diffSeconds / 3600);
+  const m = Math.floor((diffSeconds % 3600) / 60);
+  const sec = diffSeconds % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 };
 
 /* =======================================================

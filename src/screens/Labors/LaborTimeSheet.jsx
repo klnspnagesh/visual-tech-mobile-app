@@ -74,7 +74,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [flaggedIds, setFlaggedIds] = useState(new Set());
   const [warningModalVisible, setWarningModalVisible] = useState(false);
   const [totalMismatchModalVisible, setTotalMismatchModalVisible] = useState(false);
-  const [baselineTotalMinutes, setBaselineTotalMinutes] = useState(null);
+  const [baselineTotalSeconds, setBaselineTotalSeconds] = useState(null);
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
   const [clockText, setClockText] = useState('');
@@ -118,6 +118,24 @@ export default function LaborTimeSheet({ route, navigation }) {
     return diff;
   };
 
+  /* exact elapsed seconds between start and end, no minute rounding */
+  const diffSecondsExact = (startTime, endTime) => {
+    const s = moment(startTime);
+    const e = moment(endTime);
+    if (!s.isValid() || !e.isValid()) return 0;
+    let diff = e.diff(s, "seconds");
+    if (diff < 0) diff += 24 * 60 * 60;
+    if (diff < 0) return 0;
+    return diff;
+  };
+
+  const formatHMS = (totalSeconds) => {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
   const handleClockIn = async () => {
     try {
       await clockInOut(clockText);
@@ -148,7 +166,8 @@ export default function LaborTimeSheet({ route, navigation }) {
     const d = new Date();
     let minutes = 0;
     if (item?.start_time && item?.end_time) {
-      minutes = diffMinutesRounded(item.start_time, item.end_time);
+      // floor of the exact duration, matching what the Total column displays before its seconds
+      minutes = Math.floor(diffSecondsExact(item.start_time, item.end_time) / 60);
     }
     d.setHours(Math.floor(minutes / 60));
     d.setMinutes(minutes % 60);
@@ -211,23 +230,23 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   /* ── total hours (flat) ── */
   const calculateTotalHours = useCallback(() => {
-    if (!filteredData.length) return "00:00";
-    let totalMinutes = 0;
+    if (!filteredData.length) return "00:00:00";
+    let totalSeconds = 0;
     filteredData.forEach((item) => {
       if (!item.start_time || !item.end_time) return;
-      const diff = diffMinutesRounded(item.start_time, item.end_time);
-      if (diff > 0) totalMinutes += diff;
+      const diff = diffSecondsExact(item.start_time, item.end_time);
+      if (diff > 0) totalSeconds += diff;
     });
-    return `${String(Math.floor(totalMinutes / 60)).padStart(2, "0")}:${String(totalMinutes % 60).padStart(2, "0")}`;
+    return formatHMS(totalSeconds);
   }, [filteredData]);
 
 
   const getDisplayedTotalHours = useCallback(() => {
-    if (baselineTotalMinutes != null) {
-      return `${String(Math.floor(baselineTotalMinutes / 60)).padStart(2, "0")}:${String(baselineTotalMinutes % 60).padStart(2, "0")}`;
+    if (baselineTotalSeconds != null) {
+      return formatHMS(baselineTotalSeconds);
     }
     return calculateTotalHours();
-  }, [baselineTotalMinutes, calculateTotalHours]);
+  }, [baselineTotalSeconds, calculateTotalHours]);
 
   /* ── workflow-level hours ── */
   const calcWorkflowHours = useCallback((items) => {
@@ -390,11 +409,11 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   const getEntryId = (item) => item?.workflow_activity_id;
 
-  const sumDurationMinutes = (items) => {
+  const sumDurationSeconds = (items) => {
     let total = 0;
     items.forEach((it) => {
       if (!it.start_time || !it.end_time) return;
-      const diff = diffMinutesRounded(it.start_time, it.end_time);
+      const diff = diffSecondsExact(it.start_time, it.end_time);
       if (diff > 0) total += diff;
     });
     return total;
@@ -431,10 +450,10 @@ export default function LaborTimeSheet({ route, navigation }) {
     setFlaggedIds(overlapping);
 
     // the first time we drift out of sync, remember the total we need to get back to
-    const baseline = baselineTotalMinutes ?? sumDurationMinutes(filteredData);
-    const newTotal = sumDurationMinutes(patchedItems);
+    const baseline = baselineTotalSeconds ?? sumDurationSeconds(filteredData);
+    const newTotal = sumDurationSeconds(patchedItems);
     const reconciled = newTotal === baseline;
-    setBaselineTotalMinutes(reconciled ? null : baseline);
+    setBaselineTotalSeconds(reconciled ? null : baseline);
 
     // no overlap conflict, so nothing would otherwise indicate the total's now off —
     // tell the user right away instead of leaving them to notice the "Total Hours" bar quietly
@@ -455,8 +474,12 @@ export default function LaborTimeSheet({ route, navigation }) {
 
       let newMoment;
       if (selectedType === "TOTAL") {
-        const durationMinutes = picked.hours() * 60 + picked.minutes();
-        newMoment = moment.utc(selectedItem.start_time).add(durationMinutes, "minutes");
+        // the picker only offers hour/minute (seeded from the floored duration), so shift end_time
+        // by exactly how many minutes the duration changed — seconds are only ever carried along, never reset
+        const pickedMinutes = picked.hours() * 60 + picked.minutes();
+        const currentMinutes = Math.floor(diffSecondsExact(selectedItem.start_time, selectedItem.end_time) / 60);
+        const deltaMinutes = pickedMinutes - currentMinutes;
+        newMoment = baseMoment.clone().add(deltaMinutes, "minutes");
       } else {
         // the picker only offers hour/minute, so shift by exactly how many minutes changed —
         // adding the delta (instead of overwriting hour/minute/second) keeps the original seconds intact
@@ -475,7 +498,7 @@ export default function LaborTimeSheet({ route, navigation }) {
         const deltaMs = newMoment.diff(baseMoment);
         // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
         setFlaggedIds(new Set());
-        setBaselineTotalMinutes(null);
+        setBaselineTotalSeconds(null);
         data.forEach((item) => {
           const id = getEntryId(item);
           const fields = {};
@@ -538,7 +561,7 @@ export default function LaborTimeSheet({ route, navigation }) {
     } finally {
       setTimePickerVisible(false);
     }
-  }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalMinutes]);
+  }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
 
   const handleSaveRecords = async () => {
     if (!isLocked && flaggedIds.size > 0) {
@@ -549,10 +572,10 @@ export default function LaborTimeSheet({ route, navigation }) {
       return;
     }
 
-    const [dispH, dispM] = getDisplayedTotalHours().split(":").map(Number);
-    const displayedMinutes = dispH * 60 + dispM;
-    const liveMinutes = sumDurationMinutes(filteredData);
-    if (displayedMinutes !== liveMinutes) {
+    const [dispH, dispM, dispS] = getDisplayedTotalHours().split(":").map(Number);
+    const displayedSeconds = dispH * 3600 + dispM * 60 + dispS;
+    const liveSeconds = sumDurationSeconds(filteredData);
+    if (displayedSeconds !== liveSeconds) {
       Alert.alert(
         "Unresolved changes",
         "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."

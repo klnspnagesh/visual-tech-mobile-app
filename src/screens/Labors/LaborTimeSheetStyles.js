@@ -76,7 +76,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   timeText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#333", textAlign: "center" },
 
   totalCol: {
-    width: 72,
+    width: 90,
     marginLeft: 10,
     alignItems: "center",
     justifyContent: "center",
