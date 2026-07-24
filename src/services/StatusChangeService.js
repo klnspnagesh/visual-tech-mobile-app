@@ -38,14 +38,14 @@ export const statusChangeApi = async inpObj => {
 export const clockInOut = async laborstatus => {
   const uuid = await generateUUID();
   const apiObj = {
-    workorder_id: 0,
+    workorder_id: null,
     laborstatus: laborstatus,
     starttime: getRoundedHHMM(),
     stoptime: '',
     reference_id: 0,
     reference_type: notesTagsTypes.unapplied_time,
     uuid: uuid,
-    assignmentid: 0,
+    assignmentid: null,
   };
   return statusChangeApi(apiObj);
 };
