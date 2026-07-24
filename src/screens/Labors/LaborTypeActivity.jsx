@@ -11,20 +11,21 @@ import { useFontSize } from "../../components/FontSizeContext";
 import { increaseIconSize } from "../../utils/Values";
 
 const calcTotalTime = (items) => {
-  let total = 0;
+  let totalSeconds = 0;
   items.forEach((it) => {
     if (!it.start_time || !it.end_time) return;
     const s = moment(it.start_time);
     const e = moment(it.end_time);
     if (!s.isValid() || !e.isValid()) return;
-    let diff = e.clone().startOf("minute").diff(s.clone().startOf("minute"), "minutes");
-    if (diff < 0) diff += 24 * 60;
-    if (diff > 0) total += diff;
+    let diff = e.diff(s, "seconds");
+    if (diff < 0) diff += 24 * 60 * 60;
+    if (diff > 0) totalSeconds += diff;
   });
-  if (!total) return null;
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+  if (!totalSeconds) return null;
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 };
 
 /* =======================================================

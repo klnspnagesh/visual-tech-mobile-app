@@ -107,17 +107,6 @@ export default function LaborTimeSheet({ route, navigation }) {
     fetchData({ silent: true });
   }, [hasChanges]);
 
-  /* counts a minute whenever start and end fall in different clock minutes, regardless of seconds */
-  const diffMinutesRounded = (startTime, endTime) => {
-    const s = moment(startTime);
-    const e = moment(endTime);
-    if (!s.isValid() || !e.isValid()) return 0;
-    let diff = e.clone().startOf("minute").diff(s.clone().startOf("minute"), "minutes");
-    if (diff < 0) diff += 24 * 60;
-    if (diff < 0) return 0;
-    return diff;
-  };
-
   /* exact elapsed seconds between start and end, no minute rounding */
   const diffSecondsExact = (startTime, endTime) => {
     const s = moment(startTime);
@@ -250,16 +239,17 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   /* ── workflow-level hours ── */
   const calcWorkflowHours = useCallback((items) => {
-    let totalMinutes = 0;
+    let totalSeconds = 0;
     items.forEach((item) => {
       if (!item.start_time || !item.end_time) return;
-      const diff = diffMinutesRounded(item.start_time, item.end_time);
-      if (diff > 0) totalMinutes += diff;
+      const diff = diffSecondsExact(item.start_time, item.end_time);
+      if (diff > 0) totalSeconds += diff;
     });
-    if (!totalMinutes) return "0";
-    const h = Math.floor(totalMinutes / 60);
-    const m = totalMinutes % 60;
-    return m === 0 ? `${h}` : `${h}:${String(m).padStart(2, "0")}`;
+    if (!totalSeconds) return "0:00:00";
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
   }, []);
 
   /* ── hierarchical sections: WO → Workflow → Date → entries ── */
