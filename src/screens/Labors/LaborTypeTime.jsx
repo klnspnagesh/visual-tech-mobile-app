@@ -16,6 +16,7 @@ const Row = memo(
     const { fontSize, iconSize } = useFontSize();
     const styles = getStyles(fontSize, iconSize);
     const duration = calcDuration(item?.start_time, item?.end_time);
+    const displayDuration = duration ? duration.slice(0, 5) : duration;
     const canEditTotal = !isLocked && !!item?.start_time;
     const isClockEntry = /clock/i.test(item?.status || '');
     const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
@@ -89,7 +90,7 @@ const Row = memo(
           disabled={!canEditTotal}
         >
           <Text style={styles.totalColText} numberOfLines={1}>
-            {duration ?? "---"}
+            {displayDuration ?? "---"}
           </Text>
         </Pressable>
       </View>
