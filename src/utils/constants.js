@@ -17,6 +17,7 @@ export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';
 export const EQUIPMENTMODELS = '/Manuals/GetModels';
+export const APP_TYPE = 'visual tech mobile';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const TOKEN = 'Token';
