@@ -257,6 +257,9 @@ export const deleteWorkFlowAsync = async (
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(transactionType.TYPE_DELETE),
     }
+    const apiObj = {
+      end_time: getRoundedHHMM()
+    }
     if (!isConnected) {
       await insertTransactionFromObject(
         work_order_workflow_id && hasAlphabets(work_order_workflow_id)
@@ -270,7 +273,7 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers, JSON.stringify(apiObj))
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success || resJson === 'Deleted successfully') {
