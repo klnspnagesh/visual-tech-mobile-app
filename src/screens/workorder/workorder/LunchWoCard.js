@@ -87,7 +87,7 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
             navigation: navigation,
           });
         }}>
-        <View key={item.assignment_id || item.assignmentId}>
+        <View key={item.assignment_id || item.assignmentId} style={{padding:4}}>
 
           <View style={Workorderstyles.woCustNameandstatusView}>
             <View style={Workorderstyles.namenumView}>

@@ -32,29 +32,23 @@ useEffect(() => {
   }, []);
   return (
     <Pressable onPress={handleCheckboxPress} style={styles.main}>
-      <View style={styles.second}>
-        <View style={styles.imageText}>
-          <View style={styles.image}>
-            <View style={styles.pinView}>
-              <Avatar.Text
-                size={35}
-                label={getInitials(it?.name)}
-                style={{ backgroundColor: Colors.tochableColor, marginRight: 3 }}
-                labelStyle={{ color: Colors.black }}
-              />
-
-            </View>
-          </View>
-          <Text style={styles.nameText(fontSize)}>{it?.name}</Text>
-        </View>
-        <View>
-          <Icon
-            name={checked ? 'checkbox-outline' : 'square-outline'} 
-            size={24}
-            color={checked ? Colors.green : Colors.gray3}
-          />
+      <View style={styles.imageText}>
+        <Avatar.Text
+          size={35}
+          label={getInitials(it?.name)}
+          style={{ backgroundColor: Colors.tochableColor }}
+          labelStyle={{ color: Colors.black }}
+        />
+        <View style={styles.textColumn}>
+          <Text style={styles.nameText(fontSize)} numberOfLines={1}>{it?.name}</Text>
+          <Text style={styles.codeText(fontSize)}>{it?.technician_code}</Text>
         </View>
       </View>
+      <Icon
+        name={checked ? 'checkbox-outline' : 'square-outline'}
+        size={24}
+        color={checked ? Colors.green : Colors.gray3}
+      />
     </Pressable>
   );
 };
@@ -63,25 +57,31 @@ export default TechsUi;
 
 const styles = StyleSheet.create({
   main: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: alignProps.ITEMSCENTER,
-  },
-  image:{ height: 40, width: 40, justifyContent: JustifyContentProps.CONTENTCENTER, alignItems: alignProps.ITEMSCENTER },
-  pinView:{ flexDirection: FlexProps.DIRECTIONROW, alignItems: alignProps.ITEMSCENTER },
-  second: {
     flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.SPACEBETWEEN,
     alignItems: alignProps.ITEMSCENTER,
   },
   imageText: {
+    flex: 1,
     flexDirection: FlexProps.DIRECTIONROW,
     alignItems: alignProps.ITEMSCENTER,
+    gap: 10,
+  },
+  textColumn: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'column',
+    justifyContent: JustifyContentProps.CONTENTCENTER,
   },
   nameText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    paddingHorizontal: 10,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
+  }),
+  codeText: fontSize => ({
+    fontSize: increaseFontSize(FontsValues.VERYSMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray3,
+    marginTop: 2,
   }),
 });

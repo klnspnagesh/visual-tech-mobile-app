@@ -7,6 +7,7 @@ const useLabourStore = create(set => ({
   assignmentStatus: '',
   currentWoStatus: '',
   loadingStatus: '',
+  toastMessage: '',
   labourStatus: {
     currentLabourStatus : '',
     isWfStarted: 1
@@ -29,6 +30,7 @@ const useLabourStore = create(set => ({
     setLoadingStatus: (data) => set({
         loadingStatus: data,
     }),
+    setToastMessage: (msg) => set({ toastMessage: msg }),
     setLunchLabourStatus: (data) => set({
         lunchLabourStatus: data,
     }),
@@ -53,6 +55,9 @@ const useLabourStore = create(set => ({
         isWfStarted: 1
       },
     lunchLabourStatus: '',
+    assignmentStatus: '',
+    statusData: {},
+    toastMessage: '',
     })
 }));
 
