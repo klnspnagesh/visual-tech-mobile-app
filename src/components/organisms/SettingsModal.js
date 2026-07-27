@@ -392,8 +392,11 @@ handleIsFromPinManager(true)
                         <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
                       )}
                     </View>
-                    {/* <Text style={styles.clockInPillTimeText(fontSize)}>
-                  </Text> */}
+                    {clockText === 'Clock Out' && (
+                      <Text style={styles.clockInPillTimeText(fontSize)}>
+                        {formatTimeHHMM(activeWo?.clock_In_start_time)}
+                      </Text>
+                    )}
                   </Pressable>
                 )}
                 
