@@ -35,7 +35,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -223,16 +223,7 @@ const WoStatusUpdateModal = ({
 
 
   // at top-level (outside component or inside component but outside useEffect)
-const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+
 const ALLOWED_SET = new Set(ALLOWED_STATUSES);
 const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
 
