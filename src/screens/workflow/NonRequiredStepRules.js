@@ -182,7 +182,7 @@ export const NonRequiredStepRules = (
   }
  
   // Case 3: Step not required but already marked as complete
-  if (!stepRequired && item.step_complete === 1 && isContentValid) {
+  if (!stepRequired && item.step_complete === 1 && isContentValid && isNoteValid && isImageValid) {
     return true;
   }
  

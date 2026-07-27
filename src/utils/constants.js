@@ -342,6 +342,7 @@ export const CUSTOMER = 'Customer';
 export const CUSTOMERCONTACTS = 'CustomerContacts';
 export const WORKFLOW = 'WorkFlow';
 export const LABORTIMESHEET = 'LABORTIMESHEET';
+export const EDITLABORTIMESHEET = 'EditLabourTimeScreen';
 export const EQUIPMENT = 'Equipment';
 export const PHOTOCAMERASCREEN = 'PhotoCamreScreen';
 export const LIBRARY = 'Library';
@@ -1273,7 +1274,7 @@ export const CustomerSearchOptions = [
     LINK: 'Started',   
     RESUME:"Resume",
     UNDO: 'Undo',
-    LUNCH: 'Lunch',
+    LUNCH: 'Started',
 };
 
 
@@ -1300,13 +1301,15 @@ export const STATUS_FLOW = {
     Travelling: ["Travelling", "Started", "Undo Travel"],
     Started: ["Started", "Done", "Suspend", "Departure", "Lunch"],
     Done: ["Done", "Suspend", "Departure"],
-    Suspend: ["Suspend", 'Resume'],
+    Suspend: ["Suspend", "Resume"],
     Departure: ["Departure"],
     Resume: ["Started", "Done", "Suspend", "Departure"],
     Undo: ["Undo"],
     Departed: ["Departed"],
     Lunch: [ "Started", "Done"],
 };
+
+export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 
 export const ICONS = {
     "Open": null,
@@ -1322,7 +1325,7 @@ export const ICONS = {
 };
 
 
-export const getRoundedHHMM = () => {
+export const getRoundedDDHHMM = () => {
 
   const date = new Date();   // 👈 fresh current time
  
@@ -1333,6 +1336,10 @@ export const getRoundedHHMM = () => {
   return `${String(hours).padStart(2, "0")}${String(minutes).padStart(2, "0")}`;
 
 };
+
+ export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
+ 
+ 
 
 export const referenceTypeLabels = {
   [notesTagsTypes.company]: 'Company',
