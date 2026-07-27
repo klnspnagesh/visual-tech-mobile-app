@@ -1,5 +1,4 @@
 import React, {
-    useState,
     memo,
     useMemo,
     useCallback,
@@ -22,7 +21,6 @@ import {
 import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
-import { EventRegister } from "react-native-event-listeners";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import useLabourStore from "./LabourStore";
@@ -165,7 +163,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       const apiStatus = STATUS_MAP[uiStatus] || uiStatus;
 
       const normalized = uiStatus === 'Undo Travel'
-        ? 'Travelling'
+        ? 'Open'
         : uiStatus;
 
       if (isLunchTask) {
@@ -184,8 +182,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           if (!res) {
             throw new Error('No response from status change API');
           }
-          if (res?.timesheet) {
-            await insertOrUpdateTimeSheetFromStatusChange(res.timesheet);
+          if (res?.activity_line) {
+            await insertOrUpdateTimeSheetFromStatusChange(res.activity_line);
           }
           if (res?.assignment) {
             await insertAssignments(
@@ -202,6 +200,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           );
           updateWorkOrderField(assignmentid, 'assignStatus', res?.assignment_status);
           if (setAssign) setAssignmentStatus(res?.assignment_status || '');
+          if (res?.activity_line?.status) {
+            const msg = `${res.activity_line.status} time has been recorded`;
+            useLabourStore.getState().setToastMessage(msg);
+          }
           return res;
         } catch (error) {
           console.error('Error in status change:', error);
@@ -234,19 +236,19 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const wfEntriesDone = Object.values(workflowsById);
         const areAllWfComplete = wfEntriesDone.length > 0 && wfEntriesDone.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
-        if (areAllWfComplete) {
+        if (areAllWfComplete || isLunchTask) {
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
-            starttime: null,
-            stoptime: rounded,
+            starttime: isLunchTask ? null : rounded,
+            stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
             reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.timesheet?.technician_code);
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code);
           if (closestOpenAssignment) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
@@ -254,11 +256,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               interface_number,
               closestOpenAssignment?.status || '',
               closestOpenAssignment?.assignment_id,
-              closestOpenAssignment?.reference_type
+              closestOpenAssignment?.reference_type,
             );
             clearZustData();
-            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
-            
+            const readOnlyParams = await getReadOnlyParams(
+              subscribedPackages,
+              navWoData?.assignmentId,
+              navWoData?.id,
+            );
+
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
               params: {
@@ -276,12 +282,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
                 ...readOnlyParams,
-              }
-              ,
+              },
               navigation: navigation,
             });
           } else {
+            const {removeAssignmentById} = useWorkOrderListStore.getState();
             navigation.goBack();
+            if (isLunchTask) {
+              removeAssignmentById(assignmentid);
+            }
           }
 
           return timeData;
@@ -305,7 +314,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
-        return doStatusChange({
+        const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
           starttime: rounded,
@@ -315,6 +324,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           uuid: await generateUUID(),
           assignmentid,
         }, { setAssign: true });
+        return result;
       }
 
       if (uiStatus === 'Resume') {
@@ -329,7 +339,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             closestOpenAssignment?.reference_type
           );
           clearZustData();
-          
           const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
           replaceNavigation({
             to: TOP_TABS_NAVIGATION,
@@ -389,24 +398,20 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     [initialParams?.sono]
   );
 
-  if (listToShow.length === 0) {
-    return null;
-  }
+  if (listToShow.length === 0) return null;
 
     return (
-        <>
-            <View style={styles.container}>
-                {listToShow.map((label) => (
-                    <StatusButton
-                        key={label}
-                        label={label}
-                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                        loading={loadingStatus === label}
-                        onPress={() => handleStatusChange(label)}
-                    />
-                ))}
-            </View>
-        </>
+        <View style={styles.container}>
+            {listToShow.map((label) => (
+                <StatusButton
+                    key={label}
+                    label={label}
+                    active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                    loading={loadingStatus === label}
+                    onPress={() => handleStatusChange(label)}
+                />
+            ))}
+        </View>
     );
 }
 

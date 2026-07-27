@@ -1057,7 +1057,7 @@ export async function fetchDetails(
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
       assignStatus: assignmentStatus ||'',
-      status: getStatusDataObj?.status || '',
+      status: isTaskLunch ? assignmentStatus : getStatusDataObj?.status || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',

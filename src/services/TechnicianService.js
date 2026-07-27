@@ -61,3 +61,34 @@ export const getTechnicianAync = async () => {
     throw error;
   }
 };
+
+
+
+
+export const getTechWoRefreshAync = async () => {
+  const network = await InternetConnectionCheck();
+  try {
+    if (network) {      const response = await fetch(
+        Environment.middleWareUrl + '/CommonData/TechWorkorders/Refresh',
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+      const resJson = await response.json();
+      console.log(resJson,'TechWoAsync')
+
+      return resJson;
+    } else {
+    }
+  } catch (error) {
+    throw error;
+  }
+};

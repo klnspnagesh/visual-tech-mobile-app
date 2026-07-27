@@ -34,6 +34,7 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   ACCEPT,
+  TERMINAL_ASSIGNMENT_STATUSES,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -660,6 +661,19 @@ const navigateToCustomerScreen = () => {
     }
   };
 
+const pruneAssignmentIfTerminal = () => {
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
+
+  if (assignmentFilterMode === 'all') return;
+
+  Object.keys(workOrdersById).forEach(id => {
+    const assignStatus = workOrdersById[id]?.assignStatus;
+    if (assignStatus && TERMINAL_ASSIGNMENT_STATUSES.includes(String(assignStatus).toUpperCase())) {
+      removeAssignmentById(id);
+    }
+  });
+};
+
 const backNavigationHandler = () => {
   const hasChange = Object.values(RegistrycartCounter || {}).some(
     item => item?.isChange === true
@@ -669,6 +683,7 @@ const backNavigationHandler = () => {
     pendingNavRef.current = () => navigation.dispatch(StackActions.popToTop());
     setMessageModalVisible(true);
   } else {
+    pruneAssignmentIfTerminal();
     navigation.dispatch(StackActions.popToTop());
   }
 };
@@ -683,6 +698,7 @@ const closeSyncErrorModal = () => {
   const handleDiscard = () => {
     setMessageModalVisible(false);
     RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+    pruneAssignmentIfTerminal();
     if (pendingNavRef.current) {
       pendingNavRef.current();
       pendingNavRef.current = null;
