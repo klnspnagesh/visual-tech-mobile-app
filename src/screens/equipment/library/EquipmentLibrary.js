@@ -220,9 +220,15 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 let sasUrl = null;
                 if (isVideoFile) {
                   if (!isLocalPath) {
-                    try {
-                      sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
-                    } catch (_e) {}
+                    const originalPathUrl = rowItem?.original_path_url;
+                    if (originalPathUrl?.includes('?sv=') || originalPathUrl?.includes('&sv=')) {
+                      // Already SAS-signed by login sync — skip the extra network round-trip
+                      sasUrl = originalPathUrl;
+                    } else {
+                      try {
+                        sasUrl = await getAttachmentSasUrlByPathUrl(rowItem?.path_url, rowItem?.id);
+                      } catch (_e) {}
+                    }
                     if (!sasUrl) continue;
                   }
                 }

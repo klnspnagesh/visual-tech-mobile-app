@@ -173,6 +173,9 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
         reference_id: primaryLink?.reference_id ?? attachment.reference_id,
         reference_type: primaryLink?.reference_type ?? attachment.reference_type,
         work_order_id: primaryLink?.work_order_id ?? attachment.work_order_id,
+        // API already returns SAS-signed URLs — thumbnail_url for the thumbnail,
+        // attachmentsas for the original — no separate SAS lookup needed
+        original_path_url: attachment.attachmentsas ?? attachment.original_path_url,
       };
 
       // Track enrichment success
@@ -249,117 +252,14 @@ const _syncToDbAndQueueDownloadsInBackground = async (attachmentData, linkData) 
 };
 
 /**
- * Fetch and store SAS tokens for ALL remote attachments (background)
- * Libraries read these URLs from the database, ensuring authenticated access
- */
-const _fetchSasTokensForAllAttachments = async (attachments) => {
-  try {
-    const db = require('../sqlDatabase/SqliteMainDb').default;
-    let stored = 0;
-    let skipped = 0;
-    let failed = 0;
-
-    // Fetch SAS tokens in parallel batches of 10
-    const PARALLEL_BATCH = 10;
-    for (let i = 0; i < attachments.length; i += PARALLEL_BATCH) {
-      const batch = attachments.slice(i, i + PARALLEL_BATCH);
-
-      await Promise.all(
-        batch.map(async (attachment) => {
-          try {
-            // Skip if already has SAS token or is local path
-            if (!attachment.path_url) {
-              skipped++;
-              return;
-            }
-
-            if (attachment.path_url.includes('?sv=')) {
-              skipped++;
-              return;
-            }
-
-            if (!attachment.path_url.startsWith('http')) {
-              skipped++;
-              return;
-            }
-
-            const sasUrl = await getAttachmentSasUrlByPathUrl(attachment.path_url, attachment.id);
-
-            if (sasUrl) {
-              // Store SAS URL in DB so libraries can display authenticated URLs
-              await db.transaction(async () => {
-                await db.executeSql(
-                  'UPDATE attachment SET original_path_url = ? WHERE id = ?',
-                  [sasUrl, attachment.id]
-                );
-                stored++;
-              });
-            } else {
-              failed++;
-            }
-          } catch (err) {
-            failed++;
-          }
-        })
-      );
-    }
-  } catch (error) {
-    // Fatal error in SAS fetch
-  }
-};
-
-/**
- * Fetch SAS URLs in parallel in background (doesn't block display)
- * Updates downloadQueue with authenticated URLs as they become available
- */
-const _fetchSasUrlsInBackground = async (downloadQueue) => {
-  try {
-    const db = require('../sqlDatabase/SqliteMainDb').default;
-    let stored = 0;
-
-    // Fetch SAS URLs in parallel batches of 10
-    const PARALLEL_BATCH = 10;
-    for (let i = 0; i < downloadQueue.length; i += PARALLEL_BATCH) {
-      const batch = downloadQueue.slice(i, i + PARALLEL_BATCH);
-
-      await Promise.all(
-        batch.map(async (item) => {
-          try {
-            if (item.initialUrl.includes('?sv=') || item.initialUrl.includes('&sv=')) {
-              // Already has SAS token
-              return;
-            }
-
-            const sasUrl = await getAttachmentSasUrlByPathUrl(item.attachment.path_url, item.attachment.id);
-            item.initialUrl = sasUrl; // Update with SAS-authenticated URL for download
-
-            // Store SAS URL in DB for offline access (only once during initial sync - no continuous refresh)
-            await db.transaction(async () => {
-              await db.executeSql(
-                'UPDATE attachment SET original_path_url = ? WHERE id = ?',
-                [sasUrl, item.attachment.id]
-              );
-              stored++;
-            });
-          } catch (err) {
-            // Could not fetch SAS URL
-          }
-        })
-      );
-    }
-  } catch (error) {
-    // Error in SAS fetch
-  }
-};
-
-/**
  * Queue attachments for background download using @kesha-antonov/react-native-background-downloader
  * Uses batching to respect Android JobScheduler 150 job limit
  * Downloads happen in background; when complete, DB is updated with local file path
  * UI automatically switches from Azure URL to local file as downloads finish
- * NOTE: SAS URLs are fetched in background in parallel, doesn't block queue
+ * Exported so other real-time sync paths (e.g. socket attachment updates) can reuse the
+ * same instant-remote-then-local-download flow as the login sync.
  */
-const queueAttachmentsForDownload = async (attachments) => {
+export const queueAttachmentsForDownload = async (attachments) => {
   try {
     if (!RNBackgroundDownloader) {
       return;
@@ -426,11 +326,6 @@ const queueAttachmentsForDownload = async (attachments) => {
         });
       }
     }
-
-    // Fetch SAS URLs in parallel in background (don't block queue)
-    _fetchSasUrlsInBackground(downloadQueue).catch(err => {
-      // Background SAS fetch error
-    });
 
     if (downloadQueue.length === 0) {
       return;
@@ -689,24 +584,6 @@ const updateAttachmentThumbnailPath = async (attachmentId, thumbnailPath) => {
     });
   } catch (error) {
     // Error updating thumbnail path
-  }
-};
-
-export const getMediaOriginalImg = async id => {
-  try {
-    const numericId = Math.trunc(Number(id));
-    if (!Number.isFinite(numericId) || numericId <= 0) {
-      return { success: false, data: null, reason: 'Invalid attachment ID' };
-    }
-    const url = Environment.ninePackUrl + `/attachment/getbyattachment_id/${numericId}`;
-    const response = await fetch(url, {
-      method: APIMETHODS.GET,
-      headers: { 'Content-Type': CONTENT_TYPE, Accept: ACCEPT, Authorization: `Bearer ${getToken()}` },
-    });
-    if (!response.ok) throw new Error(Req_Failed_Status + response.status);
-    return await response.json();
-  } catch (error) {
-    throw error;
   }
 };
 
@@ -1095,14 +972,17 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
     const thumbnailUrl          = attachmentRecord?.thumbnail_url ?? null;
 
     // ── 6. SAS read URL ────────────────────────────────────────────────────
-    let sasUrl = null;
-    try {
-      sasUrl = await getAttachmentSasUrlByPathUrl(
-        attachmentRecord?.path_url,
-        attachmentRecord?.attachment_id,
-      );
-    } catch (e) {
-      // SAS read URL failed
+    // API already returns the SAS-signed original URL as attachmentsas — no extra fetch needed
+    let sasUrl = attachmentRecord?.attachmentsas ?? null;
+    if (!sasUrl) {
+      try {
+        sasUrl = await getAttachmentSasUrlByPathUrl(
+          attachmentRecord?.path_url,
+          attachmentRecord?.attachment_id,
+        );
+      } catch (e) {
+        // SAS read URL failed
+      }
     }
 
     // ── 7. Save to local DB ────────────────────────────────────────────────
@@ -1319,14 +1199,17 @@ try {
     const attachmentRecord = res?.data?.attachment;
     const attachmentlinkRecords = res?.data?.attachment_link;
     const thumbnailUrl = attachmentRecord?.thumbnail_url ?? null;
-    let sasUrl = null;
-    try {
-      sasUrl = await getAttachmentSasUrlByPathUrl(
-        attachmentRecord?.path_url,
-        attachmentRecord?.attachment_id,
-      );
-    } catch (e) {
-      // SAS read URL failed
+    // API already returns the SAS-signed original URL as attachmentsas — no extra fetch needed
+    let sasUrl = attachmentRecord?.attachmentsas ?? null;
+    if (!sasUrl) {
+      try {
+        sasUrl = await getAttachmentSasUrlByPathUrl(
+          attachmentRecord?.path_url,
+          attachmentRecord?.attachment_id,
+        );
+      } catch (e) {
+        // SAS read URL failed
+      }
     }
 
     const recordToSave = {
@@ -1458,26 +1341,6 @@ export const uploadPendingBlobAttachment = async (transaction) => {
 };
 
 
-/**
- * POST image/document attachment record to the backend.
- * Used by PostAttachMediaAsync for images (ninePackUrl).
- */
-export const postAttachmentUUID = async (newObj) => {
-  const response = await fetch(
-    Environment.ninePackUrl + '/Attachment/AddAttachmentMobile',
-    {
-      method: APIMETHODS.POST,
-      headers: {
-        'Content-Type': CONTENT_TYPE,
-        Accept: ACCEPT,
-        Authorization: `Bearer ${getToken()}`,
-      },
-      body: JSON.stringify(newObj),
-    },
-  );
-  return await response.json();
-};
-
 
 
 export const deleteVideoAttachmentById = async (attachmentId) => {
@@ -1606,23 +1469,6 @@ export const syncAttachmentsForCustomers = async (workOrders) => {
   } catch (error) {
     // Error in syncAttachmentsForCustomers
   }
-};
-
-const selectUUID = async () => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        'SELECT * FROM Transactions',
-        [],
-        (_, {rows}) => {
-          resolve(rows.raw());
-        },
-        (_, error) => {
-          reject(error);
-        },
-      );
-    });
-  });
 };
 
 const insertAttachmentLinksfirsttime = async inpObj => {

@@ -25,6 +25,7 @@ import { useFontSize } from '../../components/FontSizeContext';
 import { EventRegister } from 'react-native-event-listeners';
 import AttachmentDeleteModal from '../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import {
   isDoc,
   isPdf,
@@ -125,7 +126,26 @@ const Library = ({ route, navigation }) => {
   React.useEffect(() => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
- 
+
+  // Re-sync from DB whenever a websocket attachment event updates the shared
+  // Zustand store (SocketChanges.js keeps it live) — avoids depending on the
+  // separate TopSocketSyncHandler/handleWorkOrderOperation event chain, which
+  // only pushes into this screen's own list via a fragile filename-based DB lookup.
+  const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
+  useEffect(() => {
+    if (!hasLoadedRef.current) return; // skip the pre-initial-load snapshot
+    (async () => {
+      const woId = route?.params?.sono;
+      if (!woId) return;
+      try {
+        const attachmentList = await getWorkOrderAttachments(woId);
+        setWorkorderAttachments(attachmentList);
+      } catch (err) {
+        console.error('[Library] Error re-syncing attachments:', err);
+      }
+    })();
+  }, [attachmentsById, route?.params?.sono]);
+
   useEffect(() => {
     const listener = EventRegister.addEventListener(
       'EventListener for Library add',

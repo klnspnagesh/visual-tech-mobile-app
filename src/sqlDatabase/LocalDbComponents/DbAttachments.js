@@ -22,6 +22,10 @@ import {getAttachmentSasUrlByPathUrl } from '../../services/AttachmentServices';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { getToken } from '../../store/globalStore';
 
+// login sync already stores the API's signed SAS url (near-permanent expiry) in
+// original_path_url — reuse it instead of re-fetching a SAS url over the network
+const hasSasToken = url => !!url && (url.includes('?sv=') || url.includes('&sv='));
+
 const selectAttachmentByWoWfId =
   'SELECT count(*) FROM attachment WHERE reference_type = ? AND reference_id = ? AND filename = ?';
 
@@ -403,7 +407,9 @@ export const getAttachmentDetails = async (
                 let sasUrl = null;
 
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) {
                     sasUrl = attachment.original_path_url || null;
                   }
@@ -458,7 +464,9 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
                 const isLocalPath = path_url && !path_url.startsWith('http');
                 let sasUrl = null;
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) sasUrl = attachment.original_path_url || null;
                   if (!sasUrl) continue;
                 }
@@ -520,7 +528,9 @@ export const getAttachmentDetailsByFilename = async (
 
                 let sasUrl = null;
                 if (isVideoFile && !isLocalPath) {
-                  sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = hasSasToken(attachment.original_path_url)
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if (!sasUrl) {
                     sasUrl = attachment.original_path_url || null;
                   }
@@ -629,7 +639,7 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
                 const isLocalPath = path_url && !path_url.startsWith('http');
 
                 let sasUrl = original_path_url;
-                if (isVideoFile && isConnected) {
+                if (isVideoFile && isConnected && !hasSasToken(original_path_url)) {
                   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id).catch(() => original_path_url);
                 }
 
@@ -687,7 +697,9 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
 
                 let sasUrl = null;
                 if (isVideoFile) {
-                  sasUrl = !isConnected ? attachment.original_path_url : await getAttachmentSasUrlByPathUrl(path_url, id);
+                  sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
                   if(!sasUrl) continue;
                 }
 

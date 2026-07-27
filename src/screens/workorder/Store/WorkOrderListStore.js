@@ -478,6 +478,27 @@ export const useWorkOrderListStore = create(
     },
 
     /**
+     * Insert/update a single attachment (e.g. from a websocket event) so screens
+     * reading attachmentsById/getAttachmentsForWorkOrder reflect it instantly.
+     */
+    upsertAttachment: (attachment) => {
+      if (attachment?.id == null) return;
+      set((state) => {
+        state.attachmentsById[attachment.id] = attachment;
+      });
+    },
+
+    /**
+     * Remove a single attachment (e.g. from a websocket delete event).
+     */
+    removeAttachmentById: (attachmentId) => {
+      if (attachmentId == null) return;
+      set((state) => {
+        delete state.attachmentsById[attachmentId];
+      });
+    },
+
+    /**
      * Get attachments for a specific work order
      */
     getAttachmentsForWorkOrder: (workOrderId) => {

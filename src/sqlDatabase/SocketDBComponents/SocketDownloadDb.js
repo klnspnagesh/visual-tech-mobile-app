@@ -68,16 +68,27 @@ const executeTransaction = callback => {
 // Execute multiple queries in batch
 const executeBatch = (tx, queries) => {
   return new Promise((resolve, reject) => {
+    if (queries.length === 0) {
+      resolve();
+      return;
+    }
     try {
+      let remaining = queries.length;
       queries.forEach(({sql, args}) => {
         tx.executeSql(
           sql,
           args,
-          async (tx, results) => {},
-          (tx, error) => {},
+          () => {
+            remaining--;
+            if (remaining === 0) resolve();
+          },
+          () => {
+            remaining--;
+            if (remaining === 0) resolve();
+            return false; // don't roll back the whole transaction on one bad row
+          },
         );
       });
-      resolve();
     } catch (error) {
       reject(error);
     }

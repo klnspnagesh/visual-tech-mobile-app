@@ -110,7 +110,7 @@ const addOrUpdateWorkflows = useWorkflowDataStore.getState().addOrUpdateWorkflow
     const workOrderId = Number(workOrderData?.work_order_id);
     if (workOrderId !== Number(sono)) return;
 
-    await handleSingleWorkOrderObject(workOrderData, sono );
+    await handleSingleWorkOrderObject(workOrderData, sono, workorderAttachments, setWorkorderAttachments);
 
     resetFlagForSocketRender();
   }
@@ -442,36 +442,40 @@ async function handleWorkOrderOperation(
     const refId = record1?.objects[0]?.reference_id;
     const refType = record1?.objects[0]?.reference_type;
     const newAttachment = record1?.objects[0];
+    // Payload now sends file_name (no more filename) — keep both for safety
+    const newAttachmentFileName = newAttachment?.filename || newAttachment?.file_name;
 
     const attachSocket = await getAttachmentDetailsByFilename(
       sono,
       '',
       newAttachment.reference_id,
-      newAttachment.filename,
+      newAttachmentFileName,
       refType,
     );
 
-    if(record1?.work_order_id == sono) {
-      setWorkorderAttachments([...workorderAttachments, attachSocket[0]])
+    if (attachSocket?.[0]) {
+      if(record1?.work_order_id == sono) {
+        setWorkorderAttachments([...workorderAttachments, attachSocket[0]])
+      }
+
+      updateStep(refId, step => {
+        const existing = Array.isArray(step.attachment_list)
+          ? step.attachment_list
+          : [];
+
+        const newOnes = attachSocket.filter(att =>
+          !existing.some(e => (e.filename || e.attachment_name) === (att.filename || att.attachment_name))
+        );
+
+        // nothing new → return same reference (prevents re-render)
+        if (newOnes.length === 0) return step;
+
+        return {
+          ...step,
+          attachment_list: [...existing, ...newOnes],
+        };
+      });
     }
-
-    updateStep(refId, step => {
-      const existing = Array.isArray(step.attachment_list)
-        ? step.attachment_list
-        : [];
-
-      const newOnes = attachSocket.filter(att =>
-        !existing.some(e => (e.filename || e.attachment_name) === att.filename)
-      );
-
-      // nothing new → return same reference (prevents re-render)
-      if (newOnes.length === 0) return step;
-
-      return {
-        ...step,
-        attachment_list: [...existing, ...newOnes],
-      };
-    });
   } else if (record1?.operation === 'INSERT' && record1?.tableName === 'tag') {
     const refId = record1?.objects[0]?.reference_id;
     const newTagData = record1?.objects[0];
@@ -511,9 +515,10 @@ async function handleWorkOrderOperation(
         sono,
         '',
         newAttachment.reference_id,
-        newAttachment.filename,
+        newAttachment?.filename || newAttachment?.file_name,
         notesTagsTypes.work_order_step,
       );
+      if (!attachSocket?.[0]) return;
       updateStep(refId, step => {
         const existing = Array.isArray(step.attachment_list)
           ? step.attachment_list
@@ -533,7 +538,7 @@ async function handleWorkOrderOperation(
   }
 }
 
-async function handleSingleWorkOrderObject(record, sono, setworkodrDetailsTags) {
+async function handleSingleWorkOrderObject(record, sono, workorderAttachments, setWorkorderAttachments) {
   const deleteWorkflow = useWorkflowDataStore.getState().deleteWorkflow;
   const updateStepArray = useWorkflowDataStore.getState().updateStepArray;
   const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
@@ -582,6 +587,18 @@ async function handleSingleWorkOrderObject(record, sono, setworkodrDetailsTags) 
           ),
       );
     });
+    if (typeof setWorkorderAttachments === 'function') {
+      setWorkorderAttachments(
+        (workorderAttachments || []).filter(
+          att =>
+            !(
+              String(att?.attachment_name) === normalizedId ||
+              String(att?.filename) === normalizedId ||
+              (obj?.id != null && String(att?.id) === String(obj.id))
+            ),
+        ),
+      );
+    }
   } else if (operation === 'DELETE' && tableName === 'work_order_equipment') {
     const equipId = obj?.equipment_id;
 
