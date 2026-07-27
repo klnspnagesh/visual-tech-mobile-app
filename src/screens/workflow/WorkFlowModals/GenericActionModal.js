@@ -50,6 +50,9 @@ const GenericActionModal = ({
 
   const handleAction = (actionKey) => {
     onSelectAction?.(actionKey);
+    if (actionKey === ModalActions.CANCEL.key) {
+      closeHandler?.();
+    }
   };
 
   const handleClose = () => {
@@ -165,10 +168,12 @@ const styles = StyleSheet.create({
     gap: 10,
     // borderTopWidth: 1,
     borderColor: '#ddd',
+        alignItems: 'center',
+    justifyContent: 'center',
   },
   footerBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    // paddingHorizontal: 14,
+    // paddingVertical: 8,
     borderRadius: 6,
     // backgroundColor: '#2F80ED',
     minWidth: 90,
