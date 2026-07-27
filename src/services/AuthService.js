@@ -98,7 +98,6 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
       return success;
     }
   } catch (error) {
-    console.error(error, 'gjbkrguebg>>>>>>>')
   }
 };
 

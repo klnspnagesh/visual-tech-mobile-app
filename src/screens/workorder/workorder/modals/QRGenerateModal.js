@@ -35,7 +35,6 @@ import DynamicButton from '../../../../components/DynamicButton';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
 
-const staticURL = 'https://qa-app.9packsoftware.com/#/ImageShare'; // Replace with your actual static URL
 
 const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
   const qrRef = useRef(null);

@@ -39,15 +39,11 @@ export const uploadTransactions = async (
     while (true) {
       let transaction = await getTransactions();
       transaction = transaction[0] ? transaction[0] : null;
-      console.log(transaction, 'running transaction')
       if (!transaction) {
-        console.log('All transactions synced');
         break;
       }
 
       try {
-        console.log('Processing:1', transaction.transaction_id);
-
         // Blob attachment — needs SAS upload flow, cannot use normal fetch.
         if (transaction.table_name === tableName?.attachment) {
           const txData = transaction.transaction_data
@@ -65,24 +61,16 @@ export const uploadTransactions = async (
           clientUuid,
           fetchOptions,
         } = await buildPayload(transaction, getToken());
-        console.log(transType,
-          clientUuid,
-          fetchOptions,'api_body')
-        console.log('Processing:2', transaction.transaction_id);
+
         
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
         );
-        console.log('Processing:3', response, transaction.transaction_id);
         if (!response.ok) {
           if (transaction.table_name === tableName?.attachment) {
             // Server rejected the attachment (e.g. 500 duplicate UUID).
             // Remove it from the queue so it doesn't block other syncs.
-            GconsoleLog(
-              'Attachment upload rejected by server, removing from sync queue:',
-              transaction.transaction_id,
-            );
             await DeleteTransactionTransactionUploader(transaction.client_id);
             continue;
           }
@@ -111,15 +99,8 @@ export const uploadTransactions = async (
       }catch(err){
         console.log(err,'transactionUploader_console')
       }
-        console.log('ProcessingCompleted:6', transaction.transaction_id);
 
       } catch (err) {
-        GconsoleLog(
-          'Stopping sync due to failure:',
-          transaction.transaction_id,
-          err,
-        );
-
         break; // stop entire sync on failure
       }
     }
@@ -127,7 +108,6 @@ export const uploadTransactions = async (
   } catch (error) {
     GconsoleLog('Sync error:', error);
   } finally {
-    console.log('Processing:finally')
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
