@@ -67,7 +67,7 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       // }
     }
 
-    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "activity") {
+    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "timesheet") {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
       const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {

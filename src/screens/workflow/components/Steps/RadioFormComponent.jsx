@@ -13,9 +13,10 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { getWorkOrderAttachments } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { bulkUpdateUsers, clearWorkflowEquipmentId, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows, insertNestedWOSteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds, getSeriesCompletedstepsFormatted } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { NonRequiredStepRules } from '../../NonRequiredStepRules';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
@@ -122,13 +123,63 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
 
   const deleteOldWorkflows = async (directIds, uuidNo, wostepsIds = []) => {
-    const wostepsPromise = wostepsIds.length > 0
+
+    const allWostepsIds = new Set(wostepsIds.map(String));
+    let wostepsQueue = [...wostepsIds.map(String)];
+    while (wostepsQueue.length > 0) {
+      const nextWostepsQueue = [];
+      for (const stepId of wostepsQueue) {
+        const step = await getSpecificWfStepByStepId(sono, 0, stepId);
+        if (!step) { continue; }
+
+        for (const nestedId of (step.wostepsids || [])) {
+          const nestedStr = String(nestedId);
+          if (!allWostepsIds.has(nestedStr)) {
+            allWostepsIds.add(nestedStr);
+            nextWostepsQueue.push(nestedStr);
+          }
+        }
+
+        if (step.type === ContentTypes.CREATESERIES) {
+          const { Workflows_steps } = await getSeriesCompletedstepsFormatted(step);
+          for (const child of (Workflows_steps || [])) {
+            const childStr = String(child.workorder_step_id);
+            if (!allWostepsIds.has(childStr)) {
+              allWostepsIds.add(childStr);
+              nextWostepsQueue.push(childStr);
+            }
+          }
+        }
+
+        if (step.workflow_step_id) {
+          const templateNestedIds = await getReferencedTemplateStepIds(step.workflow_step_id);
+          if (templateNestedIds.length > 0) {
+            const instanceIds = await getWoInstanceStepIdsByTemplateIds(sono, templateNestedIds);
+            for (const instId of instanceIds) {
+              const instStr = String(instId);
+              if (!allWostepsIds.has(instStr)) {
+                allWostepsIds.add(instStr);
+                nextWostepsQueue.push(instStr);
+              }
+            }
+          }
+        }
+      }
+      wostepsQueue = nextWostepsQueue;
+    }
+    const allWostepsIdsArr = [...allWostepsIds];
+
+    const wostepsPromise = allWostepsIdsArr.length > 0
       ? Promise.all([
-          deleteAttachmentsBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step),
-          deleteNotesBasedOnStepIds(wostepsIds, notesTagsTypes.work_order_step, sono),
-          deleteWorkOrderStepsByIds(wostepsIds),
+          deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
+          deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
+          deleteWorkOrderStepsByIds(allWostepsIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
+
+    if (allWostepsIdsArr.length > 0) {
+      useWorkflowDataStore.getState().removeStepsByIds(allWostepsIdsArr);
+    }
 
     const hasDirectIds = directIds && directIds.length > 0;
     if (!hasDirectIds) {
@@ -249,12 +300,25 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
 
     let matchedChoice = null;
     if (updateReqStatus?.success === true) {
-      matchedChoice = (updateReqStatus?.data?.choice_attribute || [])
-        .find(c => c.workflow_step_choice_id === choiceId);
+      matchedChoice = (updateReqStatus?.data?.choice_attribute || []).find(c => c.workflow_step_choice_id === choiceId);
       const wfNames = updateReqStatus?.data?.choice_result?.workflows_name;
       useWorkflowUIStore.getState().updateRadioModal({
         workFlowAdding: Array.isArray(wfNames) ? wfNames.join(', ') : (wfNames || ''),
       });
+    }
+
+    const oldWostepsids = item.wostepsids || [];
+
+    const { stepsById: preDeleteStepsById } = useWorkflowDataStore.getState();
+    const equipWfIdsToClear = new Set();
+    for (const stepId of oldWostepsids) {
+      const step = preDeleteStepsById[stepId] || preDeleteStepsById[Number(stepId)];
+      if (!step) { continue; }
+      if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
+        const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
+        const pWfId   = MathTruncStringHandler(step.parent_work_order_workflow_id);
+        equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
+      }
     }
 
     // deleteOldWorkflows returns every ID deleted (direct + recursive descendants)
@@ -263,34 +327,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     const insertResult = await insertWorkFlowForYes(updateReqStatus, item);
     const newWorkflowIds = insertResult?.newWFData?.map(wf => wf.newWorkflowId) || [];
 
-    if (newWorkflowIds.length > 0 || removeIds.length > 0) {
+    const hadWostepsDeletions = oldWostepsids.length > 0;
+    if (newWorkflowIds.length > 0 || removeIds.length > 0 || hadWostepsDeletions) {
       useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), {
         workflow: true,
-        ...(removeIds.length > 0 && { attachment: true }),
+        ...((removeIds.length > 0 || hadWostepsDeletions) && { attachment: true }),
       });
     }
 
-    const oldWostepsids = item.wostepsids || [];
-
-    // For any wostepsid that was an equipment step, clear the equipment from the
-    // parent WF in both store and DB *before* batchUpdateWorkflows runs.
-    // These steps have work_order_workflow_id = 0, so their equipment is stored
-    // under parent_work_order_workflow_id.  batchUpdateWorkflows calls
-    // fetchWOEquipmentDetails which re-reads equipment_id from the DB row — if
-    // that row still has equipment_id set, the equipment reappears after refresh.
-    const { stepsById: preUpdateStepsById } = useWorkflowDataStore.getState();
-    const equipWfIdsToClear = new Set();
-    for (const stepId of oldWostepsids) {
-      const step = preUpdateStepsById[stepId] || preUpdateStepsById[Number(stepId)];
-      if (!step) { continue; }
-      if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
-        const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
-        const pWfId   = MathTruncStringHandler(step.parent_work_order_workflow_id);
-        equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
-      }
-    }
     for (const wfId of equipWfIdsToClear) {
-      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []);
+      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []); 
       await clearWorkflowEquipmentId(wfId);
     }
 
@@ -354,8 +400,8 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       await completeStepLevel({
         ...(freshStep || choiceStepItem),
         ...(matchedChoice && {
-          image_required: matchedChoice.image_required ?? item?.image_required,
-          note_required: matchedChoice.note_required ?? item?.note_required,
+          image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
+          note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
         }),
       });
     }
@@ -467,6 +513,15 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     }
   };
   
+  const handleRadioButtonPress = async (obj, item) => {
+    await gateStepAction({
+      specificStep: item,
+      sono,
+      assignmentId,
+      onProceed: () => handleChangeRadioEventsInAutomation(obj, item),
+    });
+  };
+
   const handleChangeRadioEventsInAutomation = async (obj, item) => {
     Keyboard.dismiss();
     const currentChoiceId = obj.choice_id;
@@ -513,7 +568,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         <Pressable
           key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
           disabled={statusData?.complete_status == 1}
-          onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+          onPress={() => handleRadioButtonPress(obj, item)}
           testID={`dropdown_button_${String(obj.choice_id)}`}
           accessible={true}
           accessibilityLabel={`dropdown_button_${String(obj.choice_id)}`}
@@ -552,7 +607,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         .map((obj, i) => (
           <Pressable
             key={obj.choice_id ? String(obj.choice_id) : `null-${i}`}
-            onPress={() => handleChangeRadioEventsInAutomation(obj, item)}
+            onPress={() => handleRadioButtonPress(obj, item)}
             disabled={statusData?.complete_status == 1}
             testID={`yesorno_button_${String(obj.choice_id)}`}
             accessible={true}

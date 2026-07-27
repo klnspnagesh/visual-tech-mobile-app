@@ -28,6 +28,9 @@ const NestedWorkflowSection = React.memo(({
   const nodes = useWorkflowDataStore(
     state => state.stepsByWorkflowId?.[wfIdStr] ?? state.stepsByWorkflowId?.[wfId] ?? EMPTY_NODES
   );
+  // "View remaining" narrows what's shown without touching the canonical tree above.
+  const remainingNodes = useWorkflowUIStore(state => state.remainingByWorkflowId?.[wfIdStr]);
+  const displayNodes = remainingNodes ?? nodes;
   // collapsedSections[id] = true means expanded in this codebase
   const isExpanded = useWorkflowUIStore(state => !!state.collapsedSections[wfIdStr]);
   const isScrollingRef = useRef(false);
@@ -56,7 +59,7 @@ const NestedWorkflowSection = React.memo(({
         onReadOnlyPress={() => {}}
         isStickyCompact={false}
       />
-      {isExpanded && nodes.map(node => (
+      {isExpanded && displayNodes.map(node => (
         <RecursiveStep
           key={node.id}
           node={node}

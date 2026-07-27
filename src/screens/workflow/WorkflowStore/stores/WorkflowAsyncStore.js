@@ -12,6 +12,7 @@ import {
   fetchSeriesChildrenNormalized,
 } from "../Services/workflowDbService";
 import { buildLineNumberMap, isNonEmptyArray, isNonEmptyObject, toFiniteNumber } from './StoreHelpers';
+import { workflowCmpltStatus } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
 const useWorkflowAsyncStore = create(() => ({
 
@@ -340,6 +341,64 @@ const useWorkflowAsyncStore = create(() => ({
       );
     } catch (e) {
       console.error("loadSeriesChildren error", e);
+    }
+  },
+
+  loadIncompleteWorkflowSteps: async (sono, workflowId, stepComp, stepReq, assignmentId) => {
+    const dataStore = useWorkflowDataStore;
+
+    try {
+      let { stepsById: newSteps, stepsByWorkflowId: newTree } =
+        await fetchIncompleteNormalizedWorkflows(sono, workflowId, stepComp, stepReq, assignmentId);
+
+      let filteredNodes = newTree[workflowId] ?? newTree[String(workflowId)] ?? [];
+
+      if (filteredNodes.length === 0 && stepReq) {
+        const openResult = await fetchIncompleteNormalizedWorkflows(sono, workflowId, stepComp, false, assignmentId);
+        newSteps = openResult.stepsById;
+        newTree = openResult.stepsByWorkflowId;
+        filteredNodes = newTree[workflowId] ?? newTree[String(workflowId)] ?? [];
+      }
+
+      if (filteredNodes.length === 0) {
+
+        dataStore.getState().updateWorkflow(workflowId, { workflow_complete: 1 });
+        await workflowCmpltStatus(workflowId, 1);
+        return;
+      }
+
+      dataStore.setState(
+        produce((draft) => {
+          if (isNonEmptyObject(newSteps)) {
+            Object.assign(draft.stepsById, newSteps);
+          }
+
+          const existingKey = Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, String(workflowId))
+            ? String(workflowId)
+            : Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, workflowId)
+              ? workflowId
+              : String(workflowId);
+
+          draft.stepsByWorkflowId[existingKey] = filteredNodes;
+        })
+      );
+
+      const automationIds = new Set();
+      for (const step of Object.values(newSteps || {})) {
+        for (const wfId of (step.automation_work_flow_ids || [])) {
+          if (wfId != null) { automationIds.add(String(wfId)); }
+        }
+      }
+      if (automationIds.size > 0) {
+        await useWorkflowAsyncStore.getState().batchUpdateWorkflows({
+          sono,
+          newWorkflowIds: [],
+          childWorkflowIds: [...automationIds],
+          assignmentId,
+        });
+      }
+    } catch (e) {
+      console.error('loadIncompleteWorkflowSteps error', e);
     }
   },
 
