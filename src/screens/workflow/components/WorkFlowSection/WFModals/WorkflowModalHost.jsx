@@ -78,7 +78,7 @@ export default function WorkflowModalHost({
             // filtered the store to a subset, so we cannot trust its current state.
             await fetchWorkflows(sono, assignmentId);
 
-            const workflowsById = useWorkflowDataStore.getState().workflowsById;
+            const workflowsById = useWorkflowDataStore.getState().workflows;
             const allWfs = Object.values(workflowsById);
 
             const isIncomplete = wf => {
@@ -323,7 +323,7 @@ const handleLunchStatusPush = async (status) => {
   const rounded = getRoundedHHMM();
 
      if (!isSuspend) {
-       const workflowsById = useWorkflowDataStore.getState().workflowsById;
+       const workflowsById = useWorkflowDataStore.getState().workflows;
        const wfEntriesDone = Object.values(workflowsById);
        const requiredWfEntries = wfEntriesDone.filter(
          wf => wf.workflow_required,

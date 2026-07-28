@@ -234,7 +234,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
-        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const workflowsById = useWorkflowDataStore.getState().workflows;
         const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const wfEntriesDone = Object.values(workflowsById);
         const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
