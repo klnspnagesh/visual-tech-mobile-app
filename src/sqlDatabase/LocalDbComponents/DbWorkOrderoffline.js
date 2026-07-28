@@ -1166,7 +1166,7 @@ export const getClosestOpenAssignmentByTechnician = async (
           ON wo.work_order_id = a.work_order_id
         WHERE a.technician_code = ?
           AND a.sponsor_id = ?
-          AND UPPER(a.status) = 'OPEN'
+          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
           AND a.scheduled IS NOT NULL
           AND a.scheduled_time IS NOT NULL
         ORDER BY time_diff ASC

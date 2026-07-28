@@ -36,7 +36,6 @@ const LunchUpdateModal = ({
 
   const handleAction = (actionKey) => {
     onSelectStatus?.(actionKey);
-    handleModal();
   };
 
   return (
