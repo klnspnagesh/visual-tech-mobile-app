@@ -1207,7 +1207,7 @@ export const getOpenAssignDataViaWoid = async (workOrderId) => {
           ON wo.work_order_id = a.work_order_id
         WHERE a.work_order_id = ?
           AND a.sponsor_id = ?
-          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE', 'LUNCH')
         ORDER BY
           a.scheduled DESC,
           a.scheduled_time DESC
