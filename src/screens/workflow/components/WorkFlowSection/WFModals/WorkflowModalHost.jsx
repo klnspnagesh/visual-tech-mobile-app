@@ -223,7 +223,7 @@ export default function WorkflowModalHost({
     } if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
-      InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
+      // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
       return;
     }
 
@@ -321,8 +321,22 @@ export default function WorkflowModalHost({
 const handleLunchStatusPush = async (status) => {
   const isSuspend = status.toUpperCase() == 'SUSPEND';
   const rounded = getRoundedHHMM();
-  const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 
+     if (!isSuspend) {
+       const workflowsById = useWorkflowDataStore.getState().workflowsById;
+       const wfEntriesDone = Object.values(workflowsById);
+       const requiredWfEntries = wfEntriesDone.filter(
+         wf => wf.workflow_required,
+       );
+       const areAllWfComplete =
+         requiredWfEntries.length === 0 ||
+         requiredWfEntries.every(wf => wf.workflow_complete);
+       if (!areAllWfComplete) {
+         setLunchUpdate(false);
+         setRequiredStepExistAllModalVisible(true);
+         return;
+       }
+     }  
   try {
     // First API call
     const reqBody = {
