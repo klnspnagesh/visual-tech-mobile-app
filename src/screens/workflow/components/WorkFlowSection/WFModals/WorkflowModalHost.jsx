@@ -277,7 +277,7 @@ export default function WorkflowModalHost({
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
         starttime: getRoundedHHMM(),
-        stoptime: getRoundedHHMM(),
+        stoptime: null,
         reference_id: Number(sono),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
