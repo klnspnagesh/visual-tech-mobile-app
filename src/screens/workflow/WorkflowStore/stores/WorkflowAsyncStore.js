@@ -359,7 +359,6 @@ const useWorkflowAsyncStore = create(() => ({
         newTree = openResult.stepsByWorkflowId;
         filteredNodes = newTree[workflowId] ?? newTree[String(workflowId)] ?? [];
       }
-
       if (filteredNodes.length === 0) {
 
         dataStore.getState().updateWorkflow(workflowId, { workflow_complete: 1 });
@@ -367,21 +366,15 @@ const useWorkflowAsyncStore = create(() => ({
         return;
       }
 
-      dataStore.setState(
-        produce((draft) => {
-          if (isNonEmptyObject(newSteps)) {
+      if (isNonEmptyObject(newSteps)) {
+        dataStore.setState(
+          produce((draft) => {
             Object.assign(draft.stepsById, newSteps);
-          }
+          })
+        );
+      }
 
-          const existingKey = Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, String(workflowId))
-            ? String(workflowId)
-            : Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, workflowId)
-              ? workflowId
-              : String(workflowId);
-
-          draft.stepsByWorkflowId[existingKey] = filteredNodes;
-        })
-      );
+      useWorkflowUIStore.getState().setRemainingTree(workflowId, filteredNodes);
 
       const automationIds = new Set();
       for (const step of Object.values(newSteps || {})) {
