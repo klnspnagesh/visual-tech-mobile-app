@@ -78,7 +78,7 @@ export default function WorkflowModalHost({
             // filtered the store to a subset, so we cannot trust its current state.
             await fetchWorkflows(sono, assignmentId);
 
-            const workflowsById = useWorkflowDataStore.getState().workflowsById;
+            const workflowsById = useWorkflowDataStore.getState().workflows;
             const allWfs = Object.values(workflowsById);
 
             const isIncomplete = wf => {
@@ -223,7 +223,7 @@ export default function WorkflowModalHost({
     } if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
-      InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
+      // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
       return;
     }
 
@@ -277,7 +277,7 @@ export default function WorkflowModalHost({
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
         starttime: getRoundedHHMM(),
-        stoptime: getRoundedHHMM(),
+        stoptime: null,
         reference_id: Number(sono),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
@@ -321,8 +321,22 @@ export default function WorkflowModalHost({
 const handleLunchStatusPush = async (status) => {
   const isSuspend = status.toUpperCase() == 'SUSPEND';
   const rounded = getRoundedHHMM();
-  const setLunchLabourStatus = useLabourStore.getState().setLunchLabourStatus;
 
+     if (!isSuspend) {
+       const workflowsById = useWorkflowDataStore.getState().workflows;
+       const wfEntriesDone = Object.values(workflowsById);
+       const requiredWfEntries = wfEntriesDone.filter(
+         wf => wf.workflow_required,
+       );
+       const areAllWfComplete =
+         requiredWfEntries.length === 0 ||
+         requiredWfEntries.every(wf => wf.workflow_complete);
+       if (!areAllWfComplete) {
+         setLunchUpdate(false);
+         setRequiredStepExistAllModalVisible(true);
+         return;
+       }
+     }  
   try {
     // First API call
     const reqBody = {
