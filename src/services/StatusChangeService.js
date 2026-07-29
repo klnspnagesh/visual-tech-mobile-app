@@ -188,7 +188,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
             }
             const assignmentRow = results.rows.item(0);
             tx.executeSql(
-              `SELECT is_started_workflow
+              `SELECT is_started_workflow, status
                FROM activity_line
                WHERE work_order_id = ? and assignment_id = ?
                ORDER BY workflow_activity_id DESC
@@ -197,7 +197,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               (__, activityResults) => {
                 const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
                 const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
-                  ? 'Departed'
+                  ? activityRow.status == 'Departed' ? activityRow.status : assignmentRow.status
                   : assignmentRow.status;
                 resolve([{
                   reference_id: assignmentRow.reference_id,

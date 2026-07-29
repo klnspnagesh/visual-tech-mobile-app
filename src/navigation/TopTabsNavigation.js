@@ -11,7 +11,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, Status, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -28,7 +28,7 @@ import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardMo
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
 // import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 // import { SubNavigation } from '../navigation/SubNavigation';
-import useLabourStore from '../components/TopDetailLabour/LabourStore';
+import useLabourStore, { useIsLabourHalted } from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -244,6 +244,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const [pendingIndex, setPendingIndex] = useState(null);
   const [toastVisible, setToastVisible] = useState(false);
   const toastMessage = useLabourStore(state => state.toastMessage);
+  const laburStatusHalt = useIsLabourHalted();
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -340,9 +341,13 @@ const renderScene = useCallback(
       }
     }
 
-    return <View style={{ flex: 1 }}>{content}</View>;
+    return (
+      <View style={{ flex: 1 }} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
+        {content}
+      </View>
+    );
   },
-  [params, navigation, /*isReadOnly, handleReadOnlyPress*/
+  [params, navigation, laburStatusHalt, /*isReadOnly, handleReadOnlyPress*/
 ]);
 
   // ---------- title sync ----------
