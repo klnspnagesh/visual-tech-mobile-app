@@ -12,6 +12,7 @@ import {
     TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
+    InteractionManager,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -336,41 +337,47 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Resume') {
-        const closestOpenAssignment = await getOpenAssignDataViaWoid(sono)
-        if (closestOpenAssignment) {
-          const navWoData = await fetchDetails(
-            closestOpenAssignment?.work_order_id,
-            closestOpenAssignment?.customer_id,
-            interface_number,
-            closestOpenAssignment?.status || '',
-            closestOpenAssignment?.assignment_id,
-            closestOpenAssignment?.reference_type
-          );
-          clearZustData();
-          const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
-          replaceNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: navWoData?.id,
-              interfacenumber: navWoData?.interfacenumber,
-              custNo: navWoData?.Customer?.id,
-              customerName: navWoData?.Customer?.name,
-              customerDesc: navWoData?.Customer?.description
-                ? navWoData?.Customer?.description
-                : '',
-              cookies: '',
-              attachment: navWoData?.attachments,
-              woObject: navWoData,
-              woName: navWoData?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: navWoData?.assignmentId,
-              ...readOnlyParams,
-            }
-            ,
-            navigation: navigation,
-          });
+        setLoadingStatus(uiStatus);
+        try {
+          const closestOpenAssignment = await getOpenAssignDataViaWoid(sono);
+          if (closestOpenAssignment) {
+            const navWoData = await fetchDetails(
+              closestOpenAssignment?.work_order_id,
+              closestOpenAssignment?.customer_id,
+              interface_number,
+              closestOpenAssignment?.status || '',
+              closestOpenAssignment?.assignment_id,
+              closestOpenAssignment?.reference_type
+            );
+            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            InteractionManager.runAfterInteractions(() => {
+              clearZustData();
+              replaceNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                  sono: navWoData?.id,
+                  interfacenumber: navWoData?.interfacenumber,
+                  custNo: navWoData?.Customer?.id,
+                  customerName: navWoData?.Customer?.name,
+                  customerDesc: navWoData?.Customer?.description
+                    ? navWoData?.Customer?.description
+                    : '',
+                  cookies: '',
+                  attachment: navWoData?.attachments,
+                  woObject: navWoData,
+                  woName: navWoData?.name || '',
+                  screen: Strings.DETAILS,
+                  assignmentId: navWoData?.assignmentId,
+                  ...readOnlyParams,
+                },
+                navigation: navigation,
+              });
+            });
+          }
+        } finally {
+          setLoadingStatus('');
         }
-        return
+        return;
       }
 
       // Undo Travel → special laborstatus

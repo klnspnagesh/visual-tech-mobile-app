@@ -90,8 +90,6 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setAllCollapsesFalse = useWorkOrderDetailsStore(state => state.setAllCollapsesFalse);
   const statusData = useLabourStore(state => state.statusData);
-  const labourStatus = useLabourStore(state => state.labourStatus);
-  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -240,7 +238,7 @@ style={{flex:1}}
       ) : (
         <View
           pointerEvents={
-            (statusData?.complete_status == 1 || laburStatusHalt || isReadOnly) ? Status.NONE : Status.AUTO
+            (statusData?.complete_status == 1 || isReadOnly) ? Status.NONE : Status.AUTO
           }>
           <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
 

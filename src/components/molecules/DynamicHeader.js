@@ -68,7 +68,7 @@ import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import useLabourStore from '../TopDetailLabour/LabourStore';
+import useLabourStore, { useIsLabourHalted } from '../TopDetailLabour/LabourStore';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
@@ -101,8 +101,8 @@ const DynamicHeader = ({
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
   );
-  const labourStatus = useLabourStore(state => state.labourStatus);
-    const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
+  const laburStatusHalt = useIsLabourHalted();
+
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
@@ -781,7 +781,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
         {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}
