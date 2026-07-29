@@ -1,128 +1,142 @@
-import React, { useEffect, useState, useCallback, memo } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable } from "react-native";
+import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import { View, Text, Pressable, Alert } from "react-native";
+import Animated, { SlideInRight } from "react-native-reanimated";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
 
 import {
+  ActivityLineUpdate,
+  clockInOut,
   fetchLabourTimeSheetFromdb,
+  getActivityLines,
   updateStartEndTimeinLocalDb,
   updateTimeSheetasync,
 } from "../../services/StatusChangeService";
 
-import { FontsFamily } from "../../utils/Values";
 import Colors from "../../utils/Colors";
 import ArrowIcon from "../../assets/Images/arrow.svg";
-import EditIcon from "../../assets/Images/EditPencil.svg";
+import SaveIcon from "../../assets/Images/save.svg";
+import { LockIcon, UnlockIcon } from "../../components/atoms/LockIcons";
+import ShareIcon from "../../assets/Images/share.svg";
+import RNShare from "react-native-share";
+import { generateTimeLogPdf } from "./generateTimeLogPdf";
 import Strings from "../../utils/Strings";
 import { HandleModeChange } from "../../utils/OrientationChange";
 import { labor_test_ids } from "../../utils/AutomationTestId";
+import { EDITLABORTIMESHEET } from "../../utils/constants";
+import LaborTimeSheetTypesModal from "./Modals/LaborTimeSheetTypesModal";
+import LaborDropdownHeader from "./LaborDropdownHeader";
+import TimeSheetDiscardModal from "./Modals/TimeSheetDiscardModal";
+import ShowMessageModal from "../workflow/WorkFlowModals/ShowMessageModal";
+import InternetConnectionCheck from "../../components/molecules/InternetConnectionCheck";
+import Loader from "../../utils/Loader";
+import { WorkFlowStyles } from "../workflow/WorkFlowStyles";
+import { useLoginDetailsStore } from "../../store/globalStore";
+import {ActivityIndicator} from 'react-native-paper';
+
+import { getStyles } from "./LaborTimeSheetStyles";
+import LaborTypeTime from "./LaborTypeTime";
+import LaborTypeWO from "./LaborTypeWO";
+import LaborTypeActivity from "./LaborTypeActivity";
+import { useFontSize } from "../../components/FontSizeContext";
 
 /* =======================================================
-    ⭐ ROW COMPONENT (MEMOIZED + RESPONSIVE)
+    MAIN COMPONENT
 ======================================================= */
-const Row = memo(
-  ({ item, onEdit, orientation }) => {
-    const formatTo12Hour = useCallback((isoString) => {
-      if (!isoString) return "";
-      const date = new Date(isoString);
-      let hours = date.getUTCHours();
-      let minutes = String(date.getUTCMinutes()).padStart(2, "0");
-      const ampm = hours >= 12 ? "PM" : "AM";
-      hours = hours % 12 || 12;
-      return `${hours}:${minutes} ${ampm}`;
-    }, []);
-
-    return (
-      <View style={styles.row}>
-        {/* WO Number */}
-        {/* <View style={styles.colWO(orientation)}>
-          <Text style={styles.woText}>
-            {item?.work_order_interface_number || item?.work_order_id}
-          </Text>
-        </View> */}
-
-        {/* Status */}
-        <View style={styles.colActivity(orientation)}>
-          <Text style={styles.activityText}>{item?.status}</Text>
-        </View>
-
-        {/* Start Time */}
-        <Pressable
-        testID={labor_test_ids.labor_time_sheet_start_time}
-        accessible={true}
-        accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
-          // onPress={() => onEdit(item, "START")}
-          style={styles.timeCol}
-        > {item?.start_time ? (
-          <>
-             <EditIcon width={14} height={14} />
-          <Text style={styles.timeText}>{formatTo12Hour(item?.start_time)}</Text></>
-        ): (
-            <Text style={styles.timeText}>---</Text>
-          )}
-        </Pressable>
-
-        {/* End Time */}
-        <Pressable
-         testID={labor_test_ids.labor_time_sheet_end_time}
-         accessible={true}
-         accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
-          // onPress={() => onEdit(item, "END")}
-          style={[styles.timeCol, { marginLeft: 10 }]}
-        >
-          {item?.end_time ? (
-            <>
-              <EditIcon width={14} height={14} />
-              <Text style={styles.timeText}>{formatTo12Hour(item?.end_time)}</Text>
-            </>
-          ) : (
-            <View style={{ alignItems: "center" }}>
-            <Text style={styles.timeText}>---</Text>
-            </View>
-          )}
-        </Pressable>
-      </View>
-    );
-  },
-  (prev, next) =>
-    prev.item === next.item && prev.orientation === next.orientation
-);
-
-/* =======================================================
-    ⭐ MAIN COMPONENT — HIGH PERFORMANCE VERSION
-======================================================= */
-export default function LaborTimeSheet({ route, navigation, assignmentId }) {
-  const { sono } = route?.params;
+export default function LaborTimeSheet({ route, navigation }) {
+  const { sono, initialFilterType } = route?.params;
   const orientation = HandleModeChange();
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
 
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
   const [timePickerVisible, setTimePickerVisible] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedType, setSelectedType] = useState(null);
 
+  const [filterPickerVisible, setFilterPickerVisible] = useState(false);
+  const [filterPickerMode, setFilterPickerMode] = useState("time");
+  const [filterDate, setFilterDate] = useState(null);
+  const [filterTime, setFilterTime] = useState(null);
+
+  const [discardModalVisible, setDiscardModalVisible] = useState(false);
+  const [typesModalVisible, setTypesModalVisible] = useState(false);
+  const [selectedFilterType, setSelectedFilterType] = useState(initialFilterType ?? "work_order");
+  const [timeBtnLayout, setTimeBtnLayout] = useState(null);
+  const [isLocked, setIsLocked] = useState(true);
+  const [isTotalTimeEditable, setIsTotalTimeEditable] = useState(true);
+  const [alteredRecords, setAlteredRecords] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [flaggedIds, setFlaggedIds] = useState(new Set());
+  const [warningModalVisible, setWarningModalVisible] = useState(false);
+  const [totalMismatchModalVisible, setTotalMismatchModalVisible] = useState(false);
+  const [baselineTotalSeconds, setBaselineTotalSeconds] = useState(null);
+  const timeBtnRef = useRef(null);
+  const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
+  const [clockText, setClockText] = useState('');
+  const hasAutoExpanded = useRef(false);
+
   useEffect(() => {
     fetchData();
   }, []);
 
-  const fetchData = async () => {
+  const fetchData = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
-      const res = await fetchLabourTimeSheetFromdb(sono, assignmentId || route?.params?.assignmentId);
-      setData(res || []);
+      if (silent) setRefreshing(true);
+      else setLoading(true);
+      const network = await InternetConnectionCheck();
+      let res;
+      if (network) {
+        res = await getActivityLines();
+      }
+      setData(res?.data || []);
+      setClockText(res?.Clock || '');
+    } catch (err) {
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
-  /* -------------------------------------------------
-        ⭐ Convert time to picker date
-  ------------------------------------------------- */
+  const onRefresh = useCallback(() => {
+    if (hasChanges) return;
+    fetchData({ silent: true });
+  }, [hasChanges]);
+
+  /* exact elapsed seconds between start and end, no minute rounding */
+  const diffSecondsExact = (startTime, endTime) => {
+    const s = moment(startTime);
+    const e = moment(endTime);
+    if (!s.isValid() || !e.isValid()) return 0;
+    let diff = e.diff(s, "seconds");
+    if (diff < 0) diff += 24 * 60 * 60;
+    if (diff < 0) return 0;
+    return diff;
+  };
+
+  const formatHMS = (totalSeconds) => {
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  };
+
+  const handleClockIn = async () => {
+    try {
+      await clockInOut(clockText);
+      fetchData();
+    } catch (err) {
+      console.error('Clock in error:', err);
+    }
+  };
+
   const toPickerDate = useCallback((time) => {
     if (!time) return new Date();
     const d = new Date();
-
     if (typeof time === "string" && time.includes("T")) {
       const iso = new Date(time);
       d.setHours(iso.getUTCHours());
@@ -130,7 +144,6 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
       d.setSeconds(0);
       return d;
     }
-
     const m = moment(time, "DDMMYYYYHHmm");
     d.setHours(m.hours());
     d.setMinutes(m.minutes());
@@ -138,93 +151,469 @@ export default function LaborTimeSheet({ route, navigation, assignmentId }) {
     return d;
   }, []);
 
-  /* -------------------------------------------------
-        ⭐ On Edit
-  ------------------------------------------------- */
+  const toPickerDuration = useCallback((item) => {
+    const d = new Date();
+    let minutes = 0;
+    if (item?.start_time && item?.end_time) {
+      // floor of the exact duration, matching what the Total column displays before its seconds
+      minutes = Math.floor(diffSecondsExact(item.start_time, item.end_time) / 60);
+    }
+    d.setHours(Math.floor(minutes / 60));
+    d.setMinutes(minutes % 60);
+    d.setSeconds(0);
+    return d;
+  }, []);
+
   const onEdit = useCallback((item, type) => {
     setSelectedItem(item);
     setSelectedType(type);
     setTimePickerVisible(true);
   }, []);
 
-  /* -------------------------------------------------
-        ⭐ Total Hours Calculation (HH:MM)
-  ------------------------------------------------- */
-const calculateTotalHours = useCallback(() => {
-  if (!data || data.length === 0) return "00:00";
+  const toggleWorkflow = useCallback((key) => {
+    setExpandedWorkflows((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
 
-  let totalMinutes = 0;
+  const openFilterDatePicker = useCallback(() => {
+    setFilterPickerMode("date");
+    setFilterPickerVisible(true);
+  }, []);
 
-  data.forEach((item) => {
-    if (!item.start_time || !item.end_time) return;
-
-    const start = moment(item.start_time);
-    let end = moment(item.end_time);
-
-    if (!start.isValid() || !end.isValid()) return;
-
-    // If end time is before start → treat as next day
-    if (end.isBefore(start)) {
-      end = end.add(1, "day");
-    }
-
-    const diff = end.diff(start, "minutes");
-
-    if (diff > 0 && !isNaN(diff)) {
-      totalMinutes += diff;
-    }
-  });
-
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-}, [data]);
-
-
-
-
-  /* -------------------------------------------------
-        ⭐ Render Row
-  ------------------------------------------------- */
-  const renderItem = useCallback(
-    ({ item }) => (
-      <Row item={item} onEdit={onEdit} orientation={orientation} />
-    ),
-    [onEdit, orientation]
+  const handleFilterConfirm = useCallback(
+    (value) => {
+      if (filterPickerMode === "time") setFilterTime(value);
+      else setFilterDate(value);
+      setFilterPickerVisible(false);
+    },
+    [filterPickerMode]
   );
 
-  /* -------------------------------------------------
-        ⭐ Save Edited Time
-  ------------------------------------------------- */
+  const clearFilterDate = useCallback(() => setFilterDate(null), []);
+
+  const [woSort, setWoSort] = useState(null); // null | 'asc' | 'desc'
+
+
+  /* ── filtered data ── */
+  const filteredData = useMemo(() => {
+    if (!filterDate) return data;
+    return data.filter(
+      (item) => item.start_time && moment(item.start_time).isSame(moment(filterDate), "day")
+    );
+  }, [data, filterDate]);
+
+/* ── sorted data (flat view only) ── */
+  const sortedData = useMemo(() => {
+    if (!woSort) return filteredData;
+    return [...filteredData].sort((a, b) => {
+      const aVal = String(a.work_order_interface_number || a.work_order_id || "");
+      const bVal = String(b.work_order_interface_number || b.work_order_id || "");
+      const cmp = aVal.localeCompare(bVal, undefined, { numeric: true });
+      return woSort === "asc" ? cmp : -cmp;
+    });
+  }, [filteredData, woSort]);
+
+  /* ── total hours (flat) ── */
+  const calculateTotalHours = useCallback(() => {
+    if (!filteredData.length) return "00:00:00";
+    let totalSeconds = 0;
+    filteredData.forEach((item) => {
+      if (!item.start_time || !item.end_time) return;
+      const diff = diffSecondsExact(item.start_time, item.end_time);
+      if (diff > 0) totalSeconds += diff;
+    });
+    return formatHMS(totalSeconds);
+  }, [filteredData]);
+
+
+  const getDisplayedTotalHours = useCallback(() => {
+    if (baselineTotalSeconds != null) {
+      return formatHMS(baselineTotalSeconds);
+    }
+    return calculateTotalHours();
+  }, [baselineTotalSeconds, calculateTotalHours]);
+
+  /* ── workflow-level hours ── */
+  const calcWorkflowHours = useCallback((items) => {
+    let totalSeconds = 0;
+    items.forEach((item) => {
+      if (!item.start_time || !item.end_time) return;
+      const diff = diffSecondsExact(item.start_time, item.end_time);
+      if (diff > 0) totalSeconds += diff;
+    });
+    if (!totalSeconds) return "0:00:00";
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }, []);
+
+  /* ── hierarchical sections: WO → Workflow → Date → entries ── */
+  const timeLogSections = useMemo(() => {
+    const woMap = {};
+    const woOrder = [];
+
+    filteredData.forEach((item) => {
+      const woKey = item.work_order_id ?? "unknown";
+      if (!woMap[woKey]) {
+        woMap[woKey] = {
+          work_order_id: woKey,
+          work_order_interface_number: item.work_order_interface_number,
+          work_order_name: item.work_order_name,
+          status: item?.status,
+          workflow_name: item?.workflow_name || null,
+          work_order_workflow_id: item?.work_order_workflow_id,
+          wfMap: {},
+          wfOrder: [],
+        };
+        woOrder.push(woKey);
+      }
+      const wo = woMap[woKey];
+
+      const wfKey = item.work_order_workflow_id ?? item.workflow_name ?? "default";
+      if (!wo.wfMap[wfKey]) {
+        wo.wfMap[wfKey] = {
+          workflow_id: wfKey,
+          workflow_name: item?.workflow_name || null,
+          status: item?.status,
+          work_order_workflow_id: item?.work_order_workflow_id,
+          dateMap: {},
+          dateOrder: [],
+          allItems: [],
+        };
+        wo.wfOrder.push(wfKey);
+      }
+      const wf = wo.wfMap[wfKey];
+      wf.allItems.push(item);
+
+      const dateKey = item.start_time
+        ? moment(item.start_time).format("M/DD/YY")
+        : "Unknown";
+      if (!wf.dateMap[dateKey]) {
+        wf.dateMap[dateKey] = [];
+        wf.dateOrder.push(dateKey);
+      }
+      wf.dateMap[dateKey].push(item);
+    });
+
+    return woOrder.map((woKey) => {
+      const wo = woMap[woKey];
+      return {
+        work_order_id: wo.work_order_id,
+        work_order_interface_number: wo.work_order_interface_number,
+        work_order_name: wo.work_order_name,
+        status: wo?.status,
+        workflow_name: wo?.workflow_name,
+        work_order_workflow_id: wo?.work_order_workflow_id,
+        workflows: wo.wfOrder.map((wfKey) => {
+          const wf = wo.wfMap[wfKey];
+          return {
+            workflow_id: wf.workflow_id,
+            workflow_name: wf.workflow_name,
+            totalHrs: calcWorkflowHours(wf.allItems),
+            status: wf?.status,
+            work_order_workflow_id: wf?.work_order_workflow_id,
+            dates: wf.dateOrder.map((dateKey) => ({
+              date: dateKey,
+              items: wf.dateMap[dateKey],
+            })),
+          };
+        }),
+      };
+    });
+  }, [filteredData, calcWorkflowHours]);
+
+  useEffect(() => {
+    if (!sono || hasAutoExpanded.current || timeLogSections.length === 0) return;
+    const targetWO = timeLogSections.find(
+      (wo) =>
+        String(wo.work_order_id) === String(sono) ||
+        String(wo.work_order_interface_number) === String(sono)
+    );
+    if (!targetWO) return;
+    hasAutoExpanded.current = true;
+    setExpandedWorkflows(
+      new Set(targetWO.workflows.map((wf) => `${targetWO.work_order_id}-${wf.workflow_id}`))
+    );
+  }, [timeLogSections, sono]);
+
+  /* ── grouped for activities view: workflow → WO → date → entries ── */
+  const activitySections = useMemo(() => {
+    const groupMap = {};
+    const groupOrder = [];
+
+    filteredData.forEach((item) => {
+      const actKey = /clock/i.test(item?.status || '')
+        ? "Clock"
+        : (item.workflow_name || item.assignment_status || "Unknown");
+      if (!groupMap[actKey]) {
+        groupMap[actKey] = { activity: actKey, woMap: {}, woOrder: [], activity_code: item?.activity_code, };
+        groupOrder.push(actKey);
+      }
+      const group = groupMap[actKey];
+
+      const woKey = item.work_order_id ?? "unknown";
+      if (!group.woMap[woKey]) {
+        group.woMap[woKey] = {
+          work_order_id: woKey,
+          work_order_interface_number: item.work_order_interface_number,
+          work_order_name: item.work_order_name,
+          status: item?.status,
+          workflow_name: item?.workflow_name,
+          work_order_workflow_id: item?.work_order_workflow_id,
+          dateMap: {},
+          dateOrder: [],
+        };
+        group.woOrder.push(woKey);
+      }
+      const wo = group.woMap[woKey];
+      const dateKey = item.start_time ? moment(item.start_time).format("M/DD/YY") : "Unknown";
+      if (!wo.dateMap[dateKey]) { wo.dateMap[dateKey] = []; wo.dateOrder.push(dateKey); }
+      wo.dateMap[dateKey].push(item);
+    });
+
+    return groupOrder.map((actKey) => {
+      const g = groupMap[actKey];
+      return {
+        activity: g.activity,
+        activity_code: g?.activity_code,
+        workOrders: g.woOrder.map((woKey) => {
+          const wo = g.woMap[woKey];
+          return {
+            work_order_id: wo.work_order_id,
+            work_order_interface_number: wo.work_order_interface_number,
+            work_order_name: wo.work_order_name,
+            status: wo?.status,
+            workflow_name: wo?.workflow_name,
+            work_order_workflow_id: wo?.work_order_workflow_id,
+            dates: wo.dateOrder.map((dk) => ({ date: dk, items: wo.dateMap[dk] })),
+          };
+        }),
+      };
+    });
+  }, [filteredData]);
+
+  const getEntryId = (item) => item?.workflow_activity_id;
+
+  const sumDurationSeconds = (items) => {
+    let total = 0;
+    items.forEach((it) => {
+      if (!it.start_time || !it.end_time) return;
+      const diff = diffSecondsExact(it.start_time, it.end_time);
+      if (diff > 0) total += diff;
+    });
+    return total;
+  };
+
+  const rangesOverlap = (aStart, aEnd, bStart, bEnd) => {
+    if (!aStart || !bStart) return false;
+    const FAR_FUTURE = 100;
+    const aS = moment(aStart);
+    const aE = aEnd ? moment(aEnd) : moment(aStart).add(FAR_FUTURE, "years");
+    const bS = moment(bStart);
+    const bE = bEnd ? moment(bEnd) : moment(bStart).add(FAR_FUTURE, "years");
+    if (!aS.isValid() || !bS.isValid()) return false;
+    return aS.isBefore(bE) && bS.isBefore(aE);
+  };
+
+  const applyUnlockedEdit = (patch, editedId, newMoment) => {
+    const field = selectedType === "START" ? "start_time" : "end_time";
+    patch(editedId, { [field]: newMoment.toISOString() });
+
+    const patchedItems = filteredData.map((item) =>
+      getEntryId(item) === editedId ? { ...item, [field]: newMoment.toISOString() } : item
+    );
+    const editedItem = patchedItems.find((item) => getEntryId(item) === editedId);
+
+    const overlapping = new Set();
+    patchedItems.forEach((item) => {
+      const id = getEntryId(item);
+      if (id === editedId) return;
+      if (rangesOverlap(editedItem?.start_time, editedItem?.end_time, item.start_time, item.end_time)) {
+        overlapping.add(id);
+      }
+    });
+    setFlaggedIds(overlapping);
+
+    // the first time we drift out of sync, remember the total we need to get back to
+    const baseline = baselineTotalSeconds ?? sumDurationSeconds(filteredData);
+    const newTotal = sumDurationSeconds(patchedItems);
+    const reconciled = newTotal === baseline;
+    setBaselineTotalSeconds(reconciled ? null : baseline);
+
+    // no overlap conflict, so nothing would otherwise indicate the total's now off —
+    // tell the user right away instead of leaving them to notice the "Total Hours" bar quietly
+    if (!reconciled && overlapping.size === 0) {
+      setTotalMismatchModalVisible(true);
+    }
+  };
+
   const handleTimeConfirm = useCallback(async (time) => {
     try {
-      if (!selectedItem?.work_order_timesheet_id) return;
+      if (!getEntryId(selectedItem)) return;
 
-      const formattedTime = moment(time).seconds(0).format("DDMMYYYYHHmm");
+      if (selectedType === "TOTAL" && !selectedItem.start_time) return;
 
-      const Apiobj = {
-        work_order_timesheet_id: selectedItem.work_order_timesheet_id,
-        start_time: selectedType === "START" ? formattedTime : null,
-        end_time: selectedType === "END" ? formattedTime : null,
-      };
+      const baseTime = selectedType === "START" ? selectedItem.start_time : selectedItem.end_time;
+      const picked = moment(time);
+      const baseMoment = baseTime ? moment.utc(baseTime) : moment.utc();
 
-      const res = await updateTimeSheetasync(Apiobj, "TEMP_TOKEN");
-      if (!res) return;
+      let newMoment;
+      if (selectedType === "TOTAL") {
+        // the picker only offers hour/minute (seeded from the floored duration), so shift end_time
+        // by exactly how many minutes the duration changed — seconds are only ever carried along, never reset
+        const pickedMinutes = picked.hours() * 60 + picked.minutes();
+        const currentMinutes = Math.floor(diffSecondsExact(selectedItem.start_time, selectedItem.end_time) / 60);
+        const deltaMinutes = pickedMinutes - currentMinutes;
+        newMoment = baseMoment.clone().add(deltaMinutes, "minutes");
+      } else {
+        // the picker only offers hour/minute, so shift by exactly how many minutes changed —
+        // adding the delta (instead of overwriting hour/minute/second) keeps the original seconds intact
+        const deltaMinutes = (picked.hours() * 60 + picked.minutes()) - (baseMoment.hours() * 60 + baseMoment.minutes());
+        newMoment = baseMoment.clone().add(deltaMinutes, "minutes");
+      }
+      const editedId = getEntryId(selectedItem);
 
-      await updateStartEndTimeinLocalDb(res);
+      /* patches keyed by entry id */
+      const patches = new Map();
+      const patch = (id, fields) => patches.set(id, { ...(patches.get(id) || {}), ...fields });
+
+      if (!isLocked) {
+        applyUnlockedEdit(patch, editedId, newMoment);
+      } else {
+        const deltaMs = newMoment.diff(baseMoment);
+        // total is auto-preserved everywhere in locked mode, nothing needs manual reconciliation
+        setFlaggedIds(new Set());
+        setBaselineTotalSeconds(null);
+        data.forEach((item) => {
+          const id = getEntryId(item);
+          const fields = {};
+          if (item.start_time) {
+            fields.start_time = moment(item.start_time).add(deltaMs, "ms").toISOString();
+          }
+          if (item.end_time) {
+            fields.end_time = moment(item.end_time).add(deltaMs, "ms").toISOString();
+          }
+          if (Object.keys(fields).length) patch(id, fields);
+        });
+      }
+
+      const today = moment.utc().format("YYYY-MM-DD");
+      const crossesDay = Array.from(patches.values()).some(
+        (fields) =>
+          (fields.start_time && moment.utc(fields.start_time).format("YYYY-MM-DD") !== today) ||
+          (fields.end_time && moment.utc(fields.end_time).format("YYYY-MM-DD") !== today)
+      );
+      if (crossesDay) {
+        setWarningModalVisible(true);
+      }
+
+      const results = await Promise.all(
+        Array.from(patches.entries()).map(([id, fields]) => {
+          const source = data.find((i) => getEntryId(i) === id);
+          const apiObj = {
+            // work_order_timesheet_id: source?.work_order_timesheet_id ?? id,
+            workflow_activity_id: source?.workflow_activity_id,
+            sponsor_id: source?.sponsor_id,
+            work_order_id: source?.work_order_id,
+            start_time: fields.start_time ? fields.start_time : source?.start_time,
+            end_time: fields.end_time ? fields.end_time : source?.end_time,
+          };
+          return apiObj;
+          // return updateTimeSheetasync(apiObj, "TEMP_TOKEN");
+        })
+      );
+
+      setAlteredRecords((prev) => {
+        const merged = new Map(prev.map((r) => [getEntryId(r), r]));
+        (results || []).forEach((r) => {
+          if (r) merged.set(getEntryId(r), r);
+        });
+        return Array.from(merged.values());
+      });
+
+      
 
       setData((prev) =>
-        prev.map((i) =>
-          i.work_order_timesheet_id === res.work_order_timesheet_id
-            ? { ...i, ...res }
-            : i
-        )
+        prev.map((i) => {
+          const id = getEntryId(i);
+          if (!patches.has(id)) return i;
+          const res = results.find((r) => r && getEntryId(r) === id);
+          return { ...i, ...patches.get(id), ...(res || {}) };
+        })
       );
+      setHasChanges(true);
+      // if (patches.size > 0) setHasChanges(true);
     } finally {
       setTimePickerVisible(false);
     }
-  }, [selectedItem, selectedType]);
+  }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
+
+  const handleSaveRecords = async () => {
+    if (!isLocked && flaggedIds.size > 0) {
+      Alert.alert(
+        "Overlapping times",
+        "Some records' start/end time overlaps with another record. Edit the highlighted (red) records to resolve the overlap before saving."
+      );
+      return;
+    }
+
+    const [dispH, dispM, dispS] = getDisplayedTotalHours().split(":").map(Number);
+    const displayedSeconds = dispH * 3600 + dispM * 60 + dispS;
+    const liveSeconds = sumDurationSeconds(filteredData);
+    if (displayedSeconds !== liveSeconds) {
+      Alert.alert(
+        "Unresolved changes",
+        "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."
+      );
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      if (alteredRecords?.length > 0) {
+        const response = await ActivityLineUpdate(alteredRecords);
+        const message = response?.message || response?.Message || 'Changes saved successfully';
+        Alert.alert(
+          'Save Result',
+          message,
+          [{ text: 'OK', onPress: () => fetchData() }]
+        );
+        setHasChanges(false);
+        setAlteredRecords([]);
+      } else {
+        Alert.alert('No changes found');
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Failed to save changes');
+    } finally {
+      setIsSaving(false);
+    }
+
+  }
+
+  const handleShare = useCallback(async () => {
+    try {
+      let pdfData;
+      if (selectedFilterType === 'work_order') pdfData = timeLogSections;
+      else if (selectedFilterType === 'activities') pdfData = activitySections;
+      else pdfData = sortedData;
+      const filePath = await generateTimeLogPdf(pdfData, filterDate, selectedFilterType);
+      await RNShare.open({ url: `file://${filePath}`, type: 'application/pdf', failOnCancel: false });
+    } catch (err) {}
+  }, [selectedFilterType, timeLogSections, activitySections, sortedData, filterDate]);
+
+  const handleBackPress = () => {
+    if (hasChanges) {
+      setDiscardModalVisible(true);
+    } else {
+      navigation.goBack();
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -235,289 +624,207 @@ const calculateTotalHours = useCallback(() => {
           testID={labor_test_ids.labor_time_sheet_back}
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_sheet_back}
-          onPress={navigation.goBack}
-          style={styles.backButtonView}>
+          onPress={handleBackPress}
+          style={styles.backButtonView}
+        >
           <ArrowIcon width={28} height={28} />
         </Pressable>
 
         <View style={styles.headerView}>
           <Text style={styles.headerTextView}>Time Log</Text>
         </View>
+
+        <View style={styles.headerSpacer} />
+
+        <Pressable style={styles.editButtonView} onPress={handleShare}>
+          <ShareIcon width={20} height={20} />
+        </Pressable>
+
+        {selectedFilterType === "time" && (
+          <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
+            {isLocked ? <LockIcon width={24} height={24} /> : <UnlockIcon width={24} height={24} />}
+          </Pressable>
+        )}
+
+        {hasChanges && (
+          isSaving ? (
+            <View style={styles.editButtonView}>
+              <ActivityIndicator size={22} color={Colors.blue7} />
+            </View>
+          ) : (
+            <Pressable
+              style={styles.editButtonView}
+              onPress={handleSaveRecords}
+            >
+              <SaveIcon width={24} height={24} />
+            </Pressable>
+          )
+        )}
       </View>
 
       <View style={styles.borderLine} />
 
-      {/* Filters */}
-      {data.length > 0 && (
-        <View style={styles.filterRow}>
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_time}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_time}
-            style={styles.filterBtn}>
-            <Text style={styles.filterText}>Time</Text>
-          </Pressable>
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_today}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_today}
-            style={styles.filterBtn}>
-            <Text style={styles.filterText}>Today</Text>
-          </Pressable>
-          <Pressable
-            testID={labor_test_ids.labor_time_filter_clock_in}
-            accessible={true}
-            accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
-            style={styles.filterBtn}>
-            <Text style={styles.filterText}>Clock In</Text>
-          </Pressable>
-        </View>
+      {/* Filters — hidden when loading or no data */}
+      {!loading && (
+        <LaborDropdownHeader
+          timeBtnRef={timeBtnRef}
+          selectedFilterType={selectedFilterType}
+          filterDate={filterDate}
+          onOpenTypesDropdown={(layout) => {
+            setTimeBtnLayout(layout);
+            setTypesModalVisible(true);
+          }}
+          onDatePress={openFilterDatePicker}
+          onClearDate={clearFilterDate}
+          hasChanges={hasChanges}
+          onClockIn={handleClockIn}
+          clockText={clockText}
+        />
       )}
 
       {/* Table */}
       <View style={[styles.tableWrapper, { flex: 1 }]}>
-        {data.length > 0 && (
-          <View style={styles.headerRow}>
-            {/* <Text style={[styles.headerText, { flex: 1.2 }]}>WO #</Text> */}
-            <Text style={[styles.headerText, { flex: 2.5 }]}>
-              Assignment Status
-            </Text>
-
-            <View style={styles.timeHeaderCol}>
-              <Text style={styles.headerText}>Start</Text>
-            </View>
-
-            <View style={[styles.timeHeaderCol, { marginLeft: 10 }]}>
-              <Text style={styles.headerText}>End</Text>
-            </View>
+        {loading ? (
+          <View style={WorkFlowStyles.loaderStyle}>
+            <Loader />
           </View>
-        )}
-
-        <View style={styles.card}>
-          <FlatList
-            data={data}
-            keyExtractor={(item) =>
-              item?.work_order_timesheet_id?.toString()
-            }
-            renderItem={renderItem}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            ListEmptyComponent={
-              !loading && (
-                <View style={styles.emptyView}>
-                  <Text style={styles.emptyText}>No data found</Text>
-                </View>
-              )
-            }
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingBottom: 20 }}
-            initialNumToRender={12}
-            maxToRenderPerBatch={15}
-            windowSize={10}
-            removeClippedSubviews={true}
+        ) : filteredData.length === 0 ? (
+          <View style={styles.emptyView}>
+            <Text style={styles.emptyText}>No data found</Text>
+          </View>
+        ) : selectedFilterType === "work_order" ? (
+          <LaborTypeWO
+            timeLogSections={timeLogSections}
+            expandedWorkflows={expandedWorkflows}
+            toggleWorkflow={toggleWorkflow}
+            onEdit={onEdit}
+            flaggedIds={flaggedIds}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
           />
-        </View>
+        ) : selectedFilterType === "activities" ? (
+          <LaborTypeActivity
+            activitySections={activitySections}
+            expandedWorkflows={expandedWorkflows}
+            toggleWorkflow={toggleWorkflow}
+            onEdit={onEdit}
+            flaggedIds={flaggedIds}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        ) : (
+          <LaborTypeTime
+            sortedData={sortedData}
+            onEdit={onEdit}
+            orientation={orientation}
+            flaggedIds={flaggedIds}
+            isLocked={isLocked}
+            isTotalTimeEditable={isTotalTimeEditable}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+        )}
       </View>
 
-      {/* ⭐ FLOATING TOTAL HOURS BAR */}
-      {data.length > 0 && (
-        <View style={styles.floatingBottom}>
-          <Text style={styles.bottomLabel}>Total Hours :</Text>
-          <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
+      {/* Floating total hours bar(s) */}
+      {filteredData?.length > 0 && (
+        <View style={styles.floatingRow}>
+          {/* {!isLocked && (
+            <View style={[styles.floatingBottom, styles.floatingCurrentTotal]}>
+              <Text style={styles.bottomLabel}>Current :</Text>
+              <Text style={styles.bottomValue}>{calculateTotalHours()}</Text>
+            </View>
+          )} */}
+          <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              {!isLocked &&
+              (<Pressable onPress={() => setIsTotalTimeEditable(prev => !prev)}>
+                {isTotalTimeEditable ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
+              </Pressable>
+              )}
+              <Text style={styles.bottomLabel}>Total Hours</Text>
+            </View>
+            <Text style={styles.bottomValue}>{getDisplayedTotalHours()}</Text>
+          </Animated.View>
         </View>
       )}
 
-      {/* Time Picker */}
-      <DateTimePickerModal
-        isVisible={timePickerVisible}
-        mode={Strings.TIME}
-        is24Hour={false}
-        date={toPickerDate(
-          selectedType === "START"
-            ? selectedItem?.start_time
-            : selectedItem?.end_time
-        )}
-        onCancel={() => setTimePickerVisible(false)}
-        onConfirm={handleTimeConfirm}
-        modalPropsIOS={styles.modalPropsIOS}
-        pickerStyleIOS={styles.pickerStyleIOS}
-        pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
-      />
+      {/* Filter date picker */}
+      {filterPickerVisible && (
+        <DateTimePickerModal
+          isVisible={filterPickerVisible}
+          mode={filterPickerMode}
+          is24Hour={false}
+          date={filterPickerMode === "time" ? filterTime || new Date() : filterDate || new Date()}
+          onCancel={() => setFilterPickerVisible(false)}
+          onConfirm={handleFilterConfirm}
+          modalPropsIOS={styles.modalPropsIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+        />
+      )}
+
+      {/* Types Modal */}
+      {typesModalVisible && (
+        <LaborTimeSheetTypesModal
+          visible={typesModalVisible}
+          selectedType={selectedFilterType}
+          anchorLayout={timeBtnLayout}
+          onSelect={setSelectedFilterType}
+          onClose={() => setTypesModalVisible(false)}
+        />
+      )}
+
+      {/* Discard Modal */}
+      {discardModalVisible && (
+        <TimeSheetDiscardModal
+          isVisible={discardModalVisible}
+          onClose={() => setDiscardModalVisible(false)}
+          onSave={() => {
+            setDiscardModalVisible(false);
+            navigation.goBack();
+          }}
+        />
+      )}
+
+      {/* Warning Modal */}
+      {warningModalVisible && (
+        <ShowMessageModal
+          messageModalVisible={warningModalVisible}
+          showMessage="This change moves one or more records' start/end time outside of today's date."
+          primaryResponseButton="OK"
+          handleMessageModal={() => setWarningModalVisible(false)}
+        />
+      )}
+
+      {/* Total Mismatch Modal */}
+      {totalMismatchModalVisible && (
+        <ShowMessageModal
+          messageModalVisible={totalMismatchModalVisible}
+          showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
+          primaryResponseButton="OK"
+          handleMessageModal={() => setTotalMismatchModalVisible(false)}
+        />
+      )}
+
+      {/* Time picker */}
+      {timePickerVisible && (
+        <DateTimePickerModal
+          isVisible={timePickerVisible}
+          mode={Strings.TIME}
+          is24Hour={selectedType === "TOTAL"}
+          date={
+            selectedType === "TOTAL"
+              ? toPickerDuration(selectedItem)
+              : toPickerDate(selectedType === "START" ? selectedItem?.start_time : selectedItem?.end_time)
+          }
+          onCancel={() => setTimePickerVisible(false)}
+          onConfirm={handleTimeConfirm}
+          modalPropsIOS={styles.modalPropsIOS}
+          pickerStyleIOS={styles.pickerStyleIOS}
+          pickerContainerStyleIOS={styles.pickerContainerStyleIOS(orientation)}
+        />
+      )}
     </View>
   );
 }
-
-/* =======================================================
-    ⭐ STYLES (RESPONSIVE + FLOATING BAR)
-======================================================= */
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-
-  tableWrapper: { paddingHorizontal: 12 },
-
-  headerRow: {
-    flexDirection: "row",
-    backgroundColor: "#f1f1f1",
-    paddingVertical: 10,
-    borderRadius: 6,
-    paddingHorizontal: 6,
-  },
-
-  headerText: {
-    fontSize: 12,
-    fontWeight: "bold",
-    color: "#333",
-    textAlign: "center",
-  },
-
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 10,
-    paddingHorizontal: 6,
-  },
-
-  separator: { height: 1, backgroundColor: "#ddd" },
-
-  colWO: (orientation) => ({
-    flex: orientation === "landscape" ? 1.8 : 1,
-  }),
-
-  colActivity: (orientation) => ({
-    flex: orientation === "landscape" ? 3.2 : 2,
-  }),
-
-  timeHeaderCol: {
-    width: 90,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  timeCol: {
-    width: 90,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#eee",
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 6,
-    backgroundColor: "#fafafa",
-    justifyContent: "space-between",
-  },
-
-  timeText: { fontSize: 12, color: "#333",textAlign:'center'},
-  woText: { fontSize: 12, fontWeight: "600", color: "#000" },
-  activityText: { fontSize: 12, color: "#444" },
-
-  card: {
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: "#ddd",
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    overflow: "hidden",
-  },
-
-  emptyView: { padding: 20, alignItems: "center" },
-  emptyText: { fontSize: 14, color: "#777" },
-
-  filterRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingHorizontal: 12,
-    marginVertical: 10,
-  },
-
-  filterBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 10,
-    backgroundColor: "#fff",
-  },
-
-  filterText: { fontSize: 12, fontWeight: "500", color: "#000" },
-
-  mainView: {
-    height: 30,
-    flexDirection: "row",
-    paddingHorizontal: 5,
-  },
-
-  backButtonView: {
-    flex: 0.05,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  headerView: {
-    flex: 0.95,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  headerTextView: {
-    fontSize: 16,
-    letterSpacing: 0.5,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black,
-  },
-
-  borderLine: {
-    width: "100%",
-    height: 2,
-    backgroundColor: Colors.blue7,
-    marginVertical: 5,
-  },
-
-  /* ⭐ FLOATING BAR */
-floatingBottom: {
-  position: "absolute",
-  bottom: 12,
-  right: 12,          // 👉 stick to right edge
-  width: '50%',       // or remove if you want compact width
-  paddingVertical: 12,
-  paddingHorizontal: 16,
-  backgroundColor: Colors.blue7,
-  borderRadius: 12,
-  borderWidth: 1,
-  borderColor: "#ccc",
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
-  shadowColor: "#000",
-  shadowOpacity: 0.15,
-  shadowRadius: 4,
-  elevation: 5,
-},
-
-  bottomLabel: {
-    fontSize: 17,
-    letterSpacing: 0.5,
-    fontWeight: "600",
-    color: "white",
-  },
-
-  bottomValue: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#fff",
-  },
-
-  pickerStyleIOS: { alignSelf: "center" },
-
-  pickerContainerStyleIOS: () => ({
-    width: "100%",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 10,
-  }),
-
-  modalPropsIOS: {
-    supportedOrientations: ["portrait", "landscape"],
-    presentationStyle: "pageSheet",
-  },
-});

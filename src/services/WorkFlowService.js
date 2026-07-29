@@ -5,6 +5,8 @@ import {
   notesTagsTypes,
   tableName,
   transactionType,
+  getRoundedHHMM,
+  getRoundedDDHHMM,
 } from '../utils/constants';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
@@ -244,7 +246,10 @@ export const deleteWorkFlowAsync = async (
       `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
-    const transactionData = {work_order_workflow: `Delete${work_order_workflow_id}`}
+      const apiObj = {
+      end_time: getRoundedHHMM()
+    }
+    const transactionData = apiObj
     const uuid = await generateUuidV32();
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
@@ -268,7 +273,7 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers)
+    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers, JSON.stringify(apiObj))
       .then(resp => resp.json())
       .then(async resJson => {
         if (resJson.success || resJson === 'Deleted successfully') {
@@ -1189,6 +1194,7 @@ export const workflowUpDateStep = async (
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       wostepId: MathTruncStringHandler(wostepId),
       Type: type ? String(type) : '0',
+      endtime: getRoundedHHMM()
     };
     const transaction_object = {
       table_name: tableName?.step_complete,
@@ -1244,6 +1250,7 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
     const updateStepobj = {
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       Type: type ? String(type) : '0',
+      endtime: getRoundedHHMM(),
     };
     const actionType = transactionType.TYPE_ADD
     const transaction_object = {

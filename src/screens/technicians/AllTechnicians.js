@@ -161,7 +161,8 @@ const AllTechnicians = ({route, navigation}) => {
     if (searchText.length > 0) {
       setFilteredTechnicianList(
         technicianList.filter(item =>
-          item?.name.toLowerCase().includes(searchText.toLowerCase()),
+          item?.name.toLowerCase().includes(searchText.toLowerCase()) ||
+          item?.technician_code?.toString().toLowerCase().includes(searchText.toLowerCase()),
         ),
       );
     }

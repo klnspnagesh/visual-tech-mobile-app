@@ -33,9 +33,9 @@ import Strings from '../../../utils/Strings';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
-import NetInfo from '@react-native-community/netinfo';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -67,7 +67,7 @@ const WoStatusUpdateModal = ({
   const insets = useSafeAreaInsets();
   const [allStatus, setallStatus] = useState([]);
   const [statusUpdagte, setStatusUpdagte] = useState('');
-  const [internetConnection, setinternetConnection] = React.useState(true);
+  const internetConnection = useIsConnected();
   const {handleWorkFlowModalOpen} = WorkOrderUseContext();
   const [selectedStatus, setSelectedStatus] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -132,10 +132,6 @@ const WoStatusUpdateModal = ({
 
 
 
-  NetInfo.fetch().then(state => {
-    setinternetConnection(!state.isConnected);
-  });
-
   const handleStatusChange = async (newstatus, statusColor) => {
     const updatedStatus = allStatus.find(it => it.status === newstatus);
     if (updatedStatus) {
@@ -150,7 +146,6 @@ const WoStatusUpdateModal = ({
       handleNewStatusPush(newstatus, assignmentId)
       return
     }
-    let res;
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
       setLoading(true);
@@ -161,7 +156,7 @@ const WoStatusUpdateModal = ({
           let res = null;
             const onlineResp = await wostatusasync(sono, newstatus);
             const offlineResp = await updateOfflineStatus(sono, newstatus);
-            res = internetConnection ? offlineResp : onlineResp;
+            res = !internetConnection ? offlineResp : onlineResp;
           if (res?.success) {
             handleNewStatusPush(res);
             handleModal(!modalVisible);
@@ -199,7 +194,7 @@ const WoStatusUpdateModal = ({
         let res = null;
           const onlineResp = await wostatusasync(sono, newstatus);
           const offlineResp = await updateOfflineStatus(sono, newstatus);
-          res = internetConnection ? offlineResp : onlineResp;
+          res = !internetConnection ? offlineResp : onlineResp;
         if (res?.success) {
           EventRegister.emit(
             'Wo status change',
@@ -228,16 +223,7 @@ const WoStatusUpdateModal = ({
 
 
   // at top-level (outside component or inside component but outside useEffect)
-const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+
 const ALLOWED_SET = new Set(ALLOWED_STATUSES);
 const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
 
@@ -433,6 +419,22 @@ useEffect(() => {
   const numRows = Math.ceil(Math.max(filteredStatus.length, 1) / numColumns);
   const estimatedListH = numRows * ESTIMATED_ROW_HEIGHT + 16; // +16 for paddingVertical:8
   const modalHeight = Math.min(estimatedListH + fixedOverhead, modalMaxHeight);
+
+
+  const LAYOUT_TOLERANCE = 1;
+  const onHeaderLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setHeaderH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+  const onButtonsLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setButtonsH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+  const onSearchBarLayout = e => {
+    const h = e.nativeEvent.layout.height;
+    setSearchBarH(prev => (Math.abs(prev - h) > LAYOUT_TOLERANCE ? h : prev));
+  };
+
   return (
     <>
       <Modal
@@ -445,7 +447,7 @@ useEffect(() => {
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
-                <View onLayout={e => setHeaderH(e.nativeEvent.layout.height)}>
+                <View onLayout={onHeaderLayout}>
                   <WoStatusModalHeader
                     fontSize={fontSize}
                     iconSizeValue={iconSizeValue}
@@ -454,7 +456,7 @@ useEffect(() => {
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>
                   {allStatus?.length > 10 &&
-                    <View onLayout={e => setSearchBarH(e.nativeEvent.layout.height)}>
+                    <View onLayout={onSearchBarLayout}>
                       <Search
                         onChangeText={text => searchFilterFunction(text)}
                         placeholder={Strings.SEARCH}
@@ -488,7 +490,7 @@ useEffect(() => {
                     />
                   </View>
                 </View>
-                <View onLayout={e => setButtonsH(e.nativeEvent.layout.height)}>
+                <View onLayout={onButtonsLayout}>
                   <WoStatusBottomButtons
                     fontSize={fontSize}
                     loading={loading}

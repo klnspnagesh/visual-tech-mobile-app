@@ -24,9 +24,17 @@ export const useWorkOrderListStore = create(
     // maps offline UUID assignment_id string → real server assignment_id number after sync
     forwardedAssignmentIds: {},
 
+
+    assignmentFilterMode: 'open',
+
     setAssignmentIdForward: (oldId, newId) =>
       set((state) => {
         state.forwardedAssignmentIds[String(oldId)] = newId;
+      }),
+
+    setAssignmentFilterMode: (mode) =>
+      set((state) => {
+        state.assignmentFilterMode = mode;
       }),
 
     /**
@@ -153,12 +161,11 @@ export const useWorkOrderListStore = create(
         delete state.assignments[assignmentId];
         delete state.workOrdersById[assignmentId];
 
-        // Also remove from main list
         state.allWoAssignAndWoIds = state.allWoAssignAndWoIds.filter(
-          (item) => MathTruncStringHandler(item.assignmentId) !== MathTruncStringHandler(assignmentId)
+          (item) => String(item.assignmentId) !== String(assignmentId)
         );
         state.allWoAssignAndWoIdsMaster = state.allWoAssignAndWoIdsMaster.filter(
-          (item) => MathTruncStringHandler(item.assignmentId) !== MathTruncStringHandler(assignmentId)
+          (item) => String(item.assignmentId) !== String(assignmentId)
         );
         // Note: we do NOT remove from master list to preserve original data for transformations
       }),

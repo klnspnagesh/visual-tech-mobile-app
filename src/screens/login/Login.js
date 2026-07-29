@@ -18,6 +18,7 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { setPendingClockIn } from '../../store/TimesheetClockInStore';
 import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -256,7 +257,10 @@ const Login = ({ navigation }) => {
         });
       });
 
-      return true;
+      const woTable = Array.isArray(res.data)
+        ? res.data.find(t => t.tableName === 'work_order')
+        : null;
+      return Array.isArray(woTable?.objects) && woTable.objects.length > 0;
     } catch (error) {
       throw error;
     }
@@ -310,8 +314,12 @@ const Login = ({ navigation }) => {
     }
     setisvalid(false);
 
-    // Run DB and inserts safely
-    await createTable(userId, sponsorId);
+    // Run DB and inserts safely — only clock in when work orders exist
+    const hasWorkOrders = await createTable(userId, sponsorId);
+    if (hasWorkOrders) {
+      setPendingClockIn(true);
+    }
+
     // Navigation
     if (!hasPin) {
       SubNavigation({ to: 'PinLogin', params: username, navigation });
