@@ -45,7 +45,8 @@ import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 export default function WorkflowModalHost({
   sono,
   navigation,
-  assignmentId
+  assignmentId,
+  customerId
 }) {
   // ------------- State -------------
 
@@ -388,7 +389,7 @@ const handleLunchStatusPush = async (status) => {
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
 
     if (lunchChangeFun?.assignment) {
-      const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: null }]);
+      const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: customerId || null }]);
 
       replaceNavigation({
         to: TOP_TABS_NAVIGATION,
