@@ -304,6 +304,7 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_DELETE_WORKFLOW
         : transactionType?.TRANSACTION_UNKNOWN;
 
+    bodyData = jsonData;
   } else if (
     transaction.table_name === transactionType?.TYPE_DELETE_MEMORY_BOARD_NOTE
   ) {
@@ -393,6 +394,8 @@ const buildPayload = async (transaction, token) => {
   ) {
     fetchOptions.body = JSON.stringify(bodyData);
     fetchOptions.method = APIMETHODS.POST;
+  } else if (apiMethod === APIMETHODS.DELETE && transaction?.table_name === tableName?.workorder_workflow_Delete) {
+    fetchOptions.body = JSON.stringify(bodyData);
   } else if (apiMethod !== APIMETHODS.DELETE && bodyData) {
     fetchOptions.body = JSON.stringify(bodyData);
   }

@@ -246,7 +246,10 @@ export const deleteWorkFlowAsync = async (
       `/VTSWorkflow/workorderworkflow/bulkdelete?work_order_workflow_id=${MathTruncHandler(
         work_order_workflow_id,
       )}&work_order_id=${MathTruncHandler(sono)}`;
-    const transactionData = {work_order_workflow: `Delete${work_order_workflow_id}`}
+      const apiObj = {
+      end_time: getRoundedHHMM()
+    }
+    const transactionData = apiObj
     const uuid = await generateUuidV32();
     const transaction_object = {
       table_name: tableName?.workorder_workflow_Delete,
@@ -256,9 +259,6 @@ export const deleteWorkFlowAsync = async (
       request_uri: requestUrl,
       transaction_data: JSON.stringify(transactionData),
       priority: priorityValc(transactionType.TYPE_DELETE),
-    }
-    const apiObj = {
-      end_time: getRoundedHHMM()
     }
     if (!isConnected) {
       await insertTransactionFromObject(
@@ -273,17 +273,17 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers, JSON.stringify(apiObj))
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success || resJson === 'Deleted successfully') {
-          insertTransactionFromObject({...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson)});
-        }
-        return resJson;
-      })
-      .catch(_err => {});
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.DELETE,
+      headers,
+      body: JSON.stringify(apiObj),
+    });
+    const resJson = await response.json();
+    if (resJson?.success || resJson === 'Deleted successfully') {
+      insertTransactionFromObject({ ...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson) });
+    }
 
-    return res;
+    return resJson;
   } catch (error) {}
 };
 
@@ -1194,6 +1194,7 @@ export const workflowUpDateStep = async (
       woWorkflowid: MathTruncStringHandler(woWorkflowid),
       wostepId: MathTruncStringHandler(wostepId),
       Type: type ? String(type) : '0',
+      endtime: getRoundedHHMM()
     };
     const transaction_object = {
       table_name: tableName?.step_complete,

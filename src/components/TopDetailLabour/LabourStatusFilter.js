@@ -12,13 +12,14 @@ import {
     TouchableOpacity,
     StyleSheet,
     ActivityIndicator,
+    InteractionManager,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
+import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
@@ -33,6 +34,7 @@ import { scale } from "../../utils/Responsive";
 import { FontsFamily, FontsValues } from "../../utils/Values";
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
+import { useLoginDetailsStore } from "../../store/globalStore";
 
 
 
@@ -168,7 +170,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -232,9 +234,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
-        const workflowsById = useWorkflowDataStore.getState().workflowsById;
+        const workflowsById = useWorkflowDataStore.getState().workflows;
+        const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const wfEntriesDone = Object.values(workflowsById);
-        const areAllWfComplete = wfEntriesDone.length > 0 && wfEntriesDone.every(wf => wf.workflow_complete);
+        const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
+        const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
         if (areAllWfComplete || isLunchTask) {
           const timeData = await doStatusChange({
@@ -248,7 +252,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             uuid: await generateUUID(),
             assignmentid,
           }, { setAssign: true });
-          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code);
+          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
           if (closestOpenAssignment) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
@@ -300,15 +304,25 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Departure') {
+        const workflowsById = useWorkflowDataStore.getState().workflows;
+        const wfEntriesDone = Object.values(workflowsById);
+        const requiredWfEntries = wfEntriesDone.filter(
+          wf => wf.workflow_required,
+        );
+        const areAllWfComplete =
+          requiredWfEntries.length === 0 ||
+          requiredWfEntries.every(wf => wf.workflow_complete);
         onGoToWorkflow?.();
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger(
+          areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,
+        );
         return;
       }
 
       if (uiStatus === 'Lunch') {
         onGoToWorkflow?.();
         // Always pass apiStatus — setCompleteWoFun queries DB directly to decide required/non-required
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
         return;
       }
 
@@ -328,41 +342,47 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Resume') {
-        const closestOpenAssignment = await getOpenAssignDataViaWoid(sono)
-        if (closestOpenAssignment) {
-          const navWoData = await fetchDetails(
-            closestOpenAssignment?.work_order_id,
-            closestOpenAssignment?.customer_id,
-            interface_number,
-            closestOpenAssignment?.status || '',
-            closestOpenAssignment?.assignment_id,
-            closestOpenAssignment?.reference_type
-          );
-          clearZustData();
-          const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
-          replaceNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: navWoData?.id,
-              interfacenumber: navWoData?.interfacenumber,
-              custNo: navWoData?.Customer?.id,
-              customerName: navWoData?.Customer?.name,
-              customerDesc: navWoData?.Customer?.description
-                ? navWoData?.Customer?.description
-                : '',
-              cookies: '',
-              attachment: navWoData?.attachments,
-              woObject: navWoData,
-              woName: navWoData?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: navWoData?.assignmentId,
-              ...readOnlyParams,
-            }
-            ,
-            navigation: navigation,
-          });
+        setLoadingStatus(uiStatus);
+        try {
+          const closestOpenAssignment = await getOpenAssignDataViaWoid(sono);
+          if (closestOpenAssignment) {
+            const navWoData = await fetchDetails(
+              closestOpenAssignment?.work_order_id,
+              closestOpenAssignment?.customer_id,
+              interface_number,
+              closestOpenAssignment?.status || '',
+              closestOpenAssignment?.assignment_id,
+              closestOpenAssignment?.reference_type
+            );
+            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            InteractionManager.runAfterInteractions(() => {
+              clearZustData();
+              replaceNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                  sono: navWoData?.id,
+                  interfacenumber: navWoData?.interfacenumber,
+                  custNo: navWoData?.Customer?.id,
+                  customerName: navWoData?.Customer?.name,
+                  customerDesc: navWoData?.Customer?.description
+                    ? navWoData?.Customer?.description
+                    : '',
+                  cookies: '',
+                  attachment: navWoData?.attachments,
+                  woObject: navWoData,
+                  woName: navWoData?.name || '',
+                  screen: Strings.DETAILS,
+                  assignmentId: navWoData?.assignmentId,
+                  ...readOnlyParams,
+                },
+                navigation: navigation,
+              });
+            });
+          }
+        } finally {
+          setLoadingStatus('');
         }
-        return
+        return;
       }
 
       // Undo Travel → special laborstatus

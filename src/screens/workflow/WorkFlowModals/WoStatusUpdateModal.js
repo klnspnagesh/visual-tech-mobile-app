@@ -35,7 +35,7 @@ import {EventRegister} from 'react-native-event-listeners';
 import {updateOfflineStatus} from '../../../sqlDatabase/LocalDbComponents/WorkOrderRepository';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {useFontSize} from '../../../components/FontSizeContext';
-import {tempDepartStatus, Varaitions} from '../../../utils/constants';
+import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
@@ -223,16 +223,7 @@ const WoStatusUpdateModal = ({
 
 
   // at top-level (outside component or inside component but outside useEffect)
-const ALLOWED_STATUSES = [
-  'PSEARCH',
-  'COMPL',
-  'QUOTEC',
-  'MANAGER',
-  'CONT',
-  'ACCTG',
-  'INST',
-  'REVIEW',
-];
+
 const ALLOWED_SET = new Set(ALLOWED_STATUSES);
 const ORDER_INDEX = Object.fromEntries(ALLOWED_STATUSES.map((k, i) => [k, i]));
 
@@ -283,19 +274,19 @@ useEffect(() => {
   const searchFilterFunction = text => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
-    if (trimmedText.length === 0) {
-      setFilteredStatus(allStatus);
 
+    const sourceList = status == 'Departed'
+      ? allStatus.filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
+      : allStatus;
+
+    if (trimmedText.length === 0) {
+      setFilteredStatus(sourceList);
       return;
     }
-    const newData = allStatus.filter(item =>
+    const newData = sourceList.filter(item =>
       item.status?.toLowerCase().includes(trimmedText)
     );
-    if (newData.length > 0) {
-      setFilteredStatus(newData);
-    } else {
-      setFilteredStatus([]);
-    }
+    setFilteredStatus(newData);
   };
 
 

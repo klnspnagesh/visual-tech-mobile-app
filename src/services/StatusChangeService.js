@@ -4,7 +4,7 @@ import Environment from "../config/Environment";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { getToken, useLoginDetailsStore } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, getRoundedHHMM, notesTagsTypes } from "../utils/constants";
+import { ACCEPT, ALLOWED_STATUSES, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
 import Strings from "../utils/Strings";
 import { generateUUID } from "./uuidOperations";
 
@@ -188,7 +188,7 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
             }
             const assignmentRow = results.rows.item(0);
             tx.executeSql(
-              `SELECT is_started_workflow
+              `SELECT is_started_workflow, status
                FROM activity_line
                WHERE work_order_id = ? and assignment_id = ?
                ORDER BY workflow_activity_id DESC
@@ -196,9 +196,12 @@ export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTask
               [isLunchTaskLocal ? 0 : sono, assignmentId],
               (__, activityResults) => {
                 const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
+                const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
+                  ? activityRow.status == 'Departed' ? activityRow.status : assignmentRow.status
+                  : assignmentRow.status;
                 resolve([{
                   reference_id: assignmentRow.reference_id,
-                  status: assignmentRow.status,
+                  status,
                   technician_code: assignmentRow.technician_code,
                   manual_start_time: null,
                   created_date: null,

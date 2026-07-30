@@ -1310,6 +1310,17 @@ export const STATUS_FLOW = {
     Lunch: [ "Started", "Done"],
 };
 
+export const ALLOWED_STATUSES = [
+  'PSEARCH',
+  'COMPL',
+  'QUOTEC',
+  'MANAGER',
+  'CONT',
+  'ACCTG',
+  'INST',
+  'REVIEW',
+];
+
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 
 export const ICONS = {

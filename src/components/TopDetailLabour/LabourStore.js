@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 
+const HALT_LABOUR_STATUSES = new Set(['suspend', 'done', 'departed', 'departure']);
+
+export const useIsLabourHalted = () =>
+  useLabourStore(state => HALT_LABOUR_STATUSES.has(state.labourStatus?.currentLabourStatus?.toLowerCase()));
+
 const useLabourStore = create(set => ({
 
   statusData: {},

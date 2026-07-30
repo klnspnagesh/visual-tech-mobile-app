@@ -95,6 +95,7 @@ export const customer_test_ids = {
   customer_memory_board_press: 'customer_memory_board_press',
   customer_contact_add:'customer_contact_add',
   customer_contact_list:'customer_contact_list',
+  customer_save_button: 'customer_save_button',
 }
  
  

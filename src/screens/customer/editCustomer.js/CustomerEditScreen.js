@@ -1054,6 +1054,9 @@ const fetchFormattedPhone = async (contactList) => {
         <View style={CreateWoUiStyles.savebtncust}>
           {!spinnerSave ? (
             <Pressable
+              testID={customer_test_ids.customer_save_button}
+              accessible={true}
+              accessibilityLabel={customer_test_ids.customer_save_button}
               onPress={onSaveEditFun}
               hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}
               disabled={Boolean(activeDropdownId)}>

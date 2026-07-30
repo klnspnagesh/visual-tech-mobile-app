@@ -123,7 +123,7 @@ const WorkFlowHeaderModal = ({
 
 
   const checkAllWorkflowsCompleted = () => {
-    const workflowsById = useWorkflowDataStore.getState().workflowsById;
+    const workflowsById = useWorkflowDataStore.getState().workflows;
     const allWfs = Object.values(workflowsById);
 
     if (!allWfs || allWfs.length === 0) return true;
