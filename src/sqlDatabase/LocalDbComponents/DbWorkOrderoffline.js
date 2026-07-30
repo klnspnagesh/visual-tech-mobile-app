@@ -1067,7 +1067,7 @@ export async function fetchDetails(
       assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       Customer: {
-        id: woDetailsObj?.customer_id || '',
+        id: woDetailsObj?.customer_id || customers?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',

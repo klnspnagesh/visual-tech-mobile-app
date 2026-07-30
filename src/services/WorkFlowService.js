@@ -273,17 +273,17 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers, JSON.stringify(apiObj))
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success || resJson === 'Deleted successfully') {
-          insertTransactionFromObject({...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson)});
-        }
-        return resJson;
-      })
-      .catch(_err => {});
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.DELETE,
+      headers,
+      body: JSON.stringify(apiObj),
+    });
+    const resJson = await response.json();
+    if (resJson?.success || resJson === 'Deleted successfully') {
+      insertTransactionFromObject({ ...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson) });
+    }
 
-    return res;
+    return resJson;
   } catch (error) {}
 };
 

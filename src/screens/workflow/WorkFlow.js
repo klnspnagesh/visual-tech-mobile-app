@@ -166,6 +166,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         workflows={workflows}
         navigation={navigation}
         assignmentId={assignmentId}
+        customerId={route?.params?.custNo}
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>

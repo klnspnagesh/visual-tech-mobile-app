@@ -154,13 +154,14 @@ const useWorkflowAsyncStore = create(() => ({
             });
           }
 
-          // 2) ADD workflows (new ones only)
-          if (hasAdds) {
-            draft.workflows.forEach((wf, idx) => {
-              const byId = draft.workflowsById[String(wf.work_order_workflow_id)];
-              if (byId) draft.workflows[idx] = byId;
-            });
 
+          draft.workflows.forEach((wf, idx) => {
+            const byId = draft.workflowsById[String(wf.work_order_workflow_id)];
+            if (byId) draft.workflows[idx] = byId;
+          });
+
+          // 2b) ADD workflows (new ones only)
+          if (hasAdds) {
             const existingIds = new Set(draft.workflows.map((w) => String(w.work_order_workflow_id)));
             mergedWF.forEach((wf) => {
               const wfIdStr = String(wf.work_order_workflow_id);
