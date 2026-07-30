@@ -48,6 +48,7 @@ import {
   LABORSCREEN,
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
+  GLOBALSEARCH,
 } from '../utils/constants';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -105,6 +106,7 @@ import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
 import  { WoListImageScreen } from '../screens/workorder/modals/wolistimagemodal/WoListImageScreen';
 import { useLoginDetailsStore } from '../store/globalStore';
+import GlobalSearch from '../screens/workorder/search/GlobalSearch';
 
 const Stack = createNativeStackNavigator();
 
@@ -219,6 +221,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={TAGSEARCH}
       component={TagSearch}
+      options={{
+        headerShown: false,
+      }}
+    />
+        <Stack.Screen
+      name={GLOBALSEARCH}
+      component={GlobalSearch}
       options={{
         headerShown: false,
       }}

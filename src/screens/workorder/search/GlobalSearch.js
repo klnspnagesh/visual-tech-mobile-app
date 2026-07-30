@@ -1,0 +1,579 @@
+import React, {useState, useCallback, useMemo, useEffect} from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  FlatList,
+  Keyboard,
+} from 'react-native';
+import Colors from '../../../utils/Colors';
+import {
+  FlexProps,
+  FontWeight,
+  FontsValues,
+  FontsFamily,
+  paddingValues,
+  increaseFontSize,
+  SearchDimensions,
+} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
+import Search from './Search';
+import Loader from '../../../utils/Loader';
+import {GlobalSearchAsync, saveSearchHistoryAsync} from '../../../services/GlobalSearchServices';
+import {TagSearchStyles} from './TagSearchStyles';
+import CustomText from '../../../components/atoms/CustomText';
+import Strings from '../../../utils/Strings';
+import {useLoginDetailsStore} from '../../../store/globalStore';
+import GlobalSearchFilterModal from './GlobalSearchFilterModal';
+import ArrowIcon from '../../../assets/Images/arrow.svg';
+import FilterIcon from '../../../assets/Images/Filter.svg';
+import WorkOrdersIcon from '../../../assets/Images/Workorders.svg';
+import ContactsIcon from '../../../assets/Images/Contacts.svg';
+import CustomersIcon from '../../../assets/Images/Persons.svg';
+import EquipmentIcon from '../../../assets/Images/equipment.svg';
+import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
+import DownloadIcon from '../../../assets/Images/download.svg';
+import db from '../../../sqlDatabase/SqliteMainDb';
+
+const SECTIONS = [
+  {key: 'work_order', label: 'Work Orders', Icon: WorkOrdersIcon},
+  {key: 'contact', label: 'Contacts', Icon: ContactsIcon},
+  {key: 'customer', label: 'Customers', Icon: CustomersIcon},
+  {key: 'equipment', label: 'Equipment', Icon: EquipmentIcon},
+];
+
+const DB_TABLE = {
+  work_order: 'work_order',
+  customer: 'customer',
+  equipment: 'equipment',
+  contact: 'contact',
+};
+
+const DB_ID_FIELD = {
+  work_order: 'work_order_id',
+  customer: 'customer_id',
+  equipment: 'equipment_id',
+  contact: 'contact_id',
+};
+
+const HighlightText = ({text, highlight, style, highlightStyle}) => {
+  if (!highlight || !text) return <Text style={style}>{text}</Text>;
+  const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
+  return (
+    <Text style={style}>
+      {parts.map((part, i) =>
+        part.toLowerCase() === highlight.toLowerCase() ? (
+          <Text key={i} style={highlightStyle ?? styles.highlight}>
+            {part}
+          </Text>
+        ) : (
+          part
+        ),
+      )}
+    </Text>
+  );
+};
+
+const GlobalSearchHeader = ({navigation, onFilterPress, isFilterActive, onLayout}) => {
+  const {fontSize} = useFontSize();
+  return (
+    <View style={styles.headerWrapper} onLayout={onLayout}>
+      <View style={styles.headerRow}>
+        <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
+          <ArrowIcon width={26} height={26} />
+        </Pressable>
+        <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
+        <Pressable onPress={onFilterPress} style={styles.filterButton} hitSlop={8}>
+          <FilterIcon
+            width={22}
+            height={22}
+            color={isFilterActive ? Colors.blue7 : Colors.black3}
+          />
+        </Pressable>
+      </View>
+      <View style={styles.divider} />
+    </View>
+  );
+};
+
+const GlobalSearch = ({navigation}) => {
+  const {fontSize} = useFontSize();
+  const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [showFilter, setShowFilter] = useState(false);
+  const [activeFilters, setActiveFilters] = useState([]);
+  const [dropdownTop, setDropdownTop] = useState(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [localIdSets, setLocalIdSets] = useState({});
+  const sponsorId = useLoginDetailsStore(state => state[Strings.SPONSOR]);
+
+  const checkLocalPresence = useCallback(async results => {
+    const entries = await Promise.all(
+      SECTIONS.map(({key}) => {
+        const records = results[key]?.records ?? [];
+        if (!records.length) return Promise.resolve([key, new Set()]);
+        const idField = DB_ID_FIELD[key];
+        const ids = records.map(r => String(r[idField]));
+        const placeholders = ids.map(() => '?').join(',');
+        return new Promise(resolve => {
+          db.transaction(tx => {
+            tx.executeSql(
+              `SELECT ${idField} FROM ${DB_TABLE[key]} WHERE ${idField} IN (${placeholders})`,
+              ids,
+              (_tx, res) => {
+                const set = new Set();
+                for (let i = 0; i < res.rows.length; i++) {
+                  set.add(String(res.rows.item(i)[idField]));
+                }
+                resolve([key, set]);
+              },
+              () => resolve([key, new Set()]),
+            );
+          });
+        });
+      }),
+    );
+    setLocalIdSets(Object.fromEntries(entries));
+  }, []);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', e =>
+      setKeyboardHeight(e.endCoordinates.height),
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const handleFilterPress = useCallback(() => {
+    setShowFilter(prev => !prev);
+  }, []);
+
+  const handleToggleFilter = useCallback(value => {
+    if (value === 'all') {
+      setActiveFilters(SECTIONS.map(s => s.key));
+      return;
+    }
+    setActiveFilters(prev =>
+      prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value],
+    );
+  }, []);
+
+  const handleSearch = useCallback(
+    async text => {
+      setSearch(text);
+      if (text.length >= 3) {
+        setLoading(true);
+        try {
+          const payload = {
+            SearchTerm: text,
+            SponsorId: String(sponsorId),
+            Type: '',
+            PageNo: '1',
+            PageCount: '100',
+          };
+          const res = await GlobalSearchAsync(payload);
+          console.log(res,'asgdhjagshd')
+          const data = res?.data ?? null;
+          setSearchResults(data);
+          if (data) await checkLocalPresence(data);
+        } catch (error) {}
+        setLoading(false);
+      } else {
+        setSearchResults(null);
+        setLocalIdSets({});
+      }
+    },
+    [sponsorId, checkLocalPresence],
+  );
+
+  const handleDownload = useCallback(item => {
+    // TODO: wire up per-type download action (work_order / customer / equipment / contact)
+    console.log('[GlobalSearch] Download requested:', item._type, DB_ID_FIELD[item._type], item[DB_ID_FIELD[item._type]]);
+  }, []);
+
+  const handleSubmitSearch = useCallback(async () => {
+    const term = search.trim();
+    if (!term) return;
+    const updated = [...searchHistory, {str: term}];
+    setSearchHistory(updated);
+    await saveSearchHistoryAsync(updated);
+  }, [search, searchHistory]);
+
+  const handleRecentSearchTap = useCallback(
+    term => {
+      handleSearch(term);
+    },
+    [handleSearch],
+  );
+
+  const hasResults = loading || searchResults;
+  const hasHistory = searchHistory.length > 0;
+
+  const flatData = useMemo(() => {
+    if (!searchResults) return [];
+    const results = [];
+    for (const {key, label} of SECTIONS) {
+      const records = searchResults[key]?.records;
+      if (!records?.length) continue;
+      if (activeFilters.length > 0 && !activeFilters.includes(key)) continue;
+      results.push({
+        _type: 'section_header',
+        _key: `header-${key}`,
+        _sectionKey: key,
+        label,
+        count: records.length,
+      });
+      records.forEach((item, i) => {
+        results.push({...item, _type: key, _key: `${key[0]}${i}`});
+      });
+    }
+    return results;
+  }, [searchResults, activeFilters]);
+
+  const recentData = useMemo(
+    () => [...searchHistory].reverse(),
+    [searchHistory],
+  );
+
+  const renderRecentChip = useCallback(
+    ({item}) => (
+      <Pressable
+        style={styles.recentChip}
+        onPress={() => handleRecentSearchTap(item.str)}>
+        <Text style={styles.recentChipText}>{item.str}</Text>
+      </Pressable>
+    ),
+    [handleRecentSearchTap],
+  );
+
+  const renderItem = useCallback(
+    ({item}) => {
+      if (item._type === 'section_header') {
+        return (
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionLabel}>{item.label}</Text>
+            <Text style={styles.sectionCount}>{item.count} results</Text>
+          </View>
+        );
+      }
+
+      const section = SECTIONS.find(s => s.key === item._type);
+      const ItemIcon = section?.Icon;
+      let title = '';
+      const lines = [];
+
+      if (item._type === 'work_order') {
+        title = item.name;
+        if (item.description) lines.push(item.description);
+        if (item.status) lines.push(`Status: ${item.status}`);
+        if (item.address) lines.push(item.address);
+        if(item.interface_number) lines.push(item.interface_number)
+      } else if (item._type === 'contact') {
+        title = `${item.first_name ?? ''} ${item.last_name ?? ''}`.trim();
+        if (item.telephone) lines.push(item.telephone);
+        if (item.email) lines.push(item.email);
+      } else if (item._type === 'customer') {
+        title = item.name;
+        if (item.address) lines.push(item.address);
+      } else if (item._type === 'equipment') {
+        title = item.name;
+        if (item.model_number) lines.push(`Model: ${item.model_number}`);
+        if (item.serial_number) lines.push(`SN: ${item.serial_number}`);
+      }
+
+      const idField = DB_ID_FIELD[item._type];
+      const isInDb = localIdSets[item._type]?.has(String(item[idField])) ?? true;
+
+      return (
+        <View style={styles.resultRow}>
+          <View style={styles.resultContent}>
+            <View style={styles.resultTitleRow}>
+              {ItemIcon && <ItemIcon width={20} height={20} />}
+              <HighlightText
+                style={styles.resultTitle}
+                text={title}
+                highlight={search}
+              />
+            </View>
+            {lines.map((line, i) => (
+              <HighlightText
+                key={i}
+                style={styles.resultDetail}
+                text={line}
+                highlight={search}
+              />
+            ))}
+          </View>
+          {!isInDb && (
+            <Pressable
+              style={styles.downloadBtn}
+              onPress={() => handleDownload(item)}
+              hitSlop={8}>
+              <DownloadIcon width={22} height={22} color={Colors.blue7} />
+            </Pressable>
+          )}
+        </View>
+      );
+    },
+    [search, localIdSets, handleDownload],
+  );
+
+  const ListEmpty = useCallback(
+    () => (
+      <View style={TagSearchStyles.searchIsEmptyView}>
+        <CustomText txtStyle={styles.emptyMsg} text={Strings.TAGSEARCHEMPTYMSG} />
+      </View>
+    ),
+    [],
+  );
+
+  return (
+    <View style={styles.container}>
+      <GlobalSearchHeader
+        navigation={navigation}
+        onFilterPress={handleFilterPress}
+        isFilterActive={activeFilters.length > 0}
+        onLayout={e => setDropdownTop(e.nativeEvent.layout.height)}
+      />
+
+      <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
+        <Search
+          onChangeText={text => handleSearch(text)}
+          onSubmitEditing={handleSubmitSearch}
+          placeholder="Enter Search"
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={42}
+          backgroundColor={Colors.white}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          inputStyle={styles.searchInput}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible
+          isSearch="GLOBAL_SEARCH"
+        />
+      </View>
+
+      {hasHistory && (
+        <View style={styles.recentSection}>
+          <Text style={styles.recentTitle}>Recent Search</Text>
+          <FlatList
+            data={recentData}
+            keyExtractor={(_item, index) => `recent-${index}`}
+            renderItem={renderRecentChip}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentChipRow}
+          />
+        </View>
+      )}
+
+      {loading ? (
+        <Loader />
+      ) : searchResults ? (
+        <FlatList
+          data={flatData}
+          keyExtractor={item => item._key}
+          renderItem={renderItem}
+          ListEmptyComponent={ListEmpty}
+          style={styles.scrollView}
+          contentContainerStyle={styles.resultsContainer}
+        />
+      ) : (
+        <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
+          <SearchEmptyIcon width={260} height={260} />
+        </View>
+      )}
+
+      <GlobalSearchFilterModal
+        visible={showFilter}
+        onClose={() => setShowFilter(false)}
+        activeFilters={activeFilters}
+        onToggleFilter={handleToggleFilter}
+        fontSize={fontSize}
+        dropdownTop={dropdownTop}
+      />
+    </View>
+  );
+};
+
+export default GlobalSearch;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  headerWrapper: {
+    backgroundColor: Colors.white,
+  },
+  headerRow: {
+    flexDirection: FlexProps.DIRECTIONROW,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: paddingValues.PADDING_10,
+    paddingVertical: 10,
+  },
+  backButton: {
+    width: 44,
+  },
+  headerTitle: fontSize => ({
+    flex: 1,
+    textAlign: 'center',
+    color: Colors.black3,
+    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
+    fontWeight: FontWeight.BOLD,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  }),
+  filterButton: {
+    width: 44,
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+  },
+  divider: {
+    height: 2,
+    width: '100%',
+    backgroundColor: Colors.blue7,
+  },
+  searchCenter: {
+    paddingTop: 12,
+  },
+  emptyIllustration: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchTop: {
+    paddingTop: 12,
+  },
+  searchInput: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    height: 42,
+    lineHeight: 20,
+    paddingVertical: 0,
+  },
+  recentSection: {
+    paddingTop: 12,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  recentTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingHorizontal: paddingValues.PADDING_10,
+    marginBottom: 8,
+  },
+  recentChipRow: {
+    paddingHorizontal: paddingValues.PADDING_10,
+    gap: 8,
+  },
+  recentChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    backgroundColor: Colors.white,
+  },
+  recentChipText: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.blue7,
+  },
+  scrollView: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  resultsContainer: {
+    paddingBottom: 20,
+    paddingTop: 4,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingTop: 4,
+    paddingBottom: 2,
+    backgroundColor: Colors.white,
+    marginTop: 0,
+  },
+  sectionHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  sectionLabel: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    fontSize: FontsValues.SEMIMEDIUM,
+    textDecorationLine:'underline'
+  },
+  sectionCount: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray3,
+    fontSize: FontsValues.SEMISMALL,
+  },
+  resultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 14,
+    marginTop: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: Colors.white,
+    borderWidth: 2,
+    borderColor: Colors.gray5,
+    shadowColor: Colors.black3,
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+  },
+  resultContent: {
+    flex: 1,
+  },
+  downloadBtn: {
+    paddingLeft: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  resultTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 2,
+  },
+  resultTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+    fontSize: FontsValues.SMALL,
+  },
+  resultDetail: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.gray3,
+    fontSize: FontsValues.SMALL,
+    marginTop: 2,
+  },
+  emptyMsg: {
+    textAlign: 'center',
+    color: Colors.searchColor,
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+  },
+  highlight: {
+    backgroundColor: '#FFE066',
+    color: Colors.black3,
+  },
+});
