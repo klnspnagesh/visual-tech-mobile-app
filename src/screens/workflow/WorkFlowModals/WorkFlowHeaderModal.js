@@ -339,7 +339,7 @@ const WorkFlowHeaderModal = ({
                   </Pressable>
                 </View>
 
-                <View
+                {/* <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
                   <Pressable
@@ -355,7 +355,7 @@ const WorkFlowHeaderModal = ({
                     </Text>
                     </View>
                   </Pressable>
-                </View>
+                </View> */}
 
 
                 {/* <Pressable
