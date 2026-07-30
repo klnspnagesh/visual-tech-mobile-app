@@ -171,7 +171,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
