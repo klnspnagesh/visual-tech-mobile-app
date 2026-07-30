@@ -28,6 +28,8 @@ import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import Environment, { jiraURL } from '../config/Environment';
+import { secretAuthKey } from '@env';
+import CryptoJS from 'crypto-js';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
@@ -36,9 +38,13 @@ export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './Att
 
 export const loginAsync = async (username, password, companyId, uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
+  const encryptedPin = CryptoJS.AES.encrypt(password, secretAuthKey).toString();
+
+  const encryptedUserName = CryptoJS.AES.encrypt(username, secretAuthKey).toString();
+
   const loginData = {
-    techcode: username,
-    techpin: password,
+    techcode: encryptedUserName,
+    techpin: encryptedPin,
     app_type: APP_TYPE,
     companycode: companyId,
     device: inpObj?.device_id,
