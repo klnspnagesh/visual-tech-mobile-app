@@ -274,19 +274,19 @@ useEffect(() => {
   const searchFilterFunction = text => {
     setSearch(text);
     const trimmedText = text.trim().toLowerCase();
-    if (trimmedText.length === 0) {
-      setFilteredStatus(allStatus);
 
+    const sourceList = status == 'Departed'
+      ? allStatus.filter(s => ALLOWED_SET.has(String(s?.status || '').toUpperCase().trim()))
+      : allStatus;
+
+    if (trimmedText.length === 0) {
+      setFilteredStatus(sourceList);
       return;
     }
-    const newData = allStatus.filter(item =>
+    const newData = sourceList.filter(item =>
       item.status?.toLowerCase().includes(trimmedText)
     );
-    if (newData.length > 0) {
-      setFilteredStatus(newData);
-    } else {
-      setFilteredStatus([]);
-    }
+    setFilteredStatus(newData);
   };
 
 
