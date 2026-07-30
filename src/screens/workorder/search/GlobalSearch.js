@@ -24,7 +24,8 @@ import {GlobalSearchAsync, saveSearchHistoryAsync} from '../../../services/Globa
 import {TagSearchStyles} from './TagSearchStyles';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
-import {useLoginDetailsStore} from '../../../store/globalStore';
+import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
+import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
@@ -195,6 +196,51 @@ const GlobalSearch = ({navigation}) => {
     [sponsorId, checkLocalPresence],
   );
 
+  const handleNavigate = useCallback(
+    async item => {
+      if (item._type !== 'work_order') return;
+      const workOrderId = String(item.work_order_id);
+      const workorderPreferences = useAuthStore.getState().preferences.work_order;
+      const {assignmentId, customerName, custNo} = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            `SELECT a.assignment_id, c.name AS customer_name, wo.customer_id
+             FROM work_order wo
+             LEFT JOIN assignment a ON a.work_order_id = wo.work_order_id
+             LEFT JOIN customer c ON c.customer_id = wo.customer_id
+             WHERE wo.work_order_id = ? LIMIT 1`,
+            [workOrderId],
+            (_tx, res) => {
+              if (res.rows.length) {
+                const row = res.rows.item(0);
+                resolve({
+                  assignmentId: row.assignment_id ?? null,
+                  customerName: row.customer_name ?? '',
+                  custNo: row.customer_id ?? null,
+                });
+              } else {
+                resolve({assignmentId: null, customerName: '', custNo: null});
+              }
+            },
+            () => resolve({assignmentId: null, customerName: '', custNo: null}),
+          );
+        });
+      });
+      navigation.navigate(TOP_TABS_NAVIGATION, {
+        sono: item.work_order_id,
+        interfacenumber: item.interface_number,
+        woName: item.name || '',
+        customerName,
+        custNo,
+        woObject: item,
+        screen: Strings.DETAILS,
+        assignmentId,
+        workorderPreferences,
+      });
+    },
+    [navigation],
+  );
+
   const handleDownload = useCallback(item => {
     // TODO: wire up per-type download action (work_order / customer / equipment / contact)
     console.log('[GlobalSearch] Download requested:', item._type, DB_ID_FIELD[item._type], item[DB_ID_FIELD[item._type]]);
@@ -294,7 +340,11 @@ const GlobalSearch = ({navigation}) => {
       const isInDb = localIdSets[item._type]?.has(String(item[idField])) ?? true;
 
       return (
-        <View style={styles.resultRow}>
+        <Pressable
+          style={styles.resultRow}
+          onPress={() => {
+            if (isInDb && item._type === 'work_order') handleNavigate(item);
+          }}>
           <View style={styles.resultContent}>
             <View style={styles.resultTitleRow}>
               {ItemIcon && <ItemIcon width={20} height={20} />}
@@ -321,10 +371,10 @@ const GlobalSearch = ({navigation}) => {
               <DownloadIcon width={22} height={22} color={Colors.blue7} />
             </Pressable>
           )}
-        </View>
+        </Pressable>
       );
     },
-    [search, localIdSets, handleDownload],
+    [search, localIdSets, handleDownload, handleNavigate],
   );
 
   const ListEmpty = useCallback(
