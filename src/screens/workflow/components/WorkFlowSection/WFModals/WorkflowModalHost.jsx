@@ -133,8 +133,12 @@ export default function WorkflowModalHost({
 
   useEffect(() => {
     if (!pendingStatusTrigger) return;
-    if (pendingStatusTrigger.toUpperCase() === 'LUNCHCOMPLETE') {
+    const upperTrigger = pendingStatusTrigger.toUpperCase();
+    if (upperTrigger === 'LUNCHCOMPLETE') {
       setLunchUpdate(true);
+    } else if (upperTrigger === 'DEPARTED_ALL_COMPLETE') {
+      setWorkFlowStatus('Departed');
+      InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
     } else {
       setWorkFlowStatus(pendingStatusTrigger);
       setCompleteWoFun();
@@ -146,12 +150,11 @@ export default function WorkflowModalHost({
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
       _newStatus => {
-        if (_newStatus.toUpperCase() == 'LUNCHCOMPLETE') {
-          setLunchUpdate(true);
-        } else {
+        // if (_newStatus.toUpperCase() == 'LUNCHCOMPLETE') {
+        //   setLunchUpdate(true);
+        // } else 
           setWorkFlowStatus(_newStatus);
           setCompleteWoFun();
-        }
       },
     );
     return () => {
@@ -216,11 +219,12 @@ export default function WorkflowModalHost({
         await completeworkflowLevel(workflow.work_order_workflow_id, 1);
     }
 
-    if (status === 'Departed') {
-      setWorkFlowStatus(status);
-      InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
-      return;
-    } if (status === 'LUNCH') {
+    // if (status === 'Departed') {
+    //   setWorkFlowStatus(status);
+    //   InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
+    //   return;
+    // } 
+    if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
       // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));

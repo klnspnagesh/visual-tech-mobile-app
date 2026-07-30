@@ -19,7 +19,7 @@ import {
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
+import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
@@ -34,7 +34,6 @@ import { scale } from "../../utils/Responsive";
 import { FontsFamily, FontsValues } from "../../utils/Values";
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
-import { EventRegister } from "react-native-event-listeners";
 import { useLoginDetailsStore } from "../../store/globalStore";
 
 
@@ -305,19 +304,25 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
 
       if (uiStatus === 'Departure') {
+        const workflowsById = useWorkflowDataStore.getState().workflows;
+        const wfEntriesDone = Object.values(workflowsById);
+        const requiredWfEntries = wfEntriesDone.filter(
+          wf => wf.workflow_required,
+        );
+        const areAllWfComplete =
+          requiredWfEntries.length === 0 ||
+          requiredWfEntries.every(wf => wf.workflow_complete);
         onGoToWorkflow?.();
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger(
+          areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,
+        );
         return;
       }
 
       if (uiStatus === 'Lunch') {
         onGoToWorkflow?.();
         // Always pass apiStatus — setCompleteWoFun queries DB directly to decide required/non-required
-        // useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-        EventRegister.emit(
-          EquipmentWorkFlows_Values.eventListener,
-          'LUNCHCOMPLETE',
-        );
+        useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
         return;
       }
 
