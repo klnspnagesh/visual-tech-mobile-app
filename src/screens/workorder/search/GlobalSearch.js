@@ -46,14 +46,14 @@ const SECTIONS = [
 
 const DB_TABLE = {
   work_order: 'work_order',
-  customer: 'customer',
+  customers: 'customer',
   equipment: 'equipment',
   contact: 'contact',
 };
 
 const DB_ID_FIELD = {
   work_order: 'work_order_id',
-  customer: 'customer_id',
+  customers: 'interface_number',
   equipment: 'equipment_id',
   contact: 'contact_id',
 };
@@ -115,7 +115,7 @@ const GlobalSearch = ({navigation}) => {
   const checkLocalPresence = useCallback(async results => {
     const entries = await Promise.all(
       SECTIONS.map(({key}) => {
-        const records = results[key]?.records ?? [];
+        const records = results[key] ?? [];
         if (!records.length) return Promise.resolve([key, new Set()]);
         const idField = DB_ID_FIELD[key];
         const ids = records.map(r => String(r[idField]));
@@ -177,7 +177,7 @@ const GlobalSearch = ({navigation}) => {
           const payload = {
             search: text,
             pageNumber: '1',
-            pageSize: '100',
+            pageSize: '10',
           };
           const res = await GlobalSearchAsync(payload);
           console.log(res,'asgdhjagshd')
@@ -332,6 +332,8 @@ const GlobalSearch = ({navigation}) => {
         console.log(item,'yehdgfyhvedcfbgjebfc')
         title = item.name;
         if (item.address) lines.push(item.address);
+        if (item.telehone) lines.push(item.telehone);
+        if (item.email) lines.push(item.email);
       } else if (item._type === 'equipment') {
         console.log(item,'yegbfygeyhfgyhegbf')
         title = item.Brand;
