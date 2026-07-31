@@ -15,7 +15,9 @@ import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
-import OutofStockModal from './OutofStockModal';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 
  
@@ -45,8 +47,8 @@ const PartsCatalogCard = ({
   sectionId,
 }) => {
  
-  const [modalConfig, setModalConfig] = useState(null);
- 
+  const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
+
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
   const description = product?.description;
@@ -61,18 +63,15 @@ const PartsCatalogCard = ({
       ? Number(product?.extended_price ?? 0)
       : netPrice * value;
  
-  const closeModal = () => setModalConfig(null);
- 
+  const closeModal = () => setStockModal(prev => ({ ...prev, visible: false }));
+
   const warnAndProceed = (onProceed) =>
-    setModalConfig({
-      title: stock < 1 ? 'Out of Stock' : 'Insufficient Stock',
+    setStockModal({
+      visible: true,
       message: stock < 1
-        ? `Out of stock, are you sure you want to add it?`
+        ? `Out of stock,\n Are you sure you want to add it?`
         : `You are trying to add more than the available stock. Only ${stock} are in stock. Continue anyway?`,
-      buttons: [
-        { text: 'Cancel', style: 'cancel', onPress: closeModal },
-        { text: 'Continue', onPress: () => { closeModal(); onProceed(); } },
-      ],
+      onProceed,
     });
  
   const handleIncrementGuarded = (item) => {
@@ -102,12 +101,16 @@ const PartsCatalogCard = ({
  
   return (
     <View style={styles.card}>
-      <OutofStockModal
-        visible={!!modalConfig}
-        title={modalConfig?.title}
-        message={modalConfig?.message}
-        buttons={modalConfig?.buttons ?? []}
-        onRequestClose={closeModal}
+      <ShowMessageModal
+        messageModalVisible={stockModal.visible}
+        showMessage={stockModal.message}
+        multipleActions={true}
+        primaryResponseButton="Continue"
+        secondaryResponseButton="Cancel"
+        primaryButtonIcon={CheckRing}
+        secondaryButtonIcon={CloseRoundIcon}
+        handleMessageModal={() => { closeModal(); stockModal.onProceed?.(); }}
+        closeModal={closeModal}
       />
     <Pressable
     testID={parts_test_ids.parts_catalog_card}
