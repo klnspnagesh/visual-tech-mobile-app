@@ -362,7 +362,10 @@ const GlobalSearch = ({navigation}) => {
       } else if (item._type === 'customers') {
         console.log(item,'yehdgfyhvedcfbgjebfc')
         title = item.name;
-        if (item.address) lines.push(item.address);
+        if (item.address) {
+          const addressParts = [item.address, item.city, item.state, item.country, item.zip_code].filter(Boolean);
+          lines.push(addressParts.join(', '));
+        }
         if (item.telehone) lines.push(item.telehone);
         if (item.email) lines.push(item.email);
       } else if (item._type === 'equipment') {
