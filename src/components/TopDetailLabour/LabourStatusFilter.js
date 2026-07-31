@@ -28,6 +28,7 @@ import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/Work
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -221,9 +222,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        const workflowsById = useWorkflowDataStore.getState().workflows;
-        const wfEntriesDone = Object.values(workflowsById);
-        const msg = wfEntriesDone.length > 0
+        const wfEntries = await getWoWorkFlow(sono);
+        const msg = (wfEntries?.length || 0) > 0
           ? Strings.TO_START_WKFL
           : Strings.TO_START_WKFL_NONE;
         setStartedInfoMessage(msg);
