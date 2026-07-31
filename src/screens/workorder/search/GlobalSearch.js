@@ -25,7 +25,7 @@ import {TagSearchStyles} from './TagSearchStyles';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
-import {TOP_TABS_NAVIGATION} from '../../../utils/constants';
+import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
@@ -239,6 +239,37 @@ const GlobalSearch = ({navigation}) => {
     [navigation],
   );
 
+  const handleCustomerNavigate = useCallback(
+    async item => {
+      const interfaceNumber = String(item.interface_number);
+      const customerId = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT customer_id FROM customer WHERE interface_number = ? LIMIT 1',
+            [interfaceNumber],
+            (_tx, res) => {
+              if (res.rows.length) {
+                resolve(res.rows.item(0).customer_id);
+              } else {
+                resolve(null);
+              }
+            },
+            () => resolve(null),
+          );
+        });
+      });
+      if (!customerId) return;
+      navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+        screen: 'INFO_CUSTOMER',
+        custItem: customerId,
+        custName: item.name ?? '',
+        interfacenumber: interfaceNumber,
+        from_screen: 'GlobalSearch',
+      });
+    },
+    [navigation],
+  );
+
   const handleDownload = useCallback(item => {
     console.log(item,'urdhfubdbvgujbgdr')
     // TODO: wire up per-type download action (work_order / customer / equipment / contact)
@@ -348,7 +379,10 @@ const GlobalSearch = ({navigation}) => {
         <Pressable
           style={styles.resultRow}
           onPress={() => {
-            if (isInDb && item._type === 'work_order') handleNavigate(item);
+            if (isInDb) {
+              if (item._type === 'workOrderSchedule') handleNavigate(item);
+              else if (item._type === 'customers') handleCustomerNavigate(item);
+            }
           }}>
           <View style={styles.resultContent}>
             <View style={styles.resultTitleRow}>
@@ -379,7 +413,7 @@ const GlobalSearch = ({navigation}) => {
         </Pressable>
       );
     },
-    [search, localIdSets, handleDownload, handleNavigate],
+    [search, localIdSets, handleDownload, handleNavigate, handleCustomerNavigate],
   );
 
   const ListEmpty = useCallback(
