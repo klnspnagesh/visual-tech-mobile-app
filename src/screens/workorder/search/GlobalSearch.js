@@ -6,6 +6,7 @@ import {
   StyleSheet,
   FlatList,
   Keyboard,
+  ActivityIndicator,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
@@ -36,6 +37,17 @@ import EquipmentIcon from '../../../assets/Images/equipment.svg';
 import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
 import DownloadIcon from '../../../assets/Images/download.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import {MathTruncHandler} from '../../../components/MathTruncHandler';
+import {getCustOriginalEquip} from '../../../services/AuthService';
+import {
+  customerCommonDataDownload,
+  customerInsertInLocalServer,
+  getCustomerContactsOnlineAsync,
+  getTagsNotesRecentViewsByReferenceId,
+} from '../../../services/CustomerService';
+import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 
 const SECTIONS = [
   {key: 'workOrderSchedule', label: 'Work Orders', Icon: WorkOrdersIcon},
@@ -110,7 +122,9 @@ const GlobalSearch = ({navigation}) => {
   const [dropdownTop, setDropdownTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
+  const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const sponsorId = useLoginDetailsStore(state => state[Strings.SPONSOR]);
+  const isConnected = useIsConnected();
 
   const checkLocalPresence = useCallback(async results => {
     const entries = await Promise.all(
@@ -177,7 +191,7 @@ const GlobalSearch = ({navigation}) => {
           const payload = {
             search: text,
             pageNumber: '1',
-            pageSize: '10',
+            pageSize: '20',
           };
           const res = await GlobalSearchAsync(payload);
           console.log(res,'asgdhjagshd')
@@ -270,11 +284,100 @@ const GlobalSearch = ({navigation}) => {
     [navigation],
   );
 
-  const handleDownload = useCallback(item => {
-    console.log(item,'urdhfubdbvgujbgdr')
-    // TODO: wire up per-type download action (work_order / customer / equipment / contact)
-    console.log('[GlobalSearch] Download requested:', item._type, DB_ID_FIELD[item._type], item[DB_ID_FIELD[item._type]]);
-  }, []);
+  const downloadCustomerToLocalDb = useCallback(
+    async item => {
+      const {_type, _key, ...customerPayload} = item;
+      let updatedCustomer = customerPayload;
+      if (isConnected) {
+        const custResponse = await customerInsertInLocalServer(customerPayload);
+        const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+        updatedCustomer = {
+          ...customerPayload,
+          customer_id: custResponse?.customer_id,
+          interface_number: custResponse?.interface_number,
+          contact_id: custResponse?.contact_id,
+          sponsor_id: loggedInSponsor,
+        };
+      }
+
+      const existsLocally = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT customer_id FROM customer WHERE customer_id = ?',
+            [updatedCustomer.customer_id],
+            (_tx, res) => resolve(res.rows.length > 0),
+            () => resolve(false),
+          );
+        });
+      });
+
+      await insertOneCustomerOnSelect(updatedCustomer);
+
+      if (!existsLocally) {
+        await customerCommonDataDownload(updatedCustomer);
+        const contactResponse = await getCustomerContactsOnlineAsync(
+          Number(updatedCustomer.customer_id),
+        );
+        await insertOrReplaceBulkObjects({
+          objects: contactResponse?.data,
+          tableName: 'contact',
+        });
+
+        const custEquipments = await getCustOriginalEquip([
+          {Customer: {id: Number(updatedCustomer.customer_id)}},
+        ]);
+        await insertOrReplaceBulkObjects(custEquipments);
+
+        const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(
+          MathTruncHandler(updatedCustomer.customer_id),
+        );
+        if (tagNoteMemoryData?.tags?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.tags,
+            tableName: Strings.TAG,
+          });
+        }
+        if (tagNoteMemoryData?.notes?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.notes,
+            tableName: Strings.NOTE,
+          });
+        }
+        if (tagNoteMemoryData?.recent_views?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.recent_views,
+            tableName: 'recent_view',
+          });
+        }
+      }
+    },
+    [isConnected],
+  );
+
+  const handleDownload = useCallback(
+    async item => {
+      if (item._type !== 'customers') return;
+      setDownloadingKeys(prev => new Set(prev).add(item._key));
+      try {
+        await downloadCustomerToLocalDb(item);
+        const idField = DB_ID_FIELD[item._type];
+        setLocalIdSets(prev => {
+          const set = new Set(prev[item._type] ?? []);
+          set.add(String(item[idField]));
+          return {...prev, [item._type]: set};
+        });
+      } catch (error) {
+        console.error('[GlobalSearch] Customer download failed:', error);
+      } finally {
+        setDownloadingKeys(prev => {
+          const next = new Set(prev);
+          next.delete(item._key);
+          return next;
+        });
+      }
+    },
+    [downloadCustomerToLocalDb],
+  );
 
   const handleSubmitSearch = useCallback(async () => {
     const term = search.trim();
@@ -377,6 +480,7 @@ const GlobalSearch = ({navigation}) => {
 
       const idField = DB_ID_FIELD[item._type];
       const isInDb = localIdSets[item._type]?.has(String(item[idField])) ?? true;
+      const isDownloading = downloadingKeys.has(item._key);
 
       return (
         <Pressable
@@ -406,17 +510,23 @@ const GlobalSearch = ({navigation}) => {
             ))}
           </View>
           {!isInDb && (
-            <Pressable
-              style={styles.downloadBtn}
-              onPress={() => handleDownload(item)}
-              hitSlop={8}>
-              <DownloadIcon width={22} height={22} color={Colors.blue7} />
-            </Pressable>
+            isDownloading ? (
+              <View style={styles.downloadBtn}>
+                <ActivityIndicator size="small" color={Colors.black3} />
+              </View>
+            ) : (
+              <Pressable
+                style={styles.downloadBtn}
+                onPress={() => handleDownload(item)}
+                hitSlop={8}>
+                <DownloadIcon width={22} height={22} color={Colors.blue7} />
+              </Pressable>
+            )
           )}
         </Pressable>
       );
     },
-    [search, localIdSets, handleDownload, handleNavigate, handleCustomerNavigate],
+    [search, localIdSets, downloadingKeys, handleDownload, handleNavigate, handleCustomerNavigate],
   );
 
   const ListEmpty = useCallback(
