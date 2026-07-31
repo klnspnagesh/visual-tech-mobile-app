@@ -5,42 +5,24 @@ import { ACCEPT, APIMETHODS, CONTENT_TYPE } from "../utils/constants";
 export const GlobalSearchAsync = async inpObj => {
   try {
     const response = await fetch(
-      Environment.middleWareUrl + '/Maintenance/GlobalSearch',
+      Environment.middleWareUrl + `/CommonData/GlobalSearch/Erp?search=${inpObj.search}&pageNumber=${inpObj.pageNumber || 1}&pageSize=${inpObj?.pageSize || 10}`,
       {
-        method: APIMETHODS.POST,
+        method: APIMETHODS.GET,
         headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-        body: JSON.stringify(inpObj),
       },
     );
 
-    const rawText = await response?.text();
-
-    if (!rawText || !rawText.trim()) {
-      if (response.ok) {
-        return { success: true };
+    if (!response.ok) {
+        return { success: false };
       }
-      return {
-        success: false,
-        message: 'Empty response from server',
-      };
-    }
+    const resJson = await response?.json();
+console.log(inpObj,resJson,'rhdbfchybdhfchd')
 
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch (e) {
-      console.error('[GlobalSearch] Invalid JSON:', rawText);
-      return {
-        success: false,
-        message: 'Invalid server response',
-      };
-    }
-    return parsed;
-
+   return resJson;
   } catch (error) {
     console.error('[GlobalSearch] Network or unexpected error:', error);
     return {
@@ -63,6 +45,31 @@ export const saveSearchHistoryAsync = async historyArray => {
           Authorization: `Bearer ${getToken()}`,
         },
         body: JSON.stringify(historyArray),
+      },
+    );
+    const rawText = await response?.text();
+    console.log(rawText,'akshdkjash')
+    if (!rawText || !rawText.trim()) return {success: response.ok};
+    return JSON.parse(rawText);
+  } catch (error) {
+    console.error('[SearchHistory] Failed to save:', error);
+    return {success: false};
+  }
+};
+
+export const processTechData = async inpObj => {
+  console.log('uhfugbeufgbchegbfc', JSON.stringify(inpObj));
+  try {
+    const response = await fetch(
+      `${Environment.middleWareUrl}/CommonData/ProcessTechData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(inpObj),
       },
     );
     const rawText = await response?.text();

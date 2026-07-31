@@ -38,9 +38,9 @@ import DownloadIcon from '../../../assets/Images/download.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
 
 const SECTIONS = [
-  {key: 'work_order', label: 'Work Orders', Icon: WorkOrdersIcon},
-  {key: 'contact', label: 'Contacts', Icon: ContactsIcon},
-  {key: 'customer', label: 'Customers', Icon: CustomersIcon},
+  {key: 'workOrderSchedule', label: 'Work Orders', Icon: WorkOrdersIcon},
+  {key: 'contacts', label: 'Contacts', Icon: ContactsIcon},
+  {key: 'customers', label: 'Customers', Icon: CustomersIcon},
   {key: 'equipment', label: 'Equipment', Icon: EquipmentIcon},
 ];
 
@@ -175,15 +175,13 @@ const GlobalSearch = ({navigation}) => {
         setLoading(true);
         try {
           const payload = {
-            SearchTerm: text,
-            SponsorId: String(sponsorId),
-            Type: '',
-            PageNo: '1',
-            PageCount: '100',
+            search: text,
+            pageNumber: '1',
+            pageSize: '100',
           };
           const res = await GlobalSearchAsync(payload);
           console.log(res,'asgdhjagshd')
-          const data = res?.data ?? null;
+          const data = res ?? null;
           setSearchResults(data);
           if (data) await checkLocalPresence(data);
         } catch (error) {}
@@ -242,6 +240,7 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const handleDownload = useCallback(item => {
+    console.log(item,'urdhfubdbvgujbgdr')
     // TODO: wire up per-type download action (work_order / customer / equipment / contact)
     console.log('[GlobalSearch] Download requested:', item._type, DB_ID_FIELD[item._type], item[DB_ID_FIELD[item._type]]);
   }, []);
@@ -268,7 +267,8 @@ const GlobalSearch = ({navigation}) => {
     if (!searchResults) return [];
     const results = [];
     for (const {key, label} of SECTIONS) {
-      const records = searchResults[key]?.records;
+      console.log(searchResults[key],key,'uherugeufgugebfuje')
+      const records = searchResults[key];
       if (!records?.length) continue;
       if (activeFilters.length > 0 && !activeFilters.includes(key)) continue;
       results.push({
@@ -279,7 +279,7 @@ const GlobalSearch = ({navigation}) => {
         count: records.length,
       });
       records.forEach((item, i) => {
-        results.push({...item, _type: key, _key: `${key[0]}${i}`});
+        results.push({...item, _type: key, _key: `${key}${i}`});
       });
     }
     return results;
@@ -316,24 +316,27 @@ const GlobalSearch = ({navigation}) => {
       const ItemIcon = section?.Icon;
       let title = '';
       const lines = [];
-
-      if (item._type === 'work_order') {
+      if (item._type === 'workOrderSchedule') {
+        console.log(item,'jhfeuhbfubuhf')
         title = item.name;
         if (item.description) lines.push(item.description);
-        if (item.status) lines.push(`Status: ${item.status}`);
+        if (item['Status-Call']) lines.push(`Status: ${item['Status-Call']}`);
         if (item.address) lines.push(item.address);
-        if(item.interface_number) lines.push(item.interface_number)
-      } else if (item._type === 'contact') {
-        title = `${item.first_name ?? ''} ${item.last_name ?? ''}`.trim();
-        if (item.telephone) lines.push(item.telephone);
-        if (item.email) lines.push(item.email);
-      } else if (item._type === 'customer') {
+        if(item['wo-no']) lines.push(item['wo-no'])
+      } else if (item._type === 'contacts') {
+    console.log(item,'uhfuebgfbegfhbvgedf')
+        title = `${item['F-name'] ?? ''} ${item['L-name'] ?? ''}`.trim();
+        if (item.PrimePhone1) lines.push(item.PrimePhone1);
+        if (item.PrimeEmail) lines.push(item.PrimeEmail);
+      } else if (item._type === 'customers') {
+        console.log(item,'yehdgfyhvedcfbgjebfc')
         title = item.name;
         if (item.address) lines.push(item.address);
       } else if (item._type === 'equipment') {
-        title = item.name;
-        if (item.model_number) lines.push(`Model: ${item.model_number}`);
-        if (item.serial_number) lines.push(`SN: ${item.serial_number}`);
+        console.log(item,'yegbfygeyhfgyhegbf')
+        title = item.Brand;
+        if (item.Model) lines.push(`Model: ${item.Model}`);
+        if (item.Serial) lines.push(`SN: ${item.Serial}`);
       }
 
       const idField = DB_ID_FIELD[item._type];
@@ -427,7 +430,7 @@ const GlobalSearch = ({navigation}) => {
           />
         </View>
       )}
-
+{console.log(flatData,'fuhghrdujbegfbejf')}
       {loading ? (
         <Loader />
       ) : searchResults ? (
