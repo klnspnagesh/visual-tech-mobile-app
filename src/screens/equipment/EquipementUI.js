@@ -121,8 +121,6 @@ const EquipementUI = ({
   setCameraVisible,
   openGallery,
   setShowGalleryModal,
-  openNativeScan,
-  setNativeScanVisible,
   registerScrollToTop,
   navigation
 }) => {
@@ -1032,13 +1030,21 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           scannedImages.length > 0 &&
           typeof scannedImages[0] === 'string'
         ) {
-          const lastImage = scannedImages[scannedImages.length - 1];
-          const base64Image = await RNFS.readFile(lastImage, 'base64');
+          const rawScanPath = scannedImages[scannedImages.length - 1];
           openCamera = false;
           handleclose();
           HandleCloseErrorModal()
           closeEqAttachModal();
-          await recognizeText(base64Image, lastImage);
+          // Full on-device pipeline (edge-crop -> preprocess -> ML Kit) runs
+          // first so the scan works offline; the AI call happens after, only
+          // when online (see recognizeText).
+          const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
+            await runDataplateOcrOnImage(rawScanPath);
+          console.log('[DataplateOCR][camera] raw text:\n' + ocrText);
+          await recognizeText(ocrBase64, lastImage, ocrText, {
+            debugEdgeCropBase64,
+            edgeDetectorCropped,
+          });
         } else {
           setEquiScanModal(true);
         }}
@@ -1096,43 +1102,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
   }, [openCamera,openGallery]);
 
 
-  React.useEffect(() => {
-    const processNativeScan = async () => {
-      eqptScanLoader(true);
-      try {
-        const { scannedImages } = await DocumentScanner.scanDocument();
-        if (scannedImages && scannedImages.length > 0) {
-          const rawScanPath = scannedImages[scannedImages.length - 1];
-
-          handleclose();
-          HandleCloseErrorModal();
-          closeEqAttachModal();
-
-          // Full on-device pipeline (edge-crop -> preprocess -> ML Kit) on the
-          // freshly scanned image.
-          const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
-            await runDataplateOcrOnImage(rawScanPath);
-          console.log('[DataplateOCR] raw text:\n' + ocrText);
-          await recognizeText(ocrBase64, lastImage, ocrText, {
-            debugEdgeCropBase64,
-            edgeDetectorCropped,
-          });
-        } else {
-          setEquiScanModal(true);
-        }
-      } catch (error) {
-        Alert.alert('Android OCR Error', error.message || 'Failed to process image.');
-      } finally {
-        setNativeScanVisible(false);
-        eqptScanLoader(false);
-      }
-    };
-
-    if (openNativeScan) {
-      processNativeScan();
-    }
-  }, [openNativeScan]);
-
   const normalizeAIDate = (dateStr) => {
   if (!dateStr) return '';
 
@@ -1158,6 +1127,7 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           // The dataplate AI is IMAGE-based (/Equipment/upload/dataplate) — send
           // the image, not OCR text (the text /ocr endpoint doesn't exist -> 404).
           const apiResponse = await uploadDataplate(base64Image, []);
+          console.log('[Alias] uploadDataplate result:', JSON.stringify(apiResponse));
           eqptScanLoader(false);
           if (apiResponse?.success && apiResponse?.data) {
             const resultObject = apiResponse.data?.text?.result || apiResponse.data;
@@ -2675,17 +2645,12 @@ const dropdownErrorModalScroll = (fieldRef) => {
           {equipAttachModal && (<EquipAttachmentModal
             visible={equipAttachModal}
             onClose={closeEqAttachModal}
-            isConnected={IsConnected}
             onCameraPress={() => {
               setCameraVisible(!openCamera);
             }}
             onGalleryPress={() => {
               closeEqAttachModal();
               setShowGalleryModal(true);
-            }}
-            onNativeScanPress={() => {
-              closeEqAttachModal();
-              setNativeScanVisible(true);
             }}
           />)}
       </View>

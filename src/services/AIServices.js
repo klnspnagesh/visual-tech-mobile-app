@@ -62,6 +62,8 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
       },
     );
 
+    console.log('[AI] uploadDataplate response status=', response?.status, 'body=', JSON.stringify(response?.data));
+
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
     }
@@ -70,7 +72,11 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
       error: 'Failed to process dataplate image'
     };
   } catch (err) {
-    console.error('uploadDataplate API error:', err);
+    console.error(
+      '[AI] uploadDataplate API error: status=', err?.response?.status,
+      'body=', JSON.stringify(err?.response?.data),
+      'message=', err?.message,
+    );
     const errorMessage = err?.response?.data?.message
       || err?.message
       || 'An unexpected error occurred while processing the dataplate';

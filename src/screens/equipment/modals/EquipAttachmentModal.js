@@ -16,8 +16,6 @@ const EquipAttachmentModal = ({
   onClose,
   onCameraPress,
   onGalleryPress,
-  onNativeScanPress,
-  isConnected,
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
@@ -35,8 +33,8 @@ const EquipAttachmentModal = ({
         <View style={styles.modalContent}>
           <View style={styles.optionContainer}>
             <Pressable
-              onPress={isConnected ? onCameraPress : undefined}
-              style={[styles.option, !isConnected && styles.optionDisabled]}>
+              onPress={onCameraPress}
+              style={styles.option}>
               <View style={styles.iconWrapper}>
                 <Icon
                   name={IconNames.CAMERA}
@@ -58,17 +56,6 @@ const EquipAttachmentModal = ({
                 />
               </View>
               <Text style={styles.optionText(fontSize)}>Gallery</Text>
-            </Pressable>
-
-            <Pressable onPress={onNativeScanPress} style={styles.option}>
-              <View style={styles.iconWrapper}>
-                <Icon
-                  name="scan-outline"
-                  size={increaseIconSize(IconSizes.LARGE, iconSize)}
-                  color={Colors.white}
-                />
-              </View>
-              <Text style={styles.optionText(fontSize)}>Android OCR</Text>
             </Pressable>
           </View>
         </View>
@@ -100,9 +87,6 @@ const styles = StyleSheet.create({
   },
   option: {
     alignItems: 'center',
-  },
-  optionDisabled: {
-    opacity: 0.35,
   },
   iconWrapper: {
     backgroundColor: Colors.black3,

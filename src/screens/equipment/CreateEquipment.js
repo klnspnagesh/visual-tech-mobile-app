@@ -58,7 +58,6 @@ const CreateEquipment = ({ route, navigation }) => {
   const [errorModal, setErrorModal] = useState(false);
   const [equipAttachModal, setEquipAttachModal] = useState(false);
   const [showGalleryModal, setShowGalleryModal] = useState(false);
-  const [nativeScanVisible, setNativeScanVisible] = useState(false);
   const uuid = Uuid();
   const isConnected = useIsConnected();
   const hasEditedRef = useRef(false);
@@ -504,8 +503,6 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             setCameraVisible={setCameraVisible}
             openGallery={showGalleryModal}
             setShowGalleryModal={setShowGalleryModal}
-            openNativeScan={nativeScanVisible}
-            setNativeScanVisible={setNativeScanVisible}
             registerScrollToTop={setScrollToTop}
           />
           <EquipmentCannotBeSavedModal
