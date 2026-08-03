@@ -28,6 +28,7 @@ import Strings from '../../../utils/Strings';
 import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
 import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 import WorkOrdersIcon from '../../../assets/Images/Workorders.svg';
@@ -123,6 +124,8 @@ const GlobalSearch = ({navigation}) => {
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
+  const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
+  const [downloadedItem, setDownloadedItem] = useState(null);
   const sponsorId = useLoginDetailsStore(state => state[Strings.SPONSOR]);
   const isConnected = useIsConnected();
 
@@ -366,6 +369,8 @@ const GlobalSearch = ({navigation}) => {
           set.add(String(item[idField]));
           return {...prev, [item._type]: set};
         });
+        setDownloadedItem(item);
+        setDownloadSuccessModal(true);
       } catch (error) {
         console.error('[GlobalSearch] Customer download failed:', error);
       } finally {
@@ -376,7 +381,7 @@ const GlobalSearch = ({navigation}) => {
         });
       }
     },
-    [downloadCustomerToLocalDb],
+    [downloadCustomerToLocalDb, handleCustomerNavigate],
   );
 
   const handleSubmitSearch = useCallback(async () => {
@@ -604,6 +609,19 @@ const GlobalSearch = ({navigation}) => {
         onToggleFilter={handleToggleFilter}
         fontSize={fontSize}
         dropdownTop={dropdownTop}
+      />
+
+      <ShowMessageModal
+        messageModalVisible={downloadSuccessModal}
+        showMessage="Customer downloaded successfully. Do you want to navigate to the customer?"
+        multipleActions
+        primaryResponseButton="Yes"
+        secondaryResponseButton="No"
+        handleMessageModal={() => {
+          setDownloadSuccessModal(false);
+          handleCustomerNavigate(downloadedItem);
+        }}
+        closeModal={() => setDownloadSuccessModal(false)}
       />
     </View>
   );
