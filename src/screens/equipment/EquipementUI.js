@@ -1372,7 +1372,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               }),
             }));
           }
-          if (!aiEquipmentTypeMatched) setEquipType({});
+          if (!aiEquipmentTypeMatched) {
+            setEquipType(aiEquipmentType ? { equipment_code: aiEquipmentType, category: 'manual' } : {});
+          }
           if (!aiManufacturerMatched) {
             setManfactureID(aiManufacturer ? { manufacturer_code: aiManufacturer, category: 'manual' } : {});
           }
@@ -1400,7 +1402,9 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
                 manufacturer: `Manufacturer "${aiManufacturer}" not found in dropdown options. Please select a valid manufacturer.`,
               }),
             }));
-            if (!aiEquipmentTypeMatched) setEquipType({});
+            if (!aiEquipmentTypeMatched) {
+              setEquipType(aiEquipmentType ? { equipment_code: aiEquipmentType, category: 'manual' } : {});
+            }
             if (!aiManufacturerMatched) {
               setManfactureID(aiManufacturer ? { manufacturer_code: aiManufacturer, category: 'manual' } : {});
             }
