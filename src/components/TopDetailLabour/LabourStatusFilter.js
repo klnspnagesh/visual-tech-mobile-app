@@ -4,6 +4,7 @@ import React, {
     useCallback,
     useEffect,
     useRef,
+    useState,
     use
 } from "react";
 import {
@@ -27,6 +28,7 @@ import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/Work
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -35,6 +37,8 @@ import { FontsFamily, FontsValues } from "../../utils/Values";
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
+import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 
 
@@ -109,6 +113,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
     const { subscribedPackages } = UseAppContext();
+    const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
+    const [startedInfoMessage, setStartedInfoMessage] = useState('');
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -170,7 +176,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' ) {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -214,23 +220,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }
       };
 
-      // Started → navigate and log time
+      // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        onGoToWorkflow?.();
-        return doStatusChange(
-          {
-            workorder_id: isLunchTask ? interface_number : sono,
-            laborstatus: apiStatus,
-            LunchStatus: isLunchTask ? "Lunch" : null,
-            starttime: rounded,
-            stoptime: null,
-            reference_id: isLunchTask ? interface_number : sono,
-            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
-            uuid: await generateUUID(),
-            assignmentid,
-          },
-          { setAssign: true }
-        );
+        const wfEntries = await getWoWorkFlow(sono);
+        const msg = (wfEntries?.length || 0) > 0
+          ? Strings.TO_START_WKFL
+          : Strings.TO_START_WKFL_NONE;
+        setStartedInfoMessage(msg);
+        setStartedInfoModalVisible(true);
+        return;
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
@@ -431,6 +429,19 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                     onPress={() => handleStatusChange(label)}
                 />
             ))}
+            {startedInfoModalVisible && (
+                <ShowMessageModal
+                    messageModalVisible={startedInfoModalVisible}
+                    showMessage={startedInfoMessage}
+                    handleMessageModal={() => {
+                        setStartedInfoModalVisible(false);
+                        onGoToWorkflow?.();
+                    }}
+                    multipleActions={false}
+                    primaryResponseButton={Strings.BTNPOSITIVE}
+                    primaryButtonIcon={CheckRing}
+                />
+            )}
         </View>
     );
 }
