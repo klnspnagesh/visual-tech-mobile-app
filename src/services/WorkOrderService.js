@@ -612,7 +612,7 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
 
 
 export const checkRecordExists = async (assignmentId, interfaceNumber) => {
-  Alert.alert( assignmentId + ' a d' + interfaceNumber);
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
