@@ -26,11 +26,9 @@ import Loader from '../../../utils/Loader';
 import {checkStepRules} from '../../workflow/CheckStepRules';
 import {wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import Search from '../../workorder/search/Search';
-import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
@@ -51,33 +49,10 @@ const EquipmentWorkFlows = ({
 
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const [workflows, setworkflows] = useState([]);
-  const [expandedLabel, setExpandedLabel] = useState([]);
   const [workflowsFilter, setworkflowsFilter] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [requiredSteps, setRequiredSteps] = useState([]);
-  const [requiredStepsVisible, setRequiredStepsVisibleVisible] = useState(false);
-  const [custNameFromdb, setcustNameFromdb] = useState('');
 
-  const getcustName = async () => {
-    const customerNameFromDb = await getCustomerDataFromDb(
-      route?.params?.equipObj?.customer_id,
-    );
-    setcustNameFromdb(customerNameFromDb);
-  };
-
-  useEffect(() => {
-    getcustName();
-    const fetchData = async () => {
-      try {
-        const LocalExpandedLabel = await getUserFromStorageAsync(
-          EquipmentWorkFlows_Values.ExpandedLabel,
-        );
-        setExpandedLabel(LocalExpandedLabel || []);
-      } catch (error) {}
-    };
-    fetchData();
-  }, []);
 
   function fetchEquipmentDetails(equipId) {
     return new Promise((resolve, reject) => {
@@ -154,10 +129,7 @@ const EquipmentWorkFlows = ({
         };
       });
 
-      if (result.some(workflow => workflow?.stepsMissing?.length > 0)) {
-        setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
-        setRequiredStepsVisibleVisible(true);
-      } else {
+      if (result.some(workflow => workflow?.stepsMissing?.length < 1)) {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
