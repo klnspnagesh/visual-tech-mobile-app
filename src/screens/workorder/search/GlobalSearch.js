@@ -71,7 +71,7 @@ const DB_ID_FIELD = {
   contact: 'contact_id',
 };
 
-const HighlightText = ({text, highlight, style, highlightStyle}) => {
+const HighlightText = React.memo(({text, highlight, style, highlightStyle}) => {
   if (!highlight || !text) return <Text style={style}>{text}</Text>;
   const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
@@ -88,9 +88,9 @@ const HighlightText = ({text, highlight, style, highlightStyle}) => {
       )}
     </Text>
   );
-};
+});
 
-const GlobalSearchHeader = ({navigation, onFilterPress, isFilterActive, onLayout}) => {
+const GlobalSearchHeader = React.memo(({navigation, onFilterPress, isFilterActive, onLayout}) => {
   const {fontSize} = useFontSize();
   return (
     <View style={styles.headerWrapper} onLayout={onLayout}>
@@ -110,7 +110,7 @@ const GlobalSearchHeader = ({navigation, onFilterPress, isFilterActive, onLayout
       <View style={styles.divider} />
     </View>
   );
-};
+});
 
 const GlobalSearch = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -126,7 +126,7 @@ const GlobalSearch = ({navigation}) => {
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
   const [downloadedItem, setDownloadedItem] = useState(null);
-  const sponsorId = useLoginDetailsStore(state => state[Strings.SPONSOR]);
+  const [highlightQuery, setHighlightQuery] = useState('');
   const isConnected = useIsConnected();
 
   const checkLocalPresence = useCallback(async results => {
@@ -175,6 +175,13 @@ const GlobalSearch = ({navigation}) => {
     setShowFilter(prev => !prev);
   }, []);
 
+  const handleCloseFilter = useCallback(() => setShowFilter(false), []);
+
+  const handleHeaderLayout = useCallback(
+    e => setDropdownTop(e.nativeEvent.layout.height),
+    [],
+  );
+
   const handleToggleFilter = useCallback(value => {
     if (value === 'all') {
       setActiveFilters(SECTIONS.map(s => s.key));
@@ -200,15 +207,17 @@ const GlobalSearch = ({navigation}) => {
           console.log(res,'asgdhjagshd')
           const data = res ?? null;
           setSearchResults(data);
+          setHighlightQuery(text);
           if (data) await checkLocalPresence(data);
         } catch (error) {}
         setLoading(false);
       } else {
         setSearchResults(null);
+        setHighlightQuery('');
         setLocalIdSets({});
       }
     },
-    [sponsorId, checkLocalPresence],
+    [checkLocalPresence],
   );
 
   const handleNavigate = useCallback(
@@ -381,8 +390,15 @@ const GlobalSearch = ({navigation}) => {
         });
       }
     },
-    [downloadCustomerToLocalDb, handleCustomerNavigate],
+    [downloadCustomerToLocalDb],
   );
+
+  const handleDownloadSuccessConfirm = useCallback(() => {
+    setDownloadSuccessModal(false);
+    handleCustomerNavigate(downloadedItem);
+  }, [handleCustomerNavigate, downloadedItem]);
+
+  const handleCloseDownloadModal = useCallback(() => setDownloadSuccessModal(false), []);
 
   const handleSubmitSearch = useCallback(async () => {
     const term = search.trim();
@@ -502,7 +518,7 @@ const GlobalSearch = ({navigation}) => {
               <HighlightText
                 style={styles.resultTitle}
                 text={title}
-                highlight={search}
+                highlight={highlightQuery}
               />
             </View>
             {lines.map((line, i) => (
@@ -510,7 +526,7 @@ const GlobalSearch = ({navigation}) => {
                 key={i}
                 style={styles.resultDetail}
                 text={line}
-                highlight={search}
+                highlight={highlightQuery}
               />
             ))}
           </View>
@@ -531,7 +547,7 @@ const GlobalSearch = ({navigation}) => {
         </Pressable>
       );
     },
-    [search, localIdSets, downloadingKeys, handleDownload, handleNavigate, handleCustomerNavigate],
+    [highlightQuery, localIdSets, downloadingKeys, handleDownload, handleNavigate, handleCustomerNavigate],
   );
 
   const ListEmpty = useCallback(
@@ -549,12 +565,12 @@ const GlobalSearch = ({navigation}) => {
         navigation={navigation}
         onFilterPress={handleFilterPress}
         isFilterActive={activeFilters.length > 0}
-        onLayout={e => setDropdownTop(e.nativeEvent.layout.height)}
+        onLayout={handleHeaderLayout}
       />
 
       <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
         <Search
-          onChangeText={text => handleSearch(text)}
+          onChangeText={handleSearch}
           onSubmitEditing={handleSubmitSearch}
           placeholder="Enter Search"
           value={search}
@@ -604,7 +620,7 @@ const GlobalSearch = ({navigation}) => {
 
       <GlobalSearchFilterModal
         visible={showFilter}
-        onClose={() => setShowFilter(false)}
+        onClose={handleCloseFilter}
         activeFilters={activeFilters}
         onToggleFilter={handleToggleFilter}
         fontSize={fontSize}
@@ -617,11 +633,8 @@ const GlobalSearch = ({navigation}) => {
         multipleActions
         primaryResponseButton="Yes"
         secondaryResponseButton="No"
-        handleMessageModal={() => {
-          setDownloadSuccessModal(false);
-          handleCustomerNavigate(downloadedItem);
-        }}
-        closeModal={() => setDownloadSuccessModal(false)}
+        handleMessageModal={handleDownloadSuccessConfirm}
+        closeModal={handleCloseDownloadModal}
       />
     </View>
   );
