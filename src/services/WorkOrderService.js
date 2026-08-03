@@ -484,3 +484,169 @@ export const getWoCaliculations = async (interfacenumber,column_values) => {
     return res;
   } catch (error) {}
 };
+
+
+export const searchWorkordersBasedCustomerApi = async ({custInterfaceId, pageNo=1, pageSize=10}) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+      `/CommonData/WorkOrder/List/Customer?custNo=${custInterfaceId}&pageNumber=${pageNo}&pageSize=${pageSize}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+      },
+    );
+    
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+    return responseData
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const ProcessTechDataApi = async (data) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/ProcessTechData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(data)
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+
+    if (responseData?.length > 0) {
+      return responseData
+    }
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const processWoAttachmentApi = async (workorderNo) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/Workorders/ProcessAttachments?woNo=${workorderNo}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+    const responseData = await response.json(); // Parse response data
+
+    if (responseData?.length > 0) {
+      return responseData
+    }
+  } catch (error) {
+    throw error;
+  }
+}
+
+export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
+  const Sponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
+  const formattedDate = techDate.split("T")[0];
+
+  const inpObj = {
+    TechCode: Tech_Id,
+    TechDate: formattedDate,
+    CallingType: 'TechCall',
+    SponsorId: Sponsor,
+    WoNo: Number(workOrderNum),
+  };
+  try {
+
+    const response = await fetch(
+      Environment.middleWareUrl + `/CommonData/GetTechData`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+
+        body: JSON.stringify(inpObj), // Convert input object to JSON string
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error('Network response was not ok');
+    }
+
+    const responseData = await response.json(); // Parse response data
+    console.log(responseData, "fglefg dfgb bfdbfg ds fgbdfg")
+    // return
+    if (!responseData?.data) throw new Error('workorder list async returned no data');
+
+    await insertOrReplaceBulkObjects(responseData?.data);
+    
+    return responseData; // Return parsed data
+  } catch (error) {
+    throw error; // Propagate the error
+  }
+};
+
+
+export const checkRecordExists = async (assignmentId, interfaceNumber) => {
+  Alert.alert( assignmentId + ' a d' + interfaceNumber);
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT 
+            EXISTS (
+              SELECT 1 FROM assignment 
+              WHERE assignment_id = ? AND interface_number = ?
+            ) AS assignment_exists,
+            EXISTS (
+              SELECT 1 FROM work_order w
+              JOIN assignment a ON a.work_order_id = w.work_order_id
+              WHERE a.assignment_id = ? AND w.interface_number = ?
+            ) AS work_order_exists`,
+        [assignmentId, interfaceNumber, assignmentId, interfaceNumber],
+        (_, results) => {
+          const row = results.rows.item(0);
+          resolve({
+            assignmentExists: !!row.assignment_exists,
+            workOrderExists: !!row.work_order_exists,
+          });
+        },
+        (_, error) => {
+          reject(error);
+          return false;
+        }
+      );
+    });
+  });
+};
+
+// Usage example:
+// checkRecordExists(item?.assignment_id, item?.work_order_id)
+//   .then(({ assignmentExists, workOrderExists }) => {
+//     console.log('Assignment exists:', assignmentExists);
+//     console.log('Work order exists:', workOrderExists);
+//   })
+//   .catch(err => console.error('DB error:', err));
