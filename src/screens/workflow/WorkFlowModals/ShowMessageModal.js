@@ -124,10 +124,11 @@ const styles = StyleSheet.create({
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText2: fontSize => ({
-    fontSize: increaseFontSize(FontsValues.SEMISMALL, fontSize),
+    fontSize: increaseFontSize(FontsValues.SEMIMEDIUM, fontSize),
     color: Colors.black3,
     letterSpacing: LettersSpacing.EMWIDER,
-    fontFamily:FontsFamily.SOFIAPROBOLD
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    marginRight: 6,
     // textTransform: alignProps.UPPERCASE,
   }),
   buttonText3: fontSize => ({

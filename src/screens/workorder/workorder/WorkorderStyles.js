@@ -130,7 +130,7 @@ const Workorderstyles = StyleSheet.create({
     borderColor: '#CCCCCC',
     marginTop: 6,
     borderRadius: 5,
-    marginHorizontal:12
+    marginHorizontal:6
   },
   woCustNameMainView: {
     paddingHorizontal: scale(4),

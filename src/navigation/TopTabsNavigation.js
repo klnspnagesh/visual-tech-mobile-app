@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Toast from '../utils/Toast';
 import { PanResponder, View, StyleSheet, useWindowDimensions/*, Pressable*/ } from 'react-native';
 import { TabView } from 'react-native-tab-view';
 
@@ -10,7 +11,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, Status, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -27,7 +28,7 @@ import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardMo
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
 // import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 // import { SubNavigation } from '../navigation/SubNavigation';
-import useLabourStore from '../components/TopDetailLabour/LabourStore';
+import useLabourStore, { useIsLabourHalted } from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -161,12 +162,12 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
       params?.woObject?.Technician?.reference_type ===
       notesTagsTypes.unapplied_time
     );
-    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono || params?.interfacenumber, params?.assignmentId || params?.woObject?.assignmentId);
+    const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(params?.sono || params?.interfacenumber, params?.assignmentId || params?.woObject?.assignmentId, isLunchTaskLocal);
     if( isLunchTaskLocal){
-     setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status || params?.woObject?.status?.toUpperCase()] || '');
+     setLunchLabourStatus(BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase() || params?.woObject?.status?.toUpperCase()] || '');
     } else{
       setLabourStatus({
-      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status] || 'Open',
+      currentLabourStatus: BACKEND_TO_UI[dbLabourTimeSheet[0]?.status?.toUpperCase()] || 'Open',
       isWfStarted: dbLabourTimeSheet[0]?.is_started_workflow || 1
     });
     }
@@ -241,6 +242,19 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   // ---------- registry unsaved-changes guard ----------
   const [discardModalVisible, setDiscardModalVisible] = useState(false);
   const [pendingIndex, setPendingIndex] = useState(null);
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastMessage = useLabourStore(state => state.toastMessage);
+  const laburStatusHalt = useIsLabourHalted();
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    setToastVisible(true);
+    const timer = setTimeout(() => {
+      setToastVisible(false);
+      useLabourStore.getState().setToastMessage('');
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [toastMessage]);
 
   const hasUnsavedCartChanges = useRegistryStore(state =>
     Object.values(state.RegistrycartCounter || {}).some(item => item?.isChange === true)
@@ -327,9 +341,13 @@ const renderScene = useCallback(
       }
     }
 
-    return <View style={{ flex: 1 }}>{content}</View>;
+    return (
+      <View style={{ flex: 1 }} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
+        {content}
+      </View>
+    );
   },
-  [params, navigation, /*isReadOnly, handleReadOnlyPress*/
+  [params, navigation, laburStatusHalt, /*isReadOnly, handleReadOnlyPress*/
 ]);
 
   // ---------- title sync ----------
@@ -434,6 +452,7 @@ const renderScene = useCallback(
         onDiscard={handleDiscardConfirm}
         onCancel={handleDiscardCancel}
       />
+      <Toast visible={toastVisible} message={toastMessage} />
     </View>
   );
 };

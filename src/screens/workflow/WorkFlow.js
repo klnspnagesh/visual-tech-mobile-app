@@ -44,7 +44,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -82,8 +81,6 @@ const assignmentId =
 const workflows = useWorkflowDataStore(state => state.workflows);
 const initialLoading = useWorkflowUIStore(state => state.initialLoading);
 const setInitialLoading = useWorkflowUIStore(state => state.setInitialLoading);
-const labourStatus = useLabourStore(state => state.labourStatus);
-  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
 // actions  
 const fetchWorkflows = useWorkflowAsyncStore(state => state.fetchWorkflows);
 
@@ -141,7 +138,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
 
   return (
  <>
-    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
+    <KeyboardAvoidingView style={{flex:1}} behavior="padding" enabled={Platform.OS === 'ios'} keyboardVerticalOffset={Platform.OS === 'ios' && -100}>
  {/* <KeyboardAvoidingView
   style={{flex:1}}
   behavior={Platform.OS === 'ios' ? 'padding' : "translate-with-padding"}
@@ -169,6 +166,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         workflows={workflows}
         navigation={navigation}
         assignmentId={assignmentId}
+        customerId={route?.params?.custNo}
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>
@@ -259,6 +257,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
     onReadOnlyPress
   }) => {
     const stepsByWorkflowId = useWorkflowDataStore(state => state.stepsByWorkflowId);
+    const remainingByWorkflowId = useWorkflowUIStore(state => state.remainingByWorkflowId);
     const collapsedSections = useWorkflowUIStore((s) => s.collapsedSections);
     const { sectionListRef, focusedStepViewRef } = useWorkflowContext();
     const currentScrollY = useRef(0);
@@ -498,14 +497,14 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
 
       return sortedWorkflows.map((wf) => {
         const wfId = wf.work_order_workflow_id;
-        const tree = stepsByWorkflowId[wfId] || [];
+        const tree = remainingByWorkflowId[wfId] ?? stepsByWorkflowId[wfId] ?? [];
         return {
           title: wf.workflow_name || wf.work_order_label,
           data: collapsedSections[wfId] ? tree : [],
           wf
         };
       });
-    }, [workflows, stepsByWorkflowId, collapsedSections]);
+    }, [workflows, stepsByWorkflowId, remainingByWorkflowId, collapsedSections]);
 
     useEffect(() => {
       sectionHasItemsRef.current = processedWorkflows.reduce((acc, section) => {

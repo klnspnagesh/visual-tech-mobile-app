@@ -436,6 +436,8 @@ export default {
   SELECTCOMMETHOD: 'Please select your communication method',
   TRANSACTIONLOG: 'Transaction Log',
   REPORTABUG:'Report a Bug',
+  TIMELOG:'Time Log',
+  ACTIVEWORKORDER:'Active Work Order',
   LARGE: 'large',
   CHECKED: 'checked',
   UNCHECKED: 'unchecked',
@@ -589,5 +591,7 @@ export default {
   SUSPEND: 'SUSPEND',
   DONE: 'DONE',
   NO_CUSTOMERS_FOUND : "No Customers Found",
-  ENTER_TO_BROWSE : "search customers"
+  ENTER_TO_BROWSE : "search customers",
+  TO_START_WKFL: 'To start the assignment you have to start a workflow',
+  TO_START_WKFL_NONE: 'There are no workflows present to start the assignment. You have to add a workflow and then start it.'
 };

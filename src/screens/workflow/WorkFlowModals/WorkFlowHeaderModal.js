@@ -123,7 +123,7 @@ const WorkFlowHeaderModal = ({
 
 
   const checkAllWorkflowsCompleted = () => {
-    const workflowsById = useWorkflowDataStore.getState().workflowsById;
+    const workflowsById = useWorkflowDataStore.getState().workflows;
     const allWfs = Object.values(workflowsById);
 
     if (!allWfs || allWfs.length === 0) return true;
@@ -154,7 +154,7 @@ const WorkFlowHeaderModal = ({
         // Call the service function to calculate session for all workflows
         const result = await createActivityLine(
           sono,
-          'DONE',
+          '',
           0
         );
 
@@ -162,6 +162,10 @@ const WorkFlowHeaderModal = ({
       } catch (error) {
         console.error('❌ Error calculating session:', error);
         // TODO: Handle error - show error message to user
+      }
+      finally{
+        setCalculateSessionVisible(false)
+        
       }
     }
   };
@@ -335,7 +339,7 @@ const WorkFlowHeaderModal = ({
                   </Pressable>
                 </View>
 
-                <View
+                {/* <View
                   style={ToggleSwitchStyles.headerModal}
                   pointerEvents={JobStatusValue?.complete_status == 1 ? 'none' : 'auto'}>
                   <Pressable
@@ -351,7 +355,7 @@ const WorkFlowHeaderModal = ({
                     </Text>
                     </View>
                   </Pressable>
-                </View>
+                </View> */}
 
 
                 {/* <Pressable

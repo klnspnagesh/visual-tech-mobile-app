@@ -1,5 +1,5 @@
 import useLabourStore from "../../../../components/TopDetailLabour/LabourStore";
-import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
 import { generateUUID } from "../../../../services/uuidOperations";
 import { upsertTimeSheet } from "../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
@@ -18,47 +18,50 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
 
   const assignmentStatus = useLabourStore.getState().assignmentStatus;
   const setLabourStatus = useLabourStore.getState().setLabourStatus;
-
   Object.keys(workflowsById).forEach(id => {
     updateWorkflow(id, wf => ({
       ...wf,
       is_started_workflow: String(id) === String(workflowId) ? 1 : 0,
     }));
   });
+  const assignStatus = assignmentStatus ? assignmentStatus : await getAssignmentStatus(sono, assignmentId);
 
   try {
     // If assignment is NOT yet started, first transition it to STARTED
-    if (assignmentStatus !== 'STARTED') {
+    // if (assignStatus !== 'STARTED') {
 
-      // First API call: transition to STARTED
-      const startApiBody = {
-        workorder_id: sono,
-        laborstatus: 'STARTED',
-        starttime: roundTime,
-        stoptime: null,
-        reference_id: workflowId,
-        reference_type: notesTagsTypes.work_order_work_flow,
-        uuid: await generateUUID(),
-        assignmentid: assignmentId || '',
-      };
+    //   // First API call: transition to STARTED
+    //   const startApiBody = {
+    //     workorder_id: sono,
+    //     laborstatus: 'STARTED',
+    //     starttime: roundTime,
+    //     stoptime: null,
+    //     reference_id: workflowId,
+    //     reference_type: notesTagsTypes.work_order_work_flow,
+    //     uuid: await generateUUID(),
+    //     assignmentid: assignmentId || '',
+    //   };
 
-      const startChangeFun = await statusChangeApi(startApiBody);
-      if (startChangeFun?.timesheet) {
-        setLabourStatus({currentLabourStatus: 'STARTED'});
-        await upsertTimeSheet(startChangeFun);
-      }
-      await updateStatusForWorkOrderAndAssignment(
-        sono,
-        startChangeFun?.workorderstatus,
-        startChangeFun?.assignment_status,
-        assignmentId,
-      );
-    }
+    //   const startChangeFun = await statusChangeApi(startApiBody);
+    //   if (startChangeFun?.timesheet) {
+    //     setLabourStatus({currentLabourStatus: 'STARTED'});
+    //     await upsertTimeSheet(startChangeFun);
+    //   }
+    //   await updateStatusForWorkOrderAndAssignment(
+    //     sono,
+    //     startChangeFun?.workorderstatus,
+    //     startChangeFun?.assignment_status,
+    //     assignmentId,
+    //   );
+    // }
 
     // Second API call: transition to link
     const linkApiBody = {
       workorder_id: sono,
       laborstatus: 'link',
+      ...(assignStatus !== 'STARTED' && { status: 'Started' }),
+      LunchStatus: "",
+      DepartStatus: "",
       starttime: roundTime,
       stoptime: null,
       reference_id: workflowId,
@@ -78,8 +81,23 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       linkChangeFun?.assignment_status,
       assignmentId,
     );
+    await getAssignmentStatus(sono, assignmentId);
   } catch (error) {
     console.error('Error in handleTimerClickEvent:', error);
     throw error;
+  }
+};
+
+
+export const getAssignmentStatus = async (sono, assignmentId) => {
+  if (!sono || !assignmentId) return null;
+
+  try {
+    const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
+    useLabourStore.getState().setAssignmentStatus(dbStatus);
+    return dbStatus;
+  } catch (error) {
+    console.error('Error fetching assignment status:', error);
+    return null;
   }
 };

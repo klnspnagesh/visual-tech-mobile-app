@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -15,8 +15,13 @@ import { partsCostMethod } from '../../utils/constants';
 import { isTablet, responsiveFont, scale } from '../../utils/Responsive';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 import SerialCatalogCard from './SerialCatalogCard';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
+import CheckRing from '../../assets/Images/CheckRing.svg';
 
 
+ 
+ 
 const PartsCatalogCard = ({
   product,
   handleAddPress,
@@ -41,6 +46,8 @@ const PartsCatalogCard = ({
   section,
   sectionId,
 }) => {
+ 
+  const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
 
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
@@ -49,15 +56,62 @@ const PartsCatalogCard = ({
   const stock = product?.quantity_on_hand;
   const manufactureCode = product?.manufacturer_code ?? 'Code';
   const isCostMethod = partsCostMethod.includes(String(product?.cost_method))
-
-
+ 
+ 
   const price =
     product?.line_item_count === value
       ? Number(product?.extended_price ?? 0)
       : netPrice * value;
+ 
+  const closeModal = () => setStockModal(prev => ({ ...prev, visible: false }));
 
+  const warnAndProceed = (onProceed) =>
+    setStockModal({
+      visible: true,
+      message: stock < 1
+        ? `Out of stock,\n Are you sure you want to add it?`
+        : `You are trying to add more than the available stock. Only ${stock} are in stock. Continue anyway?`,
+      onProceed,
+    });
+ 
+  const handleIncrementGuarded = (item) => {
+    if (stock != null && value + 1 > stock) {
+      warnAndProceed(() => handleIncrement(item));
+      return;
+    }
+    handleIncrement(item);
+  };
+ 
+  const handleAddPressGuarded = (item) => {
+    if (stock != null && stock < 1) {
+      warnAndProceed(() => handleAddPress(item));
+      return;
+    }
+    handleAddPress(item);
+  };
+ 
+  const handleManualChangeGuarded = (item, text) => {
+    const num = Number(text);
+    if (stock != null && num > stock) {
+      warnAndProceed(() => handleManualChange(item, text));
+      return;
+    }
+    handleManualChange(item, text);
+  };
+ 
   return (
     <View style={styles.card}>
+      <ShowMessageModal
+        messageModalVisible={stockModal.visible}
+        showMessage={stockModal.message}
+        multipleActions={true}
+        primaryResponseButton="Continue"
+        secondaryResponseButton="Cancel"
+        primaryButtonIcon={CheckRing}
+        secondaryButtonIcon={CloseRoundIcon}
+        handleMessageModal={() => { closeModal(); stockModal.onProceed?.(); }}
+        closeModal={closeModal}
+      />
     <Pressable
     testID={parts_test_ids.parts_catalog_card}
     accessible={true}
@@ -68,7 +122,7 @@ const PartsCatalogCard = ({
       style={styles.pressable}
     >
    
-
+ 
         {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
@@ -85,9 +139,9 @@ const PartsCatalogCard = ({
             </Pressable>
           }
         </View>
-        
+       
         </View>
-
+ 
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
           <View style={styles.imageContainer}>
@@ -97,18 +151,18 @@ const PartsCatalogCard = ({
               resizeMode="contain"
             />
           </View>
-
+ 
           <View style={styles.content}>
             <Text style={styles.title}>
               {category}
             </Text>
-
+ 
             {manufactureCode && (
               <Text style={styles.subtitle}>
                 Manufacture # : {manufactureCode}
               </Text>
             )}
-
+ 
             {itemType && (
               <Text style={styles.subtitle}>
                 Part # : {itemType}
@@ -128,13 +182,13 @@ const PartsCatalogCard = ({
               )}
               <Text style={styles.valueText}>${netPrice?.toFixed(2)}</Text>
             </View>
-
+ 
             {screenName === 'Registry' &&
               <Text style={styles.subtitle}>
                 Ext. Price : ${price?.toFixed(2)}
               </Text>
             }
-
+ 
            
           {description && (
             <View>
@@ -143,7 +197,7 @@ const PartsCatalogCard = ({
               </Text>
             </View>
           )}
-
+ 
             {/* </View> */}
           <View style={{ height: 40,marginTop: 2 }}>
             <View style={styles.stockContainer}>
@@ -153,11 +207,11 @@ const PartsCatalogCard = ({
             </View>
             <View style={styles.floatingContainer}>
               <CartItemCounter
-                handleAddPress={handleAddPress}
+                handleAddPress={handleAddPressGuarded}
                 handleDecrement={handleDecrement}
                 onDeletePress={onDeletePress}
-                handleIncrement={handleIncrement}
-                handleManualChange={handleManualChange}
+                handleIncrement={handleIncrementGuarded}
+                handleManualChange={handleManualChangeGuarded}
                 item={product}
                 value={value}
                 disable={isCostMethod}
@@ -171,14 +225,14 @@ const PartsCatalogCard = ({
     ) : null}
           </View>
         </View>
-
+ 
     </Pressable>
-
+ 
       {isCostMethod && isSerialOpen && serialData?.length > 0 && (
         <View style={styles.serialContainer}>
           <View style={styles.serialHeader}>
             <Text style={styles.serialHeaderText}>Serial Parts</Text>
-          
+         
           </View>
           {serialData.map((item, index) => {
             const serialKey = sectionId ?? section?.part_number;
@@ -207,7 +261,7 @@ const PartsCatalogCard = ({
     </View>
   );
 };
-
+ 
 // export default memo(PartsCatalogCard, (prev, next) => prev.value === next.value);
 export default PartsCatalogCard;
 const styles = StyleSheet.create({
@@ -219,11 +273,11 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     overflow: 'hidden',
   },
-
+ 
   pressable: {
     paddingVertical: scale(6),
   },
-
+ 
   serialContainer: {
     borderWidth: 0.5,
     borderColor: '#ccc',
@@ -252,7 +306,7 @@ const styles = StyleSheet.create({
     fontSize: isTablet() ? responsiveFont(7.5) : responsiveFont(12),
     color: Colors.DEFAULTGREEN,
   },
-
+ 
   cameraIconWrapper: {
     position: 'absolute',
     top: 0,
@@ -260,7 +314,7 @@ const styles = StyleSheet.create({
     zIndex: 20,
     // padding: scale(2),
   },
-
+ 
   imageContainer: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -293,7 +347,7 @@ const styles = StyleSheet.create({
     right: 5,
   },
   stockContainer: {
-  justifyContent: 'center',   
+  justifyContent: 'center',  
   height: '100%',
 },
   valueText: {
@@ -301,5 +355,5 @@ const styles = StyleSheet.create({
     color: Colors.black,
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
-  NetPriceView: { flexDirection: 'row', alignItems: 'center'}
+  NetPriceView: { flexDirection: 'row', alignItems: 'center'},
 });

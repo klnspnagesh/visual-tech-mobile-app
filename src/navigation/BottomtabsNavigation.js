@@ -1,9 +1,12 @@
-﻿import React, {useEffect, useRef} from 'react';
+﻿import React, {useEffect, useRef, useState} from 'react';
 import {
   StatusBar,
   StyleSheet,
   Pressable,
-  AppState
+  AppState,
+  View,
+  Text,
+  Image,
 } from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import Workorder from '../screens/workorder/Workorder';
@@ -53,6 +56,11 @@ import { syncAttachmentsForCustomers, processStepInstructionAttachments } from '
 import { getWorkflowStepsWithAttachments } from '../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { isPdfViewerOpen } from '../services/PdfViewFlag';
 import { reusable_component_test_ids } from '../utils/AutomationTestId';
+import { useTimesheetClockInStore } from '../store/TimesheetClockInStore';
+import { statusChangeApi } from '../services/StatusChangeService';
+import { generateUUID } from '../services/uuidOperations';
+import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
+import VtLogo from '../assets/Images/vtLogo.png';
 
 const Tab = createBottomTabNavigator();
 const handleBIcon = (focused, tabName, iconSize) => {
@@ -144,6 +152,64 @@ const BottomtabsNavigation = ({navigation, _route}) => {
       // (await saveFlagForSocketRender({flag: true, data}));
     }
   });
+
+// ── Clock-in toast ────────────────────────────────────────────────
+// const pendingClockIn = useTimesheetClockInStore(state => state.pendingClockIn);
+// const setPendingClockIn = useTimesheetClockInStore(state => state.setPendingClockIn);
+// const [showClockInToast, setShowClockInToast] = useState(false);
+// const clockInTimerRef = useRef(null);
+
+// useEffect(() => {
+//   if (!pendingClockIn) return;
+//   setShowClockInToast(true);
+//   clockInTimerRef.current = setTimeout(async () => {
+//     setShowClockInToast(false);
+//     setPendingClockIn(false);
+//     try {
+//       const uuid = await generateUUID();
+//       await statusChangeApi({
+//         workorder_id: 0,
+//         laborstatus: 'Clock In',
+//         starttime: getRoundedHHMM(new Date()),
+//         stoptime: '',
+//         reference_id: 0,
+//         reference_type: notesTagsTypes.unapplied_time,
+//         uuid,
+//         assignmentid: 0,
+//       });
+//     } catch (_) {}
+//   }, 5000);
+
+
+
+  
+//   return () => clearTimeout(clockInTimerRef.current);
+// }, [pendingClockIn]);
+
+// const dismissClockInToast = () => {
+//   clearTimeout(clockInTimerRef.current);
+//   setShowClockInToast(false);
+//   setPendingClockIn(false);
+// };
+
+// const closeClockInToast = async () => {
+//   clearTimeout(clockInTimerRef.current);
+//   setShowClockInToast(false);
+//   setPendingClockIn(false);
+//   try {
+//     const uuid = await generateUUID();
+//     await statusChangeApi({
+//       workorder_id: 0,
+//       laborstatus: 'Clock In',
+//       starttime: getRoundedHHMM(new Date()),
+//       stoptime: '',
+//       reference_id: 0,
+//       reference_type: notesTagsTypes.unapplied_time,
+//       uuid,
+//       assignmentid: 0,
+//     });
+//   } catch (_) {}
+// };
 
 // ── Refs ──────────────────────────────────────────────────────────
 const initSocketRef = useRef(initializeSocket);
@@ -347,6 +413,18 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
+      {/* {showClockInToast && (
+        <View style={styles.clockInToast} pointerEvents="box-none">
+          <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />
+          <Text style={styles.clockInToastText}>Clock in time has been recorded.</Text>
+          <Pressable onPress={dismissClockInToast} style={styles.clockInToastUndo}>
+            <Text style={styles.clockInToastUndoText}>Undo</Text>
+          </Pressable>
+          <Pressable onPress={closeClockInToast} style={styles.clockInToastClose}>
+            <Text style={styles.clockInToastCloseText}>✕</Text>
+          </Pressable>
+        </View>
+      )} */}
   </>
     //  </SafeAreaView>
   );
@@ -359,5 +437,50 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
     paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
+  },
+  clockInToast: {
+    position: 'absolute',
+    bottom: 65,
+    left: 12,
+    right: 12,
+    backgroundColor: '#333',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+  },
+  clockInToastLogo: {
+    width: 22,
+    height: 22,
+    marginRight: 8,
+  },
+  clockInToastText: {
+    flex: 1,
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  clockInToastUndo: {
+    paddingHorizontal: 10,
+  },
+  clockInToastUndoText: {
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+  clockInToastClose: {
+    paddingLeft: 6,
+  },
+  clockInToastCloseText: {
+    color: Colors.white,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });

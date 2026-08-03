@@ -125,18 +125,27 @@ export const NonRequiredStepRules = (
 ) => {
   const choiceId = item?.choice_result;
   const matchedChoice = item?.step_choice.find(
-    item => item.choice_id === choiceId,
+    choice => choice.choice_id === choiceId,
   );
   // Normalize boolean-like fields
-  const stepRequired = item.step_required === true || item.step_required === 1;
-  const noteRequired =
-      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-      ? matchedChoice?.note_required ?? item?.note_required
-      : item?.note_required === true || item?.note_required === 1;
-  const imageRequired =
-      (item?.type === ContentTypes.YESNO || item?.type === ContentTypes.MULTIPLECHOICE)
-      ? matchedChoice?.image_required ?? item?.image_required
-      : item.image_required === true || item.image_required === 1;
+  const isChoiceType =
+    item.type === ContentTypes.YESNO || item.type === ContentTypes.MULTIPLECHOICE;
+
+  const toBoolean = value => value === true || value === 1;
+
+  const stepRequired = toBoolean(item.step_required);
+
+  const noteRequired = toBoolean(
+    isChoiceType
+      ? item.note_required || (matchedChoice?.note_required ?? item.note_required)
+      : item.note_required,
+  );
+
+  const imageRequired = toBoolean(
+    isChoiceType
+      ? item.image_required || (matchedChoice?.image_required ?? item.image_required)
+      : item.image_required,
+  );
  
   // Independent validation for notes and images
   const isNoteValid = noteRequired
@@ -173,7 +182,7 @@ export const NonRequiredStepRules = (
   }
  
   // Case 3: Step not required but already marked as complete
-  if (!stepRequired && item.step_complete === 1 && isContentValid) {
+  if (!stepRequired && item.step_complete === 1 && isContentValid && isNoteValid && isImageValid) {
     return true;
   }
  

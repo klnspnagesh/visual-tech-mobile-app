@@ -38,7 +38,6 @@ import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
@@ -60,8 +59,6 @@ const Library = ({ route, navigation }) => {
   const [docsViewMode, setDocsViewMode] = useState('list');
   const hasLoadedRef = useRef(false);
   const iconSizeValue = increaseIconSize(22, iconSize);
-  const labourStatus = useLabourStore(state => state.labourStatus);
-  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
  
  
   const { width: screenWidth } = useWindowDimensions();
@@ -440,7 +437,6 @@ const overrideItemLayout = useCallback(
   return (
     <View
       style={LibraryStyles.mainView}
-      pointerEvents={laburStatusHalt ? 'none' : 'auto'}
       onLayout={e => {
         const w = e.nativeEvent.layout.width;
         if (w > 0 && Math.abs(w - measuredWidth) > 1) setMeasuredWidth(w);

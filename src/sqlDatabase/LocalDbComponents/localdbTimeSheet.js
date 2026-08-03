@@ -24,7 +24,7 @@ export const localdbTimeSheet = async (woId) => {
   }
 };
 
-export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'timesheet') => {
+export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 'activity_line') => {
   const primaryKey = tableName === 'activity_line' ? 'workflow_activity_id' : 'work_order_timesheet_id';
   const primaryKeyValue = item[primaryKey];
 
@@ -91,12 +91,17 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
           (_, result) => {
             resolve(result.rowsAffected);
           },
-          (_, error) => {
+          (error) => {
             reject(error);
             return false;
           }
         );
       } else if (tableName === 'activity_line') {
+        if (item.work_order_id == null || item.sponsor_id == null) {
+          console.warn('Skipping activity_line upsert — missing work_order_id/sponsor_id:', item);
+          resolve(0);
+          return;
+        }
         // activity_line: includes is_started_workflow
         tx.executeSql(
           `
@@ -107,6 +112,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             sponsor_id,
             start_time,
             end_time,
+            status,
             total_time,
             assignment_id,
             work_order_timesheet_id,
@@ -114,7 +120,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             activity_id,
             technician_code
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -122,6 +128,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             sponsor_id                = excluded.sponsor_id,
             start_time                = excluded.start_time,
             end_time                  = excluded.end_time,
+            status                    = excluded.status,
             total_time                = excluded.total_time,
             assignment_id             = excluded.assignment_id,
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
@@ -131,27 +138,30 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
           `,
           [
             item.workflow_activity_id,
-            item.work_order_workflow_id,
+            item.work_order_workflow_id ?? 0,
             item.work_order_id,
             item.sponsor_id,
             item.start_time,
             item.end_time,
+            item.status,
             item.total_time ?? null,
             Number(item.assignment_id),
             item.work_order_timesheet_id,
-            item.is_started_workflow ?? 0,
+            item.is_started_workflow ? 1 : 0,
             item.activity_id,
             item.technician_code,
           ],
           (_, result) => {
             resolve(result.rowsAffected);
           },
-          (_, error) => {
+          (error) => {
             reject(error);
             return false;
           }
         );
       }
+    }, (error) => {
+      reject(error);
     });
   });
 };
@@ -244,24 +254,37 @@ export const upsertTimeSheet = async (responseData) => {
           (_, result) => {
             resolve(result.rowsAffected);
           },
-          (_, error) => {
+          (error) => {
             reject(error);
             return false;
           }
         );
       } else if (tableName === 'activity_line') {
+
+        if (data.work_order_id == null || data.sponsor_id == null) {
+          console.warn('Skipping activity_line upsert — missing work_order_id/sponsor_id:', data);
+          resolve(0);
+          return;
+        }
         // activity_line: includes is_started_workflow
+        const isStartedWorkflow = data.is_started_workflow ? 1 : 0;
         const deactivateOthersQuery = `
           UPDATE activity_line
           SET is_started_workflow = 0
-          WHERE reference_id != ?
+          WHERE assignment_id = ?
+            AND work_order_workflow_id != ?
         `;
 
         // Deactivate others ONLY if this one is started
-        if (data.is_started_workflow === '1' || data.is_started_workflow === 1) {
+        if (isStartedWorkflow === 1) {
           tx.executeSql(
             deactivateOthersQuery,
-            [data.reference_id],
+            [Number(data.assignment_id), data.work_order_workflow_id ?? 0],
+            () => {},
+            (error) => {
+              console.error('Failed to deactivate other activity_line rows:', error);
+              return false;
+            }
           );
         }
 
@@ -274,6 +297,7 @@ export const upsertTimeSheet = async (responseData) => {
             sponsor_id,
             start_time,
             end_time,
+            status,
             total_time,
             assignment_id,
             work_order_timesheet_id,
@@ -281,7 +305,7 @@ export const upsertTimeSheet = async (responseData) => {
             activity_id,
             technician_code
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -289,6 +313,7 @@ export const upsertTimeSheet = async (responseData) => {
             sponsor_id                = excluded.sponsor_id,
             start_time                = excluded.start_time,
             end_time                  = excluded.end_time,
+            status                    = excluded.status,
             total_time                = excluded.total_time,
             assignment_id             = excluded.assignment_id,
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
@@ -298,27 +323,30 @@ export const upsertTimeSheet = async (responseData) => {
           `,
           [
             data.workflow_activity_id,
-            data.work_order_workflow_id,
+            data.work_order_workflow_id ?? 0,
             data.work_order_id,
             data.sponsor_id,
             data.start_time,
             data.end_time,
+            data.status,
             data.total_time ?? null,
             Number(data.assignment_id),
             data.work_order_timesheet_id,
-            data.is_started_workflow ?? 0,
+            isStartedWorkflow ? 1 : 0,
             data.activity_id,
             data.technician_code,
           ],
           (_, result) => {
             resolve(result.rowsAffected);
           },
-          (_, error) => {
+          (error) => {
             reject(error);
             return false;
           }
         );
       }
+    }, (error) => {
+      reject(error);
     });
   });
 };

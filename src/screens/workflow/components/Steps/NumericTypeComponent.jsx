@@ -568,9 +568,9 @@ const selectedMonthDayYear = (allDays, day, month, year) => {
 
     const debouncedAddInputFunction = async (item, text, extra) => {
 
-      if (!text?.trim()) {
-        return;
-      }
+      // if (!text?.trim()) {
+      //   return;
+      // }
       let errors = false;
       let input = text;
   
@@ -697,9 +697,9 @@ const onBlurTextInput = () => {
   const id = String(item?.workorder_step_id ?? '');
   if (id) focusedIdsRef.current.delete(id);
   focusedInputStepId.current = null;
-  if (!textInputValue?.trim()) {
-    return;
-  }
+  // if (!textInputValue?.trim()) {
+  //   return;
+  // }
   debouncedAddInputFunction(item, textInputValue, '');
 };
 

@@ -33,7 +33,6 @@ import {EventRegister} from 'react-native-event-listeners';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../FontSizeContext';
 import useIsConnected from '../atoms/useIsConnected';
-import db from '../../sqlDatabase/SqliteMainDb';
 const GlobalSearchIcon = require('../../assets/Images/Gsearchimg.png');
 const BackArrowIcon = require('../../assets/Images/BackArrow.png');
 
@@ -42,7 +41,6 @@ import AddIcon from '../../assets/Images/plus.svg';
 import AllWoIcon from '../../assets/Images/Notebook.svg';
 import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 
-import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import PersonIcon from '../../assets/Images/PersonButton.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
@@ -51,6 +49,7 @@ import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyn
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
+import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
 
 const Header = ({
   IconWidth,
@@ -74,17 +73,14 @@ const Header = ({
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   const [collapsableValue, setcollapsableValue] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
+
+  const assignmentFilterMode = useWorkOrderListStore(state => state.assignmentFilterMode);
+  const filterOpen = assignmentFilterMode === 'open';
   const {iconStatus, handleIconStatusHide, subscribedPackages} = UseAppContext();
   const [details, setDetails] = useState(null);
-  const [transData, setTransData] = useState([]);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [wasOffline, setWasOffline] = useState(false);
   const IsConnected = useIsConnected();
   const [createWOEnable, setCreateWOEnable] = useState(false);
   const [bgDownloadLoader, setBgDwonloadLoader] = useState(false);
-  const [isLoader, setIsLoader] = useState(false);
-  const [syncData, setSyncData] = useState(false);
   const [techAvatar, setTechAvatar] = useState('');
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
@@ -93,7 +89,6 @@ const Header = ({
   useEffect(() => {
     if (isFocused){
       setIsFilterLoading(false);
-      setFilterOpen(true)
     }
     setDetails(data);
   }, [isFocused, data]);
@@ -110,66 +105,7 @@ const Header = ({
     };
   }, []);
 
-  const getTransData = async setIsLoader => {
-    const data = await getTransactions(setIsLoader);
-    setTransData(data);
-    return data;
-  };
 
-  const getTransactions = setIsLoader => {
-    return new Promise((resolve, reject) => {
-      db.transaction(tx => {
-        tx.executeSql(
-          `SELECT * FROM Transactions WHERE server_sync = 0`,
-          [],
-          (_tx, results) => {
-            const transactions = [];
-            if (results.rows.length > 1) {
-              setSyncData(true);
-            } else {
-              setSyncData(false);
-            }
-            for (let i = 0; i < results.rows.length; i++) {
-              transactions.push(results.rows.item(i));
-            }
-            resolve(transactions);
-            setIsLoader(true);
-          },
-          error => {
-            reject(error);
-          },
-        );
-      });
-    });
-  };
-
-  // useEffect(() => {
-  // if (IsConnected === null) return; 
-  // if (!IsConnected) {
-  //   setWasOffline(true);
-  //   return;
-  // }
-  // if (wasOffline) {
-  //   const syncAndStop = async () => {
-  //     setIsSyncing(true);
-
-  //     const data = await getTransactions(setIsLoader);
-  //     setTransData(data);
-
-  //     if (data.length > 0) {
-  //       setSyncData(true);
-  //     }
-
-  //     // Delay to allow ActivityIndicator to render
-  //     setTimeout(() => {
-  //       setIsSyncing(false);
-  //       setWasOffline(false);
-  //     }, 4000); // 1 second delay
-  //   };
-
-  //   syncAndStop();
-  // }
-  // }, [IsConnected, isFocused, isLoader, syncData]);
  
 
   useEffect(() => {
@@ -207,8 +143,6 @@ const Header = ({
 
   try {
     const nextValue = !filterOpen;
-    setFilterOpen(nextValue);
-
     await getAssaignmentViaOpen(nextValue);
   } catch (e) {
     console.error('Filter assignment error', e);
@@ -384,7 +318,6 @@ const closeSyncErrorModal = () => {
                testID={reusable_component_test_ids.home_technician_icon}
                accessible={true}
                accessibilityLabel={reusable_component_test_ids.home_technician_icon}
-                //  style={styles.touchWrapper}
                 onPress={handleOpenSettingsModal}>
                 {techAvatar ? (
                     <Avatar.Text
@@ -416,11 +349,7 @@ const closeSyncErrorModal = () => {
                     </View>
                   )
               }
-              {/* {(isOfflineSyncing || getIsWriting) && (
-  <View>
-    <ActivityIndicator size={SMALL} />
-  </View>
-)} */}
+
             </View>
           )}
         </View>
@@ -462,7 +391,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     paddingHorizontal:scale(2),
     height: 40,
-    // backgroundColor:'red'
     gap:scale(6),
   },
   indicatorStyle: {marginTop: 1, marginRight: 2},
@@ -481,7 +409,6 @@ iconStyle: orientation => ({
   justifyContent: 'center',       
   width: '25%',
   alignItems: 'flex-end',
-  // backgroundColor: 'green',
   height: 40,                     
   marginTop: 2,                    
 }),
@@ -489,7 +416,6 @@ backbtnIconStyle: {
   justifyContent: 'center',       
   width: '25%',
   alignItems: 'flex-start',
-  // backgroundColor: 'blue',
   height: 40,                    
   marginTop: 2,                    
 },
@@ -530,6 +456,22 @@ backbtnIconStyle: {
     pressed: {
       backgroundColor: 'rgba(0,0,0,0.08)',
     },
+  avatarWrapper: {
+    position: 'relative',
+  },
+  clockBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2.5,
+    borderColor: Colors.green,
+    backgroundColor: Colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
 
 export default Header;

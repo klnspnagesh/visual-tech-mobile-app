@@ -52,7 +52,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         workorder_id: Number(work_order_id),
         laborstatus: status,
         starttime: null,
-        stoptime: getRoundedHHMM(new Date()),
+        stoptime: getRoundedHHMM(),
         reference_id: Number(work_order_id),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
@@ -65,7 +65,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         changeFun?.assignment_status,
         assignmentId
       );
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.timesheet);
+      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
       setLabourStatus({currentLabourStatus: status});
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
