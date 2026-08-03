@@ -714,8 +714,7 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
               handleCustomerNavigate(item);
               return;
             }
-            const downloaded = await handleDownload(item);
-            if (downloaded) handleCustomerNavigate(item);
+            await handleDownload(item);
           }}>
           <View style={styles.resultContent}>
             <View style={styles.resultTitleRow}>
