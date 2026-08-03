@@ -245,7 +245,6 @@ const GlobalSearch = ({navigation}) => {
           pageSize: String(PAGE_SIZE),
         };
         const res = await GlobalSearchAsync(payload);
-        console.log(res,'hedyhfgbhyedfbhygbdehy')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
@@ -389,13 +388,12 @@ const GlobalSearch = ({navigation}) => {
       const primaryAssignment =
         assignments.find(a => String(a.technician_code) === String(Tech_Id)) ??
         assignments[0];
-console.log(primaryAssignment,'hbfygrbhyfgbhyrgbhf')
+
       setWoDataFetch(true);
       try {
         let workOrderObjects = null;
         for (const assignment of assignments) {
-          console.log(assignment,item,'hbdfhbgdhfgbhdbghf')
-          const techResp = await ProcessTechDataApi({
+          await ProcessTechDataApi({
             TechCode: assignment.technician_code,
             TechDate: 'Today',
             SponsorId: loggedInSponsor,
@@ -403,22 +401,22 @@ console.log(primaryAssignment,'hbfygrbhyfgbhyrgbhf')
             rowid: assignment.assignment_id,
             Operation: '2',
           });
-console.log(techResp,'uhfbrhfbhjrbjbr')
+
           const listAsyncdata = await getTechDataApi(
             item.work_order_id,
             assignment.technician_code,
             assignment.sdate,
           );
-          console.log(listAsyncdata,'hrfhybghygbrfhbef')
+
           const woObjects = listAsyncdata?.data?.find(
             ({tableName}) => tableName === 'work_order',
           )?.objects;
-console.log(assignment,primaryAssignment,'eygfyhgedyhfvedhyed')
+
           if (assignment?.assignment_id === primaryAssignment?.assignment_id) {
             workOrderObjects = woObjects;
           }
         }
-console.log(workOrderObjects,'fuhdvujdrgfbdrde')
+
         await processWoAttachmentApi(item.work_order_id).catch(error =>
           console.error('[GlobalSearch] processWoAttachmentApi error:', error),
         );
@@ -433,7 +431,7 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
             primaryAssignment.assignment_id,
             null,
           );
-          console.log(navWoData,'hurfbrfgbhrfbjuhbj')
+
           await addAssignmentWithDetails(navWoData);
           navigation.navigate(TOP_TABS_NAVIGATION, {
             sono: workOrderObjects[0]?.work_order_id,
@@ -615,7 +613,6 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
     if (!searchResults) return [];
     const results = [];
     for (const {key, label} of SECTIONS) {
-      console.log(searchResults[key],key,'uherugeufgugebfuje')
       const records = searchResults[key];
       if (!records?.length) continue;
       if (activeFilters.length > 0 && !activeFilters.includes(key)) continue;
@@ -665,19 +662,16 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
       let title = '';
       const lines = [];
       if (item._type === 'workOrders') {
-        console.log(item,'jhfeuhbfubuhf')
         title = item.name;
         if (item.description) lines.push(item.description);
         if (item.status) lines.push(`Status: ${item.status}`);
         if (item.address) lines.push(item.address);
         if(item.work_order_id) lines.push(item.work_order_id)
       } else if (item._type === 'contacts') {
-    console.log(item,'uhfuebgfbegfhbvgedf')
         title = `${item['F-name'] ?? ''} ${item['L-name'] ?? ''}`.trim();
         if (item.PrimePhone1) lines.push(item.PrimePhone1);
         if (item.PrimeEmail) lines.push(item.PrimeEmail);
       } else if (item._type === 'customers') {
-        console.log(item,'yehdgfyhvedcfbgjebfc')
         title = item.name;
         if (item.address) {
           const addressParts = [item.address, item.city, item.state, item.country, item.zip_code].filter(Boolean);
@@ -686,7 +680,6 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
         if (item.telehone) lines.push(item.telehone);
         if (item.email) lines.push(item.email);
       } else if (item._type === 'equipment') {
-        console.log(item,'yegbfygeyhfgyhegbf')
         title = item.Brand;
         if (item.Model) lines.push(`Model: ${item.Model}`);
         if (item.Serial) lines.push(`SN: ${item.Serial}`);
@@ -812,7 +805,7 @@ console.log(workOrderObjects,'fuhdvujdrgfbdrde')
           />
         </View>
       )}
-{console.log(flatData,'fuhghrdujbegfbejf')}
+
       {loading ? (
         <Loader />
       ) : searchResults ? (
