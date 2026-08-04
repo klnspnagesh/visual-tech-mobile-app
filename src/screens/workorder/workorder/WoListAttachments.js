@@ -61,12 +61,16 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   );
  
  
+  const filterOutSignatures = (attachments) => {
+    return (attachments || []).filter(item => item?.file_type?.toLowerCase?.() !== 'signature');
+  };
+
   const getAttachemetnsList = React.useCallback(async() => {
     if (attachDeleteFlag) {
       const workOrderId = storedWoId || Number(woId);
       if (workOrderId) {
         const freshList = await getAttachementsFromLocalDB(workOrderId);
-        const list = freshList || [];
+        const list = filterOutSignatures(freshList || []);
         setwolistImages({ success: true, data: list, reason: '' });
         HandleAttachCount(list.length);
       }
@@ -74,13 +78,15 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     }
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
-      setwolistImages({ success: true, data: attachmentList, reason: '' });
+      const filtered = filterOutSignatures(attachmentList);
+      setwolistImages({ success: true, data: filtered, reason: '' });
     } else if (!isConnected) {
       // Offline
       const workOrderId = storedWoId || Number(woId);
       if (workOrderId && workOrderId !== 0) {
         const localAttachments = await getAttachementsFromLocalDB(workOrderId);
-        setwolistImages({ success: true, data: localAttachments, reason: '' });
+        const filtered = filterOutSignatures(localAttachments);
+        setwolistImages({ success: true, data: filtered, reason: '' });
       }
     } else if (hadAttachmentsFromParams.current) {
       // Previously loaded from params but list is now empty — preserve existing state
@@ -107,10 +113,11 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
         .map(a => ({ ...a, work_order_id: Number(woId) }));
       const links = resultArr.find(t => t.tableName === 'attachment_link')?.objects ?? [];
 
-      HandleAttachCount(attachments.length);
+      const filteredAttachments = filterOutSignatures(attachments);
+      HandleAttachCount(filteredAttachments.length);
 
       // Show attachment icons immediately — file_type is enough to render thumbnails
-      const initialList = attachments.map(a => ({
+      const initialList = filteredAttachments.map(a => ({
         ...a,
         _loading: isVideo(a.file_type),
       }));
@@ -120,6 +127,9 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
 
       // Each item clears its own spinner as soon as it finishes downloading
       const resolveItem = item => {
+        // Filter out signature attachments
+        if (item?.file_type?.toLowerCase?.() === 'signature') return;
+
         const itemId = item.attachment_id ?? item.id;
         setwolistImages(prev => ({
           ...prev,
@@ -129,9 +139,9 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
         }));
       };
 
-      originalWoDownLoadAttachments(attachments, woId, resolveItem)
+      originalWoDownLoadAttachments(filteredAttachments, woId, resolveItem)
         .then(downloaded => {
-          const cached = (downloaded?.length ? downloaded : attachments).map(a => ({
+          const cached = (downloaded?.length ? downloaded : filteredAttachments).map(a => ({
             ...a,
             _loading: false,
           }));
@@ -200,8 +210,13 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
               };
             });
 
-            // ❗ optional: filter invalid videos
+            // ❗ Filter out signatures and invalid videos
             const validAttachments = attachments.filter(item => {
+              // Exclude signatures completely
+              if (item?.file_type?.toLowerCase?.() === 'signature') {
+                return false;
+              }
+              // For videos, ensure they have a valid path
               if (isVideo(item.file_type)) {
                 return !!item.original_file_path;
               }
@@ -367,9 +382,11 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
       )
   );
 
-  setGalleryAttachments(filteredAttachments);
-  HandleAttachCount(filteredAttachments.length);
-  setwolistImages({ ...wolistImages, data: filteredAttachments });
+  // Ensure signatures are still filtered out after removal
+  const finalFiltered = filterOutSignatures(filteredAttachments);
+  setGalleryAttachments(finalFiltered);
+  HandleAttachCount(finalFiltered.length);
+  setwolistImages({ ...wolistImages, data: finalFiltered });
 
   if (filteredAttachments.length === 0) {
     // navigation.goBack();

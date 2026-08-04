@@ -113,7 +113,7 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         console.error('Error downloading thumbnail:', e);
       }
 
-      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
+      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(() => {});
       const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
       onItemReady?.(result);
       return result;
