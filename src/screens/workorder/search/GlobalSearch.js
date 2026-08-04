@@ -77,7 +77,6 @@ const GlobalSearch = ({navigation}) => {
   const [downloadedItem, setDownloadedItem] = useState(null);
   const [contactModalVisible, setContactModalVisible] = useState(false);
   const [contactModalData, setContactModalData] = useState(null);
-  const [contactModalLoading, setContactModalLoading] = useState(false);
   const [highlightQuery, setHighlightQuery] = useState('');
   const [pageNumber, setPageNumber] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -528,31 +527,8 @@ const GlobalSearch = ({navigation}) => {
     if (getResp?.data && getResp?.success) {
       const {transaction_id, interface_number, ...contactRow} = getResp.data;
       await insertOrReplaceBulkObjects({objects: [contactRow], tableName: 'contact'});
-    }
-  }, []);
-
-  const handleContactCardPress = useCallback(async item => {
-    setContactModalVisible(true);
-    setContactModalLoading(true);
-    setContactModalData(null);
-    try {
-      await postContactGlobalSearch(item.interface_number);
-      const getResp = await getContactDataOnSearch(item.interface_number);
-      if (getResp?.data && getResp?.success) {
-        setContactModalData(getResp.data);
-        const {transaction_id, interface_number, ...contactRow} = getResp.data;
-        await insertOrReplaceBulkObjects({objects: [contactRow], tableName: 'contact'});
-        const apiField = API_ID_FIELD['contacts'];
-        setLocalIdSets(prev => {
-          const set = new Set(prev['contacts'] ?? []);
-          set.add(String(item[apiField]));
-          return {...prev, contacts: set};
-        });
-      }
-    } catch (error) {
-      console.error('[GlobalSearch] handleContactCardPress failed:', error);
-    } finally {
-      setContactModalLoading(false);
+      setContactModalData(getResp.data);
+      setContactModalVisible(true);
     }
   }, []);
 
@@ -699,7 +675,7 @@ const GlobalSearch = ({navigation}) => {
           return;
         }
         if (item._type === 'contacts') {
-          handleContactCardPress(item);
+          await handleDownload(item);
           return;
         }
         if (item._type !== 'customers') return;
@@ -730,7 +706,6 @@ const GlobalSearch = ({navigation}) => {
       handleNavigate,
       onlineWorkOrderPress,
       handleCustomerNavigate,
-      handleContactCardPress,
     ],
   );
 
@@ -831,7 +806,6 @@ const GlobalSearch = ({navigation}) => {
       <GlobalSearchContactModal
         visible={contactModalVisible}
         onClose={() => setContactModalVisible(false)}
-        loading={contactModalLoading}
         contactData={contactModalData}
       />
     </View>

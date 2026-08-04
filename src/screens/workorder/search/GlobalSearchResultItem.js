@@ -78,8 +78,10 @@ const GlobalSearchResultItem = React.memo(
             />
           ))}
         </View>
-        {item._type !== 'contacts' &&
-          !isInDb &&
+        {/* Contacts always re-download on tap (no persistent download icon),
+            but still show the same loading spinner in this slot while that's
+            in flight, for visual consistency with the other result types. */}
+        {(item._type === 'contacts' ? isDownloading : !isInDb) &&
           (isDownloading ? (
             <View style={styles.downloadBtn}>
               <ActivityIndicator size="small" color={Colors.black3} />
