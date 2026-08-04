@@ -91,13 +91,20 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
+        console.log(result, 'result>>>>>>', transType);
         try{
 
         const baseData = result?.data ?? result ?? null;
+        const isStepComplete = transType === transactionType?.TYPE_ADD_STEP_COMPLETE;
         const dataToPass =
-          transType === transactionType?.TYPE_ADD_STEP_COMPLETE && result?.workflow_response?.length
-            ? { ...baseData, workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }
+          isStepComplete && (result?.workflow_response?.length || result?.steps?.length)
+            ? {
+                ...baseData,
+                ...(result?.workflow_response?.length && { workflow_response: result.workflow_response, updated_workflows: result.updated_workflows }),
+                ...(result?.steps?.length && { steps: result.steps }),
+              }
             : baseData;
+            console.log(dataToPass, 'dataToPass>>>>>>');
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -126,6 +133,7 @@ export const uploadTransactions = async (
 
   } catch (error) {
     GconsoleLog('Sync error:', error);
+    console.error('Sync error:', error);
   } finally {
     console.log('Processing:finally')
 

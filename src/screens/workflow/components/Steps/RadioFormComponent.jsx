@@ -13,7 +13,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { getWorkOrderAttachments } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { bulkUpdateUsers, clearWorkflowEquipmentId, deleteWorkorderWorkflowBasedOnId, deleteWorkorderWorkflowBasedOnIdTag, deleteRecentViewOnWorkorderWFById } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { addWorkflowSummaryFromUuid } from '../../../../services/WorkFlowServicesDemo';
-import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds, getSeriesCompletedstepsFormatted } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { getResponseWorkflow, getworkflows, insertNestedWOSteps, getSpecificWfStepByStepId, getReferencedTemplateStepIds, getWoInstanceStepIdsByTemplateIds, getSeriesCompletedstepsFormatted, buildOfflineWosteps } from '../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import Strings from '../../../../utils/Strings';
 import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
@@ -28,6 +28,24 @@ import { fetchSingleNormalizedWorkflow } from '../../WorkflowStore/Services/work
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { updateWorkOrderWorkflowNoteAndEquipTransactionIfDeleted } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
+
+// A choice's response_workflow_id array can carry both "add nested wostep" (referencetype 51,
+// reference_ids are template workflow_step_ids) and "add response workflow" (any other
+// referencetype, reference_ids are workflow_ids) entries. Splitting by type instead of reading
+// index [0] positionally avoids misreading one kind as the other.
+const splitReferenceIds = (refArray) => {
+  const nestedStepTemplateIds = [];
+  const responseWorkflowTemplateIds = [];
+  for (const ref of (refArray || [])) {
+    if (!Array.isArray(ref?.reference_ids)) { continue; }
+    if (ref.referencetype === 51) {
+      nestedStepTemplateIds.push(...ref.reference_ids);
+    } else {
+      responseWorkflowTemplateIds.push(...ref.reference_ids);
+    }
+  }
+  return { nestedStepTemplateIds, responseWorkflowTemplateIds };
+};
 
 const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMultiForm }) => {
   const [selectedYesNoChoiceId, setSelectedYesNoChoiceId] = useState(null);
@@ -89,11 +107,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       };
 
       const stepComplete = await computeStepComplete(stepUpdate);
-      await updateStepComplete(stepUpdate.workorder_step_id, !stepComplete);
+      if (!skipStep) {
+        await updateStepComplete(stepUpdate.workorder_step_id, !stepComplete);
+      }
 
       if (isDropdown && !isSyncApi) {
         stepUpdate = { ...stepUpdate, step_complete: stepComplete };
-      } else if (!stepUpdate.automation_work_flow_ids?.length) {
+      } else if (!skipStep && !stepUpdate.automation_work_flow_ids?.length) {
         await completeStepLevel({ ...stepUpdate, step_complete: stepComplete });
       }
       if (isSyncApi && !stepUpdate.automation_work_flow_ids?.length && !skipStep) {
@@ -410,14 +430,24 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
   // ─── Offline path (or online with no automation) ─────────────────────────────
 
   const handleOfflineConfirmation = async (obj, item, getResponseWorkflowData, uuidNo) => {
+    const { nestedStepTemplateIds, responseWorkflowTemplateIds } = splitReferenceIds(
+      getResponseWorkflowData?.[0]?.response_workflow_id
+    );
     const hasAutomation = item.automation_work_flow_ids?.length > 0;
-    const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
+    const hasResponseWf = responseWorkflowTemplateIds.length > 0;
+    const hasNestedSteps = nestedStepTemplateIds.length > 0;
     const hasWostepsids = item.wostepsids?.length > 0;
 
-    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf || hasWostepsids);
+    const choiceStepItem = await handleRadioYesNoButtonPress(obj.choice_id, uuidNo, true, hasAutomation || hasResponseWf || hasNestedSteps || hasWostepsids);
 
     // No automation to process — addinputFunction already handled the step update
-    if (!(hasAutomation || hasResponseWf || hasWostepsids) || !choiceStepItem) { return; }
+    if (!(hasAutomation || hasResponseWf || hasNestedSteps || hasWostepsids) || !choiceStepItem) { return; }
+
+    // handleRadioYesNoButtonPress toggles: clicking the currently-selected choice again
+    // resolves to an empty choice_result (deselect). hasNestedSteps/hasResponseWf only reflect
+    // what the CLICKED choice's template would create if selected — on deselect we must only
+    // remove the old automation/wostepsids below, never (re)create anything for it.
+    const isChoiceSelected = !!choiceStepItem.choice_result;
 
     useWorkflowUIStore.getState().updateRadioModal({
       isOpen: true, isLoading: true, workFlowAdding: '',
@@ -432,16 +462,54 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       choice_result: choiceStepItem.choice_result || null,
       uuid_id: uuidNo,
     });
+
+    // Clear equipment tied to old wostepsids of type CREATEEQUIPMENT before they're deleted —
+    // same as handleOnlineConfirmation.
+    const oldWostepsids = item.wostepsids || [];
+    const { stepsById: preDeleteStepsById } = useWorkflowDataStore.getState();
+    const equipWfIdsToClear = new Set();
+    for (const stepId of oldWostepsids) {
+      const step = preDeleteStepsById[stepId] || preDeleteStepsById[Number(stepId)];
+      if (!step) { continue; }
+      if (step.type === ContentTypes.CREATEEQUIPMENT || step.step_type === ContentTypes.CREATEEQUIPMENT) {
+        const stepWfId = MathTruncStringHandler(step.work_order_workflow_id);
+        const pWfId   = MathTruncStringHandler(step.parent_work_order_workflow_id);
+        equipWfIdsToClear.add(String(step.work_order_workflow_id) === '0' ? pWfId : stepWfId);
+      }
+    }
+
+    // Instance ids of whatever automation/wostepsids the step already had BEFORE this change —
+    // deleteOldWorkflows removes real, currently-existing rows, so it must operate on these
+    // (item.automation_work_flow_ids/item.wostepsids), never on the CLICKED choice's template
+    // ids (responseWorkflowTemplateIds/nestedStepTemplateIds are workflow_id/workflow_step_id
+    // catalog ids used below to build NEW automation, not ids of rows that currently exist).
     const removeIds = item.automation_work_flow_ids || [];
     await deleteOldWorkflows(removeIds, uuidNo, item.wostepsids || []);
 
-    const responseWorkflowIds = getResponseWorkflowData?.[0]?.response_workflow_id?.[0]?.reference_ids || [];
+    for (const wfId of equipWfIdsToClear) {
+      useWorkflowDataStore.getState().updateWorkflowArray(wfId, 'Equipments', () => []);
+      await clearWorkflowEquipmentId(wfId);
+    }
+
+    // Build the new choice's nested wostep rows locally (offline equivalent of the server's
+    // steps_inserted response). These get registered into the store further down by including
+    // the parent workflow in the batchUpdateWorkflows refetch — the same mechanism the online
+    // path relies on. A piecemeal per-step store write can't do this: updateStep no-ops when
+    // the id doesn't already exist in stepsById, and a full refetch is also what correctly
+    // re-derives wostepsids/expanded state for series or other edge cases.
+    // Gated on isChoiceSelected — a deselect (toggling the same choice off) must only remove
+    // the old ones above, never build a duplicate new set for the (now unselected) choice.
+    let newWostepsids = [];
+    if (hasNestedSteps && isChoiceSelected) {
+      newWostepsids = await buildOfflineWosteps(sono, nestedStepTemplateIds);
+    }
+
     const newWorkflowIds = [];
     let selOptions = [];
 
-    if (responseWorkflowIds.length > 0) {
+    if (hasResponseWf && isChoiceSelected) {
       selOptions = await Promise.all(
-        responseWorkflowIds.map(async (wf_id) => {
+        responseWorkflowTemplateIds.map(async (wf_id) => {
           const wf = (await getworkflows(wf_id))?.[0];
           return {
             workflow_id: wf_id,
@@ -472,16 +540,44 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       }
     }
 
-    useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), { workflow: true, attachment: true });
-    await batchUpdateWorkflows({ sono, newWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
-
     const workflowNames = selOptions.map(o => o.workflow_name);
+    // Persist choice_result (incl. the new wostepsids) BEFORE the refetch below — the refetch
+    // reads this straight back from SQLite, so it must land first or it'd refetch stale data.
+    // Uses choiceStepItem.choice_result (not obj.choice_id) so a deselect correctly persists
+    // as empty rather than re-recording the clicked choice as still selected.
     await updateLocalDbWorkOrderStep(choiceStepItem.workorder_step_id, '', {
-      choice_result: obj.choice_id,
+      choice_result: choiceStepItem.choice_result || null,
       work_order_workflow_ids: newWorkflowIds,
       workflows_name: workflowNames,
+      wostepsids: newWostepsids,
     });
-    // Remove stale wostepsids that belong to the old choice
+
+    useWorkOrderListStore.getState().getWoStatsBasedOnId(MathTruncStringHandler(sono), { workflow: true, attachment: true });
+
+    // newWorkflowIds are automation children, never top-level — route through childWorkflowIds
+    // so batchUpdateWorkflows doesn't push them into the top-level workflows[] list (would
+    // otherwise show up as duplicate top-level sections, same class of bug the online path
+    // guards against with rootIsTopLevel).
+    let refetchNewWorkflowIds = [];
+    let refetchChildWorkflowIds = [...newWorkflowIds];
+    if (hasNestedSteps && isChoiceSelected) {
+      // Also refetch the current step's own workflow so the freshly-inserted nested step rows
+      // land in stepsById and get expanded — mirrors handleOnlineConfirmation's rootWfId handling.
+      const rootWfId = MathTruncStringHandler(item.parent_work_order_workflow_id ?? item.work_order_workflow_id);
+      const topLevelIds = new Set(
+        useWorkflowDataStore.getState().workflows.map(w => String(w.work_order_workflow_id))
+      );
+      if (topLevelIds.has(String(rootWfId))) {
+        refetchNewWorkflowIds = [rootWfId];
+      } else {
+        refetchChildWorkflowIds = [rootWfId, ...refetchChildWorkflowIds];
+      }
+    }
+    await batchUpdateWorkflows({ sono, newWorkflowIds: refetchNewWorkflowIds, childWorkflowIds: refetchChildWorkflowIds, preNotesEdit: {}, combinedLineData: [], removeIds, assignmentId });
+
+    // Remove stale wostepsids that belong to the old choice — already gone from SQLite via
+    // deleteOldWorkflows above; this clears them from the in-memory store too, which matters
+    // for the hasResponseWf-only path where no parent-workflow refetch runs above.
     if (hasWostepsids) {
       useWorkflowDataStore.getState().removeStepsByIds(item.wostepsids);
     }
@@ -490,6 +586,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       ...choiceStepItem,
       automation_work_flow_ids: newWorkflowIds,
       automation_workflows_name: workflowNames,
+      wostepsids: newWostepsids,
     });
     useWorkflowUIStore.getState().closeRadioModal();
   };

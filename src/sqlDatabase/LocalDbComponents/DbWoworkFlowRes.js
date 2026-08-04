@@ -8,6 +8,7 @@ import Strings from '../../utils/Strings';
 import {MathTruncHandler, MathTruncStringHandler} from '../../components/MathTruncHandler';
 import { buildWOStepObject } from '../../screens/workflow/WorkflowStore/Services/workflowDbService';
 import { useLoginDetailsStore } from '../../store/globalStore';
+import { generateUuiduuidv4 } from '../../services/Uuid';
 
 
 const excludeNestedWostepRows = (rows) => {
@@ -2366,6 +2367,72 @@ export const insertNestedWOSteps = (steps) => {
       }
     });
   });
+};
+
+// Offline equivalent of the server's steps_inserted response: builds and inserts UUID-based
+// wostep rows for a newly-selected choice's referencetype-51 template step ids, using the same
+// template lookups (getworkflowsteps/getworkflowstepchoice) and insert path (insertNestedWOSteps)
+// the rest of the codebase already relies on. Returns the generated uuids (the new wostepsids).
+export const buildOfflineWosteps = async (sono, templateStepIds) => {
+  if (!Array.isArray(templateStepIds) || templateStepIds.length === 0) { return []; }
+
+  const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const techId = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+  const today = new Date().toISOString();
+  const newIds = [];
+  const steps = [];
+
+  for (const templateStepId of templateStepIds) {
+    const templateRows = await getworkflowsteps(templateStepId);
+    const templateRow = templateRows?.[0];
+    if (!templateRow) { continue; }
+
+    let signatureAttributes = {};
+    try {
+      signatureAttributes = templateRow.signature_attributes ? JSON.parse(templateRow.signature_attributes) : {};
+    } catch {
+      signatureAttributes = {};
+    }
+
+    const normalizedTemplate = {
+      ...templateRow,
+      signature_attributes: signatureAttributes,
+      step_required: templateRow.step_required === 1,
+      note_required: templateRow.note_required === 1,
+      image_required: templateRow.image_required === 1,
+    };
+
+    const templateChoices = await getworkflowstepchoice(templateStepId, sponsorId, templateRow.workflow_id);
+
+    const uuid = await generateUuiduuidv4();
+    newIds.push(uuid);
+    steps.push({
+      work_order_workflow_step_id: uuid,
+      uuid: uuid,
+      work_order_id: sono,
+      workflow_step_id: templateRow.workflow_step_id,
+      workflow_id: templateRow.workflow_id,
+      content_note: '',
+      attachment_id_list: null,
+      created_by: techId,
+      modified_by: techId,
+      created_date: today,
+      modified_date: today,
+      sponsor_id: sponsorId,
+      work_order_workflow_id: 0,
+      choice_result: null,
+      step_complete: 0,
+      line_number: templateRow.line_number,
+      attribute: [normalizedTemplate],
+      choice_attribute: templateChoices,
+    });
+  }
+
+  if (steps.length > 0) {
+    await insertNestedWOSteps(steps);
+  }
+
+  return newIds;
 };
 
 // work_order_workflow_id intentionally removed from WHERE — the template step may be stored
