@@ -22,12 +22,20 @@ import {
 import {useFontSize} from '../../../components/FontSizeContext';
 import Search from './Search';
 import Loader from '../../../utils/Loader';
-import {GlobalSearchAsync, saveSearchHistoryAsync} from '../../../services/GlobalSearchServices';
+import {
+  GlobalSearchAsync,
+  saveSearchHistoryAsync,
+  postEquipmentGlobalSearch,
+  getEquipmentDataOnSearch,
+  postContactGlobalSearch,
+  getContactDataOnSearch,
+} from '../../../services/GlobalSearchServices';
 import {TagSearchStyles} from './TagSearchStyles';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
 import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
@@ -76,16 +84,19 @@ const DB_TABLE = {
 const DB_ID_FIELD = {
   workOrders: 'interface_number',
   customers: 'interface_number',
-  equipment: 'equipment_id',
+  equipment: 'interface_number',
   contacts: 'contact_id',
 };
 
 // Field on the API search result that holds the id/interface number value.
 // For work orders the API returns the interface number under "work_order_id".
+// Equipment search results don't include "equipment_id" at all, only
+// "interface_number" — the local equipment table's own equipment_id is a
+// separate, server-assigned column that this search payload has no value for.
 const API_ID_FIELD = {
   workOrders: 'work_order_id',
   customers: 'interface_number',
-  equipment: 'equipment_id',
+  equipment: 'interface_number',
   contacts: 'contact_id',
 };
 
@@ -245,6 +256,7 @@ const GlobalSearch = ({navigation}) => {
           pageSize: String(PAGE_SIZE),
         };
         const res = await GlobalSearchAsync(payload);
+        console.log(res,'yfgrdytftfkyufgkyufu')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
@@ -554,23 +566,84 @@ const GlobalSearch = ({navigation}) => {
     [isConnected, loggedInSponsor],
   );
 
+  const downloadEquipmentToLocalDb = useCallback(
+    async item => {
+      await postEquipmentGlobalSearch(item.interface_number);
+      const getResp = await getEquipmentDataOnSearch(item.interface_number);
+      if (getResp?.data && getResp?.success) {
+        // interface_sub_number isn't a column on the local equipment table —
+        // inserting it makes SQLite reject the whole statement.
+        const {interface_sub_number, ...equipmentRow} = getResp.data;
+        const insert_body = {
+          objects: [equipmentRow],
+          tableName: 'equipment',
+        };
+        await insertOrReplaceBulkObjects(insert_body);
+
+        const empId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+        SubNavigation({
+          to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+          navigation,
+          params: {
+            equipmentName: equipmentRow.equipment_type,
+            equipmentId: equipmentRow.equipment_id,
+            id: empId,
+            equipObj: equipmentRow,
+            editable: false,
+            interfacenumber: equipmentRow.interface_number,
+            from_screen: 'GlobalSearch',
+          },
+        });
+      }
+    },
+    [navigation],
+  );
+
+  const downloadContactToLocalDb = useCallback(async item => {
+    await postContactGlobalSearch(item.interface_number);
+    const getResp = await getContactDataOnSearch(item.interface_number);
+    if (getResp?.data) {
+      // transaction_id and interface_number aren't columns on the local
+      // contact table — inserting them makes SQLite reject the statement.
+      const {transaction_id, interface_number, ...contactRow} = getResp.data;
+      const insert_body = {
+        objects: [contactRow],
+        tableName: 'contact',
+      };
+      await insertOrReplaceBulkObjects(insert_body);
+    }
+  }, []);
+
   const handleDownload = useCallback(
     async item => {
-      if (item._type !== 'customers') return false;
+      if (
+        item._type !== 'customers' &&
+        item._type !== 'equipment' &&
+        item._type !== 'contacts'
+      )
+        return false;
       setDownloadingKeys(prev => new Set(prev).add(item._key));
       try {
-        await downloadCustomerToLocalDb(item);
+        if (item._type === 'customers') {
+          await downloadCustomerToLocalDb(item);
+        } else if (item._type === 'equipment') {
+          await downloadEquipmentToLocalDb(item);
+        } else {
+          await downloadContactToLocalDb(item);
+        }
         const apiField = API_ID_FIELD[item._type];
         setLocalIdSets(prev => {
           const set = new Set(prev[item._type] ?? []);
           set.add(String(item[apiField]));
           return {...prev, [item._type]: set};
         });
-        setDownloadedItem(item);
-        setDownloadSuccessModal(true);
+        if (item._type === 'customers') {
+          setDownloadedItem(item);
+          setDownloadSuccessModal(true);
+        }
         return true;
       } catch (error) {
-        console.error('[GlobalSearch] Customer download failed:', error);
+        console.error(`[GlobalSearch] ${item._type} download failed:`, error);
         return false;
       } finally {
         setDownloadingKeys(prev => {
@@ -580,7 +653,7 @@ const GlobalSearch = ({navigation}) => {
         });
       }
     },
-    [downloadCustomerToLocalDb],
+    [downloadCustomerToLocalDb, downloadEquipmentToLocalDb, downloadContactToLocalDb],
   );
 
   const handleDownloadSuccessConfirm = useCallback(() => {
@@ -669,9 +742,10 @@ const GlobalSearch = ({navigation}) => {
         if (item.address) lines.push(item.address);
         if(item.work_order_id) lines.push(item.work_order_id)
       } else if (item._type === 'contacts') {
-        title = `${item['F-name'] ?? ''} ${item['L-name'] ?? ''}`.trim();
-        if (item.PrimePhone1) lines.push(item.PrimePhone1);
-        if (item.PrimeEmail) lines.push(item.PrimeEmail);
+    console.log(item,'rhfubgdrffujrd')
+        title = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
+        if (item?.telephone || item?.telephone_2) lines.push(item?.telephone || item?.telephone_2);
+        if (item?.email) lines.push(item?.email);
       } else if (item._type === 'customers') {
         title = item.name;
         if (item.address) {
@@ -681,9 +755,11 @@ const GlobalSearch = ({navigation}) => {
         if (item.telehone) lines.push(item.telehone);
         if (item.email) lines.push(item.email);
       } else if (item._type === 'equipment') {
-        title = item.Brand;
-        if (item.Model) lines.push(`Model: ${item.Model}`);
-        if (item.Serial) lines.push(`SN: ${item.Serial}`);
+        console.log(item,'ygeyfgedyfbegbfu')
+        title = item?.equipment_type;
+        if (item?.manufacturer_code) lines.push(`Manufacturer: ${item?.manufacturer_code}`);
+        if (item?.model_number) lines.push(`Model: ${item?.model_number}`);
+        if (item?.serial_number) lines.push(`SN: ${item?.serial_number}`);
       }
 
       const apiField = API_ID_FIELD[item._type];
@@ -701,6 +777,16 @@ const GlobalSearch = ({navigation}) => {
               } else {
                 await onlineWorkOrderPress(item);
               }
+              return;
+            }
+            if (item._type === 'equipment') {
+              if (!isInDb) {
+                await handleDownload(item);
+              }
+              return;
+            }
+            if (item._type === 'contacts') {
+              await handleDownload(item);
               return;
             }
             if (item._type !== 'customers') return;
@@ -728,7 +814,7 @@ const GlobalSearch = ({navigation}) => {
               />
             ))}
           </View>
-          {!isInDb && (
+          {item._type !== 'contacts' && !isInDb && (
             isDownloading ? (
               <View style={styles.downloadBtn}>
                 <ActivityIndicator size="small" color={Colors.black3} />

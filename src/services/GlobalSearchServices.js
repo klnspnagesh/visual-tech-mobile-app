@@ -1,6 +1,6 @@
 import Environment from "../config/Environment";
 import { getToken } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, CONTENT_TYPE } from "../utils/constants";
+import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from "../utils/constants";
 
 export const GlobalSearchAsync = async inpObj => {
   try {
@@ -79,5 +79,105 @@ export const processTechData = async inpObj => {
   } catch (error) {
     console.error('[SearchHistory] Failed to save:', error);
     return {success: false};
+  }
+};
+
+export const postEquipmentGlobalSearch = async (interface_number) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/CommonData/ProcessEquipmentofCustomer?interfaceNumber=${interface_number}`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const postContactGlobalSearch = async (interface_number) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/CommonData/ProcessContactofCustomer?interfaceNumber=${interface_number}`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getEquipmentDataOnSearch = async (interface_number) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Equipment/fetch?interface_number=${interface_number}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getContactDataOnSearch = async (interface_number) => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl +
+        `/Contact/fetch?interface_number=${interface_number}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
   }
 };
