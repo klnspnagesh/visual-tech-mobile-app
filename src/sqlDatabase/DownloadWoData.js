@@ -1,105 +1,31 @@
-import { InteractionManager } from 'react-native';
-import db from './SqliteMainDb';
+import { enqueueBulkUpsert, WritePriority } from './DbWriteQueue';
 
-const insertOrReplaceBulkObjects = async tableData => {
-  if (!tableData) return
-  const indTable = Array.isArray(tableData) ? tableData : [tableData];
-  try {
-    // Move to background using InteractionManager
-    InteractionManager.runAfterInteractions(async () => {
-      try {
-        await executeTransaction(async tx => {
-          for (const { tableName, objects } of indTable) {
-            if (objects !== null) {
-              if (
-                objects?.length &&
-                tableName !== 'attachment'
-                //  &&
-                // tableName !== 'master_field'
-              ) {
-                const columns = Object.keys(objects[0]).join(', ');
-                const placeholders = Object.keys(objects[0])
-                  .map(() => '?')
-                  .join(', ');
-                const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-                // Prepare batch execution
-                const queries = objects.map(object => ({
-                  sql: insertOrReplaceQuery,
-                  args: Object.values(object),
-                }));
-                // Execute queries in batch
-                await executeBatch(tx, queries, tableName);
-              }
-            }
-          }
-        });
-      } catch (error) { }
-    });
+// Attachment rows are written by DbAttachments once the files are on disk.
+const SKIP_TABLES = ['attachment'];
 
-    return true; // Immediately return to unblock UI
-  } catch (error) {
+/**
+ * @param tableData [{tableName, objects}]
+ * @param options   {priority} - pass WritePriority.HIGH when a screen is blocked
+ *                  on these rows, so the write jumps the queue.
+ */
+const insertOrReplaceBulkObjects = async (tableData, options = {}) => {
+  if (!tableData) {
     return false;
   }
+  return enqueueBulkUpsert(tableData, { ...options, skipTables: SKIP_TABLES });
 };
 
-export const insertOrReplaceCrticalData = async (tableName, objects) => {
-  if (!objects || objects.length === 0) return;
-  const columns = Object.keys(objects[0]).join(', ');
-  const placeholders = Object.keys(objects[0])
-    .map(() => '?')
-    .join(', ');
-  const insertOrReplaceQuery = `INSERT OR REPLACE INTO ${tableName} (${columns}) VALUES (${placeholders})`;
-  // Prepare batch execution
-  const queries = objects.map(object => ({
-    sql: insertOrReplaceQuery,
-    args: Object.values(object),
-  }));
-  // Execute queries in batch
-  await executeTransaction(async tx => {
-    await executeBatch(tx, queries, tableName);
-  });
+export const insertOrReplaceCrticalData = async (
+  tableName,
+  objects,
+  options = {},
+) => {
+  if (!objects || objects.length === 0) {
+    return false;
+  }
+  return enqueueBulkUpsert([{ tableName, objects }], options);
 };
 
-// Function to execute multiple SQL statements in a single transaction
-const executeTransaction = callback => {
-  return new Promise((resolve, reject) => {
-    db.transaction(
-      async tx => {
-        try {
-          await callback(tx); // Execute all queries in a single transaction
-          resolve();
-        } catch (error) {
-          console.error(error, 'Error executing transaction');
-          reject(error);
-        }
-      },
-      error => {
-        reject(error);
-      },
-    );
-  });
-};
-
-// Execute multiple queries in batch
-const executeBatch = (tx, queries, tableName) => {
-  return new Promise((resolve, reject) => {
-    try {
-      queries.forEach(({ sql, args }) => {
-        tx.executeSql(
-          sql,
-          args,
-          (tx, results) => {
-          },
-          (tx, error) => {
-            console.error(error,tableName,'SQL Script Error')
-          },
-        );
-      });
-      resolve();
-    } catch (error) {
-      reject(error);
-    }
-  });
-};
+export { WritePriority };
 
 export default insertOrReplaceBulkObjects;
