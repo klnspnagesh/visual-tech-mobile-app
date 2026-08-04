@@ -258,6 +258,7 @@ const GlobalSearch = ({navigation}) => {
         }
       } catch (error) {}
       setLoading(false);
+      Keyboard.dismiss();
     },
     [checkLocalPresence],
   );
@@ -1046,6 +1047,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   fetchModalBox: {
     alignItems: 'center',
