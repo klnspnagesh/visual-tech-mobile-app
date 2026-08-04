@@ -440,6 +440,7 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       resetAllWorkOrdersFromStore();
       // const network = await InternetConnectionCheck();
        const techId = await useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+        useWorkOrderListStore.getState().setAssignmentFilterMode(flag ? 'open' : 'all');
         flag ? await fetchOpenWoList(techId) : await fetchWoList(techId);
        setLoading(false);
     } catch(error){

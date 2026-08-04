@@ -154,13 +154,14 @@ const useWorkflowAsyncStore = create(() => ({
             });
           }
 
-          // 2) ADD workflows (new ones only)
-          if (hasAdds) {
-            draft.workflows.forEach((wf, idx) => {
-              const byId = draft.workflowsById[String(wf.work_order_workflow_id)];
-              if (byId) draft.workflows[idx] = byId;
-            });
 
+          draft.workflows.forEach((wf, idx) => {
+            const byId = draft.workflowsById[String(wf.work_order_workflow_id)];
+            if (byId) draft.workflows[idx] = byId;
+          });
+
+          // 2b) ADD workflows (new ones only)
+          if (hasAdds) {
             const existingIds = new Set(draft.workflows.map((w) => String(w.work_order_workflow_id)));
             mergedWF.forEach((wf) => {
               const wfIdStr = String(wf.work_order_workflow_id);
@@ -359,7 +360,6 @@ const useWorkflowAsyncStore = create(() => ({
         newTree = openResult.stepsByWorkflowId;
         filteredNodes = newTree[workflowId] ?? newTree[String(workflowId)] ?? [];
       }
-
       if (filteredNodes.length === 0) {
 
         dataStore.getState().updateWorkflow(workflowId, { workflow_complete: 1 });
@@ -367,21 +367,15 @@ const useWorkflowAsyncStore = create(() => ({
         return;
       }
 
-      dataStore.setState(
-        produce((draft) => {
-          if (isNonEmptyObject(newSteps)) {
+      if (isNonEmptyObject(newSteps)) {
+        dataStore.setState(
+          produce((draft) => {
             Object.assign(draft.stepsById, newSteps);
-          }
+          })
+        );
+      }
 
-          const existingKey = Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, String(workflowId))
-            ? String(workflowId)
-            : Object.prototype.hasOwnProperty.call(draft.stepsByWorkflowId, workflowId)
-              ? workflowId
-              : String(workflowId);
-
-          draft.stepsByWorkflowId[existingKey] = filteredNodes;
-        })
-      );
+      useWorkflowUIStore.getState().setRemainingTree(workflowId, filteredNodes);
 
       const automationIds = new Set();
       for (const step of Object.values(newSteps || {})) {

@@ -2,9 +2,12 @@ import { useMemo } from "react";
 import { shallow } from "zustand/shallow";
 import { useWorkOrderListStore } from "../../../workorder/Store/WorkOrderListStore";
 
+
+const EMPTY_ARRAY = [];
+
 export const useAssignmentTags = (assignmentId) => {
  const tagIds = useWorkOrderListStore(
-     state => state.assignments[assignmentId]?.tagIds || [],
+     state => state.assignments[assignmentId]?.tagIds || EMPTY_ARRAY,
      shallow
    );
   const tagsById = useWorkOrderListStore(
@@ -23,7 +26,7 @@ export const useAssignmentNotes = (assignmentId) => {
     return [];
   }
   const noteIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.noteIds || [],
+    state => state.assignments[assignmentId]?.noteIds || EMPTY_ARRAY,
     shallow
   );
   const notesById = useWorkOrderListStore(
@@ -40,7 +43,7 @@ export const useAssignmentNotes = (assignmentId) => {
 
 export const useAssignmentEquipment = (assignmentId) => {
   const equipmentIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.equipmentIds || [],
+    state => state.assignments[assignmentId]?.equipmentIds || EMPTY_ARRAY,
     shallow
   );
   const equipmentsById = useWorkOrderListStore(
@@ -63,7 +66,7 @@ export const useAssignmentEquipment = (assignmentId) => {
 
 export const useAssignmentContacts = (assignmentId) => {
   const contactIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.contactIds || [],
+    state => state.assignments[assignmentId]?.contactIds || EMPTY_ARRAY,
     shallow
   );
   const contactsById = useWorkOrderListStore(
@@ -80,7 +83,7 @@ export const useAssignmentContacts = (assignmentId) => {
 
 export const useAssignmentTechnicians = (assignmentId) => {
   const technicianIds = useWorkOrderListStore(
-    state => state.assignments[assignmentId]?.technicianIds || [],
+    state => state.assignments[assignmentId]?.technicianIds || EMPTY_ARRAY,
     shallow
   );
   const techniciansById = useWorkOrderListStore(

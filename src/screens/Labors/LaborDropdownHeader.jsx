@@ -1,0 +1,101 @@
+import React, { memo } from "react";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import moment from "moment";
+import Icon from "react-native-vector-icons/Ionicons";
+
+import { labor_test_ids } from "../../utils/AutomationTestId";
+import { TYPE_OPTIONS } from "./Modals/LaborTimeSheetTypesModal";
+import { useFontSize } from "../../components/FontSizeContext";
+import { FontsValues, increaseFontSize, increaseIconSize } from "../../utils/Values";
+
+const LaborDropdownHeader = memo(
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText }) => {
+    const { fontSize, iconSize } = useFontSize();
+    const styles = getStyles(fontSize);
+    const iconSizeValue = increaseIconSize(20, iconSize);
+    const closeIconSize = increaseIconSize(18, iconSize);
+
+    return (
+      <View style={styles.filterRow}>
+        <View style={[styles.filterLeftGroup, { pointerEvents: hasChanges ? 'none' : 'auto' }]}>
+          <Pressable
+            ref={timeBtnRef}
+            testID={labor_test_ids.labor_time_filter_time}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_filter_time}
+            onPress={() => {
+              timeBtnRef.current?.measureInWindow((x, y, width, height) => {
+                onOpenTypesDropdown({ x, y, width, height });
+              });
+            }}
+            style={styles.filterBtn}
+          >
+            <Text style={styles.filterText}>
+              {TYPE_OPTIONS.find((o) => o.key === selectedFilterType)?.label ?? "Work Order #"}
+            </Text>
+            <Icon name="chevron-down" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
+          </Pressable>
+
+          <Pressable
+            testID={labor_test_ids.labor_time_filter_today}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_filter_today}
+            onPress={onDatePress}
+            style={[styles.filterBtn, { marginLeft: 8 }]}
+          >
+            <Text style={styles.filterText}>
+              {filterDate ? moment(filterDate).format("MM/DD/YYYY") : "Today"}
+            </Text>
+            {filterDate ? (
+              <Pressable onPress={onClearDate} hitSlop={8} style={{ marginLeft: 4 }}>
+                <Icon name="close-circle" size={closeIconSize} color="#999" />
+              </Pressable>
+            ) : (
+              <Icon name="calendar-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
+            )}
+          </Pressable>
+        </View>
+
+        <Pressable
+          testID={labor_test_ids.labor_time_filter_clock_in}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
+          onPress={onClockIn}
+          style={styles.filterBtn}
+        >
+          <Text style={styles.filterText}>{clockText}</Text>
+          <Icon name="time-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
+        </Pressable>
+      </View>
+    );
+  }
+);
+
+export default LaborDropdownHeader;
+
+const getStyles = (fontSize = 0) => StyleSheet.create({
+  filterRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    marginVertical: 10,
+  },
+
+  filterLeftGroup: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  filterBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 10,
+    backgroundColor: "#fff",
+  },
+
+  filterText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "500", color: "#000" },
+});

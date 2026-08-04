@@ -67,9 +67,9 @@ const handleSocketUpdate = async (shouldFetch, socketPayload) => {
       // }
     }
 
-    if (Array.isArray(socketPayload) && socketPayload?.[0].tableName === "timesheet") {
+    if (Array.isArray(socketPayload) && (socketPayload?.[0].tableName === "timesheet" || socketPayload?.[0].tableName === 'activity_line') ) {
       const uniqueAssignId = socketPayload?.[0]?.objects?.[0]?.assignment_id;
-      const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id;
+      const RefFromPayload = socketPayload?.[0]?.objects?.[0]?.reference_id || socketPayload?.[0]?.objects?.[0]?.work_order_workflow_id;
       if (Number(uniqueAssignId) === Number(assignmentId)) {
         if( Number(RefFromPayload) === Number(sono)) {
             const dbLabourTimeSheet = await fetchLabourTimeSheetFromdb(sono, assignmentId);

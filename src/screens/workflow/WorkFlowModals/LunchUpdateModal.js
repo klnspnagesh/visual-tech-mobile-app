@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   View,
@@ -6,10 +6,22 @@ import {
   Pressable,
   StyleSheet,
 } from 'react-native';
+import IonIcon from 'react-native-vector-icons/Ionicons';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CancelButton from '../../../assets/Images/CloseMain.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
-import { increaseIconSize } from '../../../utils/Values';
+import { FontsFamily, FontsValues, increaseIconSize } from '../../../utils/Values';
 import { update_modal_test_ids } from '../../../utils/AutomationTestId';
+import DynamicButton from '../../../components/DynamicButton';
+
+const CancelIcon = ({ width }) => <CancelButton width={width} height={width} />;
+const SuspendIcon = ({ width }) => <IonIcon name="pause-circle" size={width} color="#000" />;
+const DoneIcon = ({ width }) => <IonIcon name="checkmark-circle" size={width} color="#000" />;
+
+const ACTION_ICONS = {
+  SUSPEND: SuspendIcon,
+  DONE: DoneIcon,
+};
 
 const LunchUpdateModal = ({
   modalVisible,
@@ -21,10 +33,16 @@ const LunchUpdateModal = ({
 }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const [loadingKey, setLoadingKey] = useState(null);
 
-  const handleAction = (actionKey) => {
-    onSelectStatus?.(actionKey);
-    handleModal();
+  const handleAction = async (actionKey) => {
+    if (loadingKey !== null) return;
+    setLoadingKey(actionKey);
+    try {
+      await onSelectStatus?.(actionKey);
+    } finally {
+      setLoadingKey(null);
+    }
   };
 
   return (
@@ -32,7 +50,7 @@ const LunchUpdateModal = ({
       visible={modalVisible}
       transparent
       animationType="fade"
-      onRequestClose={handleModal}
+      onRequestClose={loadingKey !== null ? undefined : handleModal}
     >
       <View style={styles.overlay}>
         <View style={styles.container}>
@@ -40,7 +58,7 @@ const LunchUpdateModal = ({
           {/* ===== Header ===== */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>{title}</Text>
-            <Pressable onPress={handleModal} hitSlop={10}>
+            <Pressable onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}>
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -67,26 +85,25 @@ please complete the assignment that is already in progress.`}
 
           {/* ===== Footer ===== */}
           <View style={styles.footer}>
-              <Pressable
-                style={[styles.footerBtn, styles.cancel]}
-                onPress={handleModal}
-              >
-                <Text style={styles.footerText}>Cancel</Text>
-              </Pressable>
+            <DynamicButton
+              title="Cancel"
+              Icon={CancelIcon}
+              onPress={handleModal}
+              disabled={loadingKey !== null}
+              style={[styles.footerBtn, styles.cancel]}
+            />
 
             {actions?.map((action) => (
-              <Pressable 
-               testID ={update_modal_test_ids.navigate_to}  
-               accessible={true}
-               accessibilityLabel={update_modal_test_ids.navigate_to}
+              <DynamicButton
                 key={action.key}
-                style={styles.footerBtn}
+                testID={update_modal_test_ids.navigate_to}
+                title={isPrevAssignment ? `${action.label} - ${isPrevAssignment?.interfaceNumber ?? 'assignment'}` : action.label}
+                Icon={ACTION_ICONS[action.key]}
                 onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}
-              >
-                <Text style={styles.footerText}>
-                  {isPrevAssignment ? `${action.label} - ${isPrevAssignment?.interfaceNumber ?? 'assignment'}` : action.label}
-                </Text>
-              </Pressable>
+                loading={loadingKey === action.key}
+                disabled={loadingKey !== null}
+                style={styles.footerBtn}
+              />
             ))}
           </View>
         </View>
@@ -122,12 +139,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: 1,
     borderColor: '#ddd',
   },
   headerTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: FontsValues.SMALLMEDIUM,
+    FontsFamily:FontsFamily.SOFIAPROMEDIUM,
+    fontWeight:'600'
   },
 
   /* Body */
@@ -135,7 +152,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   description: {
-    fontSize: 14,
+    fontSize: FontsValues.SMALLSEMI,
+    fontFamily:FontsFamily.SOFIAPROREGULAR,
     lineHeight: 20,
   },
 
@@ -145,14 +163,15 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     padding: 12,
     gap: 10,
-    borderTopWidth: 1,
+    // borderTopWidth: 1,
     borderColor: '#ddd',
   },
   footerBtn: {
+    width: 'auto',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 6,
-    backgroundColor: '#2F80ED',
+    height: 44,
   },
   footerText: {
     fontSize: 14,

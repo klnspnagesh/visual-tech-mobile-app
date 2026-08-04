@@ -18,6 +18,7 @@ import {
   increaseIconSize,
   IconSizes,
   FontsValues,
+  FontsFamily,
 } from '../../utils/Values';
 import { ActivityIndicator } from 'react-native-paper';
 import MemoryBoardNoteItem from '../memoryBoard/MemoryBoardNoteItem';
@@ -27,6 +28,9 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import MboardIcon from '../../assets/Images/BlueMemoryBoard.svg';
 import GalleryIcon from '../../assets/Images/GallerySvg.svg';
 import FileIcon from '../../assets/Images/File.svg';
+import TimeLogSvg from '../../assets/Images/TimeLog.svg';
+import { buildWorkOrderSections, buildActivitySections } from './TimeLogGroupUtils';
+import { TimeLogCards } from '../Labors/DailyTimeLog';
 import { isDoc, isPdf, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import Workorderstyles from '../workorder/workorder/WorkorderStyles';
 import FileViewer from 'react-native-file-viewer';
@@ -42,7 +46,8 @@ import AttachmentSectionHeader from '../../components/molecules/AttachmentSectio
 import ViewToggle from '../../components/molecules/ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecules/AttachmentListGridView';
 import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
-
+import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
+import { getActivityLines } from '../../services/StatusChangeService';
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -66,11 +71,13 @@ const Mediacenter = ({ navigation }) => {
   const [memoryBoardNote, setmemoryBoardNote] = useState([]);
   const [galleryAttachments, setgalleryAttachments] = useState([]);
   const [documentView, setdocumentView] = useState([]);
+  const [timeLogData, setTimeLogData] = useState([]);
 
   const [expanded, setExpanded] = useState({
     memory: true,
     gallery: true,
     docs: true,
+    timelog: true,
   });
   const [galleryViewMode, setGalleryViewMode] = useState('grid');
   const [docsViewMode, setDocsViewMode] = useState('grid');
@@ -227,11 +234,36 @@ const Mediacenter = ({ navigation }) => {
     }
   }, []);
 
+  const getDailyTimeLog = useCallback(async () => {
+    const network = await InternetConnectionCheck();
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+    const today = new Date().toISOString().split('T')[0];
+     let payload = {}
+          payload = {
+            TechnicianCode: String(Tech_Id),
+            SponsorId: sponsor_id,
+            WorkOrderId: 0,
+            FromDate: new Date().toISOString(),
+            ToDate: new Date().toISOString(),
+            // HasActivity: true,
+          }
+    let res = [];
+    if (network) {
+      res = await getActivityLines(payload);
+     setTimeLogData(res?.data ?? [])
+      return;
+    } 
+    else {setTimeLogData([])}
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
+      setExpanded(prev => ({ ...prev, timelog: true }));
       getMemoryInfo();
       getAllAttachments();
-    }, [getMemoryInfo, getAllAttachments])
+      getDailyTimeLog();
+    }, [getMemoryInfo, getAllAttachments, getDailyTimeLog])
   );
 
   const { getFlagForSocketRender, resetFlagForSocketRender } = useWebSocket();
@@ -261,8 +293,9 @@ const Mediacenter = ({ navigation }) => {
     setRefreshing(true);
     await getMemoryInfo();
     await getAllAttachments();
+    await getDailyTimeLog();
     setRefreshing(false);
-  }, [getMemoryInfo, getAllAttachments]);
+  }, [getMemoryInfo, getAllAttachments, getDailyTimeLog]);
 
   // Fix #5: moved removeItem/onRefresh above renderMemoryItem and added to deps
   const removeItem = useCallback((woId, recentViewId) => {
@@ -416,8 +449,35 @@ const Mediacenter = ({ navigation }) => {
     );
   }, [docsViewMode, docsVisibleItems, docsHasMore, docsShowToggle, docsToggle, THUMB_SIZE, ITEM_SIZE, NavigateToImage, documentView, iconSize]);
 
+  const workOrderTimeLogSections = useMemo(
+    () => buildWorkOrderSections(timeLogData || []),
+    [timeLogData]
+  );
+  const activityTimeLogSections = useMemo(
+    () => buildActivitySections(timeLogData || []),
+    [timeLogData]
+  );
+
+  const timeLogDataSlice = useMemo(() => [...(timeLogData || [])].reverse().slice(0, 5), [timeLogData]);
+  const woTimeLogSlice = useMemo(() => [...(workOrderTimeLogSections || [])].reverse().slice(0, 5), [workOrderTimeLogSections]);
+  const activityTimeLogSlice = useMemo(() => [...(activityTimeLogSections || [])].reverse().slice(0, 5), [activityTimeLogSections]);
+
+  const renderTimeLogItem = useCallback(() => (
+    <TimeLogCards
+      timeLogData={timeLogDataSlice}
+      woSections={woTimeLogSlice}
+      activitySections={activityTimeLogSlice}
+      navigation={navigation}
+    />
+  ), [timeLogDataSlice, woTimeLogSlice, activityTimeLogSlice, navigation]);
+
   const listData = useMemo(() => {
     const result = [];
+
+    result.push({ type: 'header', key: 'timelog_header', sectionKey: 'timelog', title: 'Daily Time Log', icon: TimeLogSvg });
+    if (expanded.timelog) {
+      result.push({ type: 'timelog', key: 'timelog_content' });
+    }
 
     result.push({ type: 'header', key: 'memory_header', sectionKey: 'memory', title: 'Memory Board', icon: MboardIcon, count: memoryBoardNote?.length });
     if (expanded.memory) {
@@ -459,9 +519,18 @@ const Mediacenter = ({ navigation }) => {
       const isDocs = item.sectionKey === 'docs';
       const sectionViewMode = isGallery ? galleryViewMode : docsViewMode;
       const setSectionViewMode = isGallery ? setGalleryViewMode : setDocsViewMode;
-      const rightContent = (isGallery || isDocs) && item.count > 0
-        ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
-        : undefined;
+      let rightContent;
+      if ((isGallery || isDocs) && item.count > 0) {
+        rightContent = <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />;
+      }
+      //  else if (item.sectionKey === 'timelog') {
+      //   rightContent = (
+      //     <Pressable style={styles.clockInBtn}>
+      //       <Text style={styles.clockInText}>Clock In</Text>
+      //       <Icon name="time-outline" size={20} color={Colors.black} />
+      //     </Pressable>
+      //   );
+      // }
       return (
         <AttachmentSectionHeader
           onPress={() => toggleSection(item.sectionKey)}
@@ -481,10 +550,12 @@ const Mediacenter = ({ navigation }) => {
         return renderGalleryItem();
       case 'docs':
         return renderDocumentItem();
+      case 'timelog':
+        return renderTimeLogItem();
       default:
         return null;
     }
-  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem]);
+  }, [toggleSection, iconSizeValue, fontSize, galleryViewMode, docsViewMode, renderMemoryItem, renderGalleryItem, renderDocumentItem, renderTimeLogItem]);
 
   if (loading) {
     return (
@@ -531,5 +602,22 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginTop: scale(4),
     color: 'black',
+  },
+  clockInBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: Colors.white,
+    marginRight: 4,
+  },
+  clockInText: {
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
   },
 });

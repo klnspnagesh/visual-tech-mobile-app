@@ -4,8 +4,9 @@ import Environment from "../config/Environment";
 import { useWorkOrderListStore } from "../screens/workorder/Store/WorkOrderListStore";
 import db from "../sqlDatabase/SqliteMainDb";
 import { getToken, useLoginDetailsStore } from "../store/globalStore";
-import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE} from "../utils/constants";
+import { ACCEPT, ALLOWED_STATUSES, APIMETHODS, BEARER_VALUE, CONTENT_TYPE, getRoundedHHMM, notesTagsTypes, STATUS_FLOW } from "../utils/constants";
 import Strings from "../utils/Strings";
+import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
@@ -32,6 +33,21 @@ export const statusChangeApi = async inpObj => {
     console.error('Error in status change API:', error);
     throw error;
   }
+};
+
+export const clockInOut = async laborstatus => {
+  const uuid = await generateUUID();
+  const apiObj = {
+    workorder_id: null,
+    laborstatus: laborstatus,
+    starttime: getRoundedHHMM(),
+    stoptime: '',
+    reference_id: 0,
+    reference_type: notesTagsTypes.unapplied_time,
+    uuid: uuid,
+    assignmentid: null,
+  };
+  return statusChangeApi(apiObj);
 };
 
 
@@ -95,31 +111,152 @@ export const createActivityLine = async (workOrderId, status, workOrderWorkflowI
   }
 };
 
+export const getActivityLines = async () => {
+  const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+  const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const payload = {
+    TechnicianCode: String(currentTechCode),
+    SponsorId: sponsor_id,
+    WorkOrderId: 0,
+    FromDate: new Date().toISOString(),
+    ToDate: new Date().toISOString(),
+    // HasActivity: true,
+  }
+  try {
 
-
-export const fetchLabourTimeSheetFromdb = async (sono, assignmentId) => {
-  return new Promise((resolve, reject) => {
-    db.transaction(tx => {
-      tx.executeSql(
-        `SELECT *
-         FROM timesheet
-         WHERE work_order_id = ? and assignment_id = ?
-         ORDER BY work_order_timesheet_id DESC`,
-        [sono, assignmentId],
-        (_, results) => {
-          const rows = [];
-          for (let i = 0; i < results.rows.length; i++) {
-            rows.push(results.rows.item(i));
-          }
-          resolve(rows);
+    const response = await fetch(
+      Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Get`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
         },
-        (_, error) => {
-          reject(error);
-          return false;
-        }
+        body: JSON.stringify(payload),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch timeshet');
+    }
+    const resJson = await response.json();
+    return resJson;
+
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const ActivityLineUpdate = async (payload) => {
+  try {
+      const response = await fetch(
+         Environment.middleWareUrl + `/PartsAndLabour/ActivityLine/Update`,
+        {
+          method: APIMETHODS.POST,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+          body: JSON.stringify(payload),
+        },
       );
+      if (!response.ok) {
+        throw new Error('Failed to fetch timeshet');
+      }
+      const resJson = await response.json();
+      return resJson;
+ 
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const fetchLabourTimeSheetFromdb = async (sono, assignmentId, isLunchTaskLocal) => {
+    return new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT *
+           FROM assignment
+           WHERE work_order_id = ? and assignment_id = ?`,
+          [isLunchTaskLocal ? 0 : sono, assignmentId],
+          (_, results) => {
+            if (results.rows.length === 0) {
+              resolve([]);
+              return;
+            }
+            const assignmentRow = results.rows.item(0);
+            tx.executeSql(
+              `SELECT is_started_workflow, status
+               FROM activity_line
+               WHERE work_order_id = ? and assignment_id = ?
+               ORDER BY workflow_activity_id DESC
+               LIMIT 1`,
+              [isLunchTaskLocal ? 0 : sono, assignmentId],
+              (__, activityResults) => {
+                const activityRow = activityResults.rows.length > 0 ? activityResults.rows.item(0) : null;
+                const status = Object(ALLOWED_STATUSES).includes(assignmentRow.status.toUpperCase())
+                  ? activityRow.status == 'Departed' ? activityRow.status : assignmentRow.status
+                  : assignmentRow.status;
+                resolve([{
+                  reference_id: assignmentRow.reference_id,
+                  status,
+                  technician_code: assignmentRow.technician_code,
+                  manual_start_time: null,
+                  created_date: null,
+                  end_time: null,
+                  sponsor_id: assignmentRow.sponsor_id,
+                  manual_end_time: null,
+                  work_order_timesheet_id: null,
+                  reference_type: assignmentRow.reference_type,
+                  work_order_id: assignmentRow.work_order_id,
+                  uuid_id: assignmentRow.uuid_id,
+                  start_time: assignmentRow.scheduled_time,
+                  is_departed: null,
+                  assignment_id: assignmentRow.assignment_id,
+                  is_started_workflow: activityRow?.is_started_workflow ?? 0,
+                }]);
+              },
+              (error) => {
+                reject(error);
+                return false;
+              }
+            );
+          },
+          (error) => {
+            reject(error);
+            return false;
+          }
+        );
+      }, (error) => {
+        reject(error);
+      });
     });
-  });
+  
+
+  // return new Promise((resolve, reject) => {
+  //   db.transaction(tx => {
+  //     tx.executeSql(
+  //       `SELECT *
+  //        FROM timesheet
+  //        WHERE work_order_id = ? and assignment_id = ?
+  //        ORDER BY work_order_timesheet_id DESC`,
+  //       [sono, assignmentId],
+  //       (_, results) => {
+  //         const rows = [];
+  //         for (let i = 0; i < results.rows.length; i++) {
+  //           rows.push(results.rows.item(i));
+  //         }
+  //         resolve(rows);
+  //       },
+  //       (_, error) => {
+  //         reject(error);
+  //         return false;
+  //       }
+  //     );
+  //   });
+  // });
 };
 
 
@@ -185,22 +322,22 @@ export const updateStatusForWorkOrderAndAssignment = (
         () => {
           updateWorkOrderField(assignmentId, 'status', woStatus);
         },
-        (_, error) => {
+        (error) => {
           console.error('Work order update failed:', error);
-          return true; 
+          return false;
         }
       );
       tx.executeSql(
-        `UPDATE assignment 
-         SET status = ? 
+        `UPDATE assignment
+         SET status = ?
          WHERE work_order_id = ? AND assignment_id = ?`,
         [assignStatus, Number(workOrderId), Number(assignmentId)],
         () => {
           updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
         },
-        (_, error) => {
+        (error) => {
           console.error('Assignment update failed:', error);
-          return true; 
+          return false;
         }
       );
     },
@@ -323,11 +460,10 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
       tx.executeSql(
         `
         SELECT status
-        FROM timesheet
-        WHERE (reference_type != 120)
-          AND assignment_id = ?
+        FROM activity_line
+        WHERE assignment_id = ?
           AND work_order_id = ?
-        ORDER BY work_order_timesheet_id DESC
+        ORDER BY workflow_activity_id DESC
         LIMIT 1
         `,
         [assignmentId, workOrderId],
@@ -355,28 +491,26 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
           const currentTechCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
           tx.executeSql(
             `
-            SELECT 
-              t.assignment_id, 
+            SELECT
+              t.assignment_id,
               t.work_order_id,
               a.interface_number AS assignment_interface_number,
               wo.customer_id AS customer_id
-            FROM   timesheet t
+            FROM  activity_line t
             LEFT JOIN assignment a
               ON a.assignment_id = t.assignment_id
              AND a.work_order_id = t.work_order_id
             LEFT JOIN work_order wo
               ON wo.work_order_id = t.work_order_id
-            WHERE t.reference_type != 120
-              AND t.work_order_timesheet_id = (
-                SELECT MAX(t2.work_order_timesheet_id)
-                FROM timesheet t2
-                WHERE t2.reference_type != 120
-                  AND t2.assignment_id = t.assignment_id
+            WHERE t.workflow_activity_id = (
+                SELECT MAX(t2.workflow_activity_id)
+                FROM activity_line t2
+                WHERE t2.assignment_id = t.assignment_id
                   AND t2.work_order_id = t.work_order_id
               )
               AND UPPER(t.status) = 'STARTED'
-              AND a.technician_code = ?
-            ORDER BY t.work_order_timesheet_id DESC
+              AND t.technician_code = ?
+            ORDER BY t.workflow_activity_id DESC
             LIMIT 1
             `,
             [currentTechCode],
@@ -393,17 +527,42 @@ export const getCurrentStartedTimesheetWoAndAssignment = (assignmentId, workOrde
                 resolve(null);
               }
             },
-            (_, err2) => {
+            (err2) => {
               reject(err2);
               return false;
             }
           );
         },
-        (_, err1) => {
+        (err1) => {
           reject(err1);
           return false;
         }
       );
+    }, (error) => {
+      reject(error);
     });
   });
+};
+
+export const getUsersActiveWo = async () => {
+  try {
+    const response = await fetch(
+      Environment.middleWareUrl + `/Maintenance/User/Clock`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch userwo');
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
 };
