@@ -3,22 +3,12 @@ import {
   View,
   Text,
   Pressable,
-  StyleSheet,
   FlatList,
   Keyboard,
   ActivityIndicator,
-  Modal,
 } from 'react-native';
 import Colors from '../../../utils/Colors';
-import {
-  FlexProps,
-  FontWeight,
-  FontsValues,
-  FontsFamily,
-  paddingValues,
-  increaseFontSize,
-  SearchDimensions,
-} from '../../../utils/Values';
+import {SearchDimensions} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Search from './Search';
 import Loader from '../../../utils/Loader';
@@ -38,14 +28,7 @@ import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/cons
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import GlobalSearchFilterModal from './GlobalSearchFilterModal';
 import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
-import ArrowIcon from '../../../assets/Images/arrow.svg';
-import FilterIcon from '../../../assets/Images/Filter.svg';
-import WorkOrdersIcon from '../../../assets/Images/Workorders.svg';
-import ContactsIcon from '../../../assets/Images/Contacts.svg';
-import CustomersIcon from '../../../assets/Images/Persons.svg';
-import EquipmentIcon from '../../../assets/Images/equipment.svg';
 import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
-import DownloadIcon from '../../../assets/Images/download.svg';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
@@ -65,84 +48,17 @@ import {
   ProcessTechDataApi,
   processWoAttachmentApi,
 } from '../../../services/WorkOrderService';
-
-const SECTIONS = [
-  {key: 'workOrders', label: 'Work Orders', Icon: WorkOrdersIcon},
-  {key: 'contacts', label: 'Contacts', Icon: ContactsIcon},
-  {key: 'customers', label: 'Customers', Icon: CustomersIcon},
-  {key: 'equipment', label: 'Equipment', Icon: EquipmentIcon},
-];
-
-const DB_TABLE = {
-  workOrders: 'work_order',
-  customers: 'customer',
-  equipment: 'equipment',
-  contacts: 'contact',
-};
-
-// Column to query/store against in the local sqlite tables.
-const DB_ID_FIELD = {
-  workOrders: 'interface_number',
-  customers: 'interface_number',
-  equipment: 'interface_number',
-  contacts: 'contact_id',
-};
-
-// Field on the API search result that holds the id/interface number value.
-// For work orders the API returns the interface number under "work_order_id".
-// Equipment search results don't include "equipment_id" at all, only
-// "interface_number" — the local equipment table's own equipment_id is a
-// separate, server-assigned column that this search payload has no value for.
-const API_ID_FIELD = {
-  workOrders: 'work_order_id',
-  customers: 'interface_number',
-  equipment: 'interface_number',
-  contacts: 'contact_id',
-};
-
-const PAGE_SIZE = 20;
-const SEARCH_DEBOUNCE_DELAY = 1200;
-
-const HighlightText = React.memo(({text, highlight, style, highlightStyle}) => {
-  if (!highlight || !text) return <Text style={style}>{text}</Text>;
-  const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = text.split(new RegExp(`(${escaped})`, 'gi'));
-  return (
-    <Text style={style}>
-      {parts.map((part, i) =>
-        part.toLowerCase() === highlight.toLowerCase() ? (
-          <Text key={i} style={highlightStyle ?? styles.highlight}>
-            {part}
-          </Text>
-        ) : (
-          part
-        ),
-      )}
-    </Text>
-  );
-});
-
-const GlobalSearchHeader = React.memo(({navigation, onFilterPress, isFilterActive, onLayout}) => {
-  const {fontSize} = useFontSize();
-  return (
-    <View style={styles.headerWrapper} onLayout={onLayout}>
-      <View style={styles.headerRow}>
-        <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
-          <ArrowIcon width={26} height={26} />
-        </Pressable>
-        <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
-        <Pressable onPress={onFilterPress} style={styles.filterButton} hitSlop={8}>
-          <FilterIcon
-            width={22}
-            height={22}
-            color={isFilterActive ? Colors.blue7 : Colors.black3}
-          />
-        </Pressable>
-      </View>
-      <View style={styles.divider} />
-    </View>
-  );
-});
+import {
+  SECTIONS,
+  DB_TABLE,
+  DB_ID_FIELD,
+  API_ID_FIELD,
+  PAGE_SIZE,
+  SEARCH_DEBOUNCE_DELAY,
+} from './GlobalSearchConstants';
+import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+import GlobalSearchHeader from './GlobalSearchHeader';
+import GlobalSearchResultItem from './GlobalSearchResultItem';
 
 const GlobalSearch = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -162,7 +78,6 @@ const GlobalSearch = ({navigation}) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  const [woDataFetch, setWoDataFetch] = useState(false);
   const isConnected = useIsConnected();
   const searchDebounceRef = useRef(null);
   const loadingMoreRef = useRef(false);
@@ -402,7 +317,7 @@ const GlobalSearch = ({navigation}) => {
         assignments.find(a => String(a.technician_code) === String(Tech_Id)) ??
         assignments[0];
 
-      setWoDataFetch(true);
+      setDownloadingKeys(prev => new Set(prev).add(item._key));
       try {
         let workOrderObjects = null;
         for (const assignment of assignments) {
@@ -460,7 +375,11 @@ const GlobalSearch = ({navigation}) => {
       } catch (error) {
         console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
       } finally {
-        setWoDataFetch(false);
+        setDownloadingKeys(prev => {
+          const next = new Set(prev);
+          next.delete(item._key);
+          return next;
+        });
       }
     },
     [isConnected, Tech_Id, loggedInSponsor, addAssignmentWithDetails, navigation],
@@ -718,115 +637,63 @@ const GlobalSearch = ({navigation}) => {
     [handleRecentSearchTap],
   );
 
+  const handleDownloadPress = useCallback(
+    item => {
+      if (item._type === 'workOrders') {
+        onlineWorkOrderPress(item);
+        return;
+      }
+      handleDownload(item);
+    },
+    [onlineWorkOrderPress, handleDownload],
+  );
+
   const renderItem = useCallback(
     ({item}) => {
       if (item._type === 'section_header') {
-        return (
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionLabel}>{item.label}</Text>
-            <Text style={styles.sectionCount}>{item.count} results</Text>
-          </View>
-        );
-      }
-
-      const section = SECTIONS.find(s => s.key === item._type);
-      const ItemIcon = section?.Icon;
-      let title = '';
-      const lines = [];
-      if (item._type === 'workOrders') {
-        title = item.name;
-        if (item.description) lines.push(item.description);
-        if (item.status) lines.push(`Status: ${item.status}`);
-        if (item.address) lines.push(item.address);
-        if(item.work_order_id) lines.push(item.work_order_id)
-      } else if (item._type === 'contacts') {
-    console.log(item,'rhfubgdrffujrd')
-        title = `${item?.first_name ?? ''} ${item?.last_name ?? ''}`.trim();
-        if (item?.telephone || item?.telephone_2) lines.push(item?.telephone || item?.telephone_2);
-        if (item?.email) lines.push(item?.email);
-      } else if (item._type === 'customers') {
-        title = item.name;
-        if (item.address) {
-          const addressParts = [item.address, item.city, item.state, item.country, item.zip_code].filter(Boolean);
-          lines.push(addressParts.join(', '));
-        }
-        if (item.telehone) lines.push(item.telehone);
-        if (item.email) lines.push(item.email);
-      } else if (item._type === 'equipment') {
-        console.log(item,'ygeyfgedyfbegbfu')
-        title = item?.equipment_type;
-        if (item?.manufacturer_code) lines.push(`Manufacturer: ${item?.manufacturer_code}`);
-        if (item?.model_number) lines.push(`Model: ${item?.model_number}`);
-        if (item?.serial_number) lines.push(`SN: ${item?.serial_number}`);
+        return <GlobalSearchResultItem item={item} />;
       }
 
       const apiField = API_ID_FIELD[item._type];
       const isInDb = localIdSets[item._type]?.has(String(item[apiField])) ?? true;
       const isDownloading = downloadingKeys.has(item._key);
 
-      return (
-        <Pressable
-          style={styles.resultRow}
-          disabled={isDownloading}
-          onPress={async () => {
-            if (item._type === 'workOrders') {
-              if (isInDb) {
-                handleNavigate(item);
-              } else {
-                await onlineWorkOrderPress(item);
-              }
-              return;
-            }
-            if (item._type === 'equipment') {
-              if (!isInDb) {
-                await handleDownload(item);
-              }
-              return;
-            }
-            if (item._type === 'contacts') {
-              await handleDownload(item);
-              return;
-            }
-            if (item._type !== 'customers') return;
-            if (isInDb) {
-              handleCustomerNavigate(item);
-              return;
-            }
+      const handlePress = async () => {
+        if (item._type === 'workOrders') {
+          if (isInDb) {
+            handleNavigate(item);
+          } else {
+            await onlineWorkOrderPress(item);
+          }
+          return;
+        }
+        if (item._type === 'equipment') {
+          if (!isInDb) {
             await handleDownload(item);
-          }}>
-          <View style={styles.resultContent}>
-            <View style={styles.resultTitleRow}>
-              {ItemIcon && <ItemIcon width={20} height={20} />}
-              <HighlightText
-                style={styles.resultTitle}
-                text={title}
-                highlight={highlightQuery}
-              />
-            </View>
-            {lines.map((line, i) => (
-              <HighlightText
-                key={i}
-                style={styles.resultDetail}
-                text={line}
-                highlight={highlightQuery}
-              />
-            ))}
-          </View>
-          {item._type !== 'contacts' && !isInDb && (
-            isDownloading ? (
-              <View style={styles.downloadBtn}>
-                <ActivityIndicator size="small" color={Colors.black3} />
-              </View>
-            ) : (
-              <Pressable
-                style={styles.downloadBtn}
-                onPress={() => handleDownload(item)}
-                hitSlop={8}>
-                <DownloadIcon width={22} height={22} color={Colors.blue7} />
-              </Pressable>
-            )
-          )}
-        </Pressable>
+          }
+          return;
+        }
+        if (item._type === 'contacts') {
+          await handleDownload(item);
+          return;
+        }
+        if (item._type !== 'customers') return;
+        if (isInDb) {
+          handleCustomerNavigate(item);
+          return;
+        }
+        await handleDownload(item);
+      };
+
+      return (
+        <GlobalSearchResultItem
+          item={item}
+          highlightQuery={highlightQuery}
+          isInDb={isInDb}
+          isDownloading={isDownloading}
+          onPress={handlePress}
+          onDownloadPress={() => handleDownloadPress(item)}
+        />
       );
     },
     [
@@ -834,6 +701,7 @@ const GlobalSearch = ({navigation}) => {
       localIdSets,
       downloadingKeys,
       handleDownload,
+      handleDownloadPress,
       handleNavigate,
       onlineWorkOrderPress,
       handleCustomerNavigate,
@@ -933,217 +801,9 @@ const GlobalSearch = ({navigation}) => {
         handleMessageModal={handleDownloadSuccessConfirm}
         closeModal={handleCloseDownloadModal}
       />
-
-      {woDataFetch && (
-        <Modal
-          visible={woDataFetch}
-          transparent
-          backdropColor="rgba(0,0,0,0.2)"
-          style={styles.fetchModalRoot}>
-          <View style={styles.fetchModalOverlay}>
-            <View style={styles.fetchModalBox}>
-              <ActivityIndicator size="large" color={Colors.blue7} />
-              <Text style={styles.fetchModalText}>Please wait... fetching Data</Text>
-            </View>
-          </View>
-        </Modal>
-      )}
     </View>
   );
 };
 
 export default GlobalSearch;
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  headerWrapper: {
-    backgroundColor: Colors.white,
-  },
-  headerRow: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: paddingValues.PADDING_10,
-    paddingVertical: 10,
-  },
-  backButton: {
-    width: 44,
-  },
-  headerTitle: fontSize => ({
-    flex: 1,
-    textAlign: 'center',
-    color: Colors.black3,
-    fontSize: increaseFontSize(FontsValues.SEMILARGE, fontSize),
-    fontWeight: FontWeight.BOLD,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-  }),
-  filterButton: {
-    width: 44,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  divider: {
-    height: 2,
-    width: '100%',
-    backgroundColor: Colors.blue7,
-  },
-  searchCenter: {
-    paddingTop: 12,
-  },
-  emptyIllustration: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  searchTop: {
-    paddingTop: 12,
-  },
-  searchInput: {
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    height: 42,
-    lineHeight: 20,
-    paddingVertical: 0,
-  },
-  recentSection: {
-    paddingTop: 12,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
-  },
-  recentTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    paddingHorizontal: paddingValues.PADDING_10,
-    marginBottom: 8,
-  },
-  recentChipRow: {
-    paddingHorizontal: paddingValues.PADDING_10,
-    gap: 8,
-  },
-  loadMoreIndicator: {
-    marginVertical: 16,
-  },
-  recentChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: Colors.blue7,
-    backgroundColor: Colors.white,
-  },
-  recentChipText: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.blue7,
-  },
-  scrollView: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  resultsContainer: {
-    paddingBottom: 20,
-    paddingTop: 4,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingTop: 4,
-    paddingBottom: 2,
-    backgroundColor: Colors.white,
-    marginTop: 0,
-  },
-  sectionHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  sectionLabel: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    fontSize: FontsValues.SEMIMEDIUM,
-    textDecorationLine:'underline'
-  },
-  sectionCount: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray3,
-    fontSize: FontsValues.SEMISMALL,
-  },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 14,
-    marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: Colors.white,
-    borderWidth: 2,
-    borderColor: Colors.gray5,
-    shadowColor: Colors.black3,
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-  },
-  resultContent: {
-    flex: 1,
-  },
-  downloadBtn: {
-    paddingLeft: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  resultTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 2,
-  },
-  resultTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black3,
-    fontSize: FontsValues.SMALL,
-  },
-  resultDetail: {
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.gray3,
-    fontSize: FontsValues.SMALL,
-    marginTop: 2,
-  },
-  emptyMsg: {
-    textAlign: 'center',
-    color: Colors.searchColor,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-  },
-  highlight: {
-    backgroundColor: '#FFE066',
-    color: Colors.black3,
-  },
-  fetchModalRoot: {
-    flex: 1,
-  },
-  fetchModalOverlay: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.4)',
-  },
-  fetchModalBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.white,
-    width: 260,
-    paddingVertical: 24,
-    borderRadius: 8,
-  },
-  fetchModalText: {
-    marginTop: 12,
-    fontFamily: FontsFamily.SOFIAPROREGULAR,
-    color: Colors.black3,
-  },
-});
