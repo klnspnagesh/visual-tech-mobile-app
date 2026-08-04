@@ -59,6 +59,7 @@ import {
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
+import GlobalSearchContactModal from './GlobalSearchContactModal';
 
 const GlobalSearch = ({navigation}) => {
   const {fontSize} = useFontSize();
@@ -74,6 +75,9 @@ const GlobalSearch = ({navigation}) => {
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
   const [downloadedItem, setDownloadedItem] = useState(null);
+  const [contactModalVisible, setContactModalVisible] = useState(false);
+  const [contactModalData, setContactModalData] = useState(null);
+  const [contactModalLoading, setContactModalLoading] = useState(false);
   const [highlightQuery, setHighlightQuery] = useState('');
   const [pageNumber, setPageNumber] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -523,11 +527,32 @@ const GlobalSearch = ({navigation}) => {
     const getResp = await getContactDataOnSearch(item.interface_number);
     if (getResp?.data && getResp?.success) {
       const {transaction_id, interface_number, ...contactRow} = getResp.data;
-      const insert_body = {
-        objects: [contactRow],
-        tableName: 'contact',
-      };
-      await insertOrReplaceBulkObjects(insert_body);
+      await insertOrReplaceBulkObjects({objects: [contactRow], tableName: 'contact'});
+    }
+  }, []);
+
+  const handleContactCardPress = useCallback(async item => {
+    setContactModalVisible(true);
+    setContactModalLoading(true);
+    setContactModalData(null);
+    try {
+      await postContactGlobalSearch(item.interface_number);
+      const getResp = await getContactDataOnSearch(item.interface_number);
+      if (getResp?.data && getResp?.success) {
+        setContactModalData(getResp.data);
+        const {transaction_id, interface_number, ...contactRow} = getResp.data;
+        await insertOrReplaceBulkObjects({objects: [contactRow], tableName: 'contact'});
+        const apiField = API_ID_FIELD['contacts'];
+        setLocalIdSets(prev => {
+          const set = new Set(prev['contacts'] ?? []);
+          set.add(String(item[apiField]));
+          return {...prev, contacts: set};
+        });
+      }
+    } catch (error) {
+      console.error('[GlobalSearch] handleContactCardPress failed:', error);
+    } finally {
+      setContactModalLoading(false);
     }
   }, []);
 
@@ -674,7 +699,7 @@ const GlobalSearch = ({navigation}) => {
           return;
         }
         if (item._type === 'contacts') {
-          await handleDownload(item);
+          handleContactCardPress(item);
           return;
         }
         if (item._type !== 'customers') return;
@@ -705,6 +730,7 @@ const GlobalSearch = ({navigation}) => {
       handleNavigate,
       onlineWorkOrderPress,
       handleCustomerNavigate,
+      handleContactCardPress,
     ],
   );
 
@@ -800,6 +826,13 @@ const GlobalSearch = ({navigation}) => {
         secondaryResponseButton="No"
         handleMessageModal={handleDownloadSuccessConfirm}
         closeModal={handleCloseDownloadModal}
+      />
+
+      <GlobalSearchContactModal
+        visible={contactModalVisible}
+        onClose={() => setContactModalVisible(false)}
+        loading={contactModalLoading}
+        contactData={contactModalData}
       />
     </View>
   );
