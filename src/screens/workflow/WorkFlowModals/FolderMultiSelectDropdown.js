@@ -4,6 +4,7 @@ import {
   Alert,
   Keyboard,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -21,7 +22,7 @@ import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
 import Search from '../../workorder/search/Search';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import { workflows_test_ids } from '../../../utils/AutomationTestId';
-import NetInfo from '@react-native-community/netinfo';
+import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 
@@ -137,6 +138,8 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   const [allItems, setAllItems] = useState([]);
   const [collapsedFolders, setCollapsedFolders] = useState(new Set());
   const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const isConnected = useIsConnected();
   const [additionOrder, setAdditionOrder] = useState([]);
   const [modifiedItems, setModifiedItems] = useState(new Set());
   const [workflowIsOnWorkOrderModalVisible, setWorkflowIsOnWorkOrderModalVisible] = useState(false);
@@ -160,7 +163,6 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }, []);
 
   const fetchFolders = useCallback(async () => {
-    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     setIsLoading(true);
     if(isConnected) {
       getWorkFlowFoldersAsync()
@@ -172,7 +174,24 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
       setAllItems(offlineData || []);
       setIsLoading(false)
     }
-  }, []);
+  }, [isConnected]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      if (isConnected) {
+        const data = await getWorkFlowFoldersAsync();
+        setAllItems(Array.isArray(data) ? data : []);
+      } else {
+        const offlineData = await getWorkflowFolderData();
+        setAllItems(offlineData || []);
+      }
+    } catch {
+      setAllItems([]);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [isConnected]);
 
   const effectiveMaxListH = useMemo(() => {
     const dropdownTopY = wrapperPageY + searchBarHeight + scale(4);
@@ -455,6 +474,9 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
                 extraData={itemCounts}
+                refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} />
+                }
                 ListEmptyComponent={
                   <View style={styles.emptyContainer}>
                     <Text style={styles.emptyText}>No folders or files found.</Text>

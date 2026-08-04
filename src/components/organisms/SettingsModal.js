@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,11 @@ import {
 import { VERSION } from '@env';
 import {
   ENTERPASSCODE,
+  LABORTIMESHEET,
   RESET_PASSWORD,
+  STATUS_MAP,
+  TOP_TABS_NAVIGATION,
+  notesTagsTypes,
   settingsTechName,
   Varaitions,
 } from '../../utils/constants';
@@ -45,12 +49,22 @@ import {WorkOrderUseContext} from '../../screens/workorder/workorder/createWo/Cr
 import {getTransactions} from '../../services/DbInteractor';
 import {localdbAllCustomers} from '../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import LunchIcon from '../../assets/Images/LunchOutline.svg';
+import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { isForceOffline, setForceOffline } from '../../utils/DevOfflineMode';
+import Toast from '../../utils/Toast';
+import { getUsersActiveWo, getActivityLines, clockInOut } from '../../services/StatusChangeService';
+import useIsConnected from '../atoms/useIsConnected';
+import { getTechWoRefreshAync } from '../../services/TechnicianService';
+
+
 
 const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -68,6 +82,12 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
   const {handleSyncInProgress, handleSyncComplete} = workOrderState;
   const { handlePinVerification,handleIsFromPinManager,userDetails} =
     state;
+  const [activeWo, setActiveWo] = useState({});
+  const [activeWoLoading, setActiveWoLoading] = useState(false);
+  const [clockText, setClockText] = useState('');
+  const [clockActionLoading, setClockActionLoading] = useState(false);
+  const isConnected = useIsConnected();
+
 
   const orientation = HandleModeChange();
 
@@ -95,6 +115,53 @@ const SettingsModal = ({ModalVisible, handleModal, navigation}) => {
      handleModal();
     navigation.navigate(Strings.REPORTABUG);
   };
+
+  const [isClockedIn, setIsClockedIn] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    if (isClockedIn) {
+      timerRef.current = setInterval(() => setElapsedSeconds(s => s + 1), 1000);
+    } else {
+      clearInterval(timerRef.current);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [isClockedIn]);
+
+  const showToast = msg => {
+    setToastMessage(msg);
+    setToastVisible(true);
+    setTimeout(() => setToastVisible(false), 2500);
+  };
+
+  const formatTime = secs => {
+    const m = Math.floor(secs / 60).toString().padStart(2, '0');
+    const s = (secs % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const formatTimeHHMM = isoString => {
+    if (!isoString) return '';
+    const match = isoString.match(/T(\d{2}):(\d{2})/);
+    if (!match) return '';
+    const hours = parseInt(match[1], 10);
+    const h = hours % 12 || 12;
+    const m = match[2];
+    const ampm = hours < 12 ? 'AM' : 'PM';
+    return `${h}:${m} ${ampm}`;
+  };
+
+  const handleClockIn = () => {
+    setElapsedSeconds(0);
+    setIsClockedIn(true);
+    showToast('Clock started');
+  };
+
+
+
 
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -141,17 +208,100 @@ handleIsFromPinManager(true)
     }, 0);
   };
 
+  const handleSyncToThirdParty = async () => {
+    try {
+     const res = await getTechWoRefreshAync();
+     console.log(res,'Testttt')
+    } catch (error) {
+      console.error('Sync to GE failed:', error);
+    }
+  };
+
   const handleOpenTextManagerModal = () => {
   setTextManagerModal(true);
 };
 
   useEffect(() => {
     getTransData();
-  }, [ModalVisible]);
+    if (ModalVisible && isConnected) {
+      fetchActiveWo();
+      fetchClockText();
+    }
+  }, [ModalVisible, isConnected]);
+
+  const fetchActiveWo = async () => {
+    setActiveWoLoading(true);
+    try {
+      const res = await getUsersActiveWo();
+      console.log(res, 'resres')
+      setActiveWo(res?.data || {});
+    } catch (err) {
+      console.error('fetchActiveWo error:', err);
+      setActiveWo({});
+    } finally {
+      setActiveWoLoading(false);
+    }
+  };
+
+  const fetchClockText = async () => {
+    try {
+      const res = await getActivityLines();
+      setClockText(res?.Clock || '');
+    } catch (err) {
+      console.error('fetchClockText error:', err);
+    }
+  };
+
+  const handleClockInOutPress = async () => {
+    if (clockActionLoading) return;
+    setClockActionLoading(true);
+    try {
+      await clockInOut(clockText);
+      // showToast('Clock Out time has been recorded.');
+      await Promise.all([fetchActiveWo(), fetchClockText()]);
+    } catch (err) {
+      console.error('Clock out error:', err);
+      // showToast('Failed to clock out.');
+    } finally {
+      setClockActionLoading(false);
+    }
+  };
+
 
   const getTransData = async () => {
     const data = await getTransactions();
     setTransData(data);
+  };
+
+  const handleLunchIconPress = async () => {
+    if (!activeWo?.interface_number) return;
+    try {
+      const navWoData = await fetchDetails(
+        activeWo?.work_order_id,
+        activeWo?.customer_id,
+        activeWo?.interface_number,
+        activeWo?.status || '',
+        activeWo?.assignment_id,
+        notesTagsTypes.work_order,
+      );
+      handleModal();
+      navigation.navigate(TOP_TABS_NAVIGATION, {
+        sono: navWoData?.id,
+        interfacenumber: navWoData?.interfacenumber,
+        custNo: navWoData?.Customer?.id,
+        customerName: navWoData?.Customer?.name,
+        customerDesc: navWoData?.Customer?.description || '',
+        cookies: '',
+        attachment: navWoData?.attachments,
+        woObject: navWoData,
+        woName: navWoData?.name || '',
+        screen: Strings.WORKFLOW,
+        assignmentId: navWoData?.assignmentId,
+      });
+      useWorkflowUIStore.getState().setPendingStatusTrigger(STATUS_MAP.Lunch);
+    } catch (err) {
+      console.error('Error navigating to workflow for lunch:', err);
+    }
   };
 
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -203,11 +353,115 @@ handleIsFromPinManager(true)
               </Text>
             </View>
           )}
+          {/* TIME LOG & CLOCK IN */}
+          <View style={styles.timeLogRow}>
+            {activeWoLoading ? (
+                <ActivityIndicator size="small" />
+              ) : activeWo?.interface_number ? (
+                <Pressable
+                  style={styles.activeWorkOrderRow}
+                >
+                  <View style={{ flexDirection: 'column' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: moderateScale(6) }}>
+                      <View style={styles.greenDot} />
+                      <CustomText
+                        txtStyle={styles.innerTextView(fontSize)}
+                        text={Strings.ACTIVEWORKORDER}
+                      />
+                    </View>
+                    <CustomText
+                      txtStyle={styles.innerWOView(fontSize)}
+                      text={`WO-${activeWo.interface_number}`}
+                    />
+                  </View>
+                </Pressable>
+              ) : null}
+
+                
+                {clockText && (
+                  <Pressable
+                    style={styles.clockInPill}
+                    disabled={clockActionLoading}
+                    onPress={handleClockInOutPress}
+                  >
+                    <View style={styles.clockInPillTopRow}>
+                      <Text style={styles.clockInPillText(fontSize)}>{clockText}</Text>
+                      {clockActionLoading ? (
+                        <ActivityIndicator size="small" color={Colors.black3} />
+                      ) : (
+                        <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
+                      )}
+                    </View>
+                    {clockText === 'Clock Out' && (
+                      <Text style={styles.clockInPillTimeText(fontSize)}>
+                        {formatTimeHHMM(activeWo?.clock_In_start_time)}
+                      </Text>
+                    )}
+                  </Pressable>
+                )}
+                
+
+               {activeWo?.interface_number && (
+              <Pressable
+                style={styles.lunchIcon}
+                onPress={handleLunchIconPress}
+              >
+                <LunchIcon width={20} height={20} />
+              </Pressable>
+               )}
+
+            {/* <Pressable
+              style={styles.timeLogBtn}
+              onPress={() => {
+                handleModal();
+                navigation.navigate(LABORTIMESHEET,{
+                  sono: 0
+                });
+              }}
+              >
+              <CustomText
+                txtStyle={styles.timeLogBtnText(fontSize)}
+                text="Time Log"
+              />
+            </Pressable> */}
+            {/* {isClockedIn ? (
+              <>
+                <Pressable style={styles.timeLogBtn} onPress={handleClockOut}>
+                  <CustomText
+                    txtStyle={styles.timeLogBtnText(fontSize)}
+                    text="Clock Out"
+                  />
+                  <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
+                  <CustomText
+                    txtStyle={styles.timeLogBtnText(fontSize)}
+                    text={formatTime(elapsedSeconds)}
+                  />
+                </Pressable>
+                <Pressable
+                  style={styles.timeLogBtn}
+                  onPress={() => {
+                    handleModal();
+                    navigation.navigate(LABORTIMESHEET);
+                  }}>
+                  <Icon name="calendar-outline" size={moderateScale(16)} color={Colors.black3} />
+                </Pressable>
+              </>
+            ) : (
+              <Pressable style={styles.timeLogBtn} onPress={handleClockIn}>
+                <CustomText
+                  txtStyle={styles.timeLogBtnText(fontSize)}
+                  text="Clock In"
+                />
+                <Icon name="time-outline" size={moderateScale(16)} color={Colors.black3} />
+              </Pressable>
+            )} */}
+          </View>
+
               <ScrollView
                 contentContainerStyle={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
-                bounces={false}                    // 🔥 stops overscroll bounce in iOS
-                alwaysBounceVertical={false}      // 🔥 prevents bounce even when content is smaller
+                bounces={false}
+                alwaysBounceVertical={false}
               >
           {/* OPTIONS */}
           <Pressable
@@ -224,6 +478,20 @@ handleIsFromPinManager(true)
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
                 text={Strings.CHANGEPSWD}
+              />
+            </View>
+          </Pressable>
+
+           <Pressable  onPress={() => {
+                handleModal();
+                navigation.navigate(LABORTIMESHEET,{
+                  sono: 0
+                });
+              }}>
+            <View style={styles.firstView}>
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text={Strings.TIMELOG}
               />
             </View>
           </Pressable>
@@ -267,38 +535,39 @@ handleIsFromPinManager(true)
           </Pressable>
 
           {/* Sync Offline */}
-          {workOrderState.transactionProcess === false ? (
-            <Pressable
-              onPress={() => {
-                handleSyncOfflineTransactionsButtonClick();
-                handleSyncInProgress();
-              }}
-            >
-              <View
-                style={[
-                  styles.firstView,
-                  transData.length > 0
-                    ? {backgroundColor: '#ffcccb'}
-                    : {backgroundColor: '#ffffff'},
-                ]}
+          <View style={styles.syncRow}>
+            {workOrderState.transactionProcess === false ? (
+              <Pressable
+                style={styles.syncBtn(transData.length > 0 ? '#ffcccb' : '#ffffff')}
+                onPress={() => {
+                  handleSyncOfflineTransactionsButtonClick();
+                  handleSyncInProgress();
+                }}
               >
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
-                  text="Sync Offline Transactions"
+                  text="Sync Offline"
                 />
-              </View>
-            </Pressable>
-          ) : (
-            <Pressable disabled>
-              <View style={styles.firstView}>
+              </Pressable>
+            ) : (
+              <Pressable disabled style={styles.syncBtn('#ffffff')}>
                 <CustomText
                   txtStyle={styles.innerTextView(fontSize)}
-                  text="Sync Offline in Progression"
+                  text="Sync in Progression"
                 />
-                <ActivityIndicator size="small" style={{marginLeft: 10}} />
-              </View>
+                <ActivityIndicator size="small" style={{marginLeft: 6}} />
+              </Pressable>
+            )}
+            <Pressable
+              style={styles.syncBtn('#ffffff')}
+              onPress={handleSyncToThirdParty}
+            >
+              <CustomText
+                txtStyle={styles.innerTextView(fontSize)}
+                text="Sync 3rd Party"
+              />
             </Pressable>
-          )}
+          </View>
 
           <Pressable
             testID={reusable_component_test_ids.logout_button}
@@ -341,6 +610,8 @@ handleIsFromPinManager(true)
       </View>
     </View>
   </TouchableWithoutFeedback>
+
+  <Toast visible={toastVisible} message={toastMessage} />
 
   {/* MODALS */}
   <TextManagerModal
@@ -437,6 +708,14 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black3,
   }),
+    innerWOView: fontSize => ({
+    letterSpacing: LettersSpacing.EMSMALLWide,
+  fontSize:increaseFontSize(FontsValues.SMALLSEMI,fontSize),
+  marginLeft:20,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+    textDecorationLine:'underline'
+  }),
   versionView: {
     alignItems: 'flex-end',
     marginTop: moderateScale(10),
@@ -448,4 +727,96 @@ const styles = StyleSheet.create({
     left: scale(20),
     right: scale(20),
   },
+  timeLogRow: {
+    flexDirection: 'row',
+    gap: moderateScale(8),
+    marginBottom: moderateScale(8),
+    width: '100%',
+  },
+  timeLogBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: scale(12),
+    padding: scale(6),
+    borderRadius: moderateScale(6),
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    gap: moderateScale(4),
+  },
+  timeLogBtnText: fontSize => ({
+    letterSpacing: LettersSpacing.EMSMALLWide,
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black3,
+  }),
+  activeWorkOrderRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  clockInPill: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(6),
+    paddingHorizontal: moderateScale(8),
+    paddingVertical: moderateScale(6),
+    backgroundColor: Colors.white,
+  },
+  clockInPillTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: moderateScale(6),
+  },
+
+  lunchIcon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    gap: moderateScale(6),
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: moderateScale(6),
+    paddingHorizontal: moderateScale(12),
+    paddingVertical: moderateScale(6),
+    backgroundColor: Colors.white,
+  },
+  clockInPillText: (fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black3,
+  }),
+  clockInPillTimeText: (fontSize) => ({
+    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: '#585A5B',
+    marginTop: moderateScale(2),
+  }),
+  greenDot: {
+    width: moderateScale(8),
+    height: moderateScale(8),
+    borderRadius: moderateScale(4),
+    backgroundColor: '#22C55E',
+  },
+  syncRow: {
+    flexDirection: 'row',
+    gap: moderateScale(6),
+    marginTop: moderateScale(4),
+  },
+  syncBtn: bgColor => ({
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: scale(6),
+    borderRadius: moderateScale(6),
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    backgroundColor: bgColor,
+  }),
 });

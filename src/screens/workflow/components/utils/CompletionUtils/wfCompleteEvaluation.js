@@ -299,6 +299,8 @@ if (isIncomplete(specificStep.step_complete)) {
     // If workflow was marked complete (1), flip it to 0 immediately.
     if (existingWfComplete === 1) {
       await updateWorkflow(workflowId, { workflow_complete: 0 });
+      const uuidNo = await generateUuiduuidv4();
+      workflowCompelteUpdate(workflowId, 0, uuidNo);
       await workflowCmpltStatus(workflowId, 0);
     }
 
@@ -401,6 +403,8 @@ if (isIncomplete(specificStep.step_complete)) {
   // If all steps are complete and workflow is currently 0, upgrade to 1.
   if (allStepsComplete && existingWfComplete === 0) {
     await updateWorkflow(workflowId, { workflow_complete: 1 });
+    const uuidNo = await generateUuiduuidv4();
+    workflowCompelteUpdate(workflowId, 0, uuidNo);
     await workflowCmpltStatus(workflowId, 1);
 
     // If this workflow is a child automation of some step, re-evaluate that step.

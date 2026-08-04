@@ -47,7 +47,9 @@ import {
   PARTSSCREEN,
   LABORSCREEN,
   LABORTIMESHEET,
+  EDITLABORTIMESHEET,
 } from '../utils/constants';
+import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
 import TopCustTabsNavigation from './TopCustTabsNavigation';
 import DynamicHeader from '../components/molecules/DynamicHeader';
@@ -198,6 +200,13 @@ const HomepageStack = () => (
       component={LaborTimeSheet}
       options={{
          headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={EDITLABORTIMESHEET}
+      component={EditLabourTimeScreen}
+      options={{
+        headerShown: false,
       }}
     />
     <Stack.Screen

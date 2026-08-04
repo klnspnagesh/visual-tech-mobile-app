@@ -1,0 +1,188 @@
+import React, { memo, useCallback } from "react";
+import { View, Text, Pressable, RefreshControl } from "react-native";
+import { FlashList } from "@shopify/flash-list";
+
+import { labor_test_ids } from "../../utils/AutomationTestId";
+import Colors from "../../utils/Colors";
+import { getStyles } from "./LaborTimeSheetStyles";
+import { formatTo12Hour, calcDuration } from "./LaborTimeSheetShared";
+import { useFontSize } from "../../components/FontSizeContext";
+
+/* =======================================================
+    ROW COMPONENT — flat list row
+======================================================= */
+const Row = memo(
+  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
+    const { fontSize, iconSize } = useFontSize();
+    const styles = getStyles(fontSize, iconSize);
+    const duration = calcDuration(item?.start_time, item?.end_time);
+    const displayDuration = duration ? duration.slice(0, 5) : duration;
+    const canEditTotal = !isLocked && !!item?.start_time;
+    const isClockEntry = /clock/i.test(item?.status || '');
+    const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
+    const workflowStatus = isWorkflowEntry
+      ? (item?.start_time && item?.end_time
+          ? "Done"
+          : item?.start_time
+          ? "Started"
+          : "")
+      : "";
+    const displayStatus = item?.status || workflowStatus;
+
+    return (
+    <View style={styles.row}>
+      {/* Line 1: WO number - name (full width, single line) */}
+      {!inCard && !isClockEntry && (
+        <Text style={styles.woText} numberOfLines={1} ellipsizeMode="tail">
+          {[
+            (item?.work_order_interface_number || item?.work_order_id)
+              ? `#${item?.work_order_interface_number || item?.work_order_id}`
+              : null,
+            item?.work_order_name,
+            isWorkflowEntry && item?.workflow_name ? item.workflow_name : null,
+          ].filter(Boolean).join(" - ")}
+        </Text>
+      )}
+
+      {/* Line 2: status | start | end | total */}
+      <View style={styles.rowLine2}>
+        {!hideActivity && (
+          <View style={styles.colActivity(orientation)}>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Text style={styles.activityText}>{displayStatus}</Text>
+            </View>
+          </View>
+        )}
+
+        <Pressable
+          testID={labor_test_ids.labor_time_sheet_start_time}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
+          onPress={() => onEdit(item, "START")}
+          disabled={!item?.start_time}
+          style={[styles.timeCol, flagged && styles.timeColFlagged]}
+        >
+          {item?.start_time ? (
+            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.start_time)}</Text>
+          ) : (
+            <Text style={styles.timeText} numberOfLines={1}>---</Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          testID={labor_test_ids.labor_time_sheet_end_time}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
+          onPress={() => onEdit(item, "END")}
+          disabled={!item?.end_time}
+          style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
+        >
+          {item?.end_time ? (
+            <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.end_time)}</Text>
+          ) : (
+            <Text style={styles.timeText} numberOfLines={1}>---</Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          style={[styles.totalCol, canEditTotal && styles.totalColEditable, {pointerEvents: (duration && !isTotalTimeEditable) ? 'auto' : 'none'}]}
+          onPress={() => canEditTotal && onEdit(item, "TOTAL")}
+          disabled={!canEditTotal}
+        >
+          <Text style={styles.totalColText} numberOfLines={1}>
+            {displayDuration ?? "---"}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+    );
+  },
+  (prev, next) =>
+    prev.item === next.item &&
+    prev.orientation === next.orientation &&
+    prev.inCard === next.inCard &&
+    prev.hideActivity === next.hideActivity &&
+    prev.flagged === next.flagged &&
+    prev.isLocked === next.isLocked &&
+    prev.isTotalTimeEditable === next.isTotalTimeEditable
+);
+
+/* =======================================================
+    LABOR TYPE TIME — flat FlashList view
+======================================================= */
+function LaborTypeTime({
+  sortedData,
+  onEdit,
+  orientation,
+  flaggedIds,
+  isLocked,
+  isTotalTimeEditable,
+  refreshing,
+  onRefresh,
+  scrollEnabled = true,
+  showHeader = true,
+  showCard = true,
+}) {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
+  const renderItem = useCallback(
+    ({ item }) => (
+      <Row
+        item={item}
+        onEdit={onEdit}
+        orientation={orientation}
+        flagged={flaggedIds.has(item?.workflow_activity_id)}
+        isLocked={isLocked}
+        isTotalTimeEditable={isTotalTimeEditable}
+      />
+    ),
+    [onEdit, orientation, flaggedIds, isLocked, isTotalTimeEditable]
+  );
+
+  return (
+    <>
+      {showHeader && sortedData.length > 0 && (
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
+            <Text style={styles.headerText}>Wo # / Name / Status  </Text>
+          </View>
+          {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
+          <View style={{ width: 82, alignItems: "center" }}>
+            <Text style={styles.headerText}>Start</Text>
+          </View>
+          <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
+            <Text style={styles.headerText}>End</Text>
+          </View>
+          <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>
+            <Text style={styles.headerText}>Total</Text>
+          </View>
+        </View>
+      )}
+      <View style={[showCard && styles.card, scrollEnabled && { flex: 1 }]}>
+        <FlashList
+          data={sortedData}
+          keyExtractor={(item, index) =>
+            `${item?.work_order_timesheet_id ?? index}-${index}`
+          }
+          renderItem={renderItem}
+          estimatedItemSize={40}
+          refreshControl={
+            scrollEnabled
+              ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} tintColor={Colors.blue7} />
+              : undefined
+          }
+          ListEmptyComponent={
+            <View style={styles.emptyView}>
+              <Text style={styles.emptyText}>No data found</Text>
+            </View>
+          }
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: scrollEnabled ? 80 : 0 }}
+          scrollEnabled={scrollEnabled}
+        />
+      </View>
+    </>
+  );
+}
+
+export default memo(LaborTypeTime);

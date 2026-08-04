@@ -1221,6 +1221,7 @@ const handleChangeText = (value, item) => {
   };
 
   const ValidationsFun = async () => {
+  try {
     setSpinnerSave(true);
     disableBackButton(navigation)
     let Errormsg = 0;
@@ -1596,6 +1597,8 @@ scrollToOriginal();
         enableBackButton(navigation)
         Alert.alert('not success');
       }
+    }
+    } catch (err) {
     }
   };
 

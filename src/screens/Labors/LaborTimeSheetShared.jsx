@@ -1,0 +1,91 @@
+import React, { memo } from "react";
+import { View, Text, Pressable } from "react-native";
+import moment from "moment";
+
+import EditIcon from "../../assets/Images/EditPencil.svg";
+import { getStyles } from "./LaborTimeSheetStyles";
+import { useFontSize } from "../../components/FontSizeContext";
+import { FontsValues, increaseFontSize } from "../../utils/Values";
+
+/* ── pure utility ── */
+export const formatTo12Hour = (isoString) => {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  let hours = date.getUTCHours();
+  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+  const ampm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${ampm}`;
+};
+
+export const calcDuration = (start, end) => {
+  if (!start || !end) return null;
+  const s = moment(start);
+  const e = moment(end);
+  if (!s.isValid() || !e.isValid()) return null;
+  let diffSeconds = e.diff(s, "seconds");
+  if (diffSeconds < 0) diffSeconds += 24 * 60 * 60;
+  if (diffSeconds < 0) return null;
+  const h = Math.floor(diffSeconds / 3600);
+  const m = Math.floor((diffSeconds % 3600) / 60);
+  const sec = diffSeconds % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+};
+
+/* =======================================================
+    TIME ENTRY ROW — one status line inside an expanded workflow
+    (shared by LaborTypeWO and LaborTypeActivity)
+======================================================= */
+export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
+  const { fontSize, iconSize } = useFontSize();
+  const styles = getStyles(fontSize, iconSize);
+
+  const status = item?.status || "";
+  const isWorkflowEntry = !item?.status && item?.work_order_workflow_id;
+  const workflowStatus = isWorkflowEntry
+    ? (item?.start_time && item?.end_time
+      ? "Done"
+      : item?.start_time
+        ? "Started"
+        : "")
+    : "";
+    const displayStatus = item?.status || workflowStatus;
+  const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
+  const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
+
+  const canEditStart = status === "Started" || status === "Completed";
+  const canEditEnd = status === "Completed";
+
+  return (
+    <View style={styles.timeEntryRow}>
+      {/* Status */}
+      <View style={{ flex: 1.2, flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize), color: "#333", fontWeight: "700" }}>{displayStatus}</Text>
+      </View>
+
+      {/* Start */}
+      <View style={styles.entryTimeCol}>
+        {startTime ? (
+          <Pressable onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
+            {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
+            <Text style={styles.entryTime}>{startTime}</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.entryTimeDash}>---</Text>
+        )}
+      </View>
+
+      {/* End */}
+      <View style={styles.entryTimeCol}>
+        {endTime ? (
+          <Pressable onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
+            {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
+            <Text style={styles.entryTime}>{endTime}</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.entryTimeDash}>---</Text>
+        )}
+      </View>
+    </View>
+  );
+});

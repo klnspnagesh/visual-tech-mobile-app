@@ -34,6 +34,7 @@ import {
   APIMETHODS,
   CONTENT_TYPE,
   ACCEPT,
+  TERMINAL_ASSIGNMENT_STATUSES,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -67,7 +68,7 @@ import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import DataSyncModal from '../organisms/DataSyncModal';
-import useLabourStore from '../TopDetailLabour/LabourStore';
+import useLabourStore, { useIsLabourHalted } from '../TopDetailLabour/LabourStore';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import Environment from '../../config/Environment';
 import { shallow, useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
@@ -100,8 +101,8 @@ const DynamicHeader = ({
     (state) => state.workOrdersById[assignmentId]?.status,
     shallow
   );
-  const labourStatus = useLabourStore(state => state.labourStatus);
-    const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
+  const laburStatusHalt = useIsLabourHalted();
+
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
   const statusData = useLabourStore(state => state.statusData);
@@ -660,6 +661,19 @@ const navigateToCustomerScreen = () => {
     }
   };
 
+const pruneAssignmentIfTerminal = () => {
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
+
+  if (assignmentFilterMode === 'all') return;
+
+  Object.keys(workOrdersById).forEach(id => {
+    const assignStatus = workOrdersById[id]?.assignStatus;
+    if (assignStatus && TERMINAL_ASSIGNMENT_STATUSES.includes(String(assignStatus).toUpperCase())) {
+      removeAssignmentById(id);
+    }
+  });
+};
+
 const backNavigationHandler = () => {
   const hasChange = Object.values(RegistrycartCounter || {}).some(
     item => item?.isChange === true
@@ -669,6 +683,7 @@ const backNavigationHandler = () => {
     pendingNavRef.current = () => navigation.dispatch(StackActions.popToTop());
     setMessageModalVisible(true);
   } else {
+    pruneAssignmentIfTerminal();
     navigation.dispatch(StackActions.popToTop());
   }
 };
@@ -683,6 +698,7 @@ const closeSyncErrorModal = () => {
   const handleDiscard = () => {
     setMessageModalVisible(false);
     RegistryHandleBulkDataCartCounter({ type: 'RESET_CART' });
+    pruneAssignmentIfTerminal();
     if (pendingNavRef.current) {
       pendingNavRef.current();
       pendingNavRef.current = null;
@@ -765,7 +781,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? 'none' : 'auto'}>
+        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
         {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}

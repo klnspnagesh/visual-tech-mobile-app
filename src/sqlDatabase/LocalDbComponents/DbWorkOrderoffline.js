@@ -1057,7 +1057,7 @@ export async function fetchDetails(
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
       assignStatus: assignmentStatus ||'',
-      status: getStatusDataObj?.status || '',
+      status: isTaskLunch ? assignmentStatus : getStatusDataObj?.status || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
@@ -1067,7 +1067,7 @@ export async function fetchDetails(
       assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       Customer: {
-        id: woDetailsObj?.customer_id || '',
+        id: woDetailsObj?.customer_id || customers?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',
@@ -1166,7 +1166,7 @@ export const getClosestOpenAssignmentByTechnician = async (
           ON wo.work_order_id = a.work_order_id
         WHERE a.technician_code = ?
           AND a.sponsor_id = ?
-          AND UPPER(a.status) = 'OPEN'
+          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
           AND a.scheduled IS NOT NULL
           AND a.scheduled_time IS NOT NULL
         ORDER BY time_diff ASC
@@ -1207,7 +1207,7 @@ export const getOpenAssignDataViaWoid = async (workOrderId) => {
           ON wo.work_order_id = a.work_order_id
         WHERE a.work_order_id = ?
           AND a.sponsor_id = ?
-          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')
+          AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE', 'LUNCH')
         ORDER BY
           a.scheduled DESC,
           a.scheduled_time DESC

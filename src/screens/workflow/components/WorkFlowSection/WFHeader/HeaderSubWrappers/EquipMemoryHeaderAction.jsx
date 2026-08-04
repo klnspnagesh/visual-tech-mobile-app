@@ -16,7 +16,7 @@ import { fetchAssignmentStatusFromdb } from '../../../../../../services/StatusCh
 import WorkFlowTimer from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WorkFlowTimer';
 import { UseAppContext } from '../../../../../AppContextLogin/LoginAppContext';
 import useLabourStore from '../../../../../../components/TopDetailLabour/LabourStore';
-import { handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
+import { getAssignmentStatus, handleTimerClickEvent } from '../../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
 import { useLoginDetailsStore } from '../../../../../../store/globalStore';
 import { moderateScale, scale } from '../../../../../../utils/Responsive';
 import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
@@ -41,17 +41,8 @@ const EquipMemoryHeaderAction = ({
     const { subscribedPackages } = UseAppContext();
     const iconSizeValue = increaseIconSize(24, iconSize);
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
-    const setassignmentStatus = useLabourStore(state => state.setAssignmentStatus);
 
 
-    const getAssignmentStatus = useCallback(async () => {
-        try {
-            const dbStatus = await fetchAssignmentStatusFromdb(sono, assignmentId);
-            setassignmentStatus(dbStatus);
-        } catch (error) {
-            console.error("Error fetching assignment status:", error);
-        }
-    }, [sono, assignmentId]);
 
 
     
@@ -59,8 +50,6 @@ const EquipMemoryHeaderAction = ({
     const handleClick = useCallback(async (woWorkflowId) => {
      handleTimerClickEvent({workflowId: woWorkflowId, sono, assignmentId});
     }, [ assignmentStatus]);
-
-
 
 
     useEffect(() => {
