@@ -602,9 +602,7 @@ const GlobalSearch = ({navigation}) => {
   const downloadContactToLocalDb = useCallback(async item => {
     await postContactGlobalSearch(item.interface_number);
     const getResp = await getContactDataOnSearch(item.interface_number);
-    if (getResp?.data) {
-      // transaction_id and interface_number aren't columns on the local
-      // contact table — inserting them makes SQLite reject the statement.
+    if (getResp?.data && getResp?.success) {
       const {transaction_id, interface_number, ...contactRow} = getResp.data;
       const insert_body = {
         objects: [contactRow],
