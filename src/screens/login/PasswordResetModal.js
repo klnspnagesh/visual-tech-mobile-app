@@ -16,6 +16,7 @@ import { FontsFamily } from '../../utils/Values';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { clockInOut } from '../../services/StatusChangeService';
+import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
   const state = UseAppContext();
@@ -23,6 +24,7 @@ const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
     handleIsFromPinManager, handlePinVerification} = state;
   const handleLogout = async () => {
     try { await clockInOut('Clock Out'); } catch (err) {}
+    setPendingClockOut(true);
     await clearAsyncStorageExceptMode();
     await clearAllTableData();
     closeModal();

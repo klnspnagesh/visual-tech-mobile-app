@@ -39,6 +39,7 @@ import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clockInOut } from '../../services/StatusChangeService';
+import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 
 const ResetPassword = ({ navigation, route }) => {
   const state = UseAppContext();
@@ -319,6 +320,7 @@ const isWeakPassword = (password) => {
 
   const handleLogout = async () => {
     try { await clockInOut('Clock Out'); } catch (err) {}
+    setPendingClockOut(true);
     await clearAsyncStorageExceptMode();
     await clearAllTableData();
     await handlePinVerification(false);
