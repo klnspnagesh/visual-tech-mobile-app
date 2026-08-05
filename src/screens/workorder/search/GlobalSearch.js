@@ -62,6 +62,34 @@ import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
 
+const explodeWorkOrderAssignments = (item, recordIndex) => {
+  let assignments = [];
+  try {
+    assignments =
+      typeof item.assignments === 'string'
+        ? JSON.parse(item.assignments)
+        : item.assignments ?? [];
+  } catch (error) {
+    assignments = [];
+  }
+  if (!Array.isArray(assignments) || assignments.length === 0) {
+    return [
+      {
+        ...item,
+        assignments: [],
+        _type: 'workOrders',
+        _key: `workOrders${recordIndex}`,
+      },
+    ];
+  }
+  return assignments.map((assignment, assignmentIndex) => ({
+    ...item,
+    assignments: [assignment],
+    _type: 'workOrders',
+    _key: `workOrders${recordIndex}-${assignment?.assignment_id ?? assignmentIndex}`,
+  }));
+};
+
 const GlobalSearch = ({navigation}) => {
   const {fontSize} = useFontSize();
   const [search, setSearch] = useState('');
@@ -182,7 +210,6 @@ const GlobalSearch = ({navigation}) => {
           pageSize: String(PAGE_SIZE),
         };
         const res = await GlobalSearchAsync(payload);
-        console.log(res,'yfgrdytftfkyufgkyufu')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
@@ -214,7 +241,7 @@ const GlobalSearch = ({navigation}) => {
       setSearch(text);
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-      if (text.length >= 3) {
+      if (text.length >= 2) {
         searchDebounceRef.current = setTimeout(() => {
           performSearch(text);
           // Debounce-settled searches count as a "search" for recent-search
@@ -275,46 +302,62 @@ const GlobalSearch = ({navigation}) => {
   const handleNavigate = useCallback(
     async item => {
       if (item._type !== 'workOrders') return;
-      const workOrderId = String(item.work_order_id);
       const workorderPreferences = useAuthStore.getState().preferences.work_order;
-      const {assignmentId, customerName, custNo} = await new Promise(resolve => {
+      const assignment = Array.isArray(item.assignments) ? item.assignments[0] : null;
+      const woRow = await new Promise(resolve => {
         db.transaction(tx => {
           tx.executeSql(
-            `SELECT a.assignment_id, c.name AS customer_name, wo.customer_id
-             FROM work_order wo
-             LEFT JOIN assignment a ON a.work_order_id = wo.work_order_id
-             LEFT JOIN customer c ON c.customer_id = wo.customer_id
-             WHERE wo.interface_number = ? LIMIT 1`,
-            [workOrderId],
-            (_tx, res) => {
-              if (res.rows.length) {
-                const row = res.rows.item(0);
-                resolve({
-                  assignmentId: row.assignment_id ?? null,
-                  customerName: row.customer_name ?? '',
-                  custNo: row.customer_id ?? null,
-                });
-              } else {
-                resolve({assignmentId: null, customerName: '', custNo: null});
-              }
-            },
-            () => resolve({assignmentId: null, customerName: '', custNo: null}),
+            'SELECT * FROM work_order WHERE interface_number = ? LIMIT 1',
+            [item.work_order_id],
+            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+            () => resolve(null),
           );
         });
       });
-      navigation.navigate(TOP_TABS_NAVIGATION, {
-        sono: item.work_order_id,
-        interfacenumber: item.interface_number,
-        woName: item.name || '',
-        customerName,
-        custNo,
-        woObject: item,
+
+      const assignmentRow = assignment?.assignment_id
+        ? await new Promise(resolve => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
+              [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+              (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+              () => resolve(null),
+            );
+          });
+        })
+        : null;
+
+      const navWoData = await fetchDetails(
+        woRow?.work_order_id ?? item.work_order_id,
+        woRow?.customer_id ?? item.customer_id,
+        woRow?.interface_number ?? item.work_order_id,
+        '',
+        assignmentRow?.assignment_id ?? assignment?.assignment_id,
+        null,
+      );
+
+      await addAssignmentWithDetails(navWoData);
+
+      const navParams = {
+        sono: woRow?.work_order_id ?? item.work_order_id,
+        interfacenumber: woRow?.interface_number ?? item.work_order_id,
+        custNo: navWoData?.Customer?.id || woRow?.customer_id || item.customer_id,
+        customerName: navWoData?.Customer?.name || '',
+        // customerDesc: navWoData?.description || item.description || '',
+        woName: navWoData?.name || '',
+        woObject: navWoData,
         screen: Strings.DETAILS,
-        assignmentId,
+        assignmentId: MathTruncStringHandler(
+          assignmentRow?.assignment_id ?? assignment?.assignment_id,
+        ),
         workorderPreferences,
-      });
+        from_screen: 'GlobalSearch',
+      };
+      // return
+      navigation.navigate(TOP_TABS_NAVIGATION, navParams);
     },
-    [navigation],
+    [navigation, addAssignmentWithDetails],
   );
 
   const onlineWorkOrderPress = useCallback(
@@ -375,7 +418,7 @@ const GlobalSearch = ({navigation}) => {
           const workorderPreferences = useAuthStore.getState().preferences.work_order;
           const navWoData = await fetchDetails(
             workOrderObjects[0]?.work_order_id,
-            item.customer_id,
+            workOrderObjects[0]?.customer_id,
             workOrderObjects[0]?.interface_number,
             '',
             primaryAssignment.assignment_id,
@@ -386,12 +429,15 @@ const GlobalSearch = ({navigation}) => {
           const navParams = {
             sono: workOrderObjects[0]?.work_order_id,
             interfacenumber: workOrderObjects[0]?.interface_number,
-            custNo: item.customer_id,
-            customerName: item.name || '',
-            customerDesc: item.description || '',
+            custNo: navWoData?.Customer?.id || item.customer_id,
+            customerName: navWoData?.Customer?.name || '',
+            // customerDesc: navWoData?.description || item.description || '',
+            woName: navWoData?.name || '',
+            woObject: navWoData,
             screen: Strings.WODETAIL,
             assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
             workorderPreferences,
+            from_screen: 'GlobalSearch',
           };
           setPendingDownloadResult({
             type: 'workOrders',
@@ -542,6 +588,7 @@ const GlobalSearch = ({navigation}) => {
           equipObj: equipmentRow,
           editable: false,
           interfacenumber: equipmentRow.interface_number,
+          screen: Strings.EQUIPMENT_INFO,
           from_screen: 'GlobalSearch',
         },
       });
@@ -630,8 +677,12 @@ const GlobalSearch = ({navigation}) => {
   const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
+    // Cancel the pending debounce timer so it doesn't fire performSearch and
+    // addToSearchHistory again a moment later, duplicating this entry.
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    performSearch(term);
     addToSearchHistory(term);
-  }, [search, addToSearchHistory]);
+  }, [search, performSearch, addToSearchHistory]);
 
   const handleRecentSearchTap = useCallback(
     term => {
@@ -658,16 +709,20 @@ const GlobalSearch = ({navigation}) => {
       const records = searchResults[key];
       if (!records?.length) continue;
       if (!activeFilters.includes(key)) continue;
+
+      const rows =
+        key === 'workOrders'
+          ? records.flatMap((item, i) => explodeWorkOrderAssignments(item, i))
+          : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
+
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
         label,
-        count: records.length,
+        count: rows.length,
       });
-      records.forEach((item, i) => {
-        results.push({...item, _type: key, _key: `${key}${i}`});
-      });
+      results.push(...rows);
     }
     return results;
   }, [searchResults, activeFilters]);
