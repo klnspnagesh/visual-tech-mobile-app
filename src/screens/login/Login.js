@@ -60,7 +60,7 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
-import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -232,14 +232,12 @@ const Login = ({ navigation }) => {
       const res = await workorderListAsync();
       if (!res?.data) throw new Error('workorderListAsync returned no data');
 
-      await new Promise(resolve => {
-        InteractionManager.runAfterInteractions(async () => {
-          try {
-             insertOrReplaceBulkObjects(res.data);
-          } catch (err) {
-          }
-          resolve();
-        });
+      // Navigation is held on this write, so it goes in ahead of the background
+      // sync (workflows, PDFs, note types) that login kicked off without
+      // awaiting. The work order screen hydrates its store straight from these
+      // tables, so an early navigation shows an empty list.
+      await insertOrReplaceBulkObjects(res.data, {
+        priority: WritePriority.HIGH,
       });
 
       const woTable = Array.isArray(res.data)

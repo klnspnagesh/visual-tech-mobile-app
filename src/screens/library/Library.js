@@ -179,7 +179,8 @@ const Library = ({ route, navigation }) => {
  
   const mediaAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);
-    return filterAttachmentsByType(validAttachments, "media");
+    const filtered = filterAttachmentsByType(validAttachments, "media");
+    return filtered.filter(item => item?.file_type?.toLowerCase() !== 'signature');
   }, [workorderAttachments]);
   const documentAttachments = useMemo(() => {
     const validAttachments = workorderAttachments?.filter(item => item != null && Object.keys(item).length > 0);

@@ -120,8 +120,9 @@ const CustLibrary = ({ route, navigation }) => {
            ON (CAST(a.id AS INTEGER) = al.attachment_id OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT))
            AND al.reference_id   = ?
            AND al.reference_type = ?
-         WHERE al.attachment_id IS NOT NULL
-            OR (a.reference_id = ? AND a.reference_type = ?)
+         WHERE (al.attachment_id IS NOT NULL
+            OR (a.reference_id = ? AND a.reference_type = ?))
+         AND a.file_type NOT LIKE 'signature%'
          GROUP BY a.id
          ORDER BY a.created_date ASC`,
         [route?.params?.custItem, notesTagsTypes.customer,
@@ -187,6 +188,12 @@ const CustLibrary = ({ route, navigation }) => {
       newStatus => {
         setGalleryAttachments(prevState => {
           if (!newStatus) return prevState;
+
+          // Filter out signature attachments
+          if (newStatus?.file_type?.toLowerCase?.() === 'signature') {
+            return prevState;
+          }
+
           // Remove optimistic placeholder when upload fails
           if (newStatus._remove && newStatus.local_id) {
             return prevState.filter(item =>
@@ -249,7 +256,7 @@ const CustLibrary = ({ route, navigation }) => {
   }, [getCustomerAttachments, route, ContextData.attachmentTableUpdate]);
 
 
-  const handleImageIndex = useCallback(activeIndex => {
+  const handleImageIndex = useCallback((activeIndex) => {
     setImageindex(activeIndex);
     const currentAttachment = galleryAttachments[activeIndex];
     const isImageOrVideo =
@@ -288,8 +295,7 @@ const CustLibrary = ({ route, navigation }) => {
       return (
         t?.includes("image/") ||
         t?.includes("video/") ||
-        t?.includes("audio/") ||
-        t?.includes("signature")
+        t?.includes("audio/")
       );
     });
     if (updatedMedia.length === 0) {
@@ -391,19 +397,27 @@ const CustLibrary = ({ route, navigation }) => {
       ];
     };
 
-    return [
-      ...buildSection("media", Strings.GALLERY, mediaAttachments, GalleryExpanded, galleryViewMode),
-      ...buildSection("doc", Strings.DOCUMENTS, documentAttachments, dExpanded, docsViewMode),
-    ];
-  }, [
-    mediaAttachments,
-    documentAttachments,
-    GalleryExpanded,
-    dExpanded,
-    galleryViewMode,
-    docsViewMode,
-    GRID_COLUMNS,
-  ]);
+  return [
+    ...buildSection(
+      "media",
+      Strings.GALLERY,
+      mediaAttachments,
+      GalleryExpanded
+    ),
+
+    ...buildSection(
+      "doc",
+      Strings.DOCUMENTS,
+      documentAttachments,
+      dExpanded
+    ),
+  ];
+}, [
+  mediaAttachments,
+  documentAttachments,
+  GalleryExpanded,
+  dExpanded,
+]);
 
   const stickyHeaderIndices = useMemo(() =>
     listData.reduce((acc, item, index) => {
