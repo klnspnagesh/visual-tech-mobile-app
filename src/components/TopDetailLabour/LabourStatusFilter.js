@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
+  fetchIsManualFromLabourDb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
@@ -238,11 +239,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
         const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+
         if (areAllWfComplete || isLunchTask) {
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
+            is_manual:  isManual || null,
             starttime: isLunchTask ? null : rounded,
             stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
@@ -326,9 +330,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
         const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
+          is_manual:  isManual || null,
           starttime: rounded,
           stoptime: null,
           reference_id: Number(sono),
@@ -397,12 +403,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }, { setAssign: true });
       }
 
+      const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
       // Default
       return doStatusChange(
         {
           workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
           LunchStatus: isLunchTask ? "Lunch" : null,
+          is_manual:  isLunchTask ? isManual || null : null,
           starttime: rounded,
           stoptime: null,
           reference_id: isLunchTask ? interface_number : sono,

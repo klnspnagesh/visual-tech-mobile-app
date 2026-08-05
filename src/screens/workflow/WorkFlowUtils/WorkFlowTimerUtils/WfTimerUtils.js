@@ -1,11 +1,11 @@
 import useLabourStore from "../../../../components/TopDetailLabour/LabourStore";
-import { fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
+import { fetchIsManualFromLabourDb, fetchAssignmentStatusFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../services/StatusChangeService";
 import { generateUUID } from "../../../../services/uuidOperations";
 import { upsertTimeSheet } from "../../../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import { getRoundedHHMM, notesTagsTypes } from "../../../../utils/constants";
 import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 
-export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) => {
+export const handleTimerClickEvent = async ({workflowId, sono, assignmentId, is_manual}) => {
 
   const {workflowsById, updateWorkflow} = useWorkflowDataStore.getState();
   const isWfStarted = workflowsById[workflowId]?.is_started_workflow;
@@ -55,6 +55,7 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
     //   );
     // }
 
+    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
     // Second API call: transition to link
     const linkApiBody = {
       workorder_id: sono,
@@ -62,6 +63,7 @@ export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) =>
       ...(assignStatus !== 'STARTED' && { status: 'Started' }),
       LunchStatus: "",
       DepartStatus: "",
+      is_manual:  isManual || is_manual || false,
       starttime: roundTime,
       stoptime: null,
       reference_id: workflowId,
