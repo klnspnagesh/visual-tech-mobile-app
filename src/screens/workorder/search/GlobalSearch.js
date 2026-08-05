@@ -62,6 +62,34 @@ import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
 
+const explodeWorkOrderAssignments = (item, recordIndex) => {
+  let assignments = [];
+  try {
+    assignments =
+      typeof item.assignments === 'string'
+        ? JSON.parse(item.assignments)
+        : item.assignments ?? [];
+  } catch (error) {
+    assignments = [];
+  }
+  if (!Array.isArray(assignments) || assignments.length === 0) {
+    return [
+      {
+        ...item,
+        assignments: [],
+        _type: 'workOrders',
+        _key: `workOrders${recordIndex}`,
+      },
+    ];
+  }
+  return assignments.map((assignment, assignmentIndex) => ({
+    ...item,
+    assignments: [assignment],
+    _type: 'workOrders',
+    _key: `workOrders${recordIndex}-${assignment?.assignment_id ?? assignmentIndex}`,
+  }));
+};
+
 const GlobalSearch = ({navigation}) => {
   const {fontSize} = useFontSize();
   const [search, setSearch] = useState('');
@@ -182,7 +210,6 @@ const GlobalSearch = ({navigation}) => {
           pageSize: String(PAGE_SIZE),
         };
         const res = await GlobalSearchAsync(payload);
-        console.log(res,'yfgrdytftfkyufgkyufu')
         const data = res ?? null;
         setSearchResults(data);
         setHighlightQuery(text);
@@ -214,7 +241,7 @@ const GlobalSearch = ({navigation}) => {
       setSearch(text);
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
 
-      if (text.length >= 3) {
+      if (text.length >= 2) {
         searchDebounceRef.current = setTimeout(() => {
           performSearch(text);
           // Debounce-settled searches count as a "search" for recent-search
@@ -308,10 +335,12 @@ const GlobalSearch = ({navigation}) => {
         woName: item.name || '',
         customerName,
         custNo,
+        customerDesc: item.description || '',
         woObject: item,
         screen: Strings.DETAILS,
         assignmentId,
         workorderPreferences,
+        from_screen: 'GlobalSearch',
       });
     },
     [navigation],
@@ -375,7 +404,7 @@ const GlobalSearch = ({navigation}) => {
           const workorderPreferences = useAuthStore.getState().preferences.work_order;
           const navWoData = await fetchDetails(
             workOrderObjects[0]?.work_order_id,
-            item.customer_id,
+            workOrderObjects[0]?.customer_id,
             workOrderObjects[0]?.interface_number,
             '',
             primaryAssignment.assignment_id,
@@ -386,12 +415,15 @@ const GlobalSearch = ({navigation}) => {
           const navParams = {
             sono: workOrderObjects[0]?.work_order_id,
             interfacenumber: workOrderObjects[0]?.interface_number,
-            custNo: item.customer_id,
-            customerName: item.name || '',
-            customerDesc: item.description || '',
+            custNo: navWoData?.Customer?.id || item.customer_id,
+            customerName: navWoData?.Customer?.name || '',
+            // customerDesc: navWoData?.description || item.description || '',
+            woName: navWoData?.name || '',
+            woObject: navWoData,
             screen: Strings.WODETAIL,
             assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
             workorderPreferences,
+            from_screen: 'GlobalSearch',
           };
           setPendingDownloadResult({
             type: 'workOrders',
@@ -542,6 +574,7 @@ const GlobalSearch = ({navigation}) => {
           equipObj: equipmentRow,
           editable: false,
           interfacenumber: equipmentRow.interface_number,
+          screen: Strings.EQUIPMENT_INFO,
           from_screen: 'GlobalSearch',
         },
       });
@@ -630,8 +663,12 @@ const GlobalSearch = ({navigation}) => {
   const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
+    // Cancel the pending debounce timer so it doesn't fire performSearch and
+    // addToSearchHistory again a moment later, duplicating this entry.
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    performSearch(term);
     addToSearchHistory(term);
-  }, [search, addToSearchHistory]);
+  }, [search, performSearch, addToSearchHistory]);
 
   const handleRecentSearchTap = useCallback(
     term => {
@@ -658,16 +695,20 @@ const GlobalSearch = ({navigation}) => {
       const records = searchResults[key];
       if (!records?.length) continue;
       if (!activeFilters.includes(key)) continue;
+
+      const rows =
+        key === 'workOrders'
+          ? records.flatMap((item, i) => explodeWorkOrderAssignments(item, i))
+          : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
+
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
         _sectionKey: key,
         label,
-        count: records.length,
+        count: rows.length,
       });
-      records.forEach((item, i) => {
-        results.push({...item, _type: key, _key: `${key}${i}`});
-      });
+      results.push(...rows);
     }
     return results;
   }, [searchResults, activeFilters]);
