@@ -236,7 +236,8 @@ const SectionHeaderMainRow = ({
             handleTimerClickEvent({
                 workflowId: work_order_workflow_id,
                 sono,
-                assignmentId
+                assignmentId,
+                is_manual: true
             });
             }
 
