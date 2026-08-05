@@ -325,7 +325,7 @@ const EquipmentWorkFlows = ({
           keyExtractor={item => item?.interface_number?.toString()}
           contentContainerStyle={{flexGrow: 1, marginTop: 5}}
           ListHeaderComponent={
-            workflowsFilter?.length > 1 ? (
+            workflowsFilter?.length > 5 ? (
               <Search
                 onChangeText={text => searchFilterFunction(text)}
                 placeholder={Strings.SEARCH}
