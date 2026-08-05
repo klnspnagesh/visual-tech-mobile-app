@@ -937,11 +937,7 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
   await createWorkflowEquipFun(woWorkflowId, selectedEquipment, sono, assignmentId);
 };
 
-export const getWorkordersByEquipment = async (
-  value,
-  pageNo = 1,
-  pageSize = 100,
-) => {
+export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10,}) => {
   try {
 
     const apiObj = {
