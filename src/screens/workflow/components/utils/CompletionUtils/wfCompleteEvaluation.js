@@ -11,6 +11,7 @@ import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStor
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
+import { fetchIsManualFromLabourDb } from "../../../../../services/StatusChangeService";
 
 const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
 const updateStep = useWorkflowDataStore.getState().updateStep;
@@ -404,15 +405,56 @@ if (isIncomplete(specificStep.step_complete)) {
   if (allStepsComplete && existingWfComplete === 0) {
     await updateWorkflow(workflowId, { workflow_complete: 1 });
     const uuidNo = await generateUuiduuidv4();
-    workflowCompelteUpdate(workflowId, 0, uuidNo);
+    workflowCompelteUpdate(workflowId, 1, uuidNo);
     await workflowCmpltStatus(workflowId, 1);
 
     // If this workflow is a child automation of some step, re-evaluate that step.
     // e.g. WorkflowtestActivity completes → re-check "step auto"'s parent conditions.
-    const { stepsById: freshStepsById } = useWorkflowDataStore.getState();
+    const { stepsById: freshStepsById, workflowsById } = useWorkflowDataStore.getState();
     const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
     if (autoParentStepForWf) {
       await evaluateAutoStepCompletion(autoParentStepForWf, sono, assignmentId);
+
+      // This is a nested workflow. Start the parent workflow to keep user in the same workflow context.
+      const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
+      const parentWorkflow = workflowsById[parentWorkflowId];
+
+      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete)) {
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+        // Start the parent workflow so user stays in the same workflow
+        await handleTimerClickEvent({
+          workflowId: parentWorkflowId,
+          sono,
+          assignmentId,
+          is_manual: isManual,
+        });
+      }
+      return;
+    }
+
+    // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
+    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    if (!isManual) {
+      // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
+      const workflows = Object.values(workflowsById);
+      const sortedWorkflows = workflows.sort((a, b) => {
+        const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
+        const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;
+        return aLine - bLine;
+      });
+
+      // Find the first incomplete workflow
+      const nextWorkflow = sortedWorkflows.find(wf => !isComplete(wf.workflow_complete));
+
+      if (nextWorkflow) {
+        // Start the first incomplete workflow
+        await handleTimerClickEvent({
+          workflowId: nextWorkflow.work_order_workflow_id,
+          sono,
+          assignmentId,
+          is_manual: isManual,
+        });
+      }
     }
   }
 };
