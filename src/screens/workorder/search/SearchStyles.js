@@ -15,10 +15,9 @@ export const SearchStyles = StyleSheet.create({
     borderBottomColor: Colors.shadowColor,
   }),
   searchInput: {
-    // paddingLeft: 10,
-    paddingEnd: 35,
+    flex: 1,
+    paddingEnd: 8,
     color: Colors.searchColor,
     fontFamily: FontsFamily.SOFIAPROBOLD,
-    width: '97%',
   },
 });

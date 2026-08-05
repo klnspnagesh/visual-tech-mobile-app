@@ -575,7 +575,7 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
     TechDate: formattedDate,
     CallingType: 'TechCall',
     SponsorId: Sponsor,
-    WoNo: Number(workOrderNum),
+    WoNo: workOrderNum,
   };
   try {
 

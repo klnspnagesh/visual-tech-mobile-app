@@ -1,0 +1,33 @@
+import React from 'react';
+import {View, Text, Pressable} from 'react-native';
+import Colors from '../../../utils/Colors';
+import {useFontSize} from '../../../components/FontSizeContext';
+import ArrowIcon from '../../../assets/Images/arrow.svg';
+import FilterIcon from '../../../assets/Images/Filter.svg';
+import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+
+const GlobalSearchHeader = React.memo(
+  ({navigation, onFilterPress, isFilterActive, onLayout}) => {
+    const {fontSize} = useFontSize();
+    return (
+      <View style={styles.headerWrapper} onLayout={onLayout}>
+        <View style={styles.headerRow}>
+          <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
+            <ArrowIcon width={26} height={26} />
+          </Pressable>
+          <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
+          <Pressable onPress={onFilterPress} style={styles.filterButton} hitSlop={8}>
+            <FilterIcon
+              width={22}
+              height={22}
+              color={isFilterActive ? Colors.blue7 : Colors.black3}
+            />
+          </Pressable>
+        </View>
+        <View style={styles.divider} />
+      </View>
+    );
+  },
+);
+
+export default GlobalSearchHeader;
