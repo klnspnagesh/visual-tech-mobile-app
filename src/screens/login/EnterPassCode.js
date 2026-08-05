@@ -46,6 +46,7 @@ import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
+import { clockInOut } from '../../services/StatusChangeService';
 
 const EnterPassCode = ({ navigation }) => {
   const {
@@ -115,6 +116,7 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const handleLogout = async () => {
+    try { await clockInOut('Clock Out'); } catch (err) {}
     await clearAllTableData();
     await clearAsyncStorageExceptMode();
     handleResetAppContext();

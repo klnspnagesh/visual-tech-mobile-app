@@ -39,3 +39,10 @@ export const API_ID_FIELD = {
 
 export const PAGE_SIZE = 20;
 export const SEARCH_DEBOUNCE_DELAY = 1200;
+
+// Singular, lowercase label used in the "downloaded — navigate?" confirm modal.
+export const DOWNLOAD_SUCCESS_LABEL = {
+  customers: 'customer',
+  workOrders: 'work order',
+  equipment: 'equipment',
+};

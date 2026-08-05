@@ -15,7 +15,7 @@ import EquipmentIcon from '../../../assets/Images/equipment.svg';
 
 const FILTER_OPTIONS = [
   {label: 'All', value: 'all', Icon: ListIcon},
-  {label: 'Work Orders', value: 'workOrderSchedule', Icon: ClipboardIcon},
+  {label: 'Work Orders', value: 'workOrders', Icon: ClipboardIcon},
   {label: 'Customers', value: 'customers', Icon: CustomerIcon},
   {label: 'Contacts', value: 'contacts', Icon: ContactIcon},
   {label: 'Equipment', value: 'equipment', Icon: EquipmentIcon},

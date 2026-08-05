@@ -84,7 +84,7 @@ const GlobalSearchResultItem = React.memo(
         {(item._type === 'contacts' ? isDownloading : !isInDb) &&
           (isDownloading ? (
             <View style={styles.downloadBtn}>
-              <ActivityIndicator size="small" color={Colors.black3} />
+              <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           ) : (
             <Pressable style={styles.downloadBtn} onPress={onDownloadPress} hitSlop={8}>

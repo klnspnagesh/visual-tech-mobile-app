@@ -15,12 +15,14 @@ import {UseAppContext} from '../AppContextLogin/LoginAppContext';
 import { FontsFamily } from '../../utils/Values';
 import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { clockInOut } from '../../services/StatusChangeService';
 
 const PasswordResetModal = ({visible, closeModal, navigation, TechEmail}) => {
   const state = UseAppContext();
   const {handleUsePasswordLoginHide,
     handleIsFromPinManager, handlePinVerification} = state;
   const handleLogout = async () => {
+    try { await clockInOut('Clock Out'); } catch (err) {}
     await clearAsyncStorageExceptMode();
     await clearAllTableData();
     closeModal();

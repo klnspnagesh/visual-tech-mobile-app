@@ -55,6 +55,7 @@ import {
   API_ID_FIELD,
   PAGE_SIZE,
   SEARCH_DEBOUNCE_DELAY,
+  DOWNLOAD_SUCCESS_LABEL,
 } from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
@@ -68,13 +69,18 @@ const GlobalSearch = ({navigation}) => {
   const [loading, setLoading] = useState(false);
   const [searchHistory, setSearchHistory] = useState([]);
   const [showFilter, setShowFilter] = useState(false);
-  const [activeFilters, setActiveFilters] = useState([]);
+  // Defaults to every section selected, so the unfiltered view and the
+  // "All" checkbox being fully checked are the same state — deselecting
+  // down to an empty array then genuinely means "show nothing".
+  const [activeFilters, setActiveFilters] = useState(() => SECTIONS.map(s => s.key));
   const [dropdownTop, setDropdownTop] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
   const [localIdSets, setLocalIdSets] = useState({});
   const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
   const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
-  const [downloadedItem, setDownloadedItem] = useState(null);
+  // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
+  // a download finishes, and only acted on if the user confirms the modal.
+  const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
   const [contactModalVisible, setContactModalVisible] = useState(false);
   const [contactModalData, setContactModalData] = useState(null);
   const [highlightQuery, setHighlightQuery] = useState('');
@@ -154,7 +160,9 @@ const GlobalSearch = ({navigation}) => {
 
   const handleToggleFilter = useCallback(value => {
     if (value === 'all') {
-      setActiveFilters(SECTIONS.map(s => s.key));
+      setActiveFilters(prev =>
+        prev.length === SECTIONS.length ? [] : SECTIONS.map(s => s.key),
+      );
       return;
     }
     setActiveFilters(prev =>
@@ -193,6 +201,14 @@ const GlobalSearch = ({navigation}) => {
     [checkLocalPresence],
   );
 
+  const addToSearchHistory = useCallback(term => {
+    setSearchHistory(prev => {
+      const updated = [...prev, {str: term}];
+      saveSearchHistoryAsync(updated);
+      return updated;
+    });
+  }, []);
+
   const handleSearch = useCallback(
     text => {
       setSearch(text);
@@ -201,6 +217,9 @@ const GlobalSearch = ({navigation}) => {
       if (text.length >= 3) {
         searchDebounceRef.current = setTimeout(() => {
           performSearch(text);
+          // Debounce-settled searches count as a "search" for recent-search
+          // history — pagination via onEndReached deliberately does not.
+          addToSearchHistory(text);
         }, SEARCH_DEBOUNCE_DELAY);
       } else {
         setSearchResults(null);
@@ -210,7 +229,7 @@ const GlobalSearch = ({navigation}) => {
         setHasMore(true);
       }
     },
-    [performSearch],
+    [performSearch, addToSearchHistory],
   );
 
   const loadMoreResults = useCallback(async () => {
@@ -364,7 +383,7 @@ const GlobalSearch = ({navigation}) => {
           );
 
           await addAssignmentWithDetails(navWoData);
-          navigation.navigate(TOP_TABS_NAVIGATION, {
+          const navParams = {
             sono: workOrderObjects[0]?.work_order_id,
             interfacenumber: workOrderObjects[0]?.interface_number,
             custNo: item.customer_id,
@@ -373,7 +392,12 @@ const GlobalSearch = ({navigation}) => {
             screen: Strings.WODETAIL,
             assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
             workorderPreferences,
+          };
+          setPendingDownloadResult({
+            type: 'workOrders',
+            navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
           });
+          setDownloadSuccessModal(true);
         }
       } catch (error) {
         console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
@@ -488,35 +512,39 @@ const GlobalSearch = ({navigation}) => {
     [isConnected, loggedInSponsor],
   );
 
-  const downloadEquipmentToLocalDb = useCallback(
-    async item => {
-      await postEquipmentGlobalSearch(item.interface_number);
-      const getResp = await getEquipmentDataOnSearch(item.interface_number);
-      if (getResp?.data && getResp?.success) {
-        // interface_sub_number isn't a column on the local equipment table —
-        // inserting it makes SQLite reject the whole statement.
-        const {interface_sub_number, ...equipmentRow} = getResp.data;
-        const insert_body = {
-          objects: [equipmentRow],
-          tableName: 'equipment',
-        };
-        await insertOrReplaceBulkObjects(insert_body);
+  const downloadEquipmentToLocalDb = useCallback(async item => {
+    await postEquipmentGlobalSearch(item.interface_number);
+    const getResp = await getEquipmentDataOnSearch(item.interface_number);
+    if (getResp?.data && getResp?.success) {
+      // interface_sub_number isn't a column on the local equipment table —
+      // inserting it makes SQLite reject the whole statement.
+      const {interface_sub_number, ...equipmentRow} = getResp.data;
+      const insert_body = {
+        objects: [equipmentRow],
+        tableName: 'equipment',
+      };
+      await insertOrReplaceBulkObjects(insert_body);
+      return equipmentRow;
+    }
+    return null;
+  }, []);
 
-        const empId = useLoginDetailsStore.getState()?.[Strings.EMPID];
-        SubNavigation({
-          to: Strings.TOP_EQUIP_TABS_NAVIGATION,
-          navigation,
-          params: {
-            equipmentName: equipmentRow.equipment_type,
-            equipmentId: equipmentRow.equipment_id,
-            id: empId,
-            equipObj: equipmentRow,
-            editable: false,
-            interfacenumber: equipmentRow.interface_number,
-            from_screen: 'GlobalSearch',
-          },
-        });
-      }
+  const navigateToEquipment = useCallback(
+    equipmentRow => {
+      const empId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+      SubNavigation({
+        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+        navigation,
+        params: {
+          equipmentName: equipmentRow.equipment_type,
+          equipmentId: equipmentRow.equipment_id,
+          id: empId,
+          equipObj: equipmentRow,
+          editable: false,
+          interfacenumber: equipmentRow.interface_number,
+          from_screen: 'GlobalSearch',
+        },
+      });
     },
     [navigation],
   );
@@ -544,8 +572,20 @@ const GlobalSearch = ({navigation}) => {
       try {
         if (item._type === 'customers') {
           await downloadCustomerToLocalDb(item);
+          setPendingDownloadResult({
+            type: 'customers',
+            navigate: () => handleCustomerNavigate(item),
+          });
+          setDownloadSuccessModal(true);
         } else if (item._type === 'equipment') {
-          await downloadEquipmentToLocalDb(item);
+          const equipmentRow = await downloadEquipmentToLocalDb(item);
+          if (equipmentRow) {
+            setPendingDownloadResult({
+              type: 'equipment',
+              navigate: () => navigateToEquipment(equipmentRow),
+            });
+            setDownloadSuccessModal(true);
+          }
         } else {
           await downloadContactToLocalDb(item);
         }
@@ -555,10 +595,6 @@ const GlobalSearch = ({navigation}) => {
           set.add(String(item[apiField]));
           return {...prev, [item._type]: set};
         });
-        if (item._type === 'customers') {
-          setDownloadedItem(item);
-          setDownloadSuccessModal(true);
-        }
         return true;
       } catch (error) {
         console.error(`[GlobalSearch] ${item._type} download failed:`, error);
@@ -571,23 +607,31 @@ const GlobalSearch = ({navigation}) => {
         });
       }
     },
-    [downloadCustomerToLocalDb, downloadEquipmentToLocalDb, downloadContactToLocalDb],
+    [
+      downloadCustomerToLocalDb,
+      downloadEquipmentToLocalDb,
+      downloadContactToLocalDb,
+      handleCustomerNavigate,
+      navigateToEquipment,
+    ],
   );
 
   const handleDownloadSuccessConfirm = useCallback(() => {
     setDownloadSuccessModal(false);
-    handleCustomerNavigate(downloadedItem);
-  }, [handleCustomerNavigate, downloadedItem]);
+    pendingDownloadResult?.navigate?.();
+    setPendingDownloadResult(null);
+  }, [pendingDownloadResult]);
 
-  const handleCloseDownloadModal = useCallback(() => setDownloadSuccessModal(false), []);
+  const handleCloseDownloadModal = useCallback(() => {
+    setDownloadSuccessModal(false);
+    setPendingDownloadResult(null);
+  }, []);
 
-  const handleSubmitSearch = useCallback(async () => {
+  const handleSubmitSearch = useCallback(() => {
     const term = search.trim();
     if (!term) return;
-    const updated = [...searchHistory, {str: term}];
-    setSearchHistory(updated);
-    await saveSearchHistoryAsync(updated);
-  }, [search, searchHistory]);
+    addToSearchHistory(term);
+  }, [search, addToSearchHistory]);
 
   const handleRecentSearchTap = useCallback(
     term => {
@@ -601,13 +645,19 @@ const GlobalSearch = ({navigation}) => {
   const hasResults = loading || searchResults;
   const hasHistory = searchHistory.length > 0;
 
+  const downloadSuccessMessage = useMemo(() => {
+    const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
+    const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
+    return `${capitalized} downloaded successfully. Do you want to navigate to the ${label}?`;
+  }, [pendingDownloadResult]);
+
   const flatData = useMemo(() => {
     if (!searchResults) return [];
     const results = [];
     for (const {key, label} of SECTIONS) {
       const records = searchResults[key];
       if (!records?.length) continue;
-      if (activeFilters.length > 0 && !activeFilters.includes(key)) continue;
+      if (!activeFilters.includes(key)) continue;
       results.push({
         _type: 'section_header',
         _key: `header-${key}`,
@@ -723,7 +773,7 @@ const GlobalSearch = ({navigation}) => {
       <GlobalSearchHeader
         navigation={navigation}
         onFilterPress={handleFilterPress}
-        isFilterActive={activeFilters.length > 0}
+        isFilterActive={activeFilters.length < SECTIONS.length}
         onLayout={handleHeaderLayout}
       />
 
@@ -795,7 +845,7 @@ const GlobalSearch = ({navigation}) => {
 
       <ShowMessageModal
         messageModalVisible={downloadSuccessModal}
-        showMessage="Customer downloaded successfully. Do you want to navigate to the customer?"
+        showMessage={downloadSuccessMessage}
         multipleActions
         primaryResponseButton="Yes"
         secondaryResponseButton="No"
