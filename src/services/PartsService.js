@@ -45,6 +45,7 @@ export const getPartsDataAync = async (PartsObj) => {
     warehouseList = false,
     WarehouseCode = whsCode,
     pageNo = 1,
+    customer_interface_number,
     pageSize = 500,
   } = PartsObj;
 
@@ -54,7 +55,7 @@ console.log(PartsObj,'PartsObjPartsObj')
 
   try {
     if (network) {
-        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
+        const url = Environment.middleWareUrl + `/PartsAndLabour/Item/List?itemNo=${itemNo}&whsCode=${WarehouseCode}&custNo=${customer_interface_number}&pageNo=${pageNo}&pageSize=${pageSize}&warehouseList=${warehouseList}`;
 
       const response = await fetch(
         url,

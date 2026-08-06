@@ -25,6 +25,8 @@ import { notesTagsTypes } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
 import PartsList from './PartsList';
 import PartsSearch from './PartsSearch';
+import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -152,13 +154,16 @@ const PartsScreen = ({ navigation, route }) => {
   // ✅ updated with pagination
   const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined) => {
     if (!searchText || searchText.trim().length === 0) return;
-
+    const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
+            MathTruncStringHandler(route?.params?.custNo),
+          ])
     const requestId = searchIdRef.current;
 
     const PartsObj = {
       itemNo: searchText,
       wono: route?.params?.sono,
       reference_id: route?.params?.sono,
+      customer_interface_number: customerObj?.interface_number,
       reference_type: notesTagsTypes.work_order,
       warehouseList,
       pageNo,
