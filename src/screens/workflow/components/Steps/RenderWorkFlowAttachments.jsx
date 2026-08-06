@@ -20,6 +20,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewFormUtils';
+import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -27,10 +28,20 @@ const RenderWorkFlowAttachments = ({route,
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
 
+  // Helper function to filter out signature attachments
+  const filterOutSignatures = (attachments) => {
+    return (attachments || []).filter(att => att?.file_type?.toLowerCase() !== 'signature');
+  };
+
   const storeAttachments = useWorkflowDataStore(s => s.stepsById[item.workorder_step_id]?.attachment_list);
-  const workflowAttachments = storeAttachments ?? item?.attachment_list ?? [];
+  const rawAttachmentList = storeAttachments ?? item?.attachment_list ?? [];
+  const workflowAttachments = filterOutSignatures(rawAttachmentList);
+  const signatureAttachment = item?.type === ContentTypes.SIGNATURE
+    ? rawAttachmentList.find(att => att?.file_type?.toLowerCase() === 'signature')
+    : null;
   const [showwoListModal, setShowWoListModal]          = useState(false);
   const [activeAttachment, setActiveAttachment]        = useState('');
+  const [signatureDeleteModal, setSignatureDeleteModal] = useState(false);
 
   // ── Zustand ───────────────────────────────────────────────────────────────
   const closeAttachNoteModal    = useWorkflowUIStore(s => s.closeAttachNoteModal);
@@ -67,7 +78,8 @@ const RenderWorkFlowAttachments = ({route,
   useEffect(() => {
     const { stepsById, updateStep } = useWorkflowDataStore.getState();
     if (!stepsById[item.workorder_step_id]?.attachment_list) {
-      updateStep(item.workorder_step_id, { attachment_list: item?.attachment_list ?? [] });
+      const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
+      updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
     }
   }, []);
 
@@ -112,10 +124,11 @@ const RenderWorkFlowAttachments = ({route,
       return true;
     }
 
+    const newAttachments = filterOutSignatures([...(item.attachment_list || []), img]);
     const stepUpdate = {
       ...item,
       resallowAttachment: true,
-      attachment_list: [...(item.attachment_list || []), img],
+      attachment_list: newAttachments,
     };
 
     useWorkflowDataStore.getState().updateStep(item.workorder_step_id, { attachment_list: stepUpdate.attachment_list });
@@ -280,8 +293,14 @@ const RenderWorkFlowAttachments = ({route,
       handleimgChange,
       handleTakeaPhoto,
       handleTakeaVideo,
+      // Lets SignatureAttachmentCard (rendered higher up by SignatureComponent,
+      // for layout reasons) trigger the same confirm-delete flow used for every
+      // other attachment, since `deleteAttachment` and its DB-cleanup modal live here.
+      openSignatureDeleteModal: () => setSignatureDeleteModal(true),
     });
-    return () => unregisterStepCallbacks(item.workorder_step_id);
+    return () => unregisterStepCallbacks(item.workorder_step_id, [
+      'handleimgChange', 'handleTakeaPhoto', 'handleTakeaVideo', 'openSignatureDeleteModal',
+    ]);
   }, []);  // ← empty deps — registers once, never re-registers
   // ─────────────────────────────────────────────────────────────────────────
 
@@ -444,6 +463,11 @@ const handlePostUpdate = async (stepUpdate) => {
 };
 
 const handlenoteImageFun = (img, item) => {
+  // Filter out signature attachments before processing
+  if (img?.file_type?.toLowerCase() === 'signature') {
+    return;
+  }
+
   const current = attachmentsRef.current;
 
   const alreadyExists = current.some(att => {
@@ -458,8 +482,8 @@ const handlenoteImageFun = (img, item) => {
   });
   if (alreadyExists) return;
 
-  const nextAttachments = [...current, img];
-  attachmentsRef.current = nextAttachments;  
+  const nextAttachments = filterOutSignatures([...current, img]);
+  attachmentsRef.current = nextAttachments;
 
   const stepUpdate = {
     ...item,
@@ -654,6 +678,17 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
             setShowWoListModal={setShowWoListModal}
           />
         </View>
+      )}
+
+      {signatureDeleteModal && (
+        <AttachmentDeleteModal
+          AttachmentCloseModal={() => setSignatureDeleteModal(false)}
+          deleteModal={signatureDeleteModal}
+          attachmentItem={signatureAttachment}
+          TotalAttachmentsFilter={() => {}}
+          deleteAttachment={deleteAttachment}
+          FromLibrary={true}
+        />
       )}
     </>
   );

@@ -1,0 +1,249 @@
+import React from 'react';
+import {
+  Modal,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  ActivityIndicator,
+  ScrollView,
+} from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import Colors from '../../../utils/Colors';
+import {FontsFamily, FontsValues} from '../../../utils/Values';
+import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
+import DynamicButton from '../../../components/DynamicButton';
+
+
+const Row = ({label, value}) => {
+  if (value === null || value === undefined || value === '') return null;
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={styles.rowValue}>{String(value)}</Text>
+    </View>
+  );
+};
+
+const SectionHeader = ({title}) => (
+  <Text style={styles.sectionTitle}>{title}</Text>
+);
+
+const getInitials = (firstName, lastName) => {
+  const f = (firstName ?? '').trim();
+  const l = (lastName ?? '').trim();
+  if (!f && !l) return '?';
+  return `${f[0] ?? ''}${l[0] ?? ''}`.toUpperCase();
+};
+
+const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
+  const fullName = contactData
+    ? `${contactData.first_name ?? ''} ${contactData.last_name ?? ''}`.trim()
+    : '';
+
+  const isActive =
+    contactData?.active === '1' || contactData?.active === 1;
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={onClose}>
+      <SafeAreaView style={styles.backdrop}>
+        <View style={styles.card}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Contact Details</Text>
+            <Pressable onPress={onClose} hitSlop={8}>
+              <CloseIcon width={24} height={24} />
+            </Pressable>
+          </View>
+
+          {loading ? (
+            <ActivityIndicator
+              style={styles.loader}
+              size="large"
+              color={Colors.blue7}
+            />
+          ) : contactData ? (
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.body}>
+
+              {/* Avatar + badge */}
+              <View style={styles.avatarWrap}>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>
+                    {getInitials(contactData.first_name, contactData.last_name)}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.badge,
+                    {backgroundColor: isActive ? '#E6F4EA' : '#FDECEA'},
+                  ]}>
+                  <Text
+                    style={[
+                      styles.badgeText,
+                      {color: isActive ? '#2E7D32' : '#C62828'},
+                    ]}>
+                    {isActive ? 'Active' : 'Inactive'}
+                  </Text>
+                </View>
+              </View>
+
+              {!!fullName && <Text style={styles.name}>{fullName}</Text>}
+
+              <View style={styles.divider} />
+
+              {/* Basic Info */}
+              <SectionHeader title="Basic Info" />
+              <Row label="First Name" value={contactData.first_name} />
+              <Row label="Last Name" value={contactData.last_name} />
+              <Row label="Email" value={contactData.email} />
+              <Row label="Phone" value={contactData.telephone} />
+              <Row label="Phone 2" value={contactData.telephone_2} />
+              <Row label="Note" value={contactData.note} />
+
+              {/* IDs */}
+              <Row label="Contact ID" value={contactData.contact_id} />
+              <Row label="Customer ID" value={contactData.customer_id} />
+              <Row label="Sponsor ID" value={contactData.sponsor_id} />
+              <Row label="Interface No" value={contactData.interface_number} />
+              <Row label="UUID" value={contactData.uuid_id} />
+              <Row label="Transaction ID" value={contactData.transaction_id} />
+
+              {/* Audit */}
+
+
+            </ScrollView>
+          ) : null}
+
+          <DynamicButton
+            title="Close"
+            Icon={CloseMainIcon}
+            onPress={onClose}
+            style={styles.closeBtn}
+          />
+        </View>
+      </SafeAreaView>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+  },
+  card: {
+    backgroundColor: Colors.white,
+    borderRadius: 16,
+    width: '100%',
+    maxWidth: 480,
+    maxHeight: '85%',
+    paddingVertical: 18,
+    paddingHorizontal: 16,
+    elevation: 12,
+    shadowColor: Colors.black,
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  headerTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.MEDIUM,
+    color: Colors.black3,
+  },
+  loader: {
+    marginVertical: 40,
+  },
+  body: {
+    paddingBottom: 8,
+  },
+  avatarWrap: {
+    alignItems: 'center',
+    marginBottom: 10,
+    gap: 8,
+  },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: Colors.gray5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  avatarText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMILARGE,
+    color: Colors.black,
+  },
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  badgeText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SEMISMALL,
+  },
+  name: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMIMEDIUM,
+    color: Colors.black3,
+    textAlign: 'center',
+    marginBottom: 12,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: Colors.gray5,
+    marginBottom: 4,
+  },
+  sectionTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.blue7,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+    marginTop: 14,
+    marginBottom: 4,
+  },
+  row: {
+    flexDirection: 'row',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  rowLabel: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    color: Colors.gray3,
+    width: 110,
+  },
+  rowValue: {
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    flex: 1,
+  },
+  closeBtn: {
+    marginTop: 16,
+    width: '50%',
+    alignSelf: 'center',
+  },
+});
+
+export default GlobalSearchContactModal;

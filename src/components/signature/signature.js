@@ -158,6 +158,7 @@ const SignatureScreen = ({
     onSave,
     isLoading = false,
     signatureType,
+    existingSignatureUri,
 }) => {
     const { iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
@@ -297,6 +298,7 @@ const SignatureScreen = ({
                                         confirmText="Save"
                                         webStyle={signatureWebStyle}
                                         penColor="black"
+                                        dataURL={existingSignatureUri || ''}
                                     />
                                 )}
                             </View>

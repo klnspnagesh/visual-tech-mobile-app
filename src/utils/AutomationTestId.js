@@ -240,6 +240,8 @@ export const labor_test_ids = {
 export const update_modal_test_ids = {
 navigate_to: 'navigate_to',
 cancel:'cancel',
+suspend: 'update_modal_suspend',
+done: 'update_modal_done',
 }
 
 

@@ -191,8 +191,16 @@ const CustSettings = ({route, navigation}) => {
           assignmentId: MathTruncHandler(item.assignment_id),
         });
       } else {
-        await onlineWorkOrderPress(item)
-      }
+        checkRecordExists(item?.assignment_id, item?.work_order_id)
+  .then(({ assignmentExists, workOrderExists }) => {
+    console.log('Assignment exists:', assignmentExists);
+    console.log('Work order exists:', workOrderExists);
+    if(!assignmentExists || !workOrderExists) {
+      onlineWorkOrderPress(item)
+    }
+  })
+  .catch(err => onlineWorkOrderPress(item));
+    }
     },
     [navigation, route, saveFlagForTabRender],
   );

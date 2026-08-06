@@ -366,6 +366,7 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
+export const GLOBALSEARCH = 'GlobalSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';

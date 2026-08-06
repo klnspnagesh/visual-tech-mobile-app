@@ -20,7 +20,7 @@ import {
 import {addTransactionInUUID} from './uuidOperations';
 import db from '../sqlDatabase/SqliteMainDb';
 import Environment, { secretKeys } from '../config/Environment';
-import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
+import insertOrReplaceBulkObjects, { WritePriority } from '../sqlDatabase/DownloadWoData';
 import {MathTruncHandler, MathTruncStringHandler} from '../components/MathTruncHandler';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
 
@@ -575,7 +575,7 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
     TechDate: formattedDate,
     CallingType: 'TechCall',
     SponsorId: Sponsor,
-    WoNo: Number(workOrderNum),
+    WoNo: workOrderNum,
   };
   try {
 
@@ -601,8 +601,12 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
     // return
     if (!responseData?.data) throw new Error('workorder list async returned no data');
 
-    await insertOrReplaceBulkObjects(responseData?.data);
-    
+    // The caller navigates as soon as this resolves, so it goes in ahead of any
+    // background sync already sitting in the write queue.
+    await insertOrReplaceBulkObjects(responseData?.data, {
+      priority: WritePriority.HIGH,
+    });
+
     return responseData; // Return parsed data
   } catch (error) {
     throw error; // Propagate the error

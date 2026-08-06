@@ -21,7 +21,7 @@ import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
+import { fetchIsManualFromLabourDb, fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
 import { generateUUID } from "../../../../../services/uuidOperations";
@@ -278,6 +278,7 @@ export default function WorkflowModalHost({
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     try {
+      const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
       const apiObj = {
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
@@ -289,6 +290,7 @@ export default function WorkflowModalHost({
         assignmentid: assignmentId || '',
         DepartStatus: newstatus || '',
         LunchStatus: "",
+        is_manual:  isManual ?? null,
       };
       const changeFun = await statusChangeApi(apiObj);
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
@@ -344,9 +346,12 @@ const handleLunchStatusPush = async (status) => {
      }  
   try {
     // First API call
+
+    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
     const reqBody = {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
+      is_manual:  isManual ?? null,
       starttime: isSuspend ? rounded : null,
       stoptime: isSuspend ? null : rounded,
       reference_id: Number(sono),
@@ -377,6 +382,7 @@ const handleLunchStatusPush = async (status) => {
       workorder_id: Number(sono),
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
+      is_manual:  isManual ?? null,
       starttime: rounded,
       stoptime: null,
       reference_id: Number(sono),
@@ -414,6 +420,7 @@ const handleLunchStatusPush = async (status) => {
         workorder_id: lunchChangeFun?.assignment?.interface_number,
         laborstatus: "STARTED",
         LunchStatus: "Lunch",
+        is_manual:  isManual ?? null,
         starttime: rounded,
         stoptime: '',
         reference_id: lunchChangeFun?.assignment?.interface_number,

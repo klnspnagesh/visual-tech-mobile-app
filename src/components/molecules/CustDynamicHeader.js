@@ -424,6 +424,9 @@ const expandAllCustomersHandle = useCallback(() => {
       case 'equipment':
         navigation.goBack();
         return;
+      case 'GlobalSearch':
+        navigation.goBack();
+        return;
       case 'Notes':
         SubNavigation({
           to: NOTES,

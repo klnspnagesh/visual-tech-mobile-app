@@ -140,8 +140,8 @@ const Mediacenter = ({ navigation }) => {
            AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
            AND (a.file_type LIKE 'image%'
              OR a.file_type LIKE 'video%'
-             OR a.file_type LIKE 'signature%'
-             OR a.file_type LIKE 'audio%')`,
+             OR a.file_type LIKE 'audio%')
+           AND a.file_type NOT LIKE 'signature%'`,
           [String(sponsor_id), Tech_Id, startDate, endDate],
           (_, results) => {
             const gallery = [];
@@ -168,7 +168,8 @@ const Mediacenter = ({ navigation }) => {
            AND asgn.technician_code = ?
            AND date(asgn.scheduled) BETWEEN date(?) AND date(?)
            AND (a.file_type LIKE 'application%'
-             OR a.file_type LIKE 'text/plain%')`,
+             OR a.file_type LIKE 'text/plain%')
+           AND a.file_type NOT LIKE 'signature%'`,
           [String(sponsor_id), Tech_Id, startDate, endDate],
           (_, results) => {
             const docs = [];

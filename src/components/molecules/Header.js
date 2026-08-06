@@ -24,10 +24,10 @@ import {
   TOP_TABS_NAVIGATION,
   SMALL,
   transactionType,
+  GLOBALSEARCH,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Strings from '../../utils/Strings';
-import {HandleModeChange} from '../../utils/OrientationChange';
 import DataSyncModal from '../organisms/DataSyncModal';
 import {EventRegister} from 'react-native-event-listeners';
 import {UseAppContext} from '../../screens/AppContextLogin/LoginAppContext';
@@ -42,6 +42,7 @@ import AllWoIcon from '../../assets/Images/Notebook.svg';
 import OpenWoIcon from '../../assets/Images/FilledNoteBook.svg';
 
 import PersonIcon from '../../assets/Images/PersonButton.svg';
+import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
 import { reusable_component_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
@@ -68,7 +69,7 @@ const Header = ({
   woListLenth,
   getAssaignmentViaOpen
 }) => {
-  const {fontSize, iconSize} = useFontSize();
+  const {iconSize} = useFontSize();
   const isFocused = useIsFocused();
   const [SettingsModalVisible, setSettingsModalVisible] = useState(false);
   const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
@@ -126,8 +127,6 @@ const Header = ({
         console.error('Error fetching techId:', error);
       }
     };
-
-  let orientation = HandleModeChange();
 
   const expandAllWorkOrdersHandle = async () => {
     setcollapsableValue(!collapsableValue);
@@ -239,16 +238,19 @@ const Header = ({
           </Pressable>
         )}
 
-        {/* <Pressable
-          onPress={() => {
-            SubNavigation({
-              to: TAGSEARCH,
-              params: {action: true, isSearch: isSearch},
-              navigation: navigation,
-            });
-          }}      style={styles.touchWrapper}>
-          <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
-        </Pressable> */}
+        {IsConnected && (
+          <Pressable
+            onPress={() => {
+              SubNavigation({
+                to: GLOBALSEARCH,
+                params: {action: true, isSearch: isSearch},
+                navigation: navigation,
+              });
+            }}
+            style={styles.touchWrapper}>
+            <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
+          </Pressable>
+        )}
       </View>
     );
   };
@@ -366,9 +368,9 @@ const closeSyncErrorModal = () => {
             />
           </Pressable>
         </View>
-        <View style={styles.iconStyle(orientation)}>{renderSearchIcon()}</View>
+        <View style={styles.iconStyle}>{renderSearchIcon()}</View>
       </View>
-      <View style={styles.borderLine(orientation)} />
+      <View style={styles.borderLine} />
 
       {SettingsModalVisible && <SettingsModal
         handleModal={closeSettingsModal} 
@@ -400,18 +402,18 @@ const styles = StyleSheet.create({
     height: 50,
   },
 
-  borderLine: orientation => ({
+  borderLine: {
     width:'100%',
     height: 2,
     backgroundColor: Colors.blue7,
-  }),
-iconStyle: orientation => ({
+  },
+iconStyle: {
   justifyContent: 'center',       
   width: '25%',
   alignItems: 'flex-end',
   height: 40,                     
   marginTop: 2,                    
-}),
+},
 backbtnIconStyle: {
   justifyContent: 'center',       
   width: '25%',
@@ -419,7 +421,7 @@ backbtnIconStyle: {
   height: 40,                    
   marginTop: 2,                    
 },
-  headerTextStyle: (textColor, textSize, textWeight) => ({
+  headerTextStyle: (textColor, textSize) => ({
     color: textColor,
     fontSize: textSize,
     fontFamily: FontsFamily.SOFIAPROBOLD,
