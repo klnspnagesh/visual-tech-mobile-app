@@ -477,7 +477,7 @@ export const WoListImageScreen = memo((props) => {
       navigation,
       params: {
         fileName: item?.attachment_name,
-        filePath: item?.original_file_path,
+        filePath: Object.hasOwn(item, 'original_file_path') ? item?.original_file_path : item?.original_path_url,
         workorder: item?.workorder_id,
         action: 'view',
       },
@@ -486,7 +486,8 @@ export const WoListImageScreen = memo((props) => {
 
   const openFiles = useCallback((item) => {
     try {
-      FileViewer.open(item?.original_file_path).catch(() => {});
+      const path = item?.original_file_path || item?.original_path_url;
+      FileViewer.open(path).catch(() => {});
     } catch (err) {}
   }, []);
 
