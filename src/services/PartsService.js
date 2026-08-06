@@ -12,18 +12,45 @@ import Strings from '../utils/Strings';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 
 
-export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
+export const getWarehouseListByTech = async () => {
+  const sponsorId = useLoginDetailsStore.getState()[Strings.SPONSOR];
+  const techCode = useLoginDetailsStore.getState()[Strings.TECH_ID];
+  console.log('Sponsor ID:', sponsorId, 'Tech Code:', techCode);
+  const network = await InternetConnectionCheck();
+  try {
+    if (network) {
+      const response = await fetch(
+        Environment.middleWareUrl + `/Maintenance/GetWhsCodeByTech?techCode=${techCode}&sponsorid=${sponsorId}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+        },
+      );
+      if (!response.ok) throw new Error('Failed to fetch warehouse list');
+      return await response.json();
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getPartsDataAync = async (PartsObj) => {
   const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
   const {
     itemNo = '',
     warehouseList = false,
-    WarehouseCode = whsCode
+    WarehouseCode = whsCode,
+    pageNo = 1,
+    pageSize = 500,
   } = PartsObj;
 
-
+console.log(PartsObj,'PartsObjPartsObj')
 
   const network = await InternetConnectionCheck();
-
 
   try {
     if (network) {
@@ -47,6 +74,7 @@ export const getPartsDataAync = async (PartsObj, pageNo = 1, pageSize = 20) => {
       }
 
       const resJson = await response.json();
+      console.log(resJson,'resJsonresJson')
       return resJson;
     }
   } catch (error) {
