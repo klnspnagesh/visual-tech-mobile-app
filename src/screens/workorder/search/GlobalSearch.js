@@ -362,6 +362,7 @@ const GlobalSearch = ({navigation}) => {
 
   const onlineWorkOrderPress = useCallback(
     async item => {
+      console.log(item,'rdhfcuhbdrcguhdgbrcfu')
       if (!isConnected) return;
       let assignments = [];
       try {
@@ -374,17 +375,10 @@ const GlobalSearch = ({navigation}) => {
       }
       if (!assignments.length) return;
 
-      // The search result may bundle assignments belonging to technicians other
-      // than the logged-in one (or none matching at all) — download every
-      // assignment's tech data so nothing is missing locally, and only use the
-      // matching (or first) assignment to decide what to navigate with.
-      const primaryAssignment =
-        assignments.find(a => String(a.technician_code) === String(Tech_Id)) ??
-        assignments[0];
-
       setDownloadingKeys(prev => new Set(prev).add(item._key));
       try {
         let workOrderObjects = null;
+        let assignmentObjects = null;
         for (const assignment of assignments) {
           await ProcessTechDataApi({
             TechCode: assignment.technician_code,
@@ -404,9 +398,15 @@ const GlobalSearch = ({navigation}) => {
           const woObjects = listAsyncdata?.data?.find(
             ({tableName}) => tableName === 'work_order',
           )?.objects;
-
-          if (assignment?.assignment_id === primaryAssignment?.assignment_id) {
+          if (woObjects?.length) {
             workOrderObjects = woObjects;
+          }
+
+          const assignmentTableObjects = listAsyncdata?.data?.find(
+            ({tableName}) => tableName === 'assignment',
+          )?.objects;
+          if (assignmentTableObjects?.length) {
+            assignmentObjects = assignmentTableObjects;
           }
         }
 
@@ -414,7 +414,11 @@ const GlobalSearch = ({navigation}) => {
           console.error('[GlobalSearch] processWoAttachmentApi error:', error),
         );
 
-        if (workOrderObjects?.[0]) {
+        const primaryAssignment =
+          assignmentObjects?.find(a => String(a.technician_code) === String(Tech_Id)) ??
+          assignmentObjects?.[0];
+
+        if (workOrderObjects?.[0] && primaryAssignment) {
           const workorderPreferences = useAuthStore.getState().preferences.work_order;
           const navWoData = await fetchDetails(
             workOrderObjects[0]?.work_order_id,
