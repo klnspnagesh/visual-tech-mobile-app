@@ -244,6 +244,7 @@ const EquipmentWorkFlows = ({
         route: route?.params,
         woName:  workOrderObjects[0]?.name || route?.params?.woName || '',
         assignmentId: MathTruncHandler(item?.assignment_id,),
+         isRemoveAssignment:true
       });
                   }
         } catch (error) {
@@ -272,6 +273,7 @@ const EquipmentWorkFlows = ({
         route: route?.params,
         woName: item.name || route?.params?.woName || '',
         assignmentId: MathTruncHandler(assignmentId),
+        isRemoveAssignment:true
       });
     }
     },
