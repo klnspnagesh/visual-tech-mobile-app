@@ -70,6 +70,7 @@ const CustomSearchDropdown = forwardRef(
       fieldError,
       getDisplayValue,
       maxLength,
+      dropdownContainerStyle,
     },
     ref,
   ) => {
@@ -82,7 +83,7 @@ const CustomSearchDropdown = forwardRef(
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
     const [textInput, setTextInput] = useState(value ?? '');
-    const [filteredData, setFilteredData] = useState(data);
+    const [filteredData, setFilteredData] = useState(data ?? []);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
     const debounceRef = useRef(null);
@@ -107,7 +108,7 @@ const CustomSearchDropdown = forwardRef(
       setTextInput(textInput);
     }    
   }
-  setFilteredData(data);
+  setFilteredData(data ?? []);
 }, [value, data, dropdownIdLabel]);
     const onLayout = event => {
       const { height } = event.nativeEvent.layout;
@@ -134,7 +135,7 @@ const CustomSearchDropdown = forwardRef(
           const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
         });
-        setFilteredData(filtered);
+        setFilteredData(filtered ?? []);
       } else {
         if (debounceRef.current) {
           clearTimeout(debounceRef.current);
@@ -154,7 +155,7 @@ const CustomSearchDropdown = forwardRef(
       onDropDownActive(null);
       textInputRef.current?.blur();
       setAllowKeyboard(false);
-      setFilteredData(data);
+      setFilteredData(data ?? []);
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
@@ -296,13 +297,13 @@ const CustomSearchDropdown = forwardRef(
               keyExtractor={(_, index) => index.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
-              style={styles.dropdownContainer(
+              style={[styles.dropdownContainer(
                 remainingHeight,
                 openAbove,
                 heightHandlerValues,
                 isLabelRequired,
                 orientation,
-              )}
+              ), dropdownContainerStyle]}
               // initialNumToRender={30}
               maxItemsInRecyclePool={100}
               // maxToRenderPerBatch={30}
