@@ -290,7 +290,7 @@ export default function WorkflowModalHost({
         assignmentid: assignmentId || '',
         DepartStatus: newstatus || '',
         LunchStatus: "",
-        is_manual:  isManual || null,
+        is_manual:  isManual ?? null,
       };
       const changeFun = await statusChangeApi(apiObj);
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
@@ -351,7 +351,7 @@ const handleLunchStatusPush = async (status) => {
     const reqBody = {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
-      is_manual:  isManual || null,
+      is_manual:  isManual ?? null,
       starttime: isSuspend ? rounded : null,
       stoptime: isSuspend ? null : rounded,
       reference_id: Number(sono),
@@ -382,7 +382,7 @@ const handleLunchStatusPush = async (status) => {
       workorder_id: Number(sono),
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
-      is_manual:  isManual || null,
+      is_manual:  isManual ?? null,
       starttime: rounded,
       stoptime: null,
       reference_id: Number(sono),
@@ -420,7 +420,7 @@ const handleLunchStatusPush = async (status) => {
         workorder_id: lunchChangeFun?.assignment?.interface_number,
         laborstatus: "STARTED",
         LunchStatus: "Lunch",
-        is_manual:  isManual || null,
+        is_manual:  isManual ?? null,
         starttime: rounded,
         stoptime: '',
         reference_id: lunchChangeFun?.assignment?.interface_number,
