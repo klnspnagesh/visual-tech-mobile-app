@@ -293,6 +293,7 @@ export const ContentTypes = {
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
+  COLLECTPAYMENT:'Collect Payment'
 };
 
 export const DocumentPickerTabs = {
@@ -388,6 +389,7 @@ export const PARTSDETAILS = 'PartsDetails';
 export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
+export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';

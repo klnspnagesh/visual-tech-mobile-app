@@ -5,6 +5,7 @@ import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import { ContentTypes } from '../../../../utils/constants';
 
 const StepNameIconsHeader = ({
   item,
@@ -27,7 +28,7 @@ const StepNameIconsHeader = ({
         <RenderStepNameView item={item} />
       </View>
       <View style={styles.stepRightSideIcons}>
-        {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
+        {(item?.type !== 'Complete Form' && item?.type !== ContentTypes.COLLECTPAYMENT && statusData?.complete_status !== 1) &&
           <>
             <RenderAttachmentIconButton item={item} sono={sono} assignmentId={assignmentId} onOpenAttachPicker={onOpenAttachPicker}/>
             <RenderNoteIconButton item={item} sono={sono} assignmentId={assignmentId}/>

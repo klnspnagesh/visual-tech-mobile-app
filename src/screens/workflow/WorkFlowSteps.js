@@ -13,6 +13,7 @@ import SignatureComponent from './components/Steps/SignatureComponent';
 import NoRelatedSteps from './components/Steps/NoRelatedSteps';
 import NumericTypeComponent from './components/Steps/NumericTypeComponent';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
+import CollectPaymentComponent from './components/Steps/CollectPaymentComponent';
 
 const WorkFlowSteps = React.memo(
   ({
@@ -44,6 +45,7 @@ const WorkFlowSteps = React.memo(
       CHECKBOX,
       CREATESERIES,
       SIGNATURE,
+      COLLECTPAYMENT
     } = ContentTypes;
 
     switch (step.type) {
@@ -158,6 +160,18 @@ const WorkFlowSteps = React.memo(
       case SIGNATURE:
         return (
           <SignatureComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono,
+              assignmentId
+            }}
+          />
+        );
+              case COLLECTPAYMENT:
+        return (
+          <CollectPaymentComponent
             item={step}
             {...{
               navigation,
