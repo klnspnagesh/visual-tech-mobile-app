@@ -36,8 +36,9 @@ export const uploadTransactions = async (
       return;
     }
     setIsOfflineSyncing(true);
+    const failedTransactionIds = [];
     while (true) {
-      let transaction = await getTransactions();
+      let transaction = await getTransactions(failedTransactionIds);
       transaction = transaction[0] ? transaction[0] : null;
       console.log(transaction, 'running transaction')
       if (!transaction) {
@@ -122,12 +123,15 @@ export const uploadTransactions = async (
 
       } catch (err) {
         GconsoleLog(
-          'Stopping sync due to failure:',
+          'Skipping transaction due to failure:',
           transaction.transaction_id,
           err,
         );
 
-        break; // stop entire sync on failure
+        // Leave the transaction in the queue for the next sync attempt, but
+        // don't retry it in this run so one bad transaction can't block
+        // (or infinite-loop) the rest of the queue.
+        failedTransactionIds.push(transaction.transaction_id);
       }
     }
 

@@ -22,17 +22,17 @@ const isIncomplete = (v) => !isComplete(v);
 
 // Scan stepsById for the step that owns stepId in its wostepsids
 const findParentStepOf = (stepId, stepsById) => {
-  const num = Number(stepId);
+  const num = MathTruncStringHandler(stepId);
   return Object.values(stepsById).find(s =>
-    (s.wostepsids || []).some(id => Number(id) === num)
+    (s.wostepsids || []).some(id => MathTruncStringHandler(id) === num)
   );
 };
 
 // Scan stepsById for the step that owns wfId in its automation_work_flow_ids
 const findParentStepOfWorkflow = (wfId, stepsById) => {
-  const num = Number(wfId);
+  const num = MathTruncStringHandler(wfId);
   return Object.values(stepsById).find(s =>
-    (s.automation_work_flow_ids || []).some(id => Number(id) === num)
+    (s.automation_work_flow_ids || []).some(id => MathTruncStringHandler(id) === num)
   );
 };
 
@@ -41,9 +41,9 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
 const findSeriesParentInStore = (seriesNumber, workflowId) => {
   const { stepsById } = useWorkflowDataStore.getState();
   const parent = Object.values(stepsById).find(s =>
-    Number(s.series_number) === Number(seriesNumber) &&
+    MathTruncStringHandler(s.series_number) === MathTruncStringHandler(seriesNumber) &&
     (s.type || '').trim() === 'Create Series' &&
-    Number(s.work_order_workflow_id) === Number(workflowId)
+    MathTruncStringHandler(s.work_order_workflow_id) === MathTruncStringHandler(workflowId)
   );
   if (!parent) { return null; }
 
@@ -51,7 +51,7 @@ const findSeriesParentInStore = (seriesNumber, workflowId) => {
     workorder_step_id: parent.workorder_step_id,
     step_complete: parent.step_complete,
     children: (parent.childrenIds || []).map(cid => ({
-      step_complete: (stepsById[cid] ?? stepsById[Number(cid)])?.step_complete ?? 0,
+      step_complete: (stepsById[cid] ?? stepsById[MathTruncStringHandler(cid)])?.step_complete ?? 0,
     })),
   };
 };
@@ -62,7 +62,7 @@ export const getAutoStepOutstandingItems = (stepItem) => {
   const items = [];
 
   for (const stepId of (stepItem.wostepsids || [])) {
-    const s = stepsById[Number(stepId)];
+    const s = stepsById[MathTruncStringHandler(stepId)];
     if (!s) { continue; }
     items.push({
       id: stepId,
@@ -75,7 +75,7 @@ export const getAutoStepOutstandingItems = (stepItem) => {
   }
 
   for (const wfId of (stepItem.automation_work_flow_ids || [])) {
-    const wf = workflowsById[String(wfId)];
+    const wf = workflowsById[MathTruncStringHandler(wfId)];
     if (!wf) { continue; }
     items.push({
       id: wfId,
@@ -174,14 +174,14 @@ export const evaluateAutoStepCompletion = async (step, sono, assignmentId) => {
 
   // Always read fresh state so we see latest nested completions
   const { stepsById, workflowsById } = useWorkflowDataStore.getState();
-  const freshStep = stepsById[Number(step.workorder_step_id)] || step;
+  const freshStep = stepsById[MathTruncStringHandler(step.workorder_step_id)] || step;
 
   // Must have a choice selected
   if (!freshStep.choice_result) { return; }
 
   // All nested wostepsids steps must be complete
   const allNestedDone = (freshStep.wostepsids || []).every(id =>
-    isComplete(stepsById[Number(id)]?.step_complete)
+    isComplete(stepsById[MathTruncStringHandler(id)]?.step_complete)
   );
   if (!allNestedDone) { return; }
 
@@ -268,10 +268,10 @@ export const processWorkflowCompletion = async ({
   // ----------------------------
 if (isIncomplete(specificStep.step_complete)) {
   // For a child step in a series, mark parent series step incomplete.
-  if (!isDirectParent && clickedSeries && Number(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && MathTruncStringHandler(clickedSeries) !== 0) {
     const parentSeries = WFStepData.find(
       step =>
-        Number(step.series_number) === Number(clickedSeries) &&
+        MathTruncStringHandler(step.series_number) === MathTruncStringHandler(clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
 
@@ -356,17 +356,17 @@ if (isIncomplete(specificStep.step_complete)) {
     // IMPORTANT: Do NOT downgrade parent here; downgrades happen in the early block when a child becomes 0.
   };
 
-  if (!isDirectParent && clickedSeries && Number(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && MathTruncStringHandler(clickedSeries) !== 0) {
     const parentSeries = WFStepData.find(
       step =>
-        Number(step.series_number) === Number(clickedSeries) &&
+        MathTruncStringHandler(step.series_number) === MathTruncStringHandler(clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
     await tryUpgradeParentSeries(parentSeries);
   } else if (isDirectParent) {
     // specificStep itself is the parent; find it in WFStepData to access up-to-date children structure
     const parentSeries = WFStepData.find(
-      step => String(step.workorder_step_id) === String(stepId) && (step.step_type || '').trim() === 'Create Series'
+      step => MathTruncStringHandler(step.workorder_step_id) === MathTruncStringHandler(stepId) && (step.step_type || '').trim() === 'Create Series'
     ) || specificStep; // fallback to specificStep if not found
     await tryUpgradeParentSeries(parentSeries);
     parentChanged = true;

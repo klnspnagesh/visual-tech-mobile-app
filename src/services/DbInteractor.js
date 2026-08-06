@@ -891,13 +891,17 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
   }
 };
 
-export const getTransactions = async () => {
+export const getTransactions = async (excludeTransactionIds = []) => {
   return await new Promise((resolve, reject) => {
      db.transaction(tx => {
+      const excludeClause = excludeTransactionIds.length
+        ? `AND transaction_id NOT IN (${excludeTransactionIds.map(() => '?').join(',')})`
+        : '';
       tx.executeSql(
-        `SELECT * FROM transactions 
-         WHERE server_sync = 0 
-         ORDER BY 
+        `SELECT * FROM transactions
+         WHERE server_sync = 0
+         ${excludeClause}
+         ORDER BY
           CASE 
             WHEN table_name = 'contact' THEN 1 
             WHEN table_name = 'work_order' THEN 2 
@@ -918,7 +922,7 @@ export const getTransactions = async () => {
           priority ASC,
           transaction_id ASC
          LIMIT 1;`,
-        [],
+        excludeTransactionIds,
         (_tx, results) => {
           if (results.rows.length > 0) {
             resolve([results.rows.item(0)]);
