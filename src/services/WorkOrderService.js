@@ -598,7 +598,6 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
     }
 
     const responseData = await response.json(); // Parse response data
-    console.log(responseData, "fglefg dfgb bfdbfg ds fgbdfg")
     // return
     if (!responseData?.data) throw new Error('workorder list async returned no data');
 

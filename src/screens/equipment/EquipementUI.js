@@ -960,7 +960,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           edgeDetectorCropped = !!edgeResult?.cropped;
         }
       } catch (e) {
-        console.log('[EdgeDetector] failed:', e?.message);
         // detection failed — fall back to the original, uncropped image
       }
     }
@@ -1013,7 +1012,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
     const rawScore = scoreText(rawText);
     const ppScore = scoreText(ppText);
     const useRaw = rawScore >= ppScore;
-    console.log(`[DataplateOCR] field-score raw=${rawScore} preprocessed=${ppScore} -> using ${useRaw ? 'RAW' : 'PREPROCESSED'}`);
     const ocrText = useRaw ? rawText : ppText;
     const ocrBase64 = useRaw ? base64Image : (ppBase64 || base64Image);
     return { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 };
@@ -1040,7 +1038,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           // when online (see recognizeText).
           const { ocrText, ocrBase64, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
             await runDataplateOcrOnImage(rawScanPath);
-          console.log('[DataplateOCR][camera] raw text:\n' + ocrText);
           await recognizeText(ocrBase64, lastImage, ocrText, {
             debugEdgeCropBase64,
             edgeDetectorCropped,
@@ -1069,7 +1066,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
               try {
                 const { ocrText, lastImage, edgeDetectorCropped, debugEdgeCropBase64 } =
                   await runDataplateOcrOnImage(uploadPath);
-                console.log('[DataplateOCR][gallery] raw text:\n' + ocrText);
                 // Extract fields from the pipeline's OCR text, but save/display
                 // the ORIGINAL picked photo (not the grayscale preprocessed
                 // copy) as the equipment attachment.
@@ -1116,7 +1112,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
 };
 
   const recognizeText = async (base64Image, _uri, ocrText = null, edgeDebug = {}) => {
-    console.log('[Alias] recognizeText entry: ocrTextLen=', ocrText == null ? 'NULL' : ocrText.length, '| IsConnected=', IsConnected);
     try {
       if (ocrText !== null) {
         if (IsConnected) {
@@ -1127,7 +1122,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
           // The dataplate AI is IMAGE-based (/Equipment/upload/dataplate) — send
           // the image, not OCR text (the text /ocr endpoint doesn't exist -> 404).
           const apiResponse = await uploadDataplate(base64Image, []);
-          console.log('[Alias] uploadDataplate result:', JSON.stringify(apiResponse));
           eqptScanLoader(false);
           if (apiResponse?.success && apiResponse?.data) {
             const resultObject = apiResponse.data?.text?.result || apiResponse.data;
@@ -1178,7 +1172,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
         // populates from local scans even when the AI is unavailable — this is
         // what lets records flow with the local middleware and no working AI.
         const offlineDerived = deriveFieldAliases(ocrText, fields);
-        console.log('[Alias] offline block reached. fields=', JSON.stringify(fields), 'derived=', JSON.stringify(offlineDerived));
         saveDerivedAliases(offlineDerived);
         const deviceIdOffline = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
         pushDataplateAliases(offlineDerived, deviceIdOffline);
@@ -1205,7 +1198,6 @@ const getEquipTypeandManufacture = React.useCallback(async () => {
             // Learn/push aliases on this path too (the "Camera" option comes in
             // with no OCR text and lands here), so every scan button contributes.
             const fbDerived = deriveFieldAliases(localOcrText, localFields);
-            console.log('[Alias] camera-fallback derived=', JSON.stringify(fbDerived));
             saveDerivedAliases(fbDerived);
             const fbDevice = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID] || '';
             pushDataplateAliases(fbDerived, fbDevice);

@@ -220,9 +220,6 @@ const CustSettings = ({route, navigation}) => {
         const listAsyncdata = await getTechDataApi(item?.work_order_id, item?.technician_code, item?.sdate)
         // 3. Combine your results
 
-
-        console.log("All tech data processed and attachments fetched:", listAsyncdata);
-
         const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
 
         if (workOrderObjects?.[0]) {

@@ -62,8 +62,6 @@ export const uploadDataplate = async (base64Image, additionalFields = []) => {
       },
     );
 
-    console.log('[AI] uploadDataplate response status=', response?.status, 'body=', JSON.stringify(response?.data));
-
     if (response?.data?.success) {
       return { success: true, data: response?.data?.data };
     }
@@ -148,8 +146,7 @@ export const syncDataplateAliases = async () => {
 // derivedEntries: [{ fieldKey, alias }] from deriveFieldAliases().
 export const pushDataplateAliases = async (derivedEntries, deviceId, database) => {
   try {
-    console.log('[Alias] push called with:', JSON.stringify(derivedEntries), '| device:', deviceId);
-    if (!Array.isArray(derivedEntries) || derivedEntries.length === 0) { console.log('[Alias] push SKIPPED — no derived entries'); return; }
+    if (!Array.isArray(derivedEntries) || derivedEntries.length === 0) return;
     const byField = {};
     for (const e of derivedEntries) {
       const backendField = FIELD_MOBILE_TO_BACKEND[e?.fieldKey];
@@ -157,15 +154,13 @@ export const pushDataplateAliases = async (derivedEntries, deviceId, database) =
       (byField[backendField] = byField[backendField] || new Set()).add(e.alias);
     }
     const aliases = Object.keys(byField).map(field => ({ field, synonyms: [...byField[field]] }));
-    if (aliases.length === 0) { console.log('[Alias] push SKIPPED — no mappable fields'); return; }
+    if (aliases.length === 0) return;
     const env = database || Environment.mode || '';
-    console.log('[Alias] POST', `${Environment.middleWareUrl}/Equipment/dataplate/aliases`, JSON.stringify({ device_id: String(deviceId ?? ''), database: env, aliases }));
-    const resp = await axios.post(
+    await axios.post(
       `${Environment.middleWareUrl}/Equipment/dataplate/aliases`,
       { device_id: String(deviceId ?? ''), database: env, aliases },
       { timeout: 8000, headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` } },
     );
-    console.log('[Alias] POST ok:', resp?.status, JSON.stringify(resp?.data));
   } catch (err) {
     console.error('[Alias] pushDataplateAliases error:', err?.response?.status, err?.message, JSON.stringify(err?.response?.data));
   }

@@ -525,6 +525,14 @@ export function deriveFieldAliases(rawText, resultObject) {
   // A usable label: has letters, sane length, and isn't just the value itself.
   const okLabel = (a, needle) =>
     a.length >= 2 && a.length <= 24 && /[A-Z]/.test(a) && a.indexOf(needle) !== 0;
+  // Reject a substring hit embedded inside a longer alphanumeric run (e.g. "208"
+  // inside "E62083D15000200") — only a standalone token counts as a real match.
+  const isWordBoundaryMatch = (line, idx, len) => {
+    const isAlnum = c => /[A-Za-z0-9]/.test(c);
+    const before = idx > 0 ? line[idx - 1] : '';
+    const after = idx + len < line.length ? line[idx + len] : '';
+    return !isAlnum(before) && !isAlnum(after);
+  };
   const add = (fieldKey, alias) => {
     const k = `${fieldKey}|${alias}`;
     if (!seen.has(k)) { seen.add(k); out.push({ fieldKey, alias }); }
@@ -539,19 +547,24 @@ export function deriveFieldAliases(rawText, resultObject) {
     if (needle.length < 2) continue;
     let done = false;
     for (let i = 0; i < lines.length && !done; i++) {
-      const idx = lines[i].toUpperCase().indexOf(needle);
-      if (idx < 0) continue;
+      const upperLine = lines[i].toUpperCase();
+      const idx = upperLine.indexOf(needle);
+      if (idx < 0 || !isWordBoundaryMatch(upperLine, idx, needle.length)) continue;
       // 1) Label sits before the value on the SAME line ("MODEL NO 21CGA5").
       if (idx > 0) {
         const a = toLabel(lines[i].slice(0, idx));
         if (okLabel(a, needle)) { add(fieldKey, a); done = true; break; }
       }
       // 2) Value at line start -> label is the nearest previous non-empty line
-      //    (the common stacked layout: "MODEL NO." over "21CGA5").
+      //    (the common stacked layout: "MODEL NO." over "21CGA5"). Only trust
+      //    it as a bare label if it has no digits of its own — a line with
+      //    digits is already a labeled value (e.g. a date), not a waiting label.
       for (let j = i - 1; j >= 0 && j >= i - 3; j--) {
         if (!lines[j].trim()) continue;
-        const a = toLabel(lines[j]);
-        if (okLabel(a, needle)) { add(fieldKey, a); done = true; }
+        if (!/\d/.test(lines[j])) {
+          const a = toLabel(lines[j]);
+          if (okLabel(a, needle)) { add(fieldKey, a); done = true; }
+        }
         break; // only the nearest previous non-empty line
       }
     }
