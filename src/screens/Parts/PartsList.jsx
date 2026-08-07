@@ -412,6 +412,8 @@ if (viewMode === 'grid') {
                 partSerialChecksApiData={partSerialChecksApiData}
                 onEditCost={handleEditCost}
                 getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
+                loadMore={loadMore}
+                loadingMore={loadingMore}
             />
             {partsDeleteModal && (
                 <ContactDeleteModal

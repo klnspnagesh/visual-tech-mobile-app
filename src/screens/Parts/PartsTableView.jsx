@@ -70,6 +70,8 @@ const PartsTableView = ({
   onSerialCheck,
   partSerialChecksApiData,
   onEditCost,
+  loadMore,
+  loadingMore,
 }) => {
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
@@ -119,6 +121,14 @@ const PartsTableView = ({
     const x = event.nativeEvent.contentOffset.x;
     headerScrollRef.current?.scrollTo({ x, animated: false });
   }, []);
+
+  const handleVerticalScrollEnd = useCallback((event) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+    const isNearEnd = layoutMeasurement.height + contentOffset.y >= contentSize.height - 50;
+    if (isNearEnd && loadMore) {
+      loadMore();
+    }
+  }, [loadMore]);
 
   const handleSerialRowLayout = useCallback((partKey, serialKey, h) => {
     if (!pendingSerialRowHeights.current[partKey]) {
@@ -246,6 +256,8 @@ const PartsTableView = ({
         style={styles.verticalScroll}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onMomentumScrollEnd={handleVerticalScrollEnd}
+        scrollEventThrottle={16}
       >
         {safeData.length === 0 && !isSearching && (
           <Text style={styles.emptyText}>
@@ -420,6 +432,9 @@ const PartsTableView = ({
             })}
           </View>
         </View>
+        {loadingMore && (
+          <Text style={styles.loadingMoreText}>Loading more...</Text>
+        )}
       </ScrollView>
     </View>
   );
@@ -764,5 +779,12 @@ const styles = StyleSheet.create({
     color: 'black',
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     width: '100%',
+  },
+  loadingMoreText: {
+    textAlign: 'center',
+    paddingVertical: 12,
+    fontSize: 14,
+    color: 'black',
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
   },
 });

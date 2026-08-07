@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Modal,
   View,
@@ -7,71 +7,89 @@ import {
   Pressable,
   TextInput,
   ScrollView,
+  KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
-
 import Colors from '../utils/Colors';
 import { scale } from '../utils/Responsive';
-import Icon from 'react-native-vector-icons/Ionicons';
-import CustomSearchDropdown from '../components/CustomSearchDropdown';
+import CloseIcon from '../assets/Images/CloseOverlay.svg';
+import CloseRoundIcon from '../assets/Images/CloseRound.svg';
+import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';
+import MultiSelectDropDown from '../components/MultiSelectDropDown';
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
+import { getWarehouseListByTech } from '../services/PartsService';
+import { useLoginDetailsStore } from '../store/globalStore';
+import Strings from '../utils/Strings';
 
-const PartsFilterModal = ({ visible, onClose, partsData, onApply }) => {
-  const [sortBy, setSortBy] = useState('parts');
+
+
+const PartsFilterModal = ({ visible, onClose, onApply }) => {
   const [partNumber, setPartNumber] = useState('');
-  const [category, setCategory] = useState('');
-  const [sku, setSku] = useState('');
-  const [model, setModel] = useState('');
-  const [selectedManufacturer, setSelectedManufacturer] = useState(null);
   const [activeDropdownId, setActiveDropdownId] = useState(null);
+  const [selectedWarehouses, setSelectedWarehouses] = useState([]);
+  const [warehouseData, setWarehouseData] = useState([]);
+  const [warehouseLoading, setWarehouseLoading] = useState(false);
+  const [validationVisible, setValidationVisible] = useState(false);
+  const warehouseFetchedRef = useRef(false);
 
-  // Transform partsData into dropdown-compatible format with unique manufacturer codes
-  const manufacturerData = useMemo(() => {
-    if (!partsData || !Array.isArray(partsData)) return [];
-    const seen = new Set();
-    return partsData
-      .filter(item => {
-        if (!item.manufacturer_code || seen.has(item.manufacturer_code)) return false;
-        seen.add(item.manufacturer_code);
-        return true;
-      })
-      .map(item => ({
-        id: item.manufacturer_code,
-        name: `${item.manufacturer_code} - ${item.manufacturer_description ?? ''}`.trim(),
-      }));
-  }, [partsData]);
+  useEffect(() => {
+    if (visible && !warehouseFetchedRef.current) {
+      warehouseFetchedRef.current = true;
+      setWarehouseLoading(true);
+      getWarehouseListByTech()
+        .then(res => {
+          const mapped = [
+            { id: null, name: 'All Warehouses' },
+            ...(res ?? []).map(item => ({
+              id: item.WhsCode,
+              name: `${item.WhsCode} - ${item.Description}`,
+            })),
+          ];
+          setWarehouseData(mapped);
+        })
+        .catch(() => {
+          warehouseFetchedRef.current = false;
+        })
+        .finally(() => {
+          setWarehouseLoading(false);
+        });
+    }
+  }, [visible]);
+
+  const handleWarehouseSelect = (newItems) => {
+    const prevHadAll = selectedWarehouses.some(w => w.id === null);
+    const nowHasAll = newItems.some(w => w.id === null);
+
+    if (!prevHadAll && nowHasAll) {
+      // "All Warehouses" just selected → select everything
+      setSelectedWarehouses(warehouseData);
+    } else if (prevHadAll && !nowHasAll) {
+      // "All Warehouses" itself was deselected → clear all
+      setSelectedWarehouses([]);
+    } else if (prevHadAll && nowHasAll) {
+      // Individual item deselected while all were selected → drop "All Warehouses", keep rest
+      setSelectedWarehouses(newItems.filter(w => w.id !== null));
+    } else {
+      setSelectedWarehouses(newItems);
+    }
+  };
 
   const handleApply = () => {
-    const filters = {
-      sortBy,
+    if (selectedWarehouses.length === 0 && partNumber.trim() === '') {
+      setValidationVisible(true);
+      return;
+    }
+    const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
+    const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
+    const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
+    onApply && onApply({
       partNumber,
-      category,
-      sku,
-      model,
-      manufacturerCode: selectedManufacturer?.id ?? null,
-    };
-    onApply && onApply(filters);
+      warehouseList: true,
+      WarehouseCode: warehouseCode,
+      selectedWarehouses,
+    });
   };
-
-  const handleReset = () => {
-    setSortBy('parts');
-    setPartNumber('');
-    setCategory('');
-    setSku('');
-    setModel('');
-    setSelectedManufacturer(null);
-    setActiveDropdownId(null);
-  };
-
-  const renderChip = (label, value) => (
-    <Pressable
-      onPress={() => setSortBy(value)}
-      style={[styles.chip, sortBy === value && styles.chipActive]}
-    >
-      <Text style={[styles.chipText, sortBy === value && styles.chipTextActive]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
 
   return (
     <Modal
@@ -80,81 +98,62 @@ const PartsFilterModal = ({ visible, onClose, partsData, onApply }) => {
       animationType="slide"
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <View style={styles.container}>
 
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Filters</Text>
-            <View style={styles.headerRight}>
-              <Pressable onPress={handleReset} style={styles.resetBtn}>
-                <Text style={styles.resetText}>Reset</Text>
-              </Pressable>
-              <Pressable onPress={onClose}>
-                <Icon name="close" size={22} color="#666" />
-              </Pressable>
-            </View>
+            <Pressable onPress={onClose} hitSlop={8}>
+              <CloseIcon width={scale(24)} height={scale(24)} />
+            </Pressable>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled">
 
-            {/* Sort */}
-            <Text style={styles.sectionTitle}>Sort by</Text>
-            <View style={styles.chipRow}>
-              {renderChip('Parts Catalog', 'parts')}
-              {renderChip('Labors Catalog', 'labors')}
-              {renderChip('Miscellaneous', 'misc')}
+            {/* Warehouse section */}
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.label}>Warehouse:</Text>
+              {selectedWarehouses.length > 0 && (
+                <Pressable onPress={() => setSelectedWarehouses([])} hitSlop={8}>
+                  <Text style={styles.resetText}>Reset</Text>
+                </Pressable>
+              )}
             </View>
 
-            {/* Filters */}
-            <Text style={styles.sectionTitle}>Specific Filters</Text>
+            {warehouseLoading ? (
+              <ActivityIndicator
+                size="small"
+                color="#4c7bd9"
+                style={{ marginVertical: scale(8) }}
+              />
+            ) : (
+              <MultiSelectDropDown
+                data={warehouseData}
+                dropDownLabel="Warehouse"
+                dropdownIdLabel="id"
+                dropdownNameLabel="name"
+                value={selectedWarehouses}
+                placeholder="Select Warehouse"
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={handleWarehouseSelect}
+                onDropDownActive={label => setActiveDropdownId(label)}
+                dropdownMargin={8}
+                preferancesVisibilty={true}
+                hideActions={true}
+              />
+            )}
 
-            {/* Manufacturer Code */}
-            <Text style={styles.label}>Mftr Part #:</Text>
-            <CustomSearchDropdown
-              data={manufacturerData}
-              dropDownLabel="Manufacturer Code"
-              dropdownIdLabel="id"
-              dropdownNameLabel="name"
-              value={selectedManufacturer}
-              placeholder="Select a manufacturer"
-              activeDropdownId={activeDropdownId}
-              setActiveDropdownId={setActiveDropdownId}
-              dropdownMargin={8}
-              onSelect={(item) => setSelectedManufacturer(item)}
-            />
-
-            {/* Model */}
-         
-
-            {/* Part Number */}
-            <Text style={styles.label}>Part Number:</Text>
+            <Text style={[styles.label, { marginTop: scale(16) }]}>Part Number:</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="Enter part #"
+              placeholder="Enter Part Number #"
               value={partNumber}
               onChangeText={setPartNumber}
-              placeholderTextColor="#aaa"
-            />
-
-            {/* Category */}
-            <Text style={styles.label}>Category</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="Enter a category"
-              value={category}
-              onChangeText={setCategory}
-              placeholderTextColor="#aaa"
-            />
-
-            {/* SKU */}
-            <Text style={styles.label}>SKU</Text>
-            <TextInput
-              style={styles.textInput}
-              placeholder="Enter SKU"
-              value={sku}
-              onChangeText={setSku}
-              placeholderTextColor="#aaa"
+              placeholderTextColor={Colors.black}
             />
 
             <View style={{ height: scale(20) }} />
@@ -162,42 +161,39 @@ const PartsFilterModal = ({ visible, onClose, partsData, onApply }) => {
 
           {/* Footer */}
           <View style={styles.footer}>
-            {/* <Pressable style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={styles.applyBtn} onPress={handleApply}>
-              <Text style={styles.applyText}>Apply</Text>
-            </Pressable> */}
-             <View style={styles.footer}>
-                    <DynamicButton
-                    onPress={onClose}
-                        title={'Cancel'}
-                        // Icon={LaborIcon}
-                        btnSizeValue={20}
-                       
-                        style={{
-                            container: styles.cancelBtn,
-                            text: styles.buttonText2,
-                            icon: { marginLeft: 8 },
-                        }}
-                    />
-
-                    <DynamicButton
-                        title={'Save'}
-                        // Icon={MiscIcon}
-                        btnSizeValue={20}
-                        onPress={handleApply}
-                        style={{
-                            container: styles.cancelBtn,
-                            text: styles.buttonText2,
-                            icon: { marginLeft: 8 },
-                        }}
-                    />
-                </View>
+            <DynamicButton
+              onPress={onClose}
+              title={'Cancel'}
+              Icon={CloseRoundIcon}
+              btnSizeValue={20}
+              style={{
+                container: styles.cancelBtn,
+                text: styles.buttonText2,
+                icon: { marginLeft: 8 },
+              }}
+            />
+            <DynamicButton
+              title={'Save'}
+              Icon={SaveIcon}
+              btnSizeValue={20}
+              onPress={handleApply}
+              style={{
+                container: styles.cancelBtn,
+                text: styles.buttonText2,
+                icon: { marginLeft: 8 },
+              }}
+            />
           </View>
-
         </View>
-      </View>
+      </KeyboardAvoidingView>
+      {validationVisible && (
+        <ShowMessageModal
+          messageModalVisible={validationVisible}
+          showMessage="Fields should not be empty"
+          primaryResponseButton="OK"
+          handleMessageModal={() => setValidationVisible(false)}
+        />
+      )}
     </Modal>
   );
 };
@@ -223,59 +219,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: scale(12),
   },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(12),
-  },
   title: {
     fontSize: scale(18),
     fontWeight: '600',
   },
-  resetBtn: {
-    paddingVertical: scale(4),
-    paddingHorizontal: scale(8),
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: scale(4),
+  },
+  label: {
+    fontSize: scale(13),
+    color: '#444',
   },
   resetText: {
     fontSize: scale(13),
     color: '#4c7bd9',
     fontWeight: '500',
-  },
-  sectionTitle: {
-    padding: scale(4),
-    fontSize: scale(14),
-    fontWeight: '600',
-    marginTop: scale(8),
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: scale(8),
-    paddingHorizontal: scale(4),
-  },
-  chip: {
-    paddingVertical: scale(6),
-    paddingHorizontal: scale(12),
-    borderRadius: scale(20),
-    borderWidth: 1,
-    borderColor: '#ccc',
-  },
-  chipActive: {
-    backgroundColor: '#4c7bd9',
-    borderColor: '#4c7bd9',
-  },
-  chipText: {
-    fontSize: scale(12),
-    color: '#444',
-  },
-  chipTextActive: {
-    color: '#fff',
-  },
-  label: {
-    marginTop: scale(12),
-    marginBottom: scale(4),
-    fontSize: scale(13),
-    color: '#444',
   },
   textInput: {
     height: scale(42),
@@ -285,32 +246,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     color: '#333',
     fontSize: scale(13),
+    marginTop: scale(4),
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: scale(10),
-    paddingTop: scale(10),
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
   },
   cancelBtn: {
     padding: scale(10),
   },
-  applyBtn: {
-    backgroundColor: '#4c7bd9',
-    paddingVertical: scale(10),
-    paddingHorizontal: scale(28),
-    borderRadius: scale(8),
-  },
-  cancelText: {
-    color: '#888',
-    fontSize: scale(14),
-  },
-  applyText: {
-    fontWeight: '600',
-    color: '#fff',
-    fontSize: scale(14),
-  },
+  buttonText2: {},
 });

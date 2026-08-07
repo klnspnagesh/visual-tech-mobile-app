@@ -255,7 +255,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             assignmentid,
           }, { setAssign: true });
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
-          if (closestOpenAssignment) {
+          if (closestOpenAssignment && closestOpenAssignment?.assignment_id) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
               closestOpenAssignment?.customer_id,
@@ -264,12 +264,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment?.reference_type,
             );
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return timeData;
+           InteractionManager.runAfterInteractions( async() => {
             clearZustData();
-            const readOnlyParams = await getReadOnlyParams(
-              subscribedPackages,
-              navWoData?.assignmentId,
-              navWoData?.id,
-            );
+            // const readOnlyParams = await getReadOnlyParams(
+            //   subscribedPackages,
+            //   navWoData?.assignmentId,
+            //   navWoData?.id,
+            // );
 
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
@@ -287,10 +290,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 woName: navWoData?.name || '',
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
-                ...readOnlyParams,
+                // ...readOnlyParams,
               },
               navigation: navigation,
             });
+          });
           } else {
             const {removeAssignmentById} = useWorkOrderListStore.getState();
             navigation.goBack();
@@ -358,7 +362,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment?.reference_type
             );
-            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return;
+            // const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
             InteractionManager.runAfterInteractions(() => {
               clearZustData();
               replaceNavigation({
@@ -377,7 +383,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                   woName: navWoData?.name || '',
                   screen: Strings.DETAILS,
                   assignmentId: navWoData?.assignmentId,
-                  ...readOnlyParams,
+                  // ...readOnlyParams,
                 },
                 navigation: navigation,
               });

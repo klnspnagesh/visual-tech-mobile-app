@@ -42,6 +42,7 @@ import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {useWorkOrderListStore} from '../../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
 
 const EquipmentWorkFlows = ({
   route,
@@ -100,7 +101,8 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     if (isConnected) {
-      const specificEquipment = await getEquipInterfaceNumber(equipId);
+      const eqptResponse = await getEquipmentDataOnSearch(equipId);
+      const specificEquipment = eqptResponse?.data
       setSpecificEquipment(specificEquipment)
       const res = await getWorkordersByEquipment(
        {value: specificEquipment?.interface_number,pageNo: 1,}
@@ -244,6 +246,7 @@ const EquipmentWorkFlows = ({
         route: route?.params,
         woName:  workOrderObjects[0]?.name || route?.params?.woName || '',
         assignmentId: MathTruncHandler(item?.assignment_id,),
+         isRemoveAssignment:true
       });
                   }
         } catch (error) {
@@ -272,6 +275,7 @@ const EquipmentWorkFlows = ({
         route: route?.params,
         woName: item.name || route?.params?.woName || '',
         assignmentId: MathTruncHandler(assignmentId),
+        isRemoveAssignment:true
       });
     }
     },
