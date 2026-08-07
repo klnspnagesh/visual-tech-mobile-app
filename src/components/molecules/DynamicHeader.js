@@ -134,6 +134,7 @@ const DynamicHeader = ({
   const RegistrycartCounter = useRegistryStore(state => state.RegistrycartCounter);
   const RegistryHandleBulkDataCartCounter = useRegistryStore(state => state.RegistryHandleBulkDataCartCounter);
   const { handleBulkDataCartCounter } = usePartsStore();
+  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
 
   const HeaderName = () => {
     
@@ -677,7 +678,6 @@ const navigateToCustomerScreen = () => {
   };
 
 const pruneAssignmentIfTerminal = () => {
-  const { workOrdersById, removeAssignmentById, assignmentFilterMode } = useWorkOrderListStore.getState();
 
   if (assignmentFilterMode === 'all') return;
 
@@ -699,6 +699,9 @@ const backNavigationHandler = () => {
     setMessageModalVisible(true);
   } else {
     pruneAssignmentIfTerminal();
+    if(Object.hasOwn(route,"isRemoveAssignment") && route?.isRemoveAssignment && route?.assignmentId){
+         removeAssignmentById(route?.assignmentId);
+    }
     navigation.dispatch(StackActions.popToTop());
   }
 };
