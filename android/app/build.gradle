@@ -53,7 +53,7 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053296
+        versionCode 2025053297
         versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"
