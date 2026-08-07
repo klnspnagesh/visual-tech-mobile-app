@@ -353,6 +353,7 @@ const GlobalSearch = ({navigation}) => {
         ),
         workorderPreferences,
         from_screen: 'GlobalSearch',
+        isRemoveAssignment:true
       };
       // return
       navigation.navigate(TOP_TABS_NAVIGATION, navParams);
@@ -442,6 +443,7 @@ const GlobalSearch = ({navigation}) => {
             assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
             workorderPreferences,
             from_screen: 'GlobalSearch',
+            isRemoveAssignment:true
           };
           setPendingDownloadResult({
             type: 'workOrders',
