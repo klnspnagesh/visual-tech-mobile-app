@@ -18,7 +18,7 @@ import Strings from '../utils/Strings';
 import {
   DeleteTransactionTransactionUploader,
   getTransactions,
-  updateMobileClientOnSuccessfulServerRequest,
+    updateMobileClientOnSuccessfulServerRequest,
 } from './DbInteractor';
 import { uploadPendingBlobAttachment } from './AttachmentServices';
 import NetInfo from '@react-native-community/netinfo';
@@ -269,7 +269,7 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_ATTACHMENT
         : transactionType?.TYPE_EDIT_ATTACHMENT;
 
-  } else if (transaction.table_name === tableName?.step_complete || transaction.table_name === tableName?.workflow_complete) {
+  } else if (transaction.table_name === tableName?.step_complete) {
 
     bodyData = jsonData;
 
@@ -278,7 +278,14 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_STEP_COMPLETE
         : transactionType?.TYPE_Edit_STEP_COMPLETE;
 
-  }else if (transaction.table_name === tableName?.work_order_workflow_note) {
+  } else if (transaction.table_name === tableName?.workflow_complete) {
+
+    bodyData = jsonData;
+
+    transType = transactionType?.TYPE_ADD_WORKFLOW_COMPLETE;
+
+  }
+  else if (transaction.table_name === tableName?.work_order_workflow_note) {
 
     bodyData = jsonData;
 

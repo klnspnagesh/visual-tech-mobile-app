@@ -21,7 +21,7 @@ import {
   upDateNotesAfterAsyn,
 } from '../sqlDatabase/LocalDbComponents/DbNotes';
 import {updateTagFnWithUUID} from '../sqlDatabase/LocalDbComponents/DbTags';
-import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import {editNotesByWorkOrderWorkflowIdAtWorkflowLevel, updateStepCompleteOffline, workflowCmpltStatus} from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {bulkUpdateUsers} from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import db from '../sqlDatabase/SqliteMainDb';
 import {notesTagsTypes, tableName, transactionType} from '../utils/constants';
@@ -399,7 +399,7 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       );
 
       await UpdateNotesForStepsInOffline();
-      await UpdateStepCompleteForStepsInOffline();
+      await UpdateStepCompleteForStepsInOffline();  
       await UpdateWorkorderWorkflowCompleteInOffline(clientId, data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_workflow_id);
       const { getWoStatsBasedOnId } = useWorkOrderListStore.getState();
       getWoStatsBasedOnId(MathTruncStringHandler(data?.workflow?.workflowData[0]?.WoWorkflow?.work_order_id), { workflow: true });
@@ -433,17 +433,25 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       await updateStepCompleteOffline(data);
 
       if (data?.workflow_response?.length > 0) {
+        await reconcileOfflineAutomationWfs(data.workflow_response);
         if (data?.updated_workflows?.length > 0) {
           await bulkUpdateUsers(data.updated_workflows);
         }
-        await reconcileOfflineAutomationWfs(data.workflow_response);
       }
 
       if (data?.steps?.length > 0) {
         await reconcileOfflineNestedSteps(data.steps, transactiondata?.workorder_id);
       }
       break;
-
+    
+     case transactionType?.TYPE_ADD_WORKFLOW_COMPLETE:
+        await UpdateTransactionFun(
+          transID,
+          JSON.stringify(data),
+          data?.work_order_workflow_id
+        );
+        await workflowCmpltStatus(data?.work_order_workflow_id, data?.workflow_complete ?? 0);
+        break;
     case transactionType.TYPE_WORKFLOW_ORDER:
       await UpdateTransactionForWorkflowOrder(
         transID, // zero
@@ -2925,7 +2933,7 @@ const UpdateWorkorderWorkflowCompleteInOffline = async (clientUuId, wowfId) => {
                   woWorkflowid: wowfId,
                 };
                 transaction_data = JSON.stringify(Updatedtransaction_data);
-
+console.log(Updatedtransaction_data, 'Updatedtransaction_dataUpdatedtransaction_dataUpdatedtransaction_data>>>');
                 await updatedTransactionListForDependentEndPointWorkflowComplete(
                   requestUrl,
                   clientId,

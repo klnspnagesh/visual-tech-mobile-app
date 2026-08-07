@@ -1001,6 +1001,7 @@ export const transactionType = {
   UPDATE_CUSTOMER_PRIMARY_CONTACT :'update customer primary contact',
   TYPE_ADD_STEP_COMPLETE: 'Add step complete',
   TYPE_Edit_STEP_COMPLETE: 'Edit step complete',
+  TYPE_ADD_WORKFLOW_COMPLETE: 'Add_workflow_complete',
   TYPE_DELETE_NOTES: 'Notes Delete',
   TYPE_DELETE_TAG: 'Tag Delete',
   TYPE_DELETE_WORKFLOW: 'Workflow Delete',
