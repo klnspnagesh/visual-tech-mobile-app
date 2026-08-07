@@ -193,8 +193,6 @@ const CustSettings = ({route, navigation}) => {
       } else {
         checkRecordExists(item?.assignment_id, item?.work_order_id)
   .then(({ assignmentExists, workOrderExists }) => {
-    console.log('Assignment exists:', assignmentExists);
-    console.log('Work order exists:', workOrderExists);
     if(!assignmentExists || !workOrderExists) {
       onlineWorkOrderPress(item)
     }
