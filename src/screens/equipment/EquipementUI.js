@@ -1726,7 +1726,8 @@ const dropdownErrorModalScroll = (fieldRef) => {
   const applyManufacturerFallback = async ({
     modalsResponse,
     manufacturerCode,
-    // equipmentType,
+    equipmentType,
+    newEquipTypeArr,
   }) => {
     const equipModelArr = filterBySingleItem(
       modalsResponse,
@@ -1736,33 +1737,29 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
     setEquipModels(equipModelArr);
 
-    // const isSingle = modalsResponse?.length === 1;
-
-    // !equipType && setEquipType(isSingle ? equipmentType : {});
-
-    // if (isSingle && !equipType) {
-    //   // additional fields based on equipment type
-    //   await setAddFieldsDynamic(equipmentType);
-    // }
+    const equipTypeNotExisted = Object.keys(equipType || {})?.length <= 0;
+    if (equipTypeNotExisted) {
+      const isSingle = modalsResponse?.length === 1 || newEquipTypeArr?.length === 1;
+      setEquipType(isSingle ? (equipmentType ?? {}) : {});
+    }
 
     updateModelNumber(modalsResponse, null);
-
-    // setEquipNote(
-    //   isSingle ? modalsResponse[0]?.equip_type_desc : ''
-    // );
   };
 
   const applyEquipTypeFallback = async ({
     modalsResponse,
     equipType,
     manfCode,
+    newManfArr,
   }) => {
     const equipModelArr = filterBySingleItem(modalsResponse, equipType, 'equip_type');
     setEquipModels(equipModelArr);
 
-    const isSingle = modalsResponse?.length === 1;
-
-    setManfactureID(isSingle ? manfCode : {});
+    const manfNotExisted = Object.keys(manufactureID || {})?.length <= 0;
+    if (manfNotExisted) {
+      const isSingle = modalsResponse?.length === 1 || newManfArr?.length === 1;
+      setManfactureID(isSingle ? manfCode : {});
+    }
     updateModelNumber(modalsResponse, null);
   };
 
@@ -1788,31 +1785,34 @@ const dropdownErrorModalScroll = (fieldRef) => {
   }
 
   const onSelectEquipTypeOrManufacturer = async (item, type) => {
-    if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
-      setEquipNote(item?.equipment_description || '');
-      await setAddFieldsDynamic(item?.equipment_code);
-      setScanEquipErrors({
-      ...scanEquipErrors,
-      equipment_type: '',
-    })
-      return;
-    }
     let dynamicUrl;
     if (type === ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
         dynamicUrl = `${EQUIPMENTMODELS}?` + `equipmentType=${item?.equipment_code}`
+        setScanEquipErrors(prev => ({ ...prev, equipment_type: '' }));
     } else {
         dynamicUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${item?.manufacturer_code}`
+        setScanEquipErrors(prev => ({ ...prev, manufacturer: '' }));
     }
       const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
     if (modalsResponse?.length > 0) {
       setShouldLoadAtEnd(false);
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {  // when manufacturer got selected
-        // const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
-        // const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
-        //   modalsResponse?.some(m => m?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
-        // );
-        // setEquipTypeArr(newEquipTypeArr);
+        const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code?.toLowerCase() === modalsResponse[0]?.equip_type?.toLowerCase())
+        const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
+          modalsResponse?.some(m => m?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
+        );
+        setEquipTypeArr(newEquipTypeArr);
         const existedEquipType = modalsResponse?.some((i) => i?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase())
+
+        const modelMismatchOnManf = modelNumber?.model && modelNumber?.brand
+          && modelNumber.brand.toLowerCase() !== item?.manufacturer_code?.toLowerCase();
+        setScanEquipErrors(prev => ({
+          ...prev,
+          model: modelMismatchOnManf
+            ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
+            : '',
+        }));
+
         if (equipType?.equipment_code && existedEquipType) {
           const equipModelArr = modalsResponse?.filter((it) =>
             it?.brand.toLowerCase() === item?.manufacturer_code?.toLowerCase()
@@ -1820,106 +1820,148 @@ const dropdownErrorModalScroll = (fieldRef) => {
           )
           updateModelNumber(equipModelArr,equipType?.equipment_code);
           setEquipModels(equipModelArr);
+          setScanEquipErrors(prev => ({ ...prev, equipment_type: '' }));
           return;
         }
         if (equipType?.equipment_code && !existedEquipType) {
           const combinedUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${item?.manufacturer_code}&equipmentType=${equipType?.equipment_code}`
           const combinedResponse = await getEquipmentModelNumers(combinedUrl);
           if (combinedResponse?.length > 0) {
-            // const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
-            //   combinedResponse.some(
-            //     cr => cr?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase()
-            //   )
-            // );
-            // setEquipTypeArr(newEquipTypeArr);
+            const newEquipTypeArr = backupEquipTypeArr?.filter(equipType =>
+              combinedResponse.some(
+                cr => cr?.equip_type?.toLowerCase() === equipType?.equipment_code?.toLowerCase()
+              )
+            );
+            setEquipTypeArr(newEquipTypeArr);
             setEquipModels(combinedResponse);
             updateModelNumber(combinedResponse, equipType?.equipment_code);
-            return;
-          } else if (modelNumber?.model && equipType?.equipment_code) {
+            setScanEquipErrors(prev => ({ ...prev, equipment_type: '' }));
             return;
           } else {
+            setScanEquipErrors(prev => ({
+              ...prev,
+              equipment_type: `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`,
+            }));
+            if (modelNumber?.model) {
+              return;
+            }
             await applyManufacturerFallback({
               modalsResponse,
               manufacturerCode: item?.manufacturer_code,
-              // equipmentType,
+              equipmentType,
+              newEquipTypeArr,
             });
           }
         } else {
           await applyManufacturerFallback({
             modalsResponse,
             manufacturerCode: item?.manufacturer_code,
-            // equipmentType,
+            equipmentType,
+            newEquipTypeArr,
           });
         }
-        
+
       }
-      //  else {  // when equipment type got selected
-      //   const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
-      //   const newManfArr = backupManfacturerArr?.filter(
-      //     manufacturer => modalsResponse?.some(model => model?.brand?.toLowerCase() === manufacturer?.manufacturer_code?.toLowerCase())
-      //   )
-      //   const existedManufacturerType = modalsResponse?.some((i) => i?.brand?.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase())
-      //   setManfArr(newManfArr);
-      //   setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
-      //   // additional fields based on equipment type
-      //   await setAddFieldsDynamic(item?.equipment_code);
-      //   if (manufactureID?.manufacturer_code && existedManufacturerType) {
-      //     const equipModelArr = modalsResponse?.filter((it) =>
-      //       it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase()
-      //       && it?.equip_type.toLowerCase() === item?.equipment_code?.toLowerCase()
-      //     )
-      //     updateModelNumber(equipModelArr,manufactureID?.manufacturer_code);
-      //     setEquipModels(equipModelArr);
-      //     return;
-      //   } 
+       else {  // when equipment type got selected
+        const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code?.toLowerCase() === modalsResponse[0]?.brand?.toLowerCase());
+        const newManfArr = backupManfacturerArr?.filter(
+          manufacturer => modalsResponse?.some(model => model?.brand?.toLowerCase() === manufacturer?.manufacturer_code?.toLowerCase())
+        )
+        const existedManufacturerType = modalsResponse?.some((i) => i?.brand?.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase())
+        setManfArr(newManfArr);
+        setEquipNote(item?.equipment_description || modalsResponse[0]?.equip_type_desc || '');
+        // additional fields based on equipment type
+        await setAddFieldsDynamic(item?.equipment_code);
 
-      //   if (manufactureID?.manufacturer_code && !existedManufacturerType) {
-      //     const combinedUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${manufactureID?.manufacturer_code}&equipmentType=${item?.equipment_code}`
-      //     const combinedResponse = await getEquipmentModelNumers(combinedUrl);
-      //     if (combinedResponse?.length > 0) {
-      //       const newManfArr = backupManfacturerArr?.filter(
-      //         item => combinedResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
-      //       )
-      //       setManfArr(newManfArr);
-      //       setEquipModels(combinedResponse);
-      //       updateModelNumber(combinedResponse, manufactureID?.manufacturer_code);
+        const modelMismatchOnEquipType = modelNumber?.model && modelNumber?.equip_type
+          && modelNumber.equip_type.toLowerCase() !== item?.equipment_code?.toLowerCase();
+        setScanEquipErrors(prev => ({
+          ...prev,
+          model: modelMismatchOnEquipType
+            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            : '',
+        }));
 
-      //     } else if (modelNumber?.model && manufactureID?.manufacturer_code) {
-      //       return;
-      //     } else {
-      //       await applyEquipTypeFallback({
-      //         modalsResponse,
-      //         equipType: item?.equipment_code,
-      //         manfCode,
-      //       })
-      //     }
-      //   } else {
-      //     await applyEquipTypeFallback({
-      //       modalsResponse,
-      //       equipType: item?.equipment_code,
-      //       manfCode,
-      //     })
-      //   }
-      // }
+        if (manufactureID?.manufacturer_code && existedManufacturerType) {
+          const equipModelArr = modalsResponse?.filter((it) =>
+            it?.brand.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase()
+            && it?.equip_type.toLowerCase() === item?.equipment_code?.toLowerCase()
+          )
+          updateModelNumber(equipModelArr,manufactureID?.manufacturer_code);
+          setEquipModels(equipModelArr);
+          setScanEquipErrors(prev => ({ ...prev, manufacturer: '' }));
+          return;
+        }
+
+        if (manufactureID?.manufacturer_code && !existedManufacturerType) {
+          const combinedUrl = `${EQUIPMENTMODELS}?` + `mfgcode=${manufactureID?.manufacturer_code}&equipmentType=${item?.equipment_code}`
+          const combinedResponse = await getEquipmentModelNumers(combinedUrl);
+          if (combinedResponse?.length > 0) {
+            const newManfArr = backupManfacturerArr?.filter(
+              item => combinedResponse?.some(it => it?.brand?.toLowerCase() === item?.manufacturer_code?.toLowerCase())
+            )
+            setManfArr(newManfArr);
+            setEquipModels(combinedResponse);
+            updateModelNumber(combinedResponse, manufactureID?.manufacturer_code);
+            setScanEquipErrors(prev => ({ ...prev, manufacturer: '' }));
+          } else {
+            setScanEquipErrors(prev => ({
+              ...prev,
+              manufacturer: `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`,
+            }));
+            if (modelNumber?.model) {
+              return;
+            }
+            await applyEquipTypeFallback({
+              modalsResponse,
+              equipType: item?.equipment_code,
+              manfCode,
+              newManfArr,
+            })
+          }
+        } else {
+          await applyEquipTypeFallback({
+            modalsResponse,
+            equipType: item?.equipment_code,
+            manfCode,
+            newManfArr,
+          })
+        }
+      }
     }else{
       if (type !== ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE) {
-        // setEquipType(equipType || {});
-        // setEquipTypeArr(backupEquipTypeArr);
+        setEquipType(equipType || {});
+        setEquipTypeArr(backupEquipTypeArr);
         setEquipModels([]);
         updateModelNumber([],null);
+
+        setScanEquipErrors(prev => ({
+          ...prev,
+          model: modelNumber?.model
+            ? `Model Number "${modelNumber?.model}" does not match the selected Manufacturer.`
+            : '',
+          equipment_type: equipType?.equipment_code
+            ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Manufacturer.`
+            : '',
+        }));
       } else {
-        // setManfactureID(manufactureID || {});
-        // setManfArr(backupManfacturerArr);
+        setManfactureID(manufactureID || {});
+        setManfArr(backupManfacturerArr);
         // additional fields based on equipment type
         setEquipNote(item?.equipment_description || '');
         await setAddFieldsDynamic(item?.equipment_code);
+
+        setScanEquipErrors(prev => ({
+          ...prev,
+          model: modelNumber?.model
+            ? `Model Number "${modelNumber?.model}" does not match the selected Equipment Type.`
+            : '',
+          manufacturer: manufactureID?.manufacturer_code
+            ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Equipment Type.`
+            : '',
+        }));
       }
     }
-    setScanEquipErrors({
-      ...scanEquipErrors,
-      manufacturer: '',
-      // equipment_type: '',
-    })
   };
 
   const PaginationHanlder = async () => {
@@ -1980,59 +2022,95 @@ const dropdownErrorModalScroll = (fieldRef) => {
     const modalsResponse = await getEquipmentModelNumers(dynamicUrl);
 
     setModelNumber(item);
+    const eqipTypeNotExisted = Object.keys(equipType || {})?.length <= 0
     // additional fields based on equipment type
-    // if(!equipType){
-    //   await setAddFieldsDynamic(item?.equip_type);
-    // }
+    if(eqipTypeNotExisted){
+      await setAddFieldsDynamic(item?.equip_type);
+    }
     if (modalsResponse?.length > 0) {
-      // const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
-      // const newEquipTypeArr = backupEquipTypeArr?.filter(
-      //   item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
-      // )
-      // !equipType && setEquipType((modalsResponse?.length === 1 || newEquipTypeArr?.length === 1) ? equipmentType : {});
-      // setEquipTypeArr(newEquipTypeArr);
+      const equipmentType = backupEquipTypeArr?.find(it => it?.equipment_code.toLowerCase() === modalsResponse[0]?.equip_type.toLowerCase())
+      const newEquipTypeArr = backupEquipTypeArr?.filter(
+        item => modalsResponse?.some(it => it?.equip_type.toLowerCase() === item?.equipment_code.toLowerCase())
+      )
+      if (eqipTypeNotExisted) {
+        setEquipType(
+          (modalsResponse?.length === 1 || newEquipTypeArr?.length === 1) ? equipmentType : {}
+        );
+        setEquipNote(
+          (modalsResponse?.length == 1 && newEquipTypeArr?.length > 0)
+            ? item?.equip_type_desc
+            : ''
+        );
+      }
+      setEquipTypeArr(newEquipTypeArr);
 
+      const manfNotExisted = Object.keys(manufactureID || {})?.length <= 0
       const manfCode = backupManfacturerArr?.find(it => it?.manufacturer_code.toLowerCase() === modalsResponse[0]?.brand.toLowerCase());
       const newManfArr = backupManfacturerArr?.filter(
         item => modalsResponse?.some(it => it?.brand.toLowerCase() === item?.manufacturer_code.toLowerCase())
       )
-      setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
-      // !equipType && setEquipNote(
-      //   (modalsResponse?.length == 1 && newEquipTypeArr?.length > 0)
-      //     ? item?.equip_type_desc
-      //     : ''
-      // );
+      if (manfNotExisted) {
+        setManfactureID((modalsResponse?.length == 1 || newManfArr?.length === 1) ? manfCode : {});
+      }
       setManfArr(newManfArr);
 
       const higlitField = highlightedFields?.filter(value => {
         if (value === equipementUI_keys.Model_Number) return false;
         if (value === equipementUI_keys.Equipment_Manufacturer && modalsResponse?.length === 1 && manfCode) return false;
-        // if (value === equipementUI_keys.Equipment_Type && modalsResponse?.length === 1 && equipmentType) return false;
+        if (value === equipementUI_keys.Equipment_Type && modalsResponse?.length === 1 && equipmentType) return false;
 
         return true;
       });
       setHighlightedFields(higlitField);
 
-      // !equipmentType && setEquipTypeArr(backupEquipTypeArr);
-      !manfCode && setManfArr(backupManfacturerArr);
+      !newEquipTypeArr?.length && setEquipTypeArr([]);
+      !newManfArr?.length && setManfArr([]);
+
+      const eqipTypeMismatch = !eqipTypeNotExisted && !newEquipTypeArr?.some(
+        it => it?.equipment_code?.toLowerCase() === equipType?.equipment_code?.toLowerCase()
+      );
+      const manfMismatch = !manfNotExisted && !newManfArr?.some(
+        it => it?.manufacturer_code?.toLowerCase() === manufactureID?.manufacturer_code?.toLowerCase()
+      );
+      setScanEquipErrors(prev => ({
+        ...prev,
+        equipment_type: eqipTypeMismatch
+          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          : '',
+        manufacturer: manfMismatch
+          ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
+          : '',
+      }));
     } else {
+      const eqipTypeMismatch = !eqipTypeNotExisted && item?.equip_type
+        && item.equip_type.toLowerCase() !== equipType?.equipment_code?.toLowerCase();
+      const manfMismatch = Object.keys(manufactureID || {})?.length > 0 && item?.brand
+        && item.brand.toLowerCase() !== manufactureID?.manufacturer_code?.toLowerCase();
+
+      setScanEquipErrors(prev => ({
+        ...prev,
+        equipment_type: eqipTypeMismatch
+          ? `Equipment Type "${equipType?.equipment_code}" does not match the selected Model Number.`
+          : '',
+        manufacturer: manfMismatch
+          ? `Manufacturer "${manufactureID?.manufacturer_code}" does not match the selected Model Number.`
+          : '',
+      }));
     }
-    setScanEquipErrors({
-      ...scanEquipErrors,
+    setScanEquipErrors(prev => ({
+      ...prev,
       model: '',
-      manufacturer: '',
-      // equipment_type: '',
-    })
+    }))
     // setEquipModels(backupEquipModels);
   }
 
-  const getAllListInsideDropdown = (labelName) => {
+  const getAllListInsideDropdown = (labelName, keepValue = false) => {
     if (labelName === 'equipment_code') {
       setEquipTypeArr(backupEquipTypeArr);
-      setEquipType({});
+      !keepValue && setEquipType({});
     } else {
       setManfArr(backupManfacturerArr);
-      setManfactureID({});
+      !keepValue && setManfactureID({});
     }
   }
 
