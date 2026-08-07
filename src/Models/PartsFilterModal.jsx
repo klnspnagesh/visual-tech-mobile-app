@@ -8,144 +8,88 @@ import {
   TextInput,
   ScrollView,
   KeyboardAvoidingView,
-  Animated,
+  ActivityIndicator,
 } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-
 import Colors from '../utils/Colors';
 import { scale } from '../utils/Responsive';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
-import CustomSearchDropdown from '../components/CustomSearchDropdown';
 import DynamicButton from '../components/DynamicButton';
+import MultiSelectDropDown from '../components/MultiSelectDropDown';
+import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
-import { FontsFamily, FontsValues } from '../utils/Values';
 
-const TRACK_WIDTH = 48;
-const TRACK_HEIGHT = 28;
-const THUMB_SIZE = 22;
-const THUMB_MARGIN = 3;
 
-const ToggleSwitch = ({ value, onValueChange }) => {
-  const translateX = useRef(new Animated.Value(value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN)).current;
-  const colorAnim = useRef(new Animated.Value(value ? 1 : 0)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.spring(translateX, {
-        toValue: value ? TRACK_WIDTH - THUMB_SIZE - THUMB_MARGIN : THUMB_MARGIN,
-        useNativeDriver: true,
-        bounciness: 4,
-      }),
-      Animated.timing(colorAnim, {
-        toValue: value ? 1 : 0,
-        duration: 200,
-        useNativeDriver: false,
-      }),
-    ]).start();
-  }, [value]);
-
-  const trackColor = colorAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['#D1D1D6', Colors.blue7],
-  });
-
-  return (
-    <Pressable onPress={() => onValueChange?.(!value)} hitSlop={8}>
-      <Animated.View style={[toggleStyles.track, { backgroundColor: trackColor }]}>
-        <Animated.View style={[toggleStyles.thumb, { transform: [{ translateX }] }]} />
-      </Animated.View>
-    </Pressable>
-  );
-};
-
-const toggleStyles = StyleSheet.create({
-  track: {
-    width: TRACK_WIDTH,
-    height: TRACK_HEIGHT,
-    borderRadius: TRACK_HEIGHT / 2,
-    justifyContent: 'center',
-  },
-  thumb: {
-    position: 'absolute',
-    width: THUMB_SIZE,
-    height: THUMB_SIZE,
-    borderRadius: THUMB_SIZE / 2,
-    backgroundColor: '#FFFFFF',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-});
 
 const PartsFilterModal = ({ visible, onClose, onApply }) => {
-  const [sortBy, setSortBy] = useState('parts');
   const [partNumber, setPartNumber] = useState('');
   const [activeDropdownId, setActiveDropdownId] = useState(null);
-  const [selectedWarehouse, setSelectedWarehouse] = useState(null);
+  const [selectedWarehouses, setSelectedWarehouses] = useState([]);
   const [warehouseData, setWarehouseData] = useState([]);
   const [warehouseLoading, setWarehouseLoading] = useState(false);
-  const [specificFiltersEnabled, setSpecificFiltersEnabled] = useState(false);
+  const [validationVisible, setValidationVisible] = useState(false);
   const warehouseFetchedRef = useRef(false);
 
+  useEffect(() => {
+    if (visible && !warehouseFetchedRef.current) {
+      warehouseFetchedRef.current = true;
+      setWarehouseLoading(true);
+      getWarehouseListByTech()
+        .then(res => {
+          const mapped = [
+            { id: null, name: 'All Warehouses' },
+            ...(res ?? []).map(item => ({
+              id: item.WhsCode,
+              name: `${item.WhsCode} - ${item.Description}`,
+            })),
+          ];
+          setWarehouseData(mapped);
+        })
+        .catch(() => {
+          warehouseFetchedRef.current = false;
+        })
+        .finally(() => {
+          setWarehouseLoading(false);
+        });
+    }
+  }, [visible]);
+
+  const handleWarehouseSelect = (newItems) => {
+    const prevHadAll = selectedWarehouses.some(w => w.id === null);
+    const nowHasAll = newItems.some(w => w.id === null);
+
+    if (!prevHadAll && nowHasAll) {
+      // "All Warehouses" just selected → select everything
+      setSelectedWarehouses(warehouseData);
+    } else if (prevHadAll && !nowHasAll) {
+      // "All Warehouses" itself was deselected → clear all
+      setSelectedWarehouses([]);
+    } else if (prevHadAll && nowHasAll) {
+      // Individual item deselected while all were selected → drop "All Warehouses", keep rest
+      setSelectedWarehouses(newItems.filter(w => w.id !== null));
+    } else {
+      setSelectedWarehouses(newItems);
+    }
+  };
+
   const handleApply = () => {
+    if (selectedWarehouses.length === 0 && partNumber.trim() === '') {
+      setValidationVisible(true);
+      return;
+    }
     const whsCode = useLoginDetailsStore.getState()[Strings.WAREHOUSECODE];
-    const warehouseCode = specificFiltersEnabled && selectedWarehouse !== null
-      ? selectedWarehouse?.id
-      : whsCode;
+    const codes = selectedWarehouses.map(w => w.id).filter(Boolean);
+    const warehouseCode = codes.length > 0 ? codes.join(',') : whsCode;
     onApply && onApply({
       partNumber,
       warehouseList: true,
       WarehouseCode: warehouseCode,
+      selectedWarehouses,
     });
   };
-
-  const handleWarehouseDropdownActive = async (label) => {
-    console.log('handleWarehouseDropdownActive called', { label, fetched: warehouseFetchedRef.current });
-    if (label !== null && !warehouseFetchedRef.current) {
-      warehouseFetchedRef.current = true;
-      setWarehouseLoading(true);
-      try {
-        const res = await getWarehouseListByTech();
-        console.log(res,'asdhkajshdajs')
-        const mapped = [
-          { id: null, name: 'All Warehouses' },
-          ...(res ?? []).map(item => ({
-            id: item.WhsCode,
-            name: `${item.WhsCode} - ${item.Description}`,
-          })),
-        ];
-        setWarehouseData(mapped);
-      } catch (e) {
-        warehouseFetchedRef.current = false;
-      } finally {
-        setWarehouseLoading(false);
-      }
-    }
-  };
-
-  const handleReset = () => {
-    setSortBy('parts');
-    setPartNumber('');
-    setSelectedWarehouse(null);
-    setActiveDropdownId(null);
-  };
-
-  const renderChip = (label, value) => (
-    <Pressable
-      onPress={() => setSortBy(value)}
-      style={[styles.chip, sortBy === value && styles.chipActive]}
-    >
-      <Text style={[styles.chipText, sortBy === value && styles.chipTextActive]}>
-        {label}
-      </Text>
-    </Pressable>
-  );
 
   return (
     <Modal
@@ -154,9 +98,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
       animationType="slide"
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        behavior="padding"
-        style={styles.overlay}>
+      <KeyboardAvoidingView behavior="padding" style={styles.overlay}>
         <View style={styles.container}>
 
           {/* Header */}
@@ -167,118 +109,91 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
             </Pressable>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled">
 
-            {/* Sort */}
-            <Text style={styles.sectionTitle}>Sort by</Text>
-            <View style={styles.chipRow}>
-              {renderChip('Parts Catalog', 'parts')}
-              {/* {renderChip('Labors Catalog', 'labors')}
-              {renderChip('Miscellaneous', 'misc')} */}
+            {/* Warehouse section */}
+            <View style={styles.sectionHeaderRow}>
+              <Text style={styles.label}>Warehouse:</Text>
+              {selectedWarehouses.length > 0 && (
+                <Pressable onPress={() => setSelectedWarehouses([])} hitSlop={8}>
+                  <Text style={styles.resetText}>Reset</Text>
+                </Pressable>
+              )}
             </View>
 
-            {/* Filters */}
-            <View style={styles.sectionTitleRow}>
-              <Text style={styles.sectionTitle}>Specific Filters</Text>
-              <View>
-                <ToggleSwitch
-                  value={specificFiltersEnabled}
-                  onValueChange={setSpecificFiltersEnabled}
-                />
-              </View>
-            </View>
-
-            {specificFiltersEnabled && (
-              <>
-                <Text style={styles.label}>Warehouse:</Text>
-                <CustomSearchDropdown
-                  data={warehouseData}
-                  dropDownLabel="Warehouse"
-                  dropdownIdLabel="id"
-                  dropdownNameLabel="name"
-                  value={selectedWarehouse?.name ?? null}
-                  placeholder={warehouseLoading ? 'Loading...' : 'Select Warehouse'}
-                  activeDropdownId={activeDropdownId}
-                  setActiveDropdownId={setActiveDropdownId}
-                  dropdownMargin={8}
-                  isDisabled={warehouseLoading}
-                  onItemSelect={(item) => setSelectedWarehouse(item)}
-                  onDropDownActive={handleWarehouseDropdownActive}
-                  dropdownContainerStyle={{ borderWidth: 1, borderColor: '#ddd' }}
-                />
-
-                <Text style={styles.label}>Part Number:</Text>
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="Enter part #"
-                  value={partNumber}
-                  onChangeText={setPartNumber}
-                  placeholderTextColor="#aaa"
-                />
-              </>
+            {warehouseLoading ? (
+              <ActivityIndicator
+                size="small"
+                color="#4c7bd9"
+                style={{ marginVertical: scale(8) }}
+              />
+            ) : (
+              <MultiSelectDropDown
+                data={warehouseData}
+                dropDownLabel="Warehouse"
+                dropdownIdLabel="id"
+                dropdownNameLabel="name"
+                value={selectedWarehouses}
+                placeholder="Select Warehouse"
+                activeDropdownId={activeDropdownId}
+                setActiveDropdownId={setActiveDropdownId}
+                onItemSelect={handleWarehouseSelect}
+                onDropDownActive={label => setActiveDropdownId(label)}
+                dropdownMargin={8}
+                preferancesVisibilty={true}
+                hideActions={true}
+              />
             )}
 
-            {/* Category */}
-            {/* <Text style={styles.label}>Category</Text> */}
-            {/* <TextInput
-              style={styles.textInput}
-              placeholder="Enter a category"
-              value={category}
-              onChangeText={setCategory}
-              placeholderTextColor="#aaa"
-            /> */}
-
-            {/* SKU */}
-            {/* <Text style={styles.label}>SKU</Text>
+            <Text style={[styles.label, { marginTop: scale(16) }]}>Part Number:</Text>
             <TextInput
               style={styles.textInput}
-              placeholder="Enter SKU"
-              value={sku}
-              onChangeText={setSku}
-              placeholderTextColor="#aaa"
-            /> */}
+              placeholder="Enter Part Number #"
+              value={partNumber}
+              onChangeText={setPartNumber}
+              placeholderTextColor={Colors.black}
+            />
 
             <View style={{ height: scale(20) }} />
           </ScrollView>
 
           {/* Footer */}
-          <View>
-            {/* <Pressable style={styles.cancelBtn} onPress={onClose}>
-              <Text style={styles.cancelText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={styles.applyBtn} onPress={handleApply}>
-              <Text style={styles.applyText}>Apply</Text>
-            </Pressable> */}
-             <View style={styles.footer}>
-                    <DynamicButton
-                        onPress={onClose}
-                        title={'Cancel'}
-                        Icon={CloseRoundIcon}
-                        btnSizeValue={20}
-                        style={{
-                            container: styles.cancelBtn,
-                            text: styles.buttonText2,
-                            icon: { marginLeft: 8 },
-                        }}
-                    />
-
-                    <DynamicButton
-                        title={'Save'}
-                        Icon={SaveIcon}
-                        btnSizeValue={20}
-                        onPress={handleApply}
-                        disabled={!specificFiltersEnabled}
-                        style={{
-                            container: styles.cancelBtn,
-                            text: styles.buttonText2,
-                            icon: { marginLeft: 8 },
-                        }}
-                    />
-                </View>
+          <View style={styles.footer}>
+            <DynamicButton
+              onPress={onClose}
+              title={'Cancel'}
+              Icon={CloseRoundIcon}
+              btnSizeValue={20}
+              style={{
+                container: styles.cancelBtn,
+                text: styles.buttonText2,
+                icon: { marginLeft: 8 },
+              }}
+            />
+            <DynamicButton
+              title={'Save'}
+              Icon={SaveIcon}
+              btnSizeValue={20}
+              onPress={handleApply}
+              style={{
+                container: styles.cancelBtn,
+                text: styles.buttonText2,
+                icon: { marginLeft: 8 },
+              }}
+            />
           </View>
-
         </View>
       </KeyboardAvoidingView>
+      {validationVisible && (
+        <ShowMessageModal
+          messageModalVisible={validationVisible}
+          showMessage="Fields should not be empty"
+          primaryResponseButton="OK"
+          handleMessageModal={() => setValidationVisible(false)}
+        />
+      )}
     </Modal>
   );
 };
@@ -304,89 +219,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: scale(12),
   },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(12),
-  },
   title: {
     fontSize: scale(18),
     fontWeight: '600',
   },
-  resetBtn: {
-    paddingVertical: scale(4),
-    paddingHorizontal: scale(8),
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: scale(4),
+  },
+  label: {
+    fontSize: scale(13),
+    color: '#444',
   },
   resetText: {
     fontSize: scale(13),
     color: '#4c7bd9',
     fontWeight: '500',
-  },
-  sectionTitleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: scale(8),
-  },
-  warehouseBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scale(6),
-    borderWidth: 1,
-    borderColor: Colors.gray4,
-    borderRadius: scale(8),
-    paddingVertical: scale(6),
-    paddingHorizontal: scale(10),
-    backgroundColor: Colors.white,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-  },
-  warehouseLabel: {
-    fontSize: scale(14),
-    color: Colors.black,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-  },
-  sectionTitle: {
-    padding: scale(4),
-    fontSize: scale(14),
-    fontWeight: '600',
-    fontFamily: FontsFamily.SOFIAPROMEDIUM
-    // marginTop: scale(8),
-  },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: scale(8),
-    paddingHorizontal: scale(4),
-  },
-  chip: {
-    paddingVertical: scale(6),
-    paddingHorizontal: scale(12),
-    borderRadius: scale(20),
-    borderWidth: 1,
-    borderColor: '#ccc',
-  },
-  chipActive: {
-    backgroundColor: '#4c7bd9',
-    borderColor: '#4c7bd9',
-  },
-  chipText: {
-    fontSize: FontsValues.SEMIMEDIUM,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    letterSpacing: 0.4,
-    color: '#444',
-  },
-  chipTextActive: {
-    color: '#fff',
-  },
-  label: {
-    marginTop: scale(12),
-    marginBottom: scale(4),
-    fontSize: scale(13),
-    color: '#444',
   },
   textInput: {
     height: scale(42),
@@ -396,32 +246,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: scale(12),
     color: '#333',
     fontSize: scale(13),
+    marginTop: scale(4),
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    // marginTop: scale(10),
-    // paddingTop: scale(10),
-    // borderTopWidth: 1,
-    // borderTopColor: '#f0f0f0',
   },
   cancelBtn: {
     padding: scale(10),
   },
-  applyBtn: {
-    backgroundColor: '#4c7bd9',
-    paddingVertical: scale(10),
-    paddingHorizontal: scale(28),
-    borderRadius: scale(8),
-  },
-  cancelText: {
-    color: '#888',
-    fontSize: scale(14),
-  },
-  applyText: {
-    fontWeight: '600',
-    color: '#fff',
-    fontSize: scale(14),
-  },
+  buttonText2: {},
 });

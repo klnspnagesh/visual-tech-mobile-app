@@ -182,11 +182,12 @@ const PartsScreen = ({ navigation, route }) => {
 
       const rawRes = res ?? [];
 
+      const whsCodes = WarehouseCode ? WarehouseCode.split(',').map(c => c.trim()) : null;
       const filteredArray = rawRes.filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
           item.manufacturer_description?.trim() !== '' &&
-          (WarehouseCode == null || item.WhsCode === WarehouseCode),
+          (whsCodes == null || whsCodes.includes(item.WhsCode)),
       );
       console.log('rawRes length:', rawRes.length, 'filteredArray length:', filteredArray.length);
 
