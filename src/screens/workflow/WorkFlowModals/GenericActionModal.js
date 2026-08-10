@@ -170,6 +170,8 @@ const styles = StyleSheet.create({
     alignItems:'center',
     // borderTopWidth: 1,
     borderColor: '#ddd',
+        alignItems: 'center',
+    justifyContent: 'center',
   },
   footerBtn: {
     // paddingHorizontal: 14,
