@@ -80,7 +80,7 @@ const setSocketUpdate = useCallback(
           if (workOrderExist) {
             store.upsertContactById(workorder?.contact, sono)
           }
-          if(Tech_Id !== technicianId && loggedInSponsor !== sponsorId) break;
+          if(Tech_Id != technicianId && loggedInSponsor != sponsorId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
           }

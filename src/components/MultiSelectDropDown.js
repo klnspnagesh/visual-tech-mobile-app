@@ -61,6 +61,7 @@ const MultiSelectDropDown = forwardRef(
       preferancesVisibilty,
       maxLength,
       onPendingSelectionChange,
+      hideActions,
     },
     ref,
   ) => {
@@ -140,6 +141,10 @@ const MultiSelectDropDown = forwardRef(
 
         setTextInput(updated.map(i => i[dropdownNameLabel]).join(', '));
         onPendingSelectionChange?.(updated);
+        if (hideActions) {
+          setSavedSelectedItems(updated);
+          onItemSelect && onItemSelect(updated);
+        }
         return updated;
       });
     };
@@ -322,7 +327,7 @@ const MultiSelectDropDown = forwardRef(
                 );
               }}
               keyExtractor={(item) => item[dropdownIdLabel]?.toString()}
-              contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }}
+              contentContainerStyle={{ flexGrow: 1, paddingBottom: hideActions ? 8 : 60 }}
               nestedScrollEnabled={false}
               style={styles.dropdownList}
               maxToRenderPerBatch={20}
@@ -331,45 +336,47 @@ const MultiSelectDropDown = forwardRef(
             />
 
 
-            <View style={styles.bottomFixedContainer}>
-              <Pressable
-                style={[styles.bottomButton]}
-                onPress={() => {
-                  setSelectedItems(savedSelectedItems);
-                  setTextInput(
-                    savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
-                    (savedSelectedItems.length > 0 ? '' : '')
-                  );
-                  onPendingSelectionChange?.(savedSelectedItems);
-                  setActiveDropdownId(null);
-                  onDropDownActive(null);
-                  Keyboard.dismiss();
-                }}
-              >
-                <View style={styles.iconStyle}>
-                  <Text style={styles.bottomButtonText}>Cancel</Text>
-                  <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                </View>
-              </Pressable>
+            {!hideActions && (
+              <View style={styles.bottomFixedContainer}>
+                <Pressable
+                  style={[styles.bottomButton]}
+                  onPress={() => {
+                    setSelectedItems(savedSelectedItems);
+                    setTextInput(
+                      savedSelectedItems.map(i => i[dropdownNameLabel]).join(', ') +
+                      (savedSelectedItems.length > 0 ? '' : '')
+                    );
+                    onPendingSelectionChange?.(savedSelectedItems);
+                    setActiveDropdownId(null);
+                    onDropDownActive(null);
+                    Keyboard.dismiss();
+                  }}
+                >
+                  <View style={styles.iconStyle}>
+                    <Text style={styles.bottomButtonText}>Cancel</Text>
+                    <CloseMainIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
+                  </View>
+                </Pressable>
 
-              <Pressable
-                style={[styles.bottomButton]}
-                onPress={() => {
-                  setSavedSelectedItems(selectedItems);
-                  setTextInput(selectedItems.map(i => i[dropdownNameLabel]).join(', '));
-                  setFilteredData(data);
-                  onItemSelect && onItemSelect(selectedItems);
-                  setActiveDropdownId(null);
-                  onDropDownActive(null);
-                  Keyboard.dismiss();
-                }}
-              >
-                <View style={styles.iconStyle}>
-                  <Text style={styles.bottomButtonText}>Save</Text>
-                  <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
-                </View>
-              </Pressable>
-            </View>
+                <Pressable
+                  style={[styles.bottomButton]}
+                  onPress={() => {
+                    setSavedSelectedItems(selectedItems);
+                    setTextInput(selectedItems.map(i => i[dropdownNameLabel]).join(', '));
+                    setFilteredData(data);
+                    onItemSelect && onItemSelect(selectedItems);
+                    setActiveDropdownId(null);
+                    onDropDownActive(null);
+                    Keyboard.dismiss();
+                  }}
+                >
+                  <View style={styles.iconStyle}>
+                    <Text style={styles.bottomButtonText}>Save</Text>
+                    <SaveIcon width={iconSizeValue} height={iconSizeValue} style={styles.saveClose} />
+                  </View>
+                </Pressable>
+              </View>
+            )}
           </View>
         )}
       </View>
