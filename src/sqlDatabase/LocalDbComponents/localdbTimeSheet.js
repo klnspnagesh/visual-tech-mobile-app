@@ -118,9 +118,10 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             work_order_timesheet_id,
             is_started_workflow,
             activity_id,
-            technician_code
+            technician_code,
+            is_manual
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -134,7 +135,8 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
             is_started_workflow       = excluded.is_started_workflow,
             activity_id               = excluded.activity_id,
-            technician_code           = excluded.technician_code
+            technician_code           = excluded.technician_code,
+            is_manual                 = excluded.is_manual
           `,
           [
             item.workflow_activity_id,
@@ -150,6 +152,7 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
             item.is_started_workflow ? 1 : 0,
             item.activity_id,
             item.technician_code,
+            item.is_manual,
           ],
           (_, result) => {
             resolve(result.rowsAffected);
@@ -303,9 +306,10 @@ export const upsertTimeSheet = async (responseData) => {
             work_order_timesheet_id,
             is_started_workflow,
             activity_id,
-            technician_code
+            technician_code,
+            is_manual
           )
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(workflow_activity_id)
           DO UPDATE SET
             work_order_workflow_id    = excluded.work_order_workflow_id,
@@ -319,7 +323,8 @@ export const upsertTimeSheet = async (responseData) => {
             work_order_timesheet_id   = excluded.work_order_timesheet_id,
             is_started_workflow       = excluded.is_started_workflow,
             activity_id               = excluded.activity_id,
-            technician_code           = excluded.technician_code
+            technician_code           = excluded.technician_code,
+            is_manual                 = excluded.is_manual
           `,
           [
             data.workflow_activity_id,
@@ -335,6 +340,7 @@ export const upsertTimeSheet = async (responseData) => {
             isStartedWorkflow ? 1 : 0,
             data.activity_id,
             data.technician_code,
+            data.is_manual,
           ],
           (_, result) => {
             resolve(result.rowsAffected);

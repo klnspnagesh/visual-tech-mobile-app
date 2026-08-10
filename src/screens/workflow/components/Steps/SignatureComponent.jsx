@@ -7,6 +7,7 @@ import StepInstruction from './StepInstruction';
 import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
+import SignatureAttachmentCard from './SignatureAttachmentCard';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { itemValidation } from '../utils/workflowStepUtils';
@@ -79,6 +80,14 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
   }, [item, route, sono, openAttachNoteModal]);
   // ─────────────────────────────────────────────────────────────────────────
 
+  const signatureAttachment = (item?.attachment_list || []).find(
+    att => att?.file_type?.toLowerCase() === 'signature',
+  );
+
+  // ViewFormButtonComponent/RenderWorkFlowAttachments register their handlers
+  // into this shared per-step registry (see handleOpenAttachPicker above).
+  const getStepCallbacks = () => useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];
+
   return (
     <View style={item?.type === ContentTypes.CREATESERIES ? WorkflowLatestStyles.SubmainBorderView : WorkflowLatestStyles.mainBorderView}>
       <StepNameIconsHeader
@@ -91,6 +100,12 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
         onOpenAttachPicker={handleOpenAttachPicker}
       />
 {expanded && <>
+      <SignatureAttachmentCard
+        attachment={signatureAttachment}
+        onEdit={() => getStepCallbacks()?.openSignatureModal?.()}
+        onDelete={() => getStepCallbacks()?.openSignatureDeleteModal?.()}
+      />
+
       <StepInstruction item={item} />
 
       <View>

@@ -6,7 +6,6 @@ import {
   Animated,
   Easing,
   Pressable,
-  Keyboard,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../utils/Strings';
@@ -26,6 +25,8 @@ import { notesTagsTypes } from '../../utils/constants';
 import usePartsStore from '../../store/PartsStore';
 import PartsList from './PartsList';
 import PartsSearch from './PartsSearch';
+import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
+import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -112,6 +113,7 @@ const PartsScreen = ({ navigation, route }) => {
 
   const rotateAnim = useRef(new Animated.Value(0)).current;
   const debounceRef = useRef(null);
+  const searchIdRef = useRef(0);
 
   const startRotation = () => {
     Animated.loop(
@@ -150,31 +152,47 @@ const PartsScreen = ({ navigation, route }) => {
   };
 
   // ✅ updated with pagination
-  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false) => {
+  const getPartsList = async (searchText = '', pageNo = 1, warehouseList = false, WarehouseCode = undefined) => {
     if (!searchText || searchText.trim().length === 0) return;
+    const customerObj = await getOne('SELECT * FROM customer WHERE customer_id = ?', [
+            MathTruncStringHandler(route?.params?.custNo),
+          ])
+    const requestId = searchIdRef.current;
 
     const PartsObj = {
       itemNo: searchText,
       wono: route?.params?.sono,
       reference_id: route?.params?.sono,
+      customer_interface_number: customerObj?.interface_number,
       reference_type: notesTagsTypes.work_order,
       warehouseList,
+      pageNo,
+      pageSize: 500,
+      ...(WarehouseCode !== undefined && { WarehouseCode }),
     };
 
     try {
       pageNo === 1 ? setLoading(true) : setLoadingMore(true);
       if (pageNo === 1) startRotation();
 
-      const res = await getPartsDataAync(PartsObj, pageNo, 20);
-      Keyboard.dismiss();
-      const filteredArray = (res ?? []).filter(
+      const res = await getPartsDataAync(PartsObj);
+
+      // Discard results from a stale request (newer search was started)
+      if (requestId !== searchIdRef.current) return;
+
+      const rawRes = res ?? [];
+
+      const whsCodes = WarehouseCode ? WarehouseCode.split(',').map(c => c.trim()) : null;
+      const filteredArray = rawRes.filter(
         (item) =>
           item.manufacturer_code?.trim() !== '' &&
-          item.manufacturer_description?.trim() !== '',
+          item.manufacturer_description?.trim() !== '' &&
+          (whsCodes == null || whsCodes.includes(item.WhsCode)),
       );
+      console.log('rawRes length:', rawRes.length, 'filteredArray length:', filteredArray.length);
 
-      // ✅ check if more data exists
-      if (filteredArray.length < 20) {
+      // check against raw API count, not filtered — filtering can reduce < 20 even when more pages exist
+      if (rawRes.length < 500) {
         setHasMore(false);
       }
 
@@ -206,6 +224,7 @@ const PartsScreen = ({ navigation, route }) => {
     setSearchError('');
     setPage(1);
     setHasMore(true);
+    searchIdRef.current += 1;
     await getPartsList(search, 1, newChecked);
   }, [warehouseChecked, search]);
 
@@ -229,14 +248,20 @@ const searchFilterFunction = useCallback((text) => {
   setIsSearching(true);
 
     debounceRef.current = setTimeout(async () => {
+      searchIdRef.current += 1;
+      const currentId = searchIdRef.current;
+
       // ✅ reset pagination
       setPage(1);
       setHasMore(true);
 
       await getPartsList(text, 1, warehouseChecked);
 
-      setIsSearching(false);
-      setHasSearched(true);
+      // Only update flags if no newer search has started
+      if (currentId === searchIdRef.current) {
+        setIsSearching(false);
+        setHasSearched(true);
+      }
     }, 1000);
 
   }, [warehouseChecked]);
@@ -244,6 +269,7 @@ const searchFilterFunction = useCallback((text) => {
   const handleBarcodeScanned = useCallback(async (barcode) => {
     setPage(1);
     setHasMore(true);
+    searchIdRef.current += 1;
     getPartsList(barcode, 1, warehouseChecked);
     setSearch(barcode);
   }, [warehouseChecked]);
@@ -256,6 +282,18 @@ const searchFilterFunction = useCallback((text) => {
     setPage(nextPage);
     getPartsList(search, nextPage, warehouseChecked);
   }, [Loading, loadingMore, hasMore, page, search, warehouseChecked]);
+
+  const handleFilterApply = ({ partNumber, warehouseList, WarehouseCode }) => {
+    setfilterModal(false);
+    const searchText = partNumber?.trim() || search;
+    if (!searchText) return;
+    if (searchText !== search) setSearch(searchText);
+    setPage(1);
+    setHasMore(true);
+    setHasSearched(false);
+    searchIdRef.current += 1;
+    getPartsList(searchText, 1, warehouseList, WarehouseCode);
+  };
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -282,6 +320,7 @@ const searchFilterFunction = useCallback((text) => {
             setViewMode={setViewMode}
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
+            onFilterPress={() => setfilterModal(true)}
           />
         </View>
       </View>
@@ -290,7 +329,7 @@ const searchFilterFunction = useCallback((text) => {
         <Text style={styles.searchErrorText}>{searchError}</Text>
       ) : null}
 
-      {searchFocused && (
+      {/* {searchFocused && (
         <View style={styles.warehouseRow}>
           <View style={styles.warehouseBox}>
             <Icon name="business-outline" size={18} color={Colors.black} />
@@ -302,7 +341,7 @@ const searchFilterFunction = useCallback((text) => {
             />
           </View>
         </View>
-      )}
+      )} */}
 
       <View style={styles.listWrapper}>
         <PartsList
@@ -330,6 +369,7 @@ const searchFilterFunction = useCallback((text) => {
         <PartsFilterModal
           visible={filterModal}
           onClose={() => setfilterModal(false)}
+          onApply={handleFilterApply}
         />
       )}
     </View>

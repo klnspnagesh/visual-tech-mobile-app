@@ -433,6 +433,12 @@ export const getwoAttachmentDetails = async work_order_id => {
                 if (results.rows.item(i).path_url !== null) {
                   const item = results.rows.item(i);
                   const { file_type, path_url, id } = item;
+
+                  // Filter out signature attachments
+                  if (file_type?.toLowerCase?.() === 'signature') {
+                    continue;
+                  }
+
                   const isLocalPath = path_url && !path_url.startsWith('http');
 
                   // const isVideoFile = isVideo(file_type);
@@ -440,7 +446,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                   // if (isVideoFile) {
                   //   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
                   //   if (!sasUrl) continue;
-                  // } 
+                  // }
 
                   attachmentArray.push({
                     attachment_name: item?.file_name,

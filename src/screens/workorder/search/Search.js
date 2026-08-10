@@ -15,6 +15,7 @@ import {
 } from '../../../utils/Values';
 import CustomIcon from '../../../components/atoms/CustomIcon';
 import {useFontSize} from '../../../components/FontSizeContext';
+import FilterIcon from '../../../assets/Images/Filter.svg';
 const GlobalSearchIcon = '../../../assets/Images/GlobalSearch.png';
 
 const Search = ({
@@ -38,7 +39,9 @@ const Search = ({
   isSearch,
   automationTestId,
   onSubmitEditing,
-  onFocus
+  onFocus,
+  onFilterPress,
+  isFilterActive,
 }) => {
   const {iconSize} = useFontSize();
   return (
@@ -82,6 +85,16 @@ const Search = ({
         onFocus={onFocus}
         autoFocus={false}
       />
+      {onFilterPress ? (
+        <Pressable onPress={onFilterPress} style={styles.filterSlot} hitSlop={8}>
+          <View style={[styles.filterDivider]} />
+          <FilterIcon
+            width={20}
+            height={20}
+            color={isFilterActive ? Colors.blue7 : Colors.black3}
+          />
+        </Pressable>
+      ) : null}
     </View>
   );
 };
@@ -109,4 +122,15 @@ const styles = StyleSheet.create({
     height: IconHeight,
     resizeMode: AttachmentDimensions.RESIZEMODE,
   }),
+  filterSlot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 6,
+  },
+  filterDivider: {
+    width: 1,
+    height: 20,
+    backgroundColor: Colors.gray4,
+    marginRight: 8,
+  },
 });
