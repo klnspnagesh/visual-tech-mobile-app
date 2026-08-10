@@ -326,7 +326,7 @@ const EquipmentWorkFlows = ({
       ) : (
         <FlatList
           data={isConnected ? flattenedData : workflows}
-          keyExtractor={(item, index) => item?.assignment_id?.toString() || index?.toString()}
+          keyExtractor={item => item?.interface_number?.toString()}
           contentContainerStyle={{flexGrow: 1, marginTop: 5}}
           ListHeaderComponent={
             workflowsFilter?.length > 5 ? (
