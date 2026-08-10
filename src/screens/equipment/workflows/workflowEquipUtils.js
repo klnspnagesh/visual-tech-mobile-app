@@ -9,6 +9,7 @@ import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTime
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { getFeatureFlags } from '../../login/pinStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
+import { itemValidation } from '../../workflow/components/utils/workflowStepUtils';
 
 const updateWorkflowArray = useWorkflowDataStore.getState().updateWorkflowArray;
 const updateStep = useWorkflowDataStore.getState().updateStep;
@@ -39,22 +40,26 @@ export const createWorkflowEquipFun = async (
         : null;
     }
 
+    updateWorkflowArray(woWfId, 'Equipments', () => [item]);
+    upsertEquipmentById(item, sono);
+
     if (!workorder_step_id) {
       const subscribedPackage = await getFeatureFlags();
       if (assignmentId && subscribedPackage?.hasVisualTechLabor) {
         handleTimerClickEvent({ workflowId: woWfId, sono, assignmentId });
       }
-      updateWorkflowArray(woWfId, 'Equipments', () => [item]);
-      upsertEquipmentById(item, sono);
       return;
     }
 
-    let specificStep = { ...stepsById[workorder_step_id], step_complete: 1 };
+
+    const currentStep = stepsById[workorder_step_id];
+    const validationErrors = itemValidation({ ...currentStep }, true, true);
+    const stepComplete = validationErrors.length === 0 ? 1 : 0;
+
+    let specificStep = { ...currentStep, step_complete: stepComplete };
     updateStep(workorder_step_id, specificStep);
-    await updateStepComplete(workorder_step_id, false);
+    await updateStepComplete(workorder_step_id, !stepComplete);
     await processWorkflowCompletion({ specificStep, sono, assignmentId });
-    updateWorkflowArray(woWfId, 'Equipments', () => [item]);
-    upsertEquipmentById(item, sono);
   } catch (error) {
     console.error(error, 'createWorkflowEquipFun error>>>>>>>');
   }

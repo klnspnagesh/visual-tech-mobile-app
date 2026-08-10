@@ -144,7 +144,6 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
     });
 
     if (!response.ok) {
-      console.error("Failed to fetch SAS URL:", response.status, response.statusText);
       return '';
     }
 
@@ -874,7 +873,6 @@ export const deleteVideoAttachmentById = async (attachmentId) => {
     });
 
     if (!response.ok) {
-      console.error("Failed to delete attachment:", response.status, response.statusText);
       return false;
     }
 

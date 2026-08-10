@@ -4,7 +4,8 @@ import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import { checkStepRules } from '../../CheckStepRules';
-import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, EquipmentWorkFlows_Values } from '../../../../utils/constants';
+import { itemValidation } from '../utils/workflowStepUtils';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
@@ -108,7 +109,7 @@ const resolveSignatureDataUrl = async attachment => {
   return null;
 };
 
-const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId, onValidationError}) => {
   const {setWorkorderAttachments} = useTabData();
   const registerStepCallbacks   = useWorkflowUIStore(s => s.registerStepCallbacks);
   const unregisterStepCallbacks = useWorkflowUIStore(s => s.unregisterStepCallbacks);
@@ -466,6 +467,13 @@ const closeSignatureModal = () => {
         return;
       }
     }
+    const validationErrors = itemValidation({ ...step }, true, true)
+      .filter(message => message !== EquipmentWorkFlows_Values.Signature_Required);
+    if (validationErrors.length > 0) {
+      onValidationError?.(validationErrors);
+      return;
+    }
+
     const existingSignature = await resolveSignatureDataUrl(getExistingSignatureAttachment(step));
     setExistingSignatureUri(existingSignature);
     setSelectedSignatureStep(step);
