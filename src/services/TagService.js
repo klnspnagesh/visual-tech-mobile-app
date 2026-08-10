@@ -27,7 +27,7 @@ export const getTagsAsync = async inputObj => {
   try {
     const res = await ReactNativeBlobUtil.fetch(
         APIMETHODS.GET,
-        `https://vtapi-dev.azurewebsites.net/workorder/GlobalSearch/{query}?query=${inputObj}`,
+        `${Environment.ninePackUrl}/workorder/GlobalSearch/{query}?query=${inputObj}`,
 
         {
           'Content-Type': CONTENT_TYPE,
