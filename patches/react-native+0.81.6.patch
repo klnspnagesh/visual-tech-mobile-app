@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native/scripts/cocoapods/rndependencies.rb b/node_modules/react-native/scripts/cocoapods/rndependencies.rb
+index 2717ab0..42bb1c8 100644
+--- a/node_modules/react-native/scripts/cocoapods/rndependencies.rb
++++ b/node_modules/react-native/scripts/cocoapods/rndependencies.rb
+@@ -24,7 +24,7 @@ def add_rn_third_party_dependencies(s)
+         s.dependency "glog"
+         s.dependency "boost"
+         s.dependency "DoubleConversion"
+-        s.dependency "fast_float"
++        s.dependency "fast_float", "8.0.0"
+         s.dependency "fmt"
+         s.dependency "RCT-Folly"
+         s.dependency "SocketRocket"
