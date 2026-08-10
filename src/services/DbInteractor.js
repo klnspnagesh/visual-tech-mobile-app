@@ -587,6 +587,12 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
         JSON.stringify(data),
         parsed_data?.equipmentid,
       );
+      if (parsed_data?.work_order_woworkflowid && parsed_data?.equipmentid != null) {
+        await dbExec(
+          'UPDATE work_order_workflow SET equipment_id = ? WHERE work_order_workflow_id = ?',
+          [parsed_data.equipmentid, parsed_data.work_order_woworkflowid],
+        );
+      }
       break;
 
     default:
@@ -791,6 +797,56 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     }
   }
 
+  // attachment/tags/Notes reference a STEP id (reference_id / referenceId / referenceId= in
+  // the URL), never the workflow id — the dependency patches below only rewrite workflow-level
+  // references, so these need stepUuidMap instead. (TYPE_ADD_WORK_FLOW has no equivalent for
+  // this at all — updateWorkFlowSpetsAttachmentDependcyEndPoints exists but is never called —
+  // so manually-added offline workflows carry the same latent bug this patches for automation.)
+  for (const {stepUuidMap} of replacements) {
+    if (!Object.keys(stepUuidMap).length) { continue; }
+
+    const attachmentAndTagRows = await dbQuery(
+      "SELECT transaction_id, table_name, transaction_data, request_uri FROM Transactions WHERE server_sync = 0 AND table_name IN ('attachment', 'tags')",
+      [],
+    );
+    for (const row of attachmentAndTagRows) {
+      if (!row.transaction_data) { continue; }
+      let json;
+      try { json = JSON.parse(row.transaction_data); } catch { continue; }
+
+      let changed = false;
+      if (json.reference_id != null && stepUuidMap[String(json.reference_id)] != null) {
+        json.reference_id = stepUuidMap[String(json.reference_id)]; changed = true;
+      }
+      if (json.referenceId != null && stepUuidMap[String(json.referenceId)] != null) {
+        json.referenceId = stepUuidMap[String(json.referenceId)]; changed = true;
+      }
+      if (!changed) { continue; }
+
+      await dbExec(
+        'UPDATE Transactions SET transaction_data = ? WHERE transaction_id = ?',
+        [JSON.stringify(json), row.transaction_id],
+      );
+    }
+
+    const notesRows = await dbQuery(
+      "SELECT transaction_id, request_uri FROM Transactions WHERE server_sync = 0 AND table_name = 'Notes'",
+      [],
+    );
+    for (const row of notesRows) {
+      const match = (row.request_uri || '').match(/referenceId=([\w-]+)/);
+      const oldRefId = match?.[1];
+      const newStepId = oldRefId != null ? stepUuidMap[oldRefId] : null;
+      if (newStepId == null) { continue; }
+
+      const newUri = row.request_uri.replace(/(referenceId=)[\w-]+/, `$1${newStepId}`);
+      await dbExec(
+        'UPDATE Transactions SET request_uri = ? WHERE transaction_id = ?',
+        [newUri, row.transaction_id],
+      );
+    }
+  }
+
   // A workflow created by automation goes through this same uuid → real-id transition as
   // one added via AddWorkFlowPage's TYPE_ADD_WORK_FLOW case — but until now nothing patched
   // pending workflow_complete / equipment / note transactions recorded against it while it
@@ -910,18 +966,18 @@ export const getTransactions = async (excludeTransactionIds = []) => {
          WHERE server_sync = 0
          ${excludeClause}
          ORDER BY
-          CASE 
-            WHEN table_name = 'contact' THEN 1 
-            WHEN table_name = 'work_order' THEN 2 
-            WHEN table_name = 'work_order_workflow' THEN 3 
-            WHEN table_name = 'equipment' THEN 4
-            WHEN table_name = 'work_order_equipment' THEN 5
-            WHEN table_name = 'work_order_workflow_steps' THEN 6
-            WHEN table_name = 'updateWoWfEquipment' THEN 7
-            WHEN table_name = 'Notes' THEN 8
-            WHEN table_name = 'tags' THEN 9
-            WHEN table_name = 'attachment' THEN 10
-            WHEN table_name = 'step complete' THEN 11
+          CASE
+            WHEN table_name = 'contact' THEN 1
+            WHEN table_name = 'work_order' THEN 2
+            WHEN table_name = 'work_order_workflow' THEN 3
+            WHEN table_name = 'work_order_equipment' THEN 4
+            WHEN table_name = 'work_order_workflow_steps' THEN 5
+            WHEN table_name = 'step complete' THEN 6
+            WHEN table_name = 'equipment' THEN 7
+            WHEN table_name = 'updateWoWfEquipment' THEN 8
+            WHEN table_name = 'Notes' THEN 9
+            WHEN table_name = 'tags' THEN 10
+            WHEN table_name = 'attachment' THEN 11
             WHEN table_name = 'workflow_complete' THEN 12
             WHEN table_name = 'update_customer_primary_contact' THEN 13
             WHEN table_name = 'update_workorder_primary_contact' THEN 14
