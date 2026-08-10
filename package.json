@@ -73,7 +73,7 @@
     "react-native-paper": "^5.14.5",
     "react-native-permissions": "^5.2.1",
     "react-native-reanimated": "^3.19.0",
-    "react-native-safe-area-context": "^5.5.1",
+    "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.26.2",
     "react-native-shake": "^6.7.0",
     "react-native-share": "^12.2.5",
@@ -118,6 +118,6 @@
     "typescript": "^5.8.3"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }
