@@ -25,6 +25,7 @@ import Strings from '../utils/Strings';
 import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
 import DeviceInfo,{ isTablet } from 'react-native-device-info';
+import RefreshIcon from '../assets/Images/Refresh.svg';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -126,6 +127,7 @@ const CustomSearchDropdown = forwardRef(
       if (!isApiSearch) {
         if(!text?.trim() && isTotalListFilter){
           getAllListInsideDropdown(dropdownNameLabel);
+          setFilteredData(data);
           return;
         }
         const lowerText = text.toLowerCase();
@@ -206,6 +208,12 @@ const CustomSearchDropdown = forwardRef(
       }
     };
 
+    const showRefreshIcon =
+      isTotalListFilter &&
+      handleDropdown &&
+      ((data?.length < totalList?.length) || (filteredData?.length < totalList?.length) ||
+        (Boolean(textInput?.trim()) && filteredData?.length === 0));
+
     return (
       <View
         style={[
@@ -264,6 +272,16 @@ const CustomSearchDropdown = forwardRef(
             editable={allowKeyboard}
             maxLength={maxLength}
           />
+          )}
+          {showRefreshIcon && (
+            <Pressable
+              onPress={() => {
+                getAllListInsideDropdown(dropdownNameLabel, true);
+                setFilteredData(totalList);
+              }}
+              style={{ marginRight: 6 }}>
+              <RefreshIcon width={20} height={20} />
+            </Pressable>
           )}
           <Pressable
             onPress={dropDownHandler}

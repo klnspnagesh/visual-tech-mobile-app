@@ -15,7 +15,6 @@ import ReactNativeBlobUtil from 'react-native-blob-util';
 export const getWarehouseListByTech = async () => {
   const sponsorId = useLoginDetailsStore.getState()[Strings.SPONSOR];
   const techCode = useLoginDetailsStore.getState()[Strings.TECH_ID];
-  console.log('Sponsor ID:', sponsorId, 'Tech Code:', techCode);
   const network = await InternetConnectionCheck();
   try {
     if (network) {
@@ -49,7 +48,6 @@ export const getPartsDataAync = async (PartsObj) => {
     pageSize = 500,
   } = PartsObj;
 
-console.log(PartsObj,'PartsObjPartsObj')
 
   const network = await InternetConnectionCheck();
 
@@ -75,7 +73,6 @@ console.log(PartsObj,'PartsObjPartsObj')
       }
 
       const resJson = await response.json();
-      console.log(resJson,'resJsonresJson')
       return resJson;
     }
   } catch (error) {

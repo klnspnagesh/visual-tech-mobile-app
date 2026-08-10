@@ -340,7 +340,7 @@ const handleLunchStatusPush = async (status) => {
          requiredWfEntries.every(wf => wf.workflow_complete);
        if (!areAllWfComplete) {
          setLunchUpdate(false);
-         setRequiredStepExistAllModalVisible(true);
+        setCompleteWoFun();
          return;
        }
      }  

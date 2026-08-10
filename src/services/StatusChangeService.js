@@ -387,7 +387,7 @@ export const fetchIsManualFromLabourDb = async (sono, assignmentId) => {
         (_, results) => {
           if (results.rows.length > 0) {
             const isManual = results.rows.item(0)?.is_manual;
-            resolve(isManual == 1 ? true : false); // return value
+            resolve(isManual == null ? null : isManual == 1 ? true : false); // return value
           } else {
             resolve(null); // Default to false if not found
           }
