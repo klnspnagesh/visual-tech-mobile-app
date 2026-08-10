@@ -1,0 +1,927 @@
+import React, {useState, useCallback, useMemo, useEffect, useRef} from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  FlatList,
+  Keyboard,
+  ActivityIndicator,
+} from 'react-native';
+import Colors from '../../../utils/Colors';
+import {SearchDimensions} from '../../../utils/Values';
+import {useFontSize} from '../../../components/FontSizeContext';
+import Search from './Search';
+import Loader from '../../../utils/Loader';
+import {
+  GlobalSearchAsync,
+  saveSearchHistoryAsync,
+  postEquipmentGlobalSearch,
+  getEquipmentDataOnSearch,
+  postContactGlobalSearch,
+  getContactDataOnSearch,
+} from '../../../services/GlobalSearchServices';
+import {TagSearchStyles} from './TagSearchStyles';
+import CustomText from '../../../components/atoms/CustomText';
+import Strings from '../../../utils/Strings';
+import {useLoginDetailsStore, useAuthStore} from '../../../store/globalStore';
+import {TOP_TABS_NAVIGATION, TOP_CUST_TABS_NAVIGATION} from '../../../utils/constants';
+import {SubNavigation} from '../../../navigation/SubNavigation';
+import GlobalSearchFilterModal from './GlobalSearchFilterModal';
+import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
+import SearchEmptyIcon from '../../../assets/Images/SearchEmpty.svg';
+import db from '../../../sqlDatabase/SqliteMainDb';
+import useIsConnected from '../../../components/atoms/useIsConnected';
+import {MathTruncHandler, MathTruncStringHandler} from '../../../components/MathTruncHandler';
+import {getCustOriginalEquip} from '../../../services/AuthService';
+import {
+  customerCommonDataDownload,
+  customerInsertInLocalServer,
+  getCustomerContactsOnlineAsync,
+  getTagsNotesRecentViewsByReferenceId,
+} from '../../../services/CustomerService';
+import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
+import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
+import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
+import {
+  getTechDataApi,
+  ProcessTechDataApi,
+  processWoAttachmentApi,
+} from '../../../services/WorkOrderService';
+import {
+  SECTIONS,
+  DB_TABLE,
+  DB_ID_FIELD,
+  API_ID_FIELD,
+  PAGE_SIZE,
+  SEARCH_DEBOUNCE_DELAY,
+  DOWNLOAD_SUCCESS_LABEL,
+} from './GlobalSearchConstants';
+import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+import GlobalSearchHeader from './GlobalSearchHeader';
+import GlobalSearchResultItem from './GlobalSearchResultItem';
+import GlobalSearchContactModal from './GlobalSearchContactModal';
+
+const explodeWorkOrderAssignments = (item, recordIndex) => {
+  let assignments = [];
+  try {
+    assignments =
+      typeof item.assignments === 'string'
+        ? JSON.parse(item.assignments)
+        : item.assignments ?? [];
+  } catch (error) {
+    assignments = [];
+  }
+  if (!Array.isArray(assignments) || assignments.length === 0) {
+    return [
+      {
+        ...item,
+        assignments: [],
+        _type: 'workOrders',
+        _key: `workOrders${recordIndex}`,
+      },
+    ];
+  }
+  return assignments.map((assignment, assignmentIndex) => ({
+    ...item,
+    assignments: [assignment],
+    _type: 'workOrders',
+    _key: `workOrders${recordIndex}-${assignment?.assignment_id ?? assignmentIndex}`,
+  }));
+};
+
+const GlobalSearch = ({navigation}) => {
+  const {fontSize} = useFontSize();
+  const [search, setSearch] = useState('');
+  const [searchResults, setSearchResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [searchHistory, setSearchHistory] = useState([]);
+  const [showFilter, setShowFilter] = useState(false);
+  // Defaults to every section selected, so the unfiltered view and the
+  // "All" checkbox being fully checked are the same state — deselecting
+  // down to an empty array then genuinely means "show nothing".
+  const [activeFilters, setActiveFilters] = useState(() => SECTIONS.map(s => s.key));
+  const [dropdownTop, setDropdownTop] = useState(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [localIdSets, setLocalIdSets] = useState({});
+  const [downloadingKeys, setDownloadingKeys] = useState(() => new Set());
+  const [downloadSuccessModal, setDownloadSuccessModal] = useState(false);
+  // {type: 'customers'|'workOrders'|'equipment', navigate: () => void} — set once
+  // a download finishes, and only acted on if the user confirms the modal.
+  const [pendingDownloadResult, setPendingDownloadResult] = useState(null);
+  const [contactModalVisible, setContactModalVisible] = useState(false);
+  const [contactModalData, setContactModalData] = useState(null);
+  const [highlightQuery, setHighlightQuery] = useState('');
+  const [pageNumber, setPageNumber] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const isConnected = useIsConnected();
+  const searchDebounceRef = useRef(null);
+  const loadingMoreRef = useRef(false);
+  const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
+
+  const checkLocalPresence = useCallback(async (results, {merge = false} = {}) => {
+    const entries = await Promise.all(
+      SECTIONS.map(({key}) => {
+        const records = results[key] ?? [];
+        if (!records.length) return Promise.resolve([key, new Set()]);
+        const idField = DB_ID_FIELD[key];
+        const apiField = API_ID_FIELD[key];
+        const ids = records.map(r => String(r[apiField]));
+        const placeholders = ids.map(() => '?').join(',');
+        return new Promise(resolve => {
+          db.transaction(tx => {
+            tx.executeSql(
+              `SELECT ${idField} FROM ${DB_TABLE[key]} WHERE ${idField} IN (${placeholders})`,
+              ids,
+              (_tx, res) => {
+                const set = new Set();
+                for (let i = 0; i < res.rows.length; i++) {
+                  set.add(String(res.rows.item(i)[idField]));
+                }
+                resolve([key, set]);
+              },
+              () => resolve([key, new Set()]),
+            );
+          });
+        });
+      }),
+    );
+    if (merge) {
+      setLocalIdSets(prev => {
+        const next = {...prev};
+        for (const [key, set] of entries) {
+          next[key] = new Set([...(prev[key] ?? []), ...set]);
+        }
+        return next;
+      });
+    } else {
+      setLocalIdSets(Object.fromEntries(entries));
+    }
+  }, []);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', e =>
+      setKeyboardHeight(e.endCoordinates.height),
+    );
+    const hide = Keyboard.addListener('keyboardDidHide', () =>
+      setKeyboardHeight(0),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const handleFilterPress = useCallback(() => {
+    setShowFilter(prev => !prev);
+  }, []);
+
+  const handleCloseFilter = useCallback(() => setShowFilter(false), []);
+
+  const handleHeaderLayout = useCallback(
+    e => setDropdownTop(e.nativeEvent.layout.height),
+    [],
+  );
+
+  const handleToggleFilter = useCallback(value => {
+    if (value === 'all') {
+      setActiveFilters(prev =>
+        prev.length === SECTIONS.length ? [] : SECTIONS.map(s => s.key),
+      );
+      return;
+    }
+    setActiveFilters(prev =>
+      prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value],
+    );
+  }, []);
+
+  const performSearch = useCallback(
+    async text => {
+      setLoading(true);
+      setPageNumber(1);
+      setHasMore(true);
+      try {
+        const payload = {
+          search: text,
+          pageNumber: '1',
+          pageSize: String(PAGE_SIZE),
+        };
+        const res = await GlobalSearchAsync(payload);
+        const data = res ?? null;
+        setSearchResults(data);
+        setHighlightQuery(text);
+        if (data) {
+          await checkLocalPresence(data);
+          setHasMore(
+            SECTIONS.some(({key}) => (data[key]?.length ?? 0) === PAGE_SIZE),
+          );
+        } else {
+          setHasMore(false);
+        }
+      } catch (error) {}
+      setLoading(false);
+      Keyboard.dismiss();
+    },
+    [checkLocalPresence],
+  );
+
+  const addToSearchHistory = useCallback(term => {
+    setSearchHistory(prev => {
+      const updated = [...prev, {str: term}];
+      saveSearchHistoryAsync(updated);
+      return updated;
+    });
+  }, []);
+
+  const handleSearch = useCallback(
+    text => {
+      setSearch(text);
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+
+      if (text.length >= 2) {
+        searchDebounceRef.current = setTimeout(() => {
+          performSearch(text);
+          // Debounce-settled searches count as a "search" for recent-search
+          // history — pagination via onEndReached deliberately does not.
+          addToSearchHistory(text);
+        }, SEARCH_DEBOUNCE_DELAY);
+      } else {
+        setSearchResults(null);
+        setHighlightQuery('');
+        setLocalIdSets({});
+        setPageNumber(1);
+        setHasMore(true);
+      }
+    },
+    [performSearch, addToSearchHistory],
+  );
+
+  const loadMoreResults = useCallback(async () => {
+    const term = search.trim();
+    if (loadingMoreRef.current || !hasMore || !searchResults || term.length < 3) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    try {
+      const nextPage = pageNumber + 1;
+      const payload = {
+        search: term,
+        pageNumber: String(nextPage),
+        pageSize: String(PAGE_SIZE),
+      };
+      const res = await GlobalSearchAsync(payload);
+      const newData = res ?? {};
+      setSearchResults(prev => {
+        const merged = {...prev};
+        for (const {key} of SECTIONS) {
+          const apiField = API_ID_FIELD[key];
+          const existingIds = new Set(
+            (prev?.[key] ?? []).map(r => String(r[apiField])),
+          );
+          const incoming = (newData[key] ?? []).filter(
+            r => !existingIds.has(String(r[apiField])),
+          );
+          merged[key] = [...(prev?.[key] ?? []), ...incoming];
+        }
+        return merged;
+      });
+      setPageNumber(nextPage);
+      setHasMore(
+        SECTIONS.some(({key}) => (newData[key]?.length ?? 0) === PAGE_SIZE),
+      );
+      await checkLocalPresence(newData, {merge: true});
+    } catch (error) {
+    } finally {
+      loadingMoreRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [search, hasMore, searchResults, pageNumber, checkLocalPresence]);
+
+  const handleNavigate = useCallback(
+    async item => {
+      if (item._type !== 'workOrders') return;
+      const workorderPreferences = useAuthStore.getState().preferences.work_order;
+      const assignment = Array.isArray(item.assignments) ? item.assignments[0] : null;
+      const woRow = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM work_order WHERE interface_number = ? LIMIT 1',
+            [item.work_order_id],
+            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+            () => resolve(null),
+          );
+        });
+      });
+
+      const assignmentRow = assignment?.assignment_id
+        ? await new Promise(resolve => {
+          db.transaction(tx => {
+            tx.executeSql(
+              'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
+              [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+              (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+              () => resolve(null),
+            );
+          });
+        })
+        : null;
+
+      const navWoData = await fetchDetails(
+        woRow?.work_order_id ?? item.work_order_id,
+        woRow?.customer_id ?? item.customer_id,
+        woRow?.interface_number ?? item.work_order_id,
+        '',
+        assignmentRow?.assignment_id ?? assignment?.assignment_id,
+        null,
+      );
+
+      await addAssignmentWithDetails(navWoData);
+
+      const navParams = {
+        sono: woRow?.work_order_id ?? item.work_order_id,
+        interfacenumber: woRow?.interface_number ?? item.work_order_id,
+        custNo: navWoData?.Customer?.id || woRow?.customer_id || item.customer_id,
+        customerName: navWoData?.Customer?.name || '',
+        // customerDesc: navWoData?.description || item.description || '',
+        woName: navWoData?.name || '',
+        woObject: navWoData,
+        screen: Strings.DETAILS,
+        assignmentId: MathTruncStringHandler(
+          assignmentRow?.assignment_id ?? assignment?.assignment_id,
+        ),
+        workorderPreferences,
+        from_screen: 'GlobalSearch',
+        isRemoveAssignment:true
+      };
+      // return
+      navigation.navigate(TOP_TABS_NAVIGATION, navParams);
+    },
+    [navigation, addAssignmentWithDetails],
+  );
+
+  const onlineWorkOrderPress = useCallback(
+    async item => {
+      console.log(item,'rdhfcuhbdrcguhdgbrcfu')
+      if (!isConnected) return;
+      let assignments = [];
+      try {
+        assignments =
+          typeof item.assignments === 'string'
+            ? JSON.parse(item.assignments)
+            : item.assignments ?? [];
+      } catch (error) {
+        assignments = [];
+      }
+      if (!assignments.length) return;
+
+      setDownloadingKeys(prev => new Set(prev).add(item._key));
+      try {
+        let workOrderObjects = null;
+        let assignmentObjects = null;
+        for (const assignment of assignments) {
+          await ProcessTechDataApi({
+            TechCode: assignment.technician_code,
+            TechDate: 'Today',
+            SponsorId: loggedInSponsor,
+            WorkOrderNo: item.work_order_id,
+            rowid: assignment.assignment_id,
+            Operation: '2',
+          });
+
+          const listAsyncdata = await getTechDataApi(
+            item.work_order_id,
+            assignment.technician_code,
+            assignment.sdate,
+          );
+
+          const woObjects = listAsyncdata?.data?.find(
+            ({tableName}) => tableName === 'work_order',
+          )?.objects;
+          if (woObjects?.length) {
+            workOrderObjects = woObjects;
+          }
+
+          const assignmentTableObjects = listAsyncdata?.data?.find(
+            ({tableName}) => tableName === 'assignment',
+          )?.objects;
+          if (assignmentTableObjects?.length) {
+            assignmentObjects = assignmentTableObjects;
+          }
+        }
+
+        await processWoAttachmentApi(item.work_order_id).catch(error =>
+          console.error('[GlobalSearch] processWoAttachmentApi error:', error),
+        );
+
+        const primaryAssignment =
+          assignmentObjects?.find(a => String(a.technician_code) === String(Tech_Id)) ??
+          assignmentObjects?.[0];
+
+        if (workOrderObjects?.[0] && primaryAssignment) {
+          const workorderPreferences = useAuthStore.getState().preferences.work_order;
+          const navWoData = await fetchDetails(
+            workOrderObjects[0]?.work_order_id,
+            workOrderObjects[0]?.customer_id,
+            workOrderObjects[0]?.interface_number,
+            '',
+            primaryAssignment.assignment_id,
+            null,
+          );
+
+          await addAssignmentWithDetails(navWoData);
+          const navParams = {
+            sono: workOrderObjects[0]?.work_order_id,
+            interfacenumber: workOrderObjects[0]?.interface_number,
+            custNo: navWoData?.Customer?.id || item.customer_id,
+            customerName: navWoData?.Customer?.name || '',
+            // customerDesc: navWoData?.description || item.description || '',
+            woName: navWoData?.name || '',
+            woObject: navWoData,
+            screen: Strings.WODETAIL,
+            assignmentId: MathTruncStringHandler(primaryAssignment.assignment_id),
+            workorderPreferences,
+            from_screen: 'GlobalSearch',
+            isRemoveAssignment:true
+          };
+          setPendingDownloadResult({
+            type: 'workOrders',
+            navigate: () => navigation.navigate(TOP_TABS_NAVIGATION, navParams),
+          });
+          setDownloadSuccessModal(true);
+        }
+      } catch (error) {
+        console.error('[GlobalSearch] onlineWorkOrderPress failed:', error);
+      } finally {
+        setDownloadingKeys(prev => {
+          const next = new Set(prev);
+          next.delete(item._key);
+          return next;
+        });
+      }
+    },
+    [isConnected, Tech_Id, loggedInSponsor, addAssignmentWithDetails, navigation],
+  );
+
+  const handleCustomerNavigate = useCallback(
+    async item => {
+      const interfaceNumber = String(item.interface_number);
+      const customerId = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT customer_id FROM customer WHERE interface_number = ? LIMIT 1',
+            [interfaceNumber],
+            (_tx, res) => {
+              if (res.rows.length) {
+                resolve(res.rows.item(0).customer_id);
+              } else {
+                resolve(null);
+              }
+            },
+            () => resolve(null),
+          );
+        });
+      });
+      if (!customerId) return;
+      navigation.navigate(TOP_CUST_TABS_NAVIGATION, {
+        screen: 'INFO_CUSTOMER',
+        custItem: customerId,
+        custName: item.name ?? '',
+        interfacenumber: interfaceNumber,
+        from_screen: 'GlobalSearch',
+      });
+    },
+    [navigation],
+  );
+
+  const downloadCustomerToLocalDb = useCallback(
+    async item => {
+      const {_type, _key, ...customerPayload} = item;
+      let updatedCustomer = customerPayload;
+      if (isConnected) {
+        const custResponse = await customerInsertInLocalServer(customerPayload);
+        updatedCustomer = {
+          ...customerPayload,
+          customer_id: custResponse?.customer_id,
+          interface_number: custResponse?.interface_number,
+          contact_id: custResponse?.contact_id,
+          sponsor_id: loggedInSponsor,
+        };
+      }
+
+      const existsLocally = await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT customer_id FROM customer WHERE customer_id = ?',
+            [updatedCustomer.customer_id],
+            (_tx, res) => resolve(res.rows.length > 0),
+            () => resolve(false),
+          );
+        });
+      });
+
+      await insertOneCustomerOnSelect(updatedCustomer);
+
+      if (!existsLocally) {
+        await customerCommonDataDownload(updatedCustomer);
+        const contactResponse = await getCustomerContactsOnlineAsync(
+          Number(updatedCustomer.customer_id),
+        );
+        await insertOrReplaceBulkObjects({
+          objects: contactResponse?.data,
+          tableName: 'contact',
+        });
+
+        const custEquipments = await getCustOriginalEquip([
+          {Customer: {id: Number(updatedCustomer.customer_id)}},
+        ]);
+        await insertOrReplaceBulkObjects(custEquipments);
+
+        const tagNoteMemoryData = await getTagsNotesRecentViewsByReferenceId(
+          MathTruncHandler(updatedCustomer.customer_id),
+        );
+        if (tagNoteMemoryData?.tags?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.tags,
+            tableName: Strings.TAG,
+          });
+        }
+        if (tagNoteMemoryData?.notes?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.notes,
+            tableName: Strings.NOTE,
+          });
+        }
+        if (tagNoteMemoryData?.recent_views?.length > 0) {
+          await insertOrReplaceBulkObjects({
+            objects: tagNoteMemoryData.recent_views,
+            tableName: 'recent_view',
+          });
+        }
+      }
+    },
+    [isConnected, loggedInSponsor],
+  );
+
+  const downloadEquipmentToLocalDb = useCallback(async item => {
+    await postEquipmentGlobalSearch(item.interface_number);
+    const getResp = await getEquipmentDataOnSearch(item.interface_number);
+    if (getResp?.data && getResp?.success) {
+      // interface_sub_number isn't a column on the local equipment table —
+      // inserting it makes SQLite reject the whole statement.
+      const {interface_sub_number, ...equipmentRow} = getResp.data;
+      const insert_body = {
+        objects: [equipmentRow],
+        tableName: 'equipment',
+      };
+      await insertOrReplaceBulkObjects(insert_body);
+      return equipmentRow;
+    }
+    return null;
+  }, []);
+
+  const navigateToEquipment = useCallback(
+    equipmentRow => {
+      const empId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+      SubNavigation({
+        to: Strings.TOP_EQUIP_TABS_NAVIGATION,
+        navigation,
+        params: {
+          equipmentName: equipmentRow.equipment_type,
+          equipmentId: equipmentRow.equipment_id,
+          id: empId,
+          equipObj: equipmentRow,
+          editable: false,
+          interfacenumber: equipmentRow.interface_number,
+          screen: Strings.EQUIPMENT_INFO,
+          from_screen: 'GlobalSearch',
+        },
+      });
+    },
+    [navigation],
+  );
+
+  const downloadContactToLocalDb = useCallback(async item => {
+    await postContactGlobalSearch(item.interface_number);
+    const getResp = await getContactDataOnSearch(item.interface_number);
+    if (getResp?.data && getResp?.success) {
+      const {transaction_id, interface_number, ...contactRow} = getResp.data;
+      await insertOrReplaceBulkObjects({objects: [contactRow], tableName: 'contact'});
+      setContactModalData(getResp.data);
+      setContactModalVisible(true);
+    }
+  }, []);
+
+  const handleDownload = useCallback(
+    async item => {
+      if (
+        item._type !== 'customers' &&
+        item._type !== 'equipment' &&
+        item._type !== 'contacts'
+      )
+        return false;
+      setDownloadingKeys(prev => new Set(prev).add(item._key));
+      try {
+        if (item._type === 'customers') {
+          await downloadCustomerToLocalDb(item);
+          setPendingDownloadResult({
+            type: 'customers',
+            navigate: () => handleCustomerNavigate(item),
+          });
+          setDownloadSuccessModal(true);
+        } else if (item._type === 'equipment') {
+          const equipmentRow = await downloadEquipmentToLocalDb(item);
+          if (equipmentRow) {
+            setPendingDownloadResult({
+              type: 'equipment',
+              navigate: () => navigateToEquipment(equipmentRow),
+            });
+            setDownloadSuccessModal(true);
+          }
+        } else {
+          await downloadContactToLocalDb(item);
+        }
+        const apiField = API_ID_FIELD[item._type];
+        setLocalIdSets(prev => {
+          const set = new Set(prev[item._type] ?? []);
+          set.add(String(item[apiField]));
+          return {...prev, [item._type]: set};
+        });
+        return true;
+      } catch (error) {
+        console.error(`[GlobalSearch] ${item._type} download failed:`, error);
+        return false;
+      } finally {
+        setDownloadingKeys(prev => {
+          const next = new Set(prev);
+          next.delete(item._key);
+          return next;
+        });
+      }
+    },
+    [
+      downloadCustomerToLocalDb,
+      downloadEquipmentToLocalDb,
+      downloadContactToLocalDb,
+      handleCustomerNavigate,
+      navigateToEquipment,
+    ],
+  );
+
+  const handleDownloadSuccessConfirm = useCallback(() => {
+    setDownloadSuccessModal(false);
+    pendingDownloadResult?.navigate?.();
+    setPendingDownloadResult(null);
+  }, [pendingDownloadResult]);
+
+  const handleCloseDownloadModal = useCallback(() => {
+    setDownloadSuccessModal(false);
+    setPendingDownloadResult(null);
+  }, []);
+
+  const handleSubmitSearch = useCallback(() => {
+    const term = search.trim();
+    if (!term) return;
+    // Cancel the pending debounce timer so it doesn't fire performSearch and
+    // addToSearchHistory again a moment later, duplicating this entry.
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    performSearch(term);
+    addToSearchHistory(term);
+  }, [search, performSearch, addToSearchHistory]);
+
+  const handleRecentSearchTap = useCallback(
+    term => {
+      setSearch(term);
+      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+      performSearch(term);
+    },
+    [performSearch],
+  );
+
+  const hasResults = loading || searchResults;
+  const hasHistory = searchHistory.length > 0;
+
+  const downloadSuccessMessage = useMemo(() => {
+    const label = DOWNLOAD_SUCCESS_LABEL[pendingDownloadResult?.type] ?? 'item';
+    const capitalized = label.charAt(0).toUpperCase() + label.slice(1);
+    return `${capitalized} downloaded successfully. Do you want to navigate to the ${label}?`;
+  }, [pendingDownloadResult]);
+
+  const flatData = useMemo(() => {
+    if (!searchResults) return [];
+    const results = [];
+    for (const {key, label} of SECTIONS) {
+      const records = searchResults[key];
+      if (!records?.length) continue;
+      if (!activeFilters.includes(key)) continue;
+
+      const rows =
+        key === 'workOrders'
+          ? records.flatMap((item, i) => explodeWorkOrderAssignments(item, i))
+          : records.map((item, i) => ({...item, _type: key, _key: `${key}${i}`}));
+
+      results.push({
+        _type: 'section_header',
+        _key: `header-${key}`,
+        _sectionKey: key,
+        label,
+        count: rows.length,
+      });
+      results.push(...rows);
+    }
+    return results;
+  }, [searchResults, activeFilters]);
+
+  const recentData = useMemo(
+    () => [...searchHistory].reverse(),
+    [searchHistory],
+  );
+
+  const renderRecentChip = useCallback(
+    ({item}) => (
+      <Pressable
+        style={styles.recentChip}
+        onPress={() => handleRecentSearchTap(item.str)}>
+        <Text style={styles.recentChipText}>{item.str}</Text>
+      </Pressable>
+    ),
+    [handleRecentSearchTap],
+  );
+
+  const handleDownloadPress = useCallback(
+    item => {
+      if (item._type === 'workOrders') {
+        onlineWorkOrderPress(item);
+        return;
+      }
+      handleDownload(item);
+    },
+    [onlineWorkOrderPress, handleDownload],
+  );
+
+  const renderItem = useCallback(
+    ({item}) => {
+      if (item._type === 'section_header') {
+        return <GlobalSearchResultItem item={item} />;
+      }
+
+      const apiField = API_ID_FIELD[item._type];
+      const isInDb = localIdSets[item._type]?.has(String(item[apiField])) ?? true;
+      const isDownloading = downloadingKeys.has(item._key);
+
+      const handlePress = async () => {
+        if (item._type === 'workOrders') {
+          if (isInDb) {
+            handleNavigate(item);
+          } else {
+            await onlineWorkOrderPress(item);
+          }
+          return;
+        }
+        if (item._type === 'equipment') {
+          if (!isInDb) {
+            await handleDownload(item);
+          }
+          return;
+        }
+        if (item._type === 'contacts') {
+          await handleDownload(item);
+          return;
+        }
+        if (item._type !== 'customers') return;
+        if (isInDb) {
+          handleCustomerNavigate(item);
+          return;
+        }
+        await handleDownload(item);
+      };
+
+      return (
+        <GlobalSearchResultItem
+          item={item}
+          highlightQuery={highlightQuery}
+          isInDb={isInDb}
+          isDownloading={isDownloading}
+          onPress={handlePress}
+          onDownloadPress={() => handleDownloadPress(item)}
+        />
+      );
+    },
+    [
+      highlightQuery,
+      localIdSets,
+      downloadingKeys,
+      handleDownload,
+      handleDownloadPress,
+      handleNavigate,
+      onlineWorkOrderPress,
+      handleCustomerNavigate,
+    ],
+  );
+
+  const ListEmpty = useCallback(
+    () => (
+      <View style={TagSearchStyles.searchIsEmptyView}>
+        <CustomText txtStyle={styles.emptyMsg} text={Strings.TAGSEARCHEMPTYMSG} />
+      </View>
+    ),
+    [],
+  );
+
+  return (
+    <View style={styles.container} pointerEvents={downloadingKeys?.size > 0 ? 'none' : 'auto'}>
+      <GlobalSearchHeader
+        navigation={navigation}
+        onFilterPress={handleFilterPress}
+        isFilterActive={activeFilters.length < SECTIONS.length}
+        onLayout={handleHeaderLayout}
+      />
+
+      <View style={hasResults || hasHistory ? styles.searchTop : styles.searchCenter}>
+        <Search
+          onChangeText={handleSearch}
+          onSubmitEditing={handleSubmitSearch}
+          placeholder="Enter Search"
+          value={search}
+          width={SearchDimensions.WIDTH}
+          height={42}
+          backgroundColor={Colors.white}
+          borderWidth={1}
+          borderColor={Colors.gray4}
+          inputStyle={styles.searchInput}
+          borderBottomWidth={4}
+          borderBottomColor={Colors.shadowColor}
+          isIconVisible
+          isSearch="GLOBAL_SEARCH"
+        />
+      </View>
+
+      {hasHistory && (
+        <View style={styles.recentSection}>
+          <Text style={styles.recentTitle}>Recent Search</Text>
+          <FlatList
+            data={recentData}
+            keyExtractor={(_item, index) => `recent-${index}`}
+            renderItem={renderRecentChip}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.recentChipRow}
+          />
+        </View>
+      )}
+
+      {loading ? (
+        <Loader />
+      ) : searchResults ? (
+        <FlatList
+          data={flatData}
+          keyExtractor={item => item._key}
+          renderItem={renderItem}
+          ListEmptyComponent={ListEmpty}
+          style={styles.scrollView}
+          contentContainerStyle={styles.resultsContainer}
+          onEndReached={loadMoreResults}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            loadingMore ? (
+              <ActivityIndicator style={styles.loadMoreIndicator} size="small" color={Colors.blue7} />
+            ) : null
+          }
+        />
+      ) : (
+        <View style={[styles.emptyIllustration, {paddingBottom: keyboardHeight}]}>
+          <SearchEmptyIcon width={260} height={260} />
+        </View>
+      )}
+
+      <GlobalSearchFilterModal
+        visible={showFilter}
+        onClose={handleCloseFilter}
+        activeFilters={activeFilters}
+        onToggleFilter={handleToggleFilter}
+        fontSize={fontSize}
+        dropdownTop={dropdownTop}
+      />
+
+      <ShowMessageModal
+        messageModalVisible={downloadSuccessModal}
+        showMessage={downloadSuccessMessage}
+        multipleActions
+        primaryResponseButton="Yes"
+        secondaryResponseButton="No"
+        handleMessageModal={handleDownloadSuccessConfirm}
+        closeModal={handleCloseDownloadModal}
+      />
+
+      <GlobalSearchContactModal
+        visible={contactModalVisible}
+        onClose={() => setContactModalVisible(false)}
+        contactData={contactModalData}
+      />
+    </View>
+  );
+};
+
+export default GlobalSearch;
+

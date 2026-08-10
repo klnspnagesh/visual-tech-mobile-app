@@ -174,28 +174,37 @@ const CustSettings = ({route, navigation}) => {
       .filter(Boolean)
       .join(', ');
 
-  const handleCardPress = useCallback(
-    async (item) => {
-      saveFlagForTabRender(true);
-      if (Object.hasOwn(item, "isFromApi")) {
-        navigation.replace(TOP_TABS_NAVIGATION, {
-          sono: item?.work_order_id,
-          interfacenumber: item.interface_number,
-          custNo: item.customer_id,
-          customerName: route?.params?.custName,
-          customerDesc: item.description,
-          screen: Strings.CUSTOMER,
-          from_screen: route?.params?.from_screen,
-          route: route?.params,
-          woName: route?.params?.woName || '',
-          assignmentId: MathTruncHandler(item.assignment_id),
-        });
-      } else {
-        await onlineWorkOrderPress(item)
+  const handleCardPress = async (item) => {
+    saveFlagForTabRender(true);
+    if (Object.hasOwn(item, "isFromApi")) {
+      navigation.replace(TOP_TABS_NAVIGATION, {
+        sono: item?.work_order_id,
+        interfacenumber: item.interface_number,
+        custNo: item.customer_id,
+        customerName: route?.params?.custName,
+        customerDesc: item.description,
+        screen: Strings.CUSTOMER,
+        from_screen: route?.params?.from_screen,
+        route: route?.params,
+        woName: route?.params?.woName || '',
+        assignmentId: MathTruncHandler(item.assignment_id),
+         isRemoveAssignment:true
+      });
+      return;
+    }
+
+    try {
+      const {assignmentExists, workOrderExists} = await checkRecordExists(
+        item?.assignment_id,
+        item?.work_order_id,
+      );
+      if (!assignmentExists || !workOrderExists) {
+        await onlineWorkOrderPress(item);
       }
-    },
-    [navigation, route, saveFlagForTabRender],
-  );
+    } catch (err) {
+      await onlineWorkOrderPress(item);
+    }
+  };
 
   const onlineWorkOrderPress = async (item) => {
     if(isConnected) {
@@ -246,6 +255,7 @@ const CustSettings = ({route, navigation}) => {
             route: route?.params,
             woName: item?.name || '',
             assignmentId: MathTruncHandler(item.assignment_id),
+            isRemoveAssignment: true,
           });
         }
       }
@@ -427,14 +437,19 @@ const CustSettings = ({route, navigation}) => {
         />
       )}
 
-      {woDataFetch && <Modal visible={woDataFetch} backdropColor={"rgba(0,0,0,0.2)"} style={{flex:1, alignItems:"center", justifyContent:"center",}}>
-          <View style={{flex:1,alignItems:"center", justifyContent:"center",}}>
-        <View style={{alignItems:"center", justifyContent:"center", backgroundColor:"#cfcfcf", width:300, height:200, borderRadius:8}}>
-          <ActivityIndicator size={64} hidesWhenStopped/>
-          <Text>Please wait... fetching Data</Text>
-        </View>
+      <Modal
+        visible={woDataFetch}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => {}}>
+        <View style={styles.loaderBackdrop}>
+          <View style={styles.loaderCard}>
+            <ActivityIndicator size={64} hidesWhenStopped />
+            <Text>Please wait... fetching Data</Text>
           </View>
-      </Modal>}
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -475,6 +490,20 @@ const styles = StyleSheet.create({
   },
   descriptionBottom: {
     marginBottom: scale(6),
+  },
+  loaderBackdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.2)',
+  },
+  loaderCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#cfcfcf',
+    width: 300,
+    height: 200,
+    borderRadius: 8,
   },
   noResultsText: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),

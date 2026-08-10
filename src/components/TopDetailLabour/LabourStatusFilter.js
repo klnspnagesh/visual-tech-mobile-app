@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
+  fetchIsManualFromLabourDb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
@@ -238,11 +239,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
         const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+
         if (areAllWfComplete || isLunchTask) {
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
+            is_manual:  isManual ?? null,
             starttime: isLunchTask ? null : rounded,
             stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
@@ -251,7 +255,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             assignmentid,
           }, { setAssign: true });
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
-          if (closestOpenAssignment) {
+          if (closestOpenAssignment && closestOpenAssignment?.assignment_id) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
               closestOpenAssignment?.customer_id,
@@ -260,12 +264,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment?.reference_type,
             );
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return timeData;
+           InteractionManager.runAfterInteractions( async() => {
             clearZustData();
-            const readOnlyParams = await getReadOnlyParams(
-              subscribedPackages,
-              navWoData?.assignmentId,
-              navWoData?.id,
-            );
+            // const readOnlyParams = await getReadOnlyParams(
+            //   subscribedPackages,
+            //   navWoData?.assignmentId,
+            //   navWoData?.id,
+            // );
 
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
@@ -283,10 +290,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 woName: navWoData?.name || '',
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
-                ...readOnlyParams,
+                // ...readOnlyParams,
               },
               navigation: navigation,
             });
+          });
           } else {
             const {removeAssignmentById} = useWorkOrderListStore.getState();
             navigation.goBack();
@@ -326,9 +334,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
         const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
+          is_manual:  isManual ?? null,
           starttime: rounded,
           stoptime: null,
           reference_id: Number(sono),
@@ -352,7 +362,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment?.reference_type
             );
-            const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return;
+            // const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
             InteractionManager.runAfterInteractions(() => {
               clearZustData();
               replaceNavigation({
@@ -371,7 +383,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                   woName: navWoData?.name || '',
                   screen: Strings.DETAILS,
                   assignmentId: navWoData?.assignmentId,
-                  ...readOnlyParams,
+                  // ...readOnlyParams,
                 },
                 navigation: navigation,
               });
@@ -397,12 +409,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }, { setAssign: true });
       }
 
+      const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
       // Default
       return doStatusChange(
         {
           workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
           LunchStatus: isLunchTask ? "Lunch" : null,
+          is_manual:  isLunchTask ? isManual ?? null : null,
           starttime: rounded,
           stoptime: null,
           reference_id: isLunchTask ? interface_number : sono,

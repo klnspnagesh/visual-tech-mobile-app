@@ -12,6 +12,25 @@ const openDatabase = () => {
 
 const db = openDatabase();
 
+// Bulk inserts spend most of their time on journal fsyncs. WAL plus a relaxed
+// sync mode is the bulk of the win here; these must run outside a transaction,
+// since journal_mode cannot be changed from within one.
+const applyPerformancePragmas = () => {
+  const pragmas = [
+    'PRAGMA journal_mode = WAL',
+    'PRAGMA synchronous = NORMAL',
+    'PRAGMA temp_store = MEMORY',
+    'PRAGMA cache_size = -8000', // ~8 MB page cache
+  ];
+  pragmas.forEach(pragma => {
+    db.executeSql(pragma, [], null, error => {
+      console.error(error, pragma, 'PRAGMA failed');
+    });
+  });
+};
+
+applyPerformancePragmas();
+
 let writeTransactionCount = 0;
 let isWriting = false;
 let writeStartTime = null;

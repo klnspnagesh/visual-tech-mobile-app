@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   View,
   Pressable,
@@ -16,7 +16,7 @@ import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
-import { setPendingClockIn } from '../../store/TimesheetClockInStore';
+import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
   removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
@@ -60,7 +60,7 @@ import {
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { alignProps, FontsFamily, SearchDimensions } from '../../utils/Values';
 import DeviceInfo from 'react-native-device-info';
-import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
+import insertOrReplaceBulkObjects, { WritePriority } from '../../sqlDatabase/DownloadWoData';
 import { InteractionManager } from 'react-native';
 import EnvSwitchModal from '../../config/EnvSwitchModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -76,6 +76,7 @@ import PasswordIcon from '../../assets/Images/Password.svg';
 import { initComPDF } from '../../utils/ComPDFService';
 import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import { getNotesTypes } from '../../services/NotesService';
+import VtLogo from '../../assets/Images/vtLogo.png';
 
 const Login = ({ navigation }) => {
 
@@ -102,6 +103,28 @@ const Login = ({ navigation }) => {
   const orientation = HandleModeChange();
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
 
+  // ── Clock-out toast (shown here since logout navigates back to Login) ──
+  const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
+  const setPendingClockOutFlag = useTimesheetClockInStore(state => state.setPendingClockOut);
+  const [showClockOutToast, setShowClockOutToast] = useState(false);
+  const clockOutTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!pendingClockOut) return;
+    setShowClockOutToast(true);
+    clockOutTimerRef.current = setTimeout(() => {
+      setShowClockOutToast(false);
+      setPendingClockOutFlag(false);
+    }, 5000);
+
+    return () => clearTimeout(clockOutTimerRef.current);
+  }, [pendingClockOut, setPendingClockOutFlag]);
+
+  const closeClockOutToast = () => {
+    clearTimeout(clockOutTimerRef.current);
+    setShowClockOutToast(false);
+    setPendingClockOutFlag(false);
+  };
 
   useEffect(() => {
     getUserId();
@@ -232,14 +255,12 @@ const Login = ({ navigation }) => {
       const res = await workorderListAsync();
       if (!res?.data) throw new Error('workorderListAsync returned no data');
 
-      await new Promise(resolve => {
-        InteractionManager.runAfterInteractions(async () => {
-          try {
-             insertOrReplaceBulkObjects(res.data);
-          } catch (err) {
-          }
-          resolve();
-        });
+      // Navigation is held on this write, so it goes in ahead of the background
+      // sync (workflows, PDFs, note types) that login kicked off without
+      // awaiting. The work order screen hydrates its store straight from these
+      // tables, so an early navigation shows an empty list.
+      await insertOrReplaceBulkObjects(res.data, {
+        priority: WritePriority.HIGH,
       });
 
       const woTable = Array.isArray(res.data)
@@ -604,6 +625,15 @@ const Login = ({ navigation }) => {
         onSelectMode={handleSelectMode}
       />
     )}
+    {showClockOutToast && (
+      <View style={styles.clockOutToast} pointerEvents="box-none">
+        <Image source={VtLogo} style={styles.clockOutToastLogo} resizeMode="contain" />
+        <Text style={styles.clockOutToastText}>Clock out time has been recorded.</Text>
+        <Pressable onPress={closeClockOutToast} style={styles.clockOutToastClose}>
+          <Text style={styles.clockOutToastCloseText}>✕</Text>
+        </Pressable>
+      </View>
+    )}
     </View>
   );
 };
@@ -669,6 +699,43 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
     fontSize: 11,
+  },
+
+  clockOutToast: {
+    position: 'absolute',
+    bottom: 32,
+    left: 12,
+    right: 12,
+    backgroundColor: '#333',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+  },
+  clockOutToastLogo: {
+    width: 22,
+    height: 22,
+    marginRight: 8,
+  },
+  clockOutToastText: {
+    flex: 1,
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  clockOutToastClose: {
+    paddingLeft: 6,
+  },
+  clockOutToastCloseText: {
+    color: Colors.white,
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
 
