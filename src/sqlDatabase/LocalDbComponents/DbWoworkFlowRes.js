@@ -2393,11 +2393,16 @@ export const syncNestedStepId = (sono, workflow_step_id, newWorkOrderStepId) => 
 
 export const checkForIncompletedSteps = async step => {
   try {
+    const workflowId = MathTruncHandler(step?.work_order_workflow_id);
+    const effectiveWorkflowId = workflowId
+      ? MathTruncStringHandler(workflowId)
+      : MathTruncStringHandler(step?.parent_work_order_workflow_id);
+
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [MathTruncStringHandler(step?.work_order_workflow_id)],
+          [effectiveWorkflowId],
           (tx2, results) => {
             let inCompletedSteps = false;
             for (let i = 0; i < results.rows.length; i++) {

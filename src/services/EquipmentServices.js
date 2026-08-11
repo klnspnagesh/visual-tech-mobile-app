@@ -609,7 +609,6 @@ export const getEquipmentModelNumers = async url => {
 
     // Optional: handle non-2xx responses
     if (!response.ok) {
-      console.error('API error:', response.status, rawText);
       return [];
     }
 
@@ -650,7 +649,6 @@ export const getEquipmentTypesAndManufacturers = async () => {
 
     // Optional: handle non-2xx responses
     if (!response.ok) {
-      console.error('API error:', response.status, rawText);
       return [];
     }
 

@@ -2,7 +2,6 @@ import moment from 'moment';
 import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
-export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
 export const GEMINI_VERSION = 'gemini-3-flash-preview';
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
@@ -18,6 +17,7 @@ export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';
 export const EQUIPMENTMODELS = '/Manuals/GetModels';
+export const APP_TYPE = 'visual tech mobile';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const TOKEN = 'Token';
@@ -418,8 +418,9 @@ export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
 export const EQUIPADDFIELDS_API = '/equipment/Equipmentadditional/fields';
 
-export const EMAIL = '9packsoftware1234@gmail.com';
-export const PASSWORD = 'dpylfxkopzxdkizn';
+export const EMAIL = '';
+export const PASSWORD = '';
+// dpylfxkopzxdkizn
 export const RECENT_CALLS = 'Recent Calls';
 export const CURRENT_CHATS = 'Current Chat';
 export const ADD_MEMBERS = 'Add Members';

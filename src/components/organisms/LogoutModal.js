@@ -72,17 +72,6 @@ const LogoutModal = ({
 
     } catch (error) {}
   };
-  const deleteSocketConnection = async () => {
-    return new Promise(resolve => {
-      let socket = io('https://vtapi-dev.azurewebsites.net'); // Declare the socket globally
-      if (socket) {
-        socket.off('updateEvent'); // Remove specific event listener
-        socket.disconnect(); // Disconnect from the server
-        socket = null; // Reset socket variable
-      }
-      resolve();
-    });
-  };
 
   const closeModalAndNavigateBack = () => {
     handlePswdModal();
