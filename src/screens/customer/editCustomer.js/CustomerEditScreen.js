@@ -149,7 +149,6 @@ const CustomerEditScreen = ({route, navigation}) => {
   const allCitiesRef = useRef([]);
 
   let orientation = HandleModeChange();
-    const {saveFlagForTabRender} = useTabData();
 
   const iconSizeValue = increaseIconSize(22, iconSize);
   const {handleAddFieldDateModal, addfieldsDatePickerStatus} = ContextData;
@@ -554,7 +553,6 @@ const renderItemFun = ({ item, index }) => {
     if (custRes.success) {
       navigation.goBack();
       enableBackButton();
-      saveFlagForTabRender(true);
     } else {
       return;
     }

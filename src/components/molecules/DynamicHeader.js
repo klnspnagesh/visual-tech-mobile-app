@@ -56,7 +56,7 @@ import AttachPickerModal from '../../screens/workflow/WorkFlowModals/AttachPicke
 import CameraModal from '../../screens/workflow/CameraModal';
 import VideoModal from '../../screens/workflow/VideoModal';
 import {insertAttachmentLinks, uploadMediaToBlob, uploadVideoToBlob} from '../../services/AttachmentServices';
-import {checkWorkOrderAttachmentExists, insertAttachment, insertOrUpdateAttachment, updateAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import {checkWorkOrderAttachmentExists, insertAttachment} from '../../sqlDatabase/LocalDbComponents/DbAttachments';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import useIsConnected from '../atoms/useIsConnected';
 import AddIcon from '../../assets/Images/plus.svg';

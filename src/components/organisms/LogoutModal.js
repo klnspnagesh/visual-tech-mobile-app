@@ -38,6 +38,7 @@ import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
 import { scale } from '../../utils/Responsive';
 import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
+import { useGlobalSessionStore } from '../../store/globalStore';
 
 
 const LogoutModal = ({
@@ -49,16 +50,7 @@ const LogoutModal = ({
 }) => {
   const naviga = useNavigation();
   const {fontSize, iconSize} = useFontSize();
-  const state = UseAppContext();
-  const {
-    handleCloseLogoutModal,
-    hasPin,
-    handleHideResetPin,
-    usePasswordLogin,
-    handleShowResetPin,
-    handleClearPassword,
-    handlePinVerification,
-  } = state;
+  const lockPasscode = useGlobalSessionStore((state)=> state.lockPasscode)
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
   const logoutFun = async () => {
@@ -70,7 +62,7 @@ const LogoutModal = ({
 //  await removeAllLicenseKeys();   
 
     // clearLicenseCache();
-      handlePinVerification(false);
+      lockPasscode();
       naviga.dispatch(
         CommonActions.reset({
           index: 0,
@@ -78,32 +70,6 @@ const LogoutModal = ({
         }),
       );
 
-      handleCloseLogoutModal();
-      handleHideResetPin();
-      // if (hasPin && usePasswordLogin) {
-
-      //   // SubNavigation({
-      //   //   to: ENTERPASSCODE,
-      //   //   params: '',
-      //   //   navigation: navigation,
-      //   // });
-
-      // } else {
-      //   // db.transaction(tx => {
-      //   //   dropqueries.forEach(query => {
-      //   //     tx.executeSql(query, [], (_, _resultSet) => {});
-      //   //   });
-      //   // });
-
-      //   setTimeout(() => {
-      //     LogoutNavigation({
-      //       to: Strings.AUTHPAGE,
-      //       params: '',
-      //       navigation: navigation,
-      //     });
-      //     handleCloseLogoutModal();
-      //   }, 500);
-      // }
     } catch (error) {}
   };
   const deleteSocketConnection = async () => {
@@ -161,7 +127,6 @@ const LogoutModal = ({
                     btnSizeValue={iconSizeValue}
                     onPress={() => {
                       handlePswdModal();
-                      handleCloseLogoutModal();
                     }}
                   />
                   <DynamicButton
@@ -171,7 +136,6 @@ const LogoutModal = ({
                     onPress={() => {
                       handleSettingsModal?.();
                       logoutFun();
-                      handleShowResetPin();
                     }}
                   />
                 </View>

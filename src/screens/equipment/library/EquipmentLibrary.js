@@ -53,7 +53,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
-  const { setEquipmentManuals, equipmentManuals } = useTabData();
+  const { setEquipmentManuals, equipmentManuals } = useState({});
   let manufacturecode = route?.params?.equipObj?.manufacturer_code;
   let modalnumber = route?.params?.equipObj?.model_number;
 

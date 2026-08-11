@@ -574,7 +574,6 @@ const EquipmentCard = ({
       await updateEquipmentRecordInTransactionList(
         String(eqpDeleteItem?.equipment_id),
       );
-      // saveFlagForTabRender(true);
       setEquipDeleteProgress(false);
       setEqpDeleteModalVisible(false);
     } catch (error) { }

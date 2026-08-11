@@ -12,8 +12,7 @@ import {
 import React, { useCallback, useState } from 'react';
 import moment from 'moment';
 import Workorderstyles from './WorkorderStyles';
-import {replaceNavigation, SubNavigation} from '../../../navigation/SubNavigation';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { SubNavigation} from '../../../navigation/SubNavigation';
 import {
   TOP_TABS_NAVIGATION,
   EQUIPMENT,

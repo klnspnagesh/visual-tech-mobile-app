@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   View,
   Pressable,
@@ -7,6 +7,10 @@ import {
   Linking,
   StyleSheet,
   Keyboard,
+  Alert,
+  Animated,
+  Easing,
+  Platform,
 } from 'react-native';
 import { VERSION } from '@env';
 import { ActivityIndicator } from 'react-native-paper';
@@ -18,23 +22,19 @@ import LoginHeader from '../../components/organisms/LoginHeader';
 import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
-  removeUserFromStorageAsync,
   saveUserInLocalStorageAsync,
 } from '../../services/LocalStorage';
 import CustomText from '../../components/atoms/CustomText';
 import Colors from '../../utils/Colors';
 import Strings from '../../utils/Strings';
 import {
-  ENTERPASSCODE,
   equipmentAssignArr,
   FALLBACK_TYPE_OPTIONS,
   FORGET_PASSWORD,
   inputErrors,
-  loadingMessages,
   manufactureAssignArr,
 } from '../../utils/constants';
 import db from '../../sqlDatabase/SqliteMainDb';
-import NetInfo from '@react-native-community/netinfo';
 import {
   transactionqueries,
   maintenancequeries,
@@ -48,7 +48,7 @@ import insertUser from '../../sqlDatabase/LocalDbComponents/DbLoginUser';
 import { LoginValidation } from './ValidateLogin';
 import { localdbAllTechnicians } from '../../sqlDatabase/LocalDbComponents/DbAllTechnicians';
 import { localdbSponsor } from '../../sqlDatabase/LocalDbComponents/DbSponsor';
-import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, getMaintenanceData, localEquipAndManufactureTypes } from '../equipment/components/EquipDropDownAPI';
+import { getAllTagMaintanceData, getEquipmentTypesAndPreferences, getMaintenanceData } from '../equipment/components/EquipDropDownAPI';
 import { useFontSize } from '../../components/FontSizeContext';
 
 import {localdbMultiplePdfs} from '../../sqlDatabase/LocalDbComponents/DbMultiplePdfs';
@@ -67,25 +67,25 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import CustomCheckbox from '../../utils/CustomCheckbox';
 import { login_test_ids } from '../../utils/AutomationTestId';
-import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
+import { localdbAllCountries } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
+import { useGlobalSessionStore, useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
 import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import { getNotesTypes } from '../../services/NotesService';
 import VtLogo from '../../assets/Images/vtLogo.png';
+import useIsConnected from '../../components/atoms/useIsConnected';
+import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
 
 const Login = ({ navigation }) => {
 
   const { fontSize } = useFontSize();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [storedUser, setStoredUser] =useState('');
-  const [storedPswd, setStoredPswd] =useState('');
-    const [traningCheck, setTraningCheck] = useState(0);
+  const [traningCheck, setTraningCheck] = useState(0);
   const [pwdEye, setPwdEye] =useState(true);
   const [isvalid, setisvalid] =useState(false);
   const [errTxt, seterrTxt] =useState('');
@@ -93,14 +93,13 @@ const Login = ({ navigation }) => {
   const [signInLoad, setSignInLoad] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [currentMode, setCurrentMode] = useState('');
-  const {
-  setNoteTypeList,
-} = useNoteTypeList();
-  const { hasPin, usePasswordLogin, handleClearPassword,handleSetInitialLogin,
-    setUserDetails, handleSubscribedPackages } =
-    UseAppContext();
-    const [loadingTextIndex, setLoadingTextIndex] = useState(0);
+  const { setNoteTypeList, } = useNoteTypeList();
+  const {handleSetInitialLogin, handleSubscribedPackages } = UseAppContext();
+  const triggerStoreLogin = useGlobalSessionStore((state) => state.login);
+  const logout = useGlobalSessionStore((state) => state.logout);
+  
   const orientation = HandleModeChange();
+  const isConnected   = useIsConnected()
   const setLoginDetails = useLoginDetailsStore(state => state.setLoginDetails);
 
   // ── Clock-out toast (shown here since logout navigates back to Login) ──
@@ -125,30 +124,62 @@ const Login = ({ navigation }) => {
     setShowClockOutToast(false);
     setPendingClockOutFlag(false);
   };
+  // 1 = header fully expanded, 0 = collapsed (keyboard open)
+  const headerProgress = useRef(new Animated.Value(1)).current;
+
 
   useEffect(() => {
     getUserId();
     createQueryTables();
+    logout("Login UseEffect")
     AsyncStorage.getItem('APP_MODE').then(mode => {
       setCurrentMode(mode || 'production');
     });
-    
-    
   }, []);
 
   useEffect(() => {
-    if (!isLoading) return; // exit early if not loading
-  
-    const interval = setInterval(() => {
-      setLoadingTextIndex(prev => (prev + 1) % loadingMessages.length);
-    }, 3000); // change text every 3 seconds
-  
-    return () => clearInterval(interval); // clean up on unmount or when isLoading changes
-  }, [isLoading]);
+    const animateHeader = (toValue, duration) => {
+      Animated.timing(headerProgress, {
+        toValue,
+        // Match the keyboard's own animation so the shrink/grow stays in sync.
+        duration: duration || 250,
+        easing: Easing.out(Easing.ease),
+        useNativeDriver: false, // animating layout height/size
+      }).start();
+    };
 
-  const handleSelectMode = async (mode) => {
+    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvt, e =>
+      animateHeader(0, e?.duration),
+    );
+    const hideSub = Keyboard.addListener(hideEvt, e =>
+      animateHeader(1, e?.duration),
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [headerProgress]);
+
+  const handleSelectMode = useCallback((mode) => {
+    logout('ENV Select')
     setCurrentMode(mode);
-  };
+  }, []);
+
+  const handleemptyErrors = useCallback(() => {
+    setisvalid(false);
+    seterrTxt('');
+  }, []);
+
+  const clearTextInputs = useCallback(() => {
+    setUsername('');
+    setPassword('');
+    setisvalid(false);
+    seterrTxt('');
+  }, []);
 
 
   const createQueryTables = () => {
@@ -174,37 +205,43 @@ const Login = ({ navigation }) => {
   };
 
 
-  const UserData = async (userId, sponsorId) => {
+  const UserData = useCallback(async (userId, sponsorId) => {
     try {
       const response = await loginUserDataAsync(userId, sponsorId);
-      setUserDetails(response.data);
+      // Exclude the (large) user_image before persisting into the login store.
+      const { user_image, user_signature, ...userDetails } = response.data ?? {};
+      setLoginDetails({ userDetails });
       insertUser(response.data);
     } catch (error) {}
-  };
+  }, [setLoginDetails]);
 
-  const getNoteTypeListHandler = async () => {
+  const getNoteTypeListHandler = useCallback(async () => {
     const allNotesTypes = await getNotesTypes();
     if(allNotesTypes?.data?.length > 0){
       setNoteTypeList(allNotesTypes?.data)
     } else {
       setNoteTypeList(FALLBACK_TYPE_OPTIONS || [])
     }
-    
-  }
+
+  }, [setNoteTypeList])
 
   const getUserId = async () => {
-    const user = useLoginDetailsStore.getState()?.[Strings.EMPID];
-    const pswd = useLoginDetailsStore.getState()?.[Strings.PSWD];
     const appVersion = DeviceInfo.getVersion();
-    setStoredUser(user);
-    setStoredPswd(pswd);
     await saveUserInLocalStorageAsync(appVersion, 'APP_VERSION');
   };
+
+  const storeLogo = async (logo) => {
+        const ClogoBase64 = logo?.length > 0 ? logo?.split(',')[1] : null;
+    if(ClogoBase64){
+      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
+      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
+    }
+  }
 
   // -----------------------------
   // 1️⃣ onLoginSuccessApiHandlers
   // -----------------------------
-  const onLoginSuccessApiHandlers = async (userId, sponsorId) => {
+  const onLoginSuccessApiHandlers = useCallback(async (userId, sponsorId) => {
 
     try {
        UserData(userId, sponsorId);
@@ -239,7 +276,7 @@ const Login = ({ navigation }) => {
     } catch (err) {
       throw err;
     }
-  };
+  }, [UserData, getNoteTypeListHandler]);
 
   // -----------------------------
   // 2️⃣ Run login tasks directly (no background fetch)
@@ -248,7 +285,7 @@ const Login = ({ navigation }) => {
   // -----------------------------
   // 3️⃣ createTable
   // -----------------------------
-  const createTable = async (userId, sponsorId) => {
+  const createTable = useCallback(async (userId, sponsorId) => {
     try {
       await onLoginSuccessApiHandlers(userId, sponsorId);
 
@@ -270,15 +307,14 @@ const Login = ({ navigation }) => {
     } catch (error) {
       throw error;
     }
-  };
+  }, [onLoginSuccessApiHandlers]);
 
   // -----------------------------
   // 4️⃣ onlineLoginHandler
   // -----------------------------
-  const onlineLoginHandler = async (res) => {
+  const onlineLoginHandler = useCallback(async (res) => {
     if (!res.success) {
       setisvalid(true);
-      // seterrTxt(res.reason);
       seterrTxt(inputErrors.loginError);
       return;
     }
@@ -300,7 +336,6 @@ const Login = ({ navigation }) => {
       [Strings.PSWD]: password,
       [Strings.COMPANYID]: responseData?.company_id,
       [Strings.EMPID]: responseData?.techcode,
-      [Strings.DIVISION_ID]: responseData?.company_id,
       [Strings.TECH_AVATAR]: responseData?.technician_avatar,
       [Strings.TECH_NAME]: responseData?.technician_name,
       [Strings.USER_ID]: responseData?.user_id,
@@ -311,41 +346,34 @@ const Login = ({ navigation }) => {
       [Strings.DEVICE_ID]: responseData?.transLog?.device_id,
       [Strings.PHONENBR]: responseData?.contact_number
     };
-   setLoginDetails(storageData);
+    setLoginDetails(storageData);
 
-    const ClogoBase64 = responseData?.logo?.length > 0 ? responseData?.logo?.split(',')[1] : null;
-    if(ClogoBase64){
-      const verdorImage = await storeLocalDeviceAttachments('CompanyLogo.jpg', ClogoBase64);
-      await saveUserInLocalStorageAsync(verdorImage, 'companyLogo');
-    }
+    storeLogo(responseData?.logo);
     setisvalid(false);
 
-    // Run DB and inserts safely — only clock in when work orders exist
+        // Run DB and inserts safely — only clock in when work orders exist
     const hasWorkOrders = await createTable(userId, sponsorId);
     if (hasWorkOrders) {
       setPendingClockIn(true);
     }
+    triggerStoreLogin()
+    
 
-    // Navigation
-    if (!hasPin) {
-      SubNavigation({ to: 'PinLogin', params: username, navigation });
-    } else if (usePasswordLogin && hasPin) {
-      handleClearPassword();
-      SubNavigation({ to: 'PinLogin', params: username, navigation });
-    } else {
-      SubNavigation({ to: Strings.HOMEPAGE, params: username, navigation });
-    }
 
     clearTextInputs();
-  };
+  }, [handleSetInitialLogin, password, setLoginDetails, createTable, username, navigation, clearTextInputs]);
 
   // -----------------------------
   // 5️⃣ handleButton
   // -----------------------------
-  const handleButton = async () => {
+  const handleButton = useCallback(async () => {
     Keyboard.dismiss();
     if (!username || !password) {
       setisvalid(true);
+      return;
+    }
+    if(!isConnected) {
+      seterrTxt('Please check your internet connection');
       return;
     }
 
@@ -353,114 +381,103 @@ const Login = ({ navigation }) => {
       removePassCodePin()
       setSignInLoad(true);
       const uuidNo = await generateUuiduuidv4();
-      const { isConnected }  = await NetInfo.fetch();
       const res = await LoginValidation(
-        isConnected ? username : storedUser,
-        isConnected ? password : storedPswd,
+        username, password,
         0,
         uuidNo,
         traningCheck
       );
       handleSubscribedPackages(res?.data?.packageAccess)
       setIsLoading(true);
-      if (isConnected) {
-        await onlineLoginHandler(res);
-      } else {
-        offlinePinLoginHandler(res);
-      }
+      await onlineLoginHandler(res);
     } catch (error) {
     } finally {
       setIsLoading(false);
       setSignInLoad(false);
     }
-  };
+  }, [username, password, isConnected, traningCheck, handleSubscribedPackages, onlineLoginHandler]);
 
-  const offlinePinLoginHandler = res => {
-    if (res.user_name === storedUser && password === storedPswd) {
-      SubNavigation({
-        to: 'PinLogin',
-        params: username,
-        navigation: navigation,
-      });
-    } else {
-      setisvalid(true);
-      seterrTxt(inputErrors.loginError);
-    }
-  };
+  const handlePwdEyeIcon = useCallback(() => {
+    setPwdEye(prev => !prev);
+  }, []);
 
-  const handlePwdEyeIcon = () => {
-    setPwdEye(!pwdEye);
-  };
-
-  const clearTextInputs = () => {
-    setUsername('');
-    setPassword('');
-    setisvalid(false);
-    seterrTxt('');
-  };
-
-  const clearPin = async () => {
-    handleClearPassword();
-  };
-
-  const onChangeUserName = (text) => {
+  const onChangeUserName = useCallback((text) => {
     setUsername(text.replace(/\s/g, ''));
     handleemptyErrors();
-  };
+  }, [handleemptyErrors]);
 
-  const onChangePassword = (text) => {
+  const onChangePassword = useCallback((text) => {
     setPassword(text.replace(/\s/g, ''));
     handleemptyErrors();
-  };
+  }, [handleemptyErrors]);
 
-  const handleemptyErrors = () =>{
-    setisvalid(false);
-    seterrTxt('');
-  };
- const handleForgotPassword = () => {
-  SubNavigation({
-                to: FORGET_PASSWORD,
-                params: '',
-                navigation: navigation,
-              });
- }
+  const handleForgotPassword = useCallback(() => {
+    navigation.navigate(FORGET_PASSWORD)
+  }, [navigation]);
+
+  // Memoized styles — recomputed only when fontSize / orientation change,
+  // so typing in the inputs doesn't allocate new style objects each keystroke.
+  const s = useMemo(() => ({
+    contentContainer: styles.contentContainer(orientation),
+    welcomeText: LoginStyles.welcomeText(fontSize),
+    signintocontinue: LoginStyles.signintocontinue(fontSize),
+    errorText: LoginStyles.errorText(fontSize),
+    customTIstyle: LoginStyles.customTIstyle(fontSize),
+    customTIPswdstyle: LoginStyles.customTIPswdstyle(orientation, fontSize),
+    inputStyle: LoginStyles.inputStyle(fontSize),
+    pinforgot: LoginStyles.pinforgot(orientation),
+    pin: LoginStyles.pin(fontSize),
+    fogotpasTxt: LoginStyles.fogotpasTxt(fontSize),
+    buttonText: LoginStyles.buttonText(fontSize),
+  }), [fontSize, orientation]);
+
+  // Stable icon elements so the memoized CustomTextInput isn't invalidated each render.
+  const userIconEl = useMemo(
+    () => <UserIcon width={24} height={24} color={Colors.gray3} />,
+    [],
+  );
+  const passwordIconEl = useMemo(
+    () => <PasswordIcon width={24} height={24} color={Colors.gray3} />,
+    [],
+  );
+
   return (
     <View style={styles.container} edges={['left', 'right',]}>
       {!isLoading ? (
         <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
-          style={{flex: 1}}
-          contentContainerStyle={styles.contentContainer(orientation)}
+          style={styles.scroll}
+          contentContainerStyle={s.contentContainer}
           keyboardShouldPersistTaps={'handled'}
           enableOnAndroid
           enableResetScrollToCoords={false}
           extraScrollHeight={orientation === 'LANDSCAPE' ? 80 : 20}
           extraHeight={orientation === 'LANDSCAPE' ? 80 : 20}>
-          <LoginHeader />
+          <LoginHeader progress={headerProgress} />
 
         <View style={LoginStyles.welcomeStyles}>
           <CustomText
-            
-            txtStyle={LoginStyles.welcomeText(fontSize)}
+
+            txtStyle={s.welcomeText}
             text={Strings.WELCOME}
           />
           <CustomText
-            txtStyle={LoginStyles.signintocontinue(fontSize)}
+            txtStyle={s.signintocontinue}
             text={Strings.SIGININTOCONTINUE}
           />
         </View>
-        {isvalid === true &&
+        {isvalid &&
         (username.length === 0 || password.length === 0) ? (
           <View style={LoginStyles.errorTextView}>
             <CustomText
-              txtStyle={LoginStyles.errorText(fontSize)}
+              txtStyle={s.errorText}
               text={Strings.PLEASEENTERVALIDCREDENTIALS}
             />
           </View>
         ) : (
           <View style={LoginStyles.errorTextView}>
             <CustomText
-              txtStyle={LoginStyles.errorText(fontSize)}
+              txtStyle={s.errorText}
               text={errTxt}
             />
           </View>
@@ -472,13 +489,13 @@ const Login = ({ navigation }) => {
               testID={login_test_ids.user_name_input}
                 accessibilityLabel={login_test_ids.user_name_input}
                 accessible={true}
-                style={LoginStyles.customTIstyle(fontSize)}
+                style={s.customTIstyle}
                 placeholder={Strings.USERNAMEEMAIL}
                 value={username}
                 isUserIcon={true}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
+                inputStyle={s.inputStyle}
                 onChangeText={onChangeUserName}
-                imageurl={<UserIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={userIconEl}
                 editable={!isLoading}
 
               />
@@ -487,12 +504,12 @@ const Login = ({ navigation }) => {
               testID={login_test_ids.password_input}
                accessibilityLabel={login_test_ids.password_input}
                 accessible={true}
-                style={LoginStyles.customTIPswdstyle(orientation, fontSize)}
+                style={s.customTIPswdstyle}
                 placeholder={Strings.PASSWORD}
                 value={password}
-                inputStyle={LoginStyles.inputStyle(fontSize)}
+                inputStyle={s.inputStyle}
                 onChangeText={onChangePassword}
-                imageurl={<PasswordIcon width={24} height={24} color={Colors.gray3} />}
+                imageurl={passwordIconEl}
                 secureText={pwdEye}
                 pwdIcon={pwdEye === false ? Strings.EYE : Strings.EYE_OFF}
                 pwdSize={24}
@@ -503,11 +520,11 @@ const Login = ({ navigation }) => {
             </View>
           </View>
 
-          <View style={LoginStyles.pinforgot(orientation, true)}>
-            <Pressable style={styles.rowCenter} 
+          <View style={s.pinforgot}>
+            <Pressable style={styles.rowCenter}
             onPress={() => setTraningCheck(traningCheck === 1 ? 0 : 1)}>
               <CustomText
-                txtStyle={LoginStyles.pin(fontSize)}
+                txtStyle={s.pin}
                 text={Strings.TRAINING}
               />
               <CustomCheckbox
@@ -515,29 +532,10 @@ const Login = ({ navigation }) => {
                 onValueChange={value => setTraningCheck(value ? 1 : 0)}
               />
             </Pressable>
-            {/* {true && (
-              <View>
-                <Pressable
-                  disabled={isLoading}
-                  onPress={() => {
-                    handleHideResetPin();
-                    SubNavigation({
-                      to: ENTERPASSCODE,
-                      params: '',
-                      navigation: navigation,
-                    });
-                  }}>
-                  <CustomText
-                    txtStyle={LoginStyles.pin(fontSize)}
-                    text={Strings.PINLOGIN}
-                  />
-                </Pressable>
-              </View>
-            )} */}
              <Pressable
             disabled={isLoading}
             onPress={handleForgotPassword}>
-            <Text style={LoginStyles.fogotpasTxt(fontSize)}>
+            <Text style={s.fogotpasTxt}>
               {Strings.FORGOTPASSWORD}
             </Text>
           </Pressable>
@@ -547,7 +545,7 @@ const Login = ({ navigation }) => {
                 <CustomButton
                   btnStyle={LoginStyles.customButton}
                   text={Strings.SIGNIN}
-                  textStyle={LoginStyles.buttonText(fontSize)}
+                  textStyle={s.buttonText}
                   onClick={handleButton}
                 />
               ) : (
@@ -566,7 +564,7 @@ const Login = ({ navigation }) => {
         </View>
 
         <View style={LoginStyles.poweredByStyles}>
-          <Text style={{textAlign: 'center'}}>Powered By</Text>
+          <Text style={styles.poweredByText}>Powered By</Text>
           <View style={LoginStyles.imageStyles}>
           <Pressable
             testID={login_test_ids.nine_pack_logo}
@@ -579,7 +577,7 @@ const Login = ({ navigation }) => {
             <Image
               source={require('../../assets/Images/nlogo.png')}
               size={10}
-              style={{height: 80, width: 100}}
+              style={styles.nlogo}
               resizeMode="contain"
             />
             </Pressable>
@@ -592,31 +590,13 @@ const Login = ({ navigation }) => {
           </Text>
         </View>
         <View>
-          <Text
-            style={{
-              textAlign: alignProps.ITEMSCENTER,
-              alignItems: alignProps.ITEMSCENTER,
-              fontFamily: FontsFamily.SOFIAPROREGULAR,
-              color: Colors.grey12,
-            }}>
+          <Text style={styles.copyright}>
             {Strings.COPYRIGHT}
           </Text>
         </View>
       </KeyboardAwareScrollView>
     ) : (
-      <View style={LoginStyles.overlay} pointerEvents="auto">
-        <ActivityIndicator animating={true} size={48} color={Colors.blue7} />
-
-        <Text style={LoginStyles.loadingTextt}>
-          {loadingMessages[loadingTextIndex]}
-        </Text>
-
-            <View style={styles.overlayFooter}>
-              <Text style={styles.overlayFooterText}>
-                {Strings.COPYRIGHT}
-              </Text>
-            </View>
-          </View>
+      <DataLoadingScreen isLoading={isLoading}/>
     )}
     {showModal && (
       <EnvSwitchModal
@@ -644,45 +624,41 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  
+  scroll: {
+    flex: 1,
+  },
   contentContainer: (orientation) => ({
     flexGrow: 1,
     paddingBottom: orientation === 'LANDSCAPE' ? 40 : 0,
   }),
-
   formWrapper: {
     alignSelf: 'center',
     width: '95%',
   },
-
   rowCenter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-
-  poweredByContainer: {
-    alignItems: 'center',
-    marginTop: 20,
-  },
-
   poweredByText: {
     textAlign: 'center',
   },
-
+  nlogo: {
+    height: 80,
+    width: 100,
+  },
   versionContainer: {
     padding: 10,
     alignItems: alignProps.ITEMSCENTER,
   },
-
   versionText: {
     textAlign: 'center',
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   },
-
-  copyrightText: {
-    textAlign: 'center',
+  copyright: {
+    textAlign: alignProps.ITEMSCENTER,
+    alignItems: alignProps.ITEMSCENTER,
     fontFamily: FontsFamily.SOFIAPROREGULAR,
     color: Colors.grey12,
   },

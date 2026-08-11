@@ -57,7 +57,7 @@ export const useSocketInit = onUpdateEvent => {
             await processWorkflowUpdateBatch(data);
           } else if (tableName === 'division') {
             const storedDivisionId = Number(
-             useLoginDetailsStore.getState()?.[Strings.DIVISION_ID],
+             useLoginDetailsStore.getState()?.[Strings.COMPANYID],
             );
             const incomingDivisionId = Number(data[0]?.objects[0]?.division_id);
             if (storedDivisionId === incomingDivisionId) {

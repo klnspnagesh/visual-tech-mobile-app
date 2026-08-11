@@ -49,7 +49,6 @@ const CustSettings = ({route, navigation}) => {
   const abortApiCall = useRef(false)
   const isConnected = useIsConnected();
   const {getFlagForSocketRender} = useWebSocket();
-  const {saveFlagForTabRender} = useTabData();
   const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;

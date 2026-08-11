@@ -80,7 +80,6 @@ const AddEditNote = ({navigation, route}) => {
     isEdited,
     params,
   } = route.params;
-  const {saveFlagForTabRender} = useTabData();
   const {fontSize, iconSize} = useFontSize();
   const isConnected = useIsConnected();
   const [NoteshistoryModal, setNoteshistoryModal] = React.useState(false);

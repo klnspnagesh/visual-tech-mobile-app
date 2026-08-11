@@ -2,6 +2,16 @@ import { create } from 'zustand';
 import Strings from '../utils/Strings';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { clearAllTableData, clearAsyncStorageExceptMode } from '../sqlDatabase/LocalDbComponents/ClearAllData';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+import RNFS from 'react-native-fs';
+import { Alert, Platform } from 'react-native';
+import { createMMKV } from 'react-native-mmkv';
+import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { clearLicenseCache, removeAllLicenseKeys } from '../screens/login/pinStore';
+import { clockInOut } from '../services/StatusChangeService';
+import { setPendingClockOut } from './TimesheetClockInStore';
+
 export const useAuthStore = create((set) => ({
   token: null,
   setToken: (token) => set({ token }),
@@ -62,7 +72,6 @@ const initialLoginDetails = {
   [Strings.PSWD]: "",
   [Strings.COMPANYID]: 0,
   [Strings.EMPID]: "",
-  [Strings.DIVISION_ID]: 0,
   [Strings.TECH_AVATAR]: "",
   [Strings.TECH_NAME]: "",
   [Strings.USER_ID]: "",
@@ -114,6 +123,89 @@ export const useNoteTypeList = create(
     {
       name: 'note-type-list',
       storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);
+
+
+
+const storage = createMMKV({
+  id: 'visual-tech-storage',
+});
+
+export const mmkvStorage = {
+  setItem: (name, value) => {
+    storage.set(name, value);
+  },
+
+  getItem: (name) => {
+    return storage.getString(name) ?? null;
+  },
+
+  removeItem: (name) => {
+    storage.delete(name);
+  },
+};
+
+
+// Login navigation flow and Passcode Store (persisted)
+export const useGlobalSessionStore = create(
+  persist(
+    (set) => ({
+      // --- States ---
+      isLoggedIn: false,
+      isPasscodeVerified: false,
+      isSetPasscode: false, // <-- NEW: Tracks if the user has a PIN on file
+      isChangePasscode: false,
+      // --- Actions ---
+      login: () => 
+        set({ 
+          isLoggedIn: true, 
+          isPasscodeVerified: false 
+          // Note: we do NOT touch isSetPasscode here, it reads from disk memory
+        }),
+
+      // Call this when they finish creating their new PIN on the CreatePinScreen
+      completePinSetup: () => 
+        set({ 
+          isSetPasscode: true, 
+          isPasscodeVerified: true // Let them straight into the app after creation
+        }),
+
+      verifyPasscode: () => set({ isPasscodeVerified: true, isChangePasscode:false }),
+      lockPasscode: () => set({ isPasscodeVerified: false }),
+      changePasscode: () => set({ isPasscodeVerified: false, isChangePasscode:true}),
+      setNewPasscode: () => set({ isPasscodeVerified: false, isChangePasscode:false,isSetPasscode:false}),
+
+      logout: async(message) => {
+        Alert.alert("logout", JSON.stringify(message))
+        set({ 
+          isLoggedIn: false, 
+          isPasscodeVerified: false,
+          isSetPasscode:false,
+          isChangePasscode:false, 
+          // Optional: leave isSetPasscode true so they don't recreate it on re-login
+        })
+        useWorkOrderListStore.getState().resetAllWorkOrdersFromStore();
+        clearAllTableData() 
+        clearAsyncStorageExceptMode()
+        removeAllLicenseKeys()
+        clearLicenseCache()
+        await clockInOut('Clock Out');
+        await ReactNativeBlobUtil.fs.unlink(RNFS.CachesDirectoryPath); 
+        if (Platform.OS === 'ios'){ await ReactNativeBlobUtil.fs.unlink(RNFS.DocumentDirectoryPath + '/ninepack'); }
+        else { await ReactNativeBlobUtil.fs.unlink(RNFS.ExternalDirectoryPath + '/ninepack'); }
+        setPendingClockOut(true);             
+      }
+    }),
+    {
+      name: 'app-auth-storage',
+      storage: createJSONStorage(() => mmkvStorage),
+      // CRITICAL: We persist isLoggedIn AND isSetPasscode, but NOT the transient verified flag
+      partialize: (state) => ({ 
+        isLoggedIn: state.isLoggedIn,
+        isSetPasscode: state.isSetPasscode 
+      }),
     }
   )
 );

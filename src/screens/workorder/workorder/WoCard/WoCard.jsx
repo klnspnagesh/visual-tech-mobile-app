@@ -47,8 +47,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
- const { subscribedPackages } = UseAppContext();  
- const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
+ const { subscribedPackages } = UseAppContext();
 
   const orientation = HandleModeChange();
 
@@ -114,7 +113,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     return () => {
       EventRegister.removeEventListener(showInst);
     };
-  }, [showWorkOrdersHandle]);
+  }, []);
 
   const workorderPreferences = useAuthStore.getState().preferences.work_order;
   const Customer = useAssignmentCustomer(assignmentId);

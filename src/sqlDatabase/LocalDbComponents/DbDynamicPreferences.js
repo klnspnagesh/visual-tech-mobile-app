@@ -4,7 +4,7 @@ import Strings from '../../utils/Strings';
 import db from '../SqliteMainDb';
 
 export const getDynamicPreferences = async preference_name => {
-  const division_id = useLoginDetailsStore.getState()?.[Strings.DIVISION_ID];
+  const division_id = useLoginDetailsStore.getState()?.[Strings.COMPANYID];
   const allowedColumns = [
     'equipment_preferences',
     'work_order_preferences',

@@ -121,7 +121,7 @@ const CustomTextInput = ({
   );
 };
 
-export default CustomTextInput;
+export default React.memo(CustomTextInput);
 
 const styles = StyleSheet.create({
   inputanderror: pwdIcon => ({

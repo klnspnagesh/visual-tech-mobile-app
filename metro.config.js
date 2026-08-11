@@ -51,6 +51,6 @@ const config = {
 };
 
 module.exports = withRozenite(mergeConfig(defaultConfig, config), { enabled: process.env.WITH_ROZENITE === 'true' ,
-  include: ['@rozenite/network-activity-plugin', '@rozenite/sqlite-plugin'],
+  include: ['@rozenite/network-activity-plugin', '@rozenite/sqlite-plugin', '@rozenite/react-navigation-plugin'],
 
 });

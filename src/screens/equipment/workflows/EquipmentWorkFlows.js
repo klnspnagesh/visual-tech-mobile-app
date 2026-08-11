@@ -49,7 +49,6 @@ const EquipmentWorkFlows = ({
   navigation,
   handleWoStatusFun,
 }) => {
-  const {saveFlagForTabRender} = useTabData();
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const abortApiCall = useRef(false)
@@ -259,7 +258,7 @@ const EquipmentWorkFlows = ({
       const assignmentId = match ? match[0] : undefined;
       const woId = match ? match[1]?.id : undefined;
 
-      saveFlagForTabRender(true);
+
       navigation.replace(TOP_TABS_NAVIGATION, {
         equipmentName: route?.params?.equipmentName,
         equipmentId: MathTruncHandler(route?.params?.equipmentId),
@@ -279,7 +278,7 @@ const EquipmentWorkFlows = ({
       });
     }
     },
-    [navigation, route, saveFlagForTabRender, findStoreMatch],
+    [navigation, route, findStoreMatch],
   );
 
   const formatAddress = item =>

@@ -63,45 +63,47 @@ import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
 import VtLogo from '../assets/Images/vtLogo.png';
 
 const Tab = createBottomTabNavigator();
-const handleBIcon = (focused, tabName, iconSize) => {
+
+const handleBIcon = (focused, tabName) => {
+    const {iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(25, iconSize);
-  const orientation = HandleModeChange();
-  if (tabName === WORK_ORDER) {
-    return focused ? (
-      <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
-    ) : (
-      <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-    );
+  switch(tabName) {
+    case WORK_ORDER:
+      return focused ? (
+        <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
+      ) : (
+        <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
+      );
+    case COMMUNICATION:
+      return focused ? (
+        <ChatIcon width={iconSizeValue} height={iconSizeValue} />
+      ) : (
+        <ChatOutlineIcon width={iconSizeValue} height={iconSizeValue} />
+      );
+    case MEDIA_FILE:
+      return focused ? (
+        <FileIcon
+          width={iconSizeValue}
+          height={iconSizeValue}
+        />
+      ) : (
+        <FileOutlineIcon
+          width={iconSizeValue}
+          height={iconSizeValue}
+        />
+      );
+    default:
+      return focused ? (
+        <ClipBoardIcon width={iconSizeValue} height={iconSizeValue} />
+      ) : (
+        <ClipBoardOutlineIcon width={iconSizeValue} height={iconSizeValue} />
+      );
   }
 
-  if (tabName === COMMUNICATION) {
-    return focused ? (
-      <ChatIcon width={iconSizeValue} height={iconSizeValue} />
-    ) : (
-      <ChatOutlineIcon width={iconSizeValue} height={iconSizeValue} />
-    );
-  }
-  if (tabName === MEDIA_FILE) {
-    return focused ? (
-      <FileIcon
-        width={iconSizeValue}
-        height={iconSizeValue}
-        // style={{marginTop: 8}}
-      />
-    ) : (
-      <FileOutlineIcon
-        width={iconSizeValue}
-        height={iconSizeValue}
-        // style={{marginTop: 8}}
-      />
-    );
-  }
 };
-
 const BottomtabsNavigation = ({navigation, _route}) => {
-  const {iconSize} = useFontSize();
 
-  const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
+  const {isCommunicationTabEnable} = UseAppContext();
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -318,43 +320,22 @@ if (!beforeLockTime) {
   
 <>
     <Tab.Navigator
-      sceneContainerStyle={{marginBottom: '-8.5%'}}
+      detachInactiveScreens={true}
+      sceneContainerStyle={styles.bottomTabContainer}
       screenOptions={{
-        tabBarLabel: '',
-        tabBarItemStyle: {
-          flexDirection: FlexProps.DIRECTIONROW,
-        },
-        tabBarStyle: {
-          elevation: 1,
-          shadowOpacity: 0,
-          borderTopWidth: 1.2,
-        },
-        tabBarIconStyle: {
-          height: 40,
-        },
+        tabBarItemStyle: styles.tabBarItemStyle,
+        tabBarStyle: styles.tabBarStyle,
+        tabBarIconStyle: styles.tabBarIconStyle,
+        tabBarLabelVisibilityMode:'unlabeled',
+        headerShown:false,
+        freezeOnBlur:true,
+        lazy:true
       }}>
       <Tab.Screen
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
-          unmountOnBlur: true,
-          headerShown: false,
-          tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER, iconSize),
-          tabBarButton: props => (
-            <Pressable
-              {...props}
-              onPress={() => {
-                SubNavigation({
-                  to: BOTTOM_TAB_NAVIGATION,
-                  params: {
-                    screen: Strings.WORKORDERS,
-                  },
-                  navigation: navigation,
-                });
-                handleIconStatusHide();
-              }}
-            />
-          ),
+          tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
         }}
       />
         {isCommunicationTabEnable  && (
@@ -362,25 +343,8 @@ if (!beforeLockTime) {
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
-              unmountOnBlur: true,
-              headerShown: false,
               tabBarIcon: ({focused}) =>
-                handleBIcon(focused, COMMUNICATION, iconSize),
-              tabBarButton: props => (
-                <Pressable
-                  {...props}
-                  onPress={() => {
-                    SubNavigation({
-                      to: BOTTOM_TAB_NAVIGATION,
-                      params: {
-                        screen: COMMUNICATION,
-                      },
-                      navigation: navigation,
-                    });
-                    handleIconStatusHide();
-                  }}
-                />
-              ),
+                handleBIcon(focused, COMMUNICATION),
             }}
           />
         )}
@@ -388,27 +352,7 @@ if (!beforeLockTime) {
           name={Strings.MEDIACENTER}
           component={Mediacenter}
           options={{
-            unmountOnBlur: true,
-            headerShown: false,
-            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE, iconSize),
-            tabBarButton: props => (
-              <Pressable
-                {...props}
-                  testID={reusable_component_test_ids.bottomtab_media_center}
-                  accessible={true}
-                  accessibilityLabel={reusable_component_test_ids.bottomtab_media_center}
-                onPress={() => {
-                  SubNavigation({
-                    to: BOTTOM_TAB_NAVIGATION,
-                    params: {
-                      screen: Strings.MEDIACENTER,
-                    },
-                    navigation: navigation,
-                  });
-                  handleIconStatusHide();
-                }}
-              />
-            ),
+            tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
           }}
         />
           
@@ -426,7 +370,6 @@ if (!beforeLockTime) {
         </View>
       )}
   </>
-    //  </SafeAreaView>
   );
 };
 
@@ -434,9 +377,18 @@ export default BottomtabsNavigation;
 
 const styles = StyleSheet.create({
   bottomTabContainer: {
-    flex: 1,
-    backgroundColor: Colors.white,
-    paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
+    marginBottom: '-8.5%',
+  },
+  tabBarItemStyle: {
+    flexDirection: FlexProps.DIRECTIONROW,
+  },
+  tabBarStyle: {
+    elevation: 1,
+    shadowOpacity: 0,
+    borderTopWidth: 1.2,
+  },
+  tabBarIconStyle: {
+    height: 40,
   },
   clockInToast: {
     position: 'absolute',
