@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -136,7 +136,15 @@ const signatureWebStyle = `
       clearInterval(poll);
       window.readSignature = function () {
         var canvas = document.querySelector('canvas');
-        if (!canvas) return;
+        var pad = window.signaturePad;
+        if (!canvas || !pad) return;
+        // cropToContent falls back to returning the full (blank) canvas as a
+        // valid-looking data URL when nothing was drawn, which would slip
+        // past the "empty" check on the RN side. Ask the pad itself first.
+        if (pad.isEmpty()) {
+          try { window.ReactNativeWebView.postMessage('EMPTY'); } catch(e) {}
+          return;
+        }
         try { window.ReactNativeWebView.postMessage(cropToContent(canvas)); } catch(e) {}
       };
       var canvas = document.querySelector('canvas');
@@ -208,7 +216,9 @@ const SignatureScreen = ({
             console.error("Save failed", e);
         }
     };
-    const handleEmpty = () => {};
+    const handleEmpty = () => {
+        Alert.alert('Signature Required', 'Please provide a signature before saving.');
+    };
  
     const handleClear = () => {};
  
