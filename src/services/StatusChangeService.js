@@ -10,7 +10,6 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
-console.log(inpObj, 'dfbhjdfhgsg')
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
@@ -28,7 +27,6 @@ console.log(inpObj, 'dfbhjdfhgsg')
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
-    console.log(resJson, 'resJsonresJsonresJsonresJson')
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);
@@ -399,6 +397,33 @@ export const fetchIsManualFromLabourDb = async (sono, assignmentId) => {
       );
     });
   });
+};
+
+export const getActivityLineStatus = async (workOrderId, assignmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `SELECT status
+         FROM activity_line
+         WHERE work_order_id = ? AND assignment_id = ?
+         ORDER BY workflow_activity_id DESC
+         LIMIT 1`,
+        [workOrderId, assignmentId],
+        (_, results) => {
+          const activityRow = results.rows.length > 0 ? results.rows.item(0) : null;
+          resolve(activityRow?.status ?? null);
+        },
+        (_, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+export const checkIfAssignmentDeparted = async (workOrderId, assignmentId) => {
+  const status = await getActivityLineStatus(workOrderId, assignmentId);
+  return status === 'Departed';
 };
 
 
