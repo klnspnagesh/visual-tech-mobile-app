@@ -22,7 +22,7 @@ import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { gateStepAction, autoStartNextWorkflow } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
@@ -240,7 +240,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       })
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
         if (signature_attribute.workflow) {
-          await completeworkflowLevel(item?.work_order_workflow_id, 1);
+          await completeworkflowLevel(item?.work_order_workflow_id, 1, sono, assignmentId);
+          await autoStartNextWorkflow(item?.work_order_workflow_id, sono, assignmentId);
         }
         return;
       }

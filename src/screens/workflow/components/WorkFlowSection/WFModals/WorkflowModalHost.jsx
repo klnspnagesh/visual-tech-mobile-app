@@ -293,13 +293,17 @@ export default function WorkflowModalHost({
         is_manual:  isManual ?? null,
       };
       const changeFun = await statusChangeApi(apiObj);
+      if(changeFun) {
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
+      setLabourStatus({ currentLabourStatus: 'Departure' });
       await updateStatusForWorkOrderAndAssignment(
         sono,
         changeFun?.workorderstatus,
         changeFun?.assignment_status,
         assignmentId
       );
+      }
+
       let res;
       if (isConnected) {
         res = await wostatusasync(sono, newstatus);
