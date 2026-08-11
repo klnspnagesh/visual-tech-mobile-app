@@ -439,7 +439,7 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
 
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
-    if (!isManual) {
+    if (isManual === false) {
       // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
       const workflows = Object.values(workflowsById);
       const sortedWorkflows = workflows.sort((a, b) => {
