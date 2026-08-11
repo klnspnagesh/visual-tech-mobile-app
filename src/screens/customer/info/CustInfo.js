@@ -114,18 +114,34 @@ const HeaderRightIcons = React.memo(({
   return (
     <View style={styles.rightContainer}>
       <View style={styles.iconRow}>
-        <Pressable style={styles.iconBtn} onPress={handleMapPress} disabled={!mapUrl}>
+        <Pressable
+          testID={customer_test_ids.customer_info_map_button}
+          accessible={true}
+          accessibilityLabel={customer_test_ids.customer_info_map_button}
+          style={styles.iconBtn}
+          onPress={handleMapPress}
+          disabled={!mapUrl}>
           <LocationIcon width={iconSizeValue} height={iconSizeValue} style={{ color: iconColor }} />
         </Pressable>
 
         {subscribedPackages?.hasCommunications && (
-          <Pressable style={styles.iconBtn} onPress={onPhonePress}>
+          <Pressable
+            testID={customer_test_ids.customer_info_phone_button}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_info_phone_button}
+            style={styles.iconBtn}
+            onPress={onPhonePress}>
             <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
           </Pressable>
         )}
 
         {subscribedPackages?.hasCommunications && (
-          <Pressable style={styles.iconBtn} onPress={handleChatPress}>
+          <Pressable
+            testID={customer_test_ids.customer_info_chat_button}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_info_chat_button}
+            style={styles.iconBtn}
+            onPress={handleChatPress}>
             <ChatIcon width={iconSizeValue} height={iconSizeValue} />
           </Pressable>
         )}
@@ -940,8 +956,11 @@ const navigateToCommuncation = useCallback(() => {
 
           {/* ================= INFO SECTION ================= */}
           <View>
-            <Pressable 
-            onPress={() => setCollapseState('info', !collapseStates.info)} 
+            <Pressable
+            testID={customer_test_ids.customer_info_section_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_info_section_toggle}
+            onPress={() => setCollapseState('info', !collapseStates.info)}
             style={styles.touchWrapper}>
               <View style={styles.headerRow}>
                 {/* //Icon */}
@@ -1082,7 +1101,10 @@ const navigateToCommuncation = useCallback(() => {
 
           {/* ================= NOTES ================= */}
           <View>
-            <Pressable 
+            <Pressable
+            testID={customer_test_ids.customer_notes_section_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_notes_section_toggle}
             onPress={() => setCollapseState('notes', !collapseStates.notes)}
              style={styles.touchWrapper}>
                   <View style={styles.headerRow}>

@@ -303,6 +303,9 @@ const PartsTableView = ({
                           <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={14} color="black" style={styles.chevron} />
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
+                            testID={parts_test_ids.parts_table_description_link(item?.part_number)}
+                            accessible={true}
+                            accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
                             ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }]}
                             onPress={() => navigateToPartsDetails?.(item)}
@@ -318,6 +321,9 @@ const PartsTableView = ({
                         <View style={styles.rowContent}>
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
+                            testID={parts_test_ids.parts_table_description_link(item?.part_number)}
+                            accessible={true}
+                            accessibilityLabel={parts_test_ids.parts_table_description_link(item?.part_number)}
                             // numberOfLines={1}
                             ellipsizeMode="tail"
                             style={[styles.description, { width: descWidth }]}

@@ -424,6 +424,9 @@ const closeSyncErrorModal = () => {
           </View>
           <View style={styles.eqinfoDetails}>
             <Pressable
+              testID={equipment_test_ids.equipment_header_customer_name}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {

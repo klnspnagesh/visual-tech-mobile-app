@@ -44,7 +44,7 @@ import CloseMainIcon from '../../assets/Images/CloseMain.svg';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
-import { modal_test_ids } from '../../utils/AutomationTestId';
+import { modal_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
 import DynamicButton from '../../components/DynamicButton';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useLoginDetailsStore } from '../../store/globalStore';
@@ -397,6 +397,9 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
 
                             return (
                               <Pressable
+                                testID={work_order_test_ids.work_order_tag_dropdown_item(item?.tag_id ?? item?.tag_data)}
+                                accessible={true}
+                                accessibilityLabel={work_order_test_ids.work_order_tag_dropdown_item(item?.tag_id ?? item?.tag_data)}
                                 style={styles.dropdownItem}
                                 onPress={() => {
                                   setTitle(item?.tag_data);
@@ -444,6 +447,9 @@ const getAllTagsBasedOnSponsorId = useCallback(async () => {
                     />
 
                     <DynamicButton
+                      testID={modal_test_ids.tag_save}
+                      accessible={true}
+                      accessibilityLabel={modal_test_ids.tag_save}
                       title={Strings.SAVE}
                       Icon={SaveIcon}
                       btnSizeValue={iconSizeValue}

@@ -43,6 +43,7 @@ import GreytatusIcon from '../../../assets/Images/GreyStatus.svg';
 import ShareIcon from '../../../assets/Images/share.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 
 const DetailHeaderModal = ({
@@ -473,6 +474,9 @@ return (
         supportedOrientations={['portrait', 'landscape']}
         visible={handleWorkflowHeaderCloseModal}>
         <Pressable
+          testID={work_order_test_ids.work_order_header_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_header_modal_backdrop}
           onPress={handleWorkFlowHeaderModal}
           style={DetailModalStyles.wfHeadermodalfirst}>
           <View style={DetailModalStyles.wfHeadercenteredView(orientation)}>
@@ -491,7 +495,11 @@ return (
                       </Text>
                     </View>
                   ) : (
-                    <Pressable onPress={handleUpdateStatus}>
+                    <Pressable
+                      testID={work_order_test_ids.work_order_header_update_status}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_header_update_status}
+                      onPress={handleUpdateStatus}>
                       <View style={DetailModalStyles.headerModal}>
                         <StatusIcon
                           width={iconSizeValue}
@@ -506,6 +514,9 @@ return (
                 )}
 
                 <Pressable
+                 testID={work_order_test_ids.work_order_header_share}
+                 accessible={true}
+                 accessibilityLabel={work_order_test_ids.work_order_header_share}
                  onPress={() => handleSharePress(item)}
                     style={DetailModalStyles.headerModal}>
                     <ShareIcon width={iconSizeValue} height={iconSizeValue} />

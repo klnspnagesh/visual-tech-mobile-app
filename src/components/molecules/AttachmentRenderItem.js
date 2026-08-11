@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 import AttachmentSectionHeader from './AttachmentSectionHeader';
 import ViewToggle from './ViewToggle';
 import { AttachmentListItem, AttachmentGridThumb } from './AttachmentListGridView';
+import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 
 const AttachmentRenderItem = ({
   item,
@@ -23,10 +24,12 @@ const AttachmentRenderItem = ({
 }) => {
   if (item.type === 'header') {
     const isGallery = item.key === 'media_header';
+    const section = isGallery ? 'gallery' : 'doc';
     const sectionViewMode = isGallery ? galleryViewMode : docsViewMode;
     const setSectionViewMode = isGallery ? setGalleryViewMode : setDocsViewMode;
     return (
       <AttachmentSectionHeader
+        testID={reusable_component_test_ids.attachment_section_header(logTag, section)}
         onPress={isGallery ? onGalleryHeaderPress : onDocsHeaderPress}
         renderIcon={isGallery ? renderGalleryIcon : renderDocsIcon}
         title={item.title}
@@ -34,7 +37,14 @@ const AttachmentRenderItem = ({
         containerStyle={styles.stickyHeader}
         rightContent={
           item.count > 0
-            ? <ViewToggle viewMode={sectionViewMode} onChangeMode={setSectionViewMode} />
+            ? (
+              <ViewToggle
+                viewMode={sectionViewMode}
+                onChangeMode={setSectionViewMode}
+                listTestID={reusable_component_test_ids.attachment_view_toggle_list(logTag, section)}
+                gridTestID={reusable_component_test_ids.attachment_view_toggle_grid(logTag, section)}
+              />
+            )
             : undefined
         }
       />
@@ -59,6 +69,7 @@ const AttachmentRenderItem = ({
             onPress={() => onPress(rowItem.item, rowItem.index, rowItem.type)}
             onLongPress={() => onLongPress(rowItem.item)}
             logTag={`${logTag}#${rowItem?.item?.id ?? rowItem?.item?.attachment_id}`}
+            testID={reusable_component_test_ids.attachment_item(logTag, rowItem?.item?.id ?? rowItem?.item?.attachment_id)}
           />
         ))}
         {Array.from({ length: padCount }).map((_, i) => (
@@ -75,6 +86,7 @@ const AttachmentRenderItem = ({
       onPress={() => onPress(item.item, item.index, item.type)}
       onLongPress={() => onLongPress(item.item)}
       logTag={`${logTag}#${item?.item?.id ?? item?.item?.attachment_id}`}
+      testID={reusable_component_test_ids.attachment_item(logTag, item?.item?.id ?? item?.item?.attachment_id)}
     />
   );
 };

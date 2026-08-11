@@ -76,7 +76,12 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
       />
 
       {/* Filter */}
-      <Pressable style={styles.iconBtn} onPress={onFilterPress}>
+      <Pressable
+        testID={parts_test_ids.parts_filter_button}
+        accessible={true}
+        accessibilityLabel={parts_test_ids.parts_filter_button}
+        style={styles.iconBtn}
+        onPress={onFilterPress}>
         <FilterIcon width={24} height={24} />
       </Pressable>
     </View>

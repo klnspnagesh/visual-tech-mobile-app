@@ -7,6 +7,7 @@ import {WoDetailsStyles} from '../../workorderdetails/WoDetailsStyles';
 import Strings from '../../../utils/Strings';
 import styles from './NoteDeleteModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {notes_test_ids} from '../../../utils/AutomationTestId';
 const AddMainImg = '../../../assets/Images/AddMain.png';
 
 const NoteSearchHeaderModal = ({
@@ -24,11 +25,17 @@ const NoteSearchHeaderModal = ({
     <View>
       <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}>
         <Pressable
+          testID={notes_test_ids.note_search_header_backdrop}
+          accessible={true}
+          accessibilityLabel={notes_test_ids.note_search_header_backdrop}
           activeOpacity={1}
           style={styles.modalContainer3}
           onPress={onClose}>
           <View style={[styles.modalContent4, {top: modalTopPosition}]}>
             <Pressable
+              testID={notes_test_ids.note_search_header_add}
+              accessible={true}
+              accessibilityLabel={notes_test_ids.note_search_header_add}
               onPress={() => {
                 SubNavigation({
                   to: ADDEDITNOTE,

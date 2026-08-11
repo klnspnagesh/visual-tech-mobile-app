@@ -539,6 +539,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           onToggle={() => toggleCollapse(Strings.WODETAILSDETAILS)}>
           <CollapseHeader>
             <Pressable
+              testID={work_order_test_ids.work_order_details_info_toggle}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details_info_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSDETAILS)}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -563,6 +566,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   {subscribedPackages?.hasVisualTechLabor && (
                     <View>
                       <Pressable
+                        testID={work_order_test_ids.work_order_details_timesheet_icon}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_timesheet_icon}
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
@@ -580,7 +586,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       disabled={!fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
-                      testId={work_order_test_ids.work_order_details_location_icon}
+                      testID={work_order_test_ids.work_order_details_location_icon}
                       accessible={true}
                       accessibilityLabel={work_order_test_ids.work_order_details_location_icon}
                     >
@@ -597,6 +603,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       customerData?.phone && (
                         <View>
                           <Pressable
+                            testID={work_order_test_ids.work_order_details_phone_icon}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.work_order_details_phone_icon}
                             onPress={phoneLink}
                             style={WoDetailsStyles.touchWrapperIcons}
                             hitSlop={10}
@@ -612,6 +621,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     {subscribedPackages?.hasCommunications && (
                       <View>
                         <Pressable
+                          testID={work_order_test_ids.work_order_details_chat_icon}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.work_order_details_chat_icon}
                           onPress={navigateToCommuncation}
                           style={WoDetailsStyles.touchWrapperIcons}
                           hitSlop={10}
@@ -891,6 +903,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                 </View>
               <View>
                     <Pressable
+                      testID={work_order_test_ids.work_order_details_add_technician}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_add_technician}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
@@ -917,6 +932,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   {WoTechinicians.map((item) => (
                     <View key={item?.technician_code} style={WoDetailsStyles.techsView}>
                       <Pressable
+                        testID={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>

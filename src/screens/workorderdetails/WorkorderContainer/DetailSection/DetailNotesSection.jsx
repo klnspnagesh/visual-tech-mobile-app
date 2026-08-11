@@ -139,6 +139,9 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
             <CollapseHeader>
               <View style={WoDetailsStyles.notes}>
                 <Pressable
+              testID={work_order_test_ids.work_order_details_notes_toggle}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details_notes_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSNOTES)}
                   style={WoDetailsStyles.collapseHeaderView}>
                   <View style={WoDetailsStyles.collapseHeaderIconTxtView}>

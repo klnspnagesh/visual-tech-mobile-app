@@ -32,6 +32,7 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import MapModal from '../../../components/molecules/MapModal';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 const PHONE_REGEX = /^[+\d][\d\s\-().]{6,19}$/;
@@ -167,7 +168,12 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   }, [addressDisplay]);
 
   const LocationIcon = useCallback(() => (
-    <Pressable onPress={openMapModal} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <Pressable
+      testID={customer_test_ids.customer_creation_map_icon}
+      accessible={true}
+      accessibilityLabel={customer_test_ids.customer_creation_map_icon}
+      onPress={openMapModal}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
       <Icon
         name="location-outline"
         size={locationIconSize}
@@ -241,7 +247,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
         }}
       >
         <SafeAreaView style={styles.safeArea}>
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <TouchableWithoutFeedback
+            testID={customer_test_ids.customer_creation_backdrop}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_creation_backdrop}
+            onPress={Keyboard.dismiss}>
             <View style={StyleSheet.absoluteFillObject} />
           </TouchableWithoutFeedback>
 
@@ -252,7 +262,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 <Text style={styles.headerText(headerFontSize)}>
                   Create Customer
                 </Text>
-                <Pressable onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Pressable
+                testID={customer_test_ids.customer_creation_close}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_creation_close}
+                onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                 <CloseMainIcon width={closeIconSize} height={closeIconSize}  />
                 </Pressable>
               </View>
@@ -316,12 +330,14 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
               <View style={styles.footer}>
                 <DynamicButton
+                  testID={customer_test_ids.customer_creation_cancel}
                   title="Cancel"
                   Icon={CloseSVGIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={handleClose}
                 />
                 <DynamicButton
+                  testID={customer_test_ids.customer_creation_save}
                   title="Save"
                   Icon={SaveSVGIcon}
                   btnSizeValue={iconSizeValue}

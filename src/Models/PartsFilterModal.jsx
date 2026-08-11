@@ -21,6 +21,7 @@ import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModa
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
+import { parts_test_ids } from '../utils/AutomationTestId';
 
 
 
@@ -104,7 +105,12 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Filters</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              testID={parts_test_ids.parts_filter_modal_close}
+              accessible={true}
+              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
+              onPress={onClose}
+              hitSlop={8}>
               <CloseIcon width={scale(24)} height={scale(24)} />
             </Pressable>
           </View>
@@ -117,7 +123,12 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.label}>Warehouse:</Text>
               {selectedWarehouses.length > 0 && (
-                <Pressable onPress={() => setSelectedWarehouses([])} hitSlop={8}>
+                <Pressable
+                  testID={parts_test_ids.parts_filter_modal_reset}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.parts_filter_modal_reset}
+                  onPress={() => setSelectedWarehouses([])}
+                  hitSlop={8}>
                   <Text style={styles.resetText}>Reset</Text>
                 </Pressable>
               )}
@@ -162,6 +173,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           {/* Footer */}
           <View style={styles.footer}>
             <DynamicButton
+              testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
               title={'Cancel'}
               Icon={CloseRoundIcon}
@@ -173,6 +185,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               }}
             />
             <DynamicButton
+              testID={parts_test_ids.parts_filter_modal_apply}
               title={'Save'}
               Icon={SaveIcon}
               btnSizeValue={20}

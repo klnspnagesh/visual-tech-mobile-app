@@ -43,6 +43,7 @@ import NoteCannotBeSavedModal from './modals/NoteCannotBeSavedModal';
 import NoteSaveLoader from './NoteSaveLoader';
 import NoteDeleteModal from './modals/NoteDeteleModal';
 import NotesHistoryModal from './modals/NotesHistoryModal';
+import {notes_test_ids} from '../../utils/AutomationTestId';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import {getStatusColor} from '../../utils/StatusColors';
 import NetInfo from '@react-native-community/netinfo';
@@ -596,6 +597,9 @@ const AddEditNote = ({navigation, route}) => {
       <View style={NotesStyles.addEditNoteHeader}>
         <View style={NotesStyles.arrowMargin3}>
           <Pressable
+            testID={notes_test_ids.add_edit_note_back}
+            accessible={true}
+            accessibilityLabel={notes_test_ids.add_edit_note_back}
             onPress={() => navigation.goBack()}
             hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
             <Icon
@@ -676,6 +680,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_history}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_history}
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -690,6 +697,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : (
                 newFigmaScreens && (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_history}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_history}
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -707,6 +717,9 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <Pressable
+                      testID={notes_test_ids.add_edit_note_save}
+                      accessible={true}
+                      accessibilityLabel={notes_test_ids.add_edit_note_save}
                       onPress={forWorkflowAddNote}
                       hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                       <Icon
@@ -720,6 +733,9 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_save}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={addEditNoteFun}
                     hitSlop={{top: 50, bottom: 50, left: 50, right: 50}}>
                     <Icon
@@ -734,6 +750,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_save}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={forWorkflowEditNote}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -749,6 +768,9 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <Pressable
+                  testID={notes_test_ids.add_edit_note_save}
+                  accessible={true}
+                  accessibilityLabel={notes_test_ids.add_edit_note_save}
                   onPress={addEditNoteFun}
                   hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
@@ -770,6 +792,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 newFigmaScreens && (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_history}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_history}
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -784,6 +809,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : (
                 newFigmaScreens && (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_history}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_history}
                     onPress={() => setNoteshistoryModal(true)}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View style={styles.bookIcon}>
@@ -801,6 +829,9 @@ const AddEditNote = ({navigation, route}) => {
                 route.params.isWorkflows ? (
                   !noteLoading ? (
                     <Pressable
+                      testID={notes_test_ids.add_edit_note_save}
+                      accessible={true}
+                      accessibilityLabel={notes_test_ids.add_edit_note_save}
                       onPress={forWorkflowAddNote}
                       hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                       <View>
@@ -816,6 +847,9 @@ const AddEditNote = ({navigation, route}) => {
                   )
                 ) : !noteLoading ? (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_save}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={addEditNoteFun}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -832,6 +866,9 @@ const AddEditNote = ({navigation, route}) => {
               ) : route.params.isWorkflows ? (
                 !noteLoading ? (
                   <Pressable
+                    testID={notes_test_ids.add_edit_note_save}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.add_edit_note_save}
                     onPress={forWorkflowEditNote}
                     hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                     <View>
@@ -847,6 +884,9 @@ const AddEditNote = ({navigation, route}) => {
                 )
               ) : !noteLoading ? (
                 <Pressable
+                  testID={notes_test_ids.add_edit_note_save}
+                  accessible={true}
+                  accessibilityLabel={notes_test_ids.add_edit_note_save}
                   onPress={addEditNoteFun}
                   hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>
                   <View>
