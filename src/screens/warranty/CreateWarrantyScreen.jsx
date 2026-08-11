@@ -106,7 +106,7 @@ const CONTACT_FIELDS = [
 ];
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
-  const { sono, assignmentId } = route?.params ?? {};
+  const { sono, assignmentId, warrantyName } = route?.params ?? {};
 
   const assignments = useWorkOrderListStore(state => state.assignments);
   const contactsById = useWorkOrderListStore(state => state.contactsById);
@@ -209,7 +209,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         >
           <ArrowIcon width={28} height={28} />
         </Pressable>
-        <Text style={styles.headerTitle}>Create Warranty</Text>
+        <Text style={styles.headerTitle}>{warrantyName  ?? 'Create Warranty'}</Text>
         <Pressable
           onPress={() => {}}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}

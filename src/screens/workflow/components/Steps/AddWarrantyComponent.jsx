@@ -74,6 +74,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         sono: route?.params?.sono ?? sono,
         workorder_step_id: item.workorder_step_id,
         assignmentId,
+        warrantyName: item.warranty,
       },
     });
   }, [navigation, route, sono, item, assignmentId]);
