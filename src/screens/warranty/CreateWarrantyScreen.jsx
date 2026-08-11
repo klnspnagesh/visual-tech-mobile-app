@@ -54,7 +54,7 @@ const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle })
       <Text style={styles.sectionTitle}>{title}</Text>
     </View>
     <View style={styles.sectionHeaderRight}>
-      {/* {showAdd && (
+      {showAdd && (
         <Pressable
           onPress={e => { e.stopPropagation?.(); onAddPress(); }}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -63,7 +63,7 @@ const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle })
           <AddIcon width={22} height={22} />
         </Pressable>
       )}
-     */}
+    
     </View>
   </Pressable>
 );
@@ -173,7 +173,20 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             Icon={PersonsIcon}
             title="Customer"
             showAdd
-            onAddPress={() => {}}
+            onAddPress={() => {
+              navigation.navigate('AllCustomers', {
+                getUserFromStorage: customer => {
+                  const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
+                  setFormValues(prev => ({
+                    ...prev,
+                    customerName: customer.name || '',
+                    customerPhone: customer.telephone || '',
+                    customerEmail: customer.email || '',
+                    address: addrParts.join(', '),
+                  }));
+                },
+              });
+            }}
             expanded={customerExpanded}
             onToggle={() => setCustomerExpanded(v => !v)}
           />
