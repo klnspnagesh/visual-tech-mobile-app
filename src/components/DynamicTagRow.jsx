@@ -62,7 +62,7 @@ const DynamicTagRow = ({
             ]}
           >
             {/* ADD TAG button rendered as first item in the same row */}
-            {leadingComponent && leadingComponent}
+            {leadingComponent}
 
             {tags?.map(it => (
               <TagItems
@@ -117,8 +117,18 @@ const DynamicTagRow = ({
           setCollapsedContentWidth(e.nativeEvent.layout.width)
         }
       >
-        {/* Include leadingComponent in measurement so width calc is accurate */}
-        {leadingComponent && leadingComponent}
+        {/* Include leadingComponent in measurement so width calc is accurate.
+            Cloned with a suffixed testID/accessibilityLabel so it never collides
+            with the visible leadingComponent's identifier in the accessibility tree. */}
+        {leadingComponent &&
+          React.cloneElement(leadingComponent, {
+            testID: leadingComponent.props?.testID
+              ? `${leadingComponent.props.testID}_measure`
+              : undefined,
+            accessibilityLabel: leadingComponent.props?.accessibilityLabel
+              ? `${leadingComponent.props.accessibilityLabel}_measure`
+              : undefined,
+          })}
 
         {tags?.map(it => (
           <TagItems
