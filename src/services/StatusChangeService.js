@@ -10,7 +10,7 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
-
+console.log(inpObj, 'dfbhjdfhgsg')
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
@@ -28,6 +28,7 @@ export const statusChangeApi = async inpObj => {
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
+    console.log(resJson, 'resJsonresJsonresJsonresJson')
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);

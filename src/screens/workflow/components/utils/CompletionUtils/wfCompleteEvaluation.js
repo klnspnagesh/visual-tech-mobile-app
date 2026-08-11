@@ -408,10 +408,15 @@ if (isIncomplete(specificStep.step_complete)) {
     workflowCompelteUpdate(workflowId, 1, uuidNo);
     await workflowCmpltStatus(workflowId, 1);
 
-    // If this workflow is a child automation of some step, re-evaluate that step.
-    // e.g. WorkflowtestActivity completes → re-check "step auto"'s parent conditions.
+    await autoStartNextWorkflow(workflowId, sono, assignmentId);
+  }
+};
+
+
+const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     const { stepsById: freshStepsById, workflowsById } = useWorkflowDataStore.getState();
     const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
+
     if (autoParentStepForWf) {
       await evaluateAutoStepCompletion(autoParentStepForWf, sono, assignmentId);
 
@@ -454,15 +459,12 @@ if (isIncomplete(specificStep.step_complete)) {
           assignmentId,
           is_manual: isManual,
         });
-      }
     }
   }
 };
 
-
-
 export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmentId = null) => {
- 
+
   const updateData = { workflow_complete: type };
 
   if (type === 1) {
@@ -509,3 +511,5 @@ export const completeworkflowLevel = async (WoWfId, type, sono = null, assignmen
     }
   }
 };
+
+export { autoStartNextWorkflow };
