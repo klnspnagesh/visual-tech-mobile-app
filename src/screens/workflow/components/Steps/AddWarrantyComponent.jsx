@@ -17,13 +17,22 @@ import { processWorkflowCompletion } from '../utils/CompletionUtils/wfCompleteEv
 import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
-import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { FontsFamily, FontsValues } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
   const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
+
+  // Automation steps have work_order_workflow_id = 0; fall back to parent ID
+  const workflowId = MathTruncStringHandler(item.work_order_workflow_id);
+  const parentWorkflowId = MathTruncStringHandler(item.parent_work_order_workflow_id);
+  const effectiveWoWfId = workflowId == 0 ? parentWorkflowId : workflowId;
+  const section = useWorkflowDataStore(
+    state => (effectiveWoWfId ? state.workflowsById[effectiveWoWfId] : null)
+  );
+  const linkedEquipment = section?.Equipments?.[0];
   const [errorModal, setErrorModal] = useState({
     visible: false,
     message: [],
@@ -73,11 +82,13 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       params: {
         sono: route?.params?.sono ?? sono,
         workorder_step_id: item.workorder_step_id,
+        work_order_workflow_id: effectiveWoWfId,
         assignmentId,
         warrantyName: item?.warranty,
+        linkedEquipment,
       },
     });
-  }, [navigation, route, sono, item, assignmentId]);
+  }, [navigation, route, sono, item, assignmentId, effectiveWoWfId, linkedEquipment]);
 
   const handleOpenAttachPicker = useCallback(() => {
     const callbacks = useWorkflowUIStore.getState().stepCallbacks[item.workorder_step_id];

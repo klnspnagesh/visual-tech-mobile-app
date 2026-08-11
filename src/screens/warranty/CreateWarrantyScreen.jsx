@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import Icon from 'react-native-vector-icons/Ionicons';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import SaveIcon from '../../assets/Images/save.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
@@ -31,6 +32,7 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
+import { ADDEQUIPMENT, CREATE_WARRANTY } from '../../utils/constants';
 
 const CLAIM_TYPE_OPTIONS = [
   { id: '1', name: 'Labor' },
@@ -120,7 +122,19 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     return assignment?.contactId ? (contactsById[assignment.contactId] ?? {}) : {};
   }, [assignments, contactsById, sono]);
 
-  const [formValues, setFormValues] = useState({});
+  const linkedEquipment = route?.params?.linkedEquipment?.equipment_id
+    ? route.params.linkedEquipment
+    : null;
+
+  const [formValues, setFormValues] = useState(() => (
+    linkedEquipment ? {
+      serialNumber: linkedEquipment.serial_number || '',
+      modelNumber: linkedEquipment.model_number || '',
+      installDate: linkedEquipment.install_date || '',
+    } : {}
+  ));
+  const [customerId, setCustomerId] = useState(null);
+  const [selectedEquipment, setSelectedEquipment] = useState(linkedEquipment || {});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
@@ -164,6 +178,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           if (!customer_id) return;
           const customer = await getCustDeatils(customer_id);
           if (!customer) return;
+          setCustomerId(customer_id);
           const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
           setFormValues(prev => ({
             ...prev,
@@ -187,6 +202,44 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
   }, [sono, interfacenumber, workComment, billComment]);
 
   const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
+
+  const handleEquipSelection = equipment => {
+    setSelectedEquipment(equipment);
+    setFormValues(prev => ({
+      ...prev,
+      serialNumber: equipment?.serial_number || '',
+      modelNumber: equipment?.model_number || '',
+      installDate: equipment?.install_date || prev.installDate,
+    }));
+  };
+
+  const handleRemoveEquipment = () => {
+    setSelectedEquipment(null);
+    setFormValues(prev => ({
+      ...prev,
+      serialNumber: '',
+      modelNumber: '',
+      installDate: '',
+    }));
+  };
+
+  const HandleAddEquipment = () => {
+    SubNavigation({
+      to: ADDEQUIPMENT,
+      navigation: navigation,
+      params: {
+        sono: sono,
+        custNo: customerId,
+        customerName: formValues?.customerName,
+        work_order_workflow_id: 0,
+        workorder_step_id: 0,
+        pageName: CREATE_WARRANTY,
+        type: 'Add',
+        assignmentId: route?.params?.assignmentId ?? 0,
+        handleEquipSelectionInAddWorkflow: handleEquipSelection,
+      },
+    });
+  };
 
   const handleDateConfirm = date => {
     const d = new Date(date);
@@ -234,6 +287,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               navigation.navigate('AllCustomers', {
                 getUserFromStorage: customer => {
                   const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
+                  setCustomerId(customer.customer_id);
                   setFormValues(prev => ({
                     ...prev,
                     customerName: customer.name || '',
@@ -288,20 +342,46 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             Icon={EquipmentIcon}
             title="Equipment"
             showAdd
-            onAddPress={() => {}}
+            onAddPress={HandleAddEquipment}
             expanded={equipmentExpanded}
             onToggle={() => setEquipmentExpanded(v => !v)}
           />
           {equipmentExpanded && (
-            <View style={styles.equipmentEmptyCard}>
-              <LockIcon width={48} height={48} />
-              <Text style={styles.equipmentEmptyTitle}>
-                Add equipment to enter warranty details
-              </Text>
-              <Text style={styles.equipmentEmptySubtitle}>
-                Serial Number and vendor auto-fill from the linked equipment.
-              </Text>
-            </View>
+            Object.keys(selectedEquipment || {}).length > 0 ? (
+              <View style={styles.equipCardContainer}>
+                <View style={styles.equipCardInfo}>
+                  <Text style={styles.equipCardTitle}>
+                    {selectedEquipment?.equipment_type}
+                    {selectedEquipment?.manufacturer_code
+                      ? ` / ${selectedEquipment.manufacturer_code}`
+                      : ''}
+                  </Text>
+                  {selectedEquipment?.model_number ? (
+                    <Text style={styles.equipCardDetail}>
+                      Model: {selectedEquipment.model_number}
+                    </Text>
+                  ) : null}
+                  {selectedEquipment?.serial_number ? (
+                    <Text style={styles.equipCardDetail}>
+                      Serial No: {selectedEquipment.serial_number}
+                    </Text>
+                  ) : null}
+                </View>
+                <Pressable style={styles.equipCardRemove} onPress={handleRemoveEquipment}>
+                  <Icon name="trash" size={22} color={Colors.black2} />
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.equipmentEmptyCard}>
+                <LockIcon width={48} height={48} />
+                <Text style={styles.equipmentEmptyTitle}>
+                  Add equipment to enter warranty details
+                </Text>
+                <Text style={styles.equipmentEmptySubtitle}>
+                  Serial Number and vendor auto-fill from the linked equipment.
+                </Text>
+              </View>
+            )
           )}
         </View>
 
@@ -522,6 +602,35 @@ const styles = StyleSheet.create({
     color: Colors.gray6,
     textAlign: 'center',
     marginTop: 4,
+  },
+  equipCardContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    marginBottom: 4,
+    overflow: 'hidden',
+  },
+  equipCardInfo: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  equipCardTitle: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+  },
+  equipCardDetail: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.gray6,
+    marginTop: 2,
+  },
+  equipCardRemove: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   dateFieldWrapper: {
     marginTop: 2,

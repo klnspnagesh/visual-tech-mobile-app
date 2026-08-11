@@ -23,6 +23,7 @@ export const ACCEPT = 'application/json';
 export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
+export const CREATE_WARRANTY = 'CreateWarranty';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
