@@ -428,6 +428,7 @@ const handleLunchStatusPush = async (status) => {
         uuid: await generateUUID(),
         DepartStatus: '',
         assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
+        taskid: lunchChangeFun?.assignment?.interface_number || '',
       };
 
       const changeStartFun = await statusChangeApi(startReqBody);
