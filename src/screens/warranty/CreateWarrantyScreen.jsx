@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   Pressable,
   Platform,
+  Animated,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -17,27 +18,26 @@ import LocationIcon from '../../assets/Images/location.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import LockIcon from '../../assets/Images/lock_main.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
+import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import { dynamic_screen_header_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
+import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { getRegistryDataAync } from '../../services/PartsService';
+import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import PartsCatalogCard from '../Parts/PartsCatalogCard';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { PARTSDETAILS } from '../../utils/constants';
 
 const CLAIM_TYPE_OPTIONS = [
   { id: '1', name: 'Labor' },
   { id: '2', name: 'Parts' },
   { id: '3', name: 'Labor & Parts' },
-  { id: '4', name: 'Travel' },
-  { id: '5', name: 'Other' },
 ];
 
-const CHARGE_TYPE_OPTIONS = [
-  { id: '1', name: 'Warranty' },
-  { id: '2', name: 'Billable' },
-  { id: '3', name: 'Non-Billable' },
-  { id: '4', name: 'Internal' },
-];
 
 const YES_NO_OPTIONS = [
   { id: '1', name: 'Yes' },
@@ -50,7 +50,7 @@ const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle })
     style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
   >
     <View style={styles.sectionHeaderLeft}>
-      <Icon width={22} height={22} />
+      <Icon width={24} height={24} />
       <Text style={styles.sectionTitle}>{title}</Text>
     </View>
     <View style={styles.sectionHeaderRight}>
@@ -82,13 +82,13 @@ const INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
-  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
-  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Input Date' },
-  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Input Date' },
+  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
+  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'authorizationNumber', label: 'Authorization Number', required: true },
-  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date' },
+  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'repairCompleted', label: 'Repair Completed', required: true },
-  { key: 'invoiceDate', label: 'Invoice Date', required: true },
+  { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'phoneNumber', label: 'Phone Number', required: true },
   { key: 'email', label: 'Email', required: true },
   { key: 'invoiceNumber', label: 'Invoice Number', required: true },
@@ -99,44 +99,101 @@ const INFO_FIELDS = [
       { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
+const CONTACT_FIELDS = [
+  { key: 'contactName', label: 'Contact Name', editable: false },
+  { key: 'contactPhone', label: 'Contact Phone', keyboardType: 'phone-pad', editable: false },
+  { key: 'contactEmail', label: 'Contact Email', keyboardType: 'email-address', editable: false },
+];
+
 const CreateWarrantyScreen = ({ route, navigation }) => {
-  const { sono } = route?.params ?? {};
+  const { sono, assignmentId } = route?.params ?? {};
+
+  const assignments = useWorkOrderListStore(state => state.assignments);
+  const contactsById = useWorkOrderListStore(state => state.contactsById);
+  const workOrdersById = useWorkOrderListStore(state => state.workOrdersById);
+  const interfacenumber = workOrdersById[assignmentId]?.interfacenumber;
+  const workComment = workOrdersById[assignmentId]?.work_comment;
+  const billComment = workOrdersById[assignmentId]?.bill_comment;
+
+  const primaryContact = React.useMemo(() => {
+    const assignment = Object.values(assignments).find(a => String(a.woId) === String(sono));
+    return assignment?.contactId ? (contactsById[assignment.contactId] ?? {}) : {};
+  }, [assignments, contactsById, sono]);
 
   const [formValues, setFormValues] = useState({});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
+  const [activeDateField, setActiveDateField] = useState(null);
 
   const [customerExpanded, setCustomerExpanded] = useState(true);
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
   const [infoExpanded, setInfoExpanded] = useState(true);
+  const [partsExpanded, setPartsExpanded] = useState(true);
+  const [registryParts, setRegistryParts] = useState([]);
+  const [partslogo, setPartslogo] = useState(null);
 
-  const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
+  const footerSlide = useRef(new Animated.Value(300)).current;
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (!sono) return;
-    (async () => {
-      try {
-        const customer_id = await getCustomerIdByWOId(sono);
-        if (!customer_id) return;
-        const customer = await getCustDeatils(customer_id);
-        if (!customer) return;
-        const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
-        setFormValues(prev => ({
-          ...prev,
-          customerName: customer.name || '',
-          customerPhone: customer.telephone || '',
-          customerEmail: customer.email || '',
-          address: addrParts.join(', '),
-        }));
-      } catch (_) {}
-    })();
-  }, [sono]);
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      Animated.timing(footerSlide, {
+        toValue: 0,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+      (async () => {
+        const logo = await getUserFromStorageAsync('companyLogo');
+        setPartslogo(logo ? { uri: `file://${logo}` } : require('../../assets/Images/nlogo.png'));
+      })();
+    }
+
+    if (workComment || billComment) {
+      setFormValues(prev => ({
+        ...prev,
+        ...(workComment ? { serviceIncidentSummary: workComment } : {}),
+        ...(billComment ? { referenceInformation: billComment } : {}),
+      }));
+    }
+
+    if (sono) {
+      (async () => {
+        try {
+          const customer_id = await getCustomerIdByWOId(sono);
+          if (!customer_id) return;
+          const customer = await getCustDeatils(customer_id);
+          if (!customer) return;
+          const addrParts = [customer.address, customer.city, customer.state, customer.zip_code].filter(Boolean);
+          setFormValues(prev => ({
+            ...prev,
+            customerName: customer.name || '',
+            customerPhone: customer.telephone || '',
+            customerEmail: customer.email || '',
+            address: addrParts.join(', '),
+          }));
+        } catch (_) {}
+      })();
+    }
+
+    if (interfacenumber) {
+      (async () => {
+        try {
+          const data = await getRegistryDataAync(interfacenumber);
+          if (Array.isArray(data)) setRegistryParts(data);
+        } catch (_) {}
+      })();
+    }
+  }, [sono, interfacenumber, workComment, billComment]);
+
+  const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
 
   const handleDateConfirm = date => {
     const d = new Date(date);
     const formatted = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    handleChange('failureDate', formatted);
+    if (activeDateField) handleChange(activeDateField, formatted);
     setDatePickerVisible(false);
+    setActiveDateField(null);
   };
 
   return (
@@ -205,6 +262,24 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
               LogoComponent={field.LogoComponent}
             />
           ))}
+          {customerExpanded && CONTACT_FIELDS.map(field => (
+            <CustomTextInputField
+              key={field.key}
+              label={field.label}
+              placeholder="—"
+              value={
+                field.key === 'contactName'
+                  ? (primaryContact.name || `${primaryContact.first_name ?? ''} ${primaryContact.last_name ?? ''}`.trim()) || ''
+                  : field.key === 'contactPhone'
+                  ? primaryContact.telephone ?? ''
+                  : primaryContact.email ?? ''
+              }
+              onChangeText={() => {}}
+              keyboardType={field.keyboardType}
+              multiline={false}
+              editable={false}
+            />
+          ))}
         </View>
 
         {/* Equipment Section */}
@@ -256,6 +331,23 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 setActiveDropdownId={setActiveDropdownId}
                 isLabelRequired
               />
+            ) : field.type === 'date' ? (
+              <Pressable
+                key={field.key}
+                onPress={() => { setActiveDateField(field.key); setDatePickerVisible(true); }}
+              >
+                <CustomTextInputField
+                  label={field.label}
+                  required={field.required}
+                  placeholder={field.placeholder ?? 'Input Date'}
+                  value={formValues[field.key] ?? ''}
+                  onChangeText={() => {}}
+                  multiline={false}
+                  editable={false}
+                  rightIconRequire
+                  LogoComponent={() => <CalendarIcon width={20} height={20} />}
+                />
+              </Pressable>
             ) : (
               <CustomTextInputField
                 key={field.key}
@@ -269,7 +361,66 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             )
           )}
         </View>
+        {/* Parts Registry Section */}
+        <View style={styles.section}>
+          <SectionHeader
+            Icon={RegistryIcon}
+            title="Registry"
+            showAdd={false}
+            expanded={partsExpanded}
+            onToggle={() => setPartsExpanded(v => !v)}
+          />
+          {partsExpanded && (
+            registryParts.length === 0 ? (
+              <View style={styles.equipmentEmptyCard}>
+                <LockIcon width={48} height={48} />
+                <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
+                <Text style={styles.equipmentEmptySubtitle}>
+                  Parts added to the registry will appear here.
+                </Text>
+              </View>
+            ) : (
+              registryParts.map(part => (
+                <PartsCatalogCard
+                  key={String(part.line_item_id)}
+                  product={part}
+                  value={part.line_item_count}
+                  partslogo={partslogo}
+                  screenName="Registry"
+                  handleAddPress={() => {}}
+                  handleDecrement={() => {}}
+                  handleIncrement={() => {}}
+                  handleManualChange={() => {}}
+                  onDeletePress={() => {}}
+                  navigateToPartsDetails={part => SubNavigation({ to: PARTSDETAILS, params: { ...part, partslogo }, navigation })}
+                  handleBarcodeScan={() => {}}
+                  onToggleSerialParts={() => {}}
+                  disbleToggleSerialParts
+                  readOnly
+                  editingPartNumber={null}
+                  setEditingPartNumber={() => {}}
+                  serialData={part.data ?? []}
+                  isSerialOpen={false}
+                  partSerialChecksApiData={{}}
+                  onSerialCheck={() => {}}
+                  onEditCost={() => {}}
+                  section={part}
+                  sectionId={part.line_item_id}
+                />
+              ))
+            )
+          )}
+        </View>
       </KeyboardAwareScrollView>
+
+      <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
+        <Pressable
+          onPress={() => {}}
+          style={({ pressed }) => [styles.postClaimsButton, pressed && styles.postClaimsButtonPressed]}
+        >
+          <Text style={styles.postClaimsButtonText}>POST/claims</Text>
+        </Pressable>
+      </Animated.View>
 
       <DateTimePickerModal
         isVisible={datePickerVisible}
@@ -323,8 +474,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 4,
     paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -345,7 +494,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   sectionTitle: {
-    fontSize: FontsValues.SEMIMEDIUM,
+    fontSize: FontsValues.SMALLMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
     marginLeft: 8,
@@ -405,5 +554,26 @@ const styles = StyleSheet.create({
   },
   datePlaceholder: {
     color: Colors.black,
+  },
+  footer: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: Colors.white,
+  },
+  postClaimsButton: {
+    backgroundColor: Colors.blue7,
+    borderRadius: 8,
+    paddingVertical: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postClaimsButtonPressed: {
+    opacity: 0.75,
+  },
+  postClaimsButtonText: {
+    color: Colors.white,
+    fontSize: FontsValues.SEMIMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    letterSpacing: 0.5,
   },
 });
