@@ -402,14 +402,16 @@ const CustLibrary = ({ route, navigation }) => {
       "media",
       Strings.GALLERY,
       mediaAttachments,
-      GalleryExpanded
+      GalleryExpanded,
+      galleryViewMode
     ),
 
     ...buildSection(
       "doc",
       Strings.DOCUMENTS,
       documentAttachments,
-      dExpanded
+      dExpanded,
+      docsViewMode
     ),
   ];
 }, [
@@ -417,6 +419,8 @@ const CustLibrary = ({ route, navigation }) => {
   documentAttachments,
   GalleryExpanded,
   dExpanded,
+  galleryViewMode,
+  docsViewMode,
 ]);
 
   const stickyHeaderIndices = useMemo(() =>
