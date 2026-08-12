@@ -20,6 +20,11 @@ const updateStep = useWorkflowDataStore.getState().updateStep;
 const isComplete = (v) => v === 1 || v === '1' || v === true;
 const isIncomplete = (v) => !isComplete(v);
 
+// fetchIsManualFromLabourDb resolves null when there's no activity_line row
+// yet (e.g. before the first status change) — treat that the same as an
+// explicit false so auto-start behavior isn't blocked on a fresh work order.
+const isNonManual = (v) => v === false || v === null;
+
 // Scan stepsById for the step that owns stepId in its wostepsids
 const findParentStepOf = (stepId, stepsById) => {
   const num = Number(stepId);
@@ -34,6 +39,11 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
   return Object.values(stepsById).find(s =>
     (s.automation_work_flow_ids || []).some(id => Number(id) === num)
   );
+};
+
+const isAutomationChildWorkflow = (wfId, stepsById) => {
+  const step = findParentStepOfWorkflow(wfId, stepsById);
+  return !!step;
 };
 
 // Fallback when a Create Series step is itself wostepsids-nested — DB-sourced
@@ -99,13 +109,15 @@ export const gateStepAction = async ({
   assignmentId,
   onProceed, // Callback to execute if action can proceed
   workflowId, // Optional: pass workflow ID directly to avoid deriving from step
+  autoStartTimer = true, // Pass false when onProceed itself starts the timer, to avoid a double call
 }) => {
   const canProceed = await checkWorkflowStatusBeforeStepAction({
     specificStep,
     sono,
     assignmentId,
     onConfirmProceed: onProceed,
-    workflowId, 
+    workflowId,
+    autoStartTimer,
   });
 
   if (canProceed) {
@@ -122,6 +134,7 @@ export const checkWorkflowStatusBeforeStepAction = async ({
   assignmentId,
   onConfirmProceed,
   workflowId: providedWorkflowId, // Optional: workflow ID can be passed directly
+  autoStartTimer = true, 
 }) => {
   const subscribedPackage = await getFeatureFlags();
 
@@ -144,7 +157,7 @@ export const checkWorkflowStatusBeforeStepAction = async ({
   }
 
   if (effectiveWorkflowId && effectiveWorkflowId !== '0' && subscribedPackage?.hasVisualTechLabor && isConnected) {
-    const { workflowsById } = useWorkflowDataStore.getState();
+    const { workflowsById, stepsById } = useWorkflowDataStore.getState();
     const parentWorkflow = workflowsById[effectiveWorkflowId];
 
     // If parent workflow is completed, block action and show modal
@@ -155,8 +168,24 @@ export const checkWorkflowStatusBeforeStepAction = async ({
         assignmentId,
         onConfirmProceed, // Pass callback to modal
       });
-      return false; 
-    } else {
+      return false;
+    }
+    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    if (
+      parentWorkflow &&
+      !isComplete(parentWorkflow.is_started_workflow) &&
+      !isAutomationChildWorkflow(effectiveWorkflowId, stepsById) &&
+      isManual === false && isManual !== null
+    ) {
+      const someOtherWorkflowStarted = Object.values(workflowsById).some(
+        wf => isComplete(wf.is_started_workflow),
+      );
+      if (someOtherWorkflowStarted) {
+        return false;
+      }
+    }
+
+    if (autoStartTimer) {
       handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
     }
   }
@@ -414,6 +443,8 @@ if (isIncomplete(specificStep.step_complete)) {
 
 
 const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
+  console.log('Auto-starting next workflow:', workflowId, sono, assignmentId);
+
     const { stepsById: freshStepsById, workflowsById } = useWorkflowDataStore.getState();
     const autoParentStepForWf = findParentStepOfWorkflow(workflowId, freshStepsById);
 
