@@ -2,7 +2,7 @@ import { ContentTypes } from '../../../utils/constants';
 import {
   updateStepComplete,
 } from '../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
+import { gateStepAction, processWorkflowCompletion } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../workflow/WorkflowStore/stores/WorkflowDataStore';
 import { getWorkflowStepsForEquipment } from '../../workflow/components/utils/WFDbUtils/woFlowDbUtils';
 import { handleTimerClickEvent } from '../../workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils';
@@ -46,7 +46,14 @@ export const createWorkflowEquipFun = async (
     if (!workorder_step_id) {
       const subscribedPackage = await getFeatureFlags();
       if (assignmentId && subscribedPackage?.hasVisualTechLabor) {
-        handleTimerClickEvent({ workflowId: woWfId, sono, assignmentId });
+        await gateStepAction({
+          sono,
+          assignmentId,
+          workflowId: woWfId,
+          autoStartTimer: false,
+          onProceed: () =>
+            handleTimerClickEvent({ workflowId: woWfId, sono, assignmentId }),
+        });
       }
       return;
     }

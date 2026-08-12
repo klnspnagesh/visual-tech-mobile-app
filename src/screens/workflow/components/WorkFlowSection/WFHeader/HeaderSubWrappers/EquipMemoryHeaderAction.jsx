@@ -48,8 +48,14 @@ const EquipMemoryHeaderAction = ({
     
 
     const handleClick = useCallback(async (woWorkflowId) => {
-     handleTimerClickEvent({workflowId: woWorkflowId, sono, assignmentId});
-    }, [ assignmentStatus]);
+        await gateStepAction({
+            sono,
+            assignmentId,
+            workflowId: woWorkflowId,
+            autoStartTimer: false,
+            onProceed: () => handleTimerClickEvent({ workflowId: woWorkflowId, sono, assignmentId }),
+        });
+    }, [sono, assignmentId]);
 
 
     useEffect(() => {

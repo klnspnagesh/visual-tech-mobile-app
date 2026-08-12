@@ -41,6 +41,7 @@ import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
 import { useLoginDetailsStore } from "../../store/globalStore";
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 
 
 
@@ -227,11 +228,36 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
         const wfEntries = await getWoWorkFlow(sono);
-        const msg = (wfEntries?.length || 0) > 0
-          ? Strings.TO_START_WKFL
-          : Strings.TO_START_WKFL_NONE;
-        setStartedInfoMessage(msg);
-        setStartedInfoModalVisible(true);
+        // const msg = (wfEntries?.length || 0) > 0
+        //   ? Strings.TO_START_WKFL
+        //   : Strings.TO_START_WKFL_NONE;
+        const isWfExists = (wfEntries?.length || 0) > 0;
+        if(!isWfExists) {
+          const timeData = await doStatusChange({
+              workorder_id: sono,
+              laborstatus: apiStatus,
+              starttime: rounded,
+              stoptime: null,
+              reference_id: sono,
+              reference_type: notesTagsTypes.work_order,
+              uuid: await generateUUID(),
+              assignmentid,
+            },
+            { setAssign: true },
+          );
+        setLabourStatus({ currentLabourStatus: uiStatus || '' });
+        } else {
+          const firstWorkflowId = wfEntries[0]?.work_order_workflow_id;
+          onGoToWorkflow?.();
+          await handleTimerClickEvent({
+            workflowId: firstWorkflowId,
+            sono: sono,
+            assignmentId: assignmentid,
+            is_manual: false,
+          });
+        }
+        // setStartedInfoMessage(msg);
+        // setStartedInfoModalVisible(true);
         return;
       }
       // Done → navigate + emit (no API call as per current logic)
@@ -258,7 +284,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             assignmentid,
           }, { setAssign: true });
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
-          if (closestOpenAssignment && closestOpenAssignment?.assignment_id) {
+          if (closestOpenAssignment && closestOpenAssignment?.assignment_id && isLunchTask) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
               closestOpenAssignment?.customer_id,
@@ -300,7 +326,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           });
           } else {
             const {removeAssignmentById} = useWorkOrderListStore.getState();
-            navigation.goBack();
+            // navigation.goBack();
             if (isLunchTask) {
               removeAssignmentById(assignmentid);
             }
