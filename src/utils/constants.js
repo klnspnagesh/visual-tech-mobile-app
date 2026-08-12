@@ -374,6 +374,7 @@ export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';
 export const CREATEEQUIPMENT = 'CreateEquipment';
 export const CREATEWARRANTY = 'CreateWarranty';
+export const WARRANTYINFO = 'WarrantyInfo';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';

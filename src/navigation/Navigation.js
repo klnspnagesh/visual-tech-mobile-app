@@ -35,6 +35,7 @@ import {
   DBTRANSACTION,
   CREATEEQUIPMENT,
   CREATEWARRANTY,
+  WARRANTYINFO,
   ADD_WORKFLOW_PAGE,
   ADDEQUIPMENT,
   CUSTOMERCONTACTS,
@@ -81,6 +82,7 @@ import Strings from '../utils/Strings';
 import CustEquipments from '../screens/customer/equipments/CustEquipments';
 import CreateEquipment from '../screens/equipment/CreateEquipment';
 import CreateWarrantyScreen from '../screens/warranty/CreateWarrantyScreen';
+import WarrantyInfo from '../screens/warranty/WarrantyInfo';
 import PinLogin from '../screens/login/PinLogin';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import AddEquipment from '../screens/equipment/components/AddEquipment';
@@ -546,6 +548,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={CREATEWARRANTY}
       component={CreateWarrantyScreen}
+      options={{
+        headerShown: false,
+      }}
+    />
+    <Stack.Screen
+      name={WARRANTYINFO}
+      component={WarrantyInfo}
       options={{
         headerShown: false,
       }}

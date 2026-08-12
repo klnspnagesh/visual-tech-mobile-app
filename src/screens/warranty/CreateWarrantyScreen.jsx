@@ -6,6 +6,8 @@ import {
   Pressable,
   Platform,
   Animated,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -29,10 +31,11 @@ import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbCo
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { createWarrantyClaim } from '../../services/WarrantyService';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
-import { ADDEQUIPMENT, CREATE_WARRANTY } from '../../utils/constants';
+import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
 
 const CLAIM_TYPE_OPTIONS = [
   { id: '1', name: 'Labor' },
@@ -46,7 +49,7 @@ const YES_NO_OPTIONS = [
   { id: '2', name: 'No' },
 ];
 
-const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
+export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
   <Pressable
     onPress={onToggle}
     style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
@@ -70,7 +73,7 @@ const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle })
   </Pressable>
 );
 
-const CUSTOMER_FIELDS = [
+export const CUSTOMER_FIELDS = [
   { key: 'customerName', label: 'Customer Name', required: true, editable: false },
   { key: 'customerPhone', label: 'Customer Phone', required: true, keyboardType: 'phone-pad', editable: false },
   { key: 'customerEmail', label: 'Customer Email', keyboardType: 'email-address', editable: false },
@@ -80,7 +83,7 @@ const CUSTOMER_FIELDS = [
   },
 ];
 
-const INFO_FIELDS = [
+export const INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
@@ -101,11 +104,57 @@ const INFO_FIELDS = [
       { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
 
-const CONTACT_FIELDS = [
+export const CONTACT_FIELDS = [
   { key: 'contactName', label: 'Contact Name', editable: false },
   { key: 'contactPhone', label: 'Contact Phone', keyboardType: 'phone-pad', editable: false },
   { key: 'contactEmail', label: 'Contact Email', keyboardType: 'email-address', editable: false },
 ];
+
+const formatResultLabel = key =>
+  String(key)
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/^./, c => c.toUpperCase());
+
+const getStatusColor = status => {
+  switch (String(status || '').toLowerCase()) {
+    case 'completed':
+    case 'success':
+      return Colors.green;
+    case 'failed':
+    case 'error':
+      return Colors.red;
+    default:
+      return Colors.gray6;
+  }
+};
+
+export const ClaimResultCard = ({ result }) => {
+  if (!result || typeof result !== 'object') return null;
+  const entries = Object.entries(result).filter(([, value]) => typeof value !== 'object');
+  if (entries.length === 0) return null;
+
+  const statusColor = getStatusColor(result.status);
+
+  return (
+    <View style={[styles.claimResultCard, { borderColor: statusColor }]}>
+      <Text style={styles.claimResultTitle}>Claim Status</Text>
+      {entries.map(([key, value]) => (
+        <View key={key} style={styles.claimResultRow}>
+          <Text style={styles.claimResultLabel}>{formatResultLabel(key)}</Text>
+          {key === 'status' ? (
+            <View style={[styles.claimResultBadge, { backgroundColor: statusColor }]}>
+              <Text style={styles.claimResultBadgeText}>{String(value)}</Text>
+            </View>
+          ) : (
+            <Text style={styles.claimResultValue} numberOfLines={1}>
+              {String(value)}
+            </Text>
+          )}
+        </View>
+      ))}
+    </View>
+  );
+};
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName } = route?.params ?? {};
@@ -134,10 +183,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     } : {}
   ));
   const [customerId, setCustomerId] = useState(null);
+  const [customerRaw, setCustomerRaw] = useState({});
   const [selectedEquipment, setSelectedEquipment] = useState(linkedEquipment || {});
   const [activeDropdownId, setActiveDropdownId] = useState(null);
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [activeDateField, setActiveDateField] = useState(null);
+  const [submittingClaim, setSubmittingClaim] = useState(false);
 
   const [customerExpanded, setCustomerExpanded] = useState(true);
   const [equipmentExpanded, setEquipmentExpanded] = useState(true);
@@ -187,6 +238,15 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             customerEmail: customer.email || '',
             address: addrParts.join(', '),
           }));
+          setCustomerRaw({
+            name: customer.name || '',
+            phone: customer.telephone || '',
+            email: customer.email || '',
+            address1: customer.address || '',
+            city: customer.city || '',
+            state: customer.state || '',
+            zip: customer.zip_code || '',
+          });
         } catch (_) {}
       })();
     }
@@ -249,6 +309,96 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     setActiveDateField(null);
   };
 
+  const getMissingRequiredFields = () => {
+    const missing = [];
+    CUSTOMER_FIELDS.forEach(field => {
+      if (field.required && !formValues[field.key]) missing.push(field.label);
+    });
+    INFO_FIELDS.forEach(field => {
+      if (field.required && !formValues[field.key]) missing.push(field.label);
+    });
+    return missing;
+  };
+
+  const buildWarrantyClaimPayload = () => {
+    const ownerName = customerRaw.name || formValues.customerName || '';
+    const [ownerFirstName, ...ownerLastNameParts] = ownerName.trim().split(/\s+/).filter(Boolean);
+
+    return {
+      submit: false,
+      serialNumber: formValues.serialNumber || '',
+      claimType: formValues.claimType || '',
+      chargeType: formValues.chargeType || '',
+      installDate: formValues.installDate || '',
+      purchaseDate: formValues.purchaseDate || '',
+      owner: {
+        company: '',
+        firstName: ownerFirstName || '',
+        lastName: ownerLastNameParts.join(' ') || '',
+        ownerEmail: customerRaw.email || formValues.customerEmail || '',
+        ownerPhone: customerRaw.phone || formValues.customerPhone || '',
+        address1: customerRaw.address1 || '',
+        city: customerRaw.city || '',
+        state: customerRaw.state || '',
+        zip: customerRaw.zip || '',
+        equipmentSameAsOwner: true,
+      },
+      equipmentLocation: {},
+      serviceDetails: {
+        serviceIncidentSummary: formValues.serviceIncidentSummary || '',
+        currency: 'USD',
+        failureDate: formValues.failureDate || '',
+        repairCompleted: formValues.repairCompleted || '',
+      },
+      submitter: {
+        invoiceNumber: formValues.invoiceNumber || '',
+        invoiceDate: formValues.invoiceDate || '',
+        phone: formValues.phoneNumber || '',
+        email: formValues.email || '',
+        referenceInformation: formValues.referenceInformation || '',
+        didYourCompanyComplete: formValues.serviceCallCompleted === 'Yes',
+      },
+      lines: [],
+    };
+  };
+
+  const navigateToWarrantyInfo = result => {
+    navigation.navigate(WARRANTYINFO, {
+      warrantyName,
+      formValues,
+      selectedEquipment,
+      registryParts,
+      partslogo,
+      claimResult: result,
+    });
+  };
+
+  const handlePostClaims = async () => {
+    if (submittingClaim) return;
+
+    const missing = getMissingRequiredFields();
+    if (missing.length > 0) {
+      console.log('handlePostClaims missing required fields:', missing);
+      Alert.alert('Missing Required Fields', missing.join(', '));
+      return;
+    }
+
+    setSubmittingClaim(true);
+    try {
+      const payload = buildWarrantyClaimPayload();
+      console.log('handlePostClaims warrantyName:', warrantyName);
+      console.log('handlePostClaims payload:', payload);
+      const response = await createWarrantyClaim(payload, warrantyName);
+      console.log('handlePostClaims createWarrantyClaim response:', response);
+      navigateToWarrantyInfo(response);
+    } catch (error) {
+      console.log('handlePostClaims error:', error?.message, error?.data);
+      Alert.alert('Error', error?.message || 'Failed to submit warranty claim.');
+    } finally {
+      setSubmittingClaim(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -295,6 +445,15 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                     customerEmail: customer.email || '',
                     address: addrParts.join(', '),
                   }));
+                  setCustomerRaw({
+                    name: customer.name || '',
+                    phone: customer.telephone || '',
+                    email: customer.email || '',
+                    address1: customer.address || '',
+                    city: customer.city || '',
+                    state: customer.state || '',
+                    zip: customer.zip_code || '',
+                  });
                 },
               });
             }}
@@ -495,10 +654,18 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
       <Animated.View style={[styles.footer, { transform: [{ translateX: footerSlide }] }]}>
         <Pressable
-          onPress={() => {}}
-          style={({ pressed }) => [styles.postClaimsButton, pressed && styles.postClaimsButtonPressed]}
+          onPress={handlePostClaims}
+          disabled={submittingClaim}
+          style={({ pressed }) => [
+            styles.postClaimsButton,
+            (pressed || submittingClaim) && styles.postClaimsButtonPressed,
+          ]}
         >
-          <Text style={styles.postClaimsButtonText}>POST/claims</Text>
+          {submittingClaim ? (
+            <ActivityIndicator color={Colors.white} />
+          ) : (
+            <Text style={styles.postClaimsButtonText}>POST/claims</Text>
+          )}
         </Pressable>
       </Animated.View>
 
@@ -514,7 +681,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
 
 export default CreateWarrantyScreen;
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
@@ -684,5 +851,49 @@ const styles = StyleSheet.create({
     fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
+  },
+  claimResultCard: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 10,
+  },
+  claimResultTitle: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+    marginBottom: 6,
+  },
+  claimResultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+  },
+  claimResultLabel: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.gray6,
+    marginRight: 12,
+  },
+  claimResultValue: {
+    flex: 1,
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+    textAlign: 'right',
+  },
+  claimResultBadge: {
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
+  claimResultBadgeText: {
+    fontSize: FontsValues.SEMISMALL,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.white,
+    textTransform: 'capitalize',
   },
 });
