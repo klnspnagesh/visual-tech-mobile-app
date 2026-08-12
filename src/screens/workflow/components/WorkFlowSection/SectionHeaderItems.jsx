@@ -205,7 +205,7 @@ const compactEquipmentMeta = [
          testID={workflows_test_ids.workflow_add_tag}
          accessible={true}
          accessibilityLabel={workflows_test_ids.workflow_add_tag}
-         onPressIn={() => tagHandler(section?.work_order_workflow_id)}>
+         onPressIn={() => isReadOnly ? onReadOnlyPress?.() : tagHandler(section?.work_order_workflow_id)}>
           <View style={styles.addTagView}      
           pointerEvents={statusData?.complete_status == 1 ? Status.NONE : Status.AUTO}>
             <Text style={styles.tagText(fontSize)}>Add Tag</Text>

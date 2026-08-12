@@ -11,7 +11,7 @@ import Registry from '../screens/Registry/Registry';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import { increaseIconSize } from '../utils/Values';
-import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, Status, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
+import { BACKEND_TO_UI, notesTagsTypes, ORIGINALWOMASTERFIELDS, WORK_ORDER_DETAILS/*, TOP_TABS_NAVIGATION*/ } from '../utils/constants';
 
 import DynamicHeader from '../components/molecules/DynamicHeader';
 import TopSocketSyncHandler from './TopTabSocketHandler/TopSocketSyncHandler';
@@ -36,17 +36,17 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, /*isReadOnly, onReadOnlyPress */ }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} /*isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress}*/ />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, /*onReadOnlyPress*/ }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} /*onReadOnlyPress={onReadOnlyPress}*/ />
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, /*isReadOnly, onReadOnlyPress */ }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, /*onReadOnlyPress*/ }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
         route={{ params }}
         navigation={navigation}
-        // isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly}
         // onReadOnlyPress={onReadOnlyPress}
       />
     </View>
@@ -246,6 +246,10 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const toastMessage = useLabourStore(state => state.toastMessage);
   const laburStatusHalt = useIsLabourHalted();
 
+  // const handleReadOnlyHalt = useCallback(() => {
+  //   useLabourStore.getState().setToastMessage('Update your labour status before continuing.');
+  // }, []);
+
   useEffect(() => {
     if (!toastMessage) return;
     setToastVisible(true);
@@ -325,10 +329,10 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
@@ -342,13 +346,12 @@ const renderScene = useCallback(
     }
 
     return (
-      <View style={{ flex: 1 }} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
+      <View style={{ flex: 1 }}>
         {content}
       </View>
     );
   },
-  [params, navigation, laburStatusHalt, /*isReadOnly, handleReadOnlyPress*/
-]);
+  [params, navigation, laburStatusHalt]);
 
   // ---------- title sync ----------
   useEffect(() => {
