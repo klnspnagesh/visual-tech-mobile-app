@@ -15,7 +15,7 @@ import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { EventRegister } from 'react-native-event-listeners';
-import { completeworkflowLevel } from '../../utils/CompletionUtils/wfCompleteEvaluation';
+import { completeworkflowLevel, autoStartNextWorkflow } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
@@ -270,12 +270,16 @@ const SectionHeaderMainRow = ({
             const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
 
             if (!requiredIncomplete?.length) {
+                const newCompletionStatus = workflow_complete === 1 ? 0 : 1;
                 await completeworkflowLevel(
                     work_order_workflow_id,
-                    workflow_complete === 1 ? 0 : 1,
+                    newCompletionStatus,
                     sono,
                     assignmentId
                 );
+                if (newCompletionStatus === 1) {
+                await autoStartNextWorkflow(work_order_workflow_id, sono, assignmentId);
+                }
             }
         } catch (error) {
             console.error('❌ handleOpenRequiredStepsModal error:', error);
@@ -403,6 +407,7 @@ const SectionHeaderMainRow = ({
                 : key;
 
             await completeworkflowLevel(MathTruncHandler(WoWfId), 1, sono, assignmentId);
+            await autoStartNextWorkflow(MathTruncHandler(WoWfId), sono, assignmentId);
 
         } catch (error) {
             console.error("Error in forciblyCompletes:", error);
@@ -524,7 +529,7 @@ const safePressIn = useCallback((action) => {
                                     { flexShrink: 1, marginRight: 4 },
                                 ]}
                             >
-                                {section?.workflow_name} :
+                                {section?.workflow_name} {section?.workflow_required && <Text style={styles.requiredIconColor}>*</Text>} :
                                 <Text style={{ color: Colors.gray10, fontSize: 12 }}>
                                     {` (${analyzedData?.completedStepsCount || 0}/${analyzedData?.overallStepsCount || 0})`}
                                 </Text>
@@ -639,6 +644,8 @@ const styles = StyleSheet.create({
     headerSideActionsView: {
         marginTop: 2, flexDirection: 'row', alignItems: 'center', right: Platform.OS === 'android' ? 10 : 30,
     },
-        hitSlopCheckMarkStyle: {top: 10, bottom: 10, left: 10, right: 10}
-    
+    hitSlopCheckMarkStyle: {top: 10, bottom: 10, left: 10, right: 10},
+    requiredIconColor: {
+        color: Colors.red,
+    },
 });
