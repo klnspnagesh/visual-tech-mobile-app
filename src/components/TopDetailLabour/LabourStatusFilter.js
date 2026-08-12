@@ -10,7 +10,7 @@ import React, {
 import {
     View,
     Text,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     ActivityIndicator,
     InteractionManager,
@@ -63,7 +63,7 @@ const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
         return (
-            <TouchableOpacity
+            <Pressable
                 disabled={active || loading}
                 style={[
                     styles.tab,
@@ -81,7 +81,7 @@ const StatusButton = memo(
                             name={iconName}
                             size={active ? 18 : 14}
                             color={active ? "#fff" : "#555"}
-                            style={active ? undefined : { marginRight: 4 }}
+                            style={{marginRight: active ? undefined : 4}}
                         />
                     )
                 )
@@ -92,7 +92,7 @@ const StatusButton = memo(
                         {label}
                     </Text>
                 )}
-            </TouchableOpacity>
+            </Pressable>
         );
     },
     (prev, next) =>
@@ -449,7 +449,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 style={{ flexGrow: 0 }}
                 onContentSizeChange={w => setContentWidth(w)}
             >
-                {listToShow.map((label) => (
+                {listToShow?.map((label) => (
                     <StatusButton
                         key={label}
                         label={label}
