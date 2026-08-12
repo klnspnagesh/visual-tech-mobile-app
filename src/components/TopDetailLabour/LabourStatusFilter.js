@@ -78,17 +78,19 @@ const StatusButton = memo(
                     iconName && (
                         <Icon
                             name={iconName}
-                            size={14}
+                            size={active ? 18 : 14}
                             color={active ? "#fff" : "#555"}
-                            style={{ marginRight: 4 }}
+                            style={active ? undefined : { marginRight: 4 }}
                         />
                     )
                 )
                 }
 
-                <Text style={[styles.tabText, active && styles.activeTabText]}>
-                    {label}
-                </Text>
+                {!active && (
+                    <Text style={styles.tabText}>
+                        {label}
+                    </Text>
+                )}
             </TouchableOpacity>
         );
     },
@@ -491,6 +493,7 @@ const styles = StyleSheet.create({
     activeTab: {
         backgroundColor: "#2F80ED",
         borderColor: "#2F80ED",
+        paddingHorizontal: 12,
     },
     disabled: {
         opacity: 0.6,

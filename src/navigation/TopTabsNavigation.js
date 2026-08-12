@@ -252,7 +252,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 3000);
+    }, 40000);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
