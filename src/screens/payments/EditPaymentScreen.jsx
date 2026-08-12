@@ -13,8 +13,10 @@ import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
-import { EDIT_PAYMENT } from '../../utils/constants';
-import { getAdditionalChargeFields } from '../../services/PaymentService';
+import { EDIT_PAYMENT, getRoundedHHMM } from '../../utils/constants';
+import { getAdditionalChargeFields, postAdditionalChargeFields } from '../../services/PaymentService';
+import { useLoginDetailsStore } from '../../store/globalStore';
+import Strings from '../../utils/Strings';
 
 const EditPaymentScreen = ({ navigation, route }) => {
   const customerName = route?.params?.customerName ?? 'Authorized Commercial Equipment';
@@ -87,7 +89,61 @@ const EditPaymentScreen = ({ navigation, route }) => {
     parseAmount(totalDeposits)
   ).toFixed(2);
 
-  const handleSave = () => {
+  const buildCollectPaymentPayload = () => {
+    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+    const extraCharges = {};
+    charges.forEach(c => {
+      const n = Number(c.id);
+      extraCharges[`ExtraCharge${n}`] =
+        n === 1 || c.label === '' ? 0 : parseFloat(c.amount) || 0;
+    });
+
+    return {
+      WoNo: interfacenumber,
+      UserId: techCode,
+      Deposit2: parseFloat(computedTotalDeposits) || 0,
+      PayMethod: '2',
+      CCExp: '',
+      CCName: '',
+      CreditCard: '',
+      CheckNo: '',
+      CCAddress: '',
+      CVV: '',
+      CCZip: '',
+      CheckDate: getRoundedHHMM(),
+      GrossAmt: 0,
+      AddCharges: 0,
+      AuthNo: '',
+      CCCity: '',
+      CCState: '',
+      ApprovalDate: '',
+      CCRefConfirmed: '',
+      CCCustNum: '',
+      PreAuthorization: false,
+      CardNo: '',
+      CCAcctType: '',
+      CCResponseResult: '',
+      CCMethodType: '',
+      CCOriginalTransID: '',
+      CCSeqNo: '',
+      PaymentSeqNo: '',
+      ACHAccountName: '',
+      ACHAccountNo: '',
+      ACHMethodType: '',
+      ACHSeqNo: '',
+      ACHTransactionID: '',
+      ACHRoutingNo: '',
+      ACHOrigTransactionID: '',
+      Unappliedamount: 0,
+      SurchargeAmt: 0,
+      ...extraCharges,
+    };
+  };
+
+  const handleSave = async () => {
+    const payload = buildCollectPaymentPayload();
+    await postAdditionalChargeFields(payload);
     navigation.goBack();
   };
 
