@@ -249,7 +249,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         } else {
           onGoToWorkflow?.();
           await handleTimerClickEvent({
-            workflowId: firstIncompleteWorkflow.work_order_workflow_id,
+            workflowId: firstIncompleteWorkflow?.work_order_workflow_id,
             sono: sono,
             assignmentId: assignmentid,
             is_manual: false,
