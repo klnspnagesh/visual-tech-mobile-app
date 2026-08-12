@@ -164,7 +164,8 @@ export const workflows_test_ids = {
   workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel',
   signature_for_the_step: 'signature_for_the_step',
   checkbox_complete: 'checkbox_complete',
-  checkbox_incomplete: 'checkbox_incomplete'
+  checkbox_incomplete: 'checkbox_incomplete',
+  workflow_add_warranty: 'workflow_add_warranty',
 };
  
 export const login_test_ids = {

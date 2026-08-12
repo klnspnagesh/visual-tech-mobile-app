@@ -411,6 +411,7 @@ export const fetchSingleNormalizedWorkflow = async (sono, workflowId, assignment
           isWfStepsRemaining: false,
           signature_attribute: stepMeta?.signature_attributes || {},
           childrenIds: childrenMap[stepId],
+          warranty: stepMeta?.warranty,
         };
       })
     );
@@ -1402,6 +1403,7 @@ export const buildWOStepObject = async (
   wostepitem
 ) => {
   const attributeParse = safeParse(wostepitem?.attribute, []);
+  console.log(attributeParse,'attributeParse')
   const workflowstepsres = attributeParse || [];
   const choiceRes = safeParse(wostepitem?.choice_attribute, []);
   const choiceResdata = safeParse(wostepitem?.choice_result, {});
@@ -1483,5 +1485,6 @@ export const buildWOStepObject = async (
     isWfStepsRemaining: false,
     signature_attribute: workflowstepsres[0]?.signature_attributes || {},
     childrenIds: [],
+    warranty: workflowstepsres[0]?.warranty
   };
 };

@@ -8,6 +8,7 @@ import {
   ADD_EQUIPMENT,
   ADD_WORKFLOW_PAGE,
   CREATE_EQUIPMENT_HEADER,
+  CREATE_WARRANTY,
   CreateEquipPage_values,
   PREFERENCES,
   equipRequiredFields,
@@ -345,7 +346,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             );
           }
 
-          if(route?.params?.pageName === ADD_WORKFLOW_PAGE){
+          if([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(route?.params?.pageName)){
             route?.params?.handleEquipSelectionInAddWorkflow(item);
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
