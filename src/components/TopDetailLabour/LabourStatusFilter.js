@@ -14,6 +14,7 @@ import {
     StyleSheet,
     ActivityIndicator,
     InteractionManager,
+    ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -435,16 +436,23 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
   if (listToShow.length === 0) return null;
 
     return (
-        <View style={styles.container}>
-            {listToShow.map((label) => (
-                <StatusButton
-                    key={label}
-                    label={label}
-                    active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                    loading={loadingStatus === label}
-                    onPress={() => handleStatusChange(label)}
-                />
-            ))}
+        <View style={{ width: '100%' }}>
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.container}
+                style={{ flexGrow: 0 }}
+            >
+                {listToShow.map((label) => (
+                    <StatusButton
+                        key={label}
+                        label={label}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                        loading={loadingStatus === label}
+                        onPress={() => handleStatusChange(label)}
+                    />
+                ))}
+            </ScrollView>
             {startedInfoModalVisible && (
                 <ShowMessageModal
                     messageModalVisible={startedInfoModalVisible}
@@ -467,18 +475,11 @@ export default memo(LabourStatusFilter);
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    // columnGap: 6,
-    width: "100%",
-    padding:scale(2),
-    // marginVertical:scale(2),
-    // justifyContent:'center',
-    // alignItems:'center',
+    alignItems: "center",
+    justifyContent: "flex-start",
     gap: scale(4),
-    paddingHorizontal: scale(2),
-    flexWrap: "wrap",
-    // backgroundColor: "red",
-    rowGap: 5,
-    // paddingBottom: scale(6)
+    padding: scale(2),
+    paddingLeft: scale(6),
   },
     tab: {
         flexDirection: "row",
