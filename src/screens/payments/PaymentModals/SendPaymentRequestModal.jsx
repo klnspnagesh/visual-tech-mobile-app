@@ -114,7 +114,7 @@ const SendPaymentRequestModal = ({
               />
             </Pressable>
           </View>
-
+    <Text style={styles.sectionLabel}>Send secure Payment Link via</Text>
           {/* QR Buttons */}
           <View style={styles.qrRow}>
             <DynamicButton

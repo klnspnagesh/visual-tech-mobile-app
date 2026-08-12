@@ -1,0 +1,591 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  TextInput,
+  Modal,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import Colors from '../../utils/Colors';
+import { FontsFamily, FontsValues } from '../../utils/Values';
+import DynamicButton from '../../components/DynamicButton';
+import SaveIcon from '../../assets/Images/save.svg';
+import CloseIcon from '../../assets/Images/CloseMain.svg';
+
+const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
+const DEFAULT_CARD = 'Card ****2345';
+
+const PaymentMethodsCard = () => {
+  const [expanded, setExpanded] = useState(true);
+  const [applyMultiple, setApplyMultiple] = useState(false);
+  const [showChange, setShowChange] = useState(false);
+  const [selectedMethod, setSelectedMethod] = useState('Credit Card');
+  const [savedCard] = useState(DEFAULT_CARD);
+  const [paymentMethods, setPaymentMethods] = useState([{ method: '', amount: '' }]);
+  const [pickerIndex, setPickerIndex] = useState(null);
+
+  // Card form state
+  const [showCardForm, setShowCardForm] = useState(false);
+  const [setAsDefault, setSetAsDefault] = useState(false);
+  const [nameOnCard, setNameOnCard] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cvc, setCvc] = useState('');
+  const [expiration, setExpiration] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+
+  const addPaymentMethod = () =>
+    setPaymentMethods(prev => [...prev, { method: '', amount: '' }]);
+
+  const removePaymentMethod = index =>
+    setPaymentMethods(prev => prev.filter((_, i) => i !== index));
+
+  const updatePaymentMethod = (index, field, value) =>
+    setPaymentMethods(prev =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item)),
+    );
+
+  const renderCardForm = () => (
+    <View style={styles.cardForm}>
+      {/* Card Details header */}
+      <View style={styles.cardFormHeader}>
+        <Text style={styles.cardFormTitle}>Card Details</Text>
+        <Pressable style={styles.setDefaultRow} onPress={() => setSetAsDefault(p => !p)}>
+          <Icon
+            name={setAsDefault ? 'checkbox' : 'square-outline'}
+            size={18}
+            color={Colors.black3}
+          />
+          <Text style={styles.setDefaultText}>Set as default</Text>
+        </Pressable>
+      </View>
+
+      {/* Name on card + Card Number */}
+      <View style={styles.formRow}>
+        <View style={styles.formField}>
+          <Text style={styles.fieldLabel}>Name on card:</Text>
+          <TextInput
+            style={styles.fieldInput}
+            placeholder="Input Value"
+            placeholderTextColor={Colors.gray6}
+            value={nameOnCard}
+            onChangeText={setNameOnCard}
+          />
+        </View>
+        <View style={styles.formField}>
+          <Text style={styles.fieldLabel}>Card Number:</Text>
+          <TextInput
+            style={styles.fieldInput}
+            placeholder="4000056655662345"
+            placeholderTextColor={Colors.gray6}
+            keyboardType="number-pad"
+            value={cardNumber}
+            onChangeText={setCardNumber}
+            maxLength={16}
+          />
+        </View>
+      </View>
+
+      {/* CVC + Expiration Date */}
+      <View style={styles.formRow}>
+        <View style={styles.formField}>
+          <Text style={styles.fieldLabel}>CVC / CVV:</Text>
+          <TextInput
+            style={styles.fieldInput}
+            placeholder="Input Value"
+            placeholderTextColor={Colors.gray6}
+            keyboardType="number-pad"
+            value={cvc}
+            onChangeText={setCvc}
+            maxLength={4}
+          />
+        </View>
+        <View style={styles.formField}>
+          <Text style={styles.fieldLabel}>Expiration Date:</Text>
+          <View style={styles.expiryInput}>
+            <Icon name="calendar-outline" size={16} color={Colors.gray6} />
+            <TextInput
+              style={styles.expiryTextInput}
+              placeholder="MM / YYYY"
+              placeholderTextColor={Colors.gray6}
+              value={expiration}
+              onChangeText={setExpiration}
+              maxLength={7}
+            />
+          </View>
+        </View>
+      </View>
+
+      {/* Billing Address */}
+      <Text style={styles.fieldLabel}>Billing Address (Optional) :</Text>
+      <TextInput
+        style={[styles.fieldInput, styles.fullWidth]}
+        placeholder="Input Value"
+        placeholderTextColor={Colors.gray6}
+        value={billingAddress}
+        onChangeText={setBillingAddress}
+      />
+
+      {/* Cancel + Save */}
+      <View style={styles.formActions}>
+        <DynamicButton
+          title="Cancel"
+          Icon={CloseIcon}
+          onPress={() => setShowCardForm(false)}
+          style={styles.actionBtn}
+        />
+        <DynamicButton
+          title="Save"
+          Icon={SaveIcon}
+          onPress={() => setShowCardForm(false)}
+          style={styles.actionBtn}
+        />
+      </View>
+    </View>
+  );
+
+  const renderDefaultCard = () => (
+    <View style={styles.savedCardRow}>
+      <Icon name="card-outline" size={22} color={Colors.black3} />
+      <Text style={styles.savedCardText}>
+        {selectedMethod === 'Credit Card' ? `Credit ${savedCard}` : selectedMethod}
+      </Text>
+      <Pressable style={styles.changeBtn} onPress={() => setShowChange(true)}>
+        <Text style={styles.changeBtnText}>Change</Text>
+      </Pressable>
+    </View>
+  );
+
+  const renderChangeUI = () => (
+    <View style={styles.changeContainer}>
+      {PAYMENT_OPTIONS.map(option => (
+        <View key={option}>
+          <Pressable
+            style={styles.radioRow}
+            onPress={() => { setSelectedMethod(option); setShowCardForm(false); }}
+          >
+            <Icon
+              name={selectedMethod === option ? 'radio-button-on' : 'radio-button-off'}
+              size={20}
+              color={selectedMethod === option ? Colors.blue7 : Colors.gray6}
+            />
+            <Text style={styles.radioLabel}>{option}</Text>
+          </Pressable>
+
+          {option === 'Credit Card' && selectedMethod === 'Credit Card' && (
+            showCardForm ? renderCardForm() : (
+              <View style={styles.cardRow}>
+                <View style={styles.cardRowInner}>
+                  <Icon name="card-outline" size={18} color={Colors.black3} style={{ marginLeft: 10 }} />
+                  <Text style={styles.cardRowText}>{savedCard}</Text>
+                </View>
+                <Pressable hitSlop={8} onPress={() => setShowCardForm(true)}>
+                  <Icon name="pencil" size={16} color={Colors.gray6} />
+                </Pressable>
+                <Pressable style={styles.addCardBtn} hitSlop={8} onPress={() => {}}>
+                  <Icon name="add" size={20} color={Colors.black3} />
+                </Pressable>
+              </View>
+            )
+          )}
+        </View>
+      ))}
+
+      {/* {!showCardForm && (
+        <View style={styles.formActions}>
+          <DynamicButton
+            title="Cancel"
+            Icon={CloseIcon}
+            onPress={() => setShowChange(false)}
+            style={styles.actionBtn}
+          />
+          <DynamicButton
+            title="Save"
+            Icon={SaveIcon}
+            onPress={() => setShowChange(false)}
+            style={styles.actionBtn}
+          />
+        </View>
+      )} */}
+    </View>
+  );
+
+  return (
+    <View style={styles.paymentSection}>
+      <Pressable style={styles.header} onPress={() => setExpanded(p => !p)}>
+        <Text style={styles.headerTitle}>Payment Details</Text>
+        <Icon
+          name={expanded ? 'chevron-up' : 'chevron-down'}
+          size={20}
+          color={Colors.black3}
+        />
+      </Pressable>
+
+      {expanded && (
+        <View style={styles.savedMethodsBox}>
+          <View style={styles.pmHeaderRow}>
+            <Text style={styles.pmHeaderLabel}>Saved Methods</Text>
+            <Pressable
+              style={styles.applyMultipleRow}
+              onPress={() => setApplyMultiple(p => !p)}
+            >
+              <Text style={styles.applyMultipleLabel}>Apply Multiple</Text>
+              <Icon
+                name={applyMultiple ? 'checkbox' : 'square-outline'}
+                size={20}
+                color={Colors.blue7}
+              />
+            </Pressable>
+          </View>
+
+          {!applyMultiple ? (
+            showChange ? renderChangeUI() : renderDefaultCard()
+          ) : (
+            <>
+              {paymentMethods.map((item, index) => (
+                <View key={index} style={styles.pmRow}>
+                  <Pressable style={styles.pmDropdown} onPress={() => setPickerIndex(index)}>
+                    <Text style={styles.pmDropdownText} numberOfLines={1}>
+                      {item.method || 'Select method'}
+                    </Text>
+                    <Icon name="chevron-down" size={16} color={Colors.gray6} />
+                  </Pressable>
+
+                  <TextInput
+                    style={styles.pmAmountInput}
+                    placeholder="Enter amount"
+                    placeholderTextColor={Colors.gray6}
+                    keyboardType="decimal-pad"
+                    value={item.amount}
+                    onChangeText={val => updatePaymentMethod(index, 'amount', val)}
+                  />
+
+                  {paymentMethods.length > 1 && (
+                    <Pressable onPress={() => removePaymentMethod(index)} hitSlop={8}>
+                      <Icon name="close" size={18} color={Colors.gray6} />
+                    </Pressable>
+                  )}
+                </View>
+              ))}
+
+              <Pressable style={styles.addMethodRow} onPress={addPaymentMethod}>
+                <Icon name="add" size={18} color={Colors.blue7} />
+                <Text style={styles.addMethodText}>Add Method</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      )}
+
+      <Modal
+        transparent
+        visible={pickerIndex !== null}
+        animationType="fade"
+        onRequestClose={() => setPickerIndex(null)}
+      >
+        <Pressable style={styles.pickerOverlay} onPress={() => setPickerIndex(null)}>
+          <View style={styles.pickerSheet}>
+            <Text style={styles.pickerTitle}>Select Payment Method</Text>
+            {PAYMENT_OPTIONS.map(option => (
+              <Pressable
+                key={option}
+                style={styles.pickerOption}
+                onPress={() => {
+                  updatePaymentMethod(pickerIndex, 'method', option);
+                  setPickerIndex(null);
+                }}
+              >
+                <Text style={styles.pickerOptionText}>{option}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+};
+
+export default PaymentMethodsCard;
+
+const styles = StyleSheet.create({
+  paymentSection: {
+    marginHorizontal: 6,
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingTop: 4,
+    paddingBottom: 8,
+    backgroundColor: Colors.white,
+  },
+  savedMethodsBox: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+  },
+  headerTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: 16,
+    color: Colors.black3,
+  },
+  pmHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  pmHeaderLabel: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  applyMultipleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  applyMultipleLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  savedCardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  savedCardText: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  changeBtn: {
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+  },
+  changeBtnText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  changeContainer: {
+    gap: 2,
+  },
+  radioRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 6,
+  },
+  radioLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingLeft: 0,
+    paddingRight: 8,
+    paddingVertical: 8,
+    marginBottom: 4,
+    marginLeft: 28,
+  },
+  cardRowInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  cardRowText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  addCardBtn: {
+    width: 28,
+    height: 28,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Card form
+  cardForm: {
+    // marginLeft: 28,
+    marginTop: 4,
+    marginBottom: 4,
+    gap: 8,
+  },
+  cardFormHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+    
+    
+  },
+  cardFormTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  setDefaultRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  setDefaultText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  formRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  formField: {
+    flex: 1,
+    gap: 4,
+  },
+  fieldLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginBottom: 2,
+  },
+  fieldInput: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    height: 38,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    backgroundColor: Colors.white,
+  },
+  fullWidth: {
+    width: '100%',
+  },
+  expiryInput: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    height: 38,
+    gap: 6,
+    backgroundColor: Colors.white,
+  },
+  expiryTextInput: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  formActions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 4,
+  },
+  actionBtn: {
+    flex: 1,
+    width: undefined,
+  },
+  pmRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 10,
+  },
+  pmDropdown: {
+    flex: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    height: 40,
+    backgroundColor: Colors.white,
+  },
+  pmDropdownText: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginRight: 4,
+  },
+  pmAmountInput: {
+    flex: 2,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    height: 40,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    backgroundColor: Colors.white,
+  },
+  addMethodRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 6,
+  },
+  addMethodText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.blue7,
+  },
+  pickerOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    justifyContent: 'flex-end',
+  },
+  pickerSheet: {
+    backgroundColor: Colors.white,
+    borderTopLeftRadius: 14,
+    borderTopRightRadius: 14,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 32,
+  },
+  pickerTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+    marginBottom: 12,
+  },
+  pickerOption: {
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+  },
+  pickerOptionText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+});

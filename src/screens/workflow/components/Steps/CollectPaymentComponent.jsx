@@ -1,7 +1,9 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Alert } from 'react-native';
+import { SubNavigation } from '../../../../navigation/SubNavigation';
+import { generatePaymentInvoicePdf } from '../../../payments/PaymentInvoicePdf';
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import DynamicButton from '../../../../components/DynamicButton';
-import { ContentTypes, notesTagsTypes, APPLY_COLLECT_PAYMENTS } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, APPLY_COLLECT_PAYMENTS, PDFCOMVIEW } from '../../../../utils/constants';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
 import StatusListIcon from '../../../../assets/Images/Creditcard.svg';
 import CollectIcon from '../../../../assets/Images/InvoiceFilled.svg';
@@ -52,6 +54,7 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
   const [autoTableData, setAutoTableData] = useState([]);
   const [autoRequiredCount, setAutoRequiredCount] = useState(0);
   const [autoStepRef, setAutoStepRef] = useState(null);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
 
   const [visibleWostepIdsSnapshot, setVisibleWostepIdsSnapshot] = useState(null);
   const [visibleWfIdsSnapshot, setVisibleWfIdsSnapshot] = useState(null);
@@ -71,6 +74,28 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
       custNo: route?.params?.custNo,
     });
   }, [navigation, route?.params]);
+
+  const handleGeneratePdf = useCallback(async () => {
+    if (generatingPdf) return;
+    setGeneratingPdf(true);
+    try {
+      const woObject = route?.params?.woObject;
+      const filePath = await generatePaymentInvoicePdf({
+        invoice: {
+          number: woObject?.interfacenumber ?? woObject?.interface_number,
+          workOrderNumber: String(woObject?.id ?? sono ?? ''),
+        },
+        customer: {
+          company: route?.params?.customerName,
+        },
+      });
+      SubNavigation({ to: PDFCOMVIEW, navigation, params: { fileName: 'PaymentInvoice', filePath, action: 'view' } });
+    } catch (_) {
+      Alert.alert('Error', 'Failed to generate PDF.');
+    } finally {
+      setGeneratingPdf(false);
+    }
+  }, [route?.params, sono, generatingPdf]);
 
   const resetAutoModal = useCallback(() => {
     setAutoModal(false);
@@ -235,15 +260,17 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
         iconSize={28}
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
+        onSendRequest={() => setSendPaymentModal(true)}
+        onCollectPayment={handleCollectPayments}
       />
       {expanded && <>
         <StepInstruction item={item} />
 
-        <View>
+        {/* <View>
           <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
             Content :
           </Text>
-        </View>
+        </View> */}
 
 
 
@@ -279,7 +306,7 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
         )}
 
         <View style={styles.paymentButtonsRow}>
-          <DynamicButton
+          {/* <DynamicButton
             title="Send Request"
             Icon={SendIcon}
             onPress={() => setSendPaymentModal(true)}
@@ -289,6 +316,13 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
             title="Collect Payments"
             Icon={CollectIcon}
             onPress={handleCollectPayments}
+            style={{ container: styles.paymentButton, text: styles.paymentButtonText }}
+          /> */}
+
+           <DynamicButton
+            title="View Invoice"
+            Icon={CollectIcon}
+            onPress={handleGeneratePdf}
             style={{ container: styles.paymentButton, text: styles.paymentButtonText }}
           />
         </View>

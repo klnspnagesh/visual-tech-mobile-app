@@ -45,6 +45,7 @@ const PartsCatalogCard = ({
   onEditCost,
   section,
   sectionId,
+  readOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -124,23 +125,24 @@ const PartsCatalogCard = ({
    
  
         {/*  CAMERA ICON TOP RIGHT */}
-        <View style={styles.cameraIconWrapper}>
-        <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
-          <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-            <Icon name="information-circle-outline" size={29} color={"#222"} />
-          </Pressable>
-          {product?.cost_method === "4" &&
-            <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
-              <BarCodeIcon
-                width={24}
-                height={24}
-                style={{ marginTop:3}}
-              />
-            </Pressable>
-          }
-        </View>
-       
-        </View>
+        {!readOnly && (
+          <View style={styles.cameraIconWrapper}>
+            <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
+              <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
+                <Icon name="information-circle-outline" size={29} color={"#222"} />
+              </Pressable>
+              {product?.cost_method === "4" &&
+                <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
+                  <BarCodeIcon
+                    width={24}
+                    height={24}
+                    style={{ marginTop:3}}
+                  />
+                </Pressable>
+              }
+            </View>
+          </View>
+        )}
  
         {/* TOP ROW : IMAGE + DETAILS */}
         <View style={{ flexDirection: 'row' }}>
@@ -199,26 +201,37 @@ const PartsCatalogCard = ({
           )}
  
             {/* </View> */}
-          <View style={{ height: 40,marginTop: 2 }}>
-            <View style={styles.stockContainer}>
-              <Text style={styles.stock}>
-                {stock} in Stock
-              </Text>
-            </View>
-            <View style={styles.floatingContainer}>
-              <CartItemCounter
-                handleAddPress={handleAddPressGuarded}
-                handleDecrement={handleDecrement}
-                onDeletePress={onDeletePress}
-                handleIncrement={handleIncrementGuarded}
-                handleManualChange={handleManualChangeGuarded}
-                item={product}
-                value={value}
-                disable={isCostMethod}
-                editingPartNumber={editingPartNumber}
-                setEditingPartNumber={setEditingPartNumber}
-              />
-            </View>
+          <View style={{ height: 40, marginTop: 2 }}>
+            {readOnly ? (
+              <View style={styles.readOnlyQtyRow}>
+                <Text style={styles.readOnlyQtyLabel}>Qty</Text>
+                <View style={styles.readOnlyQtyBadge}>
+                  <Text style={styles.readOnlyQtyText}>{value}</Text>
+                </View>
+              </View>
+            ) : (
+              <>
+                <View style={styles.stockContainer}>
+                  <Text style={styles.stock}>
+                    {stock} in Stock
+                  </Text>
+                </View>
+                <View style={styles.floatingContainer}>
+                  <CartItemCounter
+                    handleAddPress={handleAddPressGuarded}
+                    handleDecrement={handleDecrement}
+                    onDeletePress={onDeletePress}
+                    handleIncrement={handleIncrementGuarded}
+                    handleManualChange={handleManualChangeGuarded}
+                    item={product}
+                    value={value}
+                    disable={isCostMethod}
+                    editingPartNumber={editingPartNumber}
+                    setEditingPartNumber={setEditingPartNumber}
+                  />
+                </View>
+              </>
+            )}
           </View>
         {isCostMethod && product?.data?.length === 0 ? (
       <Text>No serial parts to add</Text>
@@ -356,4 +369,31 @@ const styles = StyleSheet.create({
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
   NetPriceView: { flexDirection: 'row', alignItems: 'center'},
+  readOnlyQtyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    height: '100%',
+    paddingRight: 5,
+    gap: 6,
+  },
+  readOnlyQtyLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: 12,
+    color: Colors.gray6,
+  },
+  readOnlyQtyBadge: {
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    minWidth: 36,
+    alignItems: 'center',
+  },
+  readOnlyQtyText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: 13,
+    color: Colors.black3,
+  },
 });

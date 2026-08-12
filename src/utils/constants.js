@@ -390,6 +390,7 @@ export const LABORDETAILS= 'Labor Details';
 export const PARTSSCREEN = 'Parts Screen';
 export const LABORSCREEN = 'Labor Screen';
 export const APPLY_COLLECT_PAYMENTS = 'Apply & Collect Payments';
+export const EDIT_PAYMENT = 'Edit Payment';
 export const CREATE_EQUIPMENT = 'Equipment ID';
 export const ADD_EQUIPMENT = 'Add Equipment';
 export const CREATE_EQUIPMENT_HEADER = 'Create Equipment';
