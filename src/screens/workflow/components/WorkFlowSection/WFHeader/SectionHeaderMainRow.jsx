@@ -15,7 +15,7 @@ import { checkStepRules } from '../../../CheckStepRules';
 import { countByServiceOrderId } from '../../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import { getWoFlowStepAndType } from '../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { EventRegister } from 'react-native-event-listeners';
-import { completeworkflowLevel, autoStartNextWorkflow, gateStepAction } from '../../utils/CompletionUtils/wfCompleteEvaluation';
+import { completeworkflowLevel, autoStartNextWorkflow } from '../../utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowDataStore from '../../../WorkflowStore/stores/WorkflowDataStore';
 import useWorkflowAsyncStore from '../../../WorkflowStore/stores/WorkflowAsyncStore';
 import EquipMemoryHeaderAction from './HeaderSubWrappers/EquipMemoryHeaderAction';
@@ -234,26 +234,14 @@ const SectionHeaderMainRow = ({
             }
 
         } else if (isIncomplete && is_started_workflow !== 1) {
-          const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
-
-          const canProceed = await gateStepAction({
-            sono,
-            assignmentId,
-            workflowId: work_order_workflow_id,
-            autoStartTimer: false,
-            onProceed: () =>
-              handleTimerClickEvent({
+            const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+            handleTimerClickEvent({
                 workflowId: work_order_workflow_id,
                 sono,
                 assignmentId,
-                is_manual: isManual ?? true,
-              }),
-          });
-
-          if (!canProceed) {
-            return;
-          }
-        }
+                is_manual: isManual ?? true
+            });
+            }
 
             // const isIncomplete =  !(await getWoFlowResponseFlag(
             //                         it?.work_order_workflow_id,

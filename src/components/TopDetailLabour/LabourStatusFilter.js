@@ -231,8 +231,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
-        const isWfExists = (wfEntries?.length || 0) > 0;
-        if(!isWfExists) {
+        const firstIncompleteWorkflow = wfEntries?.find(wf => !wf.workflow_complete);
+        if (!firstIncompleteWorkflow) {
           const timeData = await doStatusChange({
               workorder_id: sono,
               laborstatus: apiStatus,
@@ -247,10 +247,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           );
         setLabourStatus({ currentLabourStatus: uiStatus || '' });
         } else {
-          const firstWorkflowId = wfEntries[0]?.work_order_workflow_id;
           onGoToWorkflow?.();
           await handleTimerClickEvent({
-            workflowId: firstWorkflowId,
+            workflowId: firstIncompleteWorkflow.work_order_workflow_id,
             sono: sono,
             assignmentId: assignmentid,
             is_manual: false,
@@ -269,8 +268,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
         !isLunchTask && onGoToWorkflow?.();
         const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+        if (!areAllWfComplete) {
+          useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+          return;
+        }
 
-        if (areAllWfComplete || isLunchTask) {
+
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
@@ -333,9 +336,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           }
 
           return timeData;
-        }
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-        return;
+
       }
 
       if (uiStatus === 'Departure') {
