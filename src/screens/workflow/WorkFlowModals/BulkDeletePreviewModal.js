@@ -13,7 +13,7 @@ import { WINDOWWIDTH } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
 import DynamicButton from '../../../components/DynamicButton';
-import { modal_test_ids } from '../../../utils/AutomationTestId';
+import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import Strings from '../../../utils/Strings';
 import { moderateScale } from '../../../utils/Responsive';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
@@ -29,7 +29,11 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
       visible={visible}
       supportedOrientations={['portrait', 'landscape']}
     >
-      <Pressable style={styles.overlay} onPress={onCancel}>
+      <Pressable
+        testID={workflow_modal_test_ids.workflow_bulk_delete_backdrop}
+        accessible={true}
+        accessibilityLabel={workflow_modal_test_ids.workflow_bulk_delete_backdrop}
+        style={styles.overlay} onPress={onCancel}>
         <TouchableWithoutFeedback>
           <View style={styles.container}>
             <Text style={styles.title(fontSize)}>Delete Workflow</Text>
@@ -67,6 +71,9 @@ const BulkDeletePreviewModal = ({ visible, workflows, onCancel, onConfirm }) => 
                 style={styles.btn}
               />
               <DynamicButton
+                testID={workflow_modal_test_ids.workflow_bulk_delete_confirm}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_bulk_delete_confirm}
                 title={Strings.DELETE}
                 Icon={DeleteIcon}
                 btnSizeValue={18}

@@ -553,7 +553,11 @@ const safePressIn = useCallback((action) => {
                             assignmentId={assignmentId}
                         />
                         {isReadOnly && (
-                            <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+                            <Pressable
+                                testID={workflows_test_ids.workflow_form_readonly_overlay}
+                                accessible={true}
+                                accessibilityLabel={workflows_test_ids.workflow_form_readonly_overlay}
+                                style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
                         )}
                     </View>
 

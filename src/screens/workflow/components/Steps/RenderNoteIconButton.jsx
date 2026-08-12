@@ -9,6 +9,7 @@ import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
+import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 
 const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
   const { iconSize } = useFontSize();
@@ -74,9 +75,10 @@ const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
       style={hasNotes ? WorkFlowStyles.editIconView2 : WorkFlowStyles.pencilView}
     >
       <Pressable
+       testID={workflows_test_ids.workflow_step_note_icon(item?.workorder_step_id)}
        onPress={handleNote}
          accessible={true}
-         accessibilityLabel={`note-${Number(isRequired)}-${Number(hasNotes)}`} //note-0-0, note-1-0, note-0-1, note-1-1
+         accessibilityLabel={workflows_test_ids.workflow_step_note_icon(item?.workorder_step_id)}
          hitSlop={styles.hitSlopNoteStyle}>
         <View style={styles.mr2}>
           <Icon style={iconStyle} width={iconSizeValue} height={iconSizeValue} />

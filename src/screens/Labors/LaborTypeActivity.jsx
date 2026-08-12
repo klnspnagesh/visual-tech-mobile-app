@@ -9,6 +9,7 @@ import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
 import { increaseIconSize } from "../../utils/Values";
+import { labor_test_ids } from "../../utils/AutomationTestId";
 
 const calcTotalTime = (items) => {
   let totalSeconds = 0;
@@ -75,7 +76,12 @@ function LaborTypeActivity({
             const woTotal = calcTotalTime(woItems);
             return (
               <View key={wo.work_order_id} style={[styles.wfContainer, woIdx > 0 && styles.wfContainerBorder]}>
-                <Pressable style={[styles.wfRow, { flexDirection: "column", alignItems: "stretch" }]} onPress={() => toggleWorkflow(woKey)}>
+                <Pressable
+                  testID={labor_test_ids.labor_activity_wo_toggle(woKey)}
+                  accessible={true}
+                  accessibilityLabel={labor_test_ids.labor_activity_wo_toggle(woKey)}
+                  style={[styles.wfRow, { flexDirection: "column", alignItems: "stretch" }]}
+                  onPress={() => toggleWorkflow(woKey)}>
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <Icon
                       name={isExpanded ? "chevron-down" : "chevron-forward"}
@@ -111,6 +117,7 @@ function LaborTypeActivity({
                     {dateGroup.items.map((item, idx) => (
                       <TimeEntryRow
                         key={item.workflow_activity_id ?? idx}
+                        rowId={item.workflow_activity_id ?? idx}
                         item={item}
                         onEdit={onEdit}
                         flagged={flaggedIds.has(item?.workflow_activity_id)}

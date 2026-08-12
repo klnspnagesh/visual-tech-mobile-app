@@ -3,13 +3,18 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../utils/Colors';
 import {FontsFamily, FontsValues} from '../../utils/Values';
 import {scale} from '../../utils/Responsive';
+import {charts_test_ids} from '../../utils/AutomationTestId';
 
 const TableViewHeader = ({isViewDisabled, onToggle, hasData}) => (
 
   <View style={styles.row}>
     <Text style={styles.title}>Table View</Text>
     {hasData && (
-      <Pressable onPress={onToggle} style={styles.toggleBtn}>
+      <Pressable
+        testID={charts_test_ids.chart_table_view_toggle}
+        accessible={true}
+        accessibilityLabel={charts_test_ids.chart_table_view_toggle}
+        onPress={onToggle} style={styles.toggleBtn}>
         <Text style={styles.toggleText(isViewDisabled)}>
           {isViewDisabled ? 'Enable All' : 'Disable All'}
         </Text>

@@ -21,6 +21,7 @@ import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const WorkFlowAttachments = ({
   media,
@@ -267,6 +268,9 @@ const WorkFlowAttachments = ({
   return (
     <Pressable
       key={parseInt(it?.attachment_name) || index}
+      testID={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
+      accessible={true}
+      accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() => NavigateToImage(it, index)}
       onLongPress={() => HandleAttachmentDeleteModal(it)}
     >
@@ -282,6 +286,9 @@ const WorkFlowAttachments = ({
 
         {!imageViewExpanded && hasRemaining && (
           <Pressable  style={{width:45}}
+          testID={workflows_test_ids.workflow_attachment_expand}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_attachment_expand}
           onPress={handleImageExpand}>
             <Image
               source={require('../../assets/Images/elipsehorizontal.png')}
@@ -313,6 +320,9 @@ const WorkFlowAttachments = ({
   return (
     <Pressable
       key={parseInt(it?.attachment_name) || index}
+      testID={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
+      accessible={true}
+      accessibilityLabel={workflows_test_ids.workflow_attachment_item(it?.attachment_id ?? it?.attachment_name ?? index)}
       onPress={() =>
         NavigateToImage(it, firstRowCount + start + index)
       }
@@ -329,7 +339,11 @@ const WorkFlowAttachments = ({
 })}
 
               {isLastRow && (
-                <Pressable onPress={() => setImageViewExpanded(false)}>
+                <Pressable
+                  testID={workflows_test_ids.workflow_attachment_collapse}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_attachment_collapse}
+                  onPress={() => setImageViewExpanded(false)}>
                   <Icon
                     name={IconNames.CHEVRONUPOUTLINE}
                     size={increaseIconSize(IconSizes.MEDIUM, iconSize)}

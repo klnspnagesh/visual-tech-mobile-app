@@ -9,6 +9,7 @@ import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
+import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 
 const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
     const { iconSize } = useFontSize();
@@ -50,9 +51,10 @@ const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPick
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>
             <Pressable
+              testID={workflows_test_ids.workflow_step_attachment_icon(item?.workorder_step_id)}
               onPress={handleAttachments}
               accessible={true}
-              accessibilityLabel={`attachment-${Number(isRequired)}-${Number(hasAttachments)}`}
+              accessibilityLabel={workflows_test_ids.workflow_step_attachment_icon(item?.workorder_step_id)}
               hitSlop={styles.hitSlopStyleAttachment}>
                 <View style={styles.marginRight3}>
                     <Icon width={iconSizeValue} height={iconSizeValue} />

@@ -26,6 +26,7 @@ import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
 import DeviceInfo,{ isTablet } from 'react-native-device-info';
 import RefreshIcon from '../assets/Images/Refresh.svg';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -230,6 +231,9 @@ const CustomSearchDropdown = forwardRef(
           </Text>
         )}
         <Pressable
+          testID={reusable_component_test_ids.custom_dropdown_field(dropDownLabel)}
+          accessible={true}
+          accessibilityLabel={reusable_component_test_ids.custom_dropdown_field(dropDownLabel)}
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled)}
           onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}>
@@ -275,6 +279,9 @@ const CustomSearchDropdown = forwardRef(
           )}
           {showRefreshIcon && (
             <Pressable
+              testID={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
+              accessible={true}
+              accessibilityLabel={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
               onPress={() => {
                 getAllListInsideDropdown(dropdownNameLabel, true);
                 setFilteredData(totalList);
@@ -284,6 +291,9 @@ const CustomSearchDropdown = forwardRef(
             </Pressable>
           )}
           <Pressable
+            testID={reusable_component_test_ids.custom_dropdown_toggle(dropDownLabel)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.custom_dropdown_toggle(dropDownLabel)}
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
             style={{ marginRight: 10 }}>
@@ -303,11 +313,14 @@ const CustomSearchDropdown = forwardRef(
           <View style={{ position: 'relative' }}>
             <FlashList
               data={textInput ? filteredData : data}
-              renderItem={({ item }) => (
+              renderItem={({ item, index }) => (
                 <Pressable
+                  testID={reusable_component_test_ids.custom_dropdown_item(dropDownLabel, index)}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.custom_dropdown_item(dropDownLabel, index)}
                   style={styles.dropdownItem}
                   onPress={() => itemSelectHandler(item)}>
-                    
+
                   <Text style={{color:Colors.black}}>{item[dropdownNameLabel]}</Text>
                   {item[dropDownDescription] && <Text style={{color:Colors.INGRAY, fontSize: 11}}>{item[dropDownDescription]}</Text>}
                 </Pressable>

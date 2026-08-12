@@ -47,7 +47,13 @@ const LaborDropdownHeader = memo(
               {filterDate ? moment(filterDate).format("MM/DD/YYYY") : "Today"}
             </Text>
             {filterDate ? (
-              <Pressable onPress={onClearDate} hitSlop={8} style={{ marginLeft: 4 }}>
+              <Pressable
+                testID={labor_test_ids.labor_dropdown_clear_date}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_dropdown_clear_date}
+                onPress={onClearDate}
+                hitSlop={8}
+                style={{ marginLeft: 4 }}>
                 <Icon name="close-circle" size={closeIconSize} color="#999" />
               </Pressable>
             ) : (

@@ -10,6 +10,7 @@ import Colors from '../../utils/Colors';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import { ScrollView } from 'react-native';
 import { useWindowDimensions } from 'react-native';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const WorkflowErrorAlert = ({
   visible,
@@ -59,7 +60,11 @@ return (
         </ScrollView>
 
         <View style={styles.buttonRow}>
-          <Pressable style={styles.button} onPress={onClose}>
+          <Pressable
+            testID={workflows_test_ids.workflow_error_alert_cancel}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_error_alert_cancel}
+            style={styles.button} onPress={onClose}>
             <Text style={styles.btnText}>{cancelText}</Text>
             <CloseRoundIcon width={18} height={18} />
           </Pressable>

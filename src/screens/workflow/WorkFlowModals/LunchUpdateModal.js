@@ -11,7 +11,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelButton from '../../../assets/Images/CloseMain.svg';
 import { useFontSize } from '../../../components/FontSizeContext';
 import { FontsFamily, FontsValues, increaseIconSize } from '../../../utils/Values';
-import { update_modal_test_ids } from '../../../utils/AutomationTestId';
+import { update_modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import DynamicButton from '../../../components/DynamicButton';
 
 const CancelIcon = ({ width }) => <CancelButton width={width} height={width} />;
@@ -58,7 +58,11 @@ const LunchUpdateModal = ({
           {/* ===== Header ===== */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>{title}</Text>
-            <Pressable onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}>
+            <Pressable
+              testID={workflow_modal_test_ids.workflow_lunch_close}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_lunch_close}
+              onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}>
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -86,6 +90,9 @@ please complete the assignment that is already in progress.`}
           {/* ===== Footer ===== */}
           <View style={styles.footer}>
             <DynamicButton
+              testID={workflow_modal_test_ids.workflow_lunch_cancel}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_lunch_cancel}
               title="Cancel"
               Icon={CancelIcon}
               onPress={handleModal}

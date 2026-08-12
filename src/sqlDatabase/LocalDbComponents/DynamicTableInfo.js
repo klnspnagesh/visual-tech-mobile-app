@@ -26,6 +26,7 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import Search from '../../screens/workorder/search/Search';
 import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 
 const DynamicTableInfo = ({ route }) => {
@@ -190,6 +191,9 @@ const handleShare = async (item) => {
     <View style={styles.mainView}>
       <View style={styles.subMainView}>
         <Pressable
+          testID={local_db_test_ids.dynamic_table_back}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.dynamic_table_back}
           onPress={() => navigation.goBack()}
           style={styles.backButton}
           hitSlop={styles.hitSlopStyle}>
@@ -232,6 +236,9 @@ const handleShare = async (item) => {
             : item;
           return (
             <Pressable
+              testID={local_db_test_ids.dynamic_table_item(index)}
+              accessible={true}
+              accessibilityLabel={local_db_test_ids.dynamic_table_item(index)}
               style={styles.itemContainer}
               onPress={() => toggleExpand(index)}
               activeOpacity={0.7}
@@ -240,7 +247,11 @@ const handleShare = async (item) => {
                 <View style={styles.flatListSubView}>
                   {renderItemText(item)}
                 </View>
-                <Pressable onPress={() => handleShare(item)} style={{ marginLeft: 10 }}>
+                <Pressable
+                  testID={local_db_test_ids.dynamic_table_item_share(index)}
+                  accessible={true}
+                  accessibilityLabel={local_db_test_ids.dynamic_table_item_share(index)}
+                  onPress={() => handleShare(item)} style={{ marginLeft: 10 }}>
                   <ShareIcon width={22} height={22} />
                 </Pressable>
               </View>

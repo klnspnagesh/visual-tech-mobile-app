@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 const RIGHT_GAP = 10;
 const MAX_WIDTH = 175;
@@ -57,6 +58,9 @@ const SortModal = ({ visible, onClose, buttonRef, children }) => {
       >
         {/* Background press area */}
         <Pressable
+          testID={local_db_test_ids.sort_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.sort_modal_backdrop}
           style={StyleSheet.absoluteFill}
           onPress={onClose}
         />
