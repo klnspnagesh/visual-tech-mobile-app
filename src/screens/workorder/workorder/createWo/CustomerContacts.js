@@ -35,6 +35,7 @@ import { ActivityIndicator } from 'react-native-paper';
 import { scale } from '../../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
@@ -233,6 +234,9 @@ try {
     <View style={{ flex: 1,backgroundColor:'white' }}>
       <View style={styles.secondView}>
         <Pressable
+          testID={work_order_test_ids.customer_contacts_back}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.customer_contacts_back}
           style={styles.iconView}
              hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           onPress={() => {
@@ -253,6 +257,9 @@ try {
         ) 
         : (
           <Pressable
+            testID={work_order_test_ids.customer_contacts_add}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.customer_contacts_add}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={styles.iconView}
             onPress={() => {

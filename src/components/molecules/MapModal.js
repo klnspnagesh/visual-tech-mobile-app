@@ -7,6 +7,7 @@ import Geolocation from 'react-native-geolocation-service';
 import { getMapsFromLatitudeLongitude, getMapsFromAddress } from './MapUtil';
 import { scale } from '../../utils/Responsive';
 import { FontsFamily, FontsValues } from '../../utils/Values';
+import { molecules_common_test_ids } from '../../utils/AutomationTestId';
 
 const MAP_TYPES = [
   { label: 'Standard', value: 'standard' },
@@ -24,6 +25,9 @@ const GEO_OPTIONS_LOW = { enableHighAccuracy: false, timeout: 20000, maximumAge:
 // Memoized map type button — avoids re-rendering all 3 buttons when only active changes
 const MapTypeButton = React.memo(({ type, isActive, onPress }) => (
   <TouchableOpacity
+    testID={molecules_common_test_ids.map_modal_type_button(type.value)}
+    accessible={true}
+    accessibilityLabel={molecules_common_test_ids.map_modal_type_button(type.value)}
     style={[styles.mapTypeBtn, isActive && styles.mapTypeBtnActive]}
     onPress={() => onPress(type.value)}
   >
@@ -313,14 +317,25 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
             onSubmitEditing={handleSearch}
             returnKeyType="search"
           />
-          <TouchableOpacity style={styles.searchBtn} onPress={handleSearch} disabled={searching}>
+          <TouchableOpacity
+            testID={molecules_common_test_ids.map_modal_search_button}
+            accessible={true}
+            accessibilityLabel={molecules_common_test_ids.map_modal_search_button}
+            style={styles.searchBtn}
+            onPress={handleSearch}
+            disabled={searching}>
             {searching
               ? <ActivityIndicator color="#fff" size="small" />
               : <Text style={styles.searchBtnTxt}>Go</Text>}
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={closeBtnStyle} onPress={onClose}>
+        <TouchableOpacity
+          testID={molecules_common_test_ids.map_modal_close_button}
+          accessible={true}
+          accessibilityLabel={molecules_common_test_ids.map_modal_close_button}
+          style={closeBtnStyle}
+          onPress={onClose}>
           <Text style={styles.closeTxt}>✕</Text>
         </TouchableOpacity>
 
@@ -335,14 +350,26 @@ const MapModal = React.memo(({ visible, onClose, location, onMapSave }) => {
           ))}
         </View>
 
-        <TouchableOpacity style={styles.currentLocationBtn} onPress={handleCurrentLocation} disabled={locating}>
+        <TouchableOpacity
+          testID={molecules_common_test_ids.map_modal_current_location_button}
+          accessible={true}
+          accessibilityLabel={molecules_common_test_ids.map_modal_current_location_button}
+          style={styles.currentLocationBtn}
+          onPress={handleCurrentLocation}
+          disabled={locating}>
           {locating
             ? <ActivityIndicator color="#007AFF" size="small" />
             : <Icon name="my-location" size={22} color="#007AFF" />}
         </TouchableOpacity>
 
         <View style={styles.saveContainer}>
-          <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
+          <TouchableOpacity
+            testID={molecules_common_test_ids.map_modal_save_button}
+            accessible={true}
+            accessibilityLabel={molecules_common_test_ids.map_modal_save_button}
+            style={styles.saveBtn}
+            onPress={handleSave}
+            disabled={saving}>
             {saving
               ? <ActivityIndicator color="#fff" size="small" />
               : <View style={styles.saveRow}>

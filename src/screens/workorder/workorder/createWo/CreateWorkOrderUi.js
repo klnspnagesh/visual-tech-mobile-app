@@ -2719,6 +2719,9 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
 const locationIcon = () => {
   return (
     <Pressable
+      testID={work_order_test_ids.create_work_order_address_icon}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.create_work_order_address_icon}
       onPress={handleMaps}
       hitSlop={{
         top: 12,
@@ -2930,6 +2933,9 @@ const locationIcon = () => {
           />}   
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
+              testID={work_order_test_ids.work_order_name_on_header}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_name_on_header}
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}
                style={{alignSelf: 'stretch', alignItems: 'center'}}
@@ -2984,6 +2990,9 @@ const locationIcon = () => {
                           accessible={false}>
                       <View style={styles.marginParentView}>
                         <Pressable
+                          testID={work_order_test_ids.create_work_order_info_toggle}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.create_work_order_info_toggle}
                           onPress={WoExpandedFun}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -3089,7 +3098,12 @@ const locationIcon = () => {
                     />
 
                   {/* address View */}
-                  <Pressable onPress={handleMaps} disabled={Boolean(activeDropdownId) || !isAddressFieldVisible}>
+                  <Pressable
+                    testID={work_order_test_ids.create_work_order_address_input}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.create_work_order_address_input}
+                    onPress={handleMaps}
+                    disabled={Boolean(activeDropdownId) || !isAddressFieldVisible}>
                     
                     <CustomTextInputField
                       onLayout={event => {
@@ -3781,6 +3795,9 @@ const locationIcon = () => {
                           }}>
                           <View style={CreateWoUiStyles.InfoView1}>
                             <Pressable
+                              testID={work_order_test_ids.create_work_order_contacts_toggle}
+                              accessible={true}
+                              accessibilityLabel={work_order_test_ids.create_work_order_contacts_toggle}
                               onPress={() =>
                                 setContactsViewExpanded(!ContactsViewExpanded)
                               }
@@ -3890,6 +3907,9 @@ const locationIcon = () => {
 
                         {filteredAdditionalFields?.length > 0 && (
                           <Pressable
+                            testID={work_order_test_ids.create_work_order_additional_fields_toggle}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.create_work_order_additional_fields_toggle}
                             onPress={() =>
                               setAddFieldsExpanded(!AddFieldsExpanded)
                             }

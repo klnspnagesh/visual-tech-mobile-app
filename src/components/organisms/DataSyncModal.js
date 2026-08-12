@@ -25,6 +25,7 @@ import Strings from '../../utils/Strings';
 import {HandleModeChange} from '../../utils/OrientationChange';
 import CustomIcon from '../atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
+import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 const CloseImg = require('../../assets/Images/CloseOverlay.png');
 
@@ -39,7 +40,12 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <Pressable onPress={ModalVisible} style={styles.modalfirst}>
+        <Pressable
+          testID={settings_modal_test_ids.data_sync_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.data_sync_modal_backdrop}
+          onPress={ModalVisible}
+          style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback
               style={styles.settingsmodalView(orientation)}>
@@ -49,7 +55,11 @@ const DataSyncModal = ({ModalVisible, handleModal}) => {
                     txtStyle={styles.headertext(fontSize)}
                     text={`Data Sync Error`}
                   />
-                  <Pressable onPress={ModalVisible}>
+                  <Pressable
+                    testID={settings_modal_test_ids.data_sync_modal_close}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.data_sync_modal_close}
+                    onPress={ModalVisible}>
                     <CustomIcon
                       imageUrl={CloseImg}
                       imageStyle={styles.closeImgStyle(iconSize)}

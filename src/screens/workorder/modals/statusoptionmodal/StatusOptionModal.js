@@ -18,6 +18,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../../services/LocalStorage';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 const FilterMain = '../../../../assets/Images/FilterNewIcon.png';
 
 const StatusOptionModal = ({
@@ -47,6 +48,9 @@ const StatusOptionModal = ({
 
   const renderStatusButton = status => (
     <Pressable
+      testID={wo_list_modal_test_ids.status_option_modal_status_toggle(status)}
+      accessible={true}
+      accessibilityLabel={wo_list_modal_test_ids.status_option_modal_status_toggle(status)}
       style={styles.renderStatusTuchView}
       onPress={() => toggleStatus(status)}>
       <View style={StatusOptionModalStyle.statusView}>
@@ -83,13 +87,20 @@ const StatusOptionModal = ({
         visible={Visible}
         onRequestClose={closeModal}>
         <Pressable
+          testID={wo_list_modal_test_ids.status_option_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={wo_list_modal_test_ids.status_option_modal_backdrop}
           style={StatusOptionModalStyle.container}
           onPress={closeModal}>
           <View style={StatusOptionModalStyle.mainView}>
             <TouchableWithoutFeedback>
               <View style={StatusOptionModalStyle.modalView}>
                 <View style={StatusOptionModalStyle.modalParent}>
-                  <Pressable onPress={closeModal}>
+                  <Pressable
+                    testID={wo_list_modal_test_ids.status_option_modal_header_close}
+                    accessible={true}
+                    accessibilityLabel={wo_list_modal_test_ids.status_option_modal_header_close}
+                    onPress={closeModal}>
                     <View style={StatusOptionModalStyle.statusView}>
                       <Text style={StatusOptionModalStyle.statusText(fontSize)}>
                         Status

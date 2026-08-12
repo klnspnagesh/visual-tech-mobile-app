@@ -1048,6 +1048,7 @@ const goToEquipLink = async () => {
               iconStyle={Workorderstyles.iconHorizontal}
               onLongPressTag={handlerLongClick}
               leadingComponent={addTagButton}
+              instanceId={equipId}
             />
           )}
             <View style={styles.equipmentImageContainer}>

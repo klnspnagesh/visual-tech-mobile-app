@@ -218,6 +218,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   scrollWidth={scrollWidth}
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
+                  instanceId={assignmentId}
                 />
                 <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
               </View>

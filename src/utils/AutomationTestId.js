@@ -77,6 +77,40 @@ export const work_order_test_ids = {
   work_order_header_update_status: 'work_order_header_update_status',
   work_order_header_share: 'work_order_header_share',
   work_order_header_modal_backdrop: 'work_order_header_modal_backdrop',
+  tag_item: (id) => `tag_item_${id}`,
+  wo_attachment_item: (assignId, id) => `wo_attachment_item_${assignId}_${id}`,
+  wo_attachment_show_all: (assignId) => `wo_attachment_show_all_${assignId}`,
+  wo_attachment_collapse_last_row: (assignId) => `wo_attachment_collapse_last_row_${assignId}`,
+  wo_attachment_collapse_full_row: (assignId) => `wo_attachment_collapse_full_row_${assignId}`,
+  lunch_wo_card: (assignmentId) => `lunch_wo_card_${assignmentId}`,
+  duplicate_wo_list_back: 'duplicate_wo_list_back_button',
+  duplicate_wo_list_create_new: 'duplicate_wo_list_create_new_button',
+  duplicate_wo_list_item: (id) => `duplicate_wo_list_item_${id}`,
+  customer_contacts_back: 'customer_contacts_back_button',
+  customer_contacts_add: 'customer_contacts_add_button',
+  current_members_back: 'current_members_back_button',
+  contact_card_item: (id) => `contact_card_item_${id}`,
+  contact_card_avatar: (id) => `contact_card_avatar_${id}`,
+  contact_card_phone: (id) => `contact_card_phone_${id}`,
+  contact_card_chat: (id) => `contact_card_chat_${id}`,
+  duplicate_wo_modal_close: 'duplicate_wo_modal_close_icon',
+  duplicate_wo_modal_cancel_button: 'duplicate_wo_modal_cancel_button',
+  duplicate_wo_modal_confirm_button: 'duplicate_wo_modal_confirm_button',
+  common_sync_icon_button: 'common_sync_icon_button',
+  contact_modal_close: 'contact_modal_close_icon',
+  contact_modal_footer_cancel: 'contact_modal_footer_cancel_button',
+  contact_modal_footer_save: 'contact_modal_footer_save_button',
+  contact_modal_avatar: 'contact_modal_avatar',
+  contact_media_camera: 'contact_media_camera_option',
+  contact_media_gallery: 'contact_media_gallery_option',
+  contact_media_cancel: 'contact_media_cancel_button',
+  contact_media_save: 'contact_media_save_button',
+  contact_media_backdrop: 'contact_media_backdrop',
+  create_work_order_address_icon: 'create_work_order_address_icon',
+  create_work_order_info_toggle: 'create_work_order_info_toggle',
+  create_work_order_address_input: 'create_work_order_address_input',
+  create_work_order_contacts_toggle: 'create_work_order_contacts_toggle',
+  create_work_order_additional_fields_toggle: 'create_work_order_additional_fields_toggle',
 }
  
 export const equipment_test_ids = {
@@ -172,6 +206,7 @@ export const customer_test_ids = {
   customer_contact_list:'customer_contact_list',
   customer_save_button: 'customer_save_button',
   customer_contact_screen_back: 'customer_contact_screen_back',
+  customer_header_name_toggle: (index) => `customer_header_name_toggle_${index}`,
   customer_contact_item: (telephone) => `customer_contact_item_${telephone}`,
   search_options_modal_backdrop: 'search_options_modal_backdrop',
   search_options_modal_item: (key) => `search_options_modal_item_${key}`,
@@ -219,6 +254,7 @@ export const modal_test_ids = {
  
 export const reusable_component_test_ids = {
   tag_search_back_button: 'tag_search_back_arrow',
+  tag_search_date_filter_icon: 'tag_search_date_filter_icon',
   home_technician_icon: 'home_technician_icon',
   logout_button: 'logout_button',
   use_password_login_1: 'use_password_login_1',
@@ -236,6 +272,14 @@ export const reusable_component_test_ids = {
   custom_dropdown_refresh: (label) => `custom_dropdown_refresh_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   custom_dropdown_toggle: (label) => `custom_dropdown_toggle_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
   custom_dropdown_item: (label, index) => `custom_dropdown_item_${String(label).replace(/\s+/g, '_').toLowerCase()}_${index}`,
+  keyboard_done_button: 'keyboard_done_button',
+  dynamic_tag_row_ellipsis: (instanceId) => `dynamic_tag_row_ellipsis_${instanceId}`,
+  dynamic_tag_row_up_arrow: (instanceId) => `dynamic_tag_row_up_arrow_${instanceId}`,
+  multi_select_dropdown_field: (label) => `multi_select_dropdown_field_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  multi_select_dropdown_toggle: (label) => `multi_select_dropdown_toggle_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  multi_select_dropdown_item: (label, id) => `multi_select_dropdown_item_${String(label).replace(/\s+/g, '_').toLowerCase()}_${id}`,
+  multi_select_dropdown_cancel: (label) => `multi_select_dropdown_cancel_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
+  multi_select_dropdown_save: (label) => `multi_select_dropdown_save_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
 }
  
 export const workflows_test_ids = {
@@ -376,6 +420,51 @@ export const communication_test_ids = {
   communication_type_chats_filter: 'communication_type_chats_filter',
   communication_type_calls_filter: 'communication_type_calls_filter',
   communication_type_email_filter: 'communication_type_email_filter',
+  chat_add_technician_item: (id) => `chat_add_technician_item_${id}`,
+  message_box_url_link: (messageId, index) => `message_box_url_link_${messageId}_${index}`,
+};
+
+export const technicians_test_ids = {
+  technician_modal_backdrop: 'technician_modal_backdrop',
+  technician_modal_close: 'technician_modal_close_icon',
+  technician_modal_call_button: 'technician_modal_call_button',
+  technician_modal_remove_button: 'technician_modal_remove_button',
+  all_technicians_back: 'all_technicians_back_button',
+  all_technicians_save: 'all_technicians_save_button',
+  techs_ui_item: (id) => `techs_ui_item_${id}`,
+};
+
+export const utils_shared_test_ids = {
+  common_header_back: 'common_header_back_button',
+  common_header_action: 'common_header_action_button',
+  custom_checkbox: (id) => `custom_checkbox_${id}`,
+  shake_report_modal_backdrop: 'shake_report_modal_backdrop',
+  shake_report_modal_close: 'shake_report_modal_close_icon',
+  shake_report_modal_report_button: 'shake_report_modal_report_button',
+  report_bug_back: 'report_bug_back_button',
+  report_bug_send: 'report_bug_send_button',
+  report_bug_attachment_preview: (index) => `report_bug_attachment_preview_${index}`,
+  report_bug_attachment_remove: (index) => `report_bug_attachment_remove_${index}`,
+  report_bug_upload_images: 'report_bug_upload_images_button',
+  report_bug_remove_all: 'report_bug_remove_all_button',
+};
+
+export const message_dialog_test_ids = {
+  message_dialog_quick_chat: 'message_dialog_quick_chat_button',
+  message_dialog_ok: 'message_dialog_ok_button',
+};
+
+export const env_switch_modal_test_ids = {
+  env_switch_modal_close: 'env_switch_modal_close_icon',
+  env_switch_modal_mode_card: (key) => `env_switch_modal_mode_card_${key}`,
+};
+
+export const ai_modal_test_ids = {
+  ai_modal_close: 'ai_modal_close_icon',
+  ai_modal_option: (index) => `ai_modal_option_${index}`,
+  ai_modal_discard: 'ai_modal_discard_button',
+  ai_modal_save_exit: 'ai_modal_save_exit_button',
+  ai_modal_save_continue: 'ai_modal_save_continue_button',
 };
  
 export const parts_test_ids = {
@@ -591,6 +680,126 @@ export const local_db_test_ids = {
   sort_modal_backdrop: 'sort_modal_backdrop',
   transaction_list_toggle: (id) => `transaction_list_toggle_${id}`,
   transaction_list_share: (id) => `transaction_list_share_${id}`,
+};
+
+export const global_search_test_ids = {
+  global_search_back_button: 'global_search_back_button',
+  global_search_filter_button: 'global_search_filter_button',
+  global_search_filter_backdrop: 'global_search_filter_backdrop',
+  global_search_filter_option: (value) => `global_search_filter_option_${value}`,
+  global_search_recent_chip: (index) => `global_search_recent_chip_${index}`,
+  global_search_result_item: (key) => `global_search_result_item_${key}`,
+  global_search_result_download: (key) => `global_search_result_download_${key}`,
+  global_search_contact_modal_close: 'global_search_contact_modal_close',
+  global_search_contact_modal_close_button: 'global_search_contact_modal_close_button',
+};
+
+export const wo_list_image_test_ids = {
+  wo_image_delete_modal_backdrop: 'wo_image_delete_modal_backdrop',
+  video_retry_button: 'video_retry_button',
+  video_center_play_pause: 'video_center_play_pause',
+  video_bottom_play_pause: 'video_bottom_play_pause',
+  video_volume_toggle: 'video_volume_toggle',
+  video_fullscreen_toggle: 'video_fullscreen_toggle',
+  video_fullscreen_close: 'video_fullscreen_close',
+  wo_image_header_back: 'wo_image_header_back',
+  wo_image_header_delete: 'wo_image_header_delete',
+  wo_image_header_download: 'wo_image_header_download',
+  wo_image_header_close: 'wo_image_header_close',
+  wo_image_footer_reference_item: 'wo_image_footer_reference_item',
+  fullscreen_zoom_close: 'fullscreen_zoom_close',
+  fullscreen_zoom_reset: 'fullscreen_zoom_reset',
+  wo_image_page_image_press: (id) => `wo_image_page_image_press_${id}`,
+  wo_image_page_file_press: (id) => `wo_image_page_file_press_${id}`,
+  wo_image_page_pdf_press: (id) => `wo_image_page_pdf_press_${id}`,
+};
+
+export const wo_list_modal_test_ids = {
+  customer_modal_backdrop: 'customer_modal_backdrop',
+  customer_modal_close: 'customer_modal_close_icon',
+  customer_modal_call: 'customer_modal_call_button',
+  customer_modal_message: 'customer_modal_message_button',
+  customer_modal_see_customer: 'customer_modal_see_customer_button',
+  tag_name_modal_backdrop: 'tag_name_modal_backdrop',
+  tag_name_modal_close: 'tag_name_modal_close_icon',
+  delete_tag_modal_cancel_button: 'delete_tag_modal_cancel_button',
+  delete_tag_modal_delete_button: 'delete_tag_modal_delete_button',
+  status_option_modal_backdrop: 'status_option_modal_backdrop',
+  status_option_modal_header_close: 'status_option_modal_header_close',
+  status_option_modal_status_toggle: (status) => `status_option_modal_status_toggle_${status}`,
+  attach_picker_modal_backdrop: 'attach_picker_modal_backdrop',
+  attach_picker_modal_camera: 'attach_picker_modal_camera_option',
+  attach_picker_modal_gallery: 'attach_picker_modal_gallery_option',
+  create_wo_discard_modal_backdrop: 'create_wo_discard_modal_backdrop',
+  create_wo_discard_modal_close: 'create_wo_discard_modal_close_icon',
+  create_wo_discard_modal_cancel_button: 'create_wo_discard_modal_cancel_button',
+  create_wo_discard_modal_discard_button: 'create_wo_discard_modal_discard_button',
+  work_order_error_modal_close: 'work_order_error_modal_close_icon',
+  work_order_error_modal_item: (index) => `work_order_error_modal_item_${index}`,
+  qr_generate_modal_backdrop: 'qr_generate_modal_backdrop',
+  qr_generate_modal_cancel_button: 'qr_generate_modal_cancel_button',
+  qr_generate_modal_download_button: 'qr_generate_modal_download_button',
+  sharing_options_copy_link: 'sharing_options_copy_link',
+  sharing_options_copy_icon: 'sharing_options_copy_icon',
+  sharing_options_quick_share_button: 'sharing_options_quick_share_button',
+  sharing_options_qr_code_button: 'sharing_options_qr_code_button',
+};
+
+export const media_center_test_ids = {
+  media_center_section_toggle: (sectionKey) => `media_center_section_toggle_${sectionKey}`,
+  media_center_gallery_item: (id) => `media_center_gallery_item_${id}`,
+  media_center_gallery_toggle: 'media_center_gallery_toggle',
+  media_center_docs_item: (id) => `media_center_docs_item_${id}`,
+  media_center_docs_toggle: 'media_center_docs_toggle',
+};
+
+export const settings_modal_test_ids = {
+  data_sync_modal_backdrop: 'data_sync_modal_backdrop',
+  data_sync_modal_close: 'data_sync_modal_close_icon',
+  logout_modal_backdrop: 'logout_modal_backdrop',
+  logout_modal_cancel_button: 'logout_modal_cancel_button',
+  logout_modal_confirm_button: 'logout_modal_confirm_button',
+  app_update_modal_backdrop: 'app_update_modal_backdrop',
+  app_update_modal_close: 'app_update_modal_close_icon',
+  email_instructions_backdrop: 'email_instructions_backdrop',
+  email_instructions_return_home: 'email_instructions_return_home_button',
+  text_manager_modal_backdrop: 'text_manager_modal_backdrop',
+  text_manager_modal_close: 'text_manager_modal_close_icon',
+  text_manager_increase_font: 'text_manager_increase_font_button',
+  text_manager_decrease_font: 'text_manager_decrease_font_button',
+  text_manager_increase_icon: 'text_manager_increase_icon_button',
+  text_manager_decrease_icon: 'text_manager_decrease_icon_button',
+  text_manager_reset: 'text_manager_reset_button',
+  text_manager_cancel_button: 'text_manager_cancel_button',
+  text_manager_save_button: 'text_manager_save_button',
+  settings_modal_close: 'settings_modal_close_icon',
+  settings_modal_clock_in_out: 'settings_modal_clock_in_out',
+  settings_modal_lunch_icon: 'settings_modal_lunch_icon',
+  settings_modal_change_password: 'settings_modal_change_password',
+  settings_modal_time_log: 'settings_modal_time_log',
+  settings_modal_transaction_log: 'settings_modal_transaction_log',
+  settings_modal_report_bug: 'settings_modal_report_bug',
+  settings_modal_text_icon_setting: 'settings_modal_text_icon_setting',
+  settings_modal_pin_manager: 'settings_modal_pin_manager',
+  settings_modal_sync_offline: 'settings_modal_sync_offline',
+  settings_modal_sync_third_party: 'settings_modal_sync_third_party',
+};
+
+export const molecules_common_test_ids = {
+  header_filter_assignment: 'header_filter_assignment',
+  header_global_search_icon: 'header_global_search_icon',
+  header_back_button: 'header_back_button',
+  header_data_sync_icon: 'header_data_sync_icon',
+  header_title_toggle: 'header_title_toggle',
+  header_file_room_search: 'header_file_room_search',
+  map_modal_type_button: (value) => `map_modal_type_button_${value}`,
+  map_modal_search_button: 'map_modal_search_button',
+  map_modal_close_button: 'map_modal_close_button',
+  map_modal_current_location_button: 'map_modal_current_location_button',
+  map_modal_save_button: 'map_modal_save_button',
+  so_status_modal_backdrop: 'so_status_modal_backdrop',
+  so_status_modal_no: 'so_status_modal_no_button',
+  so_status_modal_yes: 'so_status_modal_yes_button',
 };
 
 export const cart_counter_test_ids = {

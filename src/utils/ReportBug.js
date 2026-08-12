@@ -23,6 +23,7 @@ import { isDoc, isPdf, isText } from '../screens/workorder/workorder/workOrderUt
 import FileViewer from 'react-native-file-viewer';
 import { SubNavigation } from '../navigation/SubNavigation';
 import { PDFCOMVIEW } from './constants';
+import { utils_shared_test_ids } from './AutomationTestId';
 
 const ReportBug = ({ navigation }) => {
   const orientation = HandleModeChange();
@@ -297,11 +298,20 @@ const openPreview = async (file, index) => {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Pressable onPress={() => navigation.goBack()}>
+          <Pressable
+            testID={utils_shared_test_ids.report_bug_back}
+            accessible={true}
+            accessibilityLabel={utils_shared_test_ids.report_bug_back}
+            onPress={() => navigation.goBack()}>
             <Icon name="close" size={24} color={Colors.black} style={{ paddingHorizontal: 10 }} />
           </Pressable>
           <Text style={styles.title}>Report Technical Problem</Text>
-          <Pressable onPress={uploadBug} disabled={isSubmitting}>
+          <Pressable
+            testID={utils_shared_test_ids.report_bug_send}
+            accessible={true}
+            accessibilityLabel={utils_shared_test_ids.report_bug_send}
+            onPress={uploadBug}
+            disabled={isSubmitting}>
             {isSubmitting ? (
               <ActivityIndicator size="small" color={Colors.blue7} style={{ paddingHorizontal: 10 }} />
             ) : (
@@ -401,10 +411,17 @@ const openPreview = async (file, index) => {
                     <View key={index} style={{ margin: 5 }}>
                       <View style={{ position: 'relative', alignItems: 'center' }}>
    
-                        <Pressable onPress={() => openPreview(file, index)}>
+                        <Pressable
+                          testID={utils_shared_test_ids.report_bug_attachment_preview(index)}
+                          accessible={true}
+                          accessibilityLabel={utils_shared_test_ids.report_bug_attachment_preview(index)}
+                          onPress={() => openPreview(file, index)}>
                           {preview}
                         </Pressable>
                         <Pressable
+                          testID={utils_shared_test_ids.report_bug_attachment_remove(index)}
+                          accessible={true}
+                          accessibilityLabel={utils_shared_test_ids.report_bug_attachment_remove(index)}
                           onPress={() => handleRemoveImage(index)}
                           style={{
                             position: 'absolute',
@@ -422,13 +439,23 @@ const openPreview = async (file, index) => {
                 })}
               </View>
             )}
-            <Pressable style={styles.uploadButton} onPress={handleImageUpload}>
+            <Pressable
+              testID={utils_shared_test_ids.report_bug_upload_images}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.report_bug_upload_images}
+              style={styles.uploadButton}
+              onPress={handleImageUpload}>
               <Text style={styles.uploadButtonText}>Upload Images</Text>
               <Icon name="attach" size={24} color={Colors.black} />
             </Pressable>
  
             {uploadedImages.length > 0 && (
-              <Pressable onPress={handleRemoveAllImages} style={styles.clearAllBtn}>
+              <Pressable
+                testID={utils_shared_test_ids.report_bug_remove_all}
+                accessible={true}
+                accessibilityLabel={utils_shared_test_ids.report_bug_remove_all}
+                onPress={handleRemoveAllImages}
+                style={styles.clearAllBtn}>
                 <Text style={styles.clearAllText}>Remove All</Text>
               </Pressable>
             )}

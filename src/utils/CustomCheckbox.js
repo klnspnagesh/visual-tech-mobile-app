@@ -1,9 +1,12 @@
 import React from 'react';
 import {View, Text, StyleSheet, Pressable} from 'react-native';
 
-const CustomCheckbox = ({value, onValueChange, label, disabled}) => {
+const CustomCheckbox = ({value, onValueChange, label, disabled, testID}) => {
   return (
     <Pressable
+      testID={testID}
+      accessible={true}
+      accessibilityLabel={testID}
       style={styles.checkboxContainer}
       onPress={() => !disabled && onValueChange(!value)}
       disabled={disabled}>

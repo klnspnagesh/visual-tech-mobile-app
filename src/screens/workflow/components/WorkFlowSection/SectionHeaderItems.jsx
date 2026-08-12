@@ -298,6 +298,7 @@ const compactEquipmentMeta = [
                         iconStyle={Workorderstyles.iconHorizontal}
                         onLongPressTag={handlerLongClick}
                         leadingComponent={addTagButton}
+                        instanceId={sectionWfId}
                     />
                 </>
             ) : (
@@ -336,6 +337,7 @@ const compactEquipmentMeta = [
                         iconStyle={Workorderstyles.iconHorizontal}
                         onLongPressTag={handlerLongClick}
                         leadingComponent={addTagButton}
+                        instanceId={sectionWfId}
                     />
                     {hasEquipment && (
                         <View style={styles.paddingH8}>

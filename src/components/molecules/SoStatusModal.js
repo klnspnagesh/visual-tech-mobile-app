@@ -13,6 +13,7 @@ import {Status} from '../../utils/constants';
 import {wostatusasync} from '../../services/WorkOrderService';
 import {ModalPositions} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
+import {molecules_common_test_ids} from '../../utils/AutomationTestId';
 
 const SoStatusModal = ({handleNewStatusPush, ...props}) => {
   const {fontSize} = useFontSize();
@@ -32,6 +33,9 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
       propagateSwipe={true}
       visible={props.props3}>
       <Pressable
+        testID={molecules_common_test_ids.so_status_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={molecules_common_test_ids.so_status_modal_backdrop}
         style={NoteDelete2Styles.mainView3}
         onPress={props.props}>
         <TouchableWithoutFeedback>
@@ -57,7 +61,11 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
 
             <View
               style={{flexDirection: 'row', justifyContent: 'space-around'}}>
-              <Pressable onPress={props.props}>
+              <Pressable
+                testID={molecules_common_test_ids.so_status_modal_no}
+                accessible={true}
+                accessibilityLabel={molecules_common_test_ids.so_status_modal_no}
+                onPress={props.props}>
                 <View style={NoteDelete2Styles.button1View}>
                   <Text style={NoteDelete2Styles.button1Text(fontSize)}>
                     No
@@ -66,7 +74,11 @@ const SoStatusModal = ({handleNewStatusPush, ...props}) => {
               </Pressable>
 
               <View>
-                <Pressable onPress={() => handleNewStatus()}>
+                <Pressable
+                  testID={molecules_common_test_ids.so_status_modal_yes}
+                  accessible={true}
+                  accessibilityLabel={molecules_common_test_ids.so_status_modal_yes}
+                  onPress={() => handleNewStatus()}>
                   <View style={NoteDelete2Styles.button2View}>
                     <Text style={NoteDelete2Styles.button2Text(fontSize)}>
                       Yes

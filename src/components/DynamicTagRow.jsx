@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../utils/Strings';
 import Colors from '../utils/Colors';
 import TagItems from '../screens/workorder/workorder/tags/TagItems';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const DynamicTagRow = ({
   tags = [],
@@ -15,6 +16,7 @@ const DynamicTagRow = ({
   iconStyle,
   orientationKey,
   leadingComponent, // ADD TAG button passed from parent
+  instanceId = 'default',
 }) => {
   const [containerWidth, setContainerWidth] = useState(0);
   const [collapsedContentWidth, setCollapsedContentWidth] = useState(0);
@@ -75,6 +77,9 @@ const DynamicTagRow = ({
             {/* UP ARROW */}
             {expanded && canExpand && (
               <Pressable
+                testID={reusable_component_test_ids.dynamic_tag_row_up_arrow(instanceId)}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.dynamic_tag_row_up_arrow(instanceId)}
                 onPress={() => setExpanded(false)}
                 hitSlop={styles.hitSlop}
                 style={styles.upArrow}
@@ -92,6 +97,9 @@ const DynamicTagRow = ({
         {/* ELLIPSIS */}
         {!expanded && canExpand && (
           <Pressable
+            testID={reusable_component_test_ids.dynamic_tag_row_ellipsis(instanceId)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.dynamic_tag_row_ellipsis(instanceId)}
             onPress={() => setExpanded(true)}
             hitSlop={styles.hitSlop}
             style={iconStyle}
