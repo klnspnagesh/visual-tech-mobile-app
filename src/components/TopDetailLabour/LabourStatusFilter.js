@@ -10,10 +10,11 @@ import React, {
 import {
     View,
     Text,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     ActivityIndicator,
     InteractionManager,
+    ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -62,7 +63,7 @@ const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
         return (
-            <TouchableOpacity
+            <Pressable
                 disabled={active || loading}
                 style={[
                     styles.tab,
@@ -78,18 +79,20 @@ const StatusButton = memo(
                     iconName && (
                         <Icon
                             name={iconName}
-                            size={14}
+                            size={active ? 18 : 14}
                             color={active ? "#fff" : "#555"}
-                            style={{ marginRight: 4 }}
+                            style={{marginRight: active ? undefined : 4}}
                         />
                     )
                 )
                 }
 
-                <Text style={[styles.tabText, active && styles.activeTabText]}>
-                    {label}
-                </Text>
-            </TouchableOpacity>
+                {!active && (
+                    <Text style={styles.tabText}>
+                        {label}
+                    </Text>
+                )}
+            </Pressable>
         );
     },
     (prev, next) =>
@@ -430,19 +433,32 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     [initialParams?.sono]
   );
 
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const scrollEnabled = contentWidth > containerWidth;
+
   if (listToShow.length === 0) return null;
 
     return (
-        <View style={styles.container}>
-            {listToShow.map((label) => (
-                <StatusButton
-                    key={label}
-                    label={label}
-                    active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                    loading={loadingStatus === label}
-                    onPress={() => handleStatusChange(label)}
-                />
-            ))}
+        <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
+            <ScrollView
+                horizontal
+                scrollEnabled={scrollEnabled}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[styles.container, !scrollEnabled && styles.containerNoScroll]}
+                style={{ flexGrow: 0 }}
+                onContentSizeChange={w => setContentWidth(w)}
+            >
+                {listToShow?.map((label) => (
+                    <StatusButton
+                        key={label}
+                        label={label}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                        loading={loadingStatus === label}
+                        onPress={() => handleStatusChange(label)}
+                    />
+                ))}
+            </ScrollView>
             {startedInfoModalVisible && (
                 <ShowMessageModal
                     messageModalVisible={startedInfoModalVisible}
@@ -465,18 +481,15 @@ export default memo(LabourStatusFilter);
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    // columnGap: 6,
-    width: "100%",
-    padding:scale(2),
-    // marginVertical:scale(2),
-    // justifyContent:'center',
-    // alignItems:'center',
+    alignItems: "center",
+    justifyContent: "flex-start",
     gap: scale(4),
-    paddingHorizontal: scale(2),
-    flexWrap: "wrap",
-    // backgroundColor: "red",
-    rowGap: 5,
-    // paddingBottom: scale(6)
+    padding: scale(2),
+    paddingLeft: scale(6),
+  },
+  containerNoScroll: {
+    flexGrow: 1,
+    justifyContent: "flex-start",
   },
     tab: {
         flexDirection: "row",
@@ -491,6 +504,7 @@ const styles = StyleSheet.create({
     activeTab: {
         backgroundColor: "#2F80ED",
         borderColor: "#2F80ED",
+        paddingHorizontal: 12,
     },
     disabled: {
         opacity: 0.6,
