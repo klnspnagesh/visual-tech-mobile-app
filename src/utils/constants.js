@@ -1325,7 +1325,7 @@ export const ALLOWED_STATUSES = [
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 
 export const ICONS = {
-    "Open": null,
+    "Open": "assignment",
     Acknowledge: "thumb-up",
     Travelling: "directions-car",
     Started: "play-circle-outline",
@@ -1334,6 +1334,7 @@ export const ICONS = {
     Departure: "flight-takeoff",
     Resume: "play-arrow",
     "Undo Travel": "undo",
+    Lunch: "restaurant",
     "Work Order Status": "work-outline",
 };
 
