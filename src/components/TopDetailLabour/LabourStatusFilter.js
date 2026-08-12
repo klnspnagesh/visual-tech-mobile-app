@@ -433,15 +433,21 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     [initialParams?.sono]
   );
 
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const scrollEnabled = contentWidth > containerWidth;
+
   if (listToShow.length === 0) return null;
 
     return (
-        <View style={{ width: '100%' }}>
+        <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
             <ScrollView
                 horizontal
+                scrollEnabled={scrollEnabled}
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.container}
+                contentContainerStyle={[styles.container, !scrollEnabled && styles.containerNoScroll]}
                 style={{ flexGrow: 0 }}
+                onContentSizeChange={w => setContentWidth(w)}
             >
                 {listToShow.map((label) => (
                     <StatusButton
@@ -480,6 +486,10 @@ const styles = StyleSheet.create({
     gap: scale(4),
     padding: scale(2),
     paddingLeft: scale(6),
+  },
+  containerNoScroll: {
+    flexGrow: 1,
+    justifyContent: "flex-start",
   },
     tab: {
         flexDirection: "row",
