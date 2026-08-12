@@ -123,7 +123,8 @@ export const reusable_component_test_ids = {
   use_password_login_1: 'use_password_login_1',
   use_password_login_2: 'use_password_login_2',
   custom_input: 'custom_text_input',
-  bottomtab_media_center:'bottomtab_media_center'
+  bottomtab_media_center:'bottomtab_media_center',
+   custom_dropdown_refresh: (label) => `custom_dropdown_refresh_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
 }
  
 export const workflows_test_ids = {

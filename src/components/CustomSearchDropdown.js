@@ -26,6 +26,7 @@ import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
 import DeviceInfo,{ isTablet } from 'react-native-device-info';
 import RefreshIcon from '../assets/Images/Refresh.svg';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -274,7 +275,10 @@ const CustomSearchDropdown = forwardRef(
           />
           )}
           {showRefreshIcon && (
-            <Pressable
+            <Pressable 
+            testID={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
+              accessible={true}
+              accessibilityLabel={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
               onPress={() => {
                 getAllListInsideDropdown(dropdownNameLabel, true);
                 setFilteredData(totalList);
