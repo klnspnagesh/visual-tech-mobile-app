@@ -252,7 +252,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 3000);
+    }, 30000);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
@@ -452,7 +452,7 @@ const renderScene = useCallback(
         onDiscard={handleDiscardConfirm}
         onCancel={handleDiscardCancel}
       />
-      <Toast visible={toastVisible} message={toastMessage} />
+      <Toast visible={toastVisible} message={toastMessage} duration={30000} />
     </View>
   );
 };
