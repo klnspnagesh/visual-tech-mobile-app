@@ -249,13 +249,27 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Workflows</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedWork(
+                            selectedWork.length === work.length ? [] : [...work],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Workflows</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
                   )}
 
                   {work.map((item, index) => {
+                    const toggleWork = () => {
+                      const value = !selectedWork.includes(item);
+                      const updatedSelection = value
+                        ? [...selectedWork, item]
+                        : selectedWork.filter(selected => selected !== item);
+                      setSelectedWork(updatedSelection);
+                    };
                     return (
                       <View key={index} style={styles.checkBoxView2}>
                         <View style={{flexDirection: 'row'}}>
@@ -270,11 +284,13 @@ const DuplicateWoCreationModal = ({
                               setSelectedWork(updatedSelection);
                             }}
                           />
-                          <View style={{flex: 1}}>
+                          <Pressable
+                            style={{flex: 1}}
+                            onPress={toggleWork}>
                             <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
                               {item.workflow_name}
                             </Text>
-                          </View>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -291,10 +307,24 @@ const DuplicateWoCreationModal = ({
                       />
                     </View>
 
-                    <Text style={{marginLeft: 8}}>Technicians</Text>
+                    <Pressable
+                      onPress={() =>
+                        setSelectedTech(
+                          selectedTech.length === techn.length ? [] : [...techn],
+                        )
+                      }>
+                      <Text style={{marginLeft: 8}}>Technicians</Text>
+                    </Pressable>
                   </View>
 
                   {techn.map((item, index) => {
+                    const toggleTech = () => {
+                      const value = !selectedTech.includes(item);
+                      const updatedSelection = value
+                        ? [...selectedTech, item]
+                        : selectedTech.filter(selected => selected !== item);
+                      setSelectedTech(updatedSelection);
+                    };
                     return (
                       <View key={index} style={styles.checkBoxView2}>
                         <View
@@ -313,10 +343,12 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Text
-                            style={{
-                              marginLeft: 8,
-                            }}>{`${item.name}`}</Text>
+                          <Pressable onPress={toggleTech}>
+                            <Text
+                              style={{
+                                marginLeft: 8,
+                              }}>{`${item.name}`}</Text>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -336,13 +368,29 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Equipment</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedEquip(
+                            selectedEquip.length === equipments.length
+                              ? []
+                              : [...equipments],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Equipment</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
                   )}
 
                   {equipments.map((item, index) => {
+                    const toggleEquip = () => {
+                      const value = !selectedEquip.includes(item);
+                      const updatedSelection = value
+                        ? [...selectedEquip, item]
+                        : selectedEquip.filter(selected => selected !== item);
+                      setSelectedEquip(updatedSelection);
+                    };
                     return (
                       <View key={index} style={styles.equipCard}>
                         <CustomCheckbox
@@ -357,7 +405,9 @@ const DuplicateWoCreationModal = ({
                           }}
                           disabled={false}
                         />
-                        <View style={styles.equipCardContent}>
+                        <Pressable
+                          style={styles.equipCardContent}
+                          onPress={toggleEquip}>
                           <Text style={styles.equipType}>{item.equipment_type}</Text>
                           {item.model_number ? (
                             <Text style={styles.equipSubText}>Model : {item.model_number}</Text>
@@ -365,7 +415,7 @@ const DuplicateWoCreationModal = ({
                           {item.serial_number ? (
                             <Text style={styles.equipSubText}>Serial : {item.serial_number}</Text>
                           ) : null}
-                        </View>
+                        </Pressable>
                       </View>
                     );
                   })}
