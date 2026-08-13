@@ -100,6 +100,28 @@ export const loginAsync = async (username, password, companyId, uuidNo, inpObj, 
 };
 
 
+export const fetchRolePermissionsAsync = async (userId) => {
+  try {
+    const res = await fetch(
+      `${Environment.middleWareUrl}/Maintenance/user/role_permissions/fetch?user_id=${userId}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+      },
+    );
+    if (!res.ok) return {};
+    const json = await res.json();
+    console.log('fetchRolePermissionsAsync json', json);
+    return json?.data ?? {};
+  } catch {
+    return {};
+  }
+};
+
 export const loginUserDataAsync = async (userId, sponsorId) => {
   try {
 
