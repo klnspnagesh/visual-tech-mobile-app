@@ -17,7 +17,6 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { openMapWithDestination } from '../../components/molecules/MapUtil';
 import { pollWarrantyClaimJob } from '../../services/WarrantyService';
-import { ClaimResultCard } from './CreateWarrantyScreen';
 
 const INFO_DISPLAY_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number' },
@@ -237,10 +236,6 @@ const WarrantyInfo = ({ route, navigation }) => {
             ))
           )}
         </View>
-
-        {/* <View style={styles.section}>
-          <ClaimResultCard result={claimResult} />
-        </View> */}
       </KeyboardAwareScrollView>
     </View>
   );

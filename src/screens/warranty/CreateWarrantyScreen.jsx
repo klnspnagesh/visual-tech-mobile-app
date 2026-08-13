@@ -13,7 +13,6 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
 import Icon from 'react-native-vector-icons/Ionicons';
 import ArrowIcon from '../../assets/Images/arrow.svg';
-import SaveIcon from '../../assets/Images/save.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import EqptInfoIcon from '../../assets/Images/EqptInfo.svg';
@@ -37,11 +36,25 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
 
-const CLAIM_TYPE_OPTIONS = [
+const CHARGE_TYPE_OPTIONS = [
   { id: '1', name: 'Labor' },
   { id: '2', name: 'Parts' },
   { id: '3', name: 'Labor & Parts' },
 ];
+
+const CLAIM_TYPE_OPTIONS = [
+  'Campaign/Re-work',
+  'Extended Warranty',
+  'Field Test',
+  'Installation',
+  'Preventive Maintenance',
+  'Replacement Part',
+  'Special Services',
+  'Standard Warranty',
+  'Start Up',
+  'Goodwill',
+  'Other',
+].map((name, index) => ({ id: String(index + 1), name }));
 
 
 const YES_NO_OPTIONS = [
@@ -93,7 +106,7 @@ const WELBILT_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
-  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
+  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
   { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'authorizationNumber', label: 'Authorization Number', required: true },
@@ -125,6 +138,17 @@ const HOSHIZAKI_INFO_FIELDS = [
 
 // TODO: fill in Global Warranty-specific fields
 const GLOBAL_INFO_FIELDS = [
+  { key: 'manufactureCode', label: 'Manufacture Code', required: true },
+  { key: 'serialNumber', label: 'Serial Number', required: true },
+  { key: 'modelNumber', label: 'Model Number', required: true },
+  { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
+
+  { key: 'ServiceAgentName', label: 'Service Agent Name', required: true },
+  { key: 'AccountNumber', label: 'Account Number', required: true },
+  { key: 'InvoiceNumber', label: 'Invoice Number', required: true },
+  { key: 'RequestedBy', label: 'Requested By', required: true },
+  { key: 'Complaint', label: 'Complaint', required: true },
+  { key: 'Correction', label: 'Complaint', required: true },
 ];
 
 export const getInfoFields = warrantyName => {
@@ -163,38 +187,12 @@ const getStatusColor = status => {
   }
 };
 
-export const ClaimResultCard = ({ result }) => {
-  if (!result || typeof result !== 'object') return null;
-  const entries = Object.entries(result).filter(([, value]) => typeof value !== 'object');
-  if (entries.length === 0) return null;
 
-  const statusColor = getStatusColor(result.status);
-
-  return (
-    <View style={[styles.claimResultCard, { borderColor: statusColor }]}>
-      <Text style={styles.claimResultTitle}>Claim Status</Text>
-      {entries.map(([key, value]) => (
-        <View key={key} style={styles.claimResultRow}>
-          <Text style={styles.claimResultLabel}>{formatResultLabel(key)}</Text>
-          {key === 'status' ? (
-            <View style={[styles.claimResultBadge, { backgroundColor: statusColor }]}>
-              <Text style={styles.claimResultBadgeText}>{String(value)}</Text>
-            </View>
-          ) : (
-            <Text style={styles.claimResultValue} numberOfLines={1}>
-              {String(value)}
-            </Text>
-          )}
-        </View>
-      ))}
-    </View>
-  );
-};
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName } = route?.params ?? {};
-  // TEMP: forcing Hoshizaki to preview its field set — revert to warrantyNameParam when done testing.
-  // const warrantyName = WARRANTY_TYPES.HOSHIZAKI;
+  // TEMP: forcing Global to preview its field set — revert to warrantyNameParam when done testing.
+  // const warrantyName = WARRANTY_TYPES.GLOBAL;
 
   const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
 
@@ -452,13 +450,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
           <ArrowIcon width={28} height={28} />
         </Pressable>
         <Text style={styles.headerTitle}>{warrantyName ?   `${warrantyName} warranty` : 'Create Warranty'}</Text>
-        <Pressable
-          onPress={() => {}}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
-        >
-          <SaveIcon width={28} height={28} />
-        </Pressable>
+        <View style={styles.headerSpacer} />
       </View>
 
       <KeyboardAwareScrollView
@@ -737,18 +729,19 @@ export const styles = StyleSheet.create({
     padding: 5,
     marginLeft: 5,
   },
-  saveButton: {
-    padding: 5,
-    marginRight: 5,
+  headerSpacer: {
+    width: 38,
   },
   pressed: {
     opacity: 0.5,
   },
   headerTitle: {
+    flex: 1,
     fontSize: 20,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
     letterSpacing: 0.5,
+    textAlign: 'center',
   },
   scrollView: {
     flex: 1,
@@ -890,39 +883,6 @@ export const styles = StyleSheet.create({
     fontSize: FontsValues.SEMIMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     letterSpacing: 0.5,
-  },
-  claimResultCard: {
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 10,
-  },
-  claimResultTitle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    color: Colors.black,
-    marginBottom: 6,
-  },
-  claimResultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 4,
-  },
-  claimResultLabel: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.gray6,
-    marginRight: 12,
-  },
-  claimResultValue: {
-    flex: 1,
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
-    textAlign: 'right',
   },
   claimResultBadge: {
     borderRadius: 12,
