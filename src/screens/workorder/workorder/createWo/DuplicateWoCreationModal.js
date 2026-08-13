@@ -114,6 +114,30 @@ const DuplicateWoCreationModal = ({
     fetchData();
   }, [cID]);
 
+  const toggleWork = item => {
+    const value = !selectedWork.includes(item);
+    const updatedSelection = value
+      ? [...selectedWork, item]
+      : selectedWork.filter(selected => selected !== item);
+    setSelectedWork(updatedSelection);
+  };
+
+  const toggleTech = item => {
+    const value = !selectedTech.includes(item);
+    const updatedSelection = value
+      ? [...selectedTech, item]
+      : selectedTech.filter(selected => selected !== item);
+    setSelectedTech(updatedSelection);
+  };
+
+  const toggleEquip = item => {
+    const value = !selectedEquip.includes(item);
+    const updatedSelection = value
+      ? [...selectedEquip, item]
+      : selectedEquip.filter(selected => selected !== item);
+    setSelectedEquip(updatedSelection);
+  };
+
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(customerId);
     setCustomerDetails(customerNameFromDb);
@@ -263,13 +287,6 @@ const DuplicateWoCreationModal = ({
                   )}
 
                   {work.map((item, index) => {
-                    const toggleWork = () => {
-                      const value = !selectedWork.includes(item);
-                      const updatedSelection = value
-                        ? [...selectedWork, item]
-                        : selectedWork.filter(selected => selected !== item);
-                      setSelectedWork(updatedSelection);
-                    };
                     return (
                       <View key={index} style={styles.checkBoxView2}>
                         <View style={{flexDirection: 'row'}}>
@@ -286,7 +303,7 @@ const DuplicateWoCreationModal = ({
                           />
                           <Pressable
                             style={{flex: 1}}
-                            onPress={toggleWork}>
+                            onPress={() => toggleWork(item)}>
                             <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
                               {item.workflow_name}
                             </Text>
@@ -318,13 +335,6 @@ const DuplicateWoCreationModal = ({
                   </View>
 
                   {techn.map((item, index) => {
-                    const toggleTech = () => {
-                      const value = !selectedTech.includes(item);
-                      const updatedSelection = value
-                        ? [...selectedTech, item]
-                        : selectedTech.filter(selected => selected !== item);
-                      setSelectedTech(updatedSelection);
-                    };
                     return (
                       <View key={index} style={styles.checkBoxView2}>
                         <View
@@ -343,7 +353,7 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Pressable onPress={toggleTech}>
+                          <Pressable onPress={() => toggleTech(item)}>
                             <Text
                               style={{
                                 marginLeft: 8,
@@ -384,13 +394,6 @@ const DuplicateWoCreationModal = ({
                   )}
 
                   {equipments.map((item, index) => {
-                    const toggleEquip = () => {
-                      const value = !selectedEquip.includes(item);
-                      const updatedSelection = value
-                        ? [...selectedEquip, item]
-                        : selectedEquip.filter(selected => selected !== item);
-                      setSelectedEquip(updatedSelection);
-                    };
                     return (
                       <View key={index} style={styles.equipCard}>
                         <CustomCheckbox
@@ -407,7 +410,7 @@ const DuplicateWoCreationModal = ({
                         />
                         <Pressable
                           style={styles.equipCardContent}
-                          onPress={toggleEquip}>
+                          onPress={() => toggleEquip(item)}>
                           <Text style={styles.equipType}>{item.equipment_type}</Text>
                           {item.model_number ? (
                             <Text style={styles.equipSubText}>Model : {item.model_number}</Text>
