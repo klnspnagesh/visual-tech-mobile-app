@@ -114,6 +114,30 @@ const DuplicateWoCreationModal = ({
     fetchData();
   }, [cID]);
 
+  const toggleWork = item => {
+    const value = !selectedWork.includes(item);
+    const updatedSelection = value
+      ? [...selectedWork, item]
+      : selectedWork.filter(selected => selected !== item);
+    setSelectedWork(updatedSelection);
+  };
+
+  const toggleTech = item => {
+    const value = !selectedTech.includes(item);
+    const updatedSelection = value
+      ? [...selectedTech, item]
+      : selectedTech.filter(selected => selected !== item);
+    setSelectedTech(updatedSelection);
+  };
+
+  const toggleEquip = item => {
+    const value = !selectedEquip.includes(item);
+    const updatedSelection = value
+      ? [...selectedEquip, item]
+      : selectedEquip.filter(selected => selected !== item);
+    setSelectedEquip(updatedSelection);
+  };
+
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(customerId);
     setCustomerDetails(customerNameFromDb);
@@ -249,7 +273,14 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Workflows</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedWork(
+                            selectedWork.length === work.length ? [] : [...work],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Workflows</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
@@ -270,11 +301,13 @@ const DuplicateWoCreationModal = ({
                               setSelectedWork(updatedSelection);
                             }}
                           />
-                          <View style={{flex: 1}}>
+                          <Pressable
+                            style={{flex: 1}}
+                            onPress={() => toggleWork(item)}>
                             <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
                               {item.workflow_name}
                             </Text>
-                          </View>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -291,7 +324,14 @@ const DuplicateWoCreationModal = ({
                       />
                     </View>
 
-                    <Text style={{marginLeft: 8}}>Technicians</Text>
+                    <Pressable
+                      onPress={() =>
+                        setSelectedTech(
+                          selectedTech.length === techn.length ? [] : [...techn],
+                        )
+                      }>
+                      <Text style={{marginLeft: 8}}>Technicians</Text>
+                    </Pressable>
                   </View>
 
                   {techn.map((item, index) => {
@@ -313,10 +353,12 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Text
-                            style={{
-                              marginLeft: 8,
-                            }}>{`${item.name}`}</Text>
+                          <Pressable onPress={() => toggleTech(item)}>
+                            <Text
+                              style={{
+                                marginLeft: 8,
+                              }}>{`${item.name}`}</Text>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -336,7 +378,16 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Equipment</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedEquip(
+                            selectedEquip.length === equipments.length
+                              ? []
+                              : [...equipments],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Equipment</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
@@ -357,7 +408,9 @@ const DuplicateWoCreationModal = ({
                           }}
                           disabled={false}
                         />
-                        <View style={styles.equipCardContent}>
+                        <Pressable
+                          style={styles.equipCardContent}
+                          onPress={() => toggleEquip(item)}>
                           <Text style={styles.equipType}>{item.equipment_type}</Text>
                           {item.model_number ? (
                             <Text style={styles.equipSubText}>Model : {item.model_number}</Text>
@@ -365,7 +418,7 @@ const DuplicateWoCreationModal = ({
                           {item.serial_number ? (
                             <Text style={styles.equipSubText}>Serial : {item.serial_number}</Text>
                           ) : null}
-                        </View>
+                        </Pressable>
                       </View>
                     );
                   })}
