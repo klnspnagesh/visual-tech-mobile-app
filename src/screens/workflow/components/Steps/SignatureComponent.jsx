@@ -119,8 +119,10 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
         navigation={navigation}
         item={item}
         sono={sono}
+        assignmentId={assignmentId}
         completeStepLevel={completeStepLevel}
         isCompleteFormComponent={false}
+        onValidationError={(message) => setErrorModal({ visible: true, message })}
       />
 </>}
       <RenderNoteComponent

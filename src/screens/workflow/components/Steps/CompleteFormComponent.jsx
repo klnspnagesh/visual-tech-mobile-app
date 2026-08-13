@@ -148,6 +148,7 @@ const CompleteFormComponent = ({ item, route, sono,
                 interfacenumber={route?.params?.interfacenumber}
                 navigation={navigation}
                 assignmentId={assignmentId}
+                onValidationError={(message) => setErrorModal({ visible: true, message })}
             />
 
 </>}

@@ -14,7 +14,7 @@ import {
 } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
 import {SubNavigation} from '../../../navigation/SubNavigation';
-import {ADD_WORKFLOW_PAGE, ADDEQUIPMENT, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
+import {ADD_WORKFLOW_PAGE, ADDEQUIPMENT, CREATE_WARRANTY, CREATEEQUIPMENT, notesTagsTypes, Varaitions} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {fetchEquipmentDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
@@ -807,6 +807,14 @@ const RenderCustomerEquipment = () => {
         </View>
       )}
 
+      {(pageName === CREATE_WARRANTY) && (
+        <View>
+          <Text style={styles.descTextView(fontSize)}>
+            Select a piece of equipment.
+          </Text>
+        </View>
+      )}
+
       {route?.params.creation_type === 'Duplicate' && (
         <View> 
           <Text style={styles.descTextView(fontSize)}>
@@ -817,7 +825,7 @@ const RenderCustomerEquipment = () => {
       
 
       <View style={styles.currentCustomerView(orientation)}>
-       {pageName !== ADD_WORKFLOW_PAGE && (
+       {![ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName) && (
         <View style={styles.currentEqptStyle(orientation, height, currentCount)}>
           {RenderCurrentEquipment()}
         </View>

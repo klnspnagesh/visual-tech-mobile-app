@@ -16,7 +16,6 @@ import {
   ENTERPASSCODE,
   LABORTIMESHEET,
   RESET_PASSWORD,
-  STATUS_MAP,
   TOP_TABS_NAVIGATION,
   notesTagsTypes,
   settingsTechName,
@@ -298,7 +297,7 @@ handleIsFromPinManager(true)
         screen: Strings.WORKFLOW,
         assignmentId: navWoData?.assignmentId,
       });
-      useWorkflowUIStore.getState().setPendingStatusTrigger(STATUS_MAP.Lunch);
+      useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
     } catch (err) {
       console.error('Error navigating to workflow for lunch:', err);
     }
@@ -392,7 +391,7 @@ handleIsFromPinManager(true)
                         <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
                       )}
                     </View>
-                    {clockText === 'Clock Out' && (
+                    {clockText === 'Clock Out' && activeWo?.clock_In_start_time && (
                       <Text style={styles.clockInPillTimeText(fontSize)}>
                         {formatTimeHHMM(activeWo?.clock_In_start_time)}
                       </Text>

@@ -201,36 +201,31 @@ const PartsCatalogCard = ({
           )}
  
             {/* </View> */}
-          <View style={{ height: 40, marginTop: 2 }}>
+          <View style={{ height: 40,marginTop: 2 }}>
+            <View style={styles.stockContainer}>
+              <Text style={styles.stock}>
+                {stock} in Stock
+              </Text>
+            </View>
             {readOnly ? (
-              <View style={styles.readOnlyQtyRow}>
-                <Text style={styles.readOnlyQtyLabel}>Qty</Text>
-                <View style={styles.readOnlyQtyBadge}>
-                  <Text style={styles.readOnlyQtyText}>{value}</Text>
-                </View>
+              <View style={[styles.floatingContainer, styles.qtyBadge]}>
+                <Text style={styles.qtyText}>{value}</Text>
               </View>
             ) : (
-              <>
-                <View style={styles.stockContainer}>
-                  <Text style={styles.stock}>
-                    {stock} in Stock
-                  </Text>
-                </View>
-                <View style={styles.floatingContainer}>
-                  <CartItemCounter
-                    handleAddPress={handleAddPressGuarded}
-                    handleDecrement={handleDecrement}
-                    onDeletePress={onDeletePress}
-                    handleIncrement={handleIncrementGuarded}
-                    handleManualChange={handleManualChangeGuarded}
-                    item={product}
-                    value={value}
-                    disable={isCostMethod}
-                    editingPartNumber={editingPartNumber}
-                    setEditingPartNumber={setEditingPartNumber}
-                  />
-                </View>
-              </>
+              <View style={styles.floatingContainer}>
+                <CartItemCounter
+                  handleAddPress={handleAddPressGuarded}
+                  handleDecrement={handleDecrement}
+                  onDeletePress={onDeletePress}
+                  handleIncrement={handleIncrementGuarded}
+                  handleManualChange={handleManualChangeGuarded}
+                  item={product}
+                  value={value}
+                  disable={isCostMethod}
+                  editingPartNumber={editingPartNumber}
+                  setEditingPartNumber={setEditingPartNumber}
+                />
+              </View>
             )}
           </View>
         {isCostMethod && product?.data?.length === 0 ? (
@@ -395,5 +390,18 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: 13,
     color: Colors.black3,
+  },
+  qtyBadge: {
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: Colors.white,
+  },
+  qtyText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+    fontSize: isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
 });

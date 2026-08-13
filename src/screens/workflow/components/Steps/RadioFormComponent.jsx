@@ -290,12 +290,22 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       isAddOrRemoveText: item.automation_work_flow_ids?.length > 0,
     });
 
-    const choiceStepItem = await handleRadioYesNoButtonPress(choiceId, uuidNo, false);
-    const updateReqStatus = await updateReqStatusForYesOrNo(choiceStepItem);
+    try {
+      const choiceStepItem = await handleRadioYesNoButtonPress(choiceId, uuidNo, false);
+      const updateReqStatus = await updateReqStatusForYesOrNo(choiceStepItem);
 
-    if (updateReqStatus?.workflow_response?.length > 0) {
-      useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
-    }
+      // Handle error response from API
+      if (updateReqStatus?.success === false) {
+        useWorkflowUIStore.getState().updateRadioModal({
+          isOpen: false,
+          isLoading: false
+        });
+        return;
+      }
+
+      if (updateReqStatus?.workflow_response?.length > 0) {
+        useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
+      }
 
 
     let matchedChoice = null;
@@ -403,6 +413,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
           image_required: item?.image_required || (matchedChoice.image_required ?? item?.image_required),
           note_required: item?.note_required || (matchedChoice.note_required ?? item?.note_required),
         }),
+      });
+    }
+    } catch (error) {
+      console.error('❌ Error in handleOnlineConfirmation:', error);
+      useWorkflowUIStore.getState().updateRadioModal({
+        isOpen: false,
+        isLoading: false
       });
     }
   };

@@ -292,6 +292,7 @@ const AddMemoryBoardNote = ({
                     value={description}
                     onChangeText={handleChange}
                     placeholder="Please enter description"
+                    placeholderTextColor={Colors.gray3}
                     style={styles.input}
                   />
                   <Text style={styles.remaining}>

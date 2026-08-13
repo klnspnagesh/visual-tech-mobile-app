@@ -7,7 +7,9 @@ import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
+import AddWarrantyIcon from '../../../../assets/Images/Shieldadd.svg';
 import { ContentTypes } from '../../../../utils/constants';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepNameIconsHeader = ({
   item,
@@ -19,12 +21,16 @@ const StepNameIconsHeader = ({
   onOpenAttachPicker,
   onSendRequest,
   onCollectPayment,
+  onAddWarranty,
 }) => {
   const statusData = useLabourStore((state) => state.statusData);
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
+  const isAddWarranty = item?.type === ContentTypes.ADDWARRENTY;
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
 
+ 
+      
       <View style={styles.stepIcon} testID={item?.type} accessible={true} accessibilityLabel={item?.type}>
         <IconComponent width={iconSize} height={iconSize} />
       </View>
@@ -32,7 +38,7 @@ const StepNameIconsHeader = ({
       <View style={{ flex: 1, justifyContent:"center"}}>
         <RenderStepNameView item={item} />
       </View>
-      <View style={[styles.stepRightSideIcons, isCollectPayment && styles.stepRightSideIconsWide]}>
+      <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
         {isCollectPayment && statusData?.complete_status !== 1 && (
           <>
             <Pressable onPress={onSendRequest} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="send-payment-request" style={styles.paymentIcon}>
@@ -42,6 +48,17 @@ const StepNameIconsHeader = ({
               <CollectIcon width={24} height={24} />
             </Pressable>
           </>
+        )}
+        {isAddWarranty && (
+          <Pressable
+            onPress={onAddWarranty}
+            testID={workflows_test_ids.workflow_add_warranty}
+            accessible={true}
+            accessibilityLabel="Add Warranty"
+            style={styles.paymentIcon}
+          >
+            <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
+          </Pressable>
         )}
         {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
           <>
