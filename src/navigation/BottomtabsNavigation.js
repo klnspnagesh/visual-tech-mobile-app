@@ -178,7 +178,7 @@ useEffect(() => {
         assignmentid: 0,
       });
     } catch (_) {}
-  }, 5000);
+  }, 30000);
 
 
 

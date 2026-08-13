@@ -23,6 +23,7 @@ export const ACCEPT = 'application/json';
 export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
+export const CREATE_WARRANTY = 'CreateWarranty';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
@@ -293,6 +294,7 @@ export const ContentTypes = {
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
+  ADDWARRENTY:'Add Warranty'
 };
 
 export const DocumentPickerTabs = {
@@ -371,6 +373,8 @@ export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';
 export const CREATEEQUIPMENT = 'CreateEquipment';
+export const CREATEWARRANTY = 'CreateWarranty';
+export const WARRANTYINFO = 'WarrantyInfo';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';

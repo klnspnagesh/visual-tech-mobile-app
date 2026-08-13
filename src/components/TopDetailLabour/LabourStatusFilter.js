@@ -30,7 +30,7 @@ import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/Work
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
-import { getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { areAllRequiredWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -181,7 +181,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' ) {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -231,8 +231,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         // const msg = (wfEntries?.length || 0) > 0
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
-        const isWfExists = (wfEntries?.length || 0) > 0;
-        if(!isWfExists) {
+        const firstIncompleteWorkflow = wfEntries?.find(wf => !wf.workflow_complete);
+        if (!firstIncompleteWorkflow) {
           const timeData = await doStatusChange({
               workorder_id: sono,
               laborstatus: apiStatus,
@@ -247,10 +247,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           );
         setLabourStatus({ currentLabourStatus: uiStatus || '' });
         } else {
-          const firstWorkflowId = wfEntries[0]?.work_order_workflow_id;
           onGoToWorkflow?.();
           await handleTimerClickEvent({
-            workflowId: firstWorkflowId,
+            workflowId: firstIncompleteWorkflow?.work_order_workflow_id,
             sono: sono,
             assignmentId: assignmentid,
             is_manual: false,
@@ -262,15 +261,16 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
-        const workflowsById = useWorkflowDataStore.getState().workflows;
         const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-        const wfEntriesDone = Object.values(workflowsById);
-        const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
-        const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
         !isLunchTask && onGoToWorkflow?.();
         const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+        if (!areAllWfComplete) {
+          useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+          return;
+        }
 
-        if (areAllWfComplete || isLunchTask) {
+
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
@@ -333,20 +333,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           }
 
           return timeData;
-        }
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-        return;
+
       }
 
       if (uiStatus === 'Departure') {
-        const workflowsById = useWorkflowDataStore.getState().workflows;
-        const wfEntriesDone = Object.values(workflowsById);
-        const requiredWfEntries = wfEntriesDone.filter(
-          wf => wf.workflow_required,
-        );
-        const areAllWfComplete =
-          requiredWfEntries.length === 0 ||
-          requiredWfEntries.every(wf => wf.workflow_complete);
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
         onGoToWorkflow?.();
         useWorkflowUIStore.getState().setPendingStatusTrigger(
           areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,
@@ -363,6 +354,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+        if (!areAllWfComplete) {
+          onGoToWorkflow?.();
+          useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+          return;
+        }
         const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
         const result = await doStatusChange({
           workorder_id: Number(sono),
@@ -375,6 +372,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           uuid: await generateUUID(),
           assignmentid,
         }, { setAssign: true });
+        setLabourStatus({ currentLabourStatus: normalized });
+
         return result;
       }
 

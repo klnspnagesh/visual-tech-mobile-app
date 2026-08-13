@@ -1063,7 +1063,7 @@ export async function fetchDetails(
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
       assignStatus: assignmentStatus ||'',
-      status: isTaskLunch ? assignmentStatus : getStatusDataObj?.status || '',
+      status: isTaskLunch ? assignmentStatus : (getStatusDataObj?.status || woDetailsObj?.status) || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
