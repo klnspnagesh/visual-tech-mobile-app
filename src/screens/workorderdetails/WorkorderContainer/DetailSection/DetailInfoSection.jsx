@@ -51,6 +51,7 @@ import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../..
 import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -167,40 +168,71 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     return map;
   }, [showHideFields]);
 
-    
+  // Generic master_field-keyed role-permission lookup, ANDed onto the existing
+  // non-role showHideFields visibility above (same pattern as EquipmentInfo.js).
+  const canViewWoAddressField = getRolePermission('workOrders.details.fields.address');
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALWOMASTERFIELDS.WORKORDERNAME]: getRolePermission('workOrders.details.fields.name.view'),
+    [ORIGINALWOMASTERFIELDS.WOREASON]: getRolePermission('workOrders.details.fields.reason.view'),
+    [ORIGINALWOMASTERFIELDS.WODESCRIPTION]: getRolePermission('workOrders.details.fields.description.view'),
+    [ORIGINALWOMASTERFIELDS.WOTYPE]: getRolePermission('workOrders.details.fields.work_order_type.view'),
+    [ORIGINALWOMASTERFIELDS.CALLTYPECODE]: getRolePermission('workOrders.details.fields.call_type_code.view'),
+    [ORIGINALWOMASTERFIELDS.WODATE]: getRolePermission('workOrders.details.fields.work_order_date.view'),
+    [ORIGINALWOMASTERFIELDS.WOTECHNICIAN]: getRolePermission('workOrders.details.fields.technician_code.view'),
+    [ORIGINALWOMASTERFIELDS.WOCOMMENT]: getRolePermission('workOrders.details.fields.work_comment.view'),
+    [ORIGINALWOMASTERFIELDS.BILLCOMMENT]: getRolePermission('workOrders.details.fields.bill_comment.view'),
+    [ORIGINALWOMASTERFIELDS.CUSTOMERNAME]: getRolePermission('workOrders.details.fields.customer_name.view'),
+  };
+  const isFieldRoleVisible = fieldName => fieldViewPermissionsByMasterField[fieldName] ?? true;
+
+  const canViewCustomerEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
+  const canViewCustomerTelephone = getRolePermission('workOrders.details.fields.telephone.view') ?? true;
+
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!customerData?.name;
   const isWoNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WORKORDERNAME] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
     !!woDetails?.name;
   const isAddressVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.ADDRESS] &&
+    (canViewWoAddressField === true || canViewWoAddressField === 'readOnly') &&
     !!woDetails?.woAdress;
   const isReasonVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WOREASON] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
     !!woDetails?.reason?.length;
   const isDescriptionVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WODESCRIPTION] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!woDetails?.description?.length;
   const shouldShowWorkOrderType =
     visibleFields[ORIGINALWOMASTERFIELDS.WOTYPE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
     !!woDetails?.work_order_type;
   const shouldShowCallType =
     visibleFields[ORIGINALWOMASTERFIELDS.CALLTYPECODE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
     !!woDetails?.call_type_code;
   const isScheduledVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WODATE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
     !!scheduledDate;
   const isScheduledTimeVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WOTIME] &&
     !!scheduledTime;
   const isTechnicianVisible = visibleFields[
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN
-  ];
+  ] && isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOTECHNICIAN);
   const isWoCommentVisible = visibleFields[
-    ORIGINALWOMASTERFIELDS.WOCOMMENT] && !!woDetails?.work_comment;
-  const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] && !!woDetails?.bill_comment;
+    ORIGINALWOMASTERFIELDS.WOCOMMENT] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
+    !!woDetails?.work_comment;
+  const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.BILLCOMMENT) &&
+    !!woDetails?.bill_comment;
 
 
 
@@ -594,6 +626,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </Pressable>
 
                     {subscribedPackages?.hasCommunications &&
+                      canViewCustomerTelephone &&
                       customerData?.phone && (
                         <View>
                           <Pressable
@@ -683,7 +716,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </View>
                   </View>
                 )}
-                {customerData?.phone && (
+                {canViewCustomerTelephone && customerData?.phone && (
                   <View  style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.phone
@@ -697,7 +730,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </View>
                 )}
 
-                {customerData?.email && (
+                {canViewCustomerEmailPhone && customerData?.email && (
                   <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.email ?? ''}

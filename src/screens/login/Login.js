@@ -287,8 +287,7 @@ const Login = ({ navigation }) => {
     const userId = responseData?.user_id;
     const sponsorId = responseData?.sponsor;
     const rolePerms = await fetchRolePermissionsAsync(userId);
-    console.log('rolePerms', rolePerms);
-    // setRolePermissions(rolePerms);
+    setRolePermissions(rolePerms);
   // 🔹 update context
   handleSetInitialLogin(true);
     const storageData = {

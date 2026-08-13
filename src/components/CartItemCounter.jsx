@@ -11,8 +11,12 @@ import Colors from '../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { scale } from '../utils/Responsive';
 import { cart_counter_test_ids } from '../utils/AutomationTestId';
+import { getRolePermission } from '../utils/rolePermissions';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description }) => {
+  const canAdd = getRolePermission('parts.cart.add');
+  const canEdit = getRolePermission('parts.cart.edit');
+  const canRemove = canEdit && getRolePermission('parts.cart.remove');
 
   if (isSerialPart) {
     return (
@@ -30,6 +34,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                 color={Colors.blue7}
                 uncheckedColor="#dcdcdc"
                 status={serialItem.matched ? 'checked' : 'unchecked'}
+                disabled={!canEdit}
                 onPress={() => onSerialCheck?.(serialItem, partNumber, costMethod, description)}
               />
             </View>
@@ -44,30 +49,34 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
       <View style={[styles.floatingContainer, floatingStyle]}>
 
           {value === 0 && editingPartNumber !== item.part_number ? (
-            <Pressable
-              testID={cart_counter_test_ids.add(item.part_number)}
-              accessible={true}
-              accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
-              disabled={disable}
-              onPress={() => handleAddPress(item)}
-              style={styles.animatedWrapper}>
-              <Icon name="add" size={24} color={Colors.white} />
-            </Pressable>
+            canAdd && (
+              <Pressable
+                testID={cart_counter_test_ids.add(item.part_number)}
+                accessible={true}
+                accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
+                disabled={disable}
+                onPress={() => handleAddPress(item)}
+                style={styles.animatedWrapper}>
+                <Icon name="add" size={24} color={Colors.white} />
+              </Pressable>
+            )
           ) : vertical ? (
             <View style={styles.verticalLayout}>
-              <View style={styles.deleteContainerVertical}>
-                <Pressable
-                  testID={cart_counter_test_ids.delete(item.part_number)}
-                  accessible={true}
-                  accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
-                  onPress={() => onDeletePress(item)}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                >
-                  <Icon name="trash-outline" size={20} color={Colors.black} />
-                </Pressable>
-              </View>
-              <View style={[styles.qtyInner, disable && styles.qtyInnerCompact]}>
-                {!disable && (
+              {canRemove && (
+                <View style={styles.deleteContainerVertical}>
+                  <Pressable
+                    testID={cart_counter_test_ids.delete(item.part_number)}
+                    accessible={true}
+                    accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
+                    onPress={() => onDeletePress(item)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  >
+                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                  </Pressable>
+                </View>
+              )}
+              <View style={[styles.qtyInner, (disable || !canEdit) && styles.qtyInnerCompact]}>
+                {!disable && canEdit && (
                   <Pressable
                     testID={cart_counter_test_ids.decrement(item.part_number)}
                     accessible={true}
@@ -89,7 +98,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   keyboardType="number-pad"
                   maxLength={4}
                   returnKeyType="done"
-                  editable={!disable}
+                  editable={!disable && canEdit}
                   onFocus={() => setEditingPartNumber(item.part_number)}
                   onBlur={() => {
                     setEditingPartNumber(null);
@@ -98,7 +107,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     }
                   }}
                 />
-                {!disable && (
+                {!disable && canEdit && (
                   <Pressable
                     testID={cart_counter_test_ids.increment(item.part_number)}
                     accessible={true}
@@ -114,21 +123,23 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
             </View>
           ) : (
             <View style={{flexDirection:'row'}}>
-              <View style={styles.deleteContainer}>
-                <Pressable
-                  testID={cart_counter_test_ids.delete(item.part_number)}
-                  accessible={true}
-                  accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
-                  onPress={() => onDeletePress(item)}
-                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
-                >
-                  <Icon name="trash-outline" size={20} color={Colors.black} />
-                </Pressable>
-              </View>
+              {canRemove && (
+                <View style={styles.deleteContainer}>
+                  <Pressable
+                    testID={cart_counter_test_ids.delete(item.part_number)}
+                    accessible={true}
+                    accessibilityLabel={cart_counter_test_ids.delete(item.part_number)}
+                    onPress={() => onDeletePress(item)}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
+                  >
+                    <Icon name="trash-outline" size={20} color={Colors.black} />
+                  </Pressable>
+                </View>
+              )}
               <View
-                style={[styles.qtyInner, disable && styles.qtyInnerCompact]}
+                style={[styles.qtyInner, (disable || !canEdit) && styles.qtyInnerCompact]}
               >
-                {!disable && (
+                {!disable && canEdit && (
                 <Pressable
                   testID={cart_counter_test_ids.decrement(item.part_number)}
                   accessible={true}
@@ -150,7 +161,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                   keyboardType="number-pad"
                   maxLength={4}
                   returnKeyType='done'
-                  editable={!disable}
+                  editable={!disable && canEdit}
                   onFocus={() => setEditingPartNumber(item.part_number)}
                   onBlur={() => {
                     setEditingPartNumber(null);
@@ -159,7 +170,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
                     }
                   }}
                 />
-                {!disable && (
+                {!disable && canEdit && (
                 <Pressable
                   testID={cart_counter_test_ids.increment(item.part_number)}
                   accessible={true}

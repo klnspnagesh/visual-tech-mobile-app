@@ -9,9 +9,12 @@ import Colors from "../../../../utils/Colors";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
+import { getRolePermission } from "../../../../utils/rolePermissions";
 
 const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPicker }) => {
     const { iconSize } = useFontSize();
+    const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
+    const canCreateWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.create');
 
     // Fallback to old behaviour for step components not yet updated
     const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
@@ -33,6 +36,7 @@ const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPick
     const iconSizeValue = increaseIconSize(24, iconSize);
 
     const handleAttachments = useCallback(async () => {
+        if (hasAttachments ? !canViewWorkflowAttachments : !canCreateWorkflowAttachments) return;
         await gateStepAction({
             specificStep: item,
             sono,
@@ -45,7 +49,7 @@ const RenderAttachmentIconButton = ({ item, sono, assignmentId, onOpenAttachPick
                 }
             },
         });
-    }, [onOpenAttachPicker, item.workorder_step_id, openAttachNoteModal, item, sono, assignmentId]);
+    }, [onOpenAttachPicker, item.workorder_step_id, openAttachNoteModal, item, sono, assignmentId, hasAttachments, canViewWorkflowAttachments, canCreateWorkflowAttachments]);
 
     return (
         <View style={styles.atachmentContainer(hasAttachments)}>

@@ -1,4 +1,4 @@
-import { useAuthStore } from '../store/globalStore';
+import { useRolePermissionsStore } from '../store/globalStore';
 
 /**
  * Retrieves a role permission value by dot-notation key.
@@ -12,7 +12,7 @@ import { useAuthStore } from '../store/globalStore';
  * @returns {*} The value at the given path, or undefined if the path does not exist.
  */
 export const getRolePermission = (key) => {
-  const permissions = useAuthStore.getState().rolePermissions;
+  const permissions = useRolePermissionsStore.getState().rolePermissions;
   if (!key || !permissions) return undefined;
 
   const result = key.split('.').reduce((node, segment) => {
