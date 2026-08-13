@@ -166,12 +166,13 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                   )}
 
                   <View>
-                    <View style={styles.remainSteps}>
+                    <View style={styles.concelModal}>
                       {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
                         <Pressable
                           testID={workflow_modal_test_ids.workflow_required_steps_all_view}
                           accessible={true}
                           accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_view}
+                          style={styles.viewWorkflowsButtonFlex}
                           onPress={() => {
                             viewRemaingOpenStepsFun(false, 0, wflows);
                             onClose(assignmentId);
@@ -188,7 +189,7 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
 
                   <View>
                     <View style={styles.concelModal}>
-                      <Pressable
+                      <Pressable style={styles.cancelButtonFlex}
                         testID={workflow_modal_test_ids.workflow_required_steps_all_cancel}
                         accessible={true}
                         accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_cancel}
@@ -203,11 +204,12 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                           />
                         </View>
                       </Pressable>
-                      {requiredCount === 0 ? (
+                      {requiredCount === 0 && (
                         <Pressable
                           testID={workflow_modal_test_ids.workflow_required_steps_all_confirm}
                           accessible={true}
                           accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_confirm}
+                          style={styles.buttonFlex}
                           onPress={forciblyCompletesLocalAll}>
                           <View style={styles.confirmNoBlur}>
                             <Text style={styles.cancelTxt(fontSize)}>
@@ -221,10 +223,6 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                             />
                           </View>
                         </Pressable>
-                      ) : (
-                        <View>
-                       
-                        </View>
                       )}
                     </View>
                   </View>
@@ -249,8 +247,9 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
   confirmNoBlur: {
-    height: 30,
-    width: (WINDOWWIDTH * 44) / 100,
+    minHeight: 30,
+    paddingVertical: 5,
+    // paddingHorizontal: 4,
     borderWidth: 1,
     borderRadius: 6,
     borderColor: Colors.gray4,
@@ -260,6 +259,18 @@ const styles = StyleSheet.create({
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
+  },
+  buttonFlex: {
+    flex: 1,
+    marginHorizontal: 4,
+  },
+  cancelButtonFlex: {
+    flex: 0.6,
+    // marginHorizontal: 4,
+  },
+  viewWorkflowsButtonFlex: {
+    flex: 0.5,
+    marginHorizontal: 4,
   },
   confirmIconStyles: {left: 5, marginTop: 2},
   confirmText: fontSize => ({
@@ -296,16 +307,15 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
   }),
   cancelModalSub: {
-    height: 30,
-    width: (WINDOWWIDTH * 44) / 100,
+    minHeight: 30,
+    paddingVertical: 5,
+     paddingHorizontal: 4,
     borderWidth: 1,
     borderColor: Colors.gray4,
-    borderWidth: 1,
     borderBottomWidth: 3,
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
@@ -313,6 +323,8 @@ const styles = StyleSheet.create({
   concelModal: {
     flexDirection: FlexProps.DIRECTIONROW,
     justifyContent: JustifyContentProps.CONTENTCENTER,
+    alignItems: alignProps.ITEMSCENTER,
+    paddingHorizontal: 10,
   },
   remainStepsTxt: fontSize => ({
     textAlign: alignProps.ITEMSCENTER,
@@ -327,8 +339,9 @@ const styles = StyleSheet.create({
     color: Colors.G979797,
   }),
   remainStepsSub: {
-    height: 30,
-    width: (WINDOWWIDTH * 62) / 100,
+    minHeight: 30,
+    paddingVertical: 5,
+    paddingHorizontal: 4,
     borderWidth: 1,
     borderColor: Colors.gray4,
     borderBottomWidth: 3,
@@ -336,15 +349,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderRadius: 6,
     flexDirection: FlexProps.DIRECTIONROW,
-    marginRight: 10,
     justifyContent: JustifyContentProps.CONTENTCENTER,
     alignItems: alignProps.ITEMSCENTER,
     // backgroundColor: Colors.E9EBEC,
-  },
-  remainSteps: {
-    flexDirection: FlexProps.DIRECTIONROW,
-    justifyContent: JustifyContentProps.CONTENTCENTER,
-
   },
   titleOfModal: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
