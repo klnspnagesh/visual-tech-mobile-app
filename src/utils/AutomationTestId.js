@@ -123,7 +123,8 @@ export const reusable_component_test_ids = {
   use_password_login_1: 'use_password_login_1',
   use_password_login_2: 'use_password_login_2',
   custom_input: 'custom_text_input',
-  bottomtab_media_center:'bottomtab_media_center'
+  bottomtab_media_center:'bottomtab_media_center',
+   custom_dropdown_refresh: (label) => `custom_dropdown_refresh_${String(label).replace(/\s+/g, '_').toLowerCase()}`,
 }
  
 export const workflows_test_ids = {
@@ -163,7 +164,8 @@ export const workflows_test_ids = {
   workflow_ison_workorder_cancel:'workflow_ison_workorder_cancel',
   signature_for_the_step: 'signature_for_the_step',
   checkbox_complete: 'checkbox_complete',
-  checkbox_incomplete: 'checkbox_incomplete'
+  checkbox_incomplete: 'checkbox_incomplete',
+  workflow_add_warranty: 'workflow_add_warranty',
 };
  
 export const login_test_ids = {

@@ -76,6 +76,15 @@ export const getWoWorkFlow = async sono => {
   }
 };
 
+export const areAllRequiredWorkflowsComplete = async sono => {
+  const wfEntries = (await getWoWorkFlow(sono)) || [];
+  const requiredEntries = wfEntries.filter(wf => {
+    const attr = safeParse(wf.attribute, [{}])?.[0] || {};
+    return attr.workflow_required === true;
+  });
+  return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
+};
+
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];

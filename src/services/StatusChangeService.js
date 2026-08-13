@@ -10,7 +10,6 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
-
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
@@ -311,35 +310,43 @@ export const updateStatusForWorkOrderAndAssignment = (
   workOrderId, woStatus, assignStatus, assignmentId
 ) => {
   const updateWorkOrderField = useWorkOrderListStore.getState().updateWorkOrderField;
-  
+
+  if (woStatus == null && assignStatus == null) {
+    return Promise.resolve(true);
+  }
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
-      tx.executeSql(
-        `UPDATE work_order 
-         SET status = ? 
-         WHERE work_order_id = ?`,
-        [woStatus, Number(workOrderId)],
-        () => {
-          updateWorkOrderField(assignmentId, 'status', woStatus);
-        },
-        (error) => {
-          console.error('Work order update failed:', error);
-          return false;
-        }
-      );
-      tx.executeSql(
-        `UPDATE assignment
-         SET status = ?
-         WHERE work_order_id = ? AND assignment_id = ?`,
-        [assignStatus, Number(workOrderId), Number(assignmentId)],
-        () => {
-          updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
-        },
-        (error) => {
-          console.error('Assignment update failed:', error);
-          return false;
-        }
-      );
+      if (woStatus != null) {
+        tx.executeSql(
+          `UPDATE work_order
+           SET status = ?
+           WHERE work_order_id = ?`,
+          [woStatus, Number(workOrderId)],
+          () => {
+            updateWorkOrderField(assignmentId, 'status', woStatus);
+          },
+          (error) => {
+            console.error('Work order update failed:', error);
+            return false;
+          }
+        );
+      }
+      if (assignStatus != null) {
+        tx.executeSql(
+          `UPDATE assignment
+           SET status = ?
+           WHERE work_order_id = ? AND assignment_id = ?`,
+          [assignStatus, Number(workOrderId), Number(assignmentId)],
+          () => {
+            updateWorkOrderField(assignmentId, 'assignStatus', assignStatus);
+          },
+          (error) => {
+            console.error('Assignment update failed:', error);
+            return false;
+          }
+        );
+      }
     },
     (error) => {
       reject(error);
@@ -398,6 +405,33 @@ export const fetchIsManualFromLabourDb = async (sono, assignmentId) => {
       );
     });
   });
+};
+
+export const getActivityLineStatus = async (workOrderId, assignmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction((tx) => {
+      tx.executeSql(
+        `SELECT status
+         FROM activity_line
+         WHERE work_order_id = ? AND assignment_id = ?
+         ORDER BY workflow_activity_id DESC
+         LIMIT 1`,
+        [workOrderId, assignmentId],
+        (_, results) => {
+          const activityRow = results.rows.length > 0 ? results.rows.item(0) : null;
+          resolve(activityRow?.status ?? null);
+        },
+        (_, error) => {
+          reject(error);
+        }
+      );
+    });
+  });
+};
+
+export const checkIfAssignmentDeparted = async (workOrderId, assignmentId) => {
+  const status = await getActivityLineStatus(workOrderId, assignmentId);
+  return status === 'Departed';
 };
 
 
