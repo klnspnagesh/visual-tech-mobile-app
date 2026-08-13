@@ -238,9 +238,9 @@ const WarrantyInfo = ({ route, navigation }) => {
           )}
         </View>
 
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <ClaimResultCard result={claimResult} />
-        </View>
+        </View> */}
       </KeyboardAwareScrollView>
     </View>
   );

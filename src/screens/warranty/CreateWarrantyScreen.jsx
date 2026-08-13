@@ -83,7 +83,13 @@ export const CUSTOMER_FIELDS = [
   },
 ];
 
-export const INFO_FIELDS = [
+export const WARRANTY_TYPES = {
+  WELBILT: 'welbilt',
+  HOSHIZAKI: 'hoshizaki',
+  GLOBAL: 'global',
+};
+
+const WELBILT_INFO_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number', required: true },
   { key: 'modelNumber', label: 'Model Number', required: true },
   { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
@@ -103,6 +109,35 @@ export const INFO_FIELDS = [
      { key: 'referenceInformation', label: 'Reference Information', required: true },
       { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
 ];
+
+// TODO: fill in Hoshizaki-specific fields
+const HOSHIZAKI_INFO_FIELDS = [
+  { key: 'serialNumber', label: 'Serial Number', required: true },
+  { key: 'modelNumber', label: 'Model Number', required: true },
+  { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
+  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'Remedy', label: 'Remedy', required: true },
+   { key: 'Problem', label: 'Problem', required: true },
+   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+];
+
+// TODO: fill in Global Warranty-specific fields
+const GLOBAL_INFO_FIELDS = [
+];
+
+export const getInfoFields = warrantyName => {
+  switch (String(warrantyName || '').trim().toLowerCase()) {
+    case WARRANTY_TYPES.HOSHIZAKI:
+      return HOSHIZAKI_INFO_FIELDS;
+    case WARRANTY_TYPES.GLOBAL:
+      return GLOBAL_INFO_FIELDS;
+    case WARRANTY_TYPES.WELBILT:
+    default:
+      return WELBILT_INFO_FIELDS;
+  }
+};
 
 export const CONTACT_FIELDS = [
   { key: 'contactName', label: 'Contact Name', editable: false },
@@ -158,6 +193,10 @@ export const ClaimResultCard = ({ result }) => {
 
 const CreateWarrantyScreen = ({ route, navigation }) => {
   const { sono, assignmentId, warrantyName } = route?.params ?? {};
+  // TEMP: forcing Hoshizaki to preview its field set — revert to warrantyNameParam when done testing.
+  // const warrantyName = WARRANTY_TYPES.HOSHIZAKI;
+
+  const infoFields = React.useMemo(() => getInfoFields(warrantyName), [warrantyName]);
 
   const assignments = useWorkOrderListStore(state => state.assignments);
   const contactsById = useWorkOrderListStore(state => state.contactsById);
@@ -314,7 +353,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     CUSTOMER_FIELDS.forEach(field => {
       if (field.required && !formValues[field.key]) missing.push(field.label);
     });
-    INFO_FIELDS.forEach(field => {
+    infoFields.forEach(field => {
       if (field.required && !formValues[field.key]) missing.push(field.label);
     });
     return missing;
@@ -553,7 +592,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             expanded={infoExpanded}
             onToggle={() => setInfoExpanded(v => !v)}
           />
-          {infoExpanded && INFO_FIELDS.map(field =>
+          {infoExpanded && infoFields.map(field =>
             field.type === 'dropdown' ? (
               <CustomSearchDropdown
                 key={field.key}
