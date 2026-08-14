@@ -10,6 +10,8 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
+    const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+    const payload = { ...inpObj, technician_code };
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
@@ -19,7 +21,7 @@ export const statusChangeApi = async inpObj => {
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-        body: JSON.stringify(inpObj),
+        body: JSON.stringify(payload),
       },
     );
 
