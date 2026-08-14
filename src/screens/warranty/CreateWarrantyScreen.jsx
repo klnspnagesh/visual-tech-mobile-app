@@ -7,7 +7,6 @@ import {
   Platform,
   Animated,
   Alert,
-  ActivityIndicator,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
@@ -16,7 +15,6 @@ import ArrowIcon from '../../assets/Images/arrow.svg';
 import PersonsIcon from '../../assets/Images/Persons.svg';
 import EquipmentIcon from '../../assets/Images/equipment.svg';
 import EqptInfoIcon from '../../assets/Images/EqptInfo.svg';
-import LocationIcon from '../../assets/Images/location.svg';
 import CalendarIcon from '../../assets/Images/calendarFilled.svg';
 import LockIcon from '../../assets/Images/lock_main.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
@@ -35,32 +33,12 @@ import PartsCatalogCard from '../Parts/PartsCatalogCard';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { ADDEQUIPMENT, CREATE_WARRANTY, WARRANTYINFO } from '../../utils/constants';
-
-const CHARGE_TYPE_OPTIONS = [
-  { id: '1', name: 'Labor' },
-  { id: '2', name: 'Parts' },
-  { id: '3', name: 'Labor & Parts' },
-];
-
-const CLAIM_TYPE_OPTIONS = [
-  'Campaign/Re-work',
-  'Extended Warranty',
-  'Field Test',
-  'Installation',
-  'Preventive Maintenance',
-  'Replacement Part',
-  'Special Services',
-  'Standard Warranty',
-  'Start Up',
-  'Goodwill',
-  'Other',
-].map((name, index) => ({ id: String(index + 1), name }));
-
-
-const YES_NO_OPTIONS = [
-  { id: '1', name: 'Yes' },
-  { id: '2', name: 'No' },
-];
+import {
+  CUSTOMER_FIELDS,
+  WARRANTY_TYPES,
+  getInfoFields,
+  CONTACT_FIELDS,
+} from './WarrantyFields';
 
 export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
   <Pressable
@@ -86,106 +64,7 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
   </Pressable>
 );
 
-export const CUSTOMER_FIELDS = [
-  { key: 'customerName', label: 'Customer Name', required: true, editable: false },
-  { key: 'customerPhone', label: 'Customer Phone', required: true, keyboardType: 'phone-pad', editable: false },
-  { key: 'customerEmail', label: 'Customer Email', keyboardType: 'email-address', editable: false },
-  {
-    key: 'address', label: 'Address', required: true, editable: false,
-    rightIconRequire: true, LogoComponent: () => <LocationIcon width={20} height={20} />,
-  },
-];
 
-export const WARRANTY_TYPES = {
-  WELBILT: 'welbilt',
-  HOSHIZAKI: 'hoshizaki',
-  GLOBAL: 'global',
-};
-
-const WELBILT_INFO_FIELDS = [
-  { key: 'serialNumber', label: 'Serial Number', required: true },
-  { key: 'modelNumber', label: 'Model Number', required: true },
-  { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
-  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
-  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'authorizationNumber', label: 'Authorization Number', required: true },
-  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'repairCompleted', label: 'Repair Completed', required: true },
-  { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'phoneNumber', label: 'Phone Number', required: true },
-  { key: 'email', label: 'Email', required: true },
-  { key: 'invoiceNumber', label: 'Invoice Number', required: true },
-  { key: 'storeNumber', label: 'Store Number', required: true },
-  { key: 'serviceCallCompleted', label: 'Option', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
-    { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
-     { key: 'referenceInformation', label: 'Reference Information', required: true },
-      { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
-];
-
-// TODO: fill in Hoshizaki-specific fields
-const HOSHIZAKI_INFO_FIELDS = [
-  { key: 'serialNumber', label: 'Serial Number', required: true },
-  { key: 'modelNumber', label: 'Model Number', required: true },
-  { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
-  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'Remedy', label: 'Remedy', required: true },
-   { key: 'Problem', label: 'Problem', required: true },
-   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
-];
-
-// TODO: fill in Global Warranty-specific fields
-const GLOBAL_INFO_FIELDS = [
-  { key: 'manufactureCode', label: 'Manufacture Code', required: true },
-  { key: 'serialNumber', label: 'Serial Number', required: true },
-  { key: 'modelNumber', label: 'Model Number', required: true },
-  { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
-
-  { key: 'ServiceAgentName', label: 'Service Agent Name', required: true },
-  { key: 'AccountNumber', label: 'Account Number', required: true },
-  { key: 'InvoiceNumber', label: 'Invoice Number', required: true },
-  { key: 'RequestedBy', label: 'Requested By', required: true },
-  { key: 'Complaint', label: 'Complaint', required: true },
-  { key: 'Correction', label: 'Complaint', required: true },
-];
-
-export const getInfoFields = warrantyName => {
-  switch (String(warrantyName || '').trim().toLowerCase()) {
-    case WARRANTY_TYPES.HOSHIZAKI:
-      return HOSHIZAKI_INFO_FIELDS;
-    case WARRANTY_TYPES.GLOBAL:
-      return GLOBAL_INFO_FIELDS;
-    case WARRANTY_TYPES.WELBILT:
-    default:
-      return WELBILT_INFO_FIELDS;
-  }
-};
-
-export const CONTACT_FIELDS = [
-  { key: 'contactName', label: 'Contact Name', editable: false },
-  { key: 'contactPhone', label: 'Contact Phone', keyboardType: 'phone-pad', editable: false },
-  { key: 'contactEmail', label: 'Contact Email', keyboardType: 'email-address', editable: false },
-];
-
-const formatResultLabel = key =>
-  String(key)
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/^./, c => c.toUpperCase());
-
-const getStatusColor = status => {
-  switch (String(status || '').toLowerCase()) {
-    case 'completed':
-    case 'success':
-      return Colors.green;
-    case 'failed':
-    case 'error':
-      return Colors.red;
-    default:
-      return Colors.gray6;
-  }
-};
 
 
 
@@ -357,17 +236,26 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     return missing;
   };
 
+  const buildClaimLines = () => registryParts.map(part => ({
+    type: 'part',
+    partNumber: part.part_number != null ? String(part.part_number) : '',
+    description: part.description || '',
+    qty: Number(part.line_item_count ?? 0),
+    requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
+  }));
+
   const buildWarrantyClaimPayload = () => {
     const ownerName = customerRaw.name || formValues.customerName || '';
     const [ownerFirstName, ...ownerLastNameParts] = ownerName.trim().split(/\s+/).filter(Boolean);
 
     return {
-      submit: false,
+      submit: formValues.submitToPortal === 'Yes',
       serialNumber: formValues.serialNumber || '',
       claimType: formValues.claimType || '',
       chargeType: formValues.chargeType || '',
       installDate: formValues.installDate || '',
       purchaseDate: formValues.purchaseDate || '',
+      authorizationNumber: formValues.authorizationNumber || '',
       owner: {
         company: '',
         firstName: ownerFirstName || '',
@@ -391,11 +279,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
         invoiceNumber: formValues.invoiceNumber || '',
         invoiceDate: formValues.invoiceDate || '',
         phone: formValues.phoneNumber || '',
+        storeNumber: formValues.storeNumber || '',
         email: formValues.email || '',
         referenceInformation: formValues.referenceInformation || '',
-        didYourCompanyComplete: formValues.serviceCallCompleted === 'Yes',
+        didYourCompanyComplete: formValues.serviceCallCompleted !== 'No',
       },
-      lines: [],
+      lines: buildClaimLines(),
     };
   };
 
@@ -407,30 +296,41 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       registryParts,
       partslogo,
       claimResult: result,
+      sono,
+      custNo: customerId,
+      customerName: formValues?.customerName,
+      interfacenumber,
+      assignmentId: route?.params?.assignmentId ?? 0,
+      customerDesc: workOrdersById[assignmentId]?.description,
+      WoData: workOrdersById[assignmentId],
     });
   };
+
+  const navigatedToWarrantyInfoRef = useRef(false);
 
   const handlePostClaims = async () => {
     if (submittingClaim) return;
 
     const missing = getMissingRequiredFields();
     if (missing.length > 0) {
-      console.log('handlePostClaims missing required fields:', missing);
       Alert.alert('Missing Required Fields', missing.join(', '));
       return;
     }
 
+    navigatedToWarrantyInfoRef.current = false;
     setSubmittingClaim(true);
     try {
       const payload = buildWarrantyClaimPayload();
-      console.log('handlePostClaims warrantyName:', warrantyName);
-      console.log('handlePostClaims payload:', payload);
-      const response = await createWarrantyClaim(payload, warrantyName);
-      console.log('handlePostClaims createWarrantyClaim response:', response);
-      navigateToWarrantyInfo(response);
+      const response = await createWarrantyClaim(payload, warrantyName, {
+        onSubmitted: pendingResult => {
+          navigatedToWarrantyInfoRef.current = true;
+          navigateToWarrantyInfo(pendingResult);
+        },
+      });
+      if (!navigatedToWarrantyInfoRef.current) {
+        navigateToWarrantyInfo(response);
+      }
     } catch (error) {
-      console.log('handlePostClaims error:', error?.message, error?.data);
-      Alert.alert('Error', error?.message || 'Failed to submit warranty claim.');
     } finally {
       setSubmittingClaim(false);
     }
@@ -692,11 +592,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             (pressed || submittingClaim) && styles.postClaimsButtonPressed,
           ]}
         >
-          {submittingClaim ? (
-            <ActivityIndicator color={Colors.white} />
-          ) : (
-            <Text style={styles.postClaimsButtonText}>POST/claims</Text>
-          )}
+          <Text style={styles.postClaimsButtonText}>POST/claims</Text>
         </Pressable>
       </Animated.View>
 
