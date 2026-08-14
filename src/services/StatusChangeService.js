@@ -75,6 +75,32 @@ export const getTimeSheetService = async (item) => {
   }
 };
 
+export const getLoggedInStatusForClockIn = async (techId) => {
+  try {
+    const request_body = {
+      TechnicianCode: techId
+    }
+    const response = await fetch(
+      Environment.middleWareUrl + `/PartsAndLabour/Technician/LoginStatus`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify(request_body)
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const createActivityLine = async (workOrderId, status, workOrderWorkflowId) => {
   try {
