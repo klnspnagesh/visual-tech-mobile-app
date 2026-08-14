@@ -14,7 +14,6 @@ import { cart_counter_test_ids } from '../utils/AutomationTestId';
 import { getRolePermission } from '../utils/rolePermissions';
 
 const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description }) => {
-  const canAdd = getRolePermission('parts.cart.add');
   const canEdit = getRolePermission('parts.cart.edit');
   const canRemove = canEdit && getRolePermission('parts.cart.remove');
 
@@ -49,17 +48,15 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
       <View style={[styles.floatingContainer, floatingStyle]}>
 
           {value === 0 && editingPartNumber !== item.part_number ? (
-            canAdd && (
-              <Pressable
-                testID={cart_counter_test_ids.add(item.part_number)}
-                accessible={true}
-                accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
-                disabled={disable}
-                onPress={() => handleAddPress(item)}
-                style={styles.animatedWrapper}>
-                <Icon name="add" size={24} color={Colors.white} />
-              </Pressable>
-            )
+            <Pressable
+              testID={cart_counter_test_ids.add(item.part_number)}
+              accessible={true}
+              accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
+              disabled={disable}
+              onPress={() => handleAddPress(item)}
+              style={styles.animatedWrapper}>
+              <Icon name="add" size={24} color={Colors.white} />
+            </Pressable>
           ) : vertical ? (
             <View style={styles.verticalLayout}>
               {canRemove && (

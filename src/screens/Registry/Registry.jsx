@@ -34,7 +34,7 @@ import { getRolePermission } from '../../utils/rolePermissions';
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
-  const canViewPartsList = getRolePermission('parts.list.view');
+  const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
@@ -384,7 +384,7 @@ useEffect(() => {
               {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
             </Pressable>
           )}
-          {canViewPartsList && (
+          {canAddToCart && (
             <Pressable
               testID={registry_test_ids.registry_add_parts}
               accessible={true}
