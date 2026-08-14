@@ -136,7 +136,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
 
       <StepInstruction item={item} />
 
-      <View>
+      {/* <View>
         <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>
           Content :
         </Text>
@@ -188,7 +188,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
             <Text style={warrantyCardStyles.remedyLabel}>Remedy: </Text>
            Door was looser than the left oven. All brackets were the same and the adjustment screws were at the same tightness on both ovens. Called factory, spoke to jeff, adjusted per spec. Instructions: MC User Name (You) 10/24/20 - 8:15 AM Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Risus, velit aliquam pellentesque curabitur duis pellentesque luctus enim orci. Attach Content
           </Text>
-        </View>
+        </View> */}
     
 
       {/* <ViewFormButtonComponent

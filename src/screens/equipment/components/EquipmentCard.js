@@ -89,7 +89,7 @@ import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/
 
 const EMPTY_TAGS = [];
 
-const EquipmentCard = ({ 
+const EquipmentCard = ({
   item,
   woId,
   uId,
@@ -106,6 +106,7 @@ const EquipmentCard = ({
   canCreateTag = true,
   canDeleteTag = true,
   canDeleteEquipment = true,
+  hideActionIcons,
 }) => {
   // Applies to every caller of this shared card (unlike the list-scoped props above) -
   // navigating into equipment details is gated the same way regardless of entry point.
@@ -857,7 +858,7 @@ const handleEquipNav = () => {
 };
 
 
-  const addTagButton = canCreateTag ? (
+  const addTagButton = canCreateTag && !hideActionIcons ? (
     <Pressable
     testID={equipment_test_ids.equipment_add_tag}
       accessible={true}
@@ -985,12 +986,12 @@ const goToEquipLink = async () => {
                 </Pressable> */}
       
                 <View style={EquipmentStyles.memoView}>
-                  {currentMode !== 'production' &&
-                 <Pressable 
+                  {currentMode !== 'production' && !hideActionIcons &&
+                 <Pressable
                       testID={equipment_test_ids.equipment_info_icon}
                       accessible={true}
                       accessibilityLabel={equipment_test_ids.equipment_info_icon}
-                 onPress={handleEquipInfoPress} 
+                 onPress={handleEquipInfoPress}
                  style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
@@ -1000,7 +1001,7 @@ const goToEquipLink = async () => {
                   </Pressable>
 }
              </View>
-                     {isInMemoryBoard ? (
+                     {!hideActionIcons && (isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable
                     testID={equipment_test_ids.equipment_add_to_memory_board_blue}
@@ -1019,10 +1020,10 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable  
+                <Pressable
                  testID={equipment_test_ids.equipment_add_to_memory_board}
                  accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board} 
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board}
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}
@@ -1034,7 +1035,7 @@ const goToEquipLink = async () => {
                     />
                   </View>
                 </Pressable>
-              )}
+              ))}
             </View>
           </View>
             <View style={styles.mainContainter}>

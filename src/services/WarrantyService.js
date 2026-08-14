@@ -1,10 +1,24 @@
+// POST CLAIMS ----------/api/claims ----------------FOR WEIBELT
+// POST CLAIMS ----------/api/hoshizaki/claims ------FOR HOSHIZAKI
+
+
+// GET /jobs/${jobId}
+// GET /hoshizaki/jobs/${jobId} 
+
+
+//GET /CommonData/GetSponsorWarrantyErpNames    for showing in EquipmentInfo screen for selecting warranty name in case of multiple warranty names
+
+
+
+
 import Environment from '../config/Environment';
 import { ACCEPT, APIMETHODS, BEARER_VALUE, CONTENT_TYPE } from '../utils/constants';
 import { getToken } from '../store/globalStore';
+import { Alert } from 'react-native';
 
-const getBaseUrl = () => Environment.middleWareUrl.replace(/\/api\/?$/, '');
+const getBaseUrl = () => Environment.middleWareUrl;
 
-const getVendorPrefix = warrantyName => {
+export const getVendorPrefix = warrantyName => {
   const isWelbilt = String(warrantyName || '').trim().toLowerCase() === 'welbilt';
   return isWelbilt ? '' : '/hoshizaki';
 };
@@ -12,13 +26,14 @@ const getVendorPrefix = warrantyName => {
 const getClaimsUrl = warrantyName => `${getBaseUrl()}${getVendorPrefix(warrantyName)}/claims`;
 
 const getJobsUrl = (warrantyName, jobId) => `${getBaseUrl()}${getVendorPrefix(warrantyName)}/jobs/${jobId}`;
+const getSponsorWarrantyErpNamesUrl = () => `${getBaseUrl()}/CommonData/GetSponsorWarrantyErpNames`;
+
+
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export const createWarrantyClaim = async (payload, warrantyName) => {
+export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
   const url = getClaimsUrl(warrantyName);
-  console.log('createWarrantyClaim URL:', url);
-  console.log('createWarrantyClaim payload:', JSON.stringify(payload, null, 2));
 
   const response = await fetch(url, {
     method: APIMETHODS.POST,
@@ -38,15 +53,27 @@ export const createWarrantyClaim = async (payload, warrantyName) => {
     } catch (_) {}
   }
 
-  console.log('createWarrantyClaim response status:', response.status);
-  console.log('createWarrantyClaim response body:', resJson);
+  // if (!response.ok) {
+  //   const error = new Error(resJson?.message || `Failed to submit warranty claim (${response.status})`);
+  //   error.status = response.status;
+  //   error.data = resJson;
+  //   console.log('createWarrantyClaim error:', error.message, error.data);
+  //   throw error;
+  // }
 
-  if (!response.ok) {
-    const error = new Error(resJson?.message || `Failed to submit warranty claim (${response.status})`);
-    error.status = response.status;
-    error.data = resJson;
-    console.log('createWarrantyClaim error:', error.message, error.data);
-    throw error;
+  if (resJson?.jobId && String(resJson?.status).toLowerCase() === 'pending') {
+    Alert.alert(
+      'Warranty claim submitted',
+      'Your warranty claim has been submitted and is being processed. You will be notified when the processing is complete.',
+      [{ text: 'OK', onPress: () => onSubmitted?.(resJson) }]
+    );
+    // try {
+    //   return await pollWarrantyClaimJob(resJson.jobId, warrantyName);
+    // } catch (pollError) {
+    //   console.log('createWarrantyClaim poll error:', pollError?.message, pollError?.lastJob);
+    //   if (pollError?.lastJob) return pollError.lastJob;
+    //   throw pollError;
+    // }
   }
 
   return resJson;
@@ -54,8 +81,6 @@ export const createWarrantyClaim = async (payload, warrantyName) => {
 
 export const getWarrantyClaimJob = async (jobId, warrantyName) => {
   const url = getJobsUrl(warrantyName, jobId);
-  console.log('getWarrantyClaimJob URL:', url);
-
   const response = await fetch(url, {
     method: APIMETHODS.GET,
     headers: {
@@ -73,40 +98,56 @@ export const getWarrantyClaimJob = async (jobId, warrantyName) => {
     } catch (_) {}
   }
 
-  console.log('getWarrantyClaimJob response status:', response.status);
-  console.log('getWarrantyClaimJob response body:', resJson);
 
   if (!response.ok) {
     const error = new Error(resJson?.message || `Failed to fetch warranty claim job (${response.status})`);
     error.status = response.status;
     error.data = resJson;
-    console.log('getWarrantyClaimJob error:', error.message, error.data);
     throw error;
   }
 
   return resJson;
 };
 
-export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000, timeoutMs = 60000 } = {}) => {
-  const startTime = Date.now();
+export const pollWarrantyClaimJob = async (jobId, warrantyName, { intervalMs = 3000 } = {}) => {
   let attempt = 0;
 
   while (true) {
     attempt += 1;
-    const job = await getWarrantyClaimJob(jobId, warrantyName);
-    console.log(`pollWarrantyClaimJob attempt ${attempt} status:`, job?.status);
-
-    if (job?.status && job.status.toLowerCase() !== 'pending') {
-      console.log('pollWarrantyClaimJob finished:', job);
-      return job;
+    let job;
+    try {
+      job = await getWarrantyClaimJob(jobId, warrantyName);
+    } catch (error) {
+      await sleep(intervalMs);
+      continue;
     }
-    if (Date.now() - startTime >= timeoutMs) {
-      const error = new Error('Warranty claim job is still processing.');
-      error.timedOut = true;
-      error.lastJob = job;
-      console.log('pollWarrantyClaimJob timed out after', attempt, 'attempts');
-      throw error;
+    if (job?.status && job.status.toLowerCase() !== 'pending') {
+      return job;
     }
     await sleep(intervalMs);
   }
+};
+
+
+
+
+export const getSponsorWarrantyErpNames = async () => {
+  const url = getSponsorWarrantyErpNamesUrl();
+  const response = await fetch(url, {
+    method: APIMETHODS.GET,
+    headers: {
+      'Content-Type': CONTENT_TYPE,
+      Accept: ACCEPT,
+      Authorization: `${BEARER_VALUE} ${getToken()}`,
+    },
+  });
+
+  const rawText = await response.text();
+  let resJson = null;
+  if (rawText) {
+    try {
+      resJson = JSON.parse(rawText);
+    } catch (_) {}
+  }
+  return resJson;
 };

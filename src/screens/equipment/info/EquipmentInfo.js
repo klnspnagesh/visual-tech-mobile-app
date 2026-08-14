@@ -53,7 +53,8 @@ import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEq
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import { getSponsorWarrantyErpNames } from '../../../services/WarrantyService';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -71,6 +72,7 @@ import useIsConnected from '../../../components/atoms/useIsConnected';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
 import { getRolePermission } from '../../../utils/rolePermissions';
+import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
 
 const EquipmentInfo = ({route, navigation}) => {
   const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
@@ -120,6 +122,8 @@ const EquipmentInfo = ({route, navigation}) => {
   const [equipTags, setEquipTags] = useState([]);
   const [manufactName, setmMnufactName] = useState('');
   const [workordersData, setWorkordersData] = useState(null);
+  const [claimsData, setClaimsData] = useState(null);
+  const [claimsNotFound, setClaimsNotFound] = useState(false);
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
@@ -284,6 +288,31 @@ const EquipmentInfo = ({route, navigation}) => {
       console.error('getWorkorders error', err);
     }
   };
+
+  useEffect(() => {
+    const serialNumber = equiObject?.serial_number;
+    if (!isConnected || !serialNumber) return;
+    const fetchEquipmentClaims = async () => {
+      try {
+        const namesRes = await getSponsorWarrantyErpNames();
+        console.log('getSponsorWarrantyErpNames res:', namesRes);
+
+        const warrantyErpName = Array.isArray(namesRes) ? namesRes[0] : namesRes;
+        if (!warrantyErpName) return;
+
+        const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber, warrantyErpName);
+        console.log('getEquipmentClaims res:', claimsRes);
+        const claimsArray = Array.isArray(claimsRes) ? claimsRes : claimsRes ? [claimsRes] : [];
+        setClaimsData(claimsArray);
+        setClaimsNotFound(claimsArray.length === 0);
+      } catch (err) {
+        console.error('getEquipmentClaims error', err);
+        setClaimsData([]);
+        setClaimsNotFound(true);
+      }
+    };
+    fetchEquipmentClaims();
+  }, [equiObject?.serial_number, isConnected]);
 
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
@@ -453,6 +482,11 @@ const EquipmentInfo = ({route, navigation}) => {
   const sortedFilteredFields = useMemo(() => {
   return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
 }, [filteredAdditionalFields]);
+
+  const claimsList = useMemo(() => {
+    if (!claimsData) return [];
+    return Array.isArray(claimsData) ? claimsData : [claimsData];
+  }, [claimsData]);
 
   const addTagButton = (
     <Pressable
@@ -705,6 +739,14 @@ const EquipmentInfo = ({route, navigation}) => {
                 </ScrollView>
               </View>
             )} */}
+            <EquipmentWarrantyClaims
+              claimsList={claimsList}
+              claimsNotFound={claimsNotFound}
+              collapseStates={collapseStates}
+              setCollapseState={setCollapseState}
+              iconSizeValue={iconSizeValue}
+              fontSize={fontSize}
+            />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>
