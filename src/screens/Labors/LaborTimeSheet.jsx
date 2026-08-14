@@ -78,6 +78,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
   const [clockText, setClockText] = useState('');
+  const [isClockingIn, setIsClockingIn] = useState(false);
+  const clockInLockRef = useRef(false);
   const hasAutoExpanded = useRef(false);
 
   useEffect(() => {
@@ -126,11 +128,17 @@ export default function LaborTimeSheet({ route, navigation }) {
   };
 
   const handleClockIn = async () => {
+    if (clockInLockRef.current) return;
+    clockInLockRef.current = true;
+    setIsClockingIn(true);
     try {
       await clockInOut(clockText);
-      fetchData();
+      await fetchData();
     } catch (err) {
       console.error('Clock in error:', err);
+    } finally {
+      clockInLockRef.current = false;
+      setIsClockingIn(false);
     }
   };
 
@@ -692,6 +700,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           hasChanges={hasChanges}
           onClockIn={handleClockIn}
           clockText={clockText}
+          isClockingIn={isClockingIn}
         />
       )}
 
