@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import Icon from 'react-native-vector-icons/Ionicons';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import EditPencil from '../../assets/Images/EditPencil.svg';
 import UserIcon from '../../assets/Images/user.svg';
@@ -17,7 +18,9 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { PARTSDETAILS } from '../../utils/constants';
 import { openMapWithDestination } from '../../components/molecules/MapUtil';
 import { pollWarrantyClaimJob } from '../../services/WarrantyService';
-import { ClaimResultCard } from './CreateWarrantyScreen';
+import EquipmentCard from '../equipment/components/EquipmentCard';
+import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
 
 const INFO_DISPLAY_FIELDS = [
   { key: 'serialNumber', label: 'Serial Number' },
@@ -40,11 +43,20 @@ const INFO_DISPLAY_FIELDS = [
   { key: 'submitToPortal', label: 'Submit To Portal' },
 ];
 
-const SectionTitle = ({ Icon, title }) => (
-  <View style={styles.sectionTitleRow}>
-    <Icon width={22} height={22} style={{ color: Colors.black2 }} />
+const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
+  <Pressable
+    onPress={onToggle}
+    style={({ pressed }) => [styles.sectionTitleRow, pressed && styles.pressed]}
+  >
+    <SectionIcon width={22} height={22} style={{ color: Colors.black2 }} />
     <Text style={styles.sectionTitleText}>{title}</Text>
-  </View>
+    <Icon
+      name={expanded ? 'chevron-down' : 'chevron-forward'}
+      size={18}
+      color={Colors.black2}
+      style={styles.sectionChevron}
+    />
+  </Pressable>
 );
 
 const InfoRow = ({ label, value, isDate }) => {
@@ -73,9 +85,42 @@ const WarrantyInfo = ({ route, navigation }) => {
     registryParts = [],
     partslogo = null,
     claimResult: initialClaimResult = null,
+    sono,
+    custNo,
+    customerName,
+    interfacenumber,
+    customerDesc,
+    WoData,
   } = route?.params ?? {};
 
+  const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+
+  const equipmentRoute = {
+    ...route,
+    params: {
+      ...route?.params,
+      pageName: 'Customer',
+      sono,
+      custNo,
+      customerName,
+      interfacenumber,
+    },
+  };
+
+  const equipmentMBoardProps = {
+    sono,
+    custNo,
+    customerName,
+    customerDesc,
+    interfacenumber,
+    WoData,
+  };
+
   const [claimResult, setClaimResult] = useState(initialClaimResult);
+  const [customerExpanded, setCustomerExpanded] = useState(true);
+  const [equipmentExpanded, setEquipmentExpanded] = useState(true);
+  const [infoExpanded, setInfoExpanded] = useState(true);
+  const [registryExpanded, setRegistryExpanded] = useState(true);
 
   useEffect(() => {
     if (!initialClaimResult?.jobId || String(initialClaimResult?.status).toLowerCase() !== 'pending') {
@@ -132,63 +177,78 @@ const WarrantyInfo = ({ route, navigation }) => {
       >
         {/* Customer Info */}
         <View style={styles.section}>
-          <SectionTitle Icon={UserIcon} title="Customer Info" />
-          <View style={styles.sectionDivider} />
-          {formValues.customerName ? (
-            <Text style={styles.customerName}>{formValues.customerName}</Text>
-          ) : null}
-          {formValues.customerPhone ? (
-            <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
-              <Text style={styles.linkText}>{formValues.customerPhone}</Text>
-            </Pressable>
-          ) : null}
-          {formValues.customerEmail ? (
-            <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
-              <Text style={styles.linkText}>{formValues.customerEmail}</Text>
-            </Pressable>
-          ) : null}
-          {formValues.address ? (
-            <Pressable onPress={() => openMapWithDestination(formValues.address)}>
-              <Text style={styles.linkText}>{formValues.address}</Text>
-            </Pressable>
-          ) : null}
+          <SectionTitle
+            Icon={UserIcon}
+            title="Customer Info"
+            expanded={customerExpanded}
+            onToggle={() => setCustomerExpanded(v => !v)}
+          />
+          {customerExpanded && (
+            <>
+              <View style={styles.sectionDivider} />
+              {formValues.customerName ? (
+                <Text style={styles.customerName}>{formValues.customerName}</Text>
+              ) : null}
+              {formValues.customerPhone ? (
+                <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
+                  <Text style={styles.linkText}>{formValues.customerPhone}</Text>
+                </Pressable>
+              ) : null}
+              {formValues.customerEmail ? (
+                <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
+                  <Text style={styles.linkText}>{formValues.customerEmail}</Text>
+                </Pressable>
+              ) : null}
+              {formValues.address ? (
+                <Pressable onPress={() => openMapWithDestination(formValues.address)}>
+                  <Text style={styles.linkText}>{formValues.address}</Text>
+                </Pressable>
+              ) : null}
+            </>
+          )}
         </View>
 
         {/* Equipment */}
         <View style={styles.section}>
-          <SectionTitle Icon={EquipmentIcon} title="Equipment" />
-          {hasEquipment ? (
-            <View style={styles.equipCard}>
-              <View style={styles.equipCardTitleRow}>
-                <EquipmentIcon width={18} height={18} />
-                <Text style={styles.equipCardTitle}>
-                  {selectedEquipment?.equipment_type}
-                  {selectedEquipment?.manufacturer_code
-                    ? ` / ${selectedEquipment.manufacturer_code}`
-                    : ''}
-                </Text>
+          <SectionTitle
+            Icon={EquipmentIcon}
+            title="Equipment"
+            expanded={equipmentExpanded}
+            onToggle={() => setEquipmentExpanded(v => !v)}
+          />
+          {equipmentExpanded && (
+            hasEquipment ? (
+              <EquipmentCard
+                item={selectedEquipment}
+                navigation={navigation}
+                woId={sono}
+                uId={uId}
+                route={equipmentRoute}
+                mBoardProps={equipmentMBoardProps}
+                pageName={'Customer'}
+                equipmentUpdate={() => {}}
+                taglistupdate={() => {}}
+                deleteProp={''}
+                hideActionIcons
+              />
+            ) : (
+              <View style={styles.equipmentEmptyCard}>
+                <LockIcon width={40} height={40} />
+                <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
               </View>
-              {selectedEquipment?.model_number ? (
-                <Text style={styles.equipCardDetail}>Model: {selectedEquipment.model_number}</Text>
-              ) : null}
-              {selectedEquipment?.serial_number ? (
-                <Text style={styles.equipCardDetail}>
-                  Serial Number: {selectedEquipment.serial_number}
-                </Text>
-              ) : null}
-            </View>
-          ) : (
-            <View style={styles.equipmentEmptyCard}>
-              <LockIcon width={40} height={40} />
-              <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
-            </View>
+            )
           )}
         </View>
 
         {/* Info */}
         <View style={styles.section}>
-          <SectionTitle Icon={NoteIcon} title="Info" />
-          {INFO_DISPLAY_FIELDS.map(field => (
+          <SectionTitle
+            Icon={NoteIcon}
+            title="Info"
+            expanded={infoExpanded}
+            onToggle={() => setInfoExpanded(v => !v)}
+          />
+          {infoExpanded && INFO_DISPLAY_FIELDS.map(field => (
             <InfoRow
               key={field.key}
               label={field.label}
@@ -200,8 +260,13 @@ const WarrantyInfo = ({ route, navigation }) => {
 
         {/* Registry */}
         <View style={styles.section}>
-          <SectionTitle Icon={RegistryIcon} title="Registry" />
-          {registryParts.length === 0 ? (
+          <SectionTitle
+            Icon={RegistryIcon}
+            title="Registry"
+            expanded={registryExpanded}
+            onToggle={() => setRegistryExpanded(v => !v)}
+          />
+          {registryExpanded && (registryParts.length === 0 ? (
             <View style={styles.equipmentEmptyCard}>
               <LockIcon width={40} height={40} />
               <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
@@ -235,11 +300,7 @@ const WarrantyInfo = ({ route, navigation }) => {
                 sectionId={part.line_item_id}
               />
             ))
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <ClaimResultCard result={claimResult} />
+          ))}
         </View>
       </KeyboardAwareScrollView>
     </View>
@@ -289,17 +350,19 @@ const styles = StyleSheet.create({
   sectionTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: 4,
   },
   sectionTitleText: {
+    flex: 1,
     fontSize: FontsValues.SMALLMEDIUM,
     fontFamily: FontsFamily.SOFIAPROBOLD,
     color: Colors.black,
     marginLeft: 8,
   },
+  sectionChevron: {
+    marginLeft: 8,
+  },
   sectionDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
-    marginTop: 10,
     marginBottom: 10,
   },
   customerName: {
@@ -314,30 +377,6 @@ const styles = StyleSheet.create({
     color: Colors.LINK,
     textDecorationLine: 'underline',
     marginBottom: 6,
-  },
-  equipCard: {
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 8,
-  },
-  equipCardTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  equipCardTitle: {
-    fontSize: FontsValues.SMALL,
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
-    color: Colors.black,
-    marginLeft: 6,
-  },
-  equipCardDetail: {
-    fontSize: FontsValues.SEMISMALL,
-    fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.gray6,
-    marginTop: 2,
   },
   equipmentEmptyCard: {
     alignItems: 'center',
