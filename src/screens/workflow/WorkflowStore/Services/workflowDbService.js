@@ -1403,7 +1403,6 @@ export const buildWOStepObject = async (
   wostepitem
 ) => {
   const attributeParse = safeParse(wostepitem?.attribute, []);
-  console.log(attributeParse,'attributeParse')
   const workflowstepsres = attributeParse || [];
   const choiceRes = safeParse(wostepitem?.choice_attribute, []);
   const choiceResdata = safeParse(wostepitem?.choice_result, {});
