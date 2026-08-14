@@ -52,6 +52,7 @@ const EquipmentWorkFlows = ({
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
   const abortApiCall = useRef(false)
+  const hasScrolledRef = useRef(false)
   const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
   const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
@@ -436,9 +437,12 @@ const EquipmentWorkFlows = ({
                 abortApiCall.current = false
                 handleOnRefresh(true)
               }}/>}
+              onScrollBeginDrag={() => {
+                hasScrolledRef.current = true;
+              }}
               onEndReachedThreshold={0.7}
               onEndReached={()=>{
-                  if(!abortApiCall.current && custListPageNo > 1 && isConnected) {              
+                  if(hasScrolledRef.current && !abortApiCall.current && custListPageNo > 1 && isConnected) {
                     handleOnRefresh(false)
                   }
               }}

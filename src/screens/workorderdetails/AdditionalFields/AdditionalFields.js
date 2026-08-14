@@ -1,4 +1,4 @@
-import React, { use, useMemo } from 'react';
+import React, { memo, use, useMemo } from 'react';
 import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
@@ -22,7 +22,7 @@ import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import useCustInfoStore from '../../customer/info/CustInfoStore';
 
-const AdditionalFields = ({
+const AdditionalFields = memo(({
   additionalFields,
   setAdditionalFields,
   additionalFieldsRes,
@@ -85,7 +85,7 @@ const AdditionalFields = ({
       </CollapseBody>
     </Collapse>
   );
-};
+});
 
 const styles = StyleSheet.create({
   addFieldsText: fontSize => ({

@@ -422,6 +422,7 @@ const roundUpToNextHalfHour = timeString => {
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
+        const newInterfaceNumber = res?.data?.workOrderResponse?.data?.interface_number;
         const data = {
           device_local_db_id: '0',
           device_id: '0',
@@ -435,7 +436,7 @@ const roundUpToNextHalfHour = timeString => {
 
         const responseData = await CreateWoDuplicate(data);
 
-        const duplicateRes = await workorderListAsync(newWoId);
+        const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
         await insertOrReplaceBulkObjects(duplicateRes.data);
 

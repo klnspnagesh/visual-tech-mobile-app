@@ -45,6 +45,7 @@ const PartsCatalogCard = ({
   onEditCost,
   section,
   sectionId,
+  readOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -205,20 +206,26 @@ const PartsCatalogCard = ({
                 {stock} in Stock
               </Text>
             </View>
-            <View style={styles.floatingContainer}>
-              <CartItemCounter
-                handleAddPress={handleAddPressGuarded}
-                handleDecrement={handleDecrement}
-                onDeletePress={onDeletePress}
-                handleIncrement={handleIncrementGuarded}
-                handleManualChange={handleManualChangeGuarded}
-                item={product}
-                value={value}
-                disable={isCostMethod}
-                editingPartNumber={editingPartNumber}
-                setEditingPartNumber={setEditingPartNumber}
-              />
-            </View>
+            {readOnly ? (
+              <View style={[styles.floatingContainer, styles.qtyBadge]}>
+                <Text style={styles.qtyText}>{value}</Text>
+              </View>
+            ) : (
+              <View style={styles.floatingContainer}>
+                <CartItemCounter
+                  handleAddPress={handleAddPressGuarded}
+                  handleDecrement={handleDecrement}
+                  onDeletePress={onDeletePress}
+                  handleIncrement={handleIncrementGuarded}
+                  handleManualChange={handleManualChangeGuarded}
+                  item={product}
+                  value={value}
+                  disable={isCostMethod}
+                  editingPartNumber={editingPartNumber}
+                  setEditingPartNumber={setEditingPartNumber}
+                />
+              </View>
+            )}
           </View>
         {isCostMethod && product?.data?.length === 0 ? (
       <Text>No serial parts to add</Text>
@@ -356,4 +363,17 @@ const styles = StyleSheet.create({
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
   NetPriceView: { flexDirection: 'row', alignItems: 'center'},
+  qtyBadge: {
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: Colors.white,
+  },
+  qtyText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+    fontSize: isTablet() ? responsiveFont(10) : responsiveFont(16),
+  },
 });

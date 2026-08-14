@@ -766,9 +766,11 @@ const visibleBottom = windowH - keyboardH - EXTRA_OFFSET;
           navigation={navigation}
           sono={sono}
           assignmentId={assignmentId}
+          isReadOnly={isReadOnly}
+          onReadOnlyPress={onReadOnlyPress}
         />
       );
-    }, [assignmentId, navigation, sono, workflows]);
+    }, [assignmentId, isReadOnly, navigation, onReadOnlyPress, sono, workflows]);
 
 
 

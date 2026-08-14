@@ -14,6 +14,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {
   ADD_WORKFLOW_PAGE,
   APIMETHODS,
+  CREATE_WARRANTY,
   notesTagsTypes,
   Varaitions,
   WINDOWWIDTH,
@@ -222,7 +223,7 @@ const AddEquipmentCard = ({
             } else if (pageName === Strings.WOWORKFLOWS) {
               await handlewfEqpt(item,'add');
               removeFromCurrentEquipments(item); 
-            } else if (pageName === ADD_WORKFLOW_PAGE) {
+            } else if ([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(pageName)) {
               handleSelectedEquipmentInAddWorkflowScreen();
             }
         }}>
