@@ -187,6 +187,8 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
   const canViewCustomerEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
   const canViewCustomerTelephone = getRolePermission('workOrders.details.fields.telephone.view') ?? true;
+  const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
+  const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
 
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
@@ -318,11 +320,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   }, [assignmentId]);
 
   const addTagHandler = () => {
+    if (!canCreateWoDetailsTag) return;
     setServiceId(sono);
     setColorModalVisible(true);
   }
 
       const handlerLongClick = tag => {
+    if (!canDeleteWoDetailsTag) return;
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
@@ -333,6 +337,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     };
 
       const deleteTag = value => {
+        if (!canDeleteWoDetailsTag) return;
         const tagId = value?.id
           ? MathTruncHandler(value?.id)
           : MathTruncHandler(value?.tag_id);
@@ -446,7 +451,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 
 
-  const addTagButton = (
+  const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
      testID={work_order_test_ids.work_order_tag_add_button}
      accessible={true}
@@ -462,7 +467,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         />
       </View>
     </Pressable>
-  );
+  ) : null;
 
   const saveTechChangesToApi = useCallback(async (techCodes) => {
     const uuid = await generateUuidV32();

@@ -104,6 +104,7 @@ const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
   const canViewFileRoom = getRolePermission('fileRoom.view');
+  const canViewCommunication = getRolePermission('communication.view');
   // workOrders.view is a module-wide master switch, sibling to list/details -
   // both must be true for any WO surface to be reachable.
   const canViewWorkOrdersList = getRolePermission('workOrders.view') && getRolePermission('workOrders.list.view');
@@ -364,7 +365,7 @@ if (!beforeLockTime) {
           }}
         />
       )}
-        {isCommunicationTabEnable  && (
+        {isCommunicationTabEnable && canViewCommunication && (
           <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
