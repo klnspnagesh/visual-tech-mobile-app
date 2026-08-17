@@ -522,12 +522,10 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       ) || false;
       const hasWostepsids = item.wostepsids?.length > 0;
 
-      if (hasAutomation || hasResponseWf || hasWostepsids) {
-        if(isConnected) {
+      if (isConnected && (hasAutomation || hasResponseWf || hasWostepsids)) {
         await handleOnlineConfirmation(obj, item, uuidNo);
       } else {
         await handleOfflineConfirmation(obj, item, getResponseWorkflowData, uuidNo);
-      }
     }
     } catch {
       useWorkflowUIStore.getState().closeRadioModal();
