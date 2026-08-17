@@ -305,7 +305,7 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
           </View>
         )}
 
-        <View style={styles.paymentButtonsRow}>
+        {/* <View style={styles.paymentButtonsRow}> */}
           {/* <DynamicButton
             title="Send Request"
             Icon={SendIcon}
@@ -319,13 +319,13 @@ const CollectPaymentComponent = ({ item, sono, route, navigation, assignmentId }
             style={{ container: styles.paymentButton, text: styles.paymentButtonText }}
           /> */}
 
-           <DynamicButton
+           {/* <DynamicButton
             title="View Invoice"
             Icon={CollectIcon}
             onPress={handleGeneratePdf}
             style={{ container: styles.paymentButton, text: styles.paymentButtonText }}
-          />
-        </View>
+          /> */}
+        {/* </View> */}
       </>}
 
 

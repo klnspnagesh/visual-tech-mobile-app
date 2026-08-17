@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Pressable,
@@ -10,9 +9,17 @@ import {
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
-import { APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
+import DynamicButton from '../../components/DynamicButton';
+import CreditCardIcon from '../../assets/Images/Creditcard.svg';
+import { APPLY_COLLECT_PAYMENTS, getRoundedHHMM } from '../../utils/constants';
+import { postAdditionalChargeFields } from '../../services/PaymentService';
+import { useLoginDetailsStore } from '../../store/globalStore';
+import Strings from '../../utils/Strings';
 import InvoiceCardData from './InvoiceCardData';
 import PaymentMethodsCard from './PaymentMethodsCard';
+import AdditionalChargesTable from './AdditionalChargesTable';
+import BalanceChargeTable from './BalanceChargeTable';
+import TotalChargesTable from './TotalChargesTable';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   console.log('ApplyAndCollectPayments route.params:', route);
@@ -24,6 +31,124 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const interfacenumber = woObject?.interfacenumber ?? woObject?.interface_number;
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
+
+  const [charges, setCharges] = useState([]);
+  const [partsSaleAmt, setPartsSaleAmt] = useState('');
+  const [laborAmt, setLaborAmt] = useState('$0.00');
+  const [taxAmt, setTaxAmt] = useState('');
+  const [currentAmount, setCurrentAmount] = useState('0');
+  const [saving, setSaving] = useState(false);
+
+  const handleChargesLoaded = data => {
+    if (data?.PartsSaleAmt != null) {
+      setPartsSaleAmt(String(data.PartsSaleAmt));
+    }
+    if (data?.TaxAmt != null) {
+      setTaxAmt(String(data.TaxAmt));
+    }
+  };
+
+  const handleChargesChange = list => {
+    setCharges(list);
+    const laborCharge = list.find(c => c.label === 'Total Labor');
+    if (laborCharge && laborCharge.amount !== '') {
+      setLaborAmt(`$ ${laborCharge.amount}`);
+    }
+  };
+
+  const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
+
+  const computedAdditionalChargeTotal = charges
+    .filter(c => c.label !== '' && c.label !== 'Total Labor')
+    .reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0)
+    .toFixed(2);
+
+  const computedSaleOrderTotal = (
+    parseAmount(partsSaleAmt) +
+    parseAmount(laborAmt) +
+    parseFloat(computedAdditionalChargeTotal)
+  ).toFixed(2);
+
+  const previousAmount = parseAmount(route?.params?.totalDeposits).toFixed(2);
+
+  const remainingAmount = (
+    parseFloat(computedSaleOrderTotal) -
+    parseAmount(previousAmount) -
+    parseAmount(currentAmount)
+  ).toFixed(2);
+
+  const computedTotalDeposits = (
+    parseAmount(partsSaleAmt) +
+    parseAmount(laborAmt) +
+    parseFloat(computedAdditionalChargeTotal) +
+    parseFloat(computedSaleOrderTotal) +
+    parseAmount(taxAmt) +
+    parseAmount(previousAmount)
+  ).toFixed(2);
+
+  const buildCollectPaymentPayload = () => {
+    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+
+    const extraCharges = {};
+    charges.forEach(c => {
+      const n = Number(c.id);
+      extraCharges[`ExtraCharge${n}`] =
+        n === 1 || c.label === '' ? 0 : parseFloat(c.amount) || 0;
+    });
+
+    return {
+      WoNo: interfacenumber,
+      UserId: techCode,
+      Deposit2: parseFloat(computedTotalDeposits) || 0,
+      PayMethod: '2',
+      CCExp: '',
+      CCName: '',
+      CreditCard: '',
+      CheckNo: '',
+      CCAddress: '',
+      CVV: '',
+      CCZip: '',
+      CheckDate: getRoundedHHMM(),
+      GrossAmt: 0,
+      AddCharges: 0,
+      AuthNo: '',
+      CCCity: '',
+      CCState: '',
+      ApprovalDate: '',
+      CCRefConfirmed: '',
+      CCCustNum: '',
+      PreAuthorization: false,
+      CardNo: '',
+      CCAcctType: '',
+      CCResponseResult: '',
+      CCMethodType: '',
+      CCOriginalTransID: '',
+      CCSeqNo: '',
+      PaymentSeqNo: '',
+      ACHAccountName: '',
+      ACHAccountNo: '',
+      ACHMethodType: '',
+      ACHSeqNo: '',
+      ACHTransactionID: '',
+      ACHRoutingNo: '',
+      ACHOrigTransactionID: '',
+      Unappliedamount: 0,
+      SurchargeAmt: 0,
+      ...extraCharges,
+    };
+  };
+
+  const handleCollectPayment = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const payload = buildCollectPaymentPayload();
+      await postAdditionalChargeFields(payload);
+      navigation.goBack();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const headerRoute = { sono, customerName, custNo };
 
@@ -40,7 +165,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Customer / credit summary */}
-        <View style={styles.customerSection}>
+        {/* <View style={styles.customerSection}>
           <View style={styles.creditRow}>
             <View>
               <Text style={styles.creditLabel}>Available Credit:</Text>
@@ -51,13 +176,13 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
               <Text style={styles.creditValue}>$ 1300.50</Text>
             </View>
           </View>
-        </View>
+        </View> */}
 
         {/* Invoices */}
         <View style={styles.invoicesSection}>
-          <Pressable style={styles.invoicesHeader}>
+          {/* <Pressable style={styles.invoicesHeader}>
             <Text style={styles.invoicesTitle}>Invoices (2)</Text>
-          </Pressable>
+          </Pressable> */}
 
           <InvoiceCardData
             interfacenumber={interfacenumber}
@@ -71,13 +196,43 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           />
         </View>
 
+        {/* Additional Charges */}
+        <AdditionalChargesTable
+          interfacenumber={interfacenumber}
+          readOnly
+          onChargesChange={handleChargesChange}
+          onDataLoaded={handleChargesLoaded}
+        />
+
+        {/* Balances */}
+        <BalanceChargeTable
+          previousAmount={previousAmount}
+          currentAmount={currentAmount}
+          remainingAmount={remainingAmount}
+          onCurrentAmountChange={setCurrentAmount}
+        />
+
         {/* Payment Details */}
-        <PaymentMethodsCard />
+        {/* <PaymentMethodsCard /> */}
       </ScrollView>
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text style={styles.amountChecked}>Amount Checked $ 1300.56</Text>
+        <TotalChargesTable
+          partsSaleAmt={partsSaleAmt}
+          laborAmt={laborAmt}
+          additionalChargeTotal={computedAdditionalChargeTotal}
+          saleOrderTotal={computedSaleOrderTotal}
+          taxAmt={taxAmt}
+          totalDeposits={computedTotalDeposits}
+        />
+        <DynamicButton
+          title="Collect Payment"
+          Icon={CreditCardIcon}
+          onPress={handleCollectPayment}
+          style={styles.collectBtn}
+          loading={saving}
+        />
       </View>
     </SafeAreaView>
   );
@@ -135,12 +290,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     backgroundColor: Colors.white,
   },
-  amountChecked: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    textAlign: 'center',
-    marginBottom: 8,
-    letterSpacing: 0.4,
+  collectBtn: {
+    width: '100%',
   },
 });

@@ -1,0 +1,151 @@
+import React from 'react';
+import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
+import Colors from '../../utils/Colors';
+import { FontsFamily, FontsValues } from '../../utils/Values';
+
+const BalanceChargeTable = ({
+  previousAmount = '0.00',
+  currentAmount = '0',
+  remainingAmount = '0.00',
+  onCurrentAmountChange,
+  loading = false,
+  readOnly = false,
+}) => {
+  return (
+    <View style={styles.balancesTable}>
+      <View style={styles.tableHeader}>
+        <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Balances</Text>
+        <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
+      </View>
+
+      <View>
+        {loading ? (
+          <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
+        ) : null}
+        <View style={styles.chargeRow}>
+          <Text style={[styles.chargeLabel, styles.colDesc]}>Previous Amount</Text>
+          <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+            <Text style={styles.dollarSign}>$</Text>
+            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{previousAmount}</Text>
+          </View>
+        </View>
+        <View style={styles.chargeRow}>
+          <Text style={[styles.chargeLabel, styles.colDesc]}>Current Amount</Text>
+          <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+            <Text style={styles.dollarSign}>$</Text>
+            {readOnly ? (
+              <Text style={[styles.amountInput, styles.readOnlyAmount]}>{currentAmount}</Text>
+            ) : (
+              <TextInput
+                style={styles.amountInput}
+                value={currentAmount}
+                onChangeText={onCurrentAmountChange}
+                placeholder="Input Value"
+                placeholderTextColor={Colors.gray3}
+                keyboardType="decimal-pad"
+              />
+            )}
+          </View>
+        </View>
+        <View style={styles.chargeRow}>
+          <Text style={[styles.chargeLabel, styles.colDesc]}>Remaining Amount</Text>
+          <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+            <Text style={styles.dollarSign}>$</Text>
+            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{remainingAmount}</Text>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default BalanceChargeTable;
+
+const styles = StyleSheet.create({
+  balancesTable: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    marginHorizontal: 14,
+    marginTop: 10,
+    marginBottom: 10,
+    borderRadius: 6,
+    overflow: 'hidden',
+  },
+  tableHeader: {
+    flexDirection: 'row',
+    backgroundColor: Colors.gray6_5,
+    borderBottomWidth: 1,
+    borderColor: Colors.gray5,
+  },
+  tableHeaderLeft: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingVertical: 8,
+  },
+  tableHeaderRight: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    paddingVertical: 8,
+    textAlign: 'right',
+  },
+  colDesc: {
+    flex: 1,
+    paddingLeft: 14,
+    paddingRight: 8,
+  },
+  colAmount: {
+    width: 130,
+    paddingRight: 14,
+    paddingLeft: 8,
+  },
+  chargeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+    paddingVertical: 6,
+  },
+  chargeLabel: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  amountInputWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  dollarSign: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginRight: 4,
+  },
+  amountInputOffset: {
+    marginRight: 20,
+  },
+  amountInput: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    flex: 1,
+    padding: 0,
+  },
+  readOnlyAmount: {
+    color: Colors.black3,
+  },
+  loader: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+  },
+});

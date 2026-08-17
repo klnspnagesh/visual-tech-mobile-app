@@ -369,7 +369,11 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable>
-            <Pressable onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS)} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+            <Pressable onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+              woObject: route?.params?.woObject,
+              customerName: route?.params?.customerName,
+              custNo: route?.params?.custNo,
+            })} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
               <CollectPaymentIcon
                 width={iconSizeValue}
                 height={iconSizeValue}

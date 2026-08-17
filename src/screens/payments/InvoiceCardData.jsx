@@ -7,6 +7,7 @@ import { moderateScale } from '../../utils/Responsive';
 import { EDIT_PAYMENT } from '../../utils/constants';
 import { getRegistryDataAync } from '../../services/PartsService';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
+import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 
 const STATIC_LINE_ITEMS = [
@@ -35,7 +36,12 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
     getUserFromStorageAsync('companyLogo').then(logo => {
       if (logo) setPartslogo({ uri: `file://${logo}` });
     });
-  }, [interfacenumber]);
+    getTimeSheetServiceBySponser(interfacenumber ?? sono)
+      .then(data => {
+        console.log('[InvoiceCardData] timesheet response:', JSON.stringify(data));
+      })
+      .catch(err => console.warn('[InvoiceCardData] timesheet error:', err));
+  }, [interfacenumber, sono]);
 
   const partsCount = parts.length;
   const partsSubtotal = parts.reduce((sum, p) => {
@@ -58,19 +64,18 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
   return (
     <View style={styles.invoiceCard}>
       {/* Invoice number row */}
-      <View style={styles.invoiceHeaderRow}>
+      {/* <View style={styles.invoiceHeaderRow}>
         <Pressable style={styles.invoiceCheckRow}>
-          <Icon name="checkbox" size={20} color={Colors.blue7} />
-          <Text style={styles.invoiceNumber}>Invoice #</Text>
+          <Text style={styles.invoiceNumber}>Info #</Text>
         </Pressable>
         <Pressable onPress={() => setShowDetails(p => !p)}>
           <Text style={styles.detailsLink}>
             {showDetails ? 'Hide Details' : 'Show Details'}
           </Text>
         </Pressable>
-      </View>
+      </View> */}
 
-      {showDetails && (
+      {/* {showDetails && (
         <>
           <View style={styles.infoRow}>
             <Text style={styles.infoText}>WO # {interfacenumber ?? sono}</Text>
@@ -94,7 +99,7 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
             <Text style={styles.infoText}>Amount Applied: $1300.98</Text>
           </View>
         </>
-      )}
+      )} */}
 
       {/* Work Order box — always visible */}
       <View style={styles.woBox}>
@@ -108,7 +113,7 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
           </Text>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+        {/* <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
           <Text style={styles.woStatus}>Incurred Expensed</Text>
           <Pressable
             style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 4 }}
@@ -130,7 +135,7 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
             <Text style={styles.editPaymentText}>Edit Payment</Text>
             <Icon name="pencil" size={14} color={Colors.blue7} />
           </Pressable>
-        </View>
+        </View> */}
         {LINE_ITEMS.map(item => (
           <View key={item.key}>
             <View style={styles.lineRow}>
@@ -181,11 +186,11 @@ export default InvoiceCardData;
 
 const styles = StyleSheet.create({
   invoiceCard: {
-    borderWidth: 1,
+    // borderWidth: 1,
     borderColor: Colors.gray5,
     borderRadius: 6,
     marginBottom: 10,
-    paddingHorizontal: 10,
+    // paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 6,
     backgroundColor: Colors.white,
@@ -215,7 +220,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    padding: moderateScale(4),
+    // padding: moderateScale(4),
   },
   infoText: {
     fontFamily: FontsFamily.SOFIAPRO,

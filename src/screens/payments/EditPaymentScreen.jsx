@@ -1,22 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
-  TextInput,
   SafeAreaView,
-  ActivityIndicator,
 } from 'react-native';
 import Colors from '../../utils/Colors';
-import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
 import { EDIT_PAYMENT, getRoundedHHMM } from '../../utils/constants';
-import { getAdditionalChargeFields, postAdditionalChargeFields } from '../../services/PaymentService';
+import { postAdditionalChargeFields } from '../../services/PaymentService';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import Strings from '../../utils/Strings';
+import AdditionalChargesTable from './AdditionalChargesTable';
+import BalanceChargeTable from './BalanceChargeTable';
+import TotalChargesTable from './TotalChargesTable';
 
 const EditPaymentScreen = ({ navigation, route }) => {
   const customerName = route?.params?.customerName ?? 'Authorized Commercial Equipment';
@@ -32,39 +31,24 @@ const EditPaymentScreen = ({ navigation, route }) => {
   const [partsSaleAmt, setPartsSaleAmt] = useState('');
   const [laborAmt, setLaborAmt] = useState(laborTotal);
   const [taxAmt, setTaxAmt] = useState('');
+  const [currentAmount, setCurrentAmount] = useState('0');
 
-  useEffect(() => {
-    console.log('interfacenumber:', interfacenumber);
-    getAdditionalChargeFields(interfacenumber)
-      .then(data => {
-        const list = Array.from({ length: 10 }, (_, i) => {
-          const n = i + 1;
-          return {
-            id: String(n),
-            label: data[`AddDesc${n}`] ?? '',
-            amount: data[`AddCharge${n}`] != null ? String(data[`AddCharge${n}`]) : '',
-          };
-        });
-        setCharges(list);
-        if (data.PartsSaleAmt != null) {
-          setPartsSaleAmt(String(data.PartsSaleAmt));
-        }
-        const laborCharge = list.find(c => c.label === 'Total Labor');
-        if (laborCharge && laborCharge.amount !== '') {
-          setLaborAmt(`$${laborCharge.amount}`);
-        }
-        if (data.TaxAmt != null) {
-          setTaxAmt(String(data.TaxAmt));
-        }
-      })
-      .catch(err => console.log('getAdditionalChargeFields error:', err))
-      .finally(() => setLoading(false));
-  }, [interfacenumber]);
+  const handleChargesLoaded = data => {
+    setLoading(false);
+    if (data?.PartsSaleAmt != null) {
+      setPartsSaleAmt(String(data.PartsSaleAmt));
+    }
+    if (data?.TaxAmt != null) {
+      setTaxAmt(String(data.TaxAmt));
+    }
+  };
 
-  const updateAmount = (id, value) => {
-    setCharges(prev =>
-      prev.map(c => (c.id === id ? { ...c, amount: value } : c)),
-    );
+  const handleChargesChange = list => {
+    setCharges(list);
+    const laborCharge = list.find(c => c.label === 'Total Labor');
+    if (laborCharge && laborCharge.amount !== '') {
+      setLaborAmt(`$ ${laborCharge.amount}`);
+    }
   };
 
   const computedAdditionalChargeTotal = charges
@@ -78,6 +62,14 @@ const EditPaymentScreen = ({ navigation, route }) => {
     parseAmount(partsSaleAmt) +
     parseAmount(laborAmt) +
     parseFloat(computedAdditionalChargeTotal)
+  ).toFixed(2);
+
+  const previousAmount = parseAmount(totalDeposits).toFixed(2);
+
+  const remainingAmount = (
+    parseFloat(computedSaleOrderTotal) -
+    parseAmount(previousAmount) -
+    parseAmount(currentAmount)
   ).toFixed(2);
 
   const computedTotalDeposits = (
@@ -160,71 +152,38 @@ const EditPaymentScreen = ({ navigation, route }) => {
         onClose={() => navigation.goBack()}
       />
 
-      {/* Table */}
-      <View style={styles.table}>
-        {/* Table header */}
-        <View style={styles.tableHeader}>
-          <Text style={[styles.tableHeaderLeft, styles.colDesc]}>Additional Charges</Text>
-          <Text style={[styles.tableHeaderRight, styles.colAmount]}>Amount</Text>
-        </View>
+      <ScrollView
+        style={styles.pageScroll}
+        contentContainerStyle={styles.pageScrollContent}
+        showsVerticalScrollIndicator={true}
+        indicatorStyle="black"
+      >
+        <AdditionalChargesTable
+          interfacenumber={interfacenumber}
+          onChargesChange={handleChargesChange}
+          onDataLoaded={handleChargesLoaded}
+        />
 
-        {/* Scrollable charge rows */}
-        <View style={styles.scrollWrapper}>
-          {loading ? (
-            <ActivityIndicator style={styles.loader} size="small" color={Colors.blue7} />
-          ) : null}
-          <ScrollView showsVerticalScrollIndicator={true} indicatorStyle="black">
-            {charges.filter(item => item.label !== '').map(item => (
-              <View key={item.id} style={styles.chargeRow}>
-                <Text style={[styles.chargeLabel, styles.colDesc]}>{item.label}</Text>
-                <View style={[styles.amountInputWrap, styles.colAmount]}>
-                  <Text style={styles.dollarSign}>$</Text>
-                  {item.label === 'Total Labor' ? (
-                    <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item.amount}</Text>
-                  ) : (
-                    <TextInput
-                      style={styles.amountInput}
-                      value={item.amount}
-                      onChangeText={val => updateAmount(item.id, val)}
-                      placeholder="Input Value"
-                      placeholderTextColor={Colors.gray3}
-                      keyboardType="decimal-pad"
-                    />
-                  )}
-                </View>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      </View>
+        <BalanceChargeTable
+          previousAmount={previousAmount}
+          currentAmount={currentAmount}
+          remainingAmount={remainingAmount}
+          onCurrentAmountChange={setCurrentAmount}
+          loading={loading}
+        />
 
-      {/* Totals section */}
-      <View style={styles.totalsSection}>
-        <Text style={styles.totalsTitle}>Totals</Text>
-        <View style={styles.totalsRow}>
-          <Text style={styles.totalsLabel}>Parts</Text>
-          <Text style={styles.totalsLabel}>Labor:</Text>
-          <Text style={styles.totalsLabel}>Additional Charge:</Text>
-        </View>
-        <View style={styles.totalsRow}>
-          <Text style={styles.totalsValue}>$ {partsSaleAmt}</Text>
-          <Text style={styles.totalsValue}>{laborAmt}</Text>
-          <Text style={styles.totalsValue}>${computedAdditionalChargeTotal}</Text>
-        </View>
-        <View style={[styles.totalsRow, styles.totalsRowTop]}>
-          <Text style={styles.totalsLabel}>Sale Order:</Text>
-          <Text style={styles.totalsLabel}>Tax Total:</Text>
-          <Text style={styles.totalsLabel}>Total Deposits:</Text>
-        </View>
-        <View style={styles.totalsRow}>
-          <Text style={styles.totalsValue}>${computedSaleOrderTotal}</Text>
-          <Text style={styles.totalsValue}>${taxAmt}</Text>
-          <Text style={styles.totalsValue}>${computedTotalDeposits}</Text>
-        </View>
-      </View>
+      </ScrollView>
 
-      {/* Collect Payment button */}
+      {/* Totals + Collect Payment footer */}
       <View style={styles.footer}>
+        <TotalChargesTable
+          partsSaleAmt={partsSaleAmt}
+          laborAmt={laborAmt}
+          additionalChargeTotal={computedAdditionalChargeTotal}
+          saleOrderTotal={computedSaleOrderTotal}
+          taxAmt={taxAmt}
+          totalDeposits={computedTotalDeposits}
+        />
         <DynamicButton
           title="Collect Payment"
           Icon={CreditCardIcon}
@@ -244,120 +203,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
   },
-  table: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    marginHorizontal: 14,
-    marginTop: 10,
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: Colors.gray6_5,
-    borderBottomWidth: 1,
-    borderColor: Colors.gray5,
-  },
-  tableHeaderLeft: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    paddingVertical: 8,
-  },
-  tableHeaderRight: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    paddingVertical: 8,
-    textAlign: 'right',
-  },
-  colDesc: {
-    flex: 1,
-    paddingLeft: 14,
-    paddingRight: 8,
-  },
-  colAmount: {
-    width: 130,
-    paddingRight: 14,
-    paddingLeft: 8,
-  },
-  scrollWrapper: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-  chargeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
-    paddingVertical: 6,
-  },
-  chargeLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-  },
-  amountInputWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: Colors.gray5,
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  dollarSign: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    marginRight: 4,
-  },
-  amountInput: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    flex: 1,
-    padding: 0,
-  },
-  readOnlyAmount: {
-    color: Colors.black3,
-  },
-  totalsSection: {
-    paddingHorizontal: 14,
-    paddingTop: 10,
-    paddingBottom: 6,
-    borderTopWidth: 1,
-    borderTopColor: Colors.gray5,
-  },
-  totalsTitle: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SMALL,
-    color: Colors.black3,
-    marginBottom: 4,
-  },
-  totalsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 2,
-  },
-  totalsRowTop: {
-    marginTop: 6,
-  },
-  totalsLabel: {
-    fontFamily: FontsFamily.SOFIAPRO,
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
+  pageScroll: {
     flex: 1,
   },
-  totalsValue: {
-    fontFamily: FontsFamily.SOFIAPROBOLD,
-    fontSize: FontsValues.SEMISMALL,
-    color: Colors.black3,
-    flex: 1,
-  },
-  colCell: {
-    flex: 1,
+  pageScrollContent: {
+    paddingBottom: 10,
   },
   footer: {
     paddingHorizontal: 14,
@@ -367,13 +217,5 @@ const styles = StyleSheet.create({
   },
   collectBtn: {
     width: '100%',
-  },
-  loader: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-    zIndex: 1,
   },
 });
