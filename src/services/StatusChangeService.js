@@ -10,6 +10,8 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
+    const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
+    const payload = { ...inpObj, technician_code };
     const response = await fetch(
       Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
@@ -19,7 +21,7 @@ export const statusChangeApi = async inpObj => {
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-        body: JSON.stringify(inpObj),
+        body: JSON.stringify(payload),
       },
     );
 
@@ -75,6 +77,32 @@ export const getTimeSheetService = async (item) => {
   }
 };
 
+export const getLoggedInStatusForClockIn = async (techId) => {
+  try {
+    const request_body = {
+      TechnicianCode: techId
+    }
+    const response = await fetch(
+      Environment.middleWareUrl + `/PartsAndLabour/Technician/LoginStatus`,
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify(request_body)
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to fetch contacts');
+    }
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    throw error;
+  }
+};
 
 export const createActivityLine = async (workOrderId, status, workOrderWorkflowId) => {
   try {

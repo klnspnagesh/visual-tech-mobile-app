@@ -354,12 +354,12 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
-        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
-        if (!areAllWfComplete) {
-          onGoToWorkflow?.();
-          useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-          return;
-        }
+        // const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+        // if (!areAllWfComplete) {
+        //   onGoToWorkflow?.();
+        //   useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        //   return;
+        // }
         const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
         const result = await doStatusChange({
           workorder_id: Number(sono),
