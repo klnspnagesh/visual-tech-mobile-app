@@ -29,6 +29,9 @@ import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
 // Icons should not grow much in landscape — cap at 30% above the design size.
 const iconSize = (size) => Math.min(moderateScale(size), size * 1.3);
 
+// Smallest usable list height, in raw px (vertical space must not be width-scaled).
+const MIN_LIST_H = 80;
+
 
 // Returns only items whose entire ancestor chain is not collapsed.
 const getVisibleItems = (allItems, collapsedFolders) => {
@@ -43,8 +46,6 @@ const getVisibleItems = (allItems, collapsedFolders) => {
     return true;
   });
 };
-
-const BOTTOM_BUTTONS_H = 45;
 
 // Fix (re-render): memoized sub-component — only re-renders when its own props change,
 // so toggling one folder does not repaint every visible row.
@@ -132,13 +133,15 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
 });
 
 const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenChange, }, ref) => {
-  const { height: windowHeight } = useWindowDimensions();
+  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
   const wrapperRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [searchBarHeight, setSearchBarHeight] = useState(0);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const [keyboardTopY, setKeyboardTopY] = useState(0); // 0 = keyboard hidden
   const [wrapperPageY, setWrapperPageY] = useState(0);
+  const [listContentH, setListContentH] = useState(0);
   const [itemCounts, setItemCounts] = useState(new Map());
   const [allItems, setAllItems] = useState([]);
   const [collapsedFolders, setCollapsedFolders] = useState(new Set());
@@ -159,16 +162,28 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
+  // Track the keyboard's top edge, not its height. On Android the reported height
+  // excludes the navigation bar (ReactRootView: imeInset - systemBars().bottom), so
+  // deriving the edge from windowHeight is off by that strip whenever windowHeight
+  // includes it — the list then runs under the keyboard. screenY is the edge itself,
+  // computed by RN for adjustNothing, in the same coordinates as measure()'s pageY
+  // (the app is edge-to-edge: MainActivity calls setDecorFitsSystemWindows(false)).
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', e => {
-      setKeyboardHeight(e.endCoordinates.height);
+      const { screenY, height } = e.endCoordinates ?? {};
+      setKeyboardTopY(screenY > 0 ? screenY : 0);
+      setKeyboardHeight(height ?? 0);
     });
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardTopY(0);
+      setKeyboardHeight(0);
+    });
     return () => { show.remove(); hide.remove(); };
   }, []);
 
   const fetchFolders = useCallback(async () => {
     setIsLoading(true);
+    setListContentH(0); // drop the previous list's measurement while reloading
     if(isConnected) {
       getWorkFlowFoldersAsync()
         .then(data => setAllItems(Array.isArray(data) ? data : []))
@@ -198,11 +213,32 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     }
   }, [isConnected]);
 
+  // Space between the top of the dropdown and the keyboard (or screen bottom when hidden).
+  // The floor is raw px, not scale() — scale() is width-based, so in landscape it would
+  // balloon past the little vertical room a landscape keyboard leaves and run off screen.
   const effectiveMaxListH = useMemo(() => {
     const dropdownTopY = wrapperPageY + searchBarHeight + scale(4);
-    const available = windowHeight - keyboardHeight - dropdownTopY - BOTTOM_BUTTONS_H - scale(8);
-    return Math.max(available, scale(80));
-  }, [keyboardHeight, wrapperPageY, searchBarHeight, windowHeight]);
+    // Prefer the reported top edge; windowHeight - height is only a fallback because
+    // whether windowHeight includes the nav bar strip is not guaranteed on Android.
+    // Clamped: rotating with the keyboard already up can leave a portrait screenY behind
+    // (Android only re-emits on visibility change), which must not exceed the new screen.
+    const keyboardEdge = Math.min(
+      keyboardTopY > 0 ? keyboardTopY : windowHeight - keyboardHeight,
+      windowHeight,
+    );
+    const toKeyboard = keyboardEdge - dropdownTopY - scale(8);
+    const toScreenBottom = windowHeight - dropdownTopY - scale(8);
+    // Never taller than the screen below the input, even when the keyboard eats it all.
+    const minH = Math.min(MIN_LIST_H, Math.max(toScreenBottom, 0));
+    return Math.max(toKeyboard, minH);
+  }, [keyboardTopY, keyboardHeight, wrapperPageY, searchBarHeight, windowHeight]);
+
+  // Shrink to the rows actually rendered so short lists don't leave an empty
+  // white block between the last row and the keyboard.
+  const listHeight = useMemo(
+    () => (listContentH > 0 ? Math.min(effectiveMaxListH, listContentH) : effectiveMaxListH),
+    [effectiveMaxListH, listContentH],
+  );
 
   const visibleItems = useMemo(
     () => getVisibleItems(allItems, collapsedFolders),
@@ -401,6 +437,15 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
     });
   }, []);
 
+  // On rotation the wrapper's pageY moves and every row re-wraps, so the values
+  // driving the height are both stale. Drop the row measurement (full height for a
+  // frame beats a clipped list) and re-measure once the new layout is committed.
+  useEffect(() => {
+    setListContentH(0);
+    const id = requestAnimationFrame(measureWrapper);
+    return () => cancelAnimationFrame(id);
+  }, [windowWidth, windowHeight, measureWrapper]);
+
 
   const handleSearchBarLayout = useCallback(e => {
     setSearchBarHeight(e.nativeEvent.layout.height);
@@ -412,7 +457,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
   }
 
   return (
-    <View ref={wrapperRef} onLayout={measureWrapper} style={[styles.wrapper, open && { height: searchBarHeight + scale(4) + effectiveMaxListH + BOTTOM_BUTTONS_H }]}>
+    <View ref={wrapperRef} onLayout={measureWrapper} style={[styles.wrapper, open && { height: searchBarHeight + scale(4) + listHeight }]}>
 
       <View
         style={styles.searchRow}
@@ -461,7 +506,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
         <View
           style={[styles.dropdown, { top: searchBarHeight + scale(4) }]}
         >
-          <View style={{ height: effectiveMaxListH }}>
+          <View style={{ height: listHeight }}>
             {isLoading ? (
               <View style={styles.emptyContainer}>
                    <ActivityIndicator
@@ -479,6 +524,7 @@ const FolderMultiSelectDropdown = React.forwardRef(({ onSelectionChange, onOpenC
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={true}
                 extraData={itemCounts}
+                onContentSizeChange={(_w, h) => setListContentH(h)}
                 refreshControl={
                   <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.blue7]} />
                 }
@@ -563,7 +609,9 @@ const styles = StyleSheet.create({
 
   emptyContainer: {
     flex:1,
-    minHeight: scale(150),
+    // Raw px: scale() is width-based, so in landscape it would overflow the
+    // dropdown and push the spinner / message out of view.
+    minHeight: 150,
     alignItems: 'center',
     justifyContent:'center',
   },

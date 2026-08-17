@@ -1412,7 +1412,8 @@ const HandleWrkflwErrClose = () => {
           <View style={{flex:1}}>
             
                    
-  {combinedWorkflows?.length > 0 && (
+  {/* Hidden while the folder dropdown is open — the list expands to fill the screen instead. */}
+  {!isFolderDropdownOpen && combinedWorkflows?.length > 0 && (
     <View style={{flex:1}}>
         <View style={styles.workflowName}>
       <View style={styles.workflowNameSub}>
