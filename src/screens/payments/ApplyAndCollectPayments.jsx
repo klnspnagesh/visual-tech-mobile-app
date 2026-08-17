@@ -199,7 +199,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         {/* Additional Charges */}
         <AdditionalChargesTable
           interfacenumber={interfacenumber}
-          readOnly
           onChargesChange={handleChargesChange}
           onDataLoaded={handleChargesLoaded}
         />
@@ -269,7 +268,7 @@ const styles = StyleSheet.create({
   },
   invoicesSection: {
     paddingHorizontal: 14,
-    paddingTop: 8,
+    // paddingTop: 8,
   },
   invoicesHeader: {
     flexDirection: 'row',
@@ -284,7 +283,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     borderTopWidth: 1,
-    borderTopColor: Colors.gray5,
+    borderTopColor: Colors.blue7,
     paddingHorizontal: 14,
     paddingTop: 8,
     paddingBottom: 12,

@@ -41,9 +41,9 @@ const StepNameIconsHeader = ({
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
         {isCollectPayment && statusData?.complete_status !== 1 && (
           <>
-            <Pressable onPress={onSendRequest} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="send-payment-request" style={styles.paymentIcon}>
+            {/* <Pressable onPress={onSendRequest} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="send-payment-request" style={styles.paymentIcon}>
               <SendIcon width={24} height={24} />
-            </Pressable>
+            </Pressable> */}
             <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
               <CollectIcon width={24} height={24} />
             </Pressable>

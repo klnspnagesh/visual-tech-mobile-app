@@ -11,8 +11,8 @@ import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 
 const STATIC_LINE_ITEMS = [
-  { key: 'labor', label: 'Labor', count: 2, subtotal: '$600.00', icon: 'people-outline' },
-  { key: 'misc', label: 'Miscellaneous', count: 1, subtotal: '$300.00', icon: 'ellipsis-horizontal-circle-outline' },
+  { key: 'labor', label: 'Labor', count: 0, subtotal: '$ 0.00', icon: 'people-outline' },
+  { key: 'misc', label: 'Miscellaneous', count: 0, subtotal: '$ 0.00', icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
 const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, customerName, custNo, assignmentId }) => {
@@ -43,7 +43,7 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
       .catch(err => console.warn('[InvoiceCardData] timesheet error:', err));
   }, [interfacenumber, sono]);
 
-  const partsCount = parts.length;
+  const partsCount = parts?.length;
   const partsSubtotal = parts.reduce((sum, p) => {
     const qty = p.line_item_count || 0;
     const price = Number(p.net_price ?? p.unit_price ?? 0);
@@ -101,9 +101,17 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
         </>
       )} */}
 
+      <View style={styles.woTitleRow}>
+        <Text style={styles.woName}>
+          Work Order# {interfacenumber ?? sono}
+        </Text>
+        {/* <Text style={[styles.woName, { marginLeft: 'auto' }]}>
+          Total <Text style={styles.pendingTotal}>$1,685.75</Text>
+        </Text> */}
+      </View>
       {/* Work Order box — always visible */}
       <View style={styles.woBox}>
-        <View style={styles.woTitleRow}>
+        {/* <View style={styles.woTitleRow}>
           <Text style={styles.woName}>
             Work Order# {interfacenumber ?? sono}
           </Text>
@@ -111,7 +119,7 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
           <Text style={[styles.woName, { marginLeft: 'auto' }]}>
             Total <Text style={styles.pendingTotal}>$1,685.75</Text>
           </Text>
-        </View>
+        </View> */}
 
         {/* <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
           <Text style={styles.woStatus}>Incurred Expensed</Text>
@@ -140,11 +148,11 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
           <View key={item.key}>
             <View style={styles.lineRow}>
               <Pressable onPress={() => toggleLineCheck(item.key)}>
-                <Icon
+                {/* <Icon
                   name={checkedLines[item.key] ? 'checkbox' : 'square-outline'}
                   size={25}
                   color={Colors.blue7}
-                />
+                /> */}
               </Pressable>
               <View style={styles.lineIconCircle}>
                 <Icon name={item.icon} size={14} color={Colors.black3} />
@@ -231,7 +239,6 @@ const styles = StyleSheet.create({
   woBox: {
     backgroundColor: Colors.gray6_5,
     borderRadius: 4,
-    marginTop: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },

@@ -63,7 +63,7 @@ export default BalanceChargeTable;
 
 const styles = StyleSheet.create({
   balancesTable: {
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: Colors.gray5,
     marginHorizontal: 14,
     marginTop: 10,
@@ -76,6 +76,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray6_5,
     borderBottomWidth: 1,
     borderColor: Colors.gray5,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
   },
   tableHeaderLeft: {
     fontFamily: FontsFamily.SOFIAPROBOLD,

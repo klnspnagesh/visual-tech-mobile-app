@@ -27,6 +27,7 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
     getAdditionalChargeFields(interfacenumber)
       .then(data => {
         const list = buildChargesList(data);
+        console.log(list,'listlistlist')
         setCharges(list);
         onChargesChange?.(list);
         onDataLoaded?.(data);
@@ -83,10 +84,10 @@ export default AdditionalChargesTable;
 
 const styles = StyleSheet.create({
   table: {
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: Colors.gray5,
     marginHorizontal: 14,
-    marginTop: 10,
+    // marginTop: 10,
     borderRadius: 6,
     overflow: 'hidden',
   },
@@ -95,6 +96,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.gray6_5,
     borderBottomWidth: 1,
     borderColor: Colors.gray5,
+    borderTopLeftRadius: 4,
+    borderTopRightRadius: 4,
   },
   tableHeaderLeft: {
     fontFamily: FontsFamily.SOFIAPROBOLD,
