@@ -79,6 +79,7 @@ import { getNotesTypes } from '../../services/NotesService';
 import VtLogo from '../../assets/Images/vtLogo.png';
 import useIsConnected from '../../components/atoms/useIsConnected';
 import DataLoadingScreen from '../../components/organisms/DataLoadingScreen';
+import { getLoggedInStatusForClockIn } from '../../services/StatusChangeService';
 
 const Login = ({ navigation }) => {
 
@@ -353,7 +354,9 @@ const Login = ({ navigation }) => {
 
         // Run DB and inserts safely — only clock in when work orders exist
     const hasWorkOrders = await createTable(userId, sponsorId);
-    if (hasWorkOrders) {
+    const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
+    const isLoggedIn = loginStatus?.data?.is_logged_in
+    if (hasWorkOrders && isLoggedIn === false) {
       setPendingClockIn(true);
     }
     triggerStoreLogin()
