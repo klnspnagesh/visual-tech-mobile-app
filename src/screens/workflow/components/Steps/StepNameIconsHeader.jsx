@@ -6,6 +6,7 @@ import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import AddWarrantyIcon from '../../../../assets/Images/Shieldadd.svg';
+import WarrantyClaimedIcon from '../../../../assets/Images/ShieldCheckBlack.svg';
 import { ContentTypes } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
@@ -18,6 +19,7 @@ const StepNameIconsHeader = ({
   handleCheckbox,
   onOpenAttachPicker,
   onAddWarranty,
+  hasWarrantyClaim,
 }) => {
   const statusData = useLabourStore((state) => state.statusData);
   return (
@@ -33,14 +35,18 @@ const StepNameIconsHeader = ({
         <RenderStepNameView item={item} />
       </View>
       {item?.type === ContentTypes.ADDWARRENTY && (
-        <Pressable
-          onPress={onAddWarranty}
-          testID={workflows_test_ids.workflow_add_warranty}
-          accessible={true}
-          accessibilityLabel="Add Warranty"
-        >
-          <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
-        </Pressable>
+        hasWarrantyClaim ? (
+          <WarrantyClaimedIcon width={24} height={24} style={{ marginTop: 4 }} />
+        ) : (
+          <Pressable
+            onPress={onAddWarranty}
+            testID={workflows_test_ids.workflow_add_warranty}
+            accessible={true}
+            accessibilityLabel="Add Warranty"
+          >
+            <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
+          </Pressable>
+        )
       )}
       <View style={styles.stepRightSideIcons}>
         {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
