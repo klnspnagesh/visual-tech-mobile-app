@@ -410,9 +410,12 @@ export const initialworkorderListAsync = async workOrderNum => {
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
+    const network = await InternetConnectionCheck();
+    if (!network) { return null; }
+
     const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const Sponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
- 
+
     const TechncianDate = beforeLockTime
       ? beforeLockTime
       : getCurrentTimeWithOffset();
