@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Modal,
@@ -32,12 +32,14 @@ import {
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
 
-import CloseMainIcon from '../../assets/Images/CloseMain.svg';
-import CheckRingIcon from '../../assets/Images/CheckRing.svg';
+import CloseIcon from '../../assets/Images/CloseOverlay.svg';
+import LogoutIcon from '../../assets/Images/logout.svg';
+import TimeLogIcon from '../../assets/Images/TimeLog.svg';
 import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
-import { scale } from '../../utils/Responsive';
 import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
+import { clockInOut } from '../../services/StatusChangeService';
+import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 
 
 const LogoutModal = ({
@@ -61,8 +63,13 @@ const LogoutModal = ({
   } = state;
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(20, iconSize);
-  const logoutFun = async () => {
+  const [clockOutLoading, setClockOutLoading] = useState(false);
+  const logoutFun = async (withClockOut = false) => {
     try {
+      if (withClockOut) {
+        try { await clockInOut('Clock Out'); } catch (err) {}
+        setPendingClockOut(true);
+      }
       await removeUserFromStorageAsync(Strings.EWWWDATE);
       await removeUserFromStorageAsync(Strings.LASTDATE);
       await removeUserFromStorageAsync(Strings.SET_SELECTED_STATUS);
@@ -107,6 +114,18 @@ const LogoutModal = ({
     } catch (error) {}
   };
 
+  const handleClockOutPress = async () => {
+    if (clockOutLoading) return;
+    setClockOutLoading(true);
+    try {
+      await logoutFun(true);
+      handleSettingsModal?.();
+      handleShowResetPin();
+    } finally {
+      setClockOutLoading(false);
+    }
+  };
+
   const closeModalAndNavigateBack = () => {
     handlePswdModal();
 
@@ -129,39 +148,48 @@ const LogoutModal = ({
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView(orientation)}>
               <View style={styles.pswdmodalView(orientation)}>
-                <View>
+                <View style={styles.headerRow}>
                   <CustomText
                     txtStyle={styles.headertextLogout(fontSize)}
                     text={Strings.LOGOUT}
                   />
+                  <Pressable
+                    onPress={() => {
+                      handlePswdModal();
+                      handleCloseLogoutModal();
+                    }}
+                    disabled={clockOutLoading}
+                    hitSlop={styles.closeHitSlop}
+                    style={styles.closeButton}>
+                    <CloseIcon width={20} height={20} />
+                  </Pressable>
                 </View>
 
                 <View style={styles.logoutView}>
                   <CustomText
                     txtStyle={styles.SubtitleLogout(fontSize)}
-                    text={Strings.SUBTITLELOGOUT}
+                    text={'Would you like to clock out before logging out?'}
                   />
                 </View>
                 <View style={styles.buttonsView}>
 
                   <DynamicButton
-                    title={'Cancel'}
-                    Icon={CloseMainIcon}
+                    title={'Logout'}
+                    Icon={LogoutIcon}
                     btnSizeValue={iconSizeValue}
-                    onPress={() => {
-                      handlePswdModal();
-                      handleCloseLogoutModal();
+                    disabled={clockOutLoading}
+                    onPress={async () => {
+                      await logoutFun(false);
+                      handleSettingsModal?.();
+                      handleShowResetPin();
                     }}
                   />
                   <DynamicButton
-                    title="Confirm"
-                    Icon={CheckRingIcon}
+                    title="Clock Out"
+                    Icon={TimeLogIcon}
                     btnSizeValue={iconSizeValue}
-                    onPress={() => {
-                      handleSettingsModal?.();
-                      logoutFun();
-                      handleShowResetPin();
-                    }}
+                    loading={clockOutLoading}
+                    onPress={handleClockOutPress}
                   />
                 </View>
               </View>
@@ -184,6 +212,22 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.modalbgColor,
   },
   rowStyle: {flexDirection: FlexProps.DIRECTIONROW},
+  headerRow: {
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    zIndex: 1,
+  },
+  closeHitSlop: {
+    top: 10,
+    bottom: 10,
+    left: 10,
+    right: 10,
+  },
   headertextLogout: fontSize => ({
     fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
     letterSpacing: LettersSpacing.EMSMALLWide,
@@ -204,19 +248,21 @@ const styles = StyleSheet.create({
   buttonsView: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
-    paddingVertical:scale(4)
+    marginTop: 16,
   },
 
   pswdmodalView: orientation => ({
     backgroundColor: Colors.white,
     height: 'auto',
+    width: '85%',
     paddingVertical: 20,
+    paddingHorizontal: 18,
     // height:
     //   orientation === Varaitions.LANDSCAPE
     //     ? (WINDOWHEIGHT * 17) / 100
     //     : (WINDOWWIDTH * 35) / 100,
-    // width: (WINDOWWIDTH * 82) / 100,
     borderRadius: 15,
+    position: 'relative',
   }),
   centeredView: {
     flex: 1,
