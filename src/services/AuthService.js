@@ -115,7 +115,6 @@ export const fetchRolePermissionsAsync = async (userId) => {
     );
     if (!res.ok) return {};
     const json = await res.json();
-    console.log('fetchRolePermissionsAsync json', json);
     return json?.data ?? {};
   } catch {
     return {};
