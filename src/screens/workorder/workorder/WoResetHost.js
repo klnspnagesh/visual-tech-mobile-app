@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { MathTruncHandler } from '../../../components/MathTruncHandler';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
-import { notesTagsTypes } from '../../../utils/constants';
+import { notesTagsTypes, TERMINAL_ASSIGNMENT_STATUSES } from '../../../utils/constants';
 import { getAssignIdsViaOnWoId } from '../../../sqlDatabase/LocalDbComponents/DbCreateUpdatewo';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
@@ -68,6 +68,18 @@ const setSocketUpdate = useCallback(
           const sponsorId = record2?.objects?.[0]?.sponsor_id;
           const technicianId = record2?.objects?.[0]?.technician_code;
           const assignment_status = record2?.objects?.[0]?.status;
+
+          const isTerminalAssignmentStatus = TERMINAL_ASSIGNMENT_STATUSES.includes(
+            String(assignment_status).toUpperCase()
+          );
+
+          if (assignment_status && isTerminalAssignmentStatus && store.assignmentFilterMode !== 'all') {
+            if (assignmentId != null) {
+              store.removeAssignmentById(assignmentId);
+            }
+            break;
+          }
+
           const workorder = await fetchDetails(
             MathTruncHandler(obj?.work_order_id),
             obj?.customer_id,
@@ -83,6 +95,21 @@ const setSocketUpdate = useCallback(
           if(Tech_Id != technicianId && loggedInSponsor != sponsorId) break;
           if (workorder) {
             store.addAssignmentWithDetails(workorder);
+          }
+          break;
+        }
+        case 'assignment': {
+          const assignmentId = obj?.assignment_id;
+          const assignWorkOrderId = obj?.work_order_id;
+          const referenceType = obj?.reference_type;
+          const status = obj?.status;
+
+          const isDone = String(status).toUpperCase() === 'DONE';
+
+          if (assignWorkOrderId === 0 && referenceType == notesTagsTypes.unapplied_time && isDone) {
+            if (assignmentId != null) {
+              store.removeAssignmentById(assignmentId);
+            }
           }
           break;
         }
