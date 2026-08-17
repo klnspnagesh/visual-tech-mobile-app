@@ -84,7 +84,9 @@ export const uploadTransactions = async (
         try{
 
         const baseData = result?.data ?? result ?? null;
-        const isStepComplete = transType === transactionType?.TYPE_ADD_STEP_COMPLETE;
+        const isStepComplete =
+          transType === transactionType?.TYPE_ADD_STEP_COMPLETE ||
+          transType === transactionType?.TYPE_ADD_AUTOMATION_STEP_COMPLETE;
         const dataToPass =
           isStepComplete && (result?.workflow_response?.length || result?.steps?.length)
             ? {
@@ -255,6 +257,9 @@ const buildPayload = async (transaction, token) => {
         ? transactionType?.TYPE_ADD_ATTACHMENT
         : transactionType?.TYPE_EDIT_ATTACHMENT;
 
+  } else if (transaction.table_name === tableName?.automation_step_complete) {
+    bodyData = jsonData;
+    transType = transactionType?.TYPE_ADD_AUTOMATION_STEP_COMPLETE;
   } else if (transaction.table_name === tableName?.step_complete) {
 
     bodyData = jsonData;

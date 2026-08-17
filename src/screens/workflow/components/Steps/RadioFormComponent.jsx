@@ -276,7 +276,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       content_note: stepItem?.content_note || '',
       choice_result: stepItem?.choice_result || null,
       uuid_id: uuidNo,
-    });
+    }, true);
   };
 
   const insertWorkFlowForYes = async (response, stepToUpdate) => {
@@ -478,7 +478,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       content_note: choiceStepItem.content_note || '',
       choice_result: choiceStepItem.choice_result || null,
       uuid_id: uuidNo,
-    });
+    }, true);
 
     // Clear equipment tied to old wostepsids of type CREATEEQUIPMENT before they're deleted —
     // same as handleOnlineConfirmation.
@@ -619,13 +619,11 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       ) || false;
       const hasWostepsids = item.wostepsids?.length > 0;
 
-      if (hasAutomation || hasResponseWf || hasWostepsids) {
-        if(isConnected) {
+     if (isConnected && (hasAutomation || hasResponseWf || hasWostepsids)) {
         await handleOnlineConfirmation(obj, item, uuidNo);
       } else {
         await handleOfflineConfirmation(obj, item, getResponseWorkflowData, uuidNo);
       }
-    }
     } catch {
       useWorkflowUIStore.getState().closeRadioModal();
     }

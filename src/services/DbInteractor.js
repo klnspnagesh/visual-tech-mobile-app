@@ -38,6 +38,23 @@ import { DbContactUpdate, updateCustomerContactId, updateWorkOrderContactId } fr
 import { insertWorkflowData } from './WorkFlowService';
 import { insertNestedWOSteps } from '../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 
+const handleStepCompleteSync = async (transID, data, transactionData) => {
+  const transactiondata = JSON.parse(transactionData);
+  await UpdateTransactionFun(transID, JSON.stringify(data), data?.work_order_workflow_step_id || transactiondata?.wostepId);
+  await updateStepCompleteOffline(data);
+
+  if (data?.workflow_response?.length > 0) {
+    await reconcileOfflineAutomationWfs(data.workflow_response);
+    if (data?.updated_workflows?.length > 0) {
+      await bulkUpdateUsers(data.updated_workflows);
+    }
+  }
+
+  if (data?.steps?.length > 0) {
+    await reconcileOfflineNestedSteps(data.steps, transactiondata?.workorder_id);
+  }
+};
+
 export const updateMobileClientOnSuccessfulServerRequest = async (
   transID,
   clientId,
@@ -428,22 +445,13 @@ export const updateMobileClientOnSuccessfulServerRequest = async (
       break;
 
     case transactionType.TYPE_ADD_STEP_COMPLETE:
-      const transactiondata = JSON.parse(transactionData);
-      await UpdateTransactionFun(transID, JSON.stringify(data), data?.work_order_workflow_step_id || transactiondata?.wostepId);
-      await updateStepCompleteOffline(data);
-
-      if (data?.workflow_response?.length > 0) {
-        await reconcileOfflineAutomationWfs(data.workflow_response);
-        if (data?.updated_workflows?.length > 0) {
-          await bulkUpdateUsers(data.updated_workflows);
-        }
-      }
-
-      if (data?.steps?.length > 0) {
-        await reconcileOfflineNestedSteps(data.steps, transactiondata?.workorder_id);
-      }
+      await handleStepCompleteSync(transID, data, transactionData);
       break;
-    
+
+    case transactionType.TYPE_ADD_AUTOMATION_STEP_COMPLETE:
+      await handleStepCompleteSync(transID, data, transactionData);
+      break;
+
      case transactionType?.TYPE_ADD_WORKFLOW_COMPLETE:
         await UpdateTransactionFun(
           transID,
@@ -606,7 +614,7 @@ const patchStepCompleteTransactionsFromWf = async (workflowData) => {
   if (!Array.isArray(workflowData) || !workflowData.length) return;
 
   const pending = await dbQuery(
-    `SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'`,
+    "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
     [],
   );
   if (!pending.length) return;
@@ -747,7 +755,13 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
       }
     }
 
-    replacements.push({uuidWfId, realWfId, stepUuidMap});
+    const oldEquipmentRows = await dbQuery(
+      'SELECT equipment_id FROM work_order_workflow WHERE work_order_workflow_id = ?',
+      [uuidWfId],
+    );
+    const oldEquipmentId = oldEquipmentRows[0]?.equipment_id ?? null;
+
+    replacements.push({uuidWfId, realWfId, stepUuidMap, oldEquipmentId});
 
     // Remove UUID records so insertWorkflowData can insert clean server data below
     await dbExec('DELETE FROM work_order_workflow_step WHERE work_order_workflow_id = ?', [uuidWfId]);
@@ -765,7 +779,7 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
   // value happens to contain an old ID as a substring.
   for (const {uuidWfId, realWfId, stepUuidMap} of replacements) {
     const pending = await dbQuery(
-      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'",
+      "SELECT transaction_id, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
       [],
     );
     for (const row of pending) {
@@ -796,12 +810,6 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
       }
     }
   }
-
-  // attachment/tags/Notes reference a STEP id (reference_id / referenceId / referenceId= in
-  // the URL), never the workflow id — the dependency patches below only rewrite workflow-level
-  // references, so these need stepUuidMap instead. (TYPE_ADD_WORK_FLOW has no equivalent for
-  // this at all — updateWorkFlowSpetsAttachmentDependcyEndPoints exists but is never called —
-  // so manually-added offline workflows carry the same latent bug this patches for automation.)
   for (const {stepUuidMap} of replacements) {
     if (!Object.keys(stepUuidMap).length) { continue; }
 
@@ -847,33 +855,24 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     }
   }
 
-  // A workflow created by automation goes through this same uuid → real-id transition as
-  // one added via AddWorkFlowPage's TYPE_ADD_WORK_FLOW case — but until now nothing patched
-  // pending workflow_complete / equipment / note transactions recorded against it while it
-  // was still offline (e.g. marking the automation WF complete, or attaching equipment/a
-  // note to one of its steps, before the automation-creating step ever synced). Those stayed
-  // pointed at the deleted uuid and would fail server-side on their own turn, wedging the
-  // whole upload queue behind them. Mirror TYPE_ADD_WORK_FLOW's dependency patches here too.
-  for (const {uuidWfId, realWfId} of replacements) {
+  for (const {uuidWfId, realWfId, oldEquipmentId} of replacements) {
     await UpdateWorkorderWorkflowCompleteInOffline(uuidWfId, realWfId);
     await updateDependcyEndPointsWorkFlowEquipment(uuidWfId, realWfId);
     await updateDependcyEndPointsUpdateWorkFlowEquipmentAndNote(uuidWfId, realWfId);
     await updateDependcyEndPointsNotes(uuidWfId, realWfId);
     await updateDependcyEndPointsMemoryBoard(uuidWfId, realWfId);
+    if (oldEquipmentId != null) {
+      await dbExec(
+        'UPDATE work_order_workflow SET equipment_id = ? WHERE work_order_workflow_id = ?',
+        [oldEquipmentId, realWfId],
+      );
+    }
   }
 
-  // General (unscoped) sweeps that resolve any remaining stale step/workflow uuid references
-  // via a live DB lookup rather than the response-derived stepUuidMap above — same safety net
-  // TYPE_ADD_WORK_FLOW runs after its own reconciliation.
   await UpdateNotesForStepsInOffline();
   await UpdateStepCompleteForStepsInOffline();
 };
 
-// Offline equivalent of reconcileOfflineAutomationWfs, but for nested wostep rows instead of
-// whole workflows. When a queued step-complete transaction (an automation choice picked while
-// offline) finally syncs, the server may have created its own nested-step instances — replace
-// any locally-built UUID rows (from buildOfflineWosteps in DbWoworkFlowRes.js) with the server's
-// real rows so nothing gets duplicated.
 const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
   const realSteps = (serverSteps || [])
     .map(s => s?.steps_inserted?.[0])
@@ -932,7 +931,7 @@ const reconcileOfflineNestedSteps = async (serverSteps, workOrderId) => {
 
   // Patch any pending step-complete transactions that still reference the old UUID nested-step ids
   const pending = await dbQuery(
-    `SELECT transaction_id, transaction_data, request_uri FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'`,
+    "SELECT transaction_id, transaction_data, request_uri FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
     [],
   );
   for (const row of pending) {
@@ -972,16 +971,17 @@ export const getTransactions = async (excludeTransactionIds = []) => {
             WHEN table_name = 'work_order_workflow' THEN 3
             WHEN table_name = 'work_order_equipment' THEN 4
             WHEN table_name = 'work_order_workflow_steps' THEN 5
-            WHEN table_name = 'step complete' THEN 6
+            WHEN table_name = 'automation step complete'THEN 6
             WHEN table_name = 'equipment' THEN 7
             WHEN table_name = 'updateWoWfEquipment' THEN 8
             WHEN table_name = 'Notes' THEN 9
             WHEN table_name = 'tags' THEN 10
             WHEN table_name = 'attachment' THEN 11
-            WHEN table_name = 'workflow_complete' THEN 12
-            WHEN table_name = 'update_customer_primary_contact' THEN 13
-            WHEN table_name = 'update_workorder_primary_contact' THEN 14
-            ELSE 15
+            WHEN table_name = 'step complete' THEN 12
+            WHEN table_name = 'workflow_complete' THEN 13
+            WHEN table_name = 'update_customer_primary_contact' THEN 14
+            WHEN table_name = 'update_workorder_primary_contact' THEN 15
+            ELSE 16
           END,
           priority ASC,
           transaction_id ASC
@@ -1703,7 +1703,7 @@ const updateDependcyEndPointsStepComplete = async (clientUuid, serverId) => {
             let transaction_data;
 
             try {
-              if (transData?.table_name === 'step complete') {
+              if (transData?.table_name === 'step complete' || transData?.table_name === 'automation step complete') {
                 let TransacData;
                 try {
                   TransacData = JSON.parse(transData?.transaction_data || '{}');
@@ -1903,7 +1903,7 @@ export const updatedTransactionListForDependentEndPointStepsComplete = (
     db.transaction(
       tx => {
         tx.executeSql(
-          `UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name = 'step complete' AND transaction_id = ?`,
+          "UPDATE Transactions SET transaction_data = ?, request_uri = ? WHERE client_id = ? AND table_name IN ('step complete', 'automation step complete') AND transaction_id = ?",
           [transaction_data, requestUrl, clientId, transaction_id],
           (_, results) => {
             resolve(results);
@@ -2569,7 +2569,7 @@ const getUnsyncStepComplete = async (clientUuid, serverId) => {
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT * FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'`,
+        "SELECT * FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
         [],
         async (_, {rows}) => {
           const data = await rows.raw();
@@ -2901,7 +2901,7 @@ const UpdateNotesForStepsInOfflineTransaction = async (
 const UpdateStepCompleteForStepsInOffline = async () => {
 
           const rows = await dbQuery(
-            `SELECT transaction_id, client_id, request_uri, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name = 'step complete'`,
+            "SELECT transaction_id, client_id, request_uri, transaction_data FROM Transactions WHERE server_sync = 0 AND table_name IN ('step complete', 'automation step complete')",
             [],
           );
 
