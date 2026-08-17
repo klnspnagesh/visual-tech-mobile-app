@@ -10,6 +10,7 @@ const TotalChargesTable = ({
   saleOrderTotal = '0.00',
   taxAmt = '0.00',
   totalDeposits = '0.00',
+  currentAmount = '0.00',
 }) => (
   <View style={styles.totalsSection}>
     <Text style={styles.totalsTitle}>Total Charges</Text>
@@ -25,14 +26,15 @@ const TotalChargesTable = ({
     </View>
     <View style={[styles.totalsRow, styles.totalsRowTop]}>
       <Text style={styles.totalsLabel}>Sale Order:</Text>
-      <Text style={styles.totalsLabel}>Tax Total:</Text>
-      <Text style={styles.totalsLabel}>Total Deposits:</Text>
+      <Text style={styles.totalsLabel}>Tax Amount:</Text>
+      <Text style={styles.totalsLabel}>Total Amount:</Text>
     </View>
     <View style={styles.totalsRow}>
       <Text style={styles.totalsValue}>$ {saleOrderTotal}</Text>
       <Text style={styles.totalsValue}>$ {taxAmt}</Text>
       <Text style={styles.totalsValue}>$ {totalDeposits}</Text>
     </View>
+  
   </View>
 );
 

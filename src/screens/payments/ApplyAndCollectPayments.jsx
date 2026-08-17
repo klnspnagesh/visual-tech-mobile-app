@@ -37,6 +37,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const [laborAmt, setLaborAmt] = useState('$0.00');
   const [taxAmt, setTaxAmt] = useState('');
   const [currentAmount, setCurrentAmount] = useState('0');
+  const [previousAmount, setPreviousAmount] = useState('0.00');
   const [saving, setSaving] = useState(false);
 
   const handleChargesLoaded = data => {
@@ -45,6 +46,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     }
     if (data?.TaxAmt != null) {
       setTaxAmt(String(data.TaxAmt));
+    }
+    if (data?.TotalDeposit1 != null) {
+      setPreviousAmount(Number(data?.TotalDeposit1).toFixed(2));
     }
   };
 
@@ -69,21 +73,15 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     parseFloat(computedAdditionalChargeTotal)
   ).toFixed(2);
 
-  const previousAmount = parseAmount(route?.params?.totalDeposits).toFixed(2);
-
-  const remainingAmount = (
-    parseFloat(computedSaleOrderTotal) -
-    parseAmount(previousAmount) -
-    parseAmount(currentAmount)
+  const computedTotalDeposits = (
+    parseFloat(computedSaleOrderTotal) +
+    parseAmount(taxAmt)
   ).toFixed(2);
 
-  const computedTotalDeposits = (
-    parseAmount(partsSaleAmt) +
-    parseAmount(laborAmt) +
-    parseFloat(computedAdditionalChargeTotal) +
-    parseFloat(computedSaleOrderTotal) +
-    parseAmount(taxAmt) +
-    parseAmount(previousAmount)
+  const remainingAmount = (
+    parseFloat(computedTotalDeposits) -
+    parseAmount(previousAmount) -
+    parseAmount(currentAmount)
   ).toFixed(2);
 
   const buildCollectPaymentPayload = () => {
@@ -98,8 +96,8 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
 
     return {
       WoNo: interfacenumber,
-      UserId: techCode,
-      Deposit2: parseFloat(computedTotalDeposits) || 0,
+      UserId: 'root',
+      Deposit3: parseAmount(currentAmount) || 0,
       PayMethod: '2',
       CCExp: '',
       CCName: '',
@@ -143,6 +141,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     setSaving(true);
     try {
       const payload = buildCollectPaymentPayload();
+      console.log(payload,'payloadpayloadpayloadpayloadpayload')
       await postAdditionalChargeFields(payload);
       navigation.goBack();
     } finally {
@@ -224,6 +223,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           saleOrderTotal={computedSaleOrderTotal}
           taxAmt={taxAmt}
           totalDeposits={computedTotalDeposits}
+          currentAmount={currentAmount}
         />
         <DynamicButton
           title="Collect Payment"

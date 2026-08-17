@@ -11,6 +11,11 @@ const BalanceChargeTable = ({
   loading = false,
   readOnly = false,
 }) => {
+  const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
+  const isExceedingRemaining = !readOnly && parseFloat(remainingAmount) < 0;
+  const maxAllowedAmount = (parseFloat(remainingAmount) + parseAmount(currentAmount)).toFixed(2);
+  const displayRemainingAmount = parseFloat(remainingAmount) < 0 ? '0.00' : remainingAmount;
+
   return (
     <View style={styles.balancesTable}>
       <View style={styles.tableHeader}>
@@ -29,29 +34,34 @@ const BalanceChargeTable = ({
             <Text style={[styles.amountInput, styles.readOnlyAmount]}>{previousAmount}</Text>
           </View>
         </View>
-        <View style={styles.chargeRow}>
-          <Text style={[styles.chargeLabel, styles.colDesc]}>Current Amount</Text>
-          <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
-            <Text style={styles.dollarSign}>$</Text>
-            {readOnly ? (
-              <Text style={[styles.amountInput, styles.readOnlyAmount]}>{currentAmount}</Text>
-            ) : (
-              <TextInput
-                style={styles.amountInput}
-                value={currentAmount}
-                onChangeText={onCurrentAmountChange}
-                placeholder="Input Value"
-                placeholderTextColor={Colors.gray3}
-                keyboardType="decimal-pad"
-              />
-            )}
+        <View style={styles.chargeRowWrap}>
+          <View style={styles.chargeRowInner}>
+            <Text style={[styles.chargeLabel, styles.colDesc]}>Current Amount</Text>
+            <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
+              <Text style={styles.dollarSign}>$</Text>
+              {readOnly ? (
+                <Text style={[styles.amountInput, styles.readOnlyAmount]}>{currentAmount}</Text>
+              ) : (
+                <TextInput
+                  style={styles.amountInput}
+                  value={currentAmount}
+                  onChangeText={onCurrentAmountChange}
+                  placeholder="Input Value"
+                  placeholderTextColor={Colors.gray3}
+                  keyboardType="decimal-pad"
+                />
+              )}
+            </View>
           </View>
+          {isExceedingRemaining ? (
+            <Text style={styles.errorText}>Amount cannot exceed $ {maxAllowedAmount}</Text>
+          ) : null}
         </View>
         <View style={styles.chargeRow}>
           <Text style={[styles.chargeLabel, styles.colDesc]}>Remaining Amount</Text>
           <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
             <Text style={styles.dollarSign}>$</Text>
-            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{remainingAmount}</Text>
+            <Text style={[styles.amountInput, styles.readOnlyAmount]}>{displayRemainingAmount}</Text>
           </View>
         </View>
       </View>
@@ -109,6 +119,15 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.gray5,
     paddingVertical: 6,
   },
+  chargeRowWrap: {
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+    paddingVertical: 6,
+  },
+  chargeRowInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   chargeLabel: {
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: FontsValues.SMALL,
@@ -141,6 +160,14 @@ const styles = StyleSheet.create({
   },
   readOnlyAmount: {
     color: Colors.black3,
+  },
+  errorText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.red,
+    textAlign: 'right',
+    paddingRight: 34,
+    paddingTop: 4,
   },
   loader: {
     position: 'absolute',

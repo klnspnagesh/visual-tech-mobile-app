@@ -24,7 +24,6 @@ const EditPaymentScreen = ({ navigation, route }) => {
   const interfacenumber = route?.params?.interfacenumber;
   const assignmentId = route?.params?.assignmentId;
   const laborTotal = route?.params?.laborTotal ?? '$600.00';
-  const totalDeposits = route?.params?.totalDeposits ?? '$0';
 
   const [loading, setLoading] = useState(true);
   const [charges, setCharges] = useState([]);
@@ -32,6 +31,7 @@ const EditPaymentScreen = ({ navigation, route }) => {
   const [laborAmt, setLaborAmt] = useState(laborTotal);
   const [taxAmt, setTaxAmt] = useState('');
   const [currentAmount, setCurrentAmount] = useState('0');
+  const [previousAmount, setPreviousAmount] = useState('0.00');
 
   const handleChargesLoaded = data => {
     setLoading(false);
@@ -40,6 +40,9 @@ const EditPaymentScreen = ({ navigation, route }) => {
     }
     if (data?.TaxAmt != null) {
       setTaxAmt(String(data.TaxAmt));
+    }
+    if (data?.CurrDeposit3 != null) {
+      setPreviousAmount(Number(data.CurrDeposit3).toFixed(2));
     }
   };
 
@@ -64,21 +67,15 @@ const EditPaymentScreen = ({ navigation, route }) => {
     parseFloat(computedAdditionalChargeTotal)
   ).toFixed(2);
 
-  const previousAmount = parseAmount(totalDeposits).toFixed(2);
-
-  const remainingAmount = (
-    parseFloat(computedSaleOrderTotal) -
-    parseAmount(previousAmount) -
-    parseAmount(currentAmount)
+  const computedTotalDeposits = (
+    parseFloat(computedSaleOrderTotal) +
+    parseAmount(taxAmt)
   ).toFixed(2);
 
-  const computedTotalDeposits = (
-    parseAmount(partsSaleAmt) +
-    parseAmount(laborAmt) +
-    parseFloat(computedAdditionalChargeTotal) +
-    parseFloat(computedSaleOrderTotal) +
-    parseAmount(taxAmt) +
-    parseAmount(totalDeposits)
+  const remainingAmount = (
+    parseFloat(computedTotalDeposits) -
+    parseAmount(previousAmount) -
+    parseAmount(currentAmount)
   ).toFixed(2);
 
   const buildCollectPaymentPayload = () => {
