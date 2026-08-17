@@ -2,8 +2,8 @@ PODS:
   - boost (1.84.0)
   - BVLinearGradient (2.8.3):
     - React-Core
-  - ComPDFKit (3.0.0)
-  - ComPDFKit_Tools (3.0.0)
+  - ComPDFKit (3.0.1)
+  - ComPDFKit_Tools (3.0.1)
   - DoubleConversion (1.1.6)
   - fast_float (8.0.0)
   - FBLazyVector (0.81.6)
@@ -1865,7 +1865,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-compdfkit-pdf (3.0.0):
+  - react-native-compdfkit-pdf (3.0.1):
     - boost
     - ComPDFKit
     - ComPDFKit_Tools
@@ -3499,8 +3499,8 @@ PODS:
 DEPENDENCIES:
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - BVLinearGradient (from `../node_modules/react-native-linear-gradient`)
-  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.0/ComPDFKit.podspec`)
-  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.0/ComPDFKit_Tools.podspec`)
+  - ComPDFKit (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit.podspec`)
+  - ComPDFKit_Tools (from `https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit_Tools.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - fast_float (from `../node_modules/react-native/third-party-podspecs/fast_float.podspec`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
@@ -3636,9 +3636,9 @@ EXTERNAL SOURCES:
   BVLinearGradient:
     :path: "../node_modules/react-native-linear-gradient"
   ComPDFKit:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.0/ComPDFKit.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit.podspec
   ComPDFKit_Tools:
-    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.0/ComPDFKit_Tools.podspec
+    :podspec: https://file.compdf.com/cocoapods/ios/compdfkit_pdf_sdk/3.0.1/ComPDFKit_Tools.podspec
   DoubleConversion:
     :podspec: "../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec"
   fast_float:
@@ -3864,8 +3864,8 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   BVLinearGradient: cb006ba232a1f3e4f341bb62c42d1098c284da70
-  ComPDFKit: 32818621cb6f5ebb38d3d3d65b86fb95325eaa7e
-  ComPDFKit_Tools: 3150a3a72a0d50d7a7f59d734fcf3dfe3fb1678b
+  ComPDFKit: 9c392cc3eaa8d3b10d9e40a89211c9581368ab06
+  ComPDFKit_Tools: 0454d4bcd78152670a0dae3d35465db48ebb83d0
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   fast_float: b32c788ed9c6a8c584d114d0047beda9664e7cc6
   FBLazyVector: 812782f0506ba4c4a1b9f4b793e6de1bfdfc4c25
@@ -3911,7 +3911,7 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 05a7506ff934b7170daa9250ef883859d6f0f67c
   react-native-blob-util: 99a831ae7374e8d9ce818e0c9eb8d49d2e98722c
   react-native-cameraroll: cceb09c488fc555f843546d84b34d763facd3740
-  react-native-compdfkit-pdf: 52a72f314fd0e554d931b7ca61718564ee01d090
+  react-native-compdfkit-pdf: 50af4ed1c62d210b3d8f27154643e32fd1b04066
   react-native-compressor: 1463cca647966c78b5aa6a5faf6a2245cced2847
   react-native-document-picker: e6ff21db191d61e62c33833acbc10ec17667a538
   react-native-document-scanner-plugin: a852d8a2591da259a5610055c1f0fb58e3f40693
@@ -3989,6 +3989,6 @@ SPEC CHECKSUMS:
   Yoga: 3196a843cc5f4bc433f1a41cf17cdf804a01a529
   ZXingObjC: 8898711ab495761b2dbbdec76d90164a6d7e14c5
 
-PODFILE CHECKSUM: 7dea09e56837a5d73aa9f8124d3cdf3fd8a4c42e
+PODFILE CHECKSUM: 9cf7ff4f14579633e258b686e7494d1da710636a
 
 COCOAPODS: 1.16.2
