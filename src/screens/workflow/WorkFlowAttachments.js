@@ -48,11 +48,15 @@ const WorkFlowAttachments = ({
 
 
   /* ===============================
-     LOAD ATTACHMENTS (UNCHANGED)
+     LOAD ATTACHMENTS (FILTER SIGNATURES)
      =============================== */
   const getAttachemetsList = React.useCallback(() => {
     if (media) {
-      setGalleryAttachments({ success: true, data: media, reason: '' });
+      // Filter out signature attachments (file_type === 'signature')
+      const filteredMedia = media.filter(
+        item => item?.file_type?.toLowerCase() !== 'signature'
+      );
+      setGalleryAttachments({ success: true, data: filteredMedia, reason: '' });
     }
   }, [media]);
 

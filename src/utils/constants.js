@@ -2,7 +2,6 @@ import moment from 'moment';
 import {Dimensions} from 'react-native';
 import config from '../config/config';
 export const ninePackUrl = config.ninePackUrl;
-export const GoogleGenerativeAI_KEY = 'AIzaSyA_sVYR4A8Ffzqu1smTtA1YeCtrzNEVrqM';
 export const GEMINI_VERSION = 'gemini-3-flash-preview';
 export const middleWareUrl = config.middleWareUrl;
 export const shareUrl = config.shareUrl;
@@ -18,11 +17,13 @@ export const GETALLCOUNTRIES = '/Maintenance/search/countries';
 export const GETALLSTATES = '/Maintenance/search/states';
 export const GETALLCITIES = '/Maintenance/search/cities';
 export const EQUIPMENTMODELS = '/Manuals/GetModels';
+export const APP_TYPE = 'visual tech mobile';
 export const CONTENT_TYPE = 'application/json';
 export const ACCEPT = 'application/json';
 export const TOKEN = 'Token';
 export const MIDDLEWARETOKEN = 'MiddlewareToken';
 export const ADD_WORKFLOW_PAGE = 'AddWorkFlowPage';
+export const CREATE_WARRANTY = 'CreateWarranty';
 export const TOKEN_EXP_TIME = 'Token_EPX,TIME';
 export const COFIRMATION_COMMUNICATION_TYPE =
   'Would you like to proceed with..';
@@ -293,6 +294,7 @@ export const ContentTypes = {
   CREATESERIES: 'Create Series',
   CHECKBOX: 'Check Box',
   SIGNATURE:"Signature",
+  ADDWARRENTY:'Add Warranty'
 };
 
 export const DocumentPickerTabs = {
@@ -366,10 +368,13 @@ export const VIDEOSCREEN = 'VideoScreen';
 export const VIDEOEDITORSCREEN = 'VideoEditorScreen';
 export const PHOTOVIDEOSCREEN = 'PhotoVideoScreen';
 export const TAGSEARCH = 'TagSearch';
+export const GLOBALSEARCH = 'GlobalSearch';
 export const MEDIAADDMODAL = 'MediaAddModal';
 export const PDFVIEW = 'Pdfview';
 export const PDFCOMVIEW = 'PdfComView';
 export const CREATEEQUIPMENT = 'CreateEquipment';
+export const CREATEWARRANTY = 'CreateWarranty';
+export const WARRANTYINFO = 'WarrantyInfo';
 export const ENTERPIN = 'EnterPin';
 export const ENTERPASSCODE = 'EnterPassCode';
 export const ADDEQUIPMENT = 'Add Equipment';
@@ -418,8 +423,9 @@ export const GET_EMAILS_ENDPOINT = '/technician/read/emails';
 export const GET_MEDIA_CENTER_GALLERY = '/attachment/library/124/date/0';
 export const EQUIPADDFIELDS_API = '/equipment/Equipmentadditional/fields';
 
-export const EMAIL = '9packsoftware1234@gmail.com';
-export const PASSWORD = 'dpylfxkopzxdkizn';
+export const EMAIL = '';
+export const PASSWORD = '';
+// dpylfxkopzxdkizn
 export const RECENT_CALLS = 'Recent Calls';
 export const CURRENT_CHATS = 'Current Chat';
 export const ADD_MEMBERS = 'Add Members';
@@ -1323,7 +1329,7 @@ export const ALLOWED_STATUSES = [
 export const TERMINAL_ASSIGNMENT_STATUSES = ['SUSPENDED', 'DEPARTED', 'DONE']
 
 export const ICONS = {
-    "Open": null,
+    "Open": "assignment",
     Acknowledge: "thumb-up",
     Travelling: "directions-car",
     Started: "play-circle-outline",
@@ -1332,6 +1338,7 @@ export const ICONS = {
     Departure: "flight-takeoff",
     Resume: "play-arrow",
     "Undo Travel": "undo",
+    Lunch: "restaurant",
     "Work Order Status": "work-outline",
 };
 

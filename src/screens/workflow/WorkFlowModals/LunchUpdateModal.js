@@ -96,7 +96,7 @@ please complete the assignment that is already in progress.`}
             {actions?.map((action) => (
               <DynamicButton
                 key={action.key}
-                testID={update_modal_test_ids.navigate_to}
+                testID={update_modal_test_ids[action.key.toLowerCase()] ?? update_modal_test_ids.navigate_to}
                 title={isPrevAssignment ? `${action.label} - ${isPrevAssignment?.interfaceNumber ?? 'assignment'}` : action.label}
                 Icon={ACTION_ICONS[action.key]}
                 onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}

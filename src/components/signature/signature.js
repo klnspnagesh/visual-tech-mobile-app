@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions } from 'react-native';
+import { StyleSheet, View, Image, Text, Modal, Pressable, Dimensions, Alert } from 'react-native';
 import SignatureCanvas from 'react-native-signature-canvas';
 import Colors from '../../utils/Colors';
 import {
@@ -105,26 +105,41 @@ const signatureWebStyle = `
     var canvas = document.querySelector('canvas');
     var pad = window.signaturePad;
     if (!canvas || !pad) return;
- 
+
     var newWidth = canvas.clientWidth;
     var newHeight = canvas.clientHeight;
     if (!newWidth || !newHeight) return;
- 
+
     var pointGroups = pad.toData();
     var hasContent = pointGroups && pointGroups.length > 0;
     var scaleX = lastClientWidth ? newWidth / lastClientWidth : 1;
     var scaleY = lastClientHeight ? newHeight / lastClientHeight : 1;
- 
+    // A signature loaded via the dataURL prop is painted onto the canvas as
+    // a raster image (SignaturePad.fromDataURL), not as stroke point data, so
+    // it never shows up in pad.toData(). The library stashes that raw image
+    // on _startingSignature; without redrawing it here the resize below wipes
+    // the bitmap and the existing signature vanishes on rotation.
+    var startingSignature = pad._startingSignature;
+
     var ratio = Math.max(window.devicePixelRatio || 1, 1);
     var ctx = canvas.getContext('2d');
     canvas.width = newWidth * ratio;
     canvas.height = newHeight * ratio;
     ctx.scale(ratio, ratio);
- 
-    if (hasContent) {
+
+    if (startingSignature) {
+      var img = new Image();
+      img.onload = function () {
+        ctx.drawImage(img, 0, 0, newWidth, newHeight);
+        if (hasContent) {
+          pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY), true);
+        }
+      };
+      img.src = startingSignature;
+    } else if (hasContent) {
       pad.fromData(scalePointGroups(pointGroups, scaleX, scaleY));
     }
- 
+
     lastClientWidth = newWidth;
     lastClientHeight = newHeight;
   }
@@ -136,7 +151,15 @@ const signatureWebStyle = `
       clearInterval(poll);
       window.readSignature = function () {
         var canvas = document.querySelector('canvas');
-        if (!canvas) return;
+        var pad = window.signaturePad;
+        if (!canvas || !pad) return;
+        // cropToContent falls back to returning the full (blank) canvas as a
+        // valid-looking data URL when nothing was drawn, which would slip
+        // past the "empty" check on the RN side. Ask the pad itself first.
+        if (pad.isEmpty()) {
+          try { window.ReactNativeWebView.postMessage('EMPTY'); } catch(e) {}
+          return;
+        }
         try { window.ReactNativeWebView.postMessage(cropToContent(canvas)); } catch(e) {}
       };
       var canvas = document.querySelector('canvas');
@@ -158,6 +181,7 @@ const SignatureScreen = ({
     onSave,
     isLoading = false,
     signatureType,
+    existingSignatureUri,
 }) => {
     const { iconSize } = useFontSize();
     const [signature, setSignature] = useState(null);
@@ -207,7 +231,9 @@ const SignatureScreen = ({
             console.error("Save failed", e);
         }
     };
-    const handleEmpty = () => {};
+    const handleEmpty = () => {
+        Alert.alert('Signature Required', 'Please provide a signature before saving.');
+    };
  
     const handleClear = () => {};
  
@@ -227,16 +253,8 @@ const SignatureScreen = ({
             propagateSwipe={true}
             onShow={() => setCanvasReady(true)}
             visible={isVisible}>
-            <View style={styles.modalContainer(isLandscape)}>
-                <View style={[
-                    styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight),
-                    isLandscape && {
-                        paddingLeft:   insets.left   + 7,
-                        paddingRight:  insets.right  + 7,
-                        paddingTop:    insets.top    + 7,
-                        paddingBottom: insets.bottom + 7,
-                    },
-                ]}>
+            <View style={styles.modalContainer}>
+                <View style={styles.modalMain(orientation, isLandscape, viewportWidth, viewportHeight, insets)}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.headerText}>
                         {signatureType.workflow
@@ -297,6 +315,7 @@ const SignatureScreen = ({
                                         confirmText="Save"
                                         webStyle={signatureWebStyle}
                                         penColor="black"
+                                        dataURL={existingSignatureUri || ''}
                                     />
                                 )}
                             </View>
@@ -315,6 +334,7 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleGoBack}
                                 disabled={isLoading}
+                                style={isLandscape && styles.footerButton}
                             />
                             <DynamicButton
                                 title="Save"
@@ -322,6 +342,7 @@ const SignatureScreen = ({
                                 btnSizeValue={btnSizeValue}
                                 onPress={handleSave}
                                 loading={isLoading}
+                                style={isLandscape && styles.footerButton}
                             />
                         </View>
                     </View>
@@ -348,33 +369,38 @@ const styles = StyleSheet.create({
         width: increaseIconSize(IconSizes.MEDIUM, iconSize),
         marginLeft: 5,
     }),
-    modalContainer: isLandscape => ({
+    modalContainer: {
         flex: 1,
         justifyContent: JustifyContentProps.CONTENTCENTER,
         // Centre the card in both orientations. In landscape the card carries
-        // its own explicit viewport-sized dimensions, so centring maps it onto
-        // the visible area even when the Modal's own frame is mis-sized on iOS.
+        // its own explicit viewport-derived dimensions, so centring maps it
+        // onto the visible area even when the Modal's own frame is mis-sized.
         alignItems: alignProps.ITEMSCENTER,
         backgroundColor: Colors.modalbgColor,
-        borderRadius: isLandscape ? 0 : 5,
-        borderWidth: isLandscape ? 0 : 1,
+        borderRadius: 5,
+        borderWidth: 1,
         borderColor: '#cfcece',
-        paddingVertical: isLandscape ? 0 : 20,
-    }),
-    modalMain: (orientation, isLandscape, viewportWidth, viewportHeight) => ({
-        borderRadius: isLandscape ? 0 : 5,
-        borderWidth: isLandscape ? 0 : 1,
+        paddingVertical: 20,
+    },
+    modalMain: (orientation, isLandscape, viewportWidth, viewportHeight, insets) => ({
+        borderRadius: 5,
+        borderWidth: 1,
         borderColor: '#ccc',
         padding: 7,
         backgroundColor: Colors.white,
         shadowColor: Colors.shadow,
         alignSelf: 'center',
-        // In landscape, pin the card to the true viewport size so the flex
-        // column lays out against the visible height (header + canvas + footer
-        // all fit) instead of a stale portrait-height space that overflowed.
         flex: undefined,
-        height: isLandscape ? viewportHeight : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
-        width: isLandscape ? viewportWidth : (WINDOWWIDTH * 95) / 100,
+        // In landscape, cap the card well short of the full viewport (unlike a
+        // full-bleed card) so it reads as a centred dialog like portrait does,
+        // while still guaranteeing it fits inside the safe area on either
+        // platform instead of relying on a stale portrait-height flex space.
+        height: isLandscape
+            ? Math.min(viewportHeight * 0.94, viewportHeight - insets.top - insets.bottom - 16)
+            : (orientation === Varaitions.LANDSCAPE ? '95%' : '60%'),
+        width: isLandscape
+            ? Math.min(viewportWidth * 0.72, viewportWidth - insets.left - insets.right - 16)
+            : (WINDOWWIDTH * 95) / 100,
         shadowOffset: {
             width: 0,
             height: 2,
@@ -403,6 +429,11 @@ const styles = StyleSheet.create({
         paddingBottom: isLandscape ? scale(8) : scale(15),
         paddingTop: isLandscape ? scale(8) : scale(12),
     }),
+    // DynamicButton's own width is 45% of its parent; on a landscape-width
+    // container that balloons into oversized, far-apart buttons, so cap it.
+    footerButton: {
+        maxWidth: scale(160),
+    },
     dashedBorder: {
         position: 'absolute',
         top: 0,

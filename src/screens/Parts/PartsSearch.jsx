@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   StyleSheet,
@@ -15,14 +15,9 @@ import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
 import FilterIcon from '../../assets/Images/Filter.svg';
 
-import PartsFilterModal from '../../Models/PartsFilterModal';
 import { parts_test_ids } from '../../utils/AutomationTestId';
 
-const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur }) => {
-  const [filterVisible, setFilterVisible] = useState(false);
-
-  const openFilter = () => setFilterVisible(true);
-  const closeFilter = () => setFilterVisible(false);
+const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress }) => {
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
@@ -81,20 +76,9 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
       />
 
       {/* Filter */}
-      {/* <Pressable style={styles.iconBtn} onPress={openFilter}>
+      <Pressable style={styles.iconBtn} onPress={onFilterPress}>
         <FilterIcon width={24} height={24} />
-      </Pressable> */}
-
-      {/* Modal */}
-      <PartsFilterModal
-      
-        visible={filterVisible}
-        onClose={closeFilter}
-        partsData={partsData}
-        onApply={(filters) => {
-          closeFilter();
-        }}
-      />
+      </Pressable>
     </View>
   );
 };

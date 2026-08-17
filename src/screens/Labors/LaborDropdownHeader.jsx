@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, ActivityIndicator } from "react-native";
 import moment from "moment";
 import Icon from "react-native-vector-icons/Ionicons";
 
@@ -9,7 +9,7 @@ import { useFontSize } from "../../components/FontSizeContext";
 import { FontsValues, increaseFontSize, increaseIconSize } from "../../utils/Values";
 
 const LaborDropdownHeader = memo(
-  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText }) => {
+  ({ timeBtnRef, selectedFilterType, filterDate, onOpenTypesDropdown, onDatePress, onClearDate, hasChanges, onClockIn, clockText, isClockingIn }) => {
     const { fontSize, iconSize } = useFontSize();
     const styles = getStyles(fontSize);
     const iconSizeValue = increaseIconSize(20, iconSize);
@@ -61,10 +61,15 @@ const LaborDropdownHeader = memo(
           accessible={true}
           accessibilityLabel={labor_test_ids.labor_time_filter_clock_in}
           onPress={onClockIn}
-          style={styles.filterBtn}
+          disabled={isClockingIn}
+          style={[styles.filterBtn, isClockingIn && styles.filterBtnDisabled]}
         >
           <Text style={styles.filterText}>{clockText}</Text>
-          <Icon name="time-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
+          {isClockingIn ? (
+            <ActivityIndicator size="small" color="#000" style={{ marginLeft: 4 }} />
+          ) : (
+            <Icon name="time-outline" size={iconSizeValue} color="#000" style={{ marginLeft: 4 }} />
+          )}
         </Pressable>
       </View>
     );
@@ -95,6 +100,10 @@ const getStyles = (fontSize = 0) => StyleSheet.create({
     borderColor: "#ccc",
     borderRadius: 10,
     backgroundColor: "#fff",
+  },
+
+  filterBtnDisabled: {
+    opacity: 0.6,
   },
 
   filterText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), fontWeight: "500", color: "#000" },

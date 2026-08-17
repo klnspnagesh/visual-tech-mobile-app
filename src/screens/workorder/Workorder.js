@@ -16,6 +16,7 @@ import {
   originalWoDownLoadAttachments,
   processEquipmentAttachments,
   processStepInstructionAttachments,
+  syncAttachmentsForCustomers,
 } from '../../services/AttachmentServices';
 
 import { getLoginTimeStampStorageAsync } from '../../services/LocalStorage';
@@ -35,6 +36,7 @@ import {
 import WorkOrderSkeleton from '../../components/organisms/WorkOrderSkeleton';
 import {useFontSize} from '../../components/FontSizeContext';
 import insertOrReplaceBulkObjects, { insertOrReplaceCrticalData } from '../../sqlDatabase/DownloadWoData';
+import { waitForCriticalWrites } from '../../sqlDatabase/DbWriteQueue';
 import {fetchOpenWoList, fetchWoList, fetchEquipmentDetails} from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getWorkflowStepsWithAttachments } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowSteps';
 import { getStepInstructionAttachments } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
@@ -164,6 +166,10 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
   let woIds = [];
   try {
     setLoading(true);
+    // Login queues the work order insert as a blocking write; hydrating the
+    // store before it commits is what left this list empty after a login.
+    // Background sync is not waited for.
+    await waitForCriticalWrites();
     await fetchOpenWoList();
 
     if (isInitialLogin) {
@@ -254,12 +260,17 @@ const filterWorkOrdersByDateRange = useCallback(async () => {
       (async () => {
         try {
           /* -------- initial sync -------- */
-          if (!isInitialLogin) {
-            const res = await workorderListAsync();
-            
-            if (res?.data) {
+          // Always fetch — syncAttachmentsForCustomers pulls work-order-step-level
+          // attachments (e.g. signatures), which have no other cold-start sync path.
+          // insertOrReplaceBulkObjects is skipped on initial login since that data
+          // was already populated via initialworkorderListAsync above.
+          const res = await workorderListAsync();
+
+          if (res?.data) {
+            if (!isInitialLogin) {
               await insertOrReplaceBulkObjects(res.data);
             }
+            await syncAttachmentsForCustomers(res.data);
           }
 
           /* -------- non‑critical workorder stuff -------- */

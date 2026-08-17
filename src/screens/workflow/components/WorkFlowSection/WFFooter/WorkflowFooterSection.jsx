@@ -15,6 +15,8 @@ function WorkflowFooterSection({
   navigation,
   sono,
   assignmentId,
+  isReadOnly,
+  onReadOnlyPress,
 }) {
     const { fontSize, iconSize } = useFontSize();
     const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -24,12 +26,13 @@ function WorkflowFooterSection({
     const statusPreference =
               showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
     const isCompleted = statusData?.complete_status == 1;
+    const isDisabled = isCompleted || isReadOnly;
 
   return (
-    <> 
-    {statusPreference?.view &&   
+    <>
+    {statusPreference?.view &&
     <View
-      pointerEvents={isCompleted ? Status.NONE : Status.AUTO}
+      pointerEvents={isDisabled ? Status.NONE : Status.AUTO}
       style={{opacity: isCompleted ? 0.5 : 1}}
     >
       <View style={WorkFlowStyles.cmpltBtnMainView}>
@@ -57,6 +60,9 @@ function WorkflowFooterSection({
       <View style={WorkFlowStyles.bottomView} />
     </View>
     }
+    {isReadOnly && statusPreference?.view && (
+      <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+    )}
      {workFlowStatusModalVisible && (
           <WoStatusUpdateModal2
             modalVisible={workFlowStatusModalVisible}

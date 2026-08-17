@@ -32,6 +32,7 @@ import { MathTruncHandler, MathTruncStringHandler } from '../components/MathTrun
 import Colors from '../utils/Colors';
 import CreateWoSaveDiscardModal from '../screens/workorder/workorder/modals/CreateWoSaveDiscardModal';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
+import { processWorkflowCompletion } from '../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 import useWorkflowAsyncStore from '../screens/workflow/WorkflowStore/stores/WorkflowAsyncStore';
 import { getAll, getOne } from '../screens/workflow/WorkFlowUtils/viewFormUtils';
 import { useLoginDetailsStore } from '../store/globalStore';
@@ -435,6 +436,7 @@ const PdfComView = ({route, navigation}) => {
     workorder_workflow_id
   ) => {
     const stepsById = useWorkflowDataStore.getState().stepsById;
+    const updateStep = useWorkflowDataStore.getState().updateStep;
     try {
       try {
         // Execute main database fetches in parallel
@@ -705,6 +707,7 @@ const PdfComView = ({route, navigation}) => {
                 item: matched_item,
                 autoCheck: true,
               });
+              let newStepComplete;
               if (fieldValue !== '') {
                 if (check) {
                   try {
@@ -712,6 +715,7 @@ const PdfComView = ({route, navigation}) => {
                       matched_item?.workorder_step_id,
                       false,
                     );
+                    newStepComplete = 1;
                   } catch (error) {}
                 }
               } else {
@@ -721,8 +725,25 @@ const PdfComView = ({route, navigation}) => {
                       matched_item?.workorder_step_id,
                       true,
                     );
+                    newStepComplete = 0;
                   } catch (error) {}
                 }
+              }
+
+              // Mirror NumericTypeComponent/RadioFormComponent's completeStepLevel
+              // cascade so a note/content update that finishes the last
+              // remaining step also completes the workflow.
+              if (newStepComplete !== undefined) {
+                const specificStep = {
+                  ...matched_item,
+                  step_complete: newStepComplete,
+                };
+                updateStep(matched_item?.workorder_step_id, specificStep);
+                await processWorkflowCompletion({
+                  specificStep,
+                  sono: workorderId,
+                  assignmentId,
+                });
               }
             } else if (fieldType === 'PDFCheckBox') {
               let choices;
@@ -774,6 +795,20 @@ const PdfComView = ({route, navigation}) => {
                         matched_item?.workorder_step_id,
                         true,
                       );
+
+                  // Mirror RadioFormComponent/YesNoSelectionComponent's
+                  // completeStepLevel cascade for this choice selection.
+                  const specificStep = {
+                    ...matched_item,
+                    choice_result: String(choices['workflow_step_choice_id']),
+                    step_complete: check === true ? 1 : 0,
+                  };
+                  updateStep(matched_item?.workorder_step_id, specificStep);
+                  await processWorkflowCompletion({
+                    specificStep,
+                    sono: workorderId,
+                    assignmentId,
+                  });
                 }
               }
 
@@ -792,6 +827,7 @@ const PdfComView = ({route, navigation}) => {
                 matched_item?.note_required === false &&
                 matched_item?.image_required === false;
 
+                let newStepComplete;
                 if (fieldValue === 'checked') {
                   const check = checkStepRules({
                     item: matched_item,
@@ -802,24 +838,42 @@ const PdfComView = ({route, navigation}) => {
                       matched_item?.workorder_step_id,
                       false,
                     );
+                    newStepComplete = 1;
                   }else{
 
-                    check === true
-                    ? await updateStepComplete(
-                      matched_item?.workorder_step_id,
-                      false,
-                    )
-                    : await updateStepComplete(
-                      matched_item?.workorder_step_id,
-                      true,
-                    );
+                    if (check === true) {
+                      await updateStepComplete(
+                        matched_item?.workorder_step_id,
+                        false,
+                      );
+                      newStepComplete = 1;
+                    } else {
+                      await updateStepComplete(
+                        matched_item?.workorder_step_id,
+                        true,
+                      );
+                      newStepComplete = 0;
+                    }
                   }
                 } else if (fieldValue === 'unchecked') {
                   await updateStepComplete(
                     matched_item?.workorder_step_id,
                     true,
                   );
+                  newStepComplete = 0;
                 }
+
+                
+                updateStep(matched_item?.workorder_step_id, { step_complete: newStepComplete });
+                const specificStep = {
+                  ...matched_item,
+                  step_complete: newStepComplete,
+                };
+                await processWorkflowCompletion({
+                  specificStep,
+                  sono: workorderId,
+                  assignmentId,
+                });
               }
 
               // uncheck functionality for yes/no steps
@@ -857,6 +911,21 @@ const PdfComView = ({route, navigation}) => {
                           matched_item?.workorder_step_id,
                           true,
                         );
+
+                        // Mirror RadioFormComponent's completeStepLevel
+                        // cascade so unselecting the last answer re-evaluates
+                        // workflow completion.
+                        const specificStep = {
+                          ...matched_item,
+                          choice_result: null,
+                          step_complete: 0,
+                        };
+                        updateStep(matched_item?.workorder_step_id, specificStep);
+                        await processWorkflowCompletion({
+                          specificStep,
+                          sono: workorderId,
+                          assignmentId,
+                        });
                       } catch (error) {}
                     }
                   }
@@ -909,6 +978,20 @@ const PdfComView = ({route, navigation}) => {
                       matched_item?.workorder_step_id,
                       true,
                     );
+
+                // Mirror RadioFormComponent/MultipleChoiceComponent's
+                // completeStepLevel cascade for this dropdown selection.
+                const specificStep = {
+                  ...matched_item,
+                  choice_result: String(choices['workflow_step_choice_id']),
+                  step_complete: check === true ? 1 : 0,
+                };
+                updateStep(matched_item?.workorder_step_id, specificStep);
+                await processWorkflowCompletion({
+                  specificStep,
+                  sono: workorderId,
+                  assignmentId,
+                });
               } else if (fieldValue?.length <= 0 || fieldValue === '') {
                 // uncheck functionality for dropdown step
                 const check = checkStepRules({
@@ -934,6 +1017,18 @@ const PdfComView = ({route, navigation}) => {
                       matched_item?.workorder_step_id,
                       true,
                     );
+
+                    const specificStep = {
+                      ...matched_item,
+                      choice_result: null,
+                      step_complete: 0,
+                    };
+                    updateStep(matched_item?.workorder_step_id, specificStep);
+                    await processWorkflowCompletion({
+                      specificStep,
+                      sono: workorderId,
+                      assignmentId,
+                    });
                   } catch (error) {}
                 }
               }

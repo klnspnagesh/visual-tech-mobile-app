@@ -75,6 +75,15 @@ export const getWoWorkFlow = async sono => {
   }
 };
 
+export const areAllRequiredWorkflowsComplete = async sono => {
+  const wfEntries = (await getWoWorkFlow(sono)) || [];
+  const requiredEntries = wfEntries.filter(wf => {
+    const attr = safeParse(wf.attribute, [{}])?.[0] || {};
+    return attr.workflow_required === true;
+  });
+  return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
+};
+
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
@@ -2393,11 +2402,16 @@ export const syncNestedStepId = (sono, workflow_step_id, newWorkOrderStepId) => 
 
 export const checkForIncompletedSteps = async step => {
   try {
+    const workflowId = MathTruncHandler(step?.work_order_workflow_id);
+    const effectiveWorkflowId = workflowId
+      ? MathTruncStringHandler(workflowId)
+      : MathTruncStringHandler(step?.parent_work_order_workflow_id);
+
     return await new Promise((resolve, reject) => {
       db.transaction(tx => {
         tx.executeSql(
           'SELECT * FROM work_order_workflow_step WHERE work_order_workflow_id = ?',
-          [MathTruncStringHandler(step?.work_order_workflow_id)],
+          [effectiveWorkflowId],
           (tx2, results) => {
             let inCompletedSteps = false;
             for (let i = 0; i < results.rows.length; i++) {

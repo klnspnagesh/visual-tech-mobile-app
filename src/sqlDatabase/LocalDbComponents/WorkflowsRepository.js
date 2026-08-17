@@ -19,6 +19,21 @@ import { getEquipmentById } from './DbEquipmentCreation';
 import NetInfo from '@react-native-community/netinfo';
 import { insertTransactionFromObject, priorityValc } from './CommonTransaction';
 import { updateWoColumnsBasedOnNoteDelete } from './DbWorkOrderoffline';
+import { DeleteAttachmnetById } from './DbAttachments';
+import { deleteVideoAttachmentById } from '../../services/AttachmentServices';
+import { isVideo } from '../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+
+
+const deleteAttachmentsFromServer = async (attachmentRows, isConnected) => {
+  for (const { id, file_type } of attachmentRows || []) {
+    if (isVideo(file_type)) {
+      deleteVideoAttachmentById(id).catch(() => {});
+    } else {
+      const uuidNo = await generateUuiduuidv4();
+      DeleteAttachmnetById(isConnected, uuidNo, id).catch(() => {});
+    }
+  }
+};
 
 export const countByServiceOrderId = async id => {
   try {
@@ -1342,6 +1357,27 @@ export const deleteAttachmentsBasedOnWorkOrderWorkflowId = async (
   reference_type,
 ) => {
   try {
+    const affectedAttachments = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          `SELECT id, file_type FROM attachment
+           WHERE reference_id IN (
+             SELECT work_order_workflow_step_id FROM work_order_workflow_step
+             WHERE work_order_workflow_id = ?
+           )
+           AND reference_type = ?`,
+          [MathTruncStringHandler(work_order_workflow_id), reference_type],
+          (_, { rows }) => resolve(rows.raw()),
+          (_, error) => reject(error),
+        );
+      });
+    });
+
+    if (affectedAttachments.length > 0) {
+      const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+      deleteAttachmentsFromServer(affectedAttachments, isConnected);
+    }
+
     const result = await new Promise((resolve, reject) => {
       db.transaction(tx => {
         // First, delete from attachment_link based on attachment_id
@@ -1482,6 +1518,23 @@ export const deleteWorkOrderStepsBasedOnWorkOrderWorkflowId =
   const cleanIds = stepIds.map(id => MathTruncHandler(id)).filter(Boolean);
   if (cleanIds.length === 0) { return; }
   const ph = cleanIds.map(() => '?').join(',');
+
+  const affectedAttachments = await new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT id, file_type FROM attachment WHERE reference_id IN (${ph}) AND reference_type = ?`,
+        [...cleanIds, reference_type],
+        (_, { rows }) => resolve(rows.raw()),
+        (_, e) => reject(e),
+      );
+    });
+  });
+
+  if (affectedAttachments.length > 0) {
+    const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+    deleteAttachmentsFromServer(affectedAttachments, isConnected);
+  }
+
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
