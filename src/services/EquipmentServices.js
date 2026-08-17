@@ -34,6 +34,7 @@ import {
 
 import Strings from '../utils/Strings';
 import Environment from '../config/Environment';
+import {getVendorPrefix} from './WarrantyService';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
 import DeviceInfo from 'react-native-device-info';
 import {generateUuidGlobal, generateUuiduuidv4, generateUuidV32} from './Uuid';
@@ -609,7 +610,6 @@ export const getEquipmentModelNumers = async url => {
 
     // Optional: handle non-2xx responses
     if (!response.ok) {
-      console.error('API error:', response.status, rawText);
       return [];
     }
 
@@ -650,7 +650,6 @@ export const getEquipmentTypesAndManufacturers = async () => {
 
     // Optional: handle non-2xx responses
     if (!response.ok) {
-      console.error('API error:', response.status, rawText);
       return [];
     }
 
@@ -937,11 +936,7 @@ export const processEquipmentForMatchedWorkflow = async (woWorkflowId, selectedE
   await createWorkflowEquipFun(woWorkflowId, selectedEquipment, sono, assignmentId);
 };
 
-export const getWorkordersByEquipment = async (
-  value,
-  pageNo = 1,
-  pageSize = 100,
-) => {
+export const getWorkordersByEquipment = async ({ value, pageNo=1, pageSize=10,}) => {
   try {
 
     const apiObj = {
@@ -975,6 +970,79 @@ export const getWorkordersByEquipment = async (
     throw error;
   }
 };
+
+// export const getEquipmentClaimsBySerialNumber = async serialNumber => {
+//   try {
+//     const baseUrl = Environment.middleWareUrl.replace(/\/api\/?$/, '');
+//     const url = `${baseUrl}/claims/${serialNumber}`;
+//     console.log('getEquipmentClaimsBySerialNumber URL:', url);
+
+//     const response = await fetch(url, {
+//       method: APIMETHODS.GET,
+//       headers: {
+//         'Content-Type': CONTENT_TYPE,
+//         Accept: ACCEPT,
+//         Authorization: `${BEARER_VALUE} ${getToken()}`,
+//       },
+//     });
+
+//     if (!response.ok) {
+//       throw new Error(`Failed to fetch claims: ${response.status}`);
+//     }
+
+//     const resJson = await response.json();
+//     console.log('getEquipmentClaimsBySerialNumber response:', resJson);
+//     return resJson;
+//   } catch (error) {
+//     console.error('getEquipmentClaimsBySerialNumber failed:', error);
+//     throw error;
+//   }
+// };
+
+
+
+
+
+export const getEquipmentClaimsBySerialNumber = async (serialNumber, warrantyName) => {
+  try {
+     const baseUrl = Environment.middleWareUrl
+     const url = baseUrl + `${getVendorPrefix(warrantyName)}/claims/${serialNumber}`;
+     console.log('getEquipmentClaimsBySerialNumber URL:', url);
+    const response = await fetch(url,
+
+      {
+        method: APIMETHODS.GET,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+      },
+    );
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.log(
+        'getEquipmentClaimsBySerialNumber error response:',
+        response.status,
+        errorText,
+      );
+      throw new Error(
+        `Failed to fetch claims: ${response.status} ${errorText}`,
+      );
+    }
+
+    const resJson = await response.json();
+    console.log('getEquipmentClaimsBySerialNumber response:', resJson);
+    return resJson;
+  } catch (error) {
+    console.log('getEquipmentClaimsBySerialNumber failed:', error);
+    throw error;
+  }
+};
+
+
+
+
 
 export const getEquipInterfaceNumber = equipId => {
   return new Promise((resolve, reject) => {

@@ -201,6 +201,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   WHERE
     al.reference_id = ?
     AND al.reference_type = ?
+    AND a.file_type NOT LIKE 'signature%'
   GROUP BY a.id
   `,
         [
@@ -214,6 +215,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
               for (let i = 0; i < results.rows.length; i++) {
                 let rowItem = results.rows.item(i);
+
+                // Filter out signature attachments
+                if (rowItem?.file_type?.toLowerCase?.() === 'signature') {
+                  continue;
+                }
 
                 const isVideoFile = isVideo(rowItem?.file_type);
                 const isLocalPath = rowItem?.path_url && !rowItem.path_url.startsWith('http');

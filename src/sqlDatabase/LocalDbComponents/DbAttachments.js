@@ -393,7 +393,7 @@ export const getAttachmentDetails = async (
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step ],
+          [MathTruncStringHandler(work_order_step_id), notesTagsTypes.work_order_step],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -428,6 +428,7 @@ export const getAttachmentDetails = async (
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
+                    created_date: attachment.created_date,
                     ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
@@ -482,6 +483,7 @@ export const getStepInstructionAttachments = async (workflow_step_id) => {
                     thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
                     attachment_id: attachment.id,
                     work_order_id: attachment.work_order_id,
+                    created_date: attachment.created_date,
                     ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
                   });
                 }
@@ -744,7 +746,6 @@ export const insertAttachment = async (
   original_path_url,
   thumbnail_url = null,
 ) => {
-
   let step_type = '';
   if (attachmentData?.reference_type === notesTagsTypes.work_order_workflow_step) {
     step_type = await getSteptypeBasedOnReferenceId(attachmentData?.reference_id);

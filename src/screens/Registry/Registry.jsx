@@ -28,14 +28,11 @@ import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
 import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
-import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
 
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
-  const labourStatus = useLabourStore(state => state.labourStatus);
-  const laburStatusHalt = labourStatus?.currentLabourStatus?.toLowerCase() == 'suspend' ||  labourStatus?.currentLabourStatus?.toLowerCase() == 'done';
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -354,7 +351,7 @@ useEffect(() => {
 }, [hideSaveIcon, isFocused]);
 
   return (
-    <View style={styles.container} pointerEvents={(saveLoading || laburStatusHalt) ? 'none' : 'auto'}>
+    <View style={styles.container} pointerEvents={saveLoading ? 'none' : 'auto'}>
     <View style={styles.header}>
       <Pressable
         testID={registry_test_ids.registry_cart_header}

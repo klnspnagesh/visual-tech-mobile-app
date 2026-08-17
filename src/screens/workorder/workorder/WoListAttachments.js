@@ -59,6 +59,10 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
   );
  
  
+  const filterOutSignatures = (attachments) => {
+    return (attachments || []).filter(item => item?.file_type?.toLowerCase?.() !== 'signature');
+  };
+
   const getAttachemetnsList = React.useCallback(async() => {
     const workOrderId = storedWoId || Number(woId);
 
@@ -243,8 +247,13 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
               };
             });
 
-            // ❗ optional: filter invalid videos
+            // ❗ Filter out signatures and invalid videos
             const validAttachments = attachments.filter(item => {
+              // Exclude signatures completely
+              if (item?.file_type?.toLowerCase?.() === 'signature') {
+                return false;
+              }
+              // For videos, ensure they have a valid path
               if (isVideo(item.file_type)) {
                 return !!item.original_file_path;
               }
@@ -435,9 +444,11 @@ const removeAttachment = (attachName, { updateIndex = false } = {}) => {
       )
   );
 
-  setGalleryAttachments(filteredAttachments);
-  HandleAttachCount(filteredAttachments.length);
-  setwolistImages({ ...wolistImages, data: filteredAttachments });
+  // Ensure signatures are still filtered out after removal
+  const finalFiltered = filterOutSignatures(filteredAttachments);
+  setGalleryAttachments(finalFiltered);
+  HandleAttachCount(finalFiltered.length);
+  setwolistImages({ ...wolistImages, data: finalFiltered });
 
   if (filteredAttachments.length === 0) {
     // navigation.goBack();

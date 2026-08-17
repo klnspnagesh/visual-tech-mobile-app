@@ -28,7 +28,7 @@ import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardMo
 // import LunchUpdateModal from '../screens/workflow/WorkFlowModals/LunchUpdateModal';
 // import { fetchDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 // import { SubNavigation } from '../navigation/SubNavigation';
-import useLabourStore from '../components/TopDetailLabour/LabourStore';
+import useLabourStore, { useIsLabourHalted } from '../components/TopDetailLabour/LabourStore';
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
@@ -36,17 +36,17 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 
 // --------------------------------------------------
 
-const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, /*isReadOnly, onReadOnlyPress */ }) => (
-  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} /*isReadOnly={isReadOnly} onReadOnlyPress={onReadOnlyPress}*/ />
+const WorkdetailsComponent = React.memo(({ params, navigation, syncFlag, isReadOnly, /*onReadOnlyPress*/ }) => (
+  <WorkOrderDetails route={{params}} navigation={navigation} syncFlag={syncFlag} isReadOnly={isReadOnly} /*onReadOnlyPress={onReadOnlyPress}*/ />
 ));
 
-const WorkFlowComponent = React.memo(({ params, navigation, /*isReadOnly, onReadOnlyPress */ }) => {
+const WorkFlowComponent = React.memo(({ params, navigation, isReadOnly, /*onReadOnlyPress*/ }) => {
   return (
     <View style={{marginTop:10,flex:1}}>
       <WorkFlow
         route={{ params }}
         navigation={navigation}
-        // isReadOnly={isReadOnly}
+        isReadOnly={isReadOnly}
         // onReadOnlyPress={onReadOnlyPress}
       />
     </View>
@@ -244,6 +244,11 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const [pendingIndex, setPendingIndex] = useState(null);
   const [toastVisible, setToastVisible] = useState(false);
   const toastMessage = useLabourStore(state => state.toastMessage);
+  const laburStatusHalt = useIsLabourHalted();
+
+  // const handleReadOnlyHalt = useCallback(() => {
+  //   useLabourStore.getState().setToastMessage('Update your labour status before continuing.');
+  // }, []);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -251,7 +256,7 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     const timer = setTimeout(() => {
       setToastVisible(false);
       useLabourStore.getState().setToastMessage('');
-    }, 3000);
+    }, 30000);
     return () => clearTimeout(timer);
   }, [toastMessage]);
 
@@ -324,10 +329,10 @@ const renderScene = useCallback(
     } else {
       switch (route.key) {
         case 'details':
-          content = <WorkdetailsComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
+          content = <WorkdetailsComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'workflow':
-          content = <WorkFlowComponent params={params} navigation={navigation} /*isReadOnly={isReadOnly} onReadOnlyPress={handleReadOnlyPress}*/ />;
+          content = <WorkFlowComponent params={params} navigation={navigation} isReadOnly={laburStatusHalt} /*onReadOnlyPress={handleReadOnlyHalt}*/ />;
           break;
         case 'media':
           content = <LibraryComponent params={params} navigation={navigation} />;
@@ -340,10 +345,13 @@ const renderScene = useCallback(
       }
     }
 
-    return <View style={{ flex: 1 }}>{content}</View>;
+    return (
+      <View style={{ flex: 1 }}>
+        {content}
+      </View>
+    );
   },
-  [params, navigation, /*isReadOnly, handleReadOnlyPress*/
-]);
+  [params, navigation, laburStatusHalt]);
 
   // ---------- title sync ----------
   useEffect(() => {
@@ -447,7 +455,7 @@ const renderScene = useCallback(
         onDiscard={handleDiscardConfirm}
         onCancel={handleDiscardCancel}
       />
-      <Toast visible={toastVisible} message={toastMessage} />
+      <Toast visible={toastVisible} message={toastMessage} duration={30000} />
     </View>
   );
 };

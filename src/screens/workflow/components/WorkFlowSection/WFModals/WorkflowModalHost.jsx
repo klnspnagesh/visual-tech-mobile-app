@@ -20,8 +20,9 @@ import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/Cr
 import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
+import { areAllRequiredWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
+import { fetchIsManualFromLabourDb, fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
 import { generateUUID } from "../../../../../services/uuidOperations";
@@ -45,7 +46,8 @@ import { ModalActions } from "../../../WorkFlowModals/ModalStrings";
 export default function WorkflowModalHost({
   sono,
   navigation,
-  assignmentId
+  assignmentId,
+  customerId
 }) {
   // ------------- State -------------
 
@@ -133,8 +135,12 @@ export default function WorkflowModalHost({
 
   useEffect(() => {
     if (!pendingStatusTrigger) return;
-    if (pendingStatusTrigger.toUpperCase() === 'LUNCHCOMPLETE') {
+    const upperTrigger = pendingStatusTrigger.toUpperCase();
+    if (upperTrigger === 'LUNCHCOMPLETE') {
       setLunchUpdate(true);
+    } else if (upperTrigger === 'DEPARTED_ALL_COMPLETE') {
+      setWorkFlowStatus('Departed');
+      InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
     } else {
       setWorkFlowStatus(pendingStatusTrigger);
       setCompleteWoFun();
@@ -146,12 +152,11 @@ export default function WorkflowModalHost({
     const zoneWoStatusListener = EventRegister.addEventListener(
       EquipmentWorkFlows_Values.eventListener,
       _newStatus => {
-        if (_newStatus.toUpperCase() == 'LUNCHCOMPLETE') {
-          setLunchUpdate(true);
-        } else {
+        // if (_newStatus.toUpperCase() == 'LUNCHCOMPLETE') {
+        //   setLunchUpdate(true);
+        // } else 
           setWorkFlowStatus(_newStatus);
           setCompleteWoFun();
-        }
       },
     );
     return () => {
@@ -216,11 +221,12 @@ export default function WorkflowModalHost({
         await completeworkflowLevel(workflow.work_order_workflow_id, 1);
     }
 
-    if (status === 'Departed') {
-      setWorkFlowStatus(status);
-      InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
-      return;
-    } if (status === 'LUNCH') {
+    // if (status === 'Departed') {
+    //   setWorkFlowStatus(status);
+    //   InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
+    //   return;
+    // } 
+    if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
       // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
@@ -273,6 +279,7 @@ export default function WorkflowModalHost({
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     try {
+      const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
       const apiObj = {
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
@@ -284,15 +291,20 @@ export default function WorkflowModalHost({
         assignmentid: assignmentId || '',
         DepartStatus: newstatus || '',
         LunchStatus: "",
+        is_manual:  isManual ?? null,
       };
       const changeFun = await statusChangeApi(apiObj);
+      if(changeFun) {
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
+      setLabourStatus({ currentLabourStatus: 'Departure' });
       await updateStatusForWorkOrderAndAssignment(
         sono,
         changeFun?.workorderstatus,
         changeFun?.assignment_status,
         assignmentId
       );
+      }
+
       let res;
       if (isConnected) {
         res = await wostatusasync(sono, newstatus);
@@ -323,25 +335,21 @@ const handleLunchStatusPush = async (status) => {
   const rounded = getRoundedHHMM();
 
      if (!isSuspend) {
-       const workflowsById = useWorkflowDataStore.getState().workflows;
-       const wfEntriesDone = Object.values(workflowsById);
-       const requiredWfEntries = wfEntriesDone.filter(
-         wf => wf.workflow_required,
-       );
-       const areAllWfComplete =
-         requiredWfEntries.length === 0 ||
-         requiredWfEntries.every(wf => wf.workflow_complete);
+       const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
        if (!areAllWfComplete) {
          setLunchUpdate(false);
-         setRequiredStepExistAllModalVisible(true);
+        setCompleteWoFun();
          return;
        }
-     }  
+     }
   try {
     // First API call
+
+    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
     const reqBody = {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
+      is_manual:  isManual ?? null,
       starttime: isSuspend ? rounded : null,
       stoptime: isSuspend ? null : rounded,
       reference_id: Number(sono),
@@ -372,6 +380,7 @@ const handleLunchStatusPush = async (status) => {
       workorder_id: Number(sono),
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
+      is_manual:  isManual ?? null,
       starttime: rounded,
       stoptime: null,
       reference_id: Number(sono),
@@ -384,7 +393,7 @@ const handleLunchStatusPush = async (status) => {
     const lunchChangeFun = await statusChangeApi(lunchReqBody);
 
     if (lunchChangeFun?.assignment) {
-      const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: null }]);
+      const workorder = await insertAssignments([{ ...lunchChangeFun.assignment, customer_id: customerId || null }]);
 
       replaceNavigation({
         to: TOP_TABS_NAVIGATION,
@@ -409,6 +418,7 @@ const handleLunchStatusPush = async (status) => {
         workorder_id: lunchChangeFun?.assignment?.interface_number,
         laborstatus: "STARTED",
         LunchStatus: "Lunch",
+        is_manual:  isManual ?? null,
         starttime: rounded,
         stoptime: '',
         reference_id: lunchChangeFun?.assignment?.interface_number,
@@ -416,6 +426,7 @@ const handleLunchStatusPush = async (status) => {
         uuid: await generateUUID(),
         DepartStatus: '',
         assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
+        taskid: lunchChangeFun?.assignment?.interface_number || '',
       };
 
       const changeStartFun = await statusChangeApi(startReqBody);

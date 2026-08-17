@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Modal,
   View,
@@ -33,9 +33,16 @@ const LunchUpdateModal = ({
 }) => {
   const { iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const [loadingKey, setLoadingKey] = useState(null);
 
-  const handleAction = (actionKey) => {
-    onSelectStatus?.(actionKey);
+  const handleAction = async (actionKey) => {
+    if (loadingKey !== null) return;
+    setLoadingKey(actionKey);
+    try {
+      await onSelectStatus?.(actionKey);
+    } finally {
+      setLoadingKey(null);
+    }
   };
 
   return (
@@ -43,7 +50,7 @@ const LunchUpdateModal = ({
       visible={modalVisible}
       transparent
       animationType="fade"
-      onRequestClose={handleModal}
+      onRequestClose={loadingKey !== null ? undefined : handleModal}
     >
       <View style={styles.overlay}>
         <View style={styles.container}>
@@ -51,7 +58,7 @@ const LunchUpdateModal = ({
           {/* ===== Header ===== */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>{title}</Text>
-            <Pressable onPress={handleModal} hitSlop={10}>
+            <Pressable onPress={loadingKey !== null ? undefined : handleModal} hitSlop={10} disabled={loadingKey !== null}>
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -82,16 +89,19 @@ please complete the assignment that is already in progress.`}
               title="Cancel"
               Icon={CancelIcon}
               onPress={handleModal}
+              disabled={loadingKey !== null}
               style={[styles.footerBtn, styles.cancel]}
             />
 
             {actions?.map((action) => (
               <DynamicButton
                 key={action.key}
-                testID={update_modal_test_ids.navigate_to}
+                testID={update_modal_test_ids[action.key.toLowerCase()] ?? update_modal_test_ids.navigate_to}
                 title={isPrevAssignment ? `${action.label} - ${isPrevAssignment?.interfaceNumber ?? 'assignment'}` : action.label}
                 Icon={ACTION_ICONS[action.key]}
                 onPress={() => handleAction(isPrevAssignment ? isPrevAssignment : action.key)}
+                loading={loadingKey === action.key}
+                disabled={loadingKey !== null}
                 style={styles.footerBtn}
               />
             ))}

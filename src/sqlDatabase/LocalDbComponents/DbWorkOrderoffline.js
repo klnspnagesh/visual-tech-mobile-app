@@ -433,6 +433,12 @@ export const getwoAttachmentDetails = async work_order_id => {
                 if (results.rows.item(i).path_url !== null) {
                   const item = results.rows.item(i);
                   const { file_type, path_url, id } = item;
+
+                  // Filter out signature attachments
+                  if (file_type?.toLowerCase?.() === 'signature') {
+                    continue;
+                  }
+
                   const isLocalPath = path_url && !path_url.startsWith('http');
 
                   // const isVideoFile = isVideo(file_type);
@@ -440,7 +446,7 @@ export const getwoAttachmentDetails = async work_order_id => {
                   // if (isVideoFile) {
                   //   sasUrl = await getAttachmentSasUrlByPathUrl(path_url, id);
                   //   if (!sasUrl) continue;
-                  // } 
+                  // }
 
                   attachmentArray.push({
                     attachment_name: item?.file_name,
@@ -484,6 +490,13 @@ export const getwoAttachmentDetails = async work_order_id => {
 //   return `${year}-${month}-${day}`;
 // }
 
+const shiftDateString = (dateStr, days) => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const shifted = new Date(year, month - 1, day + days);
+  const pad = n => n.toString().padStart(2, '0');
+  return `${shifted.getFullYear()}-${pad(shifted.getMonth() + 1)}-${pad(shifted.getDate())}`;
+};
+
 export async function fetchWoListBasedOnTech() {
   try {
     const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
@@ -491,12 +504,9 @@ export async function fetchWoListBasedOnTech() {
     const TechncianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(TechncianDate);
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR]
-    const statusFilter = TechncianDate === 'yesterday and today'
-      ? `AND UPPER(status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')`
-      : '';
-    const statusFilterRef120 = TechncianDate === 'yesterday and today'
-      ? `AND UPPER(a.status) NOT IN ('SUSPENDED', 'DEPARTED', 'DONE')`
-      : '';
+
+    // Always look one extra day back so work still open from yesterday isn't dropped
+    const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
 
     const sql = `
 WITH assi_filt AS (
@@ -505,7 +515,6 @@ WITH assi_filt AS (
   WHERE technician_code = ?
     AND sponsor_id = ?
     AND scheduled BETWEEN ? AND ?
-    ${statusFilter}
 ),
 
 ranked AS (
@@ -528,7 +537,6 @@ ref120 AS (
     AND a.technician_code = ?
     AND a.sponsor_id = ?
     AND date(a.scheduled) BETWEEN date(?) AND date(?)
-    ${statusFilterRef120}
 )
 
 SELECT
@@ -567,15 +575,14 @@ ORDER BY scheduled, scheduled_time;
       // existing
       Tech_Id,
       loggedInSponsor,
-      presentDateRange.startDate,
+      windowStartDate,
       presentDateRange.endDate,
 
       // for reference_type = 120
       Tech_Id,
       loggedInSponsor,
-      presentDateRange.startDate,
+      windowStartDate,
       presentDateRange.endDate,
-      // ...doneStatuses
     ];
     const results = await new Promise((resolve, reject) => {
       db.transaction(tx => {
@@ -609,6 +616,9 @@ export async function fetchOpenWoListBasedOnTech() {
 
     const technicianDate = getDateRelativeToToday(viewLimit);
     const presentDateRange = getDateRange(technicianDate);
+
+    // Always look one extra day back so work still open from yesterday isn't dropped
+    const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
 
     const sql = `
 WITH assi_filt AS (
@@ -679,13 +689,13 @@ ORDER BY scheduled, scheduled_time;
       // main filter
       Tech_Id,
       loggedInSponsor,
-      presentDateRange.startDate,
+      windowStartDate,
       presentDateRange.endDate,
 
       // reference_type = 120 filter
       Tech_Id,
       loggedInSponsor,
-      presentDateRange.startDate,
+      windowStartDate,
       presentDateRange.endDate,
     ];
 
@@ -1057,7 +1067,7 @@ export async function fetchDetails(
       request_date: woDetailsObj?.work_order_date || '',
       problem_code: woDetailsObj?.reason || '',
       assignStatus: assignmentStatus ||'',
-      status: isTaskLunch ? assignmentStatus : getStatusDataObj?.status || '',
+      status: isTaskLunch ? assignmentStatus : (getStatusDataObj?.status || woDetailsObj?.status) || '',
       isTaskLunch: isTaskLunch,
       status_data:getStatusDataObj,
       branch: woDetailsObj?.customers?.city || '',
@@ -1067,7 +1077,7 @@ export async function fetchDetails(
       assignmentId: MathTruncStringHandler(assignmentId) || '',
       interface_number: MathTruncHandler(woDetailsObj?.interface_number) || interfaceNumber || '',
       Customer: {
-        id: woDetailsObj?.customer_id || '',
+        id: woDetailsObj?.customer_id || customers?.customer_id || '',
         name: customers?.name || '',
         phone: customers?.telephone || '',
         email: customers?.email || '',

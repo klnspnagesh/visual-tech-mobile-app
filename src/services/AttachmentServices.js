@@ -631,7 +631,7 @@ export const originalWoDownLoadAttachments = async (inputList, _woId, onItemRead
         // Error downloading thumbnail
       }
 
-      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath);
+      await insertAttachment(normalized, sasUrl, localFilePath, localThumbnailPath).catch(() => {});
       const result = { ...normalized, path_url: sasUrl, original_path_url: localFilePath, thumbnail_url: localThumbnailPath };
       onItemReady?.(result);
       return result;
@@ -660,7 +660,9 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
       },
     });
 
-    if (!response.ok) return '';
+    if (!response.ok) {
+      return '';
+    }
 
     const sasUrl = await response.text();
     return sasUrl;

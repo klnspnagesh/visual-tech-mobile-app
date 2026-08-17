@@ -1,14 +1,10 @@
 ﻿import ReactNativeBlobUtil from 'react-native-blob-util';
-import NetInfo from '@react-native-community/netinfo';
 import {
   CONTENT_TYPE,
   ACCEPT,
   APIMETHODS,
-  SERVICESID,
-  CHAT_AUTH_ENDPOINT,
   GET_TECH_ENDPOINT,
   GET_EMAILS_ENDPOINT,
-  TOKEN,
   CREATECHAT_ENDPOINT,
   ADDPARCIPANT_ENDPOINT,
   VIDEO_TOKEN_ENDPOINT,
@@ -20,41 +16,52 @@ import {
   Req_Failed_Status,
   BEARER_VALUE,
   WO_FIREBASE_PUSH_NOTIFICATION,
-  BottomTabValues,
   tableName,
   transactionType,
+  APP_TYPE,
 } from '../utils/constants';
 import {
   getCurrentTimeWithOffset,
-  saveUserInLocalStorageAsync,
 } from './LocalStorage';
 import {getUserFromStorageAsync} from './LocalStorage';
 import Strings from '../utils/Strings';
 import db from '../sqlDatabase/SqliteMainDb';
 import InternetConnectionCheck from '../components/molecules/InternetConnectionCheck';
-import moment from 'moment';
 import Environment, { jiraURL } from '../config/Environment';
-import { addTransactionInUUID, UpdateTransactionIdInUUID, UpdateTransactionInUUID } from './uuidOperations';
+import { secretAuthKey } from '@env';
+import CryptoJS from 'crypto-js';
 import { insertTransactionFromObject, priorityValc } from '../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { getToken, setToken, useLoginDetailsStore } from '../store/globalStore';
 import { setAllLicenseKeys, setAuthToken } from '../screens/login/pinStore';
 import { VERSION } from '@env';
 export { getWoAttachmentsWithLinks,  originalWoDownLoadAttachments } from './AttachmentServices';
 
-export const loginAsync = async (username, password, companyId,uuidNo, inpObj, traningCheck) => {
+export const loginAsync = async (username, password, companyId, uuidNo, inpObj, traningCheck) => {
   const network = await InternetConnectionCheck();
-  let loginData = {
-    username: username,
-    password: password,
-    companyId: companyId,
-    uuidNo: uuidNo,
-    deviceName: inpObj?.name,
-    deviceId: inpObj?.device_id
+  const encryptedPin = CryptoJS.AES.encrypt(password, secretAuthKey).toString();
+
+  const encryptedUserName = CryptoJS.AES.encrypt(username, secretAuthKey).toString();
+
+  const loginData = {
+    techcode: encryptedUserName,
+    techpin: encryptedPin,
+    app_type: APP_TYPE,
+    companycode: companyId,
+    device: inpObj?.device_id,
+    device_name: inpObj?.name,
+    longitude: '',
+    latitude: '',
+    uuid: uuidNo,
+    os: inpObj?.os ?? '',
+    ip_address: inpObj?.ip_address ?? '',
+    enabled_training: traningCheck != null ? String(traningCheck) : '',
   };
-  try {
 
-      const requestUrl = `${Environment.ninePackUrl}/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`;
+  if (!network) {
+    return findByUserName(username, password);
+  }
 
+  const requestUrl = `${Environment.ninePackUrl}/auth/login`;
     const transaction_object = {
       table_name: tableName?.login,
       transaction_type: transactionType.TYPE_ADD,
@@ -63,42 +70,32 @@ export const loginAsync = async (username, password, companyId,uuidNo, inpObj, t
       request_uri: requestUrl,
       transaction_data: JSON.stringify(loginData),
       priority: priorityValc(transactionType.TYPE_ADD),
+     }
+
+  try {
+    const resp = await ReactNativeBlobUtil.fetch(
+      APIMETHODS.POST,
+      requestUrl,
+      {'Content-Type': CONTENT_TYPE, Accept: ACCEPT},
+      JSON.stringify(loginData),
+    );
+    const resJson = await resp.json();
+
+    if (resJson?.success) {
+      insertTransactionFromObject({
+        ...transaction_object,
+        server_transaction_id: resJson?.data?.transLog?.transaction_id,
+        server_sync: true,
+        server_id: resJson.data?.user_id,
+        transaction_data: JSON.stringify(resJson?.data),
+      }, null);
+      setToken(resJson.data.token);
+      setAuthToken(resJson.data.token);
     }
-    if (network) {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.GET,
-          Environment.ninePackUrl +
-            `/auth/${username}/${password}/company/${companyId}?enabled_training=${traningCheck}&ip_address=2&os=2&uuid=${uuidNo}&latitude=0&longitude=0&device_name=${inpObj?.name}&device=${inpObj?.device_id}&app_type=visual%20tech%20mobile`,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-          },
-        )
-        .then(resp => resp.json())
-        .then(resJson => {
-          if (resJson?.success) {
-            insertTransactionFromObject({
-              ...transaction_object,
-              server_transaction_id: resJson?.data?.transLog?.transaction_id,
-              server_sync: true,
-              server_id: resJson.data?.user_id,
-              transaction_data: JSON.stringify(resJson?.data)
-            }, null);
-            setToken(resJson?.data.token);
-            setAuthToken(resJson?.data?.token)
-          }
-          return resJson;
-        })
-        .catch(err => {
-          return err;
-        });
-      return res;
-    } else {
-      const success = await findByUserName(username, password);
-      return success;
-    }
-  } catch (error) {
-    console.error(error, 'gjbkrguebg>>>>>>>')
+
+    return resJson;
+  } catch (err) {
+    return err;
   }
 };
 
@@ -413,9 +410,12 @@ export const initialworkorderListAsync = async workOrderNum => {
 
 export const getModifiedWoByDate = async (workOrderNum, beforeLockTime) => {
   try {
+    const network = await InternetConnectionCheck();
+    if (!network) { return null; }
+
     const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
     const Sponsor =  useLoginDetailsStore.getState()?.[Strings.SPONSOR]
- 
+
     const TechncianDate = beforeLockTime
       ? beforeLockTime
       : getCurrentTimeWithOffset();

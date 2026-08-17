@@ -26,6 +26,11 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string></string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>telprompt</string>
+	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -63,6 +68,8 @@
 	<string>Visual Tech uses your photo library to allow technicians to select images for equipment records, and document uploads.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>This app uses speech recognition to convert your spoken words into text.</string>
+	<key>RCTNewArchEnabled</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>SofiaProBold.ttf</string>
@@ -101,13 +108,6 @@
 	<array>
 		<string>arm64</string>
 	</array>
-	<!-- <key>UIRequiresFullScreen</key>
-	<true/> -->
-	<key>LSApplicationQueriesSchemes</key>
-<array>
-    <string>tel</string>
-    <string>telprompt</string>
-</array>
 	<key>UIStatusBarStyle</key>
 	<string></string>
 	<key>UISupportedInterfaceOrientations</key>

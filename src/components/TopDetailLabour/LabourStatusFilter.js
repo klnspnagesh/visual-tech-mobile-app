@@ -4,21 +4,25 @@ import React, {
     useCallback,
     useEffect,
     useRef,
+    useState,
     use
 } from "react";
 import {
     View,
     Text,
-    TouchableOpacity,
+    Pressable,
     StyleSheet,
     ActivityIndicator,
+    InteractionManager,
+    ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
+  fetchIsManualFromLabourDb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
-import { EquipmentWorkFlows_Values, getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
+import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
@@ -26,6 +30,7 @@ import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/Work
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
 import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { areAllRequiredWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -33,8 +38,10 @@ import { scale } from "../../utils/Responsive";
 import { FontsFamily, FontsValues } from "../../utils/Values";
 import { getReadOnlyParams } from "../../screens/workorder/workorder/workOrderUtils/WorkOrderUtils";
 import { UseAppContext } from "../../screens/AppContextLogin/LoginAppContext";
-import { EventRegister } from "react-native-event-listeners";
 import { useLoginDetailsStore } from "../../store/globalStore";
+import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
+import CheckRing from '../../assets/Images/CheckRing.svg';
+import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 
 
 
@@ -57,7 +64,7 @@ const StatusButton = memo(
     ({ label, active, onPress, loading }) => {
         const iconName = ICONS[label];
         return (
-            <TouchableOpacity
+            <Pressable
                 disabled={active || loading}
                 style={[
                     styles.tab,
@@ -73,18 +80,20 @@ const StatusButton = memo(
                     iconName && (
                         <Icon
                             name={iconName}
-                            size={14}
+                            size={active ? 18 : 14}
                             color={active ? "#fff" : "#555"}
-                            style={{ marginRight: 4 }}
+                            style={{marginRight: active ? undefined : 4}}
                         />
                     )
                 )
                 }
 
-                <Text style={[styles.tabText, active && styles.activeTabText]}>
-                    {label}
-                </Text>
-            </TouchableOpacity>
+                {!active && (
+                    <Text style={styles.tabText}>
+                        {label}
+                    </Text>
+                )}
+            </Pressable>
         );
     },
     (prev, next) =>
@@ -109,6 +118,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const clearZustData = useWorkflowDataStore.getState().clearZustData;
     const assignmentid = initialParams?.assignmentId || initialParams?.woObject?.assignmentId || '';
     const { subscribedPackages } = UseAppContext();
+    const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
+    const [startedInfoMessage, setStartedInfoMessage] = useState('');
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -170,7 +181,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
 
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -214,37 +225,57 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }
       };
 
-      // Started → navigate and log time
+      // Started → show an acknowledge modal, then navigate to workflow once the user confirms
       if (uiStatus === 'Started') {
-        onGoToWorkflow?.();
-        return doStatusChange(
-          {
-            workorder_id: isLunchTask ? interface_number : sono,
-            laborstatus: apiStatus,
-            LunchStatus: isLunchTask ? "Lunch" : null,
-            starttime: rounded,
-            stoptime: null,
-            reference_id: isLunchTask ? interface_number : sono,
-            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
-            uuid: await generateUUID(),
-            assignmentid,
-          },
-          { setAssign: true }
-        );
+        const wfEntries = await getWoWorkFlow(sono);
+        // const msg = (wfEntries?.length || 0) > 0
+        //   ? Strings.TO_START_WKFL
+        //   : Strings.TO_START_WKFL_NONE;
+        const firstIncompleteWorkflow = wfEntries?.find(wf => !wf.workflow_complete);
+        if (!firstIncompleteWorkflow) {
+          const timeData = await doStatusChange({
+              workorder_id: sono,
+              laborstatus: apiStatus,
+              starttime: rounded,
+              stoptime: null,
+              reference_id: sono,
+              reference_type: notesTagsTypes.work_order,
+              uuid: await generateUUID(),
+              assignmentid,
+            },
+            { setAssign: true },
+          );
+        setLabourStatus({ currentLabourStatus: uiStatus || '' });
+        } else {
+          onGoToWorkflow?.();
+          await handleTimerClickEvent({
+            workflowId: firstIncompleteWorkflow?.work_order_workflow_id,
+            sono: sono,
+            assignmentId: assignmentid,
+            is_manual: false,
+          });
+        }
+        // setStartedInfoMessage(msg);
+        // setStartedInfoModalVisible(true);
+        return;
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
-        const workflowsById = useWorkflowDataStore.getState().workflows;
         const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-        const wfEntriesDone = Object.values(workflowsById);
-        const requiredWfEntries = wfEntriesDone.filter(wf => wf.workflow_required);
-        const areAllWfComplete = requiredWfEntries.length === 0 || requiredWfEntries.every(wf => wf.workflow_complete);
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
         !isLunchTask && onGoToWorkflow?.();
-        if (areAllWfComplete || isLunchTask) {
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+        if (!areAllWfComplete) {
+          useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+          return;
+        }
+
+
           const timeData = await doStatusChange({
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
+            is_manual:  isManual ?? null,
             starttime: isLunchTask ? null : rounded,
             stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
@@ -253,7 +284,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             assignmentid,
           }, { setAssign: true });
           const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
-          if (closestOpenAssignment) {
+          if (closestOpenAssignment && closestOpenAssignment?.assignment_id && isLunchTask) {
             const navWoData = await fetchDetails(
               closestOpenAssignment?.work_order_id,
               closestOpenAssignment?.customer_id,
@@ -262,12 +293,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
               closestOpenAssignment?.assignment_id,
               closestOpenAssignment?.reference_type,
             );
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return timeData;
+           InteractionManager.runAfterInteractions( async() => {
             clearZustData();
-            const readOnlyParams = await getReadOnlyParams(
-              subscribedPackages,
-              navWoData?.assignmentId,
-              navWoData?.id,
-            );
+            // const readOnlyParams = await getReadOnlyParams(
+            //   subscribedPackages,
+            //   navWoData?.assignmentId,
+            //   navWoData?.id,
+            // );
 
             replaceNavigation({
               to: TOP_TABS_NAVIGATION,
@@ -285,46 +319,52 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                 woName: navWoData?.name || '',
                 screen: Strings.DETAILS,
                 assignmentId: navWoData?.assignmentId,
-                ...readOnlyParams,
+                // ...readOnlyParams,
               },
               navigation: navigation,
             });
+          });
           } else {
             const {removeAssignmentById} = useWorkOrderListStore.getState();
-            navigation.goBack();
+            // navigation.goBack();
             if (isLunchTask) {
               removeAssignmentById(assignmentid);
             }
           }
 
           return timeData;
-        }
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-        return;
+
       }
 
       if (uiStatus === 'Departure') {
+        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
         onGoToWorkflow?.();
-        useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        useWorkflowUIStore.getState().setPendingStatusTrigger(
+          areAllWfComplete ? 'DEPARTED_ALL_COMPLETE' : apiStatus,
+        );
         return;
       }
 
       if (uiStatus === 'Lunch') {
         onGoToWorkflow?.();
         // Always pass apiStatus — setCompleteWoFun queries DB directly to decide required/non-required
-        // useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
-        EventRegister.emit(
-          EquipmentWorkFlows_Values.eventListener,
-          'LUNCHCOMPLETE',
-        );
+        useWorkflowUIStore.getState().setPendingStatusTrigger('LUNCHCOMPLETE');
         return;
       }
 
       // Suspend → special laborstatus
       if (uiStatus === 'Suspend') {
+        // const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+        // if (!areAllWfComplete) {
+        //   onGoToWorkflow?.();
+        //   useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
+        //   return;
+        // }
+        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
         const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
+          is_manual:  isManual ?? null,
           starttime: rounded,
           stoptime: null,
           reference_id: Number(sono),
@@ -332,45 +372,55 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           uuid: await generateUUID(),
           assignmentid,
         }, { setAssign: true });
+        setLabourStatus({ currentLabourStatus: normalized });
+
         return result;
       }
 
       if (uiStatus === 'Resume') {
-        const closestOpenAssignment = await getOpenAssignDataViaWoid(sono)
-        if (closestOpenAssignment) {
-          const navWoData = await fetchDetails(
-            closestOpenAssignment?.work_order_id,
-            closestOpenAssignment?.customer_id,
-            interface_number,
-            closestOpenAssignment?.status || '',
-            closestOpenAssignment?.assignment_id,
-            closestOpenAssignment?.reference_type
-          );
-          clearZustData();
-          const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
-          replaceNavigation({
-            to: TOP_TABS_NAVIGATION,
-            params: {
-              sono: navWoData?.id,
-              interfacenumber: navWoData?.interfacenumber,
-              custNo: navWoData?.Customer?.id,
-              customerName: navWoData?.Customer?.name,
-              customerDesc: navWoData?.Customer?.description
-                ? navWoData?.Customer?.description
-                : '',
-              cookies: '',
-              attachment: navWoData?.attachments,
-              woObject: navWoData,
-              woName: navWoData?.name || '',
-              screen: Strings.DETAILS,
-              assignmentId: navWoData?.assignmentId,
-              ...readOnlyParams,
-            }
-            ,
-            navigation: navigation,
-          });
+        setLoadingStatus(uiStatus);
+        try {
+          const closestOpenAssignment = await getOpenAssignDataViaWoid(sono);
+          if (closestOpenAssignment) {
+            const navWoData = await fetchDetails(
+              closestOpenAssignment?.work_order_id,
+              closestOpenAssignment?.customer_id,
+              interface_number,
+              closestOpenAssignment?.status || '',
+              closestOpenAssignment?.assignment_id,
+              closestOpenAssignment?.reference_type
+            );
+            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
+            if (!assignmentInStore) return;
+            // const readOnlyParams = await getReadOnlyParams(subscribedPackages, navWoData?.assignmentId, navWoData?.id);
+            InteractionManager.runAfterInteractions(() => {
+              clearZustData();
+              replaceNavigation({
+                to: TOP_TABS_NAVIGATION,
+                params: {
+                  sono: navWoData?.id,
+                  interfacenumber: navWoData?.interfacenumber,
+                  custNo: navWoData?.Customer?.id,
+                  customerName: navWoData?.Customer?.name,
+                  customerDesc: navWoData?.Customer?.description
+                    ? navWoData?.Customer?.description
+                    : '',
+                  cookies: '',
+                  attachment: navWoData?.attachments,
+                  woObject: navWoData,
+                  woName: navWoData?.name || '',
+                  screen: Strings.DETAILS,
+                  assignmentId: navWoData?.assignmentId,
+                  // ...readOnlyParams,
+                },
+                navigation: navigation,
+              });
+            });
+          }
+        } finally {
+          setLoadingStatus('');
         }
-        return
+        return;
       }
 
       // Undo Travel → special laborstatus
@@ -387,12 +437,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }, { setAssign: true });
       }
 
+      const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
       // Default
       return doStatusChange(
         {
           workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
           LunchStatus: isLunchTask ? "Lunch" : null,
+          is_manual:  isLunchTask ? isManual ?? null : null,
           starttime: rounded,
           stoptime: null,
           reference_id: isLunchTask ? interface_number : sono,
@@ -406,19 +458,45 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     [initialParams?.sono]
   );
 
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [contentWidth, setContentWidth] = useState(0);
+  const scrollEnabled = contentWidth > containerWidth;
+
   if (listToShow.length === 0) return null;
 
     return (
-        <View style={styles.container}>
-            {listToShow.map((label) => (
-                <StatusButton
-                    key={label}
-                    label={label}
-                    active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
-                    loading={loadingStatus === label}
-                    onPress={() => handleStatusChange(label)}
+        <View style={{ width: '100%' }} onLayout={e => setContainerWidth(e.nativeEvent.layout.width)}>
+            <ScrollView
+                horizontal
+                scrollEnabled={scrollEnabled}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={[styles.container, !scrollEnabled && styles.containerNoScroll]}
+                style={{ flexGrow: 0 }}
+                onContentSizeChange={w => setContentWidth(w)}
+            >
+                {listToShow?.map((label) => (
+                    <StatusButton
+                        key={label}
+                        label={label}
+                        active={label === (isLunchTask ? lunchLabourStatus : labourStatus?.currentLabourStatus)}
+                        loading={loadingStatus === label}
+                        onPress={() => handleStatusChange(label)}
+                    />
+                ))}
+            </ScrollView>
+            {startedInfoModalVisible && (
+                <ShowMessageModal
+                    messageModalVisible={startedInfoModalVisible}
+                    showMessage={startedInfoMessage}
+                    handleMessageModal={() => {
+                        setStartedInfoModalVisible(false);
+                        onGoToWorkflow?.();
+                    }}
+                    multipleActions={false}
+                    primaryResponseButton={Strings.BTNPOSITIVE}
+                    primaryButtonIcon={CheckRing}
                 />
-            ))}
+            )}
         </View>
     );
 }
@@ -428,18 +506,15 @@ export default memo(LabourStatusFilter);
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    // columnGap: 6,
-    width: "100%",
-    padding:scale(2),
-    // marginVertical:scale(2),
-    // justifyContent:'center',
-    // alignItems:'center',
+    alignItems: "center",
+    justifyContent: "flex-start",
     gap: scale(4),
-    paddingHorizontal: scale(2),
-    flexWrap: "wrap",
-    // backgroundColor: "red",
-    rowGap: 5,
-    // paddingBottom: scale(6)
+    padding: scale(2),
+    paddingLeft: scale(6),
+  },
+  containerNoScroll: {
+    flexGrow: 1,
+    justifyContent: "flex-start",
   },
     tab: {
         flexDirection: "row",
@@ -454,6 +529,7 @@ const styles = StyleSheet.create({
     activeTab: {
         backgroundColor: "#2F80ED",
         borderColor: "#2F80ED",
+        paddingHorizontal: 12,
     },
     disabled: {
         opacity: 0.6,

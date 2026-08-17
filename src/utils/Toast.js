@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {Text, Animated, StyleSheet, Dimensions, Image, View} from 'react-native';
+import {Text, Animated, StyleSheet, Dimensions, Image, View, Platform} from 'react-native';
 
 const Toast = ({visible, message, duration = 2000}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -42,16 +42,19 @@ const styles = StyleSheet.create({
   toastContainer: {
     position: 'absolute',
     bottom: 50,
-    left: '15%',
-    right: '15%',
+    left: Platform.OS === 'ios' ? '5%' : '15%',
+    right: Platform.OS === 'ios' ? '5%' : '15%',
     backgroundColor: '#444',
-    padding: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     borderRadius: 24,
     alignItems: 'center',
   },
   toastRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
   },
   vtLogo: {
     width: 24,
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
     color: 'white',
     textAlign: 'center',
     fontWeight: '700',
+    flexShrink: 1,
   },
 });
 

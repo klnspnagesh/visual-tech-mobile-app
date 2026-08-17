@@ -154,62 +154,62 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   });
 
 // ── Clock-in toast ────────────────────────────────────────────────
-// const pendingClockIn = useTimesheetClockInStore(state => state.pendingClockIn);
-// const setPendingClockIn = useTimesheetClockInStore(state => state.setPendingClockIn);
-// const [showClockInToast, setShowClockInToast] = useState(false);
-// const clockInTimerRef = useRef(null);
+const pendingClockIn = useTimesheetClockInStore(state => state.pendingClockIn);
+const setPendingClockIn = useTimesheetClockInStore(state => state.setPendingClockIn);
+const [showClockInToast, setShowClockInToast] = useState(false);
+const clockInTimerRef = useRef(null);
 
-// useEffect(() => {
-//   if (!pendingClockIn) return;
-//   setShowClockInToast(true);
-//   clockInTimerRef.current = setTimeout(async () => {
-//     setShowClockInToast(false);
-//     setPendingClockIn(false);
-//     try {
-//       const uuid = await generateUUID();
-//       await statusChangeApi({
-//         workorder_id: 0,
-//         laborstatus: 'Clock In',
-//         starttime: getRoundedHHMM(new Date()),
-//         stoptime: '',
-//         reference_id: 0,
-//         reference_type: notesTagsTypes.unapplied_time,
-//         uuid,
-//         assignmentid: 0,
-//       });
-//     } catch (_) {}
-//   }, 5000);
+useEffect(() => {
+  if (!pendingClockIn) return;
+  setShowClockInToast(true);
+  clockInTimerRef.current = setTimeout(async () => {
+    setShowClockInToast(false);
+    setPendingClockIn(false);
+    try {
+      const uuid = await generateUUID();
+      await statusChangeApi({
+        workorder_id: 0,
+        laborstatus: 'Clock In',
+        starttime: getRoundedHHMM(new Date()),
+        stoptime: '',
+        reference_id: 0,
+        reference_type: notesTagsTypes.unapplied_time,
+        uuid,
+        assignmentid: 0,
+      });
+    } catch (_) {}
+  }, 30000);
 
 
 
   
-//   return () => clearTimeout(clockInTimerRef.current);
-// }, [pendingClockIn]);
+  return () => clearTimeout(clockInTimerRef.current);
+}, [pendingClockIn]);
 
-// const dismissClockInToast = () => {
-//   clearTimeout(clockInTimerRef.current);
-//   setShowClockInToast(false);
-//   setPendingClockIn(false);
-// };
+const dismissClockInToast = () => {
+  clearTimeout(clockInTimerRef.current);
+  setShowClockInToast(false);
+  setPendingClockIn(false);
+};
 
-// const closeClockInToast = async () => {
-//   clearTimeout(clockInTimerRef.current);
-//   setShowClockInToast(false);
-//   setPendingClockIn(false);
-//   try {
-//     const uuid = await generateUUID();
-//     await statusChangeApi({
-//       workorder_id: 0,
-//       laborstatus: 'Clock In',
-//       starttime: getRoundedHHMM(new Date()),
-//       stoptime: '',
-//       reference_id: 0,
-//       reference_type: notesTagsTypes.unapplied_time,
-//       uuid,
-//       assignmentid: 0,
-//     });
-//   } catch (_) {}
-// };
+const closeClockInToast = async () => {
+  clearTimeout(clockInTimerRef.current);
+  setShowClockInToast(false);
+  setPendingClockIn(false);
+  try {
+    const uuid = await generateUUID();
+    await statusChangeApi({
+      workorder_id: 0,
+      laborstatus: 'Clock In',
+      starttime: getRoundedHHMM(),
+      stoptime: '',
+      reference_id: 0,
+      reference_type: notesTagsTypes.unapplied_time,
+      uuid,
+      assignmentid: 0,
+    });
+  } catch (_) {}
+};
 
 // ── Refs ──────────────────────────────────────────────────────────
 const initSocketRef = useRef(initializeSocket);
@@ -410,7 +410,7 @@ if (!beforeLockTime) {
         />
           
       </Tab.Navigator>
-      {/* {showClockInToast && (
+      {showClockInToast && (
         <View style={styles.clockInToast} pointerEvents="box-none">
           <Image source={VtLogo} style={styles.clockInToastLogo} resizeMode="contain" />
           <Text style={styles.clockInToastText}>Clock in time has been recorded.</Text>
@@ -421,7 +421,7 @@ if (!beforeLockTime) {
             <Text style={styles.clockInToastCloseText}>✕</Text>
           </Pressable>
         </View>
-      )} */}
+      )}
   </>
     //  </SafeAreaView>
   );

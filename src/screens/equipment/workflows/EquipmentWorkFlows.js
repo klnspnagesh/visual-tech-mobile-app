@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,9 @@ import {
   Alert,
   TouchableHighlight,
   StyleSheet,
+  RefreshControl,
+  ActivityIndicator,
+  Modal,
 } from 'react-native';
 import {WorkFlowStyles} from '../../workflow/WorkFlowStyles';
 import Colors from '../../../utils/Colors';
@@ -24,13 +27,11 @@ import {
 } from '../../../utils/constants';
 import Loader from '../../../utils/Loader';
 import {checkStepRules} from '../../workflow/CheckStepRules';
-import {wostatusasync} from '../../../services/WorkOrderService';
+import {getTechDataApi, ProcessTechDataApi, processWoAttachmentApi, wostatusasync} from '../../../services/WorkOrderService';
 import {EventRegister} from 'react-native-event-listeners';
-import {getUserFromStorageAsync} from '../../../services/LocalStorage';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import moment from 'moment';
 import Search from '../../workorder/search/Search';
-import {getCustomerDataFromDb} from '../../../utils/CustomerNameById';
 import {useTabData} from '../../../navigation/CreateTopTabContext/TabDataContext';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
@@ -39,6 +40,9 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {scale} from '../../../utils/Responsive';
 import Workorderstyles from '../../workorder/workorder/WorkorderStyles';
 import {useWorkOrderListStore} from '../../workorder/Store/WorkOrderListStore';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
 
 const EquipmentWorkFlows = ({
   route,
@@ -48,36 +52,21 @@ const EquipmentWorkFlows = ({
   const {saveFlagForTabRender} = useTabData();
   const isConnected = useIsConnected();
   const {fontSize} = useFontSize();
+  const abortApiCall = useRef(false)
+  const hasScrolledRef = useRef(false)
+  const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  const addAssignmentWithDetails = useWorkOrderListStore.getState().addAssignmentWithDetails;
 
   const sono = EquipmentWorkFlows_Values.Static_SONO;
   const [workflows, setworkflows] = useState([]);
-  const [expandedLabel, setExpandedLabel] = useState([]);
   const [workflowsFilter, setworkflowsFilter] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [requiredSteps, setRequiredSteps] = useState([]);
-  const [requiredStepsVisible, setRequiredStepsVisibleVisible] = useState(false);
-  const [custNameFromdb, setcustNameFromdb] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [custListPageNo, setCustListPageNo] = useState(1);
+  const [specificEquipmentI, setSpecificEquipment] = useState(null);
+  const [woDataFetch, setWoDataFetch] = useState(false)
 
-  const getcustName = async () => {
-    const customerNameFromDb = await getCustomerDataFromDb(
-      route?.params?.equipObj?.customer_id,
-    );
-    setcustNameFromdb(customerNameFromDb);
-  };
-
-  useEffect(() => {
-    getcustName();
-    const fetchData = async () => {
-      try {
-        const LocalExpandedLabel = await getUserFromStorageAsync(
-          EquipmentWorkFlows_Values.ExpandedLabel,
-        );
-        setExpandedLabel(LocalExpandedLabel || []);
-      } catch (error) {}
-    };
-    fetchData();
-  }, []);
 
   function fetchEquipmentDetails(equipId) {
     return new Promise((resolve, reject) => {
@@ -113,13 +102,18 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     if (isConnected) {
-      const specificEquipment = await getEquipInterfaceNumber(equipId);
+      const eqptResponse = await getEquipmentDataOnSearch(equipId);
+      const specificEquipment = eqptResponse?.data
+      setSpecificEquipment(specificEquipment)
       const res = await getWorkordersByEquipment(
-        specificEquipment?.interface_number,
+       {value: specificEquipment?.interface_number,pageNo: 1,}
       );
       if (res?.total_count > 0) {
         setworkflows(res.data);
+        setCustListPageNo(prev => prev + 1);
         setworkflowsFilter(res.data);
+      } else {
+        abortApiCall.current = true
       }
     } else {
       const res = await fetchEquipmentDetails(equipId);
@@ -154,10 +148,7 @@ const EquipmentWorkFlows = ({
         };
       });
 
-      if (result.some(workflow => workflow?.stepsMissing?.length > 0)) {
-        setRequiredSteps(result.filter(r => r.stepsMissing?.length > 0));
-        setRequiredStepsVisibleVisible(true);
-      } else {
+      if (result.some(workflow => workflow?.stepsMissing?.length < 1)) {
         const res = await wostatusasync(sono, Status.COMPLETED);
         if (res?.success) {
           Alert.alert(EquipmentWorkFlows_Values.WOCompleted);
@@ -205,7 +196,66 @@ const EquipmentWorkFlows = ({
   }, []);
 
   const handleCardPress = useCallback(
-    item => {
+    async (item) => {
+      if(isConnected && item?.assignment_id) {
+        try {
+          setWoDataFetch(true)
+            // 1. GetTechData below depends on this having finished server-side — must await.
+          await ProcessTechDataApi({
+            TechCode: item?.technician_code,
+            TechDate: "Today",
+            SponsorId: loggedInSponsor,
+            WorkOrderNo: item?.interface_number,
+            rowid: item?.assignment_id,
+            Operation: "2",
+          })
+
+           // 2. Attachments processing result isn't used here — let it run in the background.
+            await processWoAttachmentApi(item?.interface_number).catch(error => console.error('processWoAttachmentApi error', error));
+    
+                  const listAsyncdata = await getTechDataApi(item?.interface_number, item?.technician_code, item?.sdate)
+                  // 3. Combine your results
+          
+          
+                  console.log("All tech data processed and attachments fetched:", listAsyncdata);
+          
+                  const workOrderObjects = listAsyncdata?.data?.find(({ tableName }) => tableName === 'work_order')?.objects;
+              console.log("Work order objects:", workOrderObjects, route?.params?.custNo);
+                  if (workOrderObjects?.[0]) {
+                    const navWoData = await fetchDetails(
+                      workOrderObjects[0]?.work_order_id,
+                      route?.params?.custNo,
+                      workOrderObjects[0]?.interface_number,
+                      '',
+                      item?.assignment_id,
+                      null
+                    );
+                    await addAssignmentWithDetails(navWoData);
+                      saveFlagForTabRender(true);
+     await navigation.replace(TOP_TABS_NAVIGATION, {
+        equipmentName: route?.params?.equipmentName,
+        equipmentId: MathTruncHandler(route?.params?.equipmentId),
+        id: MathTruncHandler(route?.params?.id),
+        sono: MathTruncHandler(workOrderObjects[0]?.work_order_id),
+        interfacenumber: MathTruncHandler( workOrderObjects[0]?.interface_number),
+        custNo: item.customer_id,
+        customerName: item.customer?.name || route?.params?.custName,
+        screen: Strings.EQUIPMENT_WORKORDERS,
+        equipObj: route?.params?.equipObj,
+        pageName: route?.params?.pageName,
+        from_screen: route?.params?.from_screen,
+        route: route?.params,
+        woName:  workOrderObjects[0]?.name || route?.params?.woName || '',
+        assignmentId: MathTruncHandler(item?.assignment_id,),
+         isRemoveAssignment:true
+      });
+                  }
+        } catch (error) {
+          console.error('Error setting woDataFetch:', error);
+        } finally {
+          setWoDataFetch(false)
+        }
+      } else {
       const match = findStoreMatch(item.interface_number);
       const assignmentId = match ? match[0] : undefined;
       const woId = match ? match[1]?.id : undefined;
@@ -226,7 +276,9 @@ const EquipmentWorkFlows = ({
         route: route?.params,
         woName: item.name || route?.params?.woName || '',
         assignmentId: MathTruncHandler(assignmentId),
+        isRemoveAssignment:true
       });
+    }
     },
     [navigation, route, saveFlagForTabRender, findStoreMatch],
   );
@@ -236,7 +288,37 @@ const EquipmentWorkFlows = ({
       .filter(Boolean)
       .join(', ');
 
+    const handleOnRefresh = async (isFromRefresh) => {
+      if(isConnected) {
+          isFromRefresh && setRefreshing(true);
+          try {
+            const data = await getWorkordersByEquipment({value:specificEquipmentI?.interface_number, pageNo: isFromRefresh ? 1 : custListPageNo})
+             if (data?.length > 0) {
+                setCustListPageNo(prev => prev + 1);
+                const dataList = isFromRefresh ? data : [...onlineCustomerWorkOrders, ...data]
+                setworkflows(dataList)
+              } else {
+                abortApiCall.current = true
+              }
+          } catch (error) {
+            console.error('onRefreshAttachments error', error);
+          } finally {
+            setRefreshing(false);
+          }
+      }
+    }
+  
+  const flattenedData = useMemo(()=>{
+        const data = workflows.flatMap(({ assignments = [], ...workOrderDetails }) => 
+        assignments.map(assignment => ({
+          ...workOrderDetails,
+          ...assignment
+        })));
+        return data
+      },[workflows])
+
   return (
+    <>
     <View style={WorkFlowStyles.mainView}>
       {loading ? (
         <View style={WorkFlowStyles.loaderStyle}>
@@ -244,7 +326,7 @@ const EquipmentWorkFlows = ({
         </View>
       ) : (
         <FlatList
-          data={workflows}
+          data={isConnected ? flattenedData : workflows}
           keyExtractor={item => item?.interface_number?.toString()}
           contentContainerStyle={{flexGrow: 1, marginTop: 5}}
           ListHeaderComponent={
@@ -269,7 +351,7 @@ const EquipmentWorkFlows = ({
               <TouchableHighlight
                 activeOpacity={0.6}
                 underlayColor={Colors.tochableColor}
-                disabled={true}
+                // disabled={true}
                 onPress={() => handleCardPress(item)}>
                 <View>
                   {/* Header — WoCardHeader */}
@@ -351,9 +433,41 @@ const EquipmentWorkFlows = ({
               </View>
             </View>
           }
+          refreshing={!refreshing}
+              refreshControl={<RefreshControl refreshing={refreshing} onRefresh={()=>{
+                abortApiCall.current = false
+                handleOnRefresh(true)
+              }}/>}
+              onScrollBeginDrag={() => {
+                hasScrolledRef.current = true;
+              }}
+              onEndReachedThreshold={0.7}
+              onEndReached={()=>{
+                  if(hasScrolledRef.current && !abortApiCall.current && custListPageNo > 1 && isConnected) {
+                    handleOnRefresh(false)
+                  }
+              }}
         />
       )}
+
+   
     </View>
+      <Modal
+        visible={woDataFetch}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => {}}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <ActivityIndicator size="large" color={Colors.blue7} />
+            <Text style={styles.modalText(fontSize)}>
+              Please wait... fetching Data
+            </Text>
+          </View>
+        </View>
+      </Modal>
+            </>
   );
 };
 
@@ -394,4 +508,25 @@ const styles = StyleSheet.create({
   descriptionBottom: {
     marginBottom: scale(6),
   },
+  modalBackdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.2)',
+  },
+  modalCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#cfcfcf',
+    width: scale(220),
+    paddingVertical: scale(24),
+    paddingHorizontal: scale(16),
+    borderRadius: 8,
+  },
+  modalText: fontSize => ({
+    marginTop: scale(12),
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROREGULAR,
+    color: Colors.black,
+  }),
 });

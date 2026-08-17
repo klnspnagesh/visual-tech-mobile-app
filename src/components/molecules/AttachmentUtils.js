@@ -99,10 +99,10 @@ export const filterAttachmentsByType = (attachments, type) => {
 
     if (type === "media") {
       return (
-        cat?.includes(SMALLIMAGE) ||
+        (cat?.includes(SMALLIMAGE) ||
         cat?.includes(SMALLVIDEO) ||
-        cat?.includes(SMALLAUDIO) ||
-        cat?.includes(SIGNATURE)
+        cat?.includes(SMALLAUDIO)) &&
+        !cat?.includes(SIGNATURE)
       );
     }
 

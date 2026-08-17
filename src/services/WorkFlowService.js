@@ -8,7 +8,6 @@ import {
   getRoundedHHMM,
   getRoundedDDHHMM,
 } from '../utils/constants';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import {
   hasAlphabets,
   insertTransactionFromObject,
@@ -37,22 +36,28 @@ import { generateUuidV32 } from './Uuid';
 
 export const getWorkFlowsAsync = async sono => {
   try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl +
-          `/workorder_workflow/workorder/${MathTruncHandler(sono)}`,
-        {
+    const response = await fetch(
+      Environment.ninePackUrl + `/workorder_workflow/workorder/${MathTruncHandler(sono)}`,
+      {
+        method: APIMETHODS.GET,
+        headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('Error in getWorkFlowsAsync:', error);
+    return null;
+  }
 };
 
 
@@ -172,33 +177,34 @@ export const UpdateWorkorderstepsInput = async inpObj => {
     }
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
-      return;
+      return { success: false, message: 'No internet connection' };
     }
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(UpdatedObject),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success === true) {
-          await insertTransactionFromObject({
-            ...transaction_object,
-            server_sync: true,
-            server_id: resJson?.data?.work_order_workflow_step_id,
-          });
-        } else {
-          await insertTransactionFromObject(transaction_object);
-        }
-        return resJson;
+
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(UpdatedObject),
+    });
+
+    const resJson = await response.json();
+
+    if (resJson?.success === true) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        server_id: resJson?.data?.work_order_workflow_step_id,
       });
-    return res;
+    } else {
+      await insertTransactionFromObject(transaction_object);
+    }
+
+    return resJson;
   } catch (error) {
+    console.error('Error in UpdateWorkorderstepsInput:', error);
     throw error;
   }
 };
@@ -273,17 +279,17 @@ export const deleteWorkFlowAsync = async (
       Accept: ACCEPT,
       Authorization: `Bearer ${getToken()}`,
     };
-    const res = await ReactNativeBlobUtil.fetch(APIMETHODS.DELETE, requestUrl, headers, JSON.stringify(apiObj))
-      .then(resp => resp.json())
-      .then(async resJson => {
-        if (resJson.success || resJson === 'Deleted successfully') {
-          insertTransactionFromObject({...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson)});
-        }
-        return resJson;
-      })
-      .catch(_err => {});
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.DELETE,
+      headers,
+      body: JSON.stringify(apiObj),
+    });
+    const resJson = await response.json();
+    if (resJson?.success || resJson === 'Deleted successfully') {
+      insertTransactionFromObject({ ...transaction_object, server_sync: true, transaction_data: JSON.stringify(resJson) });
+    }
 
-    return res;
+    return resJson;
   } catch (error) {}
 };
 
@@ -455,40 +461,54 @@ export const getStepChoiceSummary = async () => {
 
 export const getwoWorkflowSummary = async () => {
   try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
-        {
+    const response = await fetch(
+      Environment.ninePackUrl + '/workorder_workflow/woWorkflowSummary',
+      {
+        method: APIMETHODS.GET,
+        headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('Error in getwoWorkflowSummary:', error);
+    return null;
+  }
 };
 
 export const getwoWorkflowStepSummary = async () => {
   try {
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.GET,
-        Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
-        {
+    const response = await fetch(
+      Environment.ninePackUrl + '/workorder_workflow/woWorkflowStepSummary',
+      {
+        method: APIMETHODS.GET,
+        headers: {
           'Content-Type': CONTENT_TYPE,
           Accept: ACCEPT,
           Authorization: `Bearer ${getToken()}`,
         },
-      )
-      .then(resp => resp.json())
-      .then(resJson => {
-        return resJson;
-      });
-    return res;
-  } catch (error) {}
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
+
+    const resJson = await response.json();
+    return resJson;
+  } catch (error) {
+    console.error('Error in getwoWorkflowStepSummary:', error);
+    return null;
+  }
 };
 
 export const InsertWorkorderWorkFlow = async inpObj => {
@@ -513,23 +533,18 @@ export const InsertWorkorderWorkFlow = async inpObj => {
       };
 
       if (inpObj?.isConnected === true) {
-        const res = await ReactNativeBlobUtil.fetch(
-            APIMETHODS.POST,
-            requestUrl,
-            {
-              'Content-Type': CONTENT_TYPE,
-              Accept: ACCEPT,
-              Authorization: `Bearer ${getToken()}`,
-            },
-            JSON.stringify(obj),
-          )
-          .then(resp => resp.json())
-          .then(async resJson => {
-            if (resJson.success) {
-            }
-            return resJson;
-          });
-        return res;
+        const response = await fetch(requestUrl, {
+          method: APIMETHODS.POST,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `Bearer ${getToken()}`,
+          },
+          body: JSON.stringify(obj),
+        });
+
+        const resJson = await response.json();
+        return resJson;
       } else if (
         inpObj?.isConnected === false &&
         (inpObj?.data?.length > 0 || inpObj?.offlineData?.length > 0)
@@ -625,46 +640,25 @@ export const automationWorkflowsApiCall = async (
     const requestUrl =
       Environment.ninePackUrl + '/workorder_workflow/workorder_steps/update';
 
-    const res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-        {
-          'Content-Type': CONTENT_TYPE,
-          Accept: ACCEPT,
-          Authorization: `Bearer ${getToken()}`,
-        },
-        JSON.stringify(request_body),
-      )
-      .then(resp => resp.json())
-      .then(async resJson => {
-        // if (resJson.success) {
-        //   const res = resJson?.workflow?.workflowData?.map(
-        //     async (data, index) => {
-        //       await UpdateTransactionFun(
-        //         isConnected,
-        //         data?.WoWorkflow != null &&
-        //           data?.WoWorkflow?.work_order_workflow_id != null
-        //           ? Number(data?.WoWorkflow?.work_order_workflow_id)
-        //           : 0, // zero
-        //         request_body?.uuid, // Client-TransactionId
-        //         data ? JSON.stringify(data) : null,
-        //       );
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(request_body),
+    });
 
-        //       await UpdateTransactionInUUID(
-        //         data,
-        //         transId[0].transaction_id, // Client-TransactionId
-        //         request_body?.uuid,
-        //       );
-        //     },
-        //   );
-        // }
-        return resJson;
-      });
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
+    }
 
-    return res;
+    const resJson = await response.json();
+    return resJson;
   } catch (error) {
-    // Log the error and return or rethrow it as needed
-    throw error; // Re-throw if you want the caller function to handle it
+    console.error('Error in automationWorkflowsApiCall:', error);
+    throw error;
   }
 };
 
@@ -686,33 +680,34 @@ export const WorkFlowlineAdd = async (inpObj,uuid) => {
 
     let res;
     if (isConnected) {
-      res = await ReactNativeBlobUtil.fetch(
-        APIMETHODS.POST,
-        requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(inpObj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson?.success === true) {
-            await insertTransactionFromObject({
-              ...transaction_object,
-              server_sync: true,
-            }, null);
-          } else {
-            insertTransactionFromObject(transaction_object, null);
-          }
-          return resJson;
-        });
+      const response = await fetch(requestUrl, {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(inpObj),
+      });
+
+      const resJson = await response.json();
+      if (resJson?.success === true) {
+        await insertTransactionFromObject({
+          ...transaction_object,
+          server_sync: true,
+        }, null);
+      } else {
+        await insertTransactionFromObject(transaction_object, null);
+      }
+      res = resJson;
     } else {
-      insertTransactionFromObject(transaction_object, null);
+      await insertTransactionFromObject(transaction_object, null);
     }
     return res;
-  } catch (error) {}
+  } catch (error) {
+    console.error('Error in WorkFlowlineAdd:', error);
+    return { success: false, message: 'Error updating workflow line number' };
+  }
 };
 
 
@@ -1139,23 +1134,18 @@ export const InsertWorkorderstep = async inpObj => {
     };
 
     if (inpObj?.isConnected === true) {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(obj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success) {
-          }
-          return resJson;
-        });
-      return res;
+      const response = await fetch(requestUrl, {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify(obj),
+      });
+
+      const resJson = await response.json();
+      return resJson;
     } else {
       return {
         success: true,
@@ -1196,6 +1186,7 @@ export const workflowUpDateStep = async (
       Type: type ? String(type) : '0',
       endtime: getRoundedHHMM()
     };
+
     const transaction_object = {
       table_name: tableName?.step_complete,
       transaction_type: transactionType.TYPE_ADD,
@@ -1205,41 +1196,40 @@ export const workflowUpDateStep = async (
       transaction_data: JSON.stringify(updateStepobj),
       priority: priorityValc(transactionType.TYPE_ADD),
     }
+
     if (!isConnected) {
       await insertTransactionFromObject(transaction_object);
-      return {};
+      return { success: false, message: 'No internet connection' };
     }
 
-    if (isConnected) {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(updateStepobj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success === true) {
-            await insertTransactionFromObject({
-            ...transaction_object,
-            server_sync: true,
-            server_id: resJson?.data?.work_order_workflow_step_id || wostepId,
-          });
-          } else {
-            await insertTransactionFromObject(transaction_object);
-          }
-          return resJson;
-        });
-      return res;
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(updateStepobj),
+    });
+
+    const resJson = await response.json();
+
+    if (resJson?.success === true) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        server_id: resJson?.data?.work_order_workflow_step_id || wostepId,
+      });
     } else {
-      return {};
+      await insertTransactionFromObject(transaction_object);
     }
-    
-  } catch (error) {}
+
+    return resJson;
+  } catch (error) {
+    console.error('Error in workflowUpDateStep:', error);
+    await insertTransactionFromObject(transaction_object);
+    throw error;
+  }
 };
 
 export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
@@ -1252,7 +1242,8 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       Type: type ? String(type) : '0',
       endtime: getRoundedHHMM(),
     };
-    const actionType = transactionType.TYPE_ADD
+
+    const actionType = transactionType.TYPE_ADD;
     const transaction_object = {
       table_name: tableName?.workflow_complete,
       transaction_type: actionType,
@@ -1261,38 +1252,58 @@ export const workflowCompelteUpdate = async (woWorkflowid, type, uuidNo) => {
       request_uri: requestUrl,
       transaction_data: JSON.stringify(updateStepobj),
       priority: priorityValc(actionType),
+    };
+
+    if (!isConnected) {
+      await insertTransactionFromObject(transaction_object);
+      return { success: false, message: 'No internet connection' };
     }
 
-    if (isConnected) {
-      const res = await ReactNativeBlobUtil.fetch(
-          APIMETHODS.POST,
-          requestUrl,
-          {
-            'Content-Type': CONTENT_TYPE,
-            Accept: ACCEPT,
-            Authorization: `Bearer ${getToken()}`,
-          },
-          JSON.stringify(updateStepobj),
-        )
-        .then(resp => resp.json())
-        .then(async resJson => {
-          if (resJson.success === true) {
-            await insertTransactionFromObject({
-          ...transaction_object,
-          server_sync: true,
-          transaction_data: JSON.stringify(resJson),
-        }, null, isConnected);
-          } else {
-            insertTransactionFromObject(transaction_object, null);
-          }
-          return resJson;
-        });
-      return res;
-    } else {
-      insertTransactionFromObject(transaction_object, null);
-      return {};
+    const response = await fetch(requestUrl, {
+      method: APIMETHODS.POST,
+      headers: {
+        'Content-Type': CONTENT_TYPE,
+        Accept: ACCEPT,
+        Authorization: `Bearer ${getToken()}`,
+      },
+      body: JSON.stringify(updateStepobj),
+    });
+
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.status}`);
     }
-  } catch (error) {}
+
+    const resJson = await response.json();
+
+    if (resJson?.success === true) {
+      await insertTransactionFromObject({
+        ...transaction_object,
+        server_sync: true,
+        transaction_data: JSON.stringify(resJson),
+      }, null, isConnected);
+    } else {
+      await insertTransactionFromObject(transaction_object, null);
+    }
+
+    return resJson;
+  } catch (error) {
+    console.error('Error in workflowCompelteUpdate:', error);
+    try {
+      const transaction_object = {
+        table_name: tableName?.workflow_complete,
+        transaction_type: transactionType.TYPE_ADD,
+        server_sync: false,
+        client_id: uuidNo,
+        request_uri: Environment.ninePackUrl + `/workorder_workflow/updateWorkflowComplete`,
+        transaction_data: JSON.stringify({ woWorkflowid: MathTruncStringHandler(woWorkflowid), Type: type ? String(type) : '0', endtime: getRoundedHHMM() }),
+        priority: priorityValc(transactionType.TYPE_ADD),
+      };
+      await insertTransactionFromObject(transaction_object, null);
+    } catch (txnError) {
+      console.error('Failed to insert transaction after error:', txnError);
+    }
+    throw error;
+  }
 };
 
 export const UpdateWork_Order_Workflow = (data, clientId) => {

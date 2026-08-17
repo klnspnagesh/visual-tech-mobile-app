@@ -25,6 +25,8 @@ import Strings from '../utils/Strings';
 import { Varaitions, WINDOWHEIGHT } from '../utils/constants';
 import { HandleModeChange } from '../utils/OrientationChange';
 import DeviceInfo,{ isTablet } from 'react-native-device-info';
+import RefreshIcon from '../assets/Images/Refresh.svg';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const isTabletDevice = DeviceInfo.isTablet()
 const isIpadDevice =Platform.OS === 'ios' && DeviceInfo.getDeviceType()==='Tablet'
@@ -70,6 +72,7 @@ const CustomSearchDropdown = forwardRef(
       fieldError,
       getDisplayValue,
       maxLength,
+      dropdownContainerStyle,
     },
     ref,
   ) => {
@@ -82,7 +85,7 @@ const CustomSearchDropdown = forwardRef(
     const { height } = useWindowDimensions();
     const handleDropdown = activeDropdownId === dropDownLabel;
     const [textInput, setTextInput] = useState(value ?? '');
-    const [filteredData, setFilteredData] = useState(data);
+    const [filteredData, setFilteredData] = useState(data ?? []);
     const [allowKeyboard, setAllowKeyboard] = useState(false);
     const [componentHeight, setComponentHeight] = useState(0);
     const debounceRef = useRef(null);
@@ -107,7 +110,7 @@ const CustomSearchDropdown = forwardRef(
       setTextInput(textInput);
     }    
   }
-  setFilteredData(data);
+  setFilteredData(data ?? []);
 }, [value, data, dropdownIdLabel]);
     const onLayout = event => {
       const { height } = event.nativeEvent.layout;
@@ -125,6 +128,7 @@ const CustomSearchDropdown = forwardRef(
       if (!isApiSearch) {
         if(!text?.trim() && isTotalListFilter){
           getAllListInsideDropdown(dropdownNameLabel);
+          setFilteredData(data);
           return;
         }
         const lowerText = text.toLowerCase();
@@ -134,7 +138,7 @@ const CustomSearchDropdown = forwardRef(
           const descriptionMatch = item[dropDownDescription] != null && item[dropDownDescription].toString().toLowerCase().includes(lowerText);
           return nameMatch || descriptionMatch;
         });
-        setFilteredData(filtered);
+        setFilteredData(filtered ?? []);
       } else {
         if (debounceRef.current) {
           clearTimeout(debounceRef.current);
@@ -154,7 +158,7 @@ const CustomSearchDropdown = forwardRef(
       onDropDownActive(null);
       textInputRef.current?.blur();
       setAllowKeyboard(false);
-      setFilteredData(data);
+      setFilteredData(data ?? []);
       if (debounceRef.current) {
         clearTimeout(debounceRef.current);
         debounceRef.current = null;
@@ -204,6 +208,12 @@ const CustomSearchDropdown = forwardRef(
         PaginationHanlder();
       }
     };
+
+    const showRefreshIcon =
+      isTotalListFilter &&
+      handleDropdown &&
+      ((data?.length < totalList?.length) || (filteredData?.length < totalList?.length) ||
+        (Boolean(textInput?.trim()) && filteredData?.length === 0));
 
     return (
       <View
@@ -264,6 +274,19 @@ const CustomSearchDropdown = forwardRef(
             maxLength={maxLength}
           />
           )}
+          {showRefreshIcon && (
+            <Pressable 
+            testID={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
+              accessible={true}
+              accessibilityLabel={reusable_component_test_ids.custom_dropdown_refresh(dropDownLabel)}
+              onPress={() => {
+                getAllListInsideDropdown(dropdownNameLabel, true);
+                setFilteredData(totalList);
+              }}
+              style={{ marginRight: 6 }}>
+              <RefreshIcon width={20} height={20} />
+            </Pressable>
+          )}
           <Pressable
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
@@ -296,13 +319,13 @@ const CustomSearchDropdown = forwardRef(
               keyExtractor={(_, index) => index.toString()}
               contentContainerStyle={{ flexGrow: 1, paddingBottom: 8 }}
               nestedScrollEnabled={false}
-              style={styles.dropdownContainer(
+              style={[styles.dropdownContainer(
                 remainingHeight,
                 openAbove,
                 heightHandlerValues,
                 isLabelRequired,
                 orientation,
-              )}
+              ), dropdownContainerStyle]}
               // initialNumToRender={30}
               maxItemsInRecyclePool={100}
               // maxToRenderPerBatch={30}
