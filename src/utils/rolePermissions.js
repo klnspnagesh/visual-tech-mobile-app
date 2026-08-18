@@ -1,28 +1,52 @@
 import { useRolePermissionsStore } from '../store/globalStore';
 
-/**
- * Retrieves a role permission value by dot-notation key.
- *
- * @param {string} key - Dot-separated path into the permissions object.
- *   Examples:
- *     'workOrders.details.edit'           → true / false
- *     'workOrders.details.tabs.workflows' → object with view, timer, create, …
- *     'customers.list.view'               → true / false
- *
- * @returns {*} The value at the given path, or undefined if the path does not exist.
- */
-export const getRolePermission = (key) => {
-  const permissions = useRolePermissionsStore.getState().rolePermissions;
-  if (!key || !permissions) return undefined;
+const readPermission = (permissions, key) => {
+  if (!key || !permissions) return false;
 
   const result = key.split('.').reduce((node, segment) => {
     if (node === null || node === undefined) return undefined;
     return node[segment];
   }, permissions);
 
-  // console.log(`[rolePermissions] key="${key}" →`, result);
-  return result;
+  return Boolean(result);
 };
+
+/**
+ * Retrieves a role permission value by dot-notation key.
+ *
+ * @param {string} key - Dot-separated path into the permissions object.
+ *   Examples:
+ *     'workOrders.details.edit'                → true / false
+ *     'workOrders.details.tabs.workflows.view' → true / false
+ *     'customers.list.view'                    → true / false
+ *
+ *   Always address the leaf flag. A path that stops on a group - say
+ *   'workOrders.details.tabs.workflows' - is truthy merely because the group
+ *   object exists, regardless of the flags inside it.
+ *
+ * @returns {boolean} Whether the permission at the given path is granted.
+ */
+export const getRolePermission = (key) =>
+  readPermission(useRolePermissionsStore.getState().rolePermissions, key);
+
+/**
+ * Reactive counterpart to getRolePermission. Subscribes the caller to the
+ * permissions store, so a component re-renders when permissions arrive.
+ * Needed wherever layout is derived from permissions: the store is persisted,
+ * so both the AsyncStorage rehydration and the post-login fetch land after the
+ * first paint, and a plain getState() read would stay stuck on the empty
+ * pre-load value.
+ */
+export const useRolePermission = (key) =>
+  useRolePermissionsStore(state => readPermission(state.rolePermissions, key));
+
+/**
+ * False until permissions have been rehydrated from storage or fetched. Gate
+ * permission-driven layout on this so the empty pre-load state is not shown to
+ * the user as "everything denied".
+ */
+export const useRolePermissionsReady = () =>
+  useRolePermissionsStore(state => state.rolePermissionsLoaded);
 
 export const getIsManualWorkflow = () => {
   const canUseManualWorkflow = getRolePermission('workOrders.details.tabs.workflows.Manual');
