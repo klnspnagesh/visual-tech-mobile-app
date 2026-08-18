@@ -13,7 +13,7 @@ export const statusChangeApi = async inpObj => {
     const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
     const payload = { ...inpObj, technician_code };
     const response = await fetch(
-      Environment.middleWareUrl + '/PartsAndLabour/Add/labour',
+      Environment.middleWareUrl + '/PartsAndLabour/Addlabourlines',
       {
         method: APIMETHODS.POST,
         headers: {
