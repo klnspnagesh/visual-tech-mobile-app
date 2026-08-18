@@ -722,9 +722,9 @@ const reconcileOfflineAutomationWfs = async workflowResponse => {
     const workOrderId = wf?.WoWorkflow?.work_order_id;
     if (!realWfId || !workflowId || !workOrderId) continue;
 
-    // Find the local UUID WF record (exchangeId = 0 = not yet synced)
+    
     const uuidWfRows = await dbQuery(
-      'SELECT work_order_workflow_id FROM work_order_workflow WHERE work_order_id = ? AND workflow_id = ? AND exchangeId = 0',
+      'SELECT work_order_workflow_id FROM work_order_workflow WHERE CAST(work_order_id AS TEXT) = CAST(? AS TEXT) AND CAST(workflow_id AS TEXT) = CAST(? AS TEXT) AND exchangeId = 0 ORDER BY rowid ASC LIMIT 1',
       [workOrderId, workflowId],
     );
     const uuidWfId = String(uuidWfRows[0]?.work_order_workflow_id ?? '');
