@@ -40,6 +40,7 @@ import DynamicButton from '../DynamicButton';
 import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
 import { clockInOut } from '../../services/StatusChangeService';
 import { setPendingClockOut } from '../../store/TimesheetClockInStore';
+import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 
 
 const LogoutModal = ({
@@ -179,7 +180,7 @@ const LogoutModal = ({
                   <DynamicButton
                     title={'Logout'}
                     Icon={LogoutIcon}
-                    testID={settings_modal_test_ids.logout_modal_cancel_button}
+                    testID={settings_modal_test_ids.logout_modal_logout_button}
                     btnSizeValue={iconSizeValue}
                     disabled={clockOutLoading}
                     onPress={async () => {
@@ -191,7 +192,7 @@ const LogoutModal = ({
                   <DynamicButton
                     title="Clock Out"
                     Icon={TimeLogIcon}
-                    testID={settings_modal_test_ids.logout_modal_confirm_button}
+                    testID={settings_modal_test_ids.logout_modal_clockout_button}
                     btnSizeValue={iconSizeValue}
                     loading={clockOutLoading}
                     onPress={handleClockOutPress}
