@@ -409,32 +409,6 @@ export const fetchAssignmentStatusFromdb = async(sono, assignmentId) => {
     });
 };
 
-export const fetchIsManualFromLabourDb = async (sono, assignmentId) => {
-  return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
-      tx.executeSql(
-          `SELECT is_manual
-            FROM activity_line
-            WHERE work_order_id = ? and assignment_id = ?
-            ORDER BY workflow_activity_id DESC
-            LIMIT 1`,
-        [sono, assignmentId],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const isManual = results.rows.item(0)?.is_manual;
-            resolve(isManual == null ? null : isManual == 1 ? true : false); // return value
-          } else {
-            resolve(null); // Default to false if not found
-          }
-        },
-        (_, error) => {
-          reject(error);
-        }
-      );
-    });
-  });
-};
-
 export const getActivityLineStatus = async (workOrderId, assignmentId) => {
   return new Promise((resolve, reject) => {
     db.transaction((tx) => {
