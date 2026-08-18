@@ -36,6 +36,7 @@ import DataTable from './DataTable';
 import TableViewHeader from './TableViewHeader';
 import ChartDateSelector from './chartModals/ChartDateSelector';
 import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
+import {charts_test_ids} from '../../utils/AutomationTestId';
 
 
 const TOGGLE_ITEMS = [
@@ -293,7 +294,11 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
     <View>
       {hasChartData && (historyData?.length > 0 || fetchTrigger > 0) &&
       <>
-      <Pressable onPress={toggleExpanded}>
+      <Pressable
+        testID={charts_test_ids.chart_history_section_toggle}
+        accessible={true}
+        accessibilityLabel={charts_test_ids.chart_history_section_toggle}
+        onPress={toggleExpanded}>
         <View style={styles.sectionHeader}>
           <View style={styles.sectionHeaderLeft}>
             <ChartFilledIcon width={iconSizeValue} height={iconSizeValue} />
@@ -309,6 +314,9 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
               {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
                 <Pressable
                   key={type}
+                  testID={charts_test_ids.chart_history_type_toggle(type)}
+                  accessible={true}
+                  accessibilityLabel={charts_test_ids.chart_history_type_toggle(type)}
                   onPress={() => setChartType(type)}
                   style={[
                     styles.toggleBtn,
@@ -332,6 +340,9 @@ const EquipmentReportsHistory = ({equipmentId, route, equiObject={}}) => {
                 {chartTitle} Representation of Item Usage.
               </Text>
               <Pressable
+                testID={charts_test_ids.chart_history_fullscreen}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_history_fullscreen}
                 onPress={handleChartFullscreen}
                 >
                 <FullScreenIcon

@@ -12,7 +12,7 @@ import { useFontSize } from "../../components/FontSizeContext";
     ROW COMPONENT — flat list row
 ======================================================= */
 const Row = memo(
-  ({ item, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
+  ({ item, rowId, onEdit, orientation, inCard, hideActivity, flagged, isLocked, isTotalTimeEditable }) => {
     const { fontSize, iconSize } = useFontSize();
     const styles = getStyles(fontSize, iconSize);
     const duration = calcDuration(item?.start_time, item?.end_time);
@@ -55,9 +55,9 @@ const Row = memo(
         )}
 
         <Pressable
-          testID={labor_test_ids.labor_time_sheet_start_time}
+          testID={labor_test_ids.labor_time_sheet_start_time(rowId)}
           accessible={true}
-          accessibilityLabel={labor_test_ids.labor_time_sheet_start_time}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_start_time(rowId)}
           onPress={() => onEdit(item, "START")}
           disabled={!item?.start_time}
           style={[styles.timeCol, flagged && styles.timeColFlagged]}
@@ -70,9 +70,9 @@ const Row = memo(
         </Pressable>
 
         <Pressable
-          testID={labor_test_ids.labor_time_sheet_end_time}
+          testID={labor_test_ids.labor_time_sheet_end_time(rowId)}
           accessible={true}
-          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_end_time(rowId)}
           onPress={() => onEdit(item, "END")}
           disabled={!item?.end_time}
           style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
@@ -85,6 +85,9 @@ const Row = memo(
         </Pressable>
 
         <Pressable
+          testID={labor_test_ids.labor_type_time_edit(rowId)}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_type_time_edit(rowId)}
           style={[styles.totalCol, canEditTotal && styles.totalColEditable, {pointerEvents: (duration && !isTotalTimeEditable) ? 'auto' : 'none'}]}
           onPress={() => canEditTotal && onEdit(item, "TOTAL")}
           disabled={!canEditTotal}
@@ -99,6 +102,7 @@ const Row = memo(
   },
   (prev, next) =>
     prev.item === next.item &&
+    prev.rowId === next.rowId &&
     prev.orientation === next.orientation &&
     prev.inCard === next.inCard &&
     prev.hideActivity === next.hideActivity &&
@@ -126,9 +130,10 @@ function LaborTypeTime({
   const { fontSize, iconSize } = useFontSize();
   const styles = getStyles(fontSize, iconSize);
   const renderItem = useCallback(
-    ({ item }) => (
+    ({ item, index }) => (
       <Row
         item={item}
+        rowId={item?.workflow_activity_id ?? item?.work_order_timesheet_id ?? index}
         onEdit={onEdit}
         orientation={orientation}
         flagged={flaggedIds.has(item?.workflow_activity_id)}

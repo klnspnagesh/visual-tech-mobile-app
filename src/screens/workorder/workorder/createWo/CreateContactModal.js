@@ -83,8 +83,8 @@ import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
-
 
 const CreateContactModal = ({
   handleModalContact,
@@ -743,6 +743,9 @@ const CreateContactModal = ({
         </Text>
 
         <Pressable
+          testID={work_order_test_ids.contact_modal_close}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.contact_modal_close}
           onPress={() => {
             closeModalAndNavigateBack();
             resetFields();
@@ -764,6 +767,7 @@ const CreateContactModal = ({
     return (
       <View style={styles.footerView}>
         <DynamicButton
+          testID={work_order_test_ids.contact_modal_footer_cancel}
           title={Strings.CANCEL}
           Icon={CloseSVGIcon}
           btnSizeValue={iconSizeValue}
@@ -771,6 +775,7 @@ const CreateContactModal = ({
            disabled={loading}
         />
         <DynamicButton
+          testID={work_order_test_ids.contact_modal_footer_save}
           title={Strings.SAVE}
           Icon={SaveSVGIcon}
           btnSizeValue={iconSizeValue}
@@ -814,6 +819,9 @@ const CreateContactModal = ({
     return (
       <View style={styles.avatarContainer}>
         <Pressable
+          testID={work_order_test_ids.contact_modal_avatar}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.contact_modal_avatar}
           onPress={handleAttachModal}
           onLongPress={handleContactDeleteModal}
           style={styles.avatarPressable}
@@ -844,11 +852,21 @@ const CreateContactModal = ({
           <View style={styles.mediaMainView}>
             <View style={styles.mediaListView}>
 
-              <Pressable style={styles.mediaImageView} onPress={handleCameraOpen}>
+              <Pressable
+                testID={work_order_test_ids.contact_media_camera}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.contact_media_camera}
+                style={styles.mediaImageView}
+                onPress={handleCameraOpen}>
                 <Text>Camera</Text>
               </Pressable>
 
-              <Pressable style={styles.mediaImageView} onPress={handleGalary}>
+              <Pressable
+                testID={work_order_test_ids.contact_media_gallery}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.contact_media_gallery}
+                style={styles.mediaImageView}
+                onPress={handleGalary}>
                 <Text>Image</Text>
               </Pressable>
 
@@ -856,7 +874,12 @@ const CreateContactModal = ({
 
             <View style={styles.footerViewMedia}>
 
-              <Pressable style={styles.button} onPress={closeModalAndNavigateBack}>
+              <Pressable
+                testID={work_order_test_ids.contact_media_cancel}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.contact_media_cancel}
+                style={styles.button}
+                onPress={closeModalAndNavigateBack}>
                 <Image
                   source={CancelIcon}
                   style={styles.iconStyle}
@@ -867,7 +890,12 @@ const CreateContactModal = ({
                 </Text>
               </Pressable>
 
-              <Pressable style={styles.button} onPress={handleSaveData}>
+              <Pressable
+                testID={work_order_test_ids.contact_media_save}
+                accessible={true}
+                accessibilityLabel={work_order_test_ids.contact_media_save}
+                style={styles.button}
+                onPress={handleSaveData}>
                 <Image
                   source={SaveIcon}
                   style={styles.iconSaveStyle}
@@ -1128,6 +1156,9 @@ const CreateContactModal = ({
           visible={mediaStatus}
         >
           <Pressable
+            testID={work_order_test_ids.contact_media_backdrop}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.contact_media_backdrop}
             onPress={() => {
               Keyboard.dismiss();
               handleMediaModal();

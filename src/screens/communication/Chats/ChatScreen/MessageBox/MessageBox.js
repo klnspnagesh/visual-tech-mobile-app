@@ -5,6 +5,7 @@ import {MessageBoxStyle} from './MessageBoxStyle';
 import AttachmentView from '../AttachmentView/AttachmentView';
 import Strings from '../../../../../utils/Strings';
 import {useFontSize} from '../../../../../components/FontSizeContext';
+import {communication_test_ids} from '../../../../../utils/AutomationTestId';
 
 const UserIcon = require('../../../../../assets/Images/UserCircle.png');
 
@@ -21,6 +22,9 @@ const MessageBox = ({item, userId}) => {
         return (
           <Text
             key={index}
+            testID={communication_test_ids.message_box_url_link(item?.sid, index)}
+            accessible={true}
+            accessibilityLabel={communication_test_ids.message_box_url_link(item?.sid, index)}
             style={{color: 'blue'}} // Change color to blue
             onPress={() => handleURLPress(part)}>
             {part}

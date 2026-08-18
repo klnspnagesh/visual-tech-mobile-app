@@ -10,6 +10,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import PenIcon from '../../../../assets/Images/signature.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import UserCircleIcon from '../../../../assets/Images/UserCircle.svg';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
@@ -77,6 +78,7 @@ const SignatureAttachmentCard = ({ attachment, onEdit, onDelete }) => {
 
   const imageUri = candidates[candidateIndex];
   const signedDate = attachment?.created_date || attachment?.modified_date;
+  const attachmentId = attachment?.id ?? attachment?.attachment_id;
 
   return (
     <View style={styles.card}>
@@ -85,7 +87,11 @@ const SignatureAttachmentCard = ({ attachment, onEdit, onDelete }) => {
             Android's Fresco image pipeline can silently switch resizeMode to
             a cropping mode when borderRadius is applied directly to <Image>,
             which was the actual source of the crop. */}
-        <Pressable style={styles.imageBorder} onPress={onEdit}>
+        <Pressable
+          testID={workflows_test_ids.workflow_signature_card_edit_image(attachmentId)}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_signature_card_edit_image(attachmentId)}
+          style={styles.imageBorder} onPress={onEdit}>
           <View style={styles.imageClip}>
             {imageUri ? (
               <Image
@@ -100,10 +106,18 @@ const SignatureAttachmentCard = ({ attachment, onEdit, onDelete }) => {
         </Pressable>
 
         <View style={styles.actionsRow}>
-          <Pressable onPress={onEdit} hitSlop={10} style={styles.actionBtn}>
+          <Pressable
+            testID={workflows_test_ids.workflow_signature_card_edit(attachmentId)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_signature_card_edit(attachmentId)}
+            onPress={onEdit} hitSlop={10} style={styles.actionBtn}>
             <PenIcon width={20} height={20} />
           </Pressable>
-          <Pressable onPress={onDelete} hitSlop={10} style={styles.actionBtn}>
+          <Pressable
+            testID={workflows_test_ids.workflow_signature_card_delete(attachmentId)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_signature_card_delete(attachmentId)}
+            onPress={onDelete} hitSlop={10} style={styles.actionBtn}>
             <DeleteIcon width={18} height={18} />
           </Pressable>
         </View>

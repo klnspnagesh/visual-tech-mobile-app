@@ -263,6 +263,9 @@ style={{flex:1}}
                 onToggle={toggleCommunicationExpand}>
                 <CollapseHeader>
                   <Pressable
+                    testID={work_order_test_ids.work_order_details_communication_toggle}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_details_communication_toggle}
                     onPress={communicationExpandHandler}
                     style={WoDetailsStyles.collapseHeaderView}>
                     <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -327,7 +330,13 @@ style={{flex:1}}
         </View>
       )}
       {isReadOnly && (
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+        <Pressable
+          testID={work_order_test_ids.work_order_details_readonly_overlay}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_details_readonly_overlay}
+          style={StyleSheet.absoluteFillObject}
+          onPress={onReadOnlyPress}
+        />
       )}
     </ScrollView>
     </KeyboardAvoidingView>

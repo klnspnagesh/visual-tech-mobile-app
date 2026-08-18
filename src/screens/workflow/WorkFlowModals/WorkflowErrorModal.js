@@ -22,6 +22,7 @@ import {
 } from '../../../utils/Values';
 import {WINDOWWIDTH} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 const ForwardImg = '../../../assets/Images/close.png';
 
 const WorkflowErrorModal = ({
@@ -39,6 +40,9 @@ const WorkflowErrorModal = ({
         propagateSwipe={true}
         visible={handleAddWorkFlowCloseModal}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_error_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_error_backdrop}
           onPress={handleAddWorkFlowModal}
           style={WorkflowErrorModalStyles.wfaddHeadermodalfirst}>
           <View>
@@ -51,7 +55,11 @@ const WorkflowErrorModal = ({
                       <Text style={styles.mainHeaderText(fontSize)}>
                         Please complete below workflows steps.
                       </Text>
-                      <Pressable onPress={handleAddWorkFlowModal}>
+                      <Pressable
+                        testID={workflow_modal_test_ids.workflow_error_close}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_error_close}
+                        onPress={handleAddWorkFlowModal}>
                         <Image
                           source={require(ForwardImg)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}

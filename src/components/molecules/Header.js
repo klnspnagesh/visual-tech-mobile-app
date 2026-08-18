@@ -45,7 +45,7 @@ import PersonIcon from '../../assets/Images/PersonButton.svg';
 import GlobalSearchIcons from '../../assets/Images/global_search.svg';
 import useSyncLoader from '../../Hooks/useSyncLoader';
 import { Avatar } from 'react-native-paper';
-import { reusable_component_test_ids, work_order_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, work_order_test_ids, molecules_common_test_ids } from '../../utils/AutomationTestId';
 import CommonSyncIcon from '../../screens/workorder/workorder/createWo/CommonSyncIcon';
 import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
@@ -170,6 +170,9 @@ const Header = ({
       return (
         <View style={{display:'none'}}>
         <Pressable
+          testID={molecules_common_test_ids.header_file_room_search}
+          accessible={true}
+          accessibilityLabel={molecules_common_test_ids.header_file_room_search}
           hitSlop={styles.hitSlopAvatar}
           onPress={() => {
             SubNavigation({
@@ -212,6 +215,9 @@ const Header = ({
         {canFilterWorkOrdersList && subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
+              testID={molecules_common_test_ids.header_filter_assignment}
+              accessible={true}
+              accessibilityLabel={molecules_common_test_ids.header_filter_assignment}
               disabled={isFilterLoading}
               onPress={filterAssaignmentHandler}
               style={{ opacity: isFilterLoading ? 0.6 : 1 }}
@@ -243,6 +249,9 @@ const Header = ({
 
         {IsConnected && (
           <Pressable
+            testID={molecules_common_test_ids.header_global_search_icon}
+            accessible={true}
+            accessibilityLabel={molecules_common_test_ids.header_global_search_icon}
             onPress={() => {
               SubNavigation({
                 to: GLOBALSEARCH,
@@ -293,6 +302,9 @@ const closeSyncErrorModal = () => {
         <View style={styles.backbtnIconStyle}>
           {hideSettings || tracker || iconStatus ? (
             <Pressable
+             testID={molecules_common_test_ids.header_back_button}
+             accessible={true}
+             accessibilityLabel={molecules_common_test_ids.header_back_button}
              hitSlop={styles.hitSlopAvatar}
                style={styles.touchWrapper}
               onPress={() => {
@@ -342,6 +354,9 @@ const closeSyncErrorModal = () => {
               </Pressable>
               {!IsConnected ?
                 (<Pressable
+               testID={molecules_common_test_ids.header_data_sync_icon}
+               accessible={true}
+               accessibilityLabel={molecules_common_test_ids.header_data_sync_icon}
                onPress={handleOpenDataSyncModal}
                 >
                     <CommonSyncIcon
@@ -364,6 +379,9 @@ const closeSyncErrorModal = () => {
             workOder ? {marginLeft: '0%'} : {marginLeft: 0},
           ]}>
           <Pressable
+           testID={molecules_common_test_ids.header_title_toggle}
+           accessible={true}
+           accessibilityLabel={molecules_common_test_ids.header_title_toggle}
            onPress={() => expandAllWorkOrdersHandle()}     style={styles.touchWrapper}>
             <CustomText
               txtStyle={styles.headerTextStyle(textColor, textSize, textWeight)}

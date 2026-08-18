@@ -108,6 +108,9 @@ const VideoModal = ({
           )}
          {/* Close Button */}
          <Pressable
+            testID={workflows_test_ids.workflow_video_close}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_video_close}
             style={[styles.closeButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]}
             onPress={() => {
               handleVideoModal();
@@ -131,7 +134,11 @@ const VideoModal = ({
             )}
           </Pressable>
           {/* Switch Camera Button */}
-          <Pressable style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
+          <Pressable
+            testID={workflows_test_ids.workflow_video_switch}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_video_switch}
+            style={[styles.switchButton,{display: RecVideo || isSaving ? 'none' : 'flex'}]} onPress={switchCameraFun}>
             <Icon
               name="camera-reverse"
               size={increaseIconSize(IconSizes.SIZE30, iconSize)}

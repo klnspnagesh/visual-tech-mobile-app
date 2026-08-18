@@ -19,6 +19,7 @@ import {
 import { isTablet } from 'react-native-device-info';
 import Colors from '../../../utils/Colors';
 import { useFontSize } from '../../../components/FontSizeContext';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
  
 const SearchOptionsModal = ({
   modalVisible,
@@ -50,6 +51,9 @@ const SearchOptionsModal = ({
  
     return (
       <Pressable
+        testID={customer_test_ids.search_options_modal_item(item.key)}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.search_options_modal_item(item.key)}
         style={styles.itemContainer}
         onPress={() => onSelectItem(item)}
       >
@@ -80,6 +84,9 @@ const SearchOptionsModal = ({
     >
       {/* Overlay */}
       <Pressable
+        testID={customer_test_ids.search_options_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.search_options_modal_backdrop}
         style={styles.pressableContainer}
         onPress={closeModal}
       >

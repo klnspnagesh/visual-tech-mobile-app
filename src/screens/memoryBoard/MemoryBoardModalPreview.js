@@ -61,6 +61,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { memory_board_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
 
 const MemoryBoardModalPreview = ({
@@ -108,6 +109,8 @@ const MemoryBoardModalPreview = ({
   const maxChars = 200;
   const remainingChars = maxChars - description?.length;
   const iconSizeValue = increaseIconSize(20, iconSize);
+  const previewId = preview?.id ?? preview?.reference_id ?? preview?.equipment_id
+    ?? preview?.work_order_id ?? mBoardProps?.sono ?? 'default';
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener(
@@ -500,6 +503,9 @@ useEffect(() => {
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_remove(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -530,6 +536,9 @@ useEffect(() => {
                       <View style={styles.btnsView}>
                         {wodetails === true ? (
                           <Pressable
+                            testID={memory_board_test_ids.memory_board_cancel(previewId)}
+                            accessible={true}
+                            accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
                             <CancelButtonContent
@@ -539,6 +548,9 @@ useEffect(() => {
                           </Pressable>
                         ) : (
                           <Pressable
+                            testID={memory_board_test_ids.memory_board_open_link(previewId)}
+                            accessible={true}
+                            accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
                             onPress={() => handleNavigateTo({
                               to: TOP_TABS_NAVIGATION,
                               screen: Strings.DETAILS,
@@ -567,6 +579,9 @@ useEffect(() => {
                         )}
 
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_save(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
                           style={styles.firstBtn}
                           disabled={loading || isRemoveProgress || aiLoading}
                           onPress={async () => {
@@ -679,6 +694,9 @@ useEffect(() => {
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_remove(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -709,6 +727,9 @@ useEffect(() => {
                       <View style={styles.btnsView}>
                         {workflowpreview === true ? (
                           <Pressable
+                            testID={memory_board_test_ids.memory_board_cancel(previewId)}
+                            accessible={true}
+                            accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
                             style={styles.newsecondbtn3}
                             onPress={handleCancelButton}>
                             <CancelButtonContent
@@ -718,6 +739,9 @@ useEffect(() => {
                           </Pressable>
                         ) : (
                           <Pressable
+                            testID={memory_board_test_ids.memory_board_open_link(previewId)}
+                            accessible={true}
+                            accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
                             style={styles.secondbtn}
                             onPress={() => handleNavigateTo({
                               to: TOP_TABS_NAVIGATION,
@@ -748,6 +772,9 @@ useEffect(() => {
                         )}
 
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_save(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
                           style={styles.firstBtn}
                           onPress={async () => {
                             const uuidNo = await generateUuidGlobal();
@@ -865,6 +892,9 @@ useEffect(() => {
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_remove(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -890,6 +920,9 @@ useEffect(() => {
                     <View style={styles.btnsView}>
                       {eqptinfo === true ? (
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_cancel(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
                           <CancelButtonContent
@@ -899,6 +932,9 @@ useEffect(() => {
                         </Pressable>
                       ) : canViewEquipmentDetails ? (
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_open_link(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
                           onPress={() => {
                             navigation.navigate(
                               Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -942,6 +978,9 @@ useEffect(() => {
                       ) : null}
 
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_save(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
                         style={styles.firstBtn}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
@@ -1061,6 +1100,9 @@ useEffect(() => {
                   <View style={styles.buttonsView}>
                     <View style={styles.removebtnView}>
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_remove(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_remove(previewId)}
                         onPress={async () => {
                           const uuidNo = await generateUuidGlobal();
                           handlePress(
@@ -1086,6 +1128,9 @@ useEffect(() => {
                     <View style={styles.btnsView}>
                       {custtype === true ? (
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_cancel(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_cancel(previewId)}
                           style={styles.newsecondbtn3}
                           onPress={handleCancelButton}>
                           <CancelButtonContent
@@ -1095,6 +1140,9 @@ useEffect(() => {
                         </Pressable>
                       ) : canViewCustomerDetails ? (
                         <Pressable
+                          testID={memory_board_test_ids.memory_board_open_link(previewId)}
+                          accessible={true}
+                          accessibilityLabel={memory_board_test_ids.memory_board_open_link(previewId)}
                           onPress={() => {
                             navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
                               screen: 'INFO_CUSTOMER',
@@ -1123,6 +1171,9 @@ useEffect(() => {
                       ) : null}
 
                       <Pressable
+                        testID={memory_board_test_ids.memory_board_save(previewId)}
+                        accessible={true}
+                        accessibilityLabel={memory_board_test_ids.memory_board_save(previewId)}
                         style={styles.firstBtn}
                         disabled={aiLoading}
                         onPress={async () => {

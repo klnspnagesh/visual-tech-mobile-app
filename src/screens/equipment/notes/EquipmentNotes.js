@@ -17,6 +17,7 @@ import {getNotesBasedOnIds} from '../../../services/NotesService';
 import {useIsFocused} from '@react-navigation/native';
 import Loader from '../../../utils/Loader';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {equipment_test_ids} from '../../../utils/AutomationTestId';
 
 const EquipmentNotes = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -97,6 +98,9 @@ const EquipmentNotes = ({route, navigation}) => {
         <CollapseHeader>
           <View style={WoDetailsStyles.notes}>
             <Pressable
+              testID={equipment_test_ids.equipment_notes_section_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_notes_section_toggle}
               onPress={() => funExpand(Strings.WODETAILSNOTES)}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -122,6 +126,9 @@ const EquipmentNotes = ({route, navigation}) => {
                 <View>
                   <View style={WoDetailsStyles.communicationadd}>
                     <Pressable
+                      testID={equipment_test_ids.equipment_notes_add_icon}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_notes_add_icon}
                       onPress={() => {
                         SubNavigation({
                           to: ADDEDITNOTE,

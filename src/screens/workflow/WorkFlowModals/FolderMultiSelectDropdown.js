@@ -21,7 +21,7 @@ import WfWrenchIcon from '../../../assets/Images/WfWrench.svg';
 import SubfolderFillIcon from '../../../assets/Images/SubfolderFill.svg';
 import Search from '../../workorder/search/Search';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
-import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { getWorkflowFolderData } from '../../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import WorkflowIsOnWorkOrderModal from './WorkflowIsOnWorkOrderModal';
@@ -51,6 +51,9 @@ const getVisibleItems = (allItems, collapsedFolders) => {
 // so toggling one folder does not repaint every visible row.
 const FolderRow = React.memo(({ item, indent, isCollapsed, toggleFolder }) => (
   <Pressable
+    testID={workflow_modal_test_ids.workflow_folder_row_toggle(item.id)}
+    accessible={true}
+    accessibilityLabel={workflow_modal_test_ids.workflow_folder_row_toggle(item.id)}
     onPress={() => item.hasChildren && toggleFolder(item.id)}
     // style={[styles.folderRow, { paddingLeft: scale(6) + indent }]}
         style={[styles.folderRow, { paddingLeft: scale(6) }]}
@@ -93,8 +96,9 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
       <View style={styles.counterWrapper}>
         {count === 0 ? (
           <Pressable onPress={() => addItem(wfKey)} style={styles.addButton} hitSlop={8}
+            testID={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}
             accessible={true}
-            accessibilityLabel={workflows_test_ids.workflow_add_button}>
+            accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_add(wfKey)}>
             <Icon name="add" size={iconSize(18)} color={Colors.white} 
             />
           </Pressable>
@@ -111,8 +115,9 @@ const FileRow = React.memo(({ item, indent, count, wfKey, addItem, incrementItem
               />
 
               <Pressable
+               testID={workflow_modal_test_ids.workflow_folder_file_increment(wfKey)}
                accessible={true}
-               accessibilityLabel={workflows_test_ids. workflow_increment}
+               accessibilityLabel={workflow_modal_test_ids.workflow_folder_file_increment(wfKey)}
                 onPress={() => incrementItem(wfKey)}
                 style={[styles.qtyBtn, count >= 10 && { opacity: 0.35 }]}
                 hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}

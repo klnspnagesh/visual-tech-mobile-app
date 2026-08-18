@@ -26,6 +26,7 @@ import { useFontSize } from '../../../components/FontSizeContext';
 import 'react-native-get-random-values';
 import { shallow, useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 
 const LunchWoCard = ({ navigation, assignmentId }) => {
@@ -65,6 +66,9 @@ const LunchWoCard = ({ navigation, assignmentId }) => {
   return (
     <View style={Workorderstyles.listPageMainView}>
       <TouchableHighlight
+        testID={work_order_test_ids.lunch_wo_card(assignmentId)}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.lunch_wo_card(assignmentId)}
         activeOpacity={0.6}
         underlayColor={Colors.tochableColor}
         onPress={() => {

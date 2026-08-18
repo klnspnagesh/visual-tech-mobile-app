@@ -4,6 +4,7 @@ import Workorderstyles from "../../../workorder/workorder/WorkorderStyles";
 import { IconNames, IconSizes, increaseIconSize } from "../../../../utils/Values";
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from "../../../../utils/Colors";
+import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 
 const ExpandedAttachments = ({
   attachments,
@@ -29,6 +30,9 @@ const ExpandedAttachments = ({
           {chunk.map(it => (
             <View style={Workorderstyles.specificImg} key={it.ID}>
               <Pressable
+                testID={workflows_test_ids.workflow_expanded_attachment_item(it.ID)}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_expanded_attachment_item(it.ID)}
                 onPress={() => NavigateToImage(it)}
                 onLongPress={() => HandleAttachmentDeleteModal(it)}>
                 <Image
@@ -42,7 +46,10 @@ const ExpandedAttachments = ({
       ))}
 
       <Pressable
-      hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }} 
+      testID={workflows_test_ids.workflow_expanded_attachments_collapse}
+      accessible={true}
+      accessibilityLabel={workflows_test_ids.workflow_expanded_attachments_collapse}
+      hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}
       onPress={() => setimageViewExpanded(false)}>
         <Icon
 
