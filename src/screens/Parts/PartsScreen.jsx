@@ -27,6 +27,7 @@ import PartsList from './PartsList';
 import PartsSearch from './PartsSearch';
 import { getOne } from '../workflow/WorkFlowUtils/viewFormUtils';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const TRACK_WIDTH = 48;
 const TRACK_HEIGHT = 28;
@@ -94,6 +95,7 @@ const toggleStyles = StyleSheet.create({
 });
 
 const PartsScreen = ({ navigation, route }) => {
+  const canViewPartsList = getRolePermission('parts.list.view');
   const { partsViewMode, setPartsViewMode } = usePartsStore();
   const [filteredData, setFilteredData] = useState([]);
   const [Loading, setLoading] = useState(false);
@@ -130,6 +132,12 @@ const PartsScreen = ({ navigation, route }) => {
     rotateAnim.stopAnimation();
     rotateAnim.setValue(0);
   };
+
+  useEffect(() => {
+    if (!canViewPartsList) {
+      navigation.goBack();
+    }
+  }, [canViewPartsList]);
 
 
 
@@ -300,6 +308,9 @@ const searchFilterFunction = useCallback((text) => {
     outputRange: ['0deg', '360deg'],
   });
 
+  if (!canViewPartsList) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>

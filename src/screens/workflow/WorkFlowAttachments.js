@@ -21,6 +21,7 @@ import { PDFCOMVIEW } from '../../utils/constants';
 import { getFileCategory, isDoc, isText } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const WorkFlowAttachments = ({
   media,
@@ -36,6 +37,8 @@ const WorkFlowAttachments = ({
 }) => {
   const { iconSize } = useFontSize();
   const CustNo = route.params.custNo;
+  const canViewWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.view');
+  const canDeleteWorkflowAttachments = getRolePermission('workOrders.details.tabs.workflows.attachments.delete');
 
   const [galleryAttachments, setGalleryAttachments] = useState([]);
   const [imageViewExpanded, setImageViewExpanded] = useState(false);
@@ -131,6 +134,7 @@ const WorkFlowAttachments = ({
   };
 
   const NavigateToImage = (it, index) => {
+    if (!canViewWorkflowAttachments) return;
     if (it?.file_type?.startsWith('application/')) {
       closeModal();
       showPdfFun(it);
@@ -186,6 +190,7 @@ const WorkFlowAttachments = ({
   };
 
   const HandleAttachmentDeleteModal = item => {
+    if (!canDeleteWorkflowAttachments) return;
     setDeleteModal(true);
     setAttachmentItem(item);
   };

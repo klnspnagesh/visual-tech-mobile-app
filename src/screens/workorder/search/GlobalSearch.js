@@ -42,6 +42,7 @@ import {
 import {insertOneCustomerOnSelect} from '../../../sqlDatabase/LocalDbComponents/DbAllCustomers';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import {fetchDetails} from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import {getRolePermission} from '../../../utils/rolePermissions';
 import {useWorkOrderListStore} from '../Store/WorkOrderListStore';
 import {
   getTechDataApi,
@@ -91,6 +92,8 @@ const explodeWorkOrderAssignments = (item, recordIndex) => {
 };
 
 const GlobalSearch = ({navigation}) => {
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const {fontSize} = useFontSize();
   const [search, setSearch] = useState('');
   const [searchResults, setSearchResults] = useState(null);
@@ -466,6 +469,7 @@ const GlobalSearch = ({navigation}) => {
 
   const handleCustomerNavigate = useCallback(
     async item => {
+      if (!canViewCustomerDetails) return;
       const interfaceNumber = String(item.interface_number);
       const customerId = await new Promise(resolve => {
         db.transaction(tx => {
@@ -492,7 +496,7 @@ const GlobalSearch = ({navigation}) => {
         from_screen: 'GlobalSearch',
       });
     },
-    [navigation],
+    [navigation, canViewCustomerDetails],
   );
 
   const downloadCustomerToLocalDb = useCallback(
@@ -583,6 +587,7 @@ const GlobalSearch = ({navigation}) => {
 
   const navigateToEquipment = useCallback(
     equipmentRow => {
+      if (!canViewEquipmentDetails) return;
       const empId = useLoginDetailsStore.getState()?.[Strings.EMPID];
       SubNavigation({
         to: Strings.TOP_EQUIP_TABS_NAVIGATION,
@@ -599,7 +604,7 @@ const GlobalSearch = ({navigation}) => {
         },
       });
     },
-    [navigation],
+    [navigation, canViewEquipmentDetails],
   );
 
   const downloadContactToLocalDb = useCallback(async item => {

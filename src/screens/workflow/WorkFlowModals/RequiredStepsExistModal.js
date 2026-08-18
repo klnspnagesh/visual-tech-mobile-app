@@ -27,12 +27,14 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
  
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
- 
+import { getRolePermission } from '../../../utils/rolePermissions';
+
 const RequiredStepsExistModal = ({ ...props }) => {
 
   const { fontSize, iconSize } = useFontSize();
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
  
  
   return (
@@ -98,7 +100,7 @@ const RequiredStepsExistModal = ({ ...props }) => {
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}
-                      {props?.requiredCountWorkflow === 0 && (
+                      {props?.requiredCountWorkflow === 0 && canConfirmRequiredSteps && (
                         <Pressable
                           onPress={async () => {
                             await props?.forciblyCompletes(props?.getIsReqWWID);

@@ -15,6 +15,7 @@ import CartItemCounter from '../../components/CartItemCounter';
 import { FontsFamily } from '../../utils/Values';
 import { partsCostMethod } from '../../utils/constants';
 import Colors from '../../utils/Colors';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const PART_WIDTH = isTablet() ? 130 : scale(110);
 const DESC_WIDTH = scale(200);
@@ -26,30 +27,34 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
-const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => (
-  <View
-    style={[
-      styles.serialCheckboxRow,
-      itemH ? { height: itemH } : undefined,
-      item?.cost_method === '7' && styles.serialCheckboxRowTop,
-      !isLast && styles.serialCheckboxRowBorder,
-    ]}
-  >
-    <View style={styles.checkboxWrapper}>
-      <Pressable
-        testID={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
-        accessible={true}
-        accessibilityLabel={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
-        onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-      >
-        <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
-          {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
-        </View>
-      </Pressable>
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => {
+  const canEditCart = getRolePermission('parts.cart.edit');
+  return (
+    <View
+      style={[
+        styles.serialCheckboxRow,
+        itemH ? { height: itemH } : undefined,
+        item?.cost_method === '7' && styles.serialCheckboxRowTop,
+        !isLast && styles.serialCheckboxRowBorder,
+      ]}
+    >
+      <View style={styles.checkboxWrapper}>
+        <Pressable
+          testID={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
+          accessible={true}
+          accessibilityLabel={parts_test_ids.parts_table_serial_checkbox(serialItem?.serialNo)}
+          disabled={!canEditCart}
+          onPress={() => onSerialCheck?.(serialItem, serialDataKey, item.cost_method, item.description, item.WhsCode)}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        >
+          <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
+            {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
+          </View>
+        </Pressable>
+      </View>
     </View>
-  </View>
-));
+  );
+});
 
 const PartsTableView = ({
   data = [],
@@ -73,6 +78,8 @@ const PartsTableView = ({
   loadMore,
   loadingMore,
 }) => {
+  const canEditCart = getRolePermission('parts.cart.edit');
+  const canViewPartsDetails = getRolePermission('parts.details.view');
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   // scrollAreaWidth = container inner width minus the sticky cart column
@@ -196,6 +203,7 @@ const PartsTableView = ({
                     placeholder="Enter Cost"
                     placeholderTextColor="#bbb"
                     keyboardType="decimal-pad"
+                    editable={canEditCart}
                   />
                   <Text style={styles.costLabel}>/ {serialItem.cost}</Text>
                 </View>
@@ -206,7 +214,7 @@ const PartsTableView = ({
         })}
       </View>
     );
-  }, [counterKeyField, getCounterKey, partSerialChecksApiData, handleSerialRowLayout, onEditCost]);
+  }, [counterKeyField, getCounterKey, partSerialChecksApiData, handleSerialRowLayout, onEditCost, canEditCart]);
 
   const safeData = Array.isArray(data) ? data : [];
 
@@ -304,8 +312,8 @@ const PartsTableView = ({
                           <Text style={styles.partNumber}>{item?.part_number}</Text>
                           <Text
                             ellipsizeMode="tail"
-                            style={[styles.description, { width: descWidth }]}
-                            onPress={() => navigateToPartsDetails?.(item)}
+                            style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
+                            onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
                             {item?.description}
                           </Text>
@@ -320,8 +328,8 @@ const PartsTableView = ({
                           <Text
                             // numberOfLines={1}
                             ellipsizeMode="tail"
-                            style={[styles.description, { width: descWidth }]}
-                            onPress={() => navigateToPartsDetails?.(item)}
+                            style={[styles.description, { width: descWidth }, !canViewPartsDetails && styles.descriptionPlain]}
+                            onPress={canViewPartsDetails ? () => navigateToPartsDetails?.(item) : undefined}
                           >
                             {item?.description}
                           </Text>
@@ -576,6 +584,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#1a73e8',
     textDecorationLine: 'underline',
+  },
+
+  descriptionPlain: {
+    color: '#333',
+    textDecorationLine: 'none',
   },
 
   // Right: sticky cart column

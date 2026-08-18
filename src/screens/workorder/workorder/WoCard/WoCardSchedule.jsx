@@ -22,6 +22,7 @@ import { openMapWithDestination } from '../../../../components/molecules/MapUtil
 import { getLicense } from '../../../login/pinStore';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import Strings from '../../../../utils/Strings';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openShareModal, item}) => {
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
@@ -42,6 +43,7 @@ const WoCardSchedule = ({ id, assignId, openModal, interfaceNumber, status,openS
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const canShareWorkOrder = getRolePermission('workOrders.list.share');
 
 
   const fullAddress = [
@@ -101,6 +103,7 @@ const handleOpenMap = () => {
 
 
   const shareOptionModalFun = async (id, assignId, custId) => {
+    if (!canShareWorkOrder) return;
     try {
 
       const User = useLoginDetailsStore.getState()?.[Strings.EMPID];
@@ -249,6 +252,7 @@ const handleOpenMap = () => {
           </View>
         </Pressable>
 
+                {canShareWorkOrder && (
                 <Pressable
                  testID={work_order_test_ids.work_order_card_share_icon}
                  accessible={true}
@@ -260,6 +264,7 @@ const handleOpenMap = () => {
                 >
                 <ShareIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
+                )}
               </View>
             </View>
   );

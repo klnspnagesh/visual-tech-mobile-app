@@ -29,10 +29,13 @@ import SaveIcon from '../../assets/Images/save.svg';
 import CartList from '../Parts/CartList';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { registry_test_ids } from '../../utils/AutomationTestId';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const Registry = ({ navigation, route }) => {
   const { RegistrycartCounter, RegistrypartSerialChecksApiData, RegistryHandleBulkDataCartCounter, RegistrySetPartSerialChecksApiData } = useRegistryStore();
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
+  const canAddToCart = getRolePermission('parts.cart.add');
+  const canSaveCart = getRolePermission('parts.cart.save');
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -372,7 +375,7 @@ useEffect(() => {
 
         <View style={{ flexDirection: 'row', gap: 16, justifyContent: 'center', alignItems: 'center'}}>
           {renderViewToggle()}
-          {hideSaveIcon && (
+          {hideSaveIcon && canSaveCart && (
             <Pressable
               testID={registry_test_ids.registry_save}
               accessible={true}
@@ -381,14 +384,16 @@ useEffect(() => {
               {saveLoading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={26} height={26} />}
             </Pressable>
           )}
-          <Pressable
-            testID={registry_test_ids.registry_add_parts}
-            accessible={true}
-            accessibilityLabel={registry_test_ids.registry_add_parts}
-            style={styles.toggleBtn}
-            onPress={toggleAddCartModal}>
-            <PartsIcon width={26} height={26} />
-          </Pressable>
+          {canAddToCart && (
+            <Pressable
+              testID={registry_test_ids.registry_add_parts}
+              accessible={true}
+              accessibilityLabel={registry_test_ids.registry_add_parts}
+              style={styles.toggleBtn}
+              onPress={toggleAddCartModal}>
+              <PartsIcon width={26} height={26} />
+            </Pressable>
+          )}
         </View>
       </View>
          

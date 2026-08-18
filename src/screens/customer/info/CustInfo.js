@@ -83,6 +83,7 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import AddIconSvg from '../../../assets/Images/AddIcon.svg';
 import useCustInfoStore from './CustInfoStore';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 const HeaderRightIcons = React.memo(({
   mapUrl,
@@ -155,6 +156,16 @@ const HeaderRightIcons = React.memo(({
 });
 
 const CustInfo = ({ route, navigation }) => {
+  const canViewNameField = getRolePermission('customers.details.fields.name.view');
+  const canViewAddressField = getRolePermission('customers.details.fields.address.view');
+  const canViewEmailField = getRolePermission('customers.details.fields.email.view');
+  const canViewTelephoneField = getRolePermission('customers.details.fields.telephone.view');
+  const canViewContacts = getRolePermission('customers.details.contacts.view');
+  const canCreateContact = getRolePermission('customers.details.contacts.create');
+  const canEditContacts = getRolePermission('customers.details.contacts.edit');
+  const canDeleteContacts = getRolePermission('customers.details.contacts.delete');
+  const canViewNotes = getRolePermission('customers.details.notes.view');
+  const canCreateNote = getRolePermission('customers.details.notes.create');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
   const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
   const setCollapseState = useCustInfoStore(state => state.setCollapseState);
@@ -591,31 +602,31 @@ const fetchFormattedPhone = async (contactList) => {
     getAdditionalFieldsFun();
   }, [customerData]);
 
-  const isNameVisible = showHideFields?.some(
+  const isNameVisible = canViewNameField && showHideFields?.some(
     i => i?.master_field === 'name' && i?.view,
   );
 
-  const isAddressVisible = showHideFields?.some(
+  const isAddressVisible = canViewAddressField && showHideFields?.some(
     i => i?.master_field === 'address' && i?.view,
   );
 
-  const isCountryVisible = showHideFields?.some(
+  const isCountryVisible = canViewAddressField && showHideFields?.some(
     i => i?.master_field === 'country' && i?.view,
   );
 
-  const isZipCodeVisible = showHideFields?.some(
+  const isZipCodeVisible = canViewAddressField && showHideFields?.some(
     i => i?.master_field === 'zip_code' && i?.view,
   );
 
-  const isEmailVisible = showHideFields?.some(
+  const isEmailVisible = canViewEmailField && showHideFields?.some(
     i => i?.master_field === 'email' && i?.view,
   );
 
-  const isPhoneVisible = showHideFields?.some(
+  const isPhoneVisible = canViewTelephoneField && showHideFields?.some(
     i => i?.master_field === 'telephone' && i?.view,
   );
 
-  const isContactVisible = showHideFields?.some(
+  const isContactVisible = canViewContacts && showHideFields?.some(
     i => i?.master_field === 'contact_id' && i?.view,
   );
 
@@ -678,11 +689,13 @@ const fetchFormattedPhone = async (contactList) => {
   };
 
   const handleContactEdit = (item) => {
+    if (!canEditContacts) return;
     setEditContactModal(!editContactModal);
     handleEditDetails(item);
   };
 
   const itemToBeDeleted = (item,primaryContact) => {
+    if (!canDeleteContacts) return;
     setContactDeleteItem({
       item: item,
       isPrimary: primaryContact,
@@ -700,6 +713,7 @@ const fetchFormattedPhone = async (contactList) => {
   }
 
   const handleDeleteCustomerContact = async () => {
+    if (!canDeleteContacts) return;
     setContactDelete(true);
     const deleteResponse = await customerContactDelete(
       contactDeleteItem?.item?.customer_id,
@@ -994,8 +1008,8 @@ const navigateToCommuncation = useCallback(() => {
                     <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Contacts</Text>
                   </View>
 
-                      {createCnctenable && (
-                        <Pressable onPress={navigateToCustomerContacts} 
+                      {createCnctenable && canCreateContact && (
+                        <Pressable onPress={navigateToCustomerContacts}
                         hitSlop={styles.hitSlopRight}
                         testID={customer_test_ids.customer_contact_add}
                          accessible={true}
@@ -1081,8 +1095,9 @@ const navigateToCommuncation = useCallback(() => {
           />
 
           {/* ================= NOTES ================= */}
+          {canViewNotes && (
           <View>
-            <Pressable 
+            <Pressable
             onPress={() => setCollapseState('notes', !collapseStates.notes)}
              style={styles.touchWrapper}>
                   <View style={styles.headerRow}>
@@ -1097,14 +1112,16 @@ const navigateToCommuncation = useCallback(() => {
                       <Text style={styles.headerInfoCustomerStyle(fontSize,)}>Notes ({customerNotesData?.length})</Text>
                     </View>
 
-                    <Pressable
-                      onPress={() => setNoteModalVisible(true)}
-                      testID={customer_test_ids.customer_notes_add}
-                      accessible={true}
-                      accessibilityLabel={customer_test_ids.customer_notes_add}
-                      hitSlop={styles.hitSlopRight}>
-                      <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
+                    {canCreateNote && (
+                      <Pressable
+                        onPress={() => setNoteModalVisible(true)}
+                        testID={customer_test_ids.customer_notes_add}
+                        accessible={true}
+                        accessibilityLabel={customer_test_ids.customer_notes_add}
+                        hitSlop={styles.hitSlopRight}>
+                        <AddIconSvg width={iconSizeValue} height={iconSizeValue} />
+                      </Pressable>
+                    )}
                   </View>
             </Pressable>
 
@@ -1141,6 +1158,7 @@ const navigateToCommuncation = useCallback(() => {
               />
             )}
           </View>
+          )}
           {/* ================= EXTRA SPACE ================= */}
 
             <DeleteTagModal
@@ -1162,6 +1180,7 @@ const navigateToCommuncation = useCallback(() => {
               editContactModal={editContactModal}
               editData={editData}
               navigation={navigation}
+              isCustomerFlow={true}
             />}
 
             <ColorModal

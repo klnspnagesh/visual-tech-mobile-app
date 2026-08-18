@@ -9,9 +9,11 @@ import EditPencilIcon from "../../../../assets/Images/EditPencil.svg";
 import { useFontSize } from "../../../../components/FontSizeContext";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { gateStepAction } from "../utils/CompletionUtils/wfCompleteEvaluation";
+import { getRolePermission } from "../../../../utils/rolePermissions";
 
 const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
   const { iconSize } = useFontSize();
+  const canCreateStepNote = getRolePermission('workOrders.details.tabs.workflows.stepNotes.create');
   const openAttachNoteModal = useWorkflowUIStore(state => state.openAttachNoteModal);
    const expanded = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   // ✅ Memoize derived values so they only recompute when `item` changes
@@ -53,6 +55,7 @@ const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
 
   // ✅ Stable handler
   const handleNote = useCallback(async () => {
+    if (!hasNotes && !canCreateStepNote) return;
     const noteCallbacks = useWorkflowUIStore.getState().noteStepCallbacks[item.workorder_step_id];
 
     await gateStepAction({
@@ -67,7 +70,7 @@ const RenderNoteIconButton = ({ item, sono, assignmentId }) => {
         }
       },
     });
-  }, [item.workorder_step_id, item, sono, assignmentId, openAttachNoteModal]);
+  }, [item.workorder_step_id, item, sono, assignmentId, openAttachNoteModal, hasNotes, canCreateStepNote]);
 
   return (
     <View

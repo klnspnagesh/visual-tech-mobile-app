@@ -61,6 +61,7 @@ import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHand
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -80,6 +81,8 @@ const MemoryBoardModalPreview = ({
   onRefresh,
   assignmentId
 }) => {
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
   const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
   const {fontSize, iconSize} = useFontSize();
@@ -894,7 +897,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         </Pressable>
-                      ) : (
+                      ) : canViewEquipmentDetails ? (
                         <Pressable
                           onPress={() => {
                             navigation.navigate(
@@ -936,7 +939,7 @@ useEffect(() => {
                             />
                           </View>
                         </Pressable>
-                      )}
+                      ) : null}
 
                       <Pressable
                         style={styles.firstBtn}
@@ -1090,7 +1093,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         </Pressable>
-                      ) : (
+                      ) : canViewCustomerDetails ? (
                         <Pressable
                           onPress={() => {
                             navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -1117,7 +1120,7 @@ useEffect(() => {
                             />
                           </View>
                         </Pressable>
-                      )}
+                      ) : null}
 
                       <Pressable
                         style={styles.firstBtn}
