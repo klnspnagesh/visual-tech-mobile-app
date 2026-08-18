@@ -51,6 +51,7 @@ import { getUUidBasedOnId, insertSingleAssignmentWithDetails } from '../../../..
 import { pruneTechnicianCodesInPendingTransactions } from '../../../../sqlDatabase/LocalDbComponents/CommonTransaction';
 import { generateUuidV32 } from '../../../../services/Uuid';
 import { useAuthStore } from '../../../../store/globalStore';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, subscribedPackages }) => {
   
@@ -167,40 +168,73 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     return map;
   }, [showHideFields]);
 
-    
+  // Generic master_field-keyed role-permission lookup, ANDed onto the existing
+  // non-role showHideFields visibility above (same pattern as EquipmentInfo.js).
+  const canViewWoAddressField = getRolePermission('workOrders.details.fields.address');
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALWOMASTERFIELDS.WORKORDERNAME]: getRolePermission('workOrders.details.fields.name.view'),
+    [ORIGINALWOMASTERFIELDS.WOREASON]: getRolePermission('workOrders.details.fields.reason.view'),
+    [ORIGINALWOMASTERFIELDS.WODESCRIPTION]: getRolePermission('workOrders.details.fields.description.view'),
+    [ORIGINALWOMASTERFIELDS.WOTYPE]: getRolePermission('workOrders.details.fields.work_order_type.view'),
+    [ORIGINALWOMASTERFIELDS.CALLTYPECODE]: getRolePermission('workOrders.details.fields.call_type_code.view'),
+    [ORIGINALWOMASTERFIELDS.WODATE]: getRolePermission('workOrders.details.fields.work_order_date.view'),
+    [ORIGINALWOMASTERFIELDS.WOTECHNICIAN]: getRolePermission('workOrders.details.fields.technician_code.view'),
+    [ORIGINALWOMASTERFIELDS.WOCOMMENT]: getRolePermission('workOrders.details.fields.work_comment.view'),
+    [ORIGINALWOMASTERFIELDS.BILLCOMMENT]: getRolePermission('workOrders.details.fields.bill_comment.view'),
+    [ORIGINALWOMASTERFIELDS.CUSTOMERNAME]: getRolePermission('workOrders.details.fields.customer_name.view'),
+  };
+  const isFieldRoleVisible = fieldName => fieldViewPermissionsByMasterField[fieldName] ?? true;
+
+  const canViewCustomerEmailPhone = getRolePermission('workOrders.details.fields.email_id.view') ?? true;
+  const canViewCustomerTelephone = getRolePermission('workOrders.details.fields.telephone.view') ?? true;
+  const canCreateWoDetailsTag = getRolePermission('workOrders.details.tags.create');
+  const canDeleteWoDetailsTag = getRolePermission('workOrders.details.tags.delete');
+
   const isCustomerNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.CUSTOMERNAME] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.CUSTOMERNAME) &&
     !!customerData?.name;
   const isWoNameVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WORKORDERNAME] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WORKORDERNAME) &&
     !!woDetails?.name;
   const isAddressVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.ADDRESS] &&
+    (canViewWoAddressField === true || canViewWoAddressField === 'readOnly') &&
     !!woDetails?.woAdress;
   const isReasonVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WOREASON] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOREASON) &&
     !!woDetails?.reason?.length;
   const isDescriptionVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WODESCRIPTION] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WODESCRIPTION) &&
     !!woDetails?.description?.length;
   const shouldShowWorkOrderType =
     visibleFields[ORIGINALWOMASTERFIELDS.WOTYPE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOTYPE) &&
     !!woDetails?.work_order_type;
   const shouldShowCallType =
     visibleFields[ORIGINALWOMASTERFIELDS.CALLTYPECODE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.CALLTYPECODE) &&
     !!woDetails?.call_type_code;
   const isScheduledVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WODATE] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WODATE) &&
     !!scheduledDate;
   const isScheduledTimeVisible =
     visibleFields[ORIGINALWOMASTERFIELDS.WOTIME] &&
     !!scheduledTime;
   const isTechnicianVisible = visibleFields[
     ORIGINALWOMASTERFIELDS.WOTECHNICIAN
-  ];
+  ] && isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOTECHNICIAN);
   const isWoCommentVisible = visibleFields[
-    ORIGINALWOMASTERFIELDS.WOCOMMENT] && !!woDetails?.work_comment;
-  const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] && !!woDetails?.bill_comment;
+    ORIGINALWOMASTERFIELDS.WOCOMMENT] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.WOCOMMENT) &&
+    !!woDetails?.work_comment;
+  const isBillCommentVisible = visibleFields[ORIGINALWOMASTERFIELDS.BILLCOMMENT] &&
+    isFieldRoleVisible(ORIGINALWOMASTERFIELDS.BILLCOMMENT) &&
+    !!woDetails?.bill_comment;
 
 
 
@@ -286,11 +320,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
   }, [assignmentId]);
 
   const addTagHandler = () => {
+    if (!canCreateWoDetailsTag) return;
     setServiceId(sono);
     setColorModalVisible(true);
   }
 
       const handlerLongClick = tag => {
+    if (!canDeleteWoDetailsTag) return;
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
@@ -301,6 +337,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
     };
 
       const deleteTag = value => {
+        if (!canDeleteWoDetailsTag) return;
         const tagId = value?.id
           ? MathTruncHandler(value?.id)
           : MathTruncHandler(value?.tag_id);
@@ -414,7 +451,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
 
 
 
-  const addTagButton = (
+  const addTagButton = canCreateWoDetailsTag ? (
     <Pressable
      testID={work_order_test_ids.work_order_tag_add_button}
      accessible={true}
@@ -430,7 +467,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
         />
       </View>
     </Pressable>
-  );
+  ) : null;
 
   const saveTechChangesToApi = useCallback(async (techCodes) => {
     const uuid = await generateUuidV32();
@@ -539,6 +576,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
           onToggle={() => toggleCollapse(Strings.WODETAILSDETAILS)}>
           <CollapseHeader>
             <Pressable
+              testID={work_order_test_ids.work_order_details_info_toggle}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details_info_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSDETAILS)}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -563,6 +603,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   {subscribedPackages?.hasVisualTechLabor && (
                     <View>
                       <Pressable
+                        testID={work_order_test_ids.work_order_details_timesheet_icon}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_timesheet_icon}
                         onPress={navigateToTimeSheet}
                         style={WoDetailsStyles.touchWrapperIcons}
                         // hitSlop={10}
@@ -580,7 +623,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                       disabled={!fullAddress}
                          style={WoDetailsStyles.touchWrapperIcons}
                       hitSlop={{ top: 10, bottom: 10, left: 0, right: 0 }}
-                      testId={work_order_test_ids.work_order_details_location_icon}
+                      testID={work_order_test_ids.work_order_details_location_icon}
                       accessible={true}
                       accessibilityLabel={work_order_test_ids.work_order_details_location_icon}
                     >
@@ -594,9 +637,13 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </Pressable>
 
                     {subscribedPackages?.hasCommunications &&
+                      canViewCustomerTelephone &&
                       customerData?.phone && (
                         <View>
                           <Pressable
+                            testID={work_order_test_ids.work_order_details_phone_icon}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.work_order_details_phone_icon}
                             onPress={phoneLink}
                             style={WoDetailsStyles.touchWrapperIcons}
                             hitSlop={10}
@@ -612,6 +659,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     {subscribedPackages?.hasCommunications && (
                       <View>
                         <Pressable
+                          testID={work_order_test_ids.work_order_details_chat_icon}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.work_order_details_chat_icon}
                           onPress={navigateToCommuncation}
                           style={WoDetailsStyles.touchWrapperIcons}
                           hitSlop={10}
@@ -683,7 +733,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                     </View>
                   </View>
                 )}
-                {customerData?.phone && (
+                {canViewCustomerTelephone && customerData?.phone && (
                   <View  style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.phone
@@ -697,7 +747,7 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   </View>
                 )}
 
-                {customerData?.email && (
+                {canViewCustomerEmailPhone && customerData?.email && (
                   <View style={WoDetailsStyles.servicedateView}>
                     <Text style={WoDetailsStyles.servicetypeText(fontSize)}>
                       {customerData?.email ?? ''}
@@ -891,6 +941,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                 </View>
               <View>
                     <Pressable
+                      testID={work_order_test_ids.work_order_details_add_technician}
+                      accessible={true}
+                      accessibilityLabel={work_order_test_ids.work_order_details_add_technician}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                       onPress={handleAllTechnicians}
                       style={WoDetailsStyles.touchWrapper}>
@@ -917,6 +970,9 @@ const DetailInfoSection = memo(({ sono, assignmentId, customerName, navigation, 
                   {WoTechinicians.map((item) => (
                     <View key={item?.technician_code} style={WoDetailsStyles.techsView}>
                       <Pressable
+                        testID={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_details_technician_item(item?.technician_code)}
                         onPress={() => handleTechnicianModal(item)}>
                         <View style={WoDetailsStyles.techsborderView}>
                           <View style={styles.avatarMainView}>

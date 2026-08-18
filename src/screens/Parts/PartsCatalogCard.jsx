@@ -18,6 +18,7 @@ import SerialCatalogCard from './SerialCatalogCard';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 
  
@@ -49,6 +50,8 @@ const PartsCatalogCard = ({
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
+  const canEditCart = getRolePermission('parts.cart.edit');
+  const canViewPartsDetails = getRolePermission('parts.details.view');
 
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;

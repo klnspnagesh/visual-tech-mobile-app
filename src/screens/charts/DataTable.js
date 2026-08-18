@@ -8,6 +8,7 @@ import {
   increaseFontSize,
 } from '../../utils/Values';
 import {SERIES_COLORS} from './Charts';
+import {charts_test_ids} from '../../utils/AutomationTestId';
 
 const WO_COL_W = 90;
 const DATE_COL_W = 90;
@@ -28,14 +29,22 @@ const DataTable = React.memo(
         <View>
           <View style={styles.tableRow}>
             
-            <Pressable onPress={() => onWoHeaderPress?.(activeSeries) } disabled={false}>
+            <Pressable
+              testID={charts_test_ids.chart_table_wo_header}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_table_wo_header}
+              onPress={() => onWoHeaderPress?.(activeSeries) } disabled={false}>
              
               <View style={[styles.tableStaticHeaderCell, {width: WO_COL_W}]}>
                 <Text style={styles.tableStaticHeaderText(fontSize)}>Work Order</Text>
                 <MaterialIcons name="arrow-drop-down" size={16} color={Colors.black} />
               </View>
             </Pressable>
-            <Pressable onPress={onDateHeaderPress}>
+            <Pressable
+              testID={charts_test_ids.chart_table_date_header}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_table_date_header}
+              onPress={onDateHeaderPress}>
               <View style={[styles.tableStaticHeaderCell, {width: DATE_COL_W}]}>
                
                 <Text style={styles.tableStaticHeaderText(fontSize)}>Date</Text>
@@ -50,6 +59,9 @@ const DataTable = React.memo(
               return (
                 <Pressable
                   key={i}
+                  testID={charts_test_ids.chart_table_field_toggle(i)}
+                  accessible={true}
+                  accessibilityLabel={charts_test_ids.chart_table_field_toggle(i)}
                   onPress={() => onToggleField?.(i)}
                   style={[
                     styles.tableHeaderCell,
@@ -73,7 +85,11 @@ const DataTable = React.memo(
           </View>
           {hasData && activeSeries.map((s, ri) => (
             <View key={ri} style={[styles.tableRow, ri % 2 === 1 && styles.tableRowAlt]}>
-              <Pressable onPress={() => onWoCellPress?.(s)} style={[styles.tableCell, {width: WO_COL_W}]}>
+              <Pressable
+                testID={charts_test_ids.chart_table_wo_cell(ri)}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_table_wo_cell(ri)}
+                onPress={() => onWoCellPress?.(s)} style={[styles.tableCell, {width: WO_COL_W}]}>
                 <Text style={styles.tableCellText(fontSize)} numberOfLines={1}>
                   {s.workorder ?? '—'}
                 </Text>

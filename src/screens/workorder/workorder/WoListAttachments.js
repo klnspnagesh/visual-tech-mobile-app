@@ -38,6 +38,7 @@ import { getAttachmentSasUrlByPathUrl } from '../../../services/AttachmentServic
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, navigation }) => {
   const { iconSize } = useFontSize();
@@ -511,9 +512,13 @@ const numRows = Math.ceil(
     const imageSource = resolveImageSource(it, fileType);
     const isSignature = it?.file_type?.toLowerCase() === 'signature';
 
+    const attachmentKey = it?.id || index;
     return (
       <Pressable
-        key={it?.id || index}
+        key={attachmentKey}
+        testID={work_order_test_ids.wo_attachment_item(assignId, attachmentKey)}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.wo_attachment_item(assignId, attachmentKey)}
         onPress={() => {
           if (it?._loading) return;
           const realIndex = globalIndex + index;
@@ -549,6 +554,9 @@ const numRows = Math.ceil(
         {firstRow?.length > 0 && firstRow?.map((it, index) => renderAttachment(it, index, 0, firstRow) )}
         {remainingAttachments?.length > 0 && !showAll && (
           <Pressable
+            testID={work_order_test_ids.wo_attachment_show_all(assignId)}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.wo_attachment_show_all(assignId)}
             onPress={() => setShowAll(true)}
             style={[
               Workorderstyles.newdotView,
@@ -579,6 +587,9 @@ const numRows = Math.ceil(
           {/* Up arrow appended at end of last row, only if space exists */}
           {isLastRow && rowItems.length < imagesPerRow && (
             <Pressable
+              testID={work_order_test_ids.wo_attachment_collapse_last_row(assignId)}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.wo_attachment_collapse_last_row(assignId)}
               onPress={() => setShowAll(false)}
               style={[
                 Workorderstyles.newView,
@@ -599,6 +610,9 @@ const numRows = Math.ceil(
     {remainingAttachments?.length > 0 && remainingAttachments?.length % imagesPerRow === 0 && (
       <View style={[styles.rowWrap, { marginLeft: rowMarginLeft }]}>
         <Pressable
+          testID={work_order_test_ids.wo_attachment_collapse_full_row(assignId)}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.wo_attachment_collapse_full_row(assignId)}
           onPress={() => setShowAll(false)}
           style={[Workorderstyles.newView, { width: baseIconWidth, height: baseIconWidth }]}>
           <Icon name={Strings.UPARROW} size={20} color={Colors.black2} style={Workorderstyles.imgLstIcon} />

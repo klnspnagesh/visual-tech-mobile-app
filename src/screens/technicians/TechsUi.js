@@ -12,6 +12,7 @@ import Colors from '../../utils/Colors';
 import { useFontSize } from '../../components/FontSizeContext';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { Avatar } from 'react-native-paper';
+import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const getInitials = name =>
   name ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : '';
@@ -31,7 +32,12 @@ useEffect(() => {
     handlerClick(it, it.checked);
   }, []);
   return (
-    <Pressable onPress={handleCheckboxPress} style={styles.main}>
+    <Pressable
+      testID={technicians_test_ids.techs_ui_item(it?.technician_id ?? it?.technician_code)}
+      accessible={true}
+      accessibilityLabel={technicians_test_ids.techs_ui_item(it?.technician_id ?? it?.technician_code)}
+      onPress={handleCheckboxPress}
+      style={styles.main}>
       <View style={styles.imageText}>
         <Avatar.Text
           size={35}

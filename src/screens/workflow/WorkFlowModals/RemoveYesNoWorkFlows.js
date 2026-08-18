@@ -20,6 +20,7 @@ import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataConte
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Undo from '../../../assets/Images/undo.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 const RemoveYesNoWorkFlows = memo(() => {
   const { removeWorkflowModalData, handleRemovedWorkflowData, runModalProceedCallback,runModalCancelCallback } = useTabData();
   
@@ -43,7 +44,11 @@ const RemoveYesNoWorkFlows = memo(() => {
               <View>
                 <Text style={styles.modalText}>Remove Workflow?</Text>
               </View>
-              <Pressable style={styles.closeMain}
+              <Pressable
+                testID={workflow_modal_test_ids.workflow_remove_yesno_close}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_remove_yesno_close}
+                style={styles.closeMain}
                 onPress={()=>{
                   // runModalCancelCallback()
                   onModalClose()
@@ -73,6 +78,9 @@ const RemoveYesNoWorkFlows = memo(() => {
           <View
             style={[styles.buttonView]}>
             <Pressable
+              testID={workflow_modal_test_ids.workflow_remove_yesno_undo}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_remove_yesno_undo}
               onPress={() => {
                 onModalClose()
               }}
@@ -89,6 +97,9 @@ const RemoveYesNoWorkFlows = memo(() => {
               </View>
             </Pressable>
             <Pressable
+              testID={workflow_modal_test_ids.workflow_remove_yesno_proceed}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_remove_yesno_proceed}
               onPress={() => {
                 runModalProceedCallback()
                 onModalClose()

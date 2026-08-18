@@ -42,6 +42,7 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import AddIconSvg from '../../assets/Images/AddIcon.svg';
 import DeleteIcon from '../../assets/Images/Delete.svg';
+import { getRolePermission } from '../../utils/rolePermissions';
 const NotesItem = ({
   item,
   params,
@@ -66,6 +67,14 @@ const NotesItem = ({
   onReCreateNote,
   index,
 }) => {
+  // Shared between Customer notes and Work Order notes - branch on isCustomerNotes
+  // to check the matching permission tree for each.
+  const canEditCustomerNotes = isCustomerNotes
+    ? getRolePermission('customers.details.notes.edit')
+    : getRolePermission('workOrders.details.notes.edit');
+  const canDeleteCustomerNotes = isCustomerNotes
+    ? getRolePermission('customers.details.notes.delete')
+    : getRolePermission('workOrders.details.notes.delete');
   const userDetailsObj = React.useMemo(() => {
     try {
       return typeof item?.userDetails === 'string'
@@ -117,6 +126,7 @@ const NotesItem = ({
   };
 
   const handleNotePress = async () => {
+    if (!canEditCustomerNotes) return;
     openEditNoteModal();
   };
 
@@ -141,6 +151,7 @@ const NotesItem = ({
   };
 
   const handleDeletenote = noteId => {
+    if (!canDeleteCustomerNotes) return;
     setNoteDeleteModal(true);
   };
 
@@ -250,7 +261,7 @@ useEffect(() => {
                   </Text>
                 </View>
 
-                {showDeleteIcon && (
+                {showDeleteIcon && canDeleteCustomerNotes && (
                   <Pressable testID={notes_test_ids.note_delete_button}
                     accessible={true}
                     accessibilityLabel={notes_test_ids.note_delete_button}

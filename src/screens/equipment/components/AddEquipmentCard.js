@@ -31,6 +31,7 @@ import {HandleModeChange} from '../../../utils/OrientationChange';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../components/MathTruncHandler';
 import { deleteEquipmentByIdLocal, getEquipmentBasedOnWoWfId } from '../../../sqlDatabase/LocalDbComponents/DbEquipmentCreation';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const AddEquipmentCard = ({
   item,
@@ -213,6 +214,9 @@ const AddEquipmentCard = ({
   return (
     <View style={{flex: 1, width: '100%'}} pointerEvents={bulkSave ? 'none' : 'auto'}>
       <Pressable
+        testID={equipment_test_ids.equipment_add_card_item}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_add_card_item}
         style={styles.equipCard(orientation)}
         disabled={globalProcessing}
         onPress={async () => {
@@ -240,6 +244,9 @@ const AddEquipmentCard = ({
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             {/* Dupliate*/}
             <Pressable
+              testID={equipment_test_ids.equipment_add_card_duplicate}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_add_card_duplicate}
               onPress={() => {
                 handleEqipCard(item);
               }}
@@ -256,6 +263,9 @@ const AddEquipmentCard = ({
             {/* Delete*/}
             {type === 'woEpmnt' && (
               <Pressable
+                testID={equipment_test_ids.equipment_add_card_delete}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_add_card_delete}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 onPress={handleDeleteFun}
               >

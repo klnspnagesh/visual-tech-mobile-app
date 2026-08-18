@@ -32,8 +32,9 @@ import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import { requestPickerPermission } from '../../../components/Permissions/permissionPickerHelper';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { VideoUploadProgressModal } from '../../../components/molecules/VideoUploadProgressModal';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
- 
+
 const AttachPickerModal = ({
   handleAttachPickerModal,
   handleAttachPickerCloseModal,
@@ -406,6 +407,9 @@ case PickerTypes.PICKERAUDIO: {
         transparent={true}
         animationType={ModalPositions.FADE}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_attach_picker_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_backdrop}
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
@@ -418,6 +422,9 @@ case PickerTypes.PICKERAUDIO: {
               ) : (
                 <View style={styles.mainView}>
                   <Pressable
+                    testID={workflow_modal_test_ids.workflow_attach_picker_camera}
+                    accessible={true}
+                    accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_camera}
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
@@ -435,6 +442,9 @@ case PickerTypes.PICKERAUDIO: {
                     </View>
                   </Pressable>
                   <Pressable
+                    testID={workflow_modal_test_ids.workflow_attach_picker_video}
+                    accessible={true}
+                    accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_video}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERVIDEO)}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -450,6 +460,9 @@ case PickerTypes.PICKERAUDIO: {
                     </View>
                   </Pressable>
                   <Pressable
+                    testID={workflow_modal_test_ids.workflow_attach_picker_gallery}
+                    accessible={true}
+                    accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT,'gallery')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>
@@ -465,6 +478,9 @@ case PickerTypes.PICKERAUDIO: {
                     </View>
                   </Pressable>
                   <Pressable
+                    testID={workflow_modal_test_ids.workflow_attach_picker_files}
+                    accessible={true}
+                    accessibilityLabel={workflow_modal_test_ids.workflow_attach_picker_files}
                     onPress={() => openDocumentPicker(PickerTypes.PICKERAUDIO,'files')}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>

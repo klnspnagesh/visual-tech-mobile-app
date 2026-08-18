@@ -27,7 +27,7 @@ import { useFontSize } from '../../../../components/FontSizeContext';
 import Toast from '../../../../utils/Toast';
 import Workorderstyles from '../WorkorderStyles';
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
-import { modal_test_ids } from '../../../../utils/AutomationTestId';
+import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { isTablet, moderateScale, scale } from '../../../../utils/Responsive';
 import Orientation from 'react-native-orientation-locker';
 import DynamicButton from '../../../../components/DynamicButton';
@@ -125,6 +125,9 @@ const handleQuickShare = async () => {
               </View>
               <View style={styles.copyContainer}>
                 <Pressable
+                  testID={wo_list_modal_test_ids.sharing_options_copy_link}
+                  accessible={true}
+                  accessibilityLabel={wo_list_modal_test_ids.sharing_options_copy_link}
                   onPress={() => handleCopyToClipboard(url)}
                   hitSlop={styles.hitSlopSmall}
                   style={styles.textclipStyle}
@@ -134,6 +137,9 @@ const handleQuickShare = async () => {
                   </Text>
                 </Pressable>
                 <Pressable
+                  testID={wo_list_modal_test_ids.sharing_options_copy_icon}
+                  accessible={true}
+                  accessibilityLabel={wo_list_modal_test_ids.sharing_options_copy_icon}
                   onPress={() => handleCopyToClipboard(url)}
                   style={styles.copyIconWrapper}>
                   <Icon
@@ -145,12 +151,14 @@ const handleQuickShare = async () => {
               </View>
               <View style={styles.buttonsView}>
                  <DynamicButton
+                  testID={wo_list_modal_test_ids.sharing_options_quick_share_button}
                   title={'Quick Share'}
                   Icon={ShareIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={handleQuickShare}
                 />
                 <DynamicButton
+                  testID={wo_list_modal_test_ids.sharing_options_qr_code_button}
                   title="QR Code"
                   Icon={QrIcon}
                   btnSizeValue={iconSizeValue}

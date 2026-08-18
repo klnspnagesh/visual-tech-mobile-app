@@ -21,9 +21,14 @@ import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
+import { parts_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
+  const canEditCart = getRolePermission('parts.cart.edit');
+  const canRemoveFromCart = canEditCart && getRolePermission('parts.cart.remove');
+  const canSaveCart = getRolePermission('parts.cart.save');
   const [search, setSearch] = useState('');
   const [partslogo, setPartslogo] = useState(null);
   const [editingPartNumber, setEditingPartNumber] = useState(null);
@@ -58,16 +63,17 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
   const handleDecrement = useCallback((item) => {
     if (item.count <= 1) {
+      if (!canRemoveFromCart) return;
       setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode });
     } else {
       setCartCounter({ part_number: item.part_number, operation: 'DEC', isChange: true, costMethod: item.costMethod, whscode: item.whscode });
     }
-  }, [setCartCounter]);
+  }, [setCartCounter, canRemoveFromCart]);
 
-  const handleRemove = useCallback((item) =>
-    setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode }),
-    [setCartCounter]
-  );
+  const handleRemove = useCallback((item) => {
+    if (!canRemoveFromCart) return;
+    setCartCounter({ part_number: item.part_number, operation: 'REMOVE', whscode: item.whscode });
+  }, [setCartCounter, canRemoveFromCart]);
 
   const handleManualChange = useCallback((item, inputValue) => {
     if (inputValue === '' || inputValue === '0') {
@@ -80,6 +86,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
   }, [setCartCounter]);
 
   const handleClearAll = useCallback(() => {
+    if (!canRemoveFromCart) return;
     const currentSerialData = usePartsStore.getState().partSerialChecksApiData;
     const toUncheck = [];
     Object.entries(currentSerialData).forEach(([partNumber, serials]) => {
@@ -90,7 +97,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
     if (toUncheck.length > 0) queueSerialUncheck(toUncheck);
     setPartSerialChecksApiData({});
     handleBulkDataCartCounter({ type: 'RESET_CART' });
-  }, [handleBulkDataCartCounter, setPartSerialChecksApiData, queueSerialUncheck]);
+  }, [handleBulkDataCartCounter, setPartSerialChecksApiData, queueSerialUncheck, canRemoveFromCart]);
 
   const handleSerialToggle = useCallback((serialNo, partNumber, costMethod, whscode) => {
     const isCurrentlyChecked = usePartsStore.getState().partSerialChecksApiData?.[partNumber]?.[serialNo]?.isChecked;
@@ -218,7 +225,13 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         behavior="padding"
       >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Pressable
+          testID={parts_test_ids.cart_preview_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={parts_test_ids.cart_preview_modal_backdrop}
+          style={styles.backdrop}
+          onPress={onClose}
+        />
         <View style={styles.container}>
 
           {/* Drag handle */}
@@ -228,10 +241,24 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           <View style={styles.header}>
             <Text style={styles.title}>Current Cart ({totalCount})</Text>
             <View style={styles.headerActions}>
-              <Pressable onPress={handleClearAll} hitSlop={8} style={styles.headerIcon}>
-                <Icon name="trash-outline" size={22} color={Colors.black || '#000'} />
-              </Pressable>
-              <Pressable onPress={onClose} hitSlop={8} style={styles.headerIcon}>
+              {canRemoveFromCart && (
+                <Pressable
+                  testID={parts_test_ids.cart_preview_modal_clear_all}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.cart_preview_modal_clear_all}
+                  onPress={handleClearAll}
+                  hitSlop={8}
+                  style={styles.headerIcon}>
+                  <Icon name="trash-outline" size={22} color={Colors.black || '#000'} />
+                </Pressable>
+              )}
+              <Pressable
+                testID={parts_test_ids.cart_preview_modal_close}
+                accessible={true}
+                accessibilityLabel={parts_test_ids.cart_preview_modal_close}
+                onPress={onClose}
+                hitSlop={8}
+                style={styles.headerIcon}>
                 <Icon name="close" size={24} color={Colors.black || '#000'} />
               </Pressable>
             </View>
@@ -275,21 +302,29 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
           />
 
           {/* Save Cart */}
-          <Pressable style={styles.saveButton} onPress={onSave} disabled={saveLoading}>
-            {saveLoading ? (
-              <ActivityIndicator size="small" color={Colors.black} />
-            ) : (
-              <>
-                <Text style={styles.saveText}>Save Cart</Text>
-                    <SaveIcon
-                      width={22}
-                      height={22}
-                      style={{ marginLeft: scale(6) }}
-                    />
+          {canSaveCart && (
+            <Pressable
+              testID={parts_test_ids.cart_preview_modal_save}
+              accessible={true}
+              accessibilityLabel={parts_test_ids.cart_preview_modal_save}
+              style={styles.saveButton}
+              onPress={onSave}
+              disabled={saveLoading}>
+              {saveLoading ? (
+                <ActivityIndicator size="small" color={Colors.black} />
+              ) : (
+                <>
+                  <Text style={styles.saveText}>Save Cart</Text>
+                      <SaveIcon
+                        width={22}
+                        height={22}
+                        style={{ marginLeft: scale(6) }}
+                      />
 
-              </>
-            )}
-          </Pressable>
+                </>
+              )}
+            </Pressable>
+          )}
 
         </View>
       </View>

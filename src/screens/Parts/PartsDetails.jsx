@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   Pressable,
 } from 'react-native';
- 
+
 import {
   alignProps,
   FlexProps,
@@ -16,12 +16,14 @@ import {
   JustifyContentProps,
   LettersSpacing,
 } from '../../utils/Values';
- 
+
 import Colors from '../../utils/Colors';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import { parts_test_ids } from '../../utils/AutomationTestId';
- 
+import { getRolePermission } from '../../utils/rolePermissions';
+
 const PartsDetails = ({ navigation, route }) => {
+  const canViewPartsDetails = getRolePermission('parts.details.view');
   const partDetails = route?.params || {};
   const { width, height } = useWindowDimensions();
   const isSmallScreen = width < 375;
@@ -31,8 +33,19 @@ const PartsDetails = ({ navigation, route }) => {
     navigation.goBack()
   }
 
+  useEffect(() => {
+    if (!canViewPartsDetails) {
+      navigation.goBack();
+    }
+  }, [canViewPartsDetails]);
+
   const sectionTitleSize = isSmallScreen ? 16 : 18;
   // const extendedPrice = partDetails?.net_price * cartCounter?.[partDetails?.part_number]?.count ?? partDetails?.unit_price * cartCounter?.[partDetails?.part_number]?.count ?? 0
+
+  if (!canViewPartsDetails) {
+    return null;
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>

@@ -21,6 +21,7 @@ import UndoIcon from '../../../assets/Images/undo.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { isTablet } from 'react-native-device-info';
 import useWorkflowUIStore from '../WorkflowStore/stores/WorkflowUIStore';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 // Read each field independently so a callback reference change (onProceed/onCancel)
 // doesn't trigger a re-render. Callbacks are read via getState() at invocation time.
@@ -93,7 +94,11 @@ const YesOrNoModal = memo(() => {
           <View style={styles.modalContent(orientation)}>
             <View style={styles.confirmHeader}>
               <Text style={styles.confirmTitle}>Change Selection?</Text>
-              <Pressable style={styles.closeMain} onPress={handleUndoPress}>
+              <Pressable
+                testID={workflow_modal_test_ids.workflow_yesno_close}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_yesno_close}
+                style={styles.closeMain} onPress={handleUndoPress}>
                 <CloseIcon width={23} height={23} style={{ marginRight: 5 }} />
               </Pressable>
             </View>
@@ -135,13 +140,21 @@ const YesOrNoModal = memo(() => {
             )}
 
             <View style={styles.confirmButtonRow}>
-              <Pressable onPress={handleUndoPress}>
+              <Pressable
+                testID={workflow_modal_test_ids.workflow_yesno_undo}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_yesno_undo}
+                onPress={handleUndoPress}>
                 <View style={styles.confirmBtn}>
                   <Text style={styles.confirmBtnText}>Undo</Text>
                   <UndoIcon width={18} height={18} style={{ marginLeft: 6 }} />
                 </View>
               </Pressable>
-              <Pressable onPress={handleProceedPress}>
+              <Pressable
+                testID={workflow_modal_test_ids.workflow_yesno_proceed}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_yesno_proceed}
+                onPress={handleProceedPress}>
                 <View style={styles.confirmBtn}>
                   <Text style={styles.confirmBtnText}>Proceed</Text>
                   <DeleteIcon width={18} height={18} style={{ marginLeft: 5 }} />
@@ -209,6 +222,9 @@ const YesOrNoModal = memo(() => {
               )}
 
               <Pressable
+                testID={workflow_modal_test_ids.workflow_yesno_done_close}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_yesno_done_close}
                 onPress={closeRadioModal}
                 style={[styles.actionButton, hasDoneItems && styles.actionButtonAfterList]}>
                 <Text style={styles.closeText}>Close</Text>

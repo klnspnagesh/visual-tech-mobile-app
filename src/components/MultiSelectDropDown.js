@@ -26,6 +26,7 @@ import SaveIcon from '../assets/Images/save.svg';
 import { HandleModeChange } from '../utils/OrientationChange';
 import { Varaitions } from '../utils/constants';
 import { Dimensions } from 'react-native';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 const { width, height: screenHeight } = Dimensions.get('screen');
 const IS_TABLET = Math.min(width, screenHeight) >= 768; // iPads & Android tablets
@@ -218,10 +219,13 @@ const MultiSelectDropDown = forwardRef(
           </Text>
         )}
         <Pressable
+          testID={reusable_component_test_ids.multi_select_dropdown_field(dropDownLabel)}
+          accessible={true}
+          accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_field(dropDownLabel)}
           style={styles.textInputContainer(isHighlight, handleDropdown, isDisabled,orientation)}
           onPress={dropdownHandlerFromTextField}
           disabled={handleDropdown ? false : pointerEvents}
-         
+
         >
           <TextInput
             onLayout={onLayout}
@@ -251,6 +255,9 @@ const MultiSelectDropDown = forwardRef(
             maxLength={maxLength}
           />
           <Pressable
+            testID={reusable_component_test_ids.multi_select_dropdown_toggle(dropDownLabel)}
+            accessible={true}
+            accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_toggle(dropDownLabel)}
             onPress={dropDownHandler}
             disabled={activeDropdownId !== dropDownLabel}
              style={{paddingRight:orientation === Varaitions.LANDSCAPE ? 8 : 4}}
@@ -286,6 +293,9 @@ const MultiSelectDropDown = forwardRef(
                   : false;
                 return (
                   <Pressable
+                    testID={reusable_component_test_ids.multi_select_dropdown_item(dropDownLabel, item[dropdownIdLabel])}
+                    accessible={true}
+                    accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_item(dropDownLabel, item[dropdownIdLabel])}
                     style={[
                       styles.dropdownItem,
                       { flexDirection: 'row', alignItems: 'center' },
@@ -339,6 +349,9 @@ const MultiSelectDropDown = forwardRef(
             {!hideActions && (
               <View style={styles.bottomFixedContainer}>
                 <Pressable
+                  testID={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_cancel(dropDownLabel)}
                   style={[styles.bottomButton]}
                   onPress={() => {
                     setSelectedItems(savedSelectedItems);
@@ -359,6 +372,9 @@ const MultiSelectDropDown = forwardRef(
                 </Pressable>
 
                 <Pressable
+                  testID={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
+                  accessible={true}
+                  accessibilityLabel={reusable_component_test_ids.multi_select_dropdown_save(dropDownLabel)}
                   style={[styles.bottomButton]}
                   onPress={() => {
                     setSavedSelectedItems(selectedItems);

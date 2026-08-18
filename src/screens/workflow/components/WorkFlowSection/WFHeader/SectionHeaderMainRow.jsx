@@ -26,6 +26,7 @@ import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
 import { fetchIsManualFromLabourDb } from '../../../../../services/StatusChangeService';
+import { getRolePermission } from '../../../../../utils/rolePermissions';
 
 const SectionHeaderMainRow = ({
     section,
@@ -50,6 +51,14 @@ const SectionHeaderMainRow = ({
     const [AddMemoryBoardModalVisible, setAddMemoryBoardModalVisible] = useState(false);
     const { fontSize, iconSize } = useFontSize();
     const orientation = HandleModeChange();
+    const canViewWorkflowAction = getRolePermission('workOrders.details.workflowActions.view');
+    const canStartWorkflowAction = getRolePermission('workOrders.details.workflowActions.start');
+    const canCompleteWorkflowAction = getRolePermission('workOrders.details.workflowActions.complete');
+    const canReopenWorkflow = getRolePermission('workOrders.details.tabs.workflows.reopen');
+    const canViewRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.view');
+    const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
+    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
+    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
     /* <=== REQUIRED STEPS MODAL SECTION START ===================================>*/
     const [RequiredStepExistModalVisible, setRequiredStepExistModalVisible] = useState(false);
     const [requiredCountWorkflow, setRequiredCountWorkflow] = useState(null);
@@ -143,6 +152,7 @@ const SectionHeaderMainRow = ({
 
             try {
                 if (type === 'single') {
+                    if (!canViewRequiredSteps) return;
                     // Scoped merge — does NOT wipe other workflows out of the store
                     // the way fetchIncompleteWorkflowsSteps's setWorkflows() replace did.
                     loadIncompleteWorkflowSteps(
@@ -188,7 +198,7 @@ const SectionHeaderMainRow = ({
                 // setInitialLoading(false);
             }
         },
-        [sono, assignmentId, loadIncompleteWorkflowSteps, fetchIncompleteWorkflowsSteps, fetchNonCompletedWorkflows, getWoResponse],
+        [sono, assignmentId, loadIncompleteWorkflowSteps, fetchIncompleteWorkflowsSteps, fetchNonCompletedWorkflows, getWoResponse, canViewRequiredSteps],
     );
 
     useEffect(() => {
@@ -219,6 +229,7 @@ const SectionHeaderMainRow = ({
 
 
             if (!isIncomplete) {
+            if (!canReopenWorkflow) return;
             if (subscribedPackage?.hasVisualTechLabor) {
                 setWorkflowToRestart(workflowItem);
                 setRestartModalVisible(true);
@@ -234,6 +245,7 @@ const SectionHeaderMainRow = ({
             }
 
         } else if (isIncomplete && is_started_workflow !== 1) {
+            if (canStartWorkflowAction) {
             const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
             handleTimerClickEvent({
                 workflowId: work_order_workflow_id,
@@ -242,6 +254,9 @@ const SectionHeaderMainRow = ({
                 is_manual: isManual ?? true
             });
             }
+            }
+
+            if (!canViewRequiredSteps) return;
 
             // const isIncomplete =  !(await getWoFlowResponseFlag(
             //                         it?.work_order_workflow_id,
@@ -269,7 +284,7 @@ const SectionHeaderMainRow = ({
 
             const requiredIncomplete = await setWorkflowsCounts(visibleStepData);
 
-            if (!requiredIncomplete?.length) {
+            if (!requiredIncomplete?.length && canCompleteWorkflowAction) {
                 const newCompletionStatus = workflow_complete === 1 ? 0 : 1;
                 await completeworkflowLevel(
                     work_order_workflow_id,
@@ -284,7 +299,7 @@ const SectionHeaderMainRow = ({
         } catch (error) {
             console.error('❌ handleOpenRequiredStepsModal error:', error);
         }
-    }, [sono, assignmentId]);
+    }, [sono, assignmentId, canReopenWorkflow, canStartWorkflowAction, canViewRequiredSteps, canCompleteWorkflowAction]);
 
     async function setWorkflowsCounts(wfStepData) {
         if (!Array.isArray(wfStepData) || wfStepData.length === 0) {
@@ -373,6 +388,7 @@ const SectionHeaderMainRow = ({
     };
 
     const handleRestartWorkflow = useCallback(async () => {
+        if (!canReopenWorkflow) return;
         if (!workflowToRestart) return;
 
         try {
@@ -398,9 +414,10 @@ const SectionHeaderMainRow = ({
             setRestartModalVisible(false);
             setWorkflowToRestart(null);
         }
-    }, [workflowToRestart, sono, assignmentId]);
+    }, [workflowToRestart, sono, assignmentId, canReopenWorkflow]);
 
     const forciblyCompletes = useCallback(async (key) => {
+        if (!canConfirmRequiredSteps) return;
         try {
             const WoWfId = typeof key === "object"
                 ? key.work_order_workflow_id
@@ -414,14 +431,15 @@ const SectionHeaderMainRow = ({
         } finally {
             resetReqStepModal();
         }
-    }, [sono, assignmentId]);
+    }, [sono, assignmentId, canConfirmRequiredSteps]);
 
 
     /* <=== MEMORYBOARD SECTION START ===================================>*/
     const memoryBoardHandler = useCallback((section) => {
+        if (!canCreateWorkflowMemoryBoard) return;
         setAddMemoryBoardModalVisible(true);
         setWfId(section?.work_order_workflow_id);
-    }, []);
+    }, [canCreateWorkflowMemoryBoard]);
     const savePushInMemoryBoard = useCallback(workflowIdToUpdate => {
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
         updateWorkflowArray(MathTruncHandler(workflowIdToUpdate), "isInMemoryBoard", () =>
@@ -430,9 +448,10 @@ const SectionHeaderMainRow = ({
     }, [])
 
     const blueMemoryBoardHandler = useCallback((section) => {
+        if (!canViewWorkflowMemoryBoard) return;
         setMemoryBoardPreview(prev => !prev);
         setSelectedItem({ ...section, type: 'WORKFLOW' });
-    }, [MemoryBoardPreview]);
+    }, [MemoryBoardPreview, canViewWorkflowMemoryBoard]);
 
     const removeInMemoryBoard = useCallback((workflowIdToUpdate) => {
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
@@ -462,7 +481,7 @@ const safePressIn = useCallback((action) => {
                accessible={true}
                accessibilityLabel={workflows_test_ids.workflow_form}
                 onPressIn={() =>
-    safePressIn(() =>
+    canViewWorkflowAction && safePressIn(() =>
       headerExpandHandler(section.work_order_workflow_id)
     )
   }
@@ -553,7 +572,11 @@ const safePressIn = useCallback((action) => {
                             assignmentId={assignmentId}
                         />
                         {isReadOnly && (
-                            <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+                            <Pressable
+                                testID={workflows_test_ids.workflow_form_readonly_overlay}
+                                accessible={true}
+                                accessibilityLabel={workflows_test_ids.workflow_form_readonly_overlay}
+                                style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
                         )}
                     </View>
 

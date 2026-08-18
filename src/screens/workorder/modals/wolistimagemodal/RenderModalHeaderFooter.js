@@ -12,6 +12,7 @@ import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { EQUIPMENT, MEDIA, referenceTypeLabels, TOP_TABS_NAVIGATION, WORK_FLOW } from '../../../../utils/constants';
 import moment from 'moment';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
 
 export const RenderModalHeaderFooter = React.memo(
@@ -19,7 +20,12 @@ export const RenderModalHeaderFooter = React.memo(
     <View style={styles.headerContainer}>
       {/* LEFT */}
       <View style={styles.left}>
-        <Pressable onPress={onBack} hitSlop={10}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_header_back}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_header_back}
+          onPress={onBack}
+          hitSlop={10}>
           <ArrowIcon width={25} height={25} />
         </Pressable>
       </View>
@@ -34,18 +40,33 @@ export const RenderModalHeaderFooter = React.memo(
         {screenName !== 'ReportBugPreview' && screenName !== 'StepInstruction' && (
           <>
             {screenName !== 'FileRoom' && (
-              <Pressable style={styles.iconPadding} onPress={()=>onDelete()}>
+              <Pressable
+                testID={wo_list_image_test_ids.wo_image_header_delete}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.wo_image_header_delete}
+                style={styles.iconPadding}
+                onPress={()=>onDelete()}>
                 <DeleteIcon width={20} height={20} />
               </Pressable>
             )}
            {typeof onDownload === 'function' && (
-            <Pressable style={styles.iconPadding} onPress={onDownload}>
+            <Pressable
+              testID={wo_list_image_test_ids.wo_image_header_download}
+              accessible={true}
+              accessibilityLabel={wo_list_image_test_ids.wo_image_header_download}
+              style={styles.iconPadding}
+              onPress={onDownload}>
               <DownloadIcon width={20} height={20} />
             </Pressable>
            )}
           </>
         )}
-        <Pressable style={styles.iconPadding} onPress={onClose}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_header_close}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_header_close}
+          style={styles.iconPadding}
+          onPress={onClose}>
           <CloseRoundIcon width={20} height={20} />
         </Pressable>
       </View>
@@ -158,6 +179,9 @@ return (
   screenName !== 'ReportBugPreview' && (
     <View style={styles.footer}>
       <Pressable style={styles.footerItem}
+      testID={wo_list_image_test_ids.wo_image_footer_reference_item}
+      accessible={true}
+      accessibilityLabel={wo_list_image_test_ids.wo_image_footer_reference_item}
       disabled={true}
          onPress={() => handleNavigation(referenceTypeObj)}>
         <View style={{ flexDirection: 'row' }}>

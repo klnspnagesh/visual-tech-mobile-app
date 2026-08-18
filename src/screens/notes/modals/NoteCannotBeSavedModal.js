@@ -3,6 +3,7 @@ import {
   View,
   Text,
   Modal,
+  Pressable,
   TouchableWithoutFeedback,
   Image,
 } from 'react-native';
@@ -17,6 +18,7 @@ import {
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+import {notes_test_ids} from '../../../utils/AutomationTestId';
 
 const NoteCannotBeSavedModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -29,6 +31,9 @@ const NoteCannotBeSavedModal = ({...props}) => {
         propagateSwipe={true}
         visible={props.props3}>
         <Pressable
+          testID={notes_test_ids.note_cannot_saved_backdrop}
+          accessible={true}
+          accessibilityLabel={notes_test_ids.note_cannot_saved_backdrop}
           style={NoteCannotBeSavedModalStyles.mainView}
           onPress={props.props}>
           <View>
@@ -42,7 +47,11 @@ const NoteCannotBeSavedModal = ({...props}) => {
                       )}
                       text={Strings.NOTECANNOTBESAVED}
                     />
-                    <Pressable onPress={props.props}>
+                    <Pressable
+                      testID={notes_test_ids.note_cannot_saved_close}
+                      accessible={true}
+                      accessibilityLabel={notes_test_ids.note_cannot_saved_close}
+                      onPress={props.props}>
                       <View>
                         <Image
                           source={require('../../../assets/Images/CloseOverlay.png')}
@@ -99,7 +108,11 @@ const NoteCannotBeSavedModal = ({...props}) => {
                           />
                         </View>
                       </Pressable>
-                      <Pressable onPress={props.props}>
+                      <Pressable
+                        testID={notes_test_ids.note_cannot_saved_return}
+                        accessible={true}
+                        accessibilityLabel={notes_test_ids.note_cannot_saved_return}
+                        onPress={props.props}>
                         <View style={NoteCannotBeSavedModalStyles.buttonReturn}>
                           <Text
                             style={NoteCannotBeSavedModalStyles.buttonReturnText(

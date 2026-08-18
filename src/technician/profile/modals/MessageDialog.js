@@ -19,6 +19,7 @@ import Strings from '../../../utils/Strings';
 import {BOTTOM_TAB_NAVIGATION} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { message_dialog_test_ids } from '../../../utils/AutomationTestId';
 
 const {width, height} = Dimensions.get('window');
 
@@ -92,6 +93,9 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
                 <View style={styles.rightButtons}>
                   {/* Simple Button 1 */}
                   <Pressable
+                    testID={message_dialog_test_ids.message_dialog_quick_chat}
+                    accessible={true}
+                    accessibilityLabel={message_dialog_test_ids.message_dialog_quick_chat}
                     onPress={() => {
                       navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                         screen: Strings.COMMUNICATION,
@@ -104,6 +108,9 @@ const MessageDialog = ({isVisible, onClose, navigation}) => {
 
                   {/* Simple Button 2 */}
                   <Pressable
+                    testID={message_dialog_test_ids.message_dialog_ok}
+                    accessible={true}
+                    accessibilityLabel={message_dialog_test_ids.message_dialog_ok}
                     style={styles.simpleButton}
                     onPress={onClose}>
                     <Text style={styles.buttonText(fontSize)}>Ok</Text>

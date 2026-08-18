@@ -4,6 +4,7 @@ import { CreateWoSaveDiscardStyles } from "../workorder/workorder/modals/CreateW
 
 import { useFontSize } from "../../components/FontSizeContext";
 import Colors from "../../utils/Colors";
+import { equipment_test_ids } from "../../utils/AutomationTestId";
 const EquipScanErrorModal = ({visible,closeModal})=>{
     const {fontSize} = useFontSize();
     return(
@@ -14,6 +15,9 @@ const EquipScanErrorModal = ({visible,closeModal})=>{
         propagateSwipe={true}
         visible={visible}>
         <Pressable
+          testID={equipment_test_ids.equipment_scan_error_backdrop}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_scan_error_backdrop}
           style={CreateWoSaveDiscardStyles.mainView}
           onPress={closeModal}>
           <View>
@@ -31,6 +35,9 @@ const EquipScanErrorModal = ({visible,closeModal})=>{
                 <View>
                   <View style={styles.buttons}>
                     <Pressable
+                      testID={equipment_test_ids.equipment_scan_error_ok}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_scan_error_ok}
                       style={styles.okButton}
                       onPress={closeModal}
                       activeOpacity={0.7}>

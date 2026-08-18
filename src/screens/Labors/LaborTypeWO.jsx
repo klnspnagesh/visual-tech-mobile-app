@@ -8,6 +8,7 @@ import { getStyles } from "./LaborTimeSheetStyles";
 import { TimeEntryRow } from "./LaborTimeSheetShared";
 import { useFontSize } from "../../components/FontSizeContext";
 import { increaseIconSize } from "../../utils/Values";
+import { labor_test_ids } from "../../utils/AutomationTestId";
 
 /* =======================================================
     LABOR TYPE WO — hierarchical WO → Workflow → Date → entries view
@@ -60,6 +61,9 @@ function LaborTypeWO({
               <View key={wf.workflow_id} style={[styles.wfContainer, wfIdx > 0 && styles.wfContainerBorder]}>
                 {/* Workflow toggle row */}
                 <Pressable
+                  testID={labor_test_ids.labor_wo_workflow_toggle(wfKey)}
+                  accessible={true}
+                  accessibilityLabel={labor_test_ids.labor_wo_workflow_toggle(wfKey)}
                   style={styles.wfRow}
                   onPress={() => toggleWorkflow(wfKey)}
                 >
@@ -87,6 +91,7 @@ function LaborTypeWO({
                       {dateGroup.items.map((item, idx) => (
                         <TimeEntryRow
                           key={item.workflow_activity_id ?? idx}
+                          rowId={item.workflow_activity_id ?? idx}
                           item={item}
                           onEdit={onEdit}
                           flagged={flaggedIds.has(item?.workflow_activity_id)}

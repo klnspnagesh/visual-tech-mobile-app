@@ -52,7 +52,7 @@ import LunchIcon from '../../assets/Images/LunchOutline.svg';
 import { fetchDetails } from '../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import useWorkflowUIStore from '../../screens/workflow/WorkflowStore/stores/WorkflowUIStore';
 import { CommonActions, useNavigation } from '@react-navigation/native';
-import { reusable_component_test_ids } from '../../utils/AutomationTestId';
+import { reusable_component_test_ids, settings_modal_test_ids } from '../../utils/AutomationTestId';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getPassCodePin } from '../../screens/login/pinStore';
 import { scale,moderateScale,responsiveFont,isTablet } from '../../utils/Responsive';
@@ -333,8 +333,11 @@ handleIsFromPinManager(true)
               )}
             />
             <Pressable
+             testID={settings_modal_test_ids.settings_modal_close}
+             accessible={true}
+             accessibilityLabel={settings_modal_test_ids.settings_modal_close}
              hitSlop={styles.hitSlopAvatar}
-             
+
               onPress={handleModal}
             >
               <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -379,6 +382,9 @@ handleIsFromPinManager(true)
                 
                 {clockText && (
                   <Pressable
+                    testID={settings_modal_test_ids.settings_modal_clock_in_out}
+                    accessible={true}
+                    accessibilityLabel={settings_modal_test_ids.settings_modal_clock_in_out}
                     style={styles.clockInPill}
                     disabled={clockActionLoading}
                     onPress={handleClockInOutPress}
@@ -402,6 +408,9 @@ handleIsFromPinManager(true)
 
                {activeWo?.interface_number && (
               <Pressable
+                testID={settings_modal_test_ids.settings_modal_lunch_icon}
+                accessible={true}
+                accessibilityLabel={settings_modal_test_ids.settings_modal_lunch_icon}
                 style={styles.lunchIcon}
                 onPress={handleLunchIconPress}
               >
@@ -464,6 +473,9 @@ handleIsFromPinManager(true)
               >
           {/* OPTIONS */}
           <Pressable
+            testID={settings_modal_test_ids.settings_modal_change_password}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_change_password}
             onPress={() => {
               handleModal();
               SubNavigation({
@@ -481,7 +493,11 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-           <Pressable  onPress={() => {
+           <Pressable
+              testID={settings_modal_test_ids.settings_modal_time_log}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.settings_modal_time_log}
+              onPress={() => {
                 handleModal();
                 navigation.navigate(LABORTIMESHEET,{
                   sono: 0
@@ -495,7 +511,11 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-          <Pressable onPress={transactionFun}>
+          <Pressable
+            testID={settings_modal_test_ids.settings_modal_transaction_log}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_transaction_log}
+            onPress={transactionFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
@@ -504,7 +524,11 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-          <Pressable onPress={reportBugFun}>
+          <Pressable
+            testID={settings_modal_test_ids.settings_modal_report_bug}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_report_bug}
+            onPress={reportBugFun}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
@@ -513,7 +537,10 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-          <Pressable 
+          <Pressable
+          testID={settings_modal_test_ids.settings_modal_text_icon_setting}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.settings_modal_text_icon_setting}
           onPress={handleOpenTextManagerModal}
           >
             <View style={styles.firstView}>
@@ -524,7 +551,11 @@ handleIsFromPinManager(true)
             </View>
           </Pressable>
 
-          <Pressable onPress={handlePinManager}>
+          <Pressable
+            testID={settings_modal_test_ids.settings_modal_pin_manager}
+            accessible={true}
+            accessibilityLabel={settings_modal_test_ids.settings_modal_pin_manager}
+            onPress={handlePinManager}>
             <View style={styles.firstView}>
               <CustomText
                 txtStyle={styles.innerTextView(fontSize)}
@@ -537,6 +568,9 @@ handleIsFromPinManager(true)
           <View style={styles.syncRow}>
             {workOrderState.transactionProcess === false ? (
               <Pressable
+                testID={settings_modal_test_ids.settings_modal_sync_offline}
+                accessible={true}
+                accessibilityLabel={settings_modal_test_ids.settings_modal_sync_offline}
                 style={styles.syncBtn(transData.length > 0 ? '#ffcccb' : '#ffffff')}
                 onPress={() => {
                   handleSyncOfflineTransactionsButtonClick();
@@ -558,6 +592,9 @@ handleIsFromPinManager(true)
               </Pressable>
             )}
             <Pressable
+              testID={settings_modal_test_ids.settings_modal_sync_third_party}
+              accessible={true}
+              accessibilityLabel={settings_modal_test_ids.settings_modal_sync_third_party}
               style={styles.syncBtn('#ffffff')}
               onPress={handleSyncToThirdParty}
             >

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import EquipmentStyles from './EquipmentStyles';
 import {getWorkorderDetailsasync} from '../../services/WorkOrderService';
+import {getRolePermission} from '../../utils/rolePermissions';
 
 import Strings from '../../utils/Strings';
 import {
@@ -61,6 +62,13 @@ import { MathTruncHandler } from '../../components/MathTruncHandler';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
 
 const Equipment = ({route, navigation, dynamicHeader, eqptData, pageName}) => {
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
+  const canViewEquipmentList = getRolePermission('equipment.list.view');
+  const canCreateEquipment = getRolePermission('equipment.list.create');
+  const canFilterEquipmentList = getRolePermission('equipment.list.filters');
+  const canCreateEquipmentTag = getRolePermission('equipment.list.tags.create');
+  const canDeleteEquipmentTag = getRolePermission('equipment.list.tags.delete');
+  const canDeleteEquipmentRecord = getRolePermission('equipment.list.delete');
   const {fontSize, iconSize} = useFontSize();
   const {saveFlagForTabRender} = useTabData();
   const {getFlagForSocketRender, resetFlagForSocketRender} = useWebSocket();
@@ -406,24 +414,27 @@ const closeSyncErrorModal = () => {
             </View>
             <View style={styles.cameraIcon}>
               <View>
-          
-                <Pressable
-                  style={({ pressed }) => ({
-                    opacity: pressed ? 0.4 : 1,
-                  })}
-                   testID={equipment_test_ids.work_order_equipment_plus}
-                  accessible={true}
-                  accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
-                  onPress={handleAddEquipmentPress}>
-                  <AddIcon width={24} height={24} />
-
-                </Pressable>
-                
+                {canCreateEquipment && (
+                  <Pressable
+                    style={({ pressed }) => ({
+                      opacity: pressed ? 0.4 : 1,
+                    })}
+                     testID={equipment_test_ids.work_order_equipment_plus}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.work_order_equipment_plus}
+                    onPress={handleAddEquipmentPress}>
+                    <AddIcon width={24} height={24} />
+                  </Pressable>
+                )}
               </View>
             </View>
           </View>
           <View style={styles.eqinfoDetails}>
             <Pressable
+              testID={equipment_test_ids.equipment_header_customer_name}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_header_customer_name}
+              disabled={!canViewCustomerDetails}
               onPress={() => {
                 const params = route?.route?.params || route?.params;
                 navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
@@ -451,7 +462,7 @@ const closeSyncErrorModal = () => {
         </View>
       )}
 
-      {woListforFilter?.length > 0 && (
+      {canViewEquipmentList && woListforFilter?.length > 0 && (
         <View style={{width: '100%',marginTop:8}}>
           <Search
             onChangeText={text => searchFilterFunction(text)}
@@ -476,7 +487,7 @@ const closeSyncErrorModal = () => {
           />
         </View>
       )}
-      {woListforFilter?.length > 0 && (
+      {canViewEquipmentList && canFilterEquipmentList && woListforFilter?.length > 0 && (
         <EquipmentFilters
           handleWOnumberfilter={handleSnoFilter} //for filtering ids
           handleWODatefilter={handleModelfilter} //for filtering types
@@ -486,7 +497,7 @@ const closeSyncErrorModal = () => {
       <View style={EquipmentStyles.mainView}>
         {loading ? (
           <WorkOrderSkeleton />
-        ) : (
+        ) : !canViewEquipmentList ? null : (
           <View style={EquipmentStyles.mainElseView}>
             {dynamicHeader ? (
               <View>
@@ -530,6 +541,9 @@ const closeSyncErrorModal = () => {
                         }}
                         deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
                         assignmentId={MathTruncHandler(route?.params?.assignmentId)}
+                        canCreateTag={canCreateEquipmentTag}
+                        canDeleteTag={canDeleteEquipmentTag}
+                        canDeleteEquipment={canDeleteEquipmentRecord}
                       />
                     ))}
 
@@ -577,6 +591,9 @@ const closeSyncErrorModal = () => {
                         equipmentUpdate={equipmentUpdate}
                         deleteProp={pageName === 'Customer' ? '' : equipmentDeleteProp?.equipment}
                         assignmentId={MathTruncHandler(route?.params?.assignmentId)}
+                        canCreateTag={canCreateEquipmentTag}
+                        canDeleteTag={canDeleteEquipmentTag}
+                        canDeleteEquipment={canDeleteEquipmentRecord}
                       />
                     ))}
 

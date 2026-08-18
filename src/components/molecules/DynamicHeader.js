@@ -80,6 +80,7 @@ import { WoDetailsStyles } from '../../screens/workorderdetails/WoDetailsStyles'
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import PartsCancelDiscardModal from '../../screens/Parts/modal/PartsCancelDiscardModal';
 import { MathTruncStringHandler } from '../MathTruncHandler';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const formatSpeed = (bps) => {
   if (!bps || bps <= 0) return null;
@@ -106,6 +107,8 @@ const DynamicHeader = ({
     shallow
   );
   const laburStatusHalt = useIsLabourHalted();
+  const canEditWorkOrder = getRolePermission('workOrders.details.edit');
+  const canCreateWorkflow = getRolePermission('workOrders.details.tabs.workflows.create');
 
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setStatusData = useLabourStore(state => state.setStatusData);
@@ -588,6 +591,7 @@ const getTitleConfig = () => {
 const config = getTitleConfig();
 
   const navigateToEditWorkOrderHandler = () => {
+    if (!canEditWorkOrder) return;
     if (isReadOnly) { onReadOnlyPress?.(); return; }
     SubNavigation({
       to: 'CreateWorkOrderUi',
@@ -597,6 +601,7 @@ const config = getTitleConfig();
   };
 
   const navigateToAddWorkflowScreen = () => {
+    if (!canCreateWorkflow) return;
     if (isReadOnly) { onReadOnlyPress?.(); return; }
     SubNavigation({
       to: ADD_WORKFLOW_PAGE,
@@ -634,6 +639,7 @@ const navigateToCustomerScreen = () => {
       case Strings.WODETAIL:
         return (
           <View style={styles.buttonContainerStyle}>
+            {canEditWorkOrder && (
             <Pressable
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 0 }}
             testID={work_order_test_ids.work_order_edit}
@@ -644,6 +650,7 @@ const navigateToCustomerScreen = () => {
               <Icon name={IconNames.PENCIL} size={increaseIconSize(IconSizes.LARGE, iconSize)}
                />
             </Pressable>
+            )}
           </View>
         );
 
@@ -666,6 +673,7 @@ const navigateToCustomerScreen = () => {
            <View
               pointerEvents={statusData?.complete_status == 1 ? 'none' : 'auto'}
               style={{ opacity: statusData?.complete_status == 1 ? 0.5 : 1 }}>
+              {canCreateWorkflow && (
               <Pressable
                 testID={workflows_test_ids.add_workflows_button}
                 accessible={true}
@@ -682,6 +690,7 @@ const navigateToCustomerScreen = () => {
                   )}
                 />
               </Pressable>
+              )}
             </View>
         )
 
