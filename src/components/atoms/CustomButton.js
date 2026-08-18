@@ -19,6 +19,7 @@ const CustomButton = ({
     <Pressable
       testID={testID}
       accessibilityLabel={testID}
+      accessible={true}
       style={btnStyle}
       onPress={onClick}>
       {props.text && <Text style={textStyle}>{props.text}</Text>}
