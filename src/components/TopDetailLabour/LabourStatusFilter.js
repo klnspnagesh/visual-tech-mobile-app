@@ -18,10 +18,10 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
-  fetchIsManualFromLabourDb,
     statusChangeApi,
     updateStatusForWorkOrderAndAssignment,
 } from "../../services/StatusChangeService";
+import { getIsManualWorkflow } from "../../utils/rolePermissions";
 import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
 import { insertOrUpdateTimeSheetFromStatusChange, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
@@ -252,7 +252,6 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             workflowId: firstIncompleteWorkflow?.work_order_workflow_id,
             sono: sono,
             assignmentId: assignmentid,
-            is_manual: false,
           });
         }
         // setStartedInfoMessage(msg);
@@ -264,7 +263,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
         !isLunchTask && onGoToWorkflow?.();
-        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+        const isManual = getIsManualWorkflow();
         if (!areAllWfComplete) {
           useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
           return;
@@ -275,7 +274,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
             workorder_id: isLunchTask ? interface_number : sono,
             laborstatus: apiStatus,
             LunchStatus: isLunchTask ? "Lunch" : null,
-            is_manual:  isManual ?? null,
+            is_manual:  isManual,
             starttime: isLunchTask ? null : rounded,
             stoptime: isLunchTask ? rounded : null,
             reference_id: isLunchTask ? interface_number : sono,
@@ -360,11 +359,11 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         //   useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
         //   return;
         // }
-        const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+        const isManual = getIsManualWorkflow();
         const result = await doStatusChange({
           workorder_id: Number(sono),
           laborstatus: 'Suspend',
-          is_manual:  isManual ?? null,
+          is_manual:  isManual,
           starttime: rounded,
           stoptime: null,
           reference_id: Number(sono),
@@ -437,14 +436,14 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         }, { setAssign: true });
       }
 
-      const isManual = await fetchIsManualFromLabourDb(sono, assignmentid);
+      const isManual = getIsManualWorkflow();
       // Default
       return doStatusChange(
         {
           workorder_id: isLunchTask ? interface_number : sono,
           laborstatus: apiStatus,
           LunchStatus: isLunchTask ? "Lunch" : null,
-          is_manual:  isLunchTask ? isManual ?? null : null,
+          is_manual:  isLunchTask ? isManual : null,
           starttime: rounded,
           stoptime: null,
           reference_id: isLunchTask ? interface_number : sono,
