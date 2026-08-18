@@ -3,26 +3,23 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Pressable,
-  SafeAreaView,
 } from 'react-native';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
-import { APPLY_COLLECT_PAYMENTS, getRoundedHHMM } from '../../utils/constants';
-import { postAdditionalChargeFields } from '../../services/PaymentService';
-import { useLoginDetailsStore } from '../../store/globalStore';
-import Strings from '../../utils/Strings';
+import { APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
 import InvoiceCardData from './InvoiceCardData';
-import PaymentMethodsCard from './PaymentMethodsCard';
 import AdditionalChargesTable from './AdditionalChargesTable';
 import BalanceChargeTable from './BalanceChargeTable';
 import TotalChargesTable from './TotalChargesTable';
+import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
+import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
+import Strings from '../../utils/Strings';
+import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
-  console.log('ApplyAndCollectPayments route.params:', route);
   const woObject = route?.params?.woObject;
   const customerName = route?.params?.customerName;
   const custNo = route?.params?.custNo;
@@ -32,13 +29,17 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
   const type = woObject?.work_order_type;
   const location = woObject?.woAdress;
 
+  const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboardAwareScroll();
+
   const [charges, setCharges] = useState([]);
   const [partsSaleAmt, setPartsSaleAmt] = useState('');
   const [laborAmt, setLaborAmt] = useState('$0.00');
   const [taxAmt, setTaxAmt] = useState('');
   const [currentAmount, setCurrentAmount] = useState('0');
   const [previousAmount, setPreviousAmount] = useState('0.00');
-  const [saving, setSaving] = useState(false);
+  const [messageModalVisible, setMessageModalVisible] = useState(false);
+  const [showMessage, setShowMessage] = useState('');
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
 
   const handleChargesLoaded = data => {
     if (data?.PartsSaleAmt != null) {
@@ -84,75 +85,19 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
     parseAmount(currentAmount)
   ).toFixed(2);
 
-  const buildCollectPaymentPayload = () => {
-    const techCode = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-
-    const extraCharges = {};
-    charges.forEach(c => {
-      const n = Number(c.id);
-      extraCharges[`ExtraCharge${n}`] =
-        n === 1 || c.label === '' ? 0 : parseFloat(c.amount) || 0;
-    });
-
-    return {
-      WoNo: interfacenumber,
-      UserId: 'root',
-      Deposit3: parseAmount(currentAmount) || 0,
-      PayMethod: '2',
-      CCExp: '',
-      CCName: '',
-      CreditCard: '',
-      CheckNo: '',
-      CCAddress: '',
-      CVV: '',
-      CCZip: '',
-      CheckDate: getRoundedHHMM(),
-      GrossAmt: 0,
-      AddCharges: 0,
-      AuthNo: '',
-      CCCity: '',
-      CCState: '',
-      ApprovalDate: '',
-      CCRefConfirmed: '',
-      CCCustNum: '',
-      PreAuthorization: false,
-      CardNo: '',
-      CCAcctType: '',
-      CCResponseResult: '',
-      CCMethodType: '',
-      CCOriginalTransID: '',
-      CCSeqNo: '',
-      PaymentSeqNo: '',
-      ACHAccountName: '',
-      ACHAccountNo: '',
-      ACHMethodType: '',
-      ACHSeqNo: '',
-      ACHTransactionID: '',
-      ACHRoutingNo: '',
-      ACHOrigTransactionID: '',
-      Unappliedamount: 0,
-      SurchargeAmt: 0,
-      ...extraCharges,
-    };
-  };
-
-  const handleCollectPayment = async () => {
-    if (saving) return;
-    setSaving(true);
-    try {
-      const payload = buildCollectPaymentPayload();
-      console.log(payload,'payloadpayloadpayloadpayloadpayload')
-      await postAdditionalChargeFields(payload);
-      navigation.goBack();
-    } finally {
-      setSaving(false);
+  const handleCollectPayment = () => {
+    if (!parseAmount(currentAmount)) {
+      setShowMessage('Please enter current amount');
+      setMessageModalVisible(true);
+      return;
     }
+    setPaymentModalVisible(true);
   };
 
   const headerRoute = { sono, customerName, custNo };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <DynamicHeader
         title={APPLY_COLLECT_PAYMENTS}
         route={headerRoute}
@@ -162,7 +107,13 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         onClose={() => navigation.goBack()}
       />
 
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        onScroll={onScrollUpdate}
+        scrollEventThrottle={16}
+        style={{}}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: keyboardPadding }}
+        showsVerticalScrollIndicator={false} automaticallyAdjustKeyboardInsets={true} keyboardShouldPersistTaps="handled">
         {/* Customer / credit summary */}
         {/* <View style={styles.customerSection}>
           <View style={styles.creditRow}>
@@ -192,6 +143,7 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
             customerName={customerName}
             custNo={custNo}
             assignmentId={assignmentId}
+            charges={charges}
           />
         </View>
 
@@ -208,10 +160,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           currentAmount={currentAmount}
           remainingAmount={remainingAmount}
           onCurrentAmountChange={setCurrentAmount}
+          onInputFocus={onInputFocus}
         />
 
-        {/* Payment Details */}
-        {/* <PaymentMethodsCard /> */}
       </ScrollView>
 
       {/* Footer */}
@@ -226,14 +177,39 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           currentAmount={currentAmount}
         />
         <DynamicButton
-          title="Collect Payment"
+          title="Go To Payment"
           Icon={CreditCardIcon}
           onPress={handleCollectPayment}
           style={styles.collectBtn}
-          loading={saving}
         />
       </View>
-    </SafeAreaView>
+
+      {messageModalVisible && (
+        <ShowMessageModal
+          handleMessageModal={() => setMessageModalVisible(false)}
+          messageModalVisible={messageModalVisible}
+          showMessage={showMessage}
+          closeModal={() => setMessageModalVisible(false)}
+          primaryResponseButton={Strings.BTNPOSITIVE}
+        />
+      )}
+
+      <PaymentProcessModal
+        visible={paymentModalVisible}
+        onClose={() => setPaymentModalVisible(false)}
+        customerName={customerName}
+        custNo={custNo}
+        sono={sono}
+        assignmentId={assignmentId}
+        interfacenumber={interfacenumber}
+        currentAmount={currentAmount}
+        charges={charges}
+        onPaymentComplete={() => {
+          setPaymentModalVisible(false);
+          navigation.pop(1);
+        }}
+      />
+    </View>
   );
 };
 

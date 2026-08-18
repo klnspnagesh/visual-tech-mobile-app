@@ -15,7 +15,6 @@ export const getAdditionalChargeFields = async (interfaceNumber) => {
     throw new Error('Failed to fetch additional charge fields');
   }
   const data = await response.json();
-  console.log('getAdditionalChargeFields response:', data);
   return data;
 };
 

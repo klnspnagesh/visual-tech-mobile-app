@@ -36,6 +36,7 @@ import {
   ACCEPT,
   TERMINAL_ASSIGNMENT_STATUSES,
   APPLY_COLLECT_PAYMENTS,
+  PAYMENT_PROCESS_SCREEN,
   EDIT_PAYMENT,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
@@ -555,6 +556,9 @@ const getTitleConfig = () => {
     case EDIT_PAYMENT:
       onPressHandler = () => {};
       break;
+    case PAYMENT_PROCESS_SCREEN:
+      onPressHandler = () => {};
+      break;
     default:
       return null;
   }
@@ -572,6 +576,15 @@ const getTitleConfig = () => {
     return {
       onPress: onPressHandler,
       labelPrefix: EDIT_PAYMENT,
+      labelSuffix: '',
+      fullWidth: true,
+    };
+  }
+
+  if (title === PAYMENT_PROCESS_SCREEN) {
+    return {
+      onPress: onPressHandler,
+      labelPrefix: 'Payment',
       labelSuffix: '',
       fullWidth: true,
     };

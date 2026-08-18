@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-native';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
+import useInputFocusScroll from '../../Hooks/useInputFocusScroll';
 
 const BalanceChargeTable = ({
   previousAmount = '0.00',
@@ -10,7 +11,9 @@ const BalanceChargeTable = ({
   onCurrentAmountChange,
   loading = false,
   readOnly = false,
+  onInputFocus,
 }) => {
+  const { containerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const parseAmount = val => parseFloat(String(val).replace(/[$,]/g, '')) || 0;
   const isExceedingRemaining = !readOnly && parseFloat(remainingAmount) < 0;
   const maxAllowedAmount = (parseFloat(remainingAmount) + parseAmount(currentAmount)).toFixed(2);
@@ -35,7 +38,7 @@ const BalanceChargeTable = ({
           </View>
         </View>
         <View style={styles.chargeRowWrap}>
-          <View style={styles.chargeRowInner}>
+          <View ref={containerRef} style={styles.chargeRowInner} onTouchStart={handleFocus}>
             <Text style={[styles.chargeLabel, styles.colDesc]}>Current Amount</Text>
             <View style={[styles.amountInputWrap, styles.colAmount, styles.amountInputOffset]}>
               <Text style={styles.dollarSign}>$</Text>
@@ -46,6 +49,7 @@ const BalanceChargeTable = ({
                   style={styles.amountInput}
                   value={currentAmount}
                   onChangeText={onCurrentAmountChange}
+                  onFocus={handleFocus}
                   placeholder="Input Value"
                   placeholderTextColor={Colors.gray3}
                   keyboardType="decimal-pad"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   Pressable,
   TextInput,
   Modal,
+  Alert,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../utils/Colors';
@@ -17,13 +18,13 @@ import CloseIcon from '../../assets/Images/CloseMain.svg';
 const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
 const DEFAULT_CARD = 'Card ****2345';
 
-const PaymentMethodsCard = () => {
+const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
   const [expanded, setExpanded] = useState(true);
   const [applyMultiple, setApplyMultiple] = useState(false);
-  const [showChange, setShowChange] = useState(false);
-  const [selectedMethod, setSelectedMethod] = useState('Credit Card');
+  const [showChange, setShowChange] = useState(true);
+  const [selectedMethod, setSelectedMethod] = useState('Cash');
   const [savedCard] = useState(DEFAULT_CARD);
-  const [paymentMethods, setPaymentMethods] = useState([{ method: '', amount: '' }]);
+  const [paymentMethods, setPaymentMethods] = useState([{ method: 'Cash', amount: '' }]);
   const [pickerIndex, setPickerIndex] = useState(null);
 
   // Card form state
@@ -34,6 +35,36 @@ const PaymentMethodsCard = () => {
   const [cvc, setCvc] = useState('');
   const [expiration, setExpiration] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
+
+  useEffect(() => {
+    if (!onPaymentDetailsChange) return;
+    onPaymentDetailsChange({
+      applyMultiple,
+      method: selectedMethod,
+      savedCard,
+      isNewCard: showCardForm,
+      setAsDefault,
+      nameOnCard,
+      cardNumber,
+      cvc,
+      expiration,
+      billingAddress,
+      paymentMethods,
+    });
+  }, [
+    onPaymentDetailsChange,
+    applyMultiple,
+    selectedMethod,
+    savedCard,
+    showCardForm,
+    setAsDefault,
+    nameOnCard,
+    cardNumber,
+    cvc,
+    expiration,
+    billingAddress,
+    paymentMethods,
+  ]);
 
   const addPaymentMethod = () =>
     setPaymentMethods(prev => [...prev, { method: '', amount: '' }]);
@@ -163,7 +194,14 @@ const PaymentMethodsCard = () => {
         <View key={option}>
           <Pressable
             style={styles.radioRow}
-            onPress={() => { setSelectedMethod(option); setShowCardForm(false); }}
+            onPress={() => {
+              if (option !== 'Cash') {
+                Alert.alert('Payment Method', 'Only Cash is allowed for this transaction.');
+                return;
+              }
+              setSelectedMethod(option);
+              setShowCardForm(false);
+            }}
           >
             <Icon
               name={selectedMethod === option ? 'radio-button-on' : 'radio-button-off'}
@@ -188,6 +226,12 @@ const PaymentMethodsCard = () => {
                 </Pressable>
               </View>
             )
+          )}
+
+          {option === 'Cash' && selectedMethod === 'Cash' && (
+            <View style={styles.noDetailsBox}>
+              <Text style={styles.noDetailsText}>No additional details needed for cash</Text>
+            </View>
           )}
         </View>
       ))}
@@ -393,6 +437,20 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: FontsValues.SMALLSEMI,
     color: Colors.black3,
+  },
+  noDetailsBox: {
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    marginLeft: 28,
+    marginBottom: 4,
+  },
+  noDetailsText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.gray6,
   },
   cardRow: {
     flexDirection: 'row',

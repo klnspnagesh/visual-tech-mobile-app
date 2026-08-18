@@ -12,10 +12,9 @@ import PartsCatalogCard from '../Parts/PartsCatalogCard';
 
 const STATIC_LINE_ITEMS = [
   { key: 'labor', label: 'Labor', count: 0, subtotal: '$ 0.00', icon: 'people-outline' },
-  { key: 'misc', label: 'Miscellaneous', count: 0, subtotal: '$ 0.00', icon: 'ellipsis-horizontal-circle-outline' },
 ];
 
-const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, customerName, custNo, assignmentId }) => {
+const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, customerName, custNo, assignmentId, charges = [] }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [checkedLines, setCheckedLines] = useState({ parts: true, labor: true, misc: true });
   const [expandedLines, setExpandedLines] = useState({});
@@ -23,11 +22,9 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
   const [partslogo, setPartslogo] = useState(require('../../assets/Images/nlogo.png'));
 
   useEffect(() => {
-    console.log('[InvoiceCardData] interfacenumber:', interfacenumber);
     if (!interfacenumber) return;
     getRegistryDataAync(interfacenumber)
       .then(data => {
-        console.log('[InvoiceCardData] registry response:', JSON.stringify(data)?.slice(0, 300));
         const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
         setParts(list);
         if (list.length > 0) setExpandedLines(prev => ({ ...prev, parts: true }));
@@ -50,9 +47,19 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
     return sum + qty * price;
   }, 0);
 
+  const miscItems = charges.filter(
+    c => c.label && c.label !== 'Total Labor' && (parseFloat(c.amount) || 0) !== 0,
+  );
+  const miscSubtotal = miscItems.reduce((sum, c) => sum + (parseFloat(c.amount) || 0), 0);
+
+  useEffect(() => {
+    if (miscItems.length > 0) setExpandedLines(prev => ({ ...prev, misc: true }));
+  }, [charges]);
+
   const LINE_ITEMS = [
     { key: 'parts', label: 'Parts', count: partsCount, subtotal: `$${partsSubtotal.toFixed(2)}`, icon: 'construct-outline' },
     ...STATIC_LINE_ITEMS,
+    { key: 'misc', label: 'Miscellaneous', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, icon: 'ellipsis-horizontal-circle-outline' },
   ];
 
   const toggleLineCheck = key =>
@@ -183,6 +190,19 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
                 ))}
               </View>
             )}
+            {item.key === 'misc' && expandedLines.misc && miscItems.length > 0 && (
+              <View style={styles.partsExpandedList}>
+                {miscItems.map(c => (
+                  <View key={c.id} style={styles.miscCard}>
+                    <View style={styles.lineIconCircle}>
+                      <Icon name="pricetag-outline" size={14} color={Colors.black3} />
+                    </View>
+                    <Text style={styles.miscItemLabel} numberOfLines={1}>{c.label}</Text>
+                    <Text style={styles.miscItemAmount}>$ {parseFloat(c.amount).toFixed(2)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
           </View>
         ))}
       </View>
@@ -299,5 +319,28 @@ const styles = StyleSheet.create({
   partsExpandedList: {
     marginTop: 2,
     marginBottom: 4,
+  },
+  miscCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginBottom: 6,
+  },
+  miscItemLabel: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  miscItemAmount: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
   },
 });
