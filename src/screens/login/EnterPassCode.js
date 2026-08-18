@@ -2,16 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   BackHandler,
   StatusBar,
   ScrollView,
   Platform,
   Pressable,
-  Alert
+  Pressable,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
-import {  SubNavigation } from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
 import {
   removeUserFromStorageAsync,
@@ -25,20 +25,15 @@ import {
   JustifyContentProps,
 } from '../../utils/Values';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
-import {  passcodeKeyPad, PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
+import { PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-import { fetchRolePermissionsAsync, getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
-import db from '../../sqlDatabase/SqliteMainDb';
-import { dropqueries } from '../../sqlDatabase/Script.json';
+import { fetchRolePermissionsAsync, getModifiedWoByDate, loginAsync } from '../../services/AuthService';
 import Colors from '../../utils/Colors';
 import { HandleModeChange } from '../../utils/OrientationChange';
 import DeviceInfo from 'react-native-device-info';
-import RNFS from 'react-native-fs';
-import ReactNativeBlobUtil from 'react-native-blob-util';
-import { clearAllTableData, clearAsyncStorageExceptMode } from '../../sqlDatabase/LocalDbComponents/ClearAllData';
 import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
-import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
+import {  getAuthToken, getPassCodePin, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
 import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
@@ -47,6 +42,8 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
 import PasscodeKeypad from './PasscodeKeypad';
+import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
+import VtLogo from '../../assets/Images/vtLogo.png';
 
 const EnterPassCode = ({ navigation }) => {
   const {
@@ -71,6 +68,29 @@ const EnterPassCode = ({ navigation }) => {
   const [storedUser, setStoredUser] = useState('');
 
   const codeLength = 4;
+
+  // ── Clock-out toast (shown here since Settings logout can navigate back to EnterPassCode) ──
+  const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
+  const setPendingClockOutFlag = useTimesheetClockInStore(state => state.setPendingClockOut);
+  const [showClockOutToast, setShowClockOutToast] = useState(false);
+  const clockOutTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!pendingClockOut) return;
+    setShowClockOutToast(true);
+    clockOutTimerRef.current = setTimeout(() => {
+      setShowClockOutToast(false);
+      setPendingClockOutFlag(false);
+    }, 30000);
+
+    return () => clearTimeout(clockOutTimerRef.current);
+  }, [pendingClockOut, setPendingClockOutFlag]);
+
+  const closeClockOutToast = () => {
+    clearTimeout(clockOutTimerRef.current);
+    setShowClockOutToast(false);
+    setPendingClockOutFlag(false);
+  };
 
   useEffect(() => {
 
@@ -331,6 +351,16 @@ const EnterPassCode = ({ navigation }) => {
           </View>
         )}
       </ScrollView>
+
+      {showClockOutToast && (
+        <View style={styles.clockOutToast} pointerEvents="box-none">
+          <Image source={VtLogo} style={styles.clockOutToastLogo} resizeMode="contain" />
+          <Text style={styles.clockOutToastText}>Clock out time has been recorded.</Text>
+          <Pressable onPress={closeClockOutToast} style={styles.clockOutToastClose}>
+            <Text style={styles.clockOutToastCloseText}>✕</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 };
@@ -396,5 +426,41 @@ const styles = StyleSheet.create({
       flexGrow: 1,
       position: 'relative',
     },
+  clockOutToast: {
+    position: 'absolute',
+    bottom: 32,
+    left: 12,
+    right: 12,
+    backgroundColor: '#333',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+  },
+  clockOutToastLogo: {
+    width: 22,
+    height: 22,
+    marginRight: 8,
+  },
+  clockOutToastText: {
+    flex: 1,
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  clockOutToastClose: {
+    paddingLeft: 6,
+  },
+  clockOutToastCloseText: {
+    color: Colors.white,
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
  

@@ -33,8 +33,6 @@ import { scale } from '../../utils/Responsive';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { VERSION } from '@env';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { clockInOut } from '../../services/StatusChangeService';
-import { setPendingClockOut } from '../../store/TimesheetClockInStore';
 
 const ResetPassword = ({ navigation }) => {
 
