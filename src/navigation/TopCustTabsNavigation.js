@@ -21,6 +21,7 @@ import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
 import { FontsFamily, FontsValues } from '../utils/Values';
+import { getRolePermission } from '../utils/rolePermissions';
 
 // --------------------------------------------------
 
@@ -39,14 +40,24 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
   const IS_LARGE_SCREEN = layout.width > 500;
 
   const params = route?.params?.params ?? route?.params;
+
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
+  const canViewInfoTab = getRolePermission('customers.details.tabs.info');
+  const canViewWorkOrdersTab = getRolePermission('customers.details.tabs.workOrders');
+  const canViewEquipmentTab = getRolePermission('customers.details.tabs.equipment');
+  const canViewLibraryTab = getRolePermission('customers.details.tabs.library');
+
+  const routes = useMemo(() => ([
+    ...(canViewInfoTab ? [{ key: 'details', title: Strings.TITLECUSTINFO }] : []),
+    ...(canViewWorkOrdersTab ? [{ key: 'settings', title: Strings.TITLECUSTSETTINGS }] : []),
+    ...(canViewEquipmentTab ? [{ key: 'equipments', title: Strings.TITLECUSTEQUIPMENTS }] : []),
+    ...(canViewLibraryTab ? [{ key: 'library', title: Strings.TITLELIBRARY }] : []),
+  ]), [canViewInfoTab, canViewWorkOrdersTab, canViewEquipmentTab, canViewLibraryTab]);
+
  // Read screen param and set initial tab index
   const getInitialIndex = () => {
-    switch (params?.screen) {
-      case 'settings': return 1;
-      case 'equipments': return 2;
-      case 'library': return 3;
-      default: return 0;
-    }
+    const requestedIndex = routes.findIndex(r => r.key === params?.screen);
+    return requestedIndex >= 0 ? requestedIndex : 0;
   };
 
   const [index, setIndex] = useState(getInitialIndex); // lazy initializer
@@ -54,12 +65,11 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
     route?.params?.custItem?.Customer?.name
   );
 
-  const routes = useMemo(() => ([
-    { key: 'details', title: Strings.TITLECUSTINFO },
-    { key: 'settings', title: Strings.TITLECUSTSETTINGS },
-    { key: 'equipments', title: Strings.TITLECUSTEQUIPMENTS },
-    { key: 'library', title: Strings.TITLELIBRARY },
-  ]), []);
+  useEffect(() => {
+    if (!canViewCustomerDetails) {
+      navigation.goBack();
+    }
+  }, [canViewCustomerDetails]);
 
   // replaces screenListeners
   useEffect(() => {
@@ -80,6 +90,10 @@ const TopCustTabsNavigation = ({ route, navigation }) => {
         return null;
     }
   };
+
+  if (!canViewCustomerDetails) {
+    return null;
+  }
 
   return (
     <View style={styles.MainView}>

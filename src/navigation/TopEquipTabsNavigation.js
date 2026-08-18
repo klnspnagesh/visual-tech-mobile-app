@@ -31,6 +31,7 @@ import ClipBoardOutlineIcon from '../assets/Images/ClipBoardOutline.svg';
 import BookShelfIcon from '../assets/Images/bookshelf.svg';
 import BookShelfOutlineIcon from '../assets/Images/BookShelfOutline.svg';
 import { scale } from '../utils/Responsive';
+import { getRolePermission } from '../utils/rolePermissions';
 
 
 // --------------------------------------------------
@@ -124,13 +125,21 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
 
   const params = route?.params?.params ?? route?.params;
 
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
+  const canViewDetailsTab = getRolePermission('equipment.details.tabs.info');
+  const canViewWorkOrdersTab = getRolePermission('equipment.details.tabs.workOrders');
+  const canViewLibraryTab = getRolePermission('equipment.details.tabs.library');
+
+  const routes = useMemo(() => ([
+    ...(canViewDetailsTab ? [{ key: 'details', title: 'Details' }] : []),
+    ...(canViewWorkOrdersTab ? [{ key: 'workOrders', title: 'Work Orders' }] : []),
+    ...(canViewLibraryTab ? [{ key: 'library', title: 'Library' }] : []),
+  ]), [canViewDetailsTab, canViewWorkOrdersTab, canViewLibraryTab]);
+
    // Read screen param and set initial tab index
   const getInitialIndex = () => {
-    switch (params?.screen) {
-      case 'library': return 2;
-      case 'workOrders': return 1;
-      default: return 0;
-    }
+    const requestedIndex = routes.findIndex(r => r.key === params?.screen);
+    return requestedIndex >= 0 ? requestedIndex : 0;
   };
 
   const [index, setIndex] = useState(getInitialIndex); // <-- pass as initializer
@@ -143,25 +152,26 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
   const [scrName, setScrName] = useState(false);
   const [libraryProp, setLibraryProp] = useState('');
 
-  const routes = useMemo(() => ([
-    { key: 'details', title: 'Details' },
-    { key: 'workOrders', title: 'Work Orders' },
-    { key: 'library', title: 'Library' },
-  ]), []);
+  useEffect(() => {
+    if (!canViewEquipmentDetails) {
+      navigation.goBack();
+    }
+  }, [canViewEquipmentDetails]);
 
   // replaces `listeners`
   useEffect(() => {
-    if (index === 0) {
+    const currentKey = routes[index]?.key;
+    if (currentKey === 'details') {
       setScrName(true);
       setLibraryProp('');
-    } else if (index === 1) {
+    } else if (currentKey === 'workOrders') {
       setScrName(false);
       setLibraryProp('');
-    } else {
+    } else if (currentKey === 'library') {
       setScrName(false);
       setLibraryProp('Library');
     }
-  }, [index]);
+  }, [index, routes]);
 
   const renderScene = ({ route }) => {
     switch (route.key) {
@@ -175,6 +185,10 @@ const TopEquipTabsNavigation = ({ route, navigation }) => {
         return null;
     }
   };
+
+  if (!canViewEquipmentDetails) {
+    return null;
+  }
 
   return (
     <View style={styles.MainView}>

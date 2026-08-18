@@ -13,6 +13,7 @@ import Colors from '../../utils/Colors';
 import { alignProps, FontsFamily } from '../../utils/Values';
 import { SubNavigation } from '../../navigation/SubNavigation';
 import PartsTableView from './PartsTableView';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
@@ -52,6 +53,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
             : RegistrySetCartCounter({ lineItemId: item.line_item_id, operation: 'DEC', isChange: true, costMethod: String(item.cost_method ?? ''), whscode: item?.WhsCode });
 
     const deleteApiCallHandler = async (item) => {
+        if (!getRolePermission('parts.cart.edit') || !getRolePermission('parts.cart.remove')) return;
         const delObj = {
             wono: route?.params?.sono,
             itemNo: item?.part_number,

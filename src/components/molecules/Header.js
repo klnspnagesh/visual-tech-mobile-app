@@ -51,6 +51,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useAuthStore, useLoginDetailsStore } from '../../store/globalStore';
 import { moderateScale, scale } from '../../utils/Responsive';
 import { useWorkOrderListStore } from '../../screens/workorder/Store/WorkOrderListStore';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const Header = ({
   IconWidth,
@@ -86,6 +87,8 @@ const Header = ({
   const getIsWriting = useSyncLoader();
   const [isFilterLoading, setIsFilterLoading] = useState(false);
   const isOfflineSyncing = useAuthStore(state => state.isOfflineSyncing)
+  const canCreateWorkOrder = getRolePermission('workOrders.list.create');
+  const canFilterWorkOrdersList = getRolePermission('workOrders.list.filters');
 
   useEffect(() => {
     if (isFocused){
@@ -112,7 +115,7 @@ const Header = ({
   useEffect(() => {
     const checkCreateEnable = async () => {
       const workorderCreateEnable = useLoginDetailsStore.getState()?.create_work_order
-      setCreateWOEnable(workorderCreateEnable);
+      setCreateWOEnable(workorderCreateEnable && canCreateWorkOrder);
     };
     checkCreateEnable();
     fetchTechAvatar();
@@ -136,7 +139,7 @@ const Header = ({
 
 
   const filterAssaignmentHandler = async () => {
-  if (isFilterLoading) return;
+  if (isFilterLoading || !canFilterWorkOrdersList) return;
 
   setIsFilterLoading(true);
 
@@ -206,7 +209,7 @@ const Header = ({
 
     return (
       <View style={styles.mainView}>
-        {subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
+        {canFilterWorkOrdersList && subscribedPackages?.hasVisualTechLabor && (woListLenth > 0 || isFilterLoading) && (
           <View>
             <Pressable
               disabled={isFilterLoading}

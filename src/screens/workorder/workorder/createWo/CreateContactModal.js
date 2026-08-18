@@ -83,7 +83,8 @@ import ContactInputField from './ContactInputField';
 import DynamicButton from '../../../../components/DynamicButton';
 import KeyboardDoneOverlay, { hideKeyboardDone, showKeyboardDone } from '../../../../components/KeyboardDoneOverlay';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
- 
+import { getRolePermission } from '../../../../utils/rolePermissions';
+
 
 const CreateContactModal = ({
   handleModalContact,
@@ -97,9 +98,16 @@ const CreateContactModal = ({
   handlenewPrimaryContact,
   setPrimaryContact,
   woNo,
+  isCustomerFlow,
 }) => {
 
   const { fontSize, iconSize } = useFontSize();
+  const canEditContactEmail = isCustomerFlow
+    ? getRolePermission('customers.details.fields.email.edit')
+    : getRolePermission('workOrders.details.fields.email_id.edit');
+  const canEditContactTelephone = isCustomerFlow
+    ? getRolePermission('customers.details.fields.telephone.edit')
+    : getRolePermission('workOrders.details.fields.telephone.edit');
   const upsertContactById = useWorkOrderListStore(state => state.upsertContactById);
   const [loading, setLoading] = useState(false);
   const [firstName, setFirstName] = useState('');
@@ -652,13 +660,18 @@ const CreateContactModal = ({
     );
 
   const handleDisabledField = fieldName => {
-    return showHideFields?.some(
+    const disabledByPreferences = showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
         editContactModal === true &&
         !item?.edit &&
         item?.view
     );
+    const disabledByRole =
+      fieldName === ORIGINALCONTACTMASTERFIELDS.CONTACTEMAIL ? !canEditContactEmail :
+      fieldName === ORIGINALCONTACTMASTERFIELDS.CONTACTPHONE ? !canEditContactTelephone :
+      false;
+    return disabledByPreferences || disabledByRole;
   };
 
   const isFirstNameFieldVisible = isFieldVisible(ORIGINALCONTACTMASTERFIELDS.CONTACTFIRSTNAME);
