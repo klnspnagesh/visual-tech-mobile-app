@@ -759,6 +759,8 @@ export const settings_modal_test_ids = {
   logout_modal_backdrop: 'logout_modal_backdrop',
   logout_modal_cancel_button: 'logout_modal_cancel_button',
   logout_modal_confirm_button: 'logout_modal_confirm_button',
+  logout_modal_logout_button: 'logout_modal_logout_button',
+  logout_modal_clockout_button: 'logout_modal_clockout_button',
   app_update_modal_backdrop: 'app_update_modal_backdrop',
   app_update_modal_close: 'app_update_modal_close_icon',
   email_instructions_backdrop: 'email_instructions_backdrop',
