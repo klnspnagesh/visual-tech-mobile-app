@@ -1,5 +1,5 @@
 import React, { use } from 'react';
-import { StyleSheet, View, Pressable } from 'react-native';
+import { StyleSheet, View, Pressable, ActivityIndicator } from 'react-native';
 import SendIcon from '../../../../assets/Images/send.svg';
 import CollectIcon from '../../../../assets/Images/InvoiceFilled.svg';
 import RenderStepNameView from './RenderStepNameView';
@@ -8,8 +8,10 @@ import RenderNoteIconButton from './RenderNoteIconButton';
 import CheckMarakIconComponent from './CheckMarakIconComponent';
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore';
 import AddWarrantyIcon from '../../../../assets/Images/Shieldadd.svg';
+import WarrantyClaimedIcon from '../../../../assets/Images/ShieldCheckBlack.svg';
 import { ContentTypes } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import Colors from '../../../../utils/Colors';
 
 const StepNameIconsHeader = ({
   item,
@@ -22,6 +24,8 @@ const StepNameIconsHeader = ({
   onSendRequest,
   onCollectPayment,
   onAddWarranty,
+  hasWarrantyClaim,
+  isWarrantyClaimLoading,
 }) => {
   const statusData = useLabourStore((state) => state.statusData);
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
@@ -41,24 +45,27 @@ const StepNameIconsHeader = ({
       <View style={[styles.stepRightSideIcons, (isCollectPayment || isAddWarranty) && styles.stepRightSideIconsWide]}>
         {isCollectPayment && statusData?.complete_status !== 1 && (
           <>
-            {/* <Pressable onPress={onSendRequest} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="send-payment-request" style={styles.paymentIcon}>
-              <SendIcon width={24} height={24} />
-            </Pressable> */}
             <Pressable onPress={onCollectPayment} hitSlop={styles.hitSlop} accessible={true} accessibilityLabel="collect-payment" style={styles.paymentIcon}>
               <CollectIcon width={24} height={24} />
             </Pressable>
           </>
         )}
         {isAddWarranty && (
-          <Pressable
-            onPress={onAddWarranty}
-            testID={workflows_test_ids.workflow_add_warranty}
-            accessible={true}
-            accessibilityLabel="Add Warranty"
-            style={styles.paymentIcon}
-          >
-            <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
-          </Pressable>
+          isWarrantyClaimLoading ? (
+            <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
+          ) : hasWarrantyClaim ? (
+            <WarrantyClaimedIcon width={24} height={24} style={{ marginTop: 4 }} />
+          ) : (
+            <Pressable
+              onPress={onAddWarranty}
+              testID={workflows_test_ids.workflow_add_warranty}
+              accessible={true}
+              accessibilityLabel="Add Warranty"
+              style={styles.paymentIcon}
+            >
+              <AddWarrantyIcon width={24} height={24} style={{ marginTop: 4 }} />
+            </Pressable>
+          )
         )}
         {(item?.type !== 'Complete Form' && statusData?.complete_status !== 1) &&
           <>
