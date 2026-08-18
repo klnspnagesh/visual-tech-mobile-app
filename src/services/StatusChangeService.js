@@ -1,3 +1,4 @@
+import moment from "moment";
 import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
@@ -102,6 +103,22 @@ export const getLoggedInStatusForClockIn = async (techId) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const isCurrentTimeWithinSchedule = (schedule) => {
+  if (!schedule?.autoClockInEnabled) return false;
+
+  const dayName = moment().format('dddd').toLowerCase();
+  const dayShifts = schedule?.[dayName];
+  if (!Array.isArray(dayShifts) || dayShifts.length === 0) return false;
+
+  const now = moment();
+  return dayShifts.some(shift => {
+    if (!shift?.startTime || !shift?.stopTime) return false;
+    const start = moment(shift.startTime, 'HH:mm');
+    const stop = moment(shift.stopTime, 'HH:mm');
+    return now.isBetween(start, stop, undefined, '[]');
+  });
 };
 
 export const createActivityLine = async (workOrderId, status, workOrderWorkflowId) => {
