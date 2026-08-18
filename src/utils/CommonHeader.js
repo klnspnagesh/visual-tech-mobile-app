@@ -12,6 +12,7 @@ import {useFontSize} from '../components/FontSizeContext';
 import Colors from './Colors';
 import SaveIcon from '../../src/assets/Images/save.svg';
 import Shareicon from '../../src/assets/Images/share.svg';
+import {utils_shared_test_ids} from './AutomationTestId';
 
 const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handleShare}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -21,7 +22,11 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handle
   return (
     <View style={styles.container}>
       <View style={styles.backButtonView}>
-        <Pressable onPress={onBackPress}>
+        <Pressable
+          testID={utils_shared_test_ids.common_header_back}
+          accessible={true}
+          accessibilityLabel={utils_shared_test_ids.common_header_back}
+          onPress={onBackPress}>
           <Image source={BACK_ICON} style={styles.backbutton(iconSize)} />
         </Pressable>
       </View>
@@ -30,7 +35,11 @@ const CommonHeader = ({title, onBackPress, loading, action, handlePdfSave,handle
       </View>
       <View style={styles.saveButton}>
   {!loading ? (
-    <Pressable onPress={isViewMode ? handleShare : handlePdfSave}>
+    <Pressable
+      testID={utils_shared_test_ids.common_header_action}
+      accessible={true}
+      accessibilityLabel={utils_shared_test_ids.common_header_action}
+      onPress={isViewMode ? handleShare : handlePdfSave}>
       {isViewMode ? (
         <Shareicon width={iconSizeValue} height={iconSizeValue} />
       ) : (

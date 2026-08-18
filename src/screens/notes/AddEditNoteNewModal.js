@@ -774,6 +774,9 @@ const AddEditNoteNewModal = React.memo(({
                 <View style={styles.dropdownWrapper}>
                   
                   <Pressable
+                    testID={notes_test_ids.note_type_dropdown_trigger}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.note_type_dropdown_trigger}
                     style={styles.dropdownTrigger}
                     disabled={isEdited && (Boolean(item?.type) || Boolean(existedNoteType))}
                     onPress={() => setDropdownOpen(prev => !prev)}>
@@ -798,6 +801,9 @@ const AddEditNoteNewModal = React.memo(({
                       keyboardShouldPersistTaps="handled"
                       renderItem={({item: option, index}) => (
                         <Pressable
+                          testID={notes_test_ids.note_type_dropdown_item(option?.id ?? option ?? index)}
+                          accessible={true}
+                          accessibilityLabel={notes_test_ids.note_type_dropdown_item(option?.id ?? option ?? index)}
                           style={[
                             styles.dropdownItem,
                             index === noteTypeList.length - 1 && {
@@ -827,6 +833,9 @@ const AddEditNoteNewModal = React.memo(({
                   return (
                     <Pressable
                       key={key}
+                      testID={notes_test_ids.note_stamp_toggle(key)}
+                      accessible={true}
+                      accessibilityLabel={notes_test_ids.note_stamp_toggle(key)}
                       onPress={() => toggleStamp(key)}
                       style={[
                         styles.stampToggleButton,
@@ -890,6 +899,7 @@ const AddEditNoteNewModal = React.memo(({
                 disabled={aiLoading || noteLoading}
               />
               <DynamicButton
+                testID={notes_test_ids.note_save_button}
                 title={Strings.SAVE}
                 Icon={SaveIcon}
                 btnSizeValue={iconSizeValue}

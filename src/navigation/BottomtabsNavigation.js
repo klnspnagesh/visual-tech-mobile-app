@@ -39,6 +39,7 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
+import {getRolePermission} from '../utils/rolePermissions';
 import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
@@ -104,6 +105,11 @@ const handleBIcon = (focused, tabName) => {
 const BottomtabsNavigation = ({navigation, _route}) => {
 
   const {isCommunicationTabEnable} = UseAppContext();
+  const canViewFileRoom = getRolePermission('fileRoom.view');
+  const canViewCommunication = getRolePermission('communication.view');
+  // workOrders.view is a module-wide master switch, sibling to list/details -
+  // both must be true for any WO surface to be reachable.
+  const canViewWorkOrdersList = getRolePermission('workOrders.view') && getRolePermission('workOrders.list.view');
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -309,6 +315,7 @@ if (!beforeLockTime) {
   useEffect(() => {
     const setupSocket = async () => {
       const token = await getUserFromStorageAsync(BottomTabValues.DeviceId);
+      console.log(token,'akljsdklgjksdlgjsag')
       if (token) {
         initializeSocket(token);
       }
@@ -331,15 +338,14 @@ if (!beforeLockTime) {
         freezeOnBlur:true,
         lazy:true
       }}>
-      <Tab.Screen
+     {canViewWorkOrdersList && (  <Tab.Screen
         name={Strings.WORKORDERS}
         component={Workorder}
         options={{
           tabBarIcon: ({focused}) => handleBIcon(focused, WORK_ORDER),
         }}
-      />
-        {isCommunicationTabEnable  && (
-          <Tab.Screen
+      />)}
+          {isCommunicationTabEnable && canViewCommunication && ( <Tab.Screen
             name={Strings.COMMUNICATION}
             component={Communication}
             options={{
@@ -348,6 +354,7 @@ if (!beforeLockTime) {
             }}
           />
         )}
+          {canViewFileRoom && (
         <Tab.Screen
           name={Strings.MEDIACENTER}
           component={Mediacenter}
@@ -355,6 +362,7 @@ if (!beforeLockTime) {
             tabBarIcon: ({focused}) => handleBIcon(focused, MEDIA_FILE),
           }}
         />
+          )}
           
       </Tab.Navigator>
       {showClockInToast && (

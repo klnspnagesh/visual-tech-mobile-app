@@ -23,6 +23,7 @@ import { getSponsorCountry } from '../../../../../services/LocalStorage';
 import { UseAppContext } from '../../../../AppContextLogin/LoginAppContext';
 import { moderateScale, scale } from '../../../../../utils/Responsive';
 import Workorderstyles from '../../WorkorderStyles';
+import { work_order_test_ids } from '../../../../../utils/AutomationTestId';
 
 const ContactCard = ({
   item,
@@ -165,8 +166,13 @@ const handlePhoneIcon = async () => {
 
   return format(finalName);
 };
+  const contactKey = item?.contact_id ?? item?.id;
+
   return (
     <Pressable
+      testID={work_order_test_ids.contact_card_item(contactKey)}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.contact_card_item(contactKey)}
       onPress={handleEdit}
       onLongPress={handleDelete}
       style={styles.iconView}>
@@ -177,7 +183,11 @@ const handlePhoneIcon = async () => {
 
           {/* LEFT: Avatar + Name */}
           <View style={styles.leftSection}>
-            <Pressable onPress={handleContactEdit}>
+            <Pressable
+              testID={work_order_test_ids.contact_card_avatar(contactKey)}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.contact_card_avatar(contactKey)}
+              onPress={handleContactEdit}>
               {item?.picture && item?.picture !== 'null' ? (
                 <Image
                   source={{ uri: processedPicture }}
@@ -207,11 +217,21 @@ const handlePhoneIcon = async () => {
             {!subscribedPackages?.hasCommunications && (
               <View style={styles.contactIconsView}>
                 {Boolean(item?.telephone?.length) && (
-                  <Pressable onPress={handlePhoneIcon} style={{padding:scale(4)}}>
+                  <Pressable
+                    testID={work_order_test_ids.contact_card_phone(contactKey)}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.contact_card_phone(contactKey)}
+                    onPress={handlePhoneIcon}
+                    style={{padding:scale(4)}}>
                     <PhoneIcon width={iconSizeValue} height={iconSizeValue} />
                   </Pressable>
                 )}
-                <Pressable onPress={handleChatIcon} style={{padding:scale(4)}}>
+                <Pressable
+                  testID={work_order_test_ids.contact_card_chat(contactKey)}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.contact_card_chat(contactKey)}
+                  onPress={handleChatIcon}
+                  style={{padding:scale(4)}}>
                   <ChatIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
               </View>

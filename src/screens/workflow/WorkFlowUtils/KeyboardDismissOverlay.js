@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Keyboard, Animated, StyleSheet, Pressable, Platform } from 'react-native';
+import { workflows_test_ids } from '../../../utils/AutomationTestId';
 
 const KeyboardDismissOverlay = () => {
   const visible = useRef(new Animated.Value(0)).current;
@@ -42,6 +43,9 @@ const KeyboardDismissOverlay = () => {
       style={[styles.overlay, { opacity: visible }]}
     >
       <Pressable
+        testID={workflows_test_ids.workflow_keyboard_dismiss_overlay}
+        accessible={true}
+        accessibilityLabel={workflows_test_ids.workflow_keyboard_dismiss_overlay}
         style={styles.pressable}
         onPress={() => Keyboard.dismiss()}
       />

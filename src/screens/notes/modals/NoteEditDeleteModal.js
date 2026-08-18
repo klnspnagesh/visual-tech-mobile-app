@@ -12,6 +12,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import {IconSizes, increaseIconSize} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { notes_test_ids } from '../../../utils/AutomationTestId';
 
 const NoteEditDeleteModal = ({
   visible,
@@ -49,6 +50,9 @@ const NoteEditDeleteModal = ({
     <View>
       <Modal visible={visible} animationType="fade" transparent supportedOrientations={['portrait', 'landscape']}>
         <Pressable
+          testID={notes_test_ids.note_edit_delete_backdrop}
+          accessible={true}
+          accessibilityLabel={notes_test_ids.note_edit_delete_backdrop}
           activeOpacity={1}
           style={styles.modalContainer5}
           onPress={onClose}>
@@ -64,7 +68,11 @@ const NoteEditDeleteModal = ({
               },
             ]}>
             {userID === item?.owner && (
-              <Pressable hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
+              <Pressable
+                testID={notes_test_ids.note_edit_delete_edit}
+                accessible={true}
+                accessibilityLabel={notes_test_ids.note_edit_delete_edit}
+                hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}
                 onPress={() => {
                   const {date_created, ...newItem} = item;
                   SubNavigation({
@@ -92,7 +100,11 @@ const NoteEditDeleteModal = ({
               </Pressable>
             )}
             {userID === item?.owner && (
-              <Pressable onPress={() => setNoteDeleteModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+              <Pressable
+                testID={notes_test_ids.note_edit_delete_delete}
+                accessible={true}
+                accessibilityLabel={notes_test_ids.note_edit_delete_delete}
+                onPress={() => setNoteDeleteModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                 <View style={WoDetailsStyles.iconandText}>
                   <Icon
                     name="trash"
@@ -105,7 +117,11 @@ const NoteEditDeleteModal = ({
               </Pressable>
             )}
 
-            <Pressable onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+            <Pressable
+              testID={notes_test_ids.note_edit_delete_history}
+              accessible={true}
+              accessibilityLabel={notes_test_ids.note_edit_delete_history}
+              onPress={() => setNoteshistoryModal(true)} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
               <View style={WoDetailsStyles.iconandText3}>
                 <Icon
                   name="book"

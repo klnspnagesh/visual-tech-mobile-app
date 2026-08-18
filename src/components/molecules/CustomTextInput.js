@@ -73,6 +73,7 @@ const CustomTextInput = ({
 }) => {
   const {iconSize} = useFontSize();
   const finalIconSize = increaseIconSize(IconSizes.LARGE, iconSize);
+  const pwdIconTestID = testID ? `${testID}_pwd_toggle` : undefined;
 
   return (
     <View style={style}>
@@ -109,12 +110,15 @@ const CustomTextInput = ({
       </View>
       {pwdIcon && (
         <Icon
+          testID={pwdIconTestID}
+          accessible={true}
+          accessibilityLabel={pwdIconTestID}
           name={pwdIcon}
           size={increaseIconSize(pwdSize, iconSize)}
           style={styles.iconStyle(placeholder)}
           color={pwdIconColor}
           onPress={handlePwdSecure}
-            
+
         />
       )}
     </View>

@@ -42,6 +42,7 @@ import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -426,6 +427,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
   }, []);
 
   const handleScanDataFun = React.useCallback(() => {
+    if (!getRolePermission('equipment.list.upload')) return;
     setEquipAttachModal(!equipAttachModal);
   }, [equipAttachModal]);
 

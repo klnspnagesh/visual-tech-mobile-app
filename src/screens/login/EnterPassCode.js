@@ -27,7 +27,7 @@ import {
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import {  passcodeKeyPad, PREFERENCES, Varaitions, WINDOWWIDTH } from '../../utils/constants';
 import Strings from '../../utils/Strings';
-import { getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
+import { fetchRolePermissionsAsync, getModifiedWoByDate, getSpecificUserDetails, loginAsync } from '../../services/AuthService';
 import db from '../../sqlDatabase/SqliteMainDb';
 import { dropqueries } from '../../sqlDatabase/Script.json';
 import Colors from '../../utils/Colors';
@@ -40,7 +40,7 @@ import { reusable_component_test_ids } from '../../utils/AutomationTestId';
 import insertOrReplaceBulkObjects from '../../sqlDatabase/DownloadWoData';
 import { clearLicenseCache, getAuthToken, getPassCodePin, removeAllLicenseKeys, removePassCodePin, useFeatureFlags } from './pinStore';
 import { getAllTagMaintanceData } from '../equipment/components/EquipDropDownAPI';
-import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore } from '../../store/globalStore';
+import { setPrefrences, setToken, useGlobalSessionStore, useLoginDetailsStore, setRolePermissions } from '../../store/globalStore';
 import { getDynamicPreferences } from '../../sqlDatabase/LocalDbComponents/DbDynamicPreferences';
 import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
@@ -146,6 +146,16 @@ const EnterPassCode = ({ navigation }) => {
       console.error(error);
     }
   };
+
+  const setZustandRolePermissions = async () => {
+    try {
+      const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+      const rolePerms = await fetchRolePermissionsAsync(userId);
+      setRolePermissions(rolePerms);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   // ---- Event-driven submission when 4 digits entered ----
   const submitIfComplete = async (next) => {
 
@@ -162,6 +172,7 @@ const EnterPassCode = ({ navigation }) => {
             refreshTokenFunction();
             await removeUserFromStorageAsync(Strings.FORMATTEDLOGINDATE);
             setZustandPreferences();
+            setZustandRolePermissions();
             getbackgroundDBdata();
             verifyPasscode()
             if (storedAuthToken && !isComPDFInitialized()) {

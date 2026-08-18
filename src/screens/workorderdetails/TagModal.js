@@ -28,6 +28,7 @@ import Strings from '../../utils/Strings';
 import {useFontSize} from '../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Keyboard } from 'react-native';
+import { work_order_test_ids } from '../../utils/AutomationTestId';
 
 const CancelIcon = require('../../assets/Images/AddMain.png');
 const SaveIcon = require('../../assets/Images/save.png');
@@ -64,6 +65,9 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
              >
               <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <Pressable
+          testID={work_order_test_ids.work_order_tag_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_tag_modal_backdrop}
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -75,6 +79,9 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   </View>
 
                   <Pressable onPress={closeModalAndNavigateBack}
+                    testID={work_order_test_ids.work_order_tag_modal_close}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_tag_modal_close}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Image
                       source={require('../../assets/Images/Overlay_Close.png')}
@@ -101,6 +108,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                 <View style={styles.footerView}>
                   <View>
                     <CustomButton
+                      testID={work_order_test_ids.work_order_tag_modal_cancel}
                       btnStyle={styles.customBtn}
                       IconUrl={CancelIcon}
                       text={Strings.CANCEL}
@@ -111,6 +119,7 @@ const TagModal = ({ColorModalVisible, handlecolorModal}) => {
                   </View>
                   <View>
                     <CustomButton
+                      testID={work_order_test_ids.work_order_tag_modal_save}
                       btnStyle={styles.customBtn}
                       IconUrl={SaveIcon}
                       text={Strings.SAVE}

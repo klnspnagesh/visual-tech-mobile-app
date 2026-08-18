@@ -27,6 +27,7 @@ import { Avatar } from 'react-native-paper';
 import { WoDetailsStyles } from '../workorderdetails/WoDetailsStyles';
 import DynamicButton from '../../components/DynamicButton';
 import { scale } from '../../utils/Responsive';
+import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const TechnicianModal = ({...props}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -61,6 +62,9 @@ const modalWidth =
 
       {/* overlay */}
       <Pressable
+        testID={technicians_test_ids.technician_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={technicians_test_ids.technician_modal_backdrop}
         onPress={props.props}
         style={styles.mainView}>
 
@@ -86,7 +90,12 @@ const modalWidth =
                   text={props.technicianName}
                 />
               </View>
-              <Pressable onPress={props.props} style={WoDetailsStyles.touchWrapper}>
+              <Pressable
+                testID={technicians_test_ids.technician_modal_close}
+                accessible={true}
+                accessibilityLabel={technicians_test_ids.technician_modal_close}
+                onPress={props.props}
+                style={WoDetailsStyles.touchWrapper}>
                 <CloseIcon
                   width={iconSizeValue}
                   height={iconSizeValue}
@@ -99,6 +108,7 @@ const modalWidth =
             {/* Buttons */}
             <View style={styles.buttonsRow}>
               <DynamicButton
+                  testID={technicians_test_ids.technician_modal_call_button}
                   title={'Call'}
                   Icon={PhoneIcon}
                   btnSizeValue={iconSizeValue}
@@ -108,6 +118,7 @@ const modalWidth =
                 />
               {props.techItem.length === 1 ? null : (
                 <DynamicButton
+                  testID={technicians_test_ids.technician_modal_remove_button}
                   title={'Remove From Wo'}
                   Icon={LogOutIcon}
                   btnSizeValue={iconSizeValue}

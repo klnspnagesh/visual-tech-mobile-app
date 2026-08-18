@@ -50,6 +50,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentLibrary = ({ route, navigation }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -546,7 +547,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const ManualsFooter = useMemo(() => (
     <View>
       <View style={[EquipmentLibraryStyles.mainIconTxt, { justifyContent: 'space-between' }]}>
-        <Pressable onPress={() => setManualsExpanded(prev => !prev)}>
+        <Pressable
+          testID={equipment_test_ids.equipment_library_manuals_toggle}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_library_manuals_toggle}
+          onPress={() => setManualsExpanded(prev => !prev)}>
           <View style={EquipmentLibraryStyles.iconTxt}>
             <AnchorIcon width={25} height={25} />
             <Text style={EquipmentLibraryStyles.typeText(fontSize)}>
@@ -555,6 +560,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
           </View>
         </Pressable>
         <Pressable
+          testID={equipment_test_ids.equipment_library_ai_manuals_retry}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_library_ai_manuals_retry}
           onPress={loadAiManuals}
           style={[styles.retryButton, { opacity: manualsLoading ? 0.5 : 1 }]}
           disabled={manualsLoading || manualPressed}
@@ -574,6 +582,9 @@ const EquipmentLibrary = ({ route, navigation }) => {
                 {equipmentManuals?.manuals?.map((item, index) => (
                   <Pressable
                     key={index}
+                    testID={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_library_manual_item(item?.manual_id ?? index)}
                     onPress={() => openManuals(item)}
                     style={({ pressed }) => ({
                       alignItems: 'center',

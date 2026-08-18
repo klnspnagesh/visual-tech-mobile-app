@@ -44,6 +44,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import KeyboardDoneOverlay from '../../components/KeyboardDoneOverlay';
 import { shallow, useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const ITEM_HEIGHT = 100;
 const HEADER_HEIGHT = 40;
@@ -240,7 +241,11 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
           />
         </View>
         {isReadOnly && (
-          <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+          <Pressable
+            testID={workflows_test_ids.workflow_section_readonly_overlay(item.id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_section_readonly_overlay(item.id)}
+            style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
         )}
       </>
     );

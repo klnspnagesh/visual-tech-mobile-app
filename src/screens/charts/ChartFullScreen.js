@@ -45,6 +45,7 @@ import ChartWoRangeSelector from './chartModals/ChartWoRangeSelector';
 import {generateChartPdf} from './generateChartPdf';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import {PDFCOMVIEW} from '../../utils/constants';
+import {charts_test_ids} from '../../utils/AutomationTestId';
 
 const TOGGLE_ITEMS = [
   {type: CHART_LINE, SvgIcon: LineUpIcon},
@@ -317,7 +318,11 @@ const ChartFullScreen = ({route, navigation}) => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
-        <Pressable onPress={handleGoBack} style={styles.backBtn}>
+        <Pressable
+          testID={charts_test_ids.chart_fullscreen_back}
+          accessible={true}
+          accessibilityLabel={charts_test_ids.chart_fullscreen_back}
+          onPress={handleGoBack} style={styles.backBtn}>
        
              <ArrowIcon width={avatariconSizeValue} height={avatariconSizeValue} />
         </Pressable>
@@ -328,6 +333,9 @@ const ChartFullScreen = ({route, navigation}) => {
             {TOGGLE_ITEMS.map(({type, SvgIcon}) => (
               <Pressable
                 key={type}
+                testID={charts_test_ids.chart_fullscreen_type_toggle(type)}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_fullscreen_type_toggle(type)}
                 onPress={() => setChartType(type)}
                 style={[
                   styles.toggleBtn,
@@ -345,11 +353,19 @@ const ChartFullScreen = ({route, navigation}) => {
 
       {historyData.length > 0 && (
         <View style={styles.subHeaderRow}>
-          <Pressable onPress={handleViewInComPdf} style={styles.viewPdfBtn} disabled={generating}>
+          <Pressable
+            testID={charts_test_ids.chart_fullscreen_view_pdf}
+            accessible={true}
+            accessibilityLabel={charts_test_ids.chart_fullscreen_view_pdf}
+            onPress={handleViewInComPdf} style={styles.viewPdfBtn} disabled={generating}>
             <MaterialIcons name="picture-as-pdf" size={16} color={Colors.white} />
             <Text style={styles.viewPdfBtnText(fontSize)}>View PDF</Text>
           </Pressable>
-          <Pressable onPress={handleExportPdf} style={styles.viewPdfBtn} disabled={generating}>
+          <Pressable
+            testID={charts_test_ids.chart_fullscreen_share}
+            accessible={true}
+            accessibilityLabel={charts_test_ids.chart_fullscreen_share}
+            onPress={handleExportPdf} style={styles.viewPdfBtn} disabled={generating}>
             <MaterialIcons name="share" size={16} color={Colors.white} />
             <Text style={styles.viewPdfBtnText(fontSize)}>Share</Text>
           </Pressable>

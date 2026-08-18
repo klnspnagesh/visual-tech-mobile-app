@@ -15,6 +15,7 @@ import {searchNotesFilter} from '../../../utils/SearchUtils';
 import {useFontSize} from '../../../components/FontSizeContext';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { notes_test_ids } from '../../../utils/AutomationTestId';
 
 const NotesSearchModal = ({
   handleNotesHistoryModal,
@@ -65,7 +66,11 @@ const NotesSearchModal = ({
                     txtStyle={styles.headertext(fontSize)}
                     text={Strings.NOTEHISEARCH}
                   />
-                  <Pressable onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
+                  <Pressable
+                    testID={notes_test_ids.notes_search_modal_close}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.notes_search_modal_close}
+                    onPress={()=>{Keyboard.dismiss();handleNotesHistoryModal()}}>
                     <Image
                       source={require(CloseImg)}
                       style={styles.img2(iconSize)}

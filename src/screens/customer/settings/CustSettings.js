@@ -33,6 +33,7 @@ import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrder
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { checkRecordExists, getTechDataApi, ProcessTechDataApi, processWoAttachmentApi, searchWorkordersBasedCustomerApi } from '../../../services/WorkOrderService';
 import useIsConnected from '../../../components/atoms/useIsConnected';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
 
 const CustSettings = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -337,6 +338,9 @@ const CustSettings = ({route, navigation}) => {
           renderItem={({item}) => (
             <View style={Workorderstyles.listPageMainView}>
               <TouchableHighlight
+                testID={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_settings_wo_card(item?.work_order_id)}
                 activeOpacity={0.6}
                 underlayColor={Colors.tochableColor}
                 // disabled={true}

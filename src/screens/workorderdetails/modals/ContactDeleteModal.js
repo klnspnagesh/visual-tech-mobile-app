@@ -20,6 +20,7 @@ import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
+import { reusable_component_test_ids } from '../../../utils/AutomationTestId';
 
 const ContactDeleteModal = ({
     isDeleteModal,
@@ -48,6 +49,9 @@ const ContactDeleteModal = ({
             visible={isDeleteModal}
         >
             <Pressable
+                testID={reusable_component_test_ids.contact_delete_modal_backdrop}
+                accessible={true}
+                accessibilityLabel={reusable_component_test_ids.contact_delete_modal_backdrop}
                 onPress={closeModal}
                 style={WorkFlowModalStyles.modalfirst}
             >
@@ -67,6 +71,9 @@ const ContactDeleteModal = ({
                                 <View style={WorkFlowModalStyles.buttons}>
 
                                     <DynamicButton
+                                        testID={reusable_component_test_ids.contact_delete_modal_cancel}
+                                        accessible={true}
+                                        accessibilityLabel={reusable_component_test_ids.contact_delete_modal_cancel}
                                         title={Strings.CANCEL}
                                         Icon={CloseMainIcon}
                                         btnSizeValue={iconSizeValue}
@@ -75,6 +82,9 @@ const ContactDeleteModal = ({
                                     />
 
                                      <DynamicButton
+                                        testID={reusable_component_test_ids.contact_delete_modal_delete}
+                                        accessible={true}
+                                        accessibilityLabel={reusable_component_test_ids.contact_delete_modal_delete}
                                         title={"Delete"}
                                         Icon={DeleteIcon}
                                         btnSizeValue={iconSizeValue}

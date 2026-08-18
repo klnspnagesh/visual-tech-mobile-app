@@ -16,7 +16,7 @@ const formatAttachmentDate = (dateStr) => {
   return `${month} ${day} ${h}:${mins} ${ampm}`;
 };
 
-export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag }) => {
+export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logTag, testID }) => {
   const fileType = getFileCategory(item?.file_type);
   if (!fileType) return null;
 
@@ -25,7 +25,12 @@ export const AttachmentListItem = ({ item, thumbSize, onPress, onLongPress, logT
 
   return (
     <>
-      <Pressable onPress={onPress} onLongPress={onLongPress} style={styles.listRow}>
+      <Pressable
+        testID={testID}
+        accessibilityLabel={testID}
+        onPress={onPress}
+        onLongPress={onLongPress}
+        style={styles.listRow}>
           <Image
             source={imageSource}
             resizeMode={isSignature ? 'contain' : 'cover'}
@@ -54,6 +59,7 @@ export const AttachmentGridThumb = ({
   wrapperStyle,
   logTag,
   delayLongPress,
+  testID,
 }) => {
   const fileType = getFileCategory(item?.file_type);
   if (!fileType) return null;
@@ -63,6 +69,8 @@ export const AttachmentGridThumb = ({
 
   return (
     <Pressable
+      testID={testID}
+      accessibilityLabel={testID}
       onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={delayLongPress}

@@ -23,6 +23,7 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {ADDTECHNICIAN} from '../../../utils/constants';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
   const {fontSize} = useFontSize();
@@ -64,6 +65,9 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
         propagateSwipe={true}
         visible={handleModal}>
         <Pressable
+          testID={work_order_test_ids.work_order_com_type_backdrop}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_com_type_backdrop}
           onPress={handleComModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -74,6 +78,9 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                     {Strings.SELECTCOMMETHOD}
                   </Text>
                   <Pressable onPress={handleComModal}
+                    testID={work_order_test_ids.work_order_com_type_close}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_com_type_close}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                     <Image
                       source={require('../../../assets/Images/Overlay_Close.png')}
@@ -84,6 +91,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
+                      testID={work_order_test_ids.work_order_com_type_call}
                       btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CALL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
@@ -92,6 +100,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
+                      testID={work_order_test_ids.work_order_com_type_chat}
                       btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.CHAT}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}
@@ -100,6 +109,7 @@ const SelectComTypeModal = ({handleModal, navigation, handleComModal}) => {
                       iconStyle={styles.iconViewStyle}
                     />
                     <CustomButton
+                      testID={work_order_test_ids.work_order_com_type_email}
                       btnStyle={WorkFlowModalStyles.customButtonCommunication}
                       text={Strings.EMAILS}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}

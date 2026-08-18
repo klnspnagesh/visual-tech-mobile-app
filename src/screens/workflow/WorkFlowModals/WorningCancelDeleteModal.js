@@ -18,7 +18,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton.jsx';
-import { workflows_test_ids } from '../../../utils/AutomationTestId.js';
+import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId.js';
 import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles.js';
 import Strings from '../../../utils/Strings.js';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
@@ -40,6 +40,9 @@ const WorningCancelDeleteModal = ({
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_cancel_delete_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_cancel_delete_backdrop}
           style={WorningCancelDeleteModalStyles.mainView}
           onPress={onClose}>
           <View>
@@ -54,7 +57,11 @@ const WorningCancelDeleteModal = ({
                       text={'Warning!!!'}
                     />
 
-                    <Pressable onPress={onClose}>
+                    <Pressable
+                      testID={workflow_modal_test_ids.workflow_cancel_delete_close}
+                      accessible={true}
+                      accessibilityLabel={workflow_modal_test_ids.workflow_cancel_delete_close}
+                      onPress={onClose}>
                       <CloseIcon width={24} height={24} />
                     </Pressable>
                   </View>

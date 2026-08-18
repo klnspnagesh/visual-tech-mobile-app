@@ -34,6 +34,7 @@ import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../..
 import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
   const {fontSize, iconSize} = useFontSize();
@@ -100,6 +101,9 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
         propagateSwipe={true}
         visible={isOpen}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_required_steps_all_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_backdrop}
           style={CustomerModalStyles.mainView}
           onPress={() => onClose(assignmentId)}>
           <View>
@@ -121,7 +125,11 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                         </Text>
                       </View>
                       <View>
-                        <Pressable onPress={() => onClose(assignmentId)}>
+                        <Pressable
+                          testID={workflow_modal_test_ids.workflow_required_steps_all_close}
+                          accessible={true}
+                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_close}
+                          onPress={() => onClose(assignmentId)}>
                           <CloseIcon
                             width={iconSizeValue}
                             height={iconSizeValue}
@@ -161,6 +169,9 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                     <View style={styles.concelModal}>
                       {incompleteWorkflowNames && incompleteWorkflowNames.length > 0 && (
                         <Pressable
+                          testID={workflow_modal_test_ids.workflow_required_steps_all_view}
+                          accessible={true}
+                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_view}
                           style={styles.viewWorkflowsButtonFlex}
                           onPress={() => {
                             viewRemaingOpenStepsFun(false, 0, wflows);
@@ -173,7 +184,16 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                           </View>
                         </Pressable>
                       )}
-                      <Pressable style={styles.cancelButtonFlex} onPress={() => onClose(assignmentId)}>
+                    </View>
+                  </View>
+
+                  <View>
+                    <View style={styles.concelModal}>
+                      <Pressable style={styles.cancelButtonFlex}
+                        testID={workflow_modal_test_ids.workflow_required_steps_all_cancel}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_cancel}
+                        onPress={() => onClose(assignmentId)}>
                         <View style={styles.cancelModalSub}>
                           <Text style={styles.cancelTxt(fontSize)}>Cancel</Text>
                           <Icon
@@ -186,6 +206,9 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
                       </Pressable>
                       {requiredCount === 0 && (
                         <Pressable
+                          testID={workflow_modal_test_ids.workflow_required_steps_all_confirm}
+                          accessible={true}
+                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_all_confirm}
                           style={styles.buttonFlex}
                           onPress={forciblyCompletesLocalAll}>
                           <View style={styles.confirmNoBlur}>

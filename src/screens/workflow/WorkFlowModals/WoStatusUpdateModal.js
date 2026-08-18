@@ -38,6 +38,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { getRolePermission } from '../../../utils/rolePermissions';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
@@ -46,7 +47,7 @@ import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import {MathTruncHandler} from '../../../components/MathTruncHandler';
 import {workFlowCount} from '../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import Search from '../../workorder/search/Search';
-import { modal_test_ids } from '../../../utils/AutomationTestId';
+import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import DynamicButton from '../../../components/DynamicButton';
@@ -142,6 +143,7 @@ const WoStatusUpdateModal = ({
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
+    if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
       handleNewStatusPush(newstatus, assignmentId)
       return
@@ -326,6 +328,9 @@ useEffect(() => {
   const renderStatusItem = ({ item }) => {
     return (
       <Pressable
+        testID={workflow_modal_test_ids.workflow_status_update_item(item?.status)}
+        accessible={true}
+        accessibilityLabel={workflow_modal_test_ids.workflow_status_update_item(item?.status)}
         style={[styles.stauschangebtn, {width: itemColumnWidth}]}
         onPress={() => handleStatusChange(item?.status, item?.color)}
         disabled={loading}
@@ -443,7 +448,11 @@ useEffect(() => {
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <Pressable onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
+        <Pressable
+          testID={workflow_modal_test_ids.workflow_status_update_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_status_update_backdrop}
+          onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>

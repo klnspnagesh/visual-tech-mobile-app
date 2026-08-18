@@ -90,6 +90,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useAuthStore } from '../../store/globalStore';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { getAttachmentByWoId } from '../../sqlDatabase/LocalDbComponents/DbAttachments';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const EquipementUI = ({
   data,
@@ -116,6 +117,44 @@ const EquipementUI = ({
   registerScrollToTop,
   navigation
 }) => {
+  const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
+  const canEditNoteField = getRolePermission('equipment.details.fields.note.edit');
+  const canViewLocationField = getRolePermission('equipment.details.fields.location.view');
+  const canEditLocationField = getRolePermission('equipment.details.fields.location.edit');
+  const canViewInstallDateField = getRolePermission('equipment.details.fields.install_date.view');
+  const canEditInstallDateField = getRolePermission('equipment.details.fields.install_date.edit');
+  const canViewModelNumberField = getRolePermission('equipment.details.fields.model_number.view');
+  const canEditModelNumberField = getRolePermission('equipment.details.fields.model_number.edit');
+  const canViewSerialNumberField = getRolePermission('equipment.details.fields.serial_number.view');
+  const canEditSerialNumberField = getRolePermission('equipment.details.fields.serial_number.edit');
+  const canViewWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.view');
+  const canEditWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.edit');
+  const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
+  const canEditEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.edit');
+  const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
+  const canEditManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.edit');
+  // Only restricts the EDIT flow (isFieldVisible/handleDisabledField already only apply
+  // role checks when params.type === 'Edit') - Add/Duplicate isn't scoped by fields.*.
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALEQPTMASTERFIELDS.EQPTNOTE]: canViewNoteField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION]: canViewLocationField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE]: canViewInstallDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMODAL]: canViewModelNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL]: canViewSerialNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE]: canViewWarrantyDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE]: canViewEquipmentTypeField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]: canViewManufacturerCodeField,
+  };
+  const fieldEditPermissionsByMasterField = {
+    [ORIGINALEQPTMASTERFIELDS.EQPTNOTE]: canEditNoteField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION]: canEditLocationField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE]: canEditInstallDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMODAL]: canEditModelNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL]: canEditSerialNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE]: canEditWarrantyDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE]: canEditEquipmentTypeField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]: canEditManufacturerCodeField,
+  };
   const { eqptScanLoader, eqptScanLoading } = useTabData();
   const ContextData = WorkOrderUseContext();
   const { handleAddFieldDateModal, addfieldsDatePickerStatus } = ContextData;
@@ -1433,21 +1472,26 @@ const handleNoteChange = (text) => {
 
 
 
+  const isEditingExistingEquipment = params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment';
+
   const isFieldVisible = fieldName => {
     return showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
         (((params?.type === 'Add' || params?.screen === 'Duplicate_Equipment') && item?.create) ||
-          (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (item?.edit || item?.view))),
+          (isEditingExistingEquipment && (item?.edit || item?.view) &&
+            (fieldViewPermissionsByMasterField[fieldName] ?? true))),
     );
   };
 
   const handleDisabledField = (fieldName) => {
-    return showHideFields?.some(
+    const disabledByPreferences = showHideFields?.some(
       item =>
         item?.master_field === fieldName &&
-        (params?.type === 'Edit' && params?.screen !== 'Duplicate_Equipment' && (!item?.edit && item?.view)),
+        (isEditingExistingEquipment && (!item?.edit && item?.view)),
     );
+    const disabledByRole = isEditingExistingEquipment && !(fieldEditPermissionsByMasterField[fieldName] ?? true);
+    return disabledByPreferences || disabledByRole;
   };
 
   const isFieldRequired = fieldName => {
@@ -1977,6 +2021,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       <View style={styles.afterKeybordAvaidView}>
           <View style={styles.marginView} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
+              testID={equipment_test_ids.equipment_info_section_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2334,6 +2381,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
             )}
 
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_additional_fields_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2360,6 +2410,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 .map((item, idx) => renderItemFun(item, idx))}
 
             {galleryAttachments?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_gallery_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_gallery_toggle}
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={styles.addViewStyle}>
                 <Image
@@ -2378,6 +2431,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   {galleryAttachments?.map((data, index) => (
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
                       <Pressable
+                        testID={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
+                        accessible={true}
+                        accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
@@ -2408,6 +2464,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
                               <Pressable
+                                testID={equipment_test_ids.equipment_gallery_image(it?.ID ?? (startIndex + index))}
+                                accessible={true}
+                                accessibilityLabel={equipment_test_ids.equipment_gallery_image(it?.ID ?? (startIndex + index))}
                                 onPress={() =>
                                   NavigateToImage(it, startIndex + index)
                                 }
@@ -2430,6 +2489,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
                   {imageViewExpanded === true && (
                     <Pressable
+                      testID={equipment_test_ids.equipment_gallery_collapse}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_gallery_collapse}
                       onPress={() => setimageViewExpanded(false)}
                       style={Workorderstyles.newView}
                       hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
