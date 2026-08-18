@@ -17,6 +17,7 @@ import SaveIcon from '../../../assets/Images/save.svg';
 import Colors from '../../../utils/Colors';
 import MultiSelectDropDown from '../../../components/MultiSelectDropDown';
 import CustomSearchDropdown from '../../../components/CustomSearchDropdown';
+import {charts_test_ids} from '../../../utils/AutomationTestId';
 
 const ChartWoRangeSelector = ({
   visible,
@@ -120,7 +121,11 @@ const ChartWoRangeSelector = ({
             <Text style={styles.headerTitle(fontSize)}>
               Work Order Range Selection
             </Text>
-            <Pressable onPress={handleClose} hitSlop={8}>
+            <Pressable
+              testID={charts_test_ids.chart_wo_selector_close}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_wo_selector_close}
+              onPress={handleClose} hitSlop={8}>
               <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
@@ -206,17 +211,29 @@ const ChartWoRangeSelector = ({
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Pressable style={styles.resetBtn} onPress={handleReset}>
+            <Pressable
+              testID={charts_test_ids.chart_wo_selector_reset}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_wo_selector_reset}
+              style={styles.resetBtn} onPress={handleReset}>
               <Text style={styles.resetText(fontSize)}>Reset</Text>
               <MaterialIcons name="refresh" size={16} color={Colors.blue7} />
             </Pressable>
 
             <View style={styles.footerRight}>
-              <Pressable style={styles.cancelBtn} onPress={handleClose}>
+              <Pressable
+                testID={charts_test_ids.chart_wo_selector_cancel}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_wo_selector_cancel}
+                style={styles.cancelBtn} onPress={handleClose}>
                 <Text style={styles.cancelText(fontSize)}>Cancel</Text>
                 <CancelIcon width={20} height={20} />
               </Pressable>
-              <Pressable style={styles.saveBtn} onPress={handleSave}>
+              <Pressable
+                testID={charts_test_ids.chart_wo_selector_save}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_wo_selector_save}
+                style={styles.saveBtn} onPress={handleSave}>
                 <Text style={styles.saveText(fontSize)}>Save</Text>
                 <SaveIcon width={20} height={20} />
               </Pressable>

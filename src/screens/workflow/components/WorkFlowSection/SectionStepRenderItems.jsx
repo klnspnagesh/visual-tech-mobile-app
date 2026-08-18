@@ -4,6 +4,7 @@ import WorkFlowSteps from "../../WorkFlowSteps";
 import { WorkFlowStyles } from "../../WorkFlowStyles";
 import useWorkflowUIStore from "../../WorkflowStore/stores/WorkflowUIStore";
 import { useWorkflowContext } from "../../WorkflowContext";
+import { workflows_test_ids } from "../../../../utils/AutomationTestId";
 
 
 const RecursiveStep = React.memo(
@@ -22,7 +23,11 @@ const RecursiveStep = React.memo(
     return (
       <View style={styles.stepsContainer(hasChildren)}>
         {/* Parent row */}
-        <Pressable onPress={() => {
+        <Pressable
+          testID={workflows_test_ids.workflow_step_toggle(node.id)}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_step_toggle(node.id)}
+          onPress={() => {
           if (focusedInputStepId.current === String(node.id)) {
             Keyboard.dismiss();
             return;

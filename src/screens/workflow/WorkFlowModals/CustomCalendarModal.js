@@ -16,6 +16,7 @@ import {
 } from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {HandleModeChange} from '../../../utils/OrientationChange';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 
 const ITEM_HEIGHT = 40;
@@ -79,6 +80,9 @@ const ScrollPicker = ({
       }
       renderItem={({item}) => (
         <Pressable
+          testID={workflow_modal_test_ids.workflow_calendar_picker_item(numericUnit, item)}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_calendar_picker_item(numericUnit, item)}
           onPress={() => onValueChange(item)}
           style={[
             isCalendarGrid && styles.calendarCell,
@@ -250,10 +254,17 @@ const CustomCalendarModal = ({
           </View>
 
           <View style={styles.buttonRow}>
-            <Pressable onPress={onClose} style={styles.cancelButton}>
+            <Pressable
+              testID={workflow_modal_test_ids.workflow_calendar_cancel}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_calendar_cancel}
+              onPress={onClose} style={styles.cancelButton}>
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
             <Pressable
+              testID={workflow_modal_test_ids.workflow_calendar_confirm}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_calendar_confirm}
               onPress={() => {
                 onConfirm(allDays, day, month, year);
                 onClose();

@@ -40,7 +40,7 @@ import useIsConnected from '../../components/atoms/useIsConnected';
 import AiEnableDisableHandler from '../../components/AIModal/AiEnadleDisableHandler';
 import DynamicButton from '../../components/DynamicButton';
 import { isTablet } from '../../utils/Responsive';
-import { workflows_test_ids } from '../../utils/AutomationTestId';
+import { workflows_test_ids, memory_board_test_ids } from '../../utils/AutomationTestId';
  
 const AddMemoryBoardNote = ({
   ModalVisible,
@@ -69,6 +69,7 @@ const AddMemoryBoardNote = ({
  
   const maxChars = 200;
   const remainingChars = maxChars - description.length;
+  const noteId = mBoardProps?.sono ?? mBoardProps?.workflowId ?? 'default';
  
   useEffect(() => {
     const show = Keyboard.addListener(
@@ -303,12 +304,15 @@ const AddMemoryBoardNote = ({
                 <View style={styles.buttons}>
                  
                   <DynamicButton
+                  testID={memory_board_test_ids.memory_board_add_note_cancel(noteId)}
+                  accessible={true}
+                  accessibilityLabel={memory_board_test_ids.memory_board_add_note_cancel(noteId)}
                   title={Strings.CANCEL}
                   Icon={CloseMainIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={handleCancelButton}
                   disabled={loading}
-               
+
                 />
                 <DynamicButton 
                 testID = {workflows_test_ids.workflow_memory_board_save_button}

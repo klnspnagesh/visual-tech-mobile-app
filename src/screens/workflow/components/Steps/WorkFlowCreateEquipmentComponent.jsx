@@ -23,6 +23,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler'
 import StepNameIconsHeader from './StepNameIconsHeader'
 import useLabourStore from '../../../../components/TopDetailLabour/LabourStore'
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore'
+import { workflows_test_ids } from '../../../../utils/AutomationTestId'
 
 
 const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assignmentId }) => {;
@@ -196,6 +197,9 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         ) : (
           <View style={WorkFlowStyles.reconizeFromCamView}>
             <Pressable
+              testID={workflows_test_ids.workflow_step_add_equipment(item?.workorder_step_id)}
+              accessible={true}
+              accessibilityLabel={workflows_test_ids.workflow_step_add_equipment(item?.workorder_step_id)}
               onPress={() => handleAddEquipment(item)}
               disabled={statusData?.complete_status == 1}
               style={styles.mb1}>

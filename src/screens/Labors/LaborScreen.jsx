@@ -35,10 +35,10 @@ const LaborScreen = ({ navigation }) => {
         />
       </View>
       <ScrollView style={{ marginTop: 10, width: '98%', alignSelf: 'center' }}>
-        <LaborsCatalogCard navigation={navigation} />
-        <LaborsCatalogCard navigation={navigation} />
-        <LaborsCatalogCard navigation={navigation} />
-        <LaborsCatalogCard navigation={navigation} />
+        <LaborsCatalogCard navigation={navigation} cardId={0} />
+        <LaborsCatalogCard navigation={navigation} cardId={1} />
+        <LaborsCatalogCard navigation={navigation} cardId={2} />
+        <LaborsCatalogCard navigation={navigation} cardId={3} />
       </ScrollView>
     </View>
   )

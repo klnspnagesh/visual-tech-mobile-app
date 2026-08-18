@@ -44,6 +44,7 @@ import { generateUuidGlobal } from '../../services/Uuid';
 import ShowMessageModal from './WorkFlowModals/ShowMessageModal';
 import DeleteIcon from '../../assets/Images/Delete.svg';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
+import { workflows_test_ids } from '../../utils/AutomationTestId';
 
 const WorkflowNoteItem = ({
   item,
@@ -163,6 +164,9 @@ const WorkflowNoteItem = ({
           styles.SelectedNote,
         ]}>
         <Pressable
+          testID={workflows_test_ids.workflow_note_item(item?.note_id ?? item?.id)}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_note_item(item?.note_id ?? item?.id)}
           onLongPress={() => handleLongPress(item)}
           onPressOut={handlePressOut}
           onPress={handleNotePress}>
@@ -220,6 +224,9 @@ const WorkflowNoteItem = ({
 
                 {showDeleteIcon && (
                   <Pressable
+                    testID={workflows_test_ids.workflow_note_item_delete(item?.note_id ?? item?.id)}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.workflow_note_item_delete(item?.note_id ?? item?.id)}
                     onPress={() => handleDeletenote(item.note_id)}>
                     <Icon
                       name={IconNames.TRASH}

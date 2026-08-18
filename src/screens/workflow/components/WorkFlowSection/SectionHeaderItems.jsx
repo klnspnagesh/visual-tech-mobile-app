@@ -27,6 +27,7 @@ import Colors from '../../../../utils/Colors';
 import Icon from 'react-native-vector-icons/Ionicons';
 import Strings from '../../../../utils/Strings';
 import { MathTruncStringHandler } from '../../../../components/MathTruncHandler';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 
 const SectionHeaderItems = ({
@@ -53,6 +54,8 @@ const SectionHeaderItems = ({
     );
     
     const toggleSection = useWorkflowUIStore((s) => s.toggleSection);
+    const canCreateWorkflowTag = getRolePermission('workOrders.details.tabs.workflows.tags.create');
+    const canDeleteWorkflowTag = getRolePermission('workOrders.details.tabs.workflows.tags.delete');
 
     const [DeleteTag, SetDeleteTag] = useState({});
     const [DeleteTagModalVisible, setDeleteTagModalVisible] = useState(false);
@@ -161,10 +164,11 @@ const compactEquipmentMeta = [
 
     /* <=== TagModal SECTION START ===================================>*/
     const tagHandler = useCallback((work_order_workflow_id) => {
+        if (!canCreateWorkflowTag) return;
         setColorModalVisible(true);
         setServiceId(sono);
         setWorkorderworkflowId(work_order_workflow_id);
-    }, [sono])
+    }, [sono, canCreateWorkflowTag])
 
 
     const handleClearAction = useCallback(() => {
@@ -173,6 +177,7 @@ const compactEquipmentMeta = [
   }, [])
 
     const handleNewTagPush = useCallback((tag) => {
+        if (!canCreateWorkflowTag) return;
         const updateWorkflowArray  = useWorkflowDataStore.getState().updateWorkflowArray;
 
         updateWorkflowArray(workorderworkflowId, "tags", (tags) => {
@@ -184,23 +189,25 @@ const compactEquipmentMeta = [
         });
 
         setWorkorderworkflowId('');
-    }, [workorderworkflowId]);
+    }, [workorderworkflowId, canCreateWorkflowTag]);
 
 
     const handlerLongClick = useCallback((tag) => {
+        if (!canDeleteWorkflowTag) return;
         setDeleteTagModalVisible(true);
         SetDeleteTag(tag);
-    }, [])
+    }, [canDeleteWorkflowTag])
 
     const handleTagDeletePush = useCallback((tagId, woWfId) => {
+        if (!canDeleteWorkflowTag) return;
         const { updateWorkflowArray } = useWorkflowDataStore.getState();
 
         updateWorkflowArray(woWfId, "tags", (tags) =>
             tags.filter(tag => MathTruncStringHandler(tag.id) !== MathTruncStringHandler(tagId))
         );
-    }, []);
+    }, [canDeleteWorkflowTag]);
 
-      const addTagButton = (
+      const addTagButton = canCreateWorkflowTag && (
         <Pressable
          testID={workflows_test_ids.workflow_add_tag}
          accessible={true}
@@ -298,6 +305,7 @@ const compactEquipmentMeta = [
                         iconStyle={Workorderstyles.iconHorizontal}
                         onLongPressTag={handlerLongClick}
                         leadingComponent={addTagButton}
+                        instanceId={sectionWfId}
                     />
                 </>
             ) : (
@@ -336,6 +344,7 @@ const compactEquipmentMeta = [
                         iconStyle={Workorderstyles.iconHorizontal}
                         onLongPressTag={handlerLongClick}
                         leadingComponent={addTagButton}
+                        instanceId={sectionWfId}
                     />
                     {hasEquipment && (
                         <View style={styles.paddingH8}>

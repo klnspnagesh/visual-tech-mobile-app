@@ -21,6 +21,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import useCustInfoStore from '../../customer/info/CustInfoStore';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const AdditionalFields = memo(({
   additionalFields,
@@ -50,6 +51,9 @@ const AdditionalFields = memo(({
       onToggle={handleToggle}>
       <CollapseHeader>
         {filteredAdditionalFields?.length > 0 && (<Pressable
+          testID={work_order_test_ids.work_order_details_additional_fields_toggle}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_details_additional_fields_toggle}
           onPress={() => {
             if (custDetails) {
               custSetCollapseState('additionalFields', !collapseStates.additionalFields);

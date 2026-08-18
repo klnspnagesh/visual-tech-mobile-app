@@ -10,6 +10,7 @@ import { getFileCategory, isDoc, isText } from '../../../workorder/workorder/wor
 import { resolveImageSource } from '../../../../components/molecules/AttachmentUtils';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { PDFCOMVIEW } from '../../../../utils/constants';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 const StepInstruction = ({ item }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -90,6 +91,9 @@ const StepInstruction = ({ item }) => {
             return (
               <Pressable
                 key={att.attachment_id ?? index}
+                testID={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
+                accessible={true}
+                accessibilityLabel={workflows_test_ids.workflow_step_instruction_attachment(item?.workorder_step_id, att.attachment_id ?? index)}
                 onPress={() => navigateToAttachment(att, index)}>
                 <Image
                   source={source}

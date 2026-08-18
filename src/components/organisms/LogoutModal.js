@@ -143,6 +143,9 @@ const LogoutModal = ({
         propagateSwipe={true}
         visible={visible}>
         <Pressable
+          testID={settings_modal_test_ids.logout_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.logout_modal_backdrop}
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -176,6 +179,7 @@ const LogoutModal = ({
                   <DynamicButton
                     title={'Logout'}
                     Icon={LogoutIcon}
+                    testID={settings_modal_test_ids.logout_modal_cancel_button}
                     btnSizeValue={iconSizeValue}
                     disabled={clockOutLoading}
                     onPress={async () => {
@@ -187,6 +191,7 @@ const LogoutModal = ({
                   <DynamicButton
                     title="Clock Out"
                     Icon={TimeLogIcon}
+                    testID={settings_modal_test_ids.logout_modal_confirm_button}
                     btnSizeValue={iconSizeValue}
                     loading={clockOutLoading}
                     onPress={handleClockOutPress}

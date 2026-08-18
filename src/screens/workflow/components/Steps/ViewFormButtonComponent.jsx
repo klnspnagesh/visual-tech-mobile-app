@@ -35,6 +35,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import RNFS from 'react-native-fs';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 
 
@@ -127,6 +128,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [existingSignatureUri, setExistingSignatureUri] = useState(null);
       const isConnected = useIsConnected();
     const statusData = useLabourStore((state) => state.statusData);
+    const canUseWorkflowSignature = getRolePermission('workOrders.details.tabs.workflows.signature');
 
 
   const handleSignatureSave = async (signatureData) => {
@@ -459,6 +461,7 @@ const closeSignatureModal = () => {
   }, [sono, assignmentId]);
 
   const handleSignatureButtonPress = async (step) => {
+    if (!canUseWorkflowSignature) return;
     const isWorkflowSignature = step?.signature_attribute?.workflow;
     if (isWorkflowSignature) {
       const hasIncompleteSteps = await checkForIncompletedSteps(step);
@@ -762,6 +765,9 @@ const getCachedSplitFields = async () => {
       return (
         <View>
           <Pressable
+            testID={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
             disabled={statusData?.complete_status == 1}
             onPress={() => handleViewFormPress()}>
             <View
@@ -796,11 +802,11 @@ const getCachedSplitFields = async () => {
         }
         <View>
           <Pressable
-            disabled={statusData?.complete_status == 1 || loading}
+            disabled={statusData?.complete_status == 1 || loading || !canUseWorkflowSignature}
             onPress={() => handleSignatureButtonPressWithGate(item)}
-            testID={workflows_test_ids.signature_for_the_step}
+            testID={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             accessible={true}
-            accessibilityLabel={workflows_test_ids.signature_for_the_step}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             >
             <View
               style={styles.signOffWorkflowContainer(loading)}>

@@ -244,7 +244,28 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
   }));
 
-  const buildWarrantyClaimPayload = () => {
+  const buildHoshizakiClaimPayload = () => ({
+    submit: formValues.submitToPortal === 'Yes',
+    details: {
+      serialMaster: formValues.serialNumber || '',
+      modelNumber: formValues.modelNumber || '',
+      distributorVendorNumber: formValues['Distributor/Vendor'] || '',
+      failDate: formValues.failureDate || '',
+      dateRepaired: formValues.RequiredDate || '',
+      customerPhone: customerRaw.phone || formValues.customerPhone || '',
+      signatureObtained: formValues.SignatureObtained || '',
+      customerName: customerRaw.name || formValues.customerName || '',
+      address1: customerRaw.address1 || '',
+      city: customerRaw.city || '',
+      state: customerRaw.state || '',
+      zip: customerRaw.zip || '',
+      problem: formValues.Problem || '',
+      remedy: formValues.Remedy || '',
+    },
+    parts: [],
+  });
+
+  const buildWelbiltClaimPayload = () => {
     const ownerName = customerRaw.name || formValues.customerName || '';
     const [ownerFirstName, ...ownerLastNameParts] = ownerName.trim().split(/\s+/).filter(Boolean);
 
@@ -287,6 +308,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       lines: buildClaimLines(),
     };
   };
+
+  const buildWarrantyClaimPayload = () => (
+    String(warrantyName || '').trim().toLowerCase() === WARRANTY_TYPES.HOSHIZAKI
+      ? buildHoshizakiClaimPayload()
+      : buildWelbiltClaimPayload()
+  );
 
   const navigateToWarrantyInfo = result => {
     navigation.navigate(WARRANTYINFO, {

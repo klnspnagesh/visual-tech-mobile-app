@@ -18,6 +18,7 @@ import ShowMessageModal from '../../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
+import {equipment_test_ids} from '../../../utils/AutomationTestId';
 
 const EquipmentDeleteModal = ({
   eqpDeletemodalVisible,
@@ -43,6 +44,9 @@ const EquipmentDeleteModal = ({
         propagateSwipe={true}
         visible={eqpDeletemodalVisible}>
         <Pressable
+          testID={equipment_test_ids.equipment_delete_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_delete_modal_backdrop}
           onPress={HandleModalClose}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -69,12 +73,14 @@ const EquipmentDeleteModal = ({
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <DynamicButton
+                      testID={equipment_test_ids.equipment_delete_modal_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseRoundIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={() => HandleModalClose()}
                     />
                     <DynamicButton
+                      testID={equipment_test_ids.equipment_delete_modal_remove}
                       title={equipDeleteProgress === true ? Strings.REMOVE1 : Strings.REMOVE}
                       Icon={equipDeleteProgress ? null : DeleteIcon}
                       btnSizeValue={iconSizeValue}

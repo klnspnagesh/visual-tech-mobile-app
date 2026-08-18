@@ -17,6 +17,7 @@ import {
 import Colors from '../../utils/Colors';
 import {EquipmentAlert_Values, Status} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
+import {equipment_test_ids} from '../../utils/AutomationTestId';
 
 const EquipmentAlert = ({isVisible, message, onClose}) => {
   const {fontSize} = useFontSize();
@@ -27,7 +28,11 @@ const EquipmentAlert = ({isVisible, message, onClose}) => {
       transparent={true}
       onRequestClose={onClose}
       animationType={Status.NONE}>
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback
+        testID={equipment_test_ids.equipment_alert_backdrop}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_alert_backdrop}
+        onPress={onClose}>
         <View style={styles.ModalParentView}>
           <View style={styles.contentView}>
             <Text style={styles.mainTitile(fontSize)}>
@@ -37,7 +42,12 @@ const EquipmentAlert = ({isVisible, message, onClose}) => {
               {EquipmentAlert_Values.Required_Feilds}
             </Text>
             <Text style={styles.requiredFields(fontSize)}>{message}</Text>
-            <Pressable onPress={onClose} style={styles.okButton}>
+            <Pressable
+              testID={equipment_test_ids.equipment_alert_ok}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_alert_ok}
+              onPress={onClose}
+              style={styles.okButton}>
               <Text style={styles.okText(fontSize)}>
                 {EquipmentAlert_Values.OK}
               </Text>

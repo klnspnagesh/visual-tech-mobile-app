@@ -15,6 +15,7 @@ import {
 import Strings from '../../utils/Strings';
 import {dropdownOptions} from '../../utils/constants';
 import {useFontSize} from '../../components/FontSizeContext';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 const DROPDOWN_WIDTH = 175;
 
@@ -75,7 +76,11 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
     <View style={styles.container}>
       <View style={styles.container}>
         <View style={styles.headerContainer}>
-          <Pressable onPress={handleBackPress} style={styles.backButton}>
+          <Pressable
+            testID={local_db_test_ids.t_header_back}
+            accessible={true}
+            accessibilityLabel={local_db_test_ids.t_header_back}
+            onPress={handleBackPress} style={styles.backButton}>
             <Icon
               name={Strings.ARROWBACK}
               size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -89,6 +94,9 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
 
           <Pressable
             ref={dropdownButtonRef}
+            testID={local_db_test_ids.t_header_dropdown_toggle}
+            accessible={true}
+            accessibilityLabel={local_db_test_ids.t_header_dropdown_toggle}
             onPress={() => setDropdownVisible(true)}
             style={styles.dropdown}
             onLayout={measureDropdownButton}
@@ -121,6 +129,9 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
           onLayout={measureDropdownButton}
         >
           <Pressable
+            testID={local_db_test_ids.t_header_dropdown_backdrop}
+            accessible={true}
+            accessibilityLabel={local_db_test_ids.t_header_dropdown_backdrop}
             style={StyleSheet.absoluteFill}
             onPress={() => setDropdownVisible(false)}
           />
@@ -139,6 +150,9 @@ const THeader = ({navigation, handleDropdownChange, selectedOption}) => {
               {dropdownOptions.map((item) => (
                 <Pressable
                   key={item.key}
+                  testID={local_db_test_ids.t_header_dropdown_item(item.key)}
+                  accessible={true}
+                  accessibilityLabel={local_db_test_ids.t_header_dropdown_item(item.key)}
                   onPress={() => handleDropdownSelect(item)}
                   style={[
                     styles.valueStyle,
