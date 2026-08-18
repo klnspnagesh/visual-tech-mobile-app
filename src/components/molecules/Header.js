@@ -214,7 +214,7 @@ const Header = ({
               });
             }}
             style={styles.touchWrapper}>
-            <GlobalSearchIcons width={iconSizeValue} height={iconSizeValue} />
+            <GlobalSearchIcons width={avatariconSizeValue} height={avatariconSizeValue} />
           </Pressable>
         )}
       </View>
