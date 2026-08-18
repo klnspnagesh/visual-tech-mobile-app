@@ -16,8 +16,10 @@ import GridIcon from '../../assets/Images/TableView.svg';
 import FilterIcon from '../../assets/Images/Filter.svg';
 
 import { parts_test_ids } from '../../utils/AutomationTestId';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, onFocus, onBlur, onFilterPress }) => {
+  const canFilterPartsList = getRolePermission('parts.list.filters');
 
   const renderViewToggle = () => (
     <View style={styles.viewToggle}>
@@ -76,9 +78,11 @@ const PartsSearch = ({ partsData, onChangeText, value, viewMode, setViewMode, on
       />
 
       {/* Filter */}
-      <Pressable style={styles.iconBtn} onPress={onFilterPress}>
-        <FilterIcon width={24} height={24} />
-      </Pressable>
+      {canFilterPartsList && (
+        <Pressable style={styles.iconBtn} onPress={onFilterPress}>
+          <FilterIcon width={24} height={24} />
+        </Pressable>
+      )}
     </View>
   );
 };

@@ -25,6 +25,7 @@ import { useTabData } from '../../navigation/CreateTopTabContext/TabDataContext'
 import DataSyncModal from '../../components/organisms/DataSyncModal';
 import CommonSyncIcon from '../workorder/workorder/createWo/CommonSyncIcon';
 import { equipment_test_ids } from '../../utils/AutomationTestId';
+import { getRolePermission } from '../../utils/rolePermissions';
 const CreateEQHeader = ({
   route,
   title,
@@ -36,6 +37,7 @@ const CreateEQHeader = ({
 }) => {
    const { eqptScanLoading} = useTabData();
   const { fontSize, iconSize } = useFontSize();
+  const canUploadEquipmentScan = getRolePermission('equipment.list.upload');
   const [custNameFromdb, setcustNameFromdb] = React.useState('');
     const [DataSyncModalVisible, setDataSyncModalVisible] = useState(false);
   let orientation = HandleModeChange();
@@ -120,7 +122,7 @@ const closeSyncErrorModal = () => {
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
-                <Pressable onPress={() => {
+                canUploadEquipmentScan && <Pressable onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {

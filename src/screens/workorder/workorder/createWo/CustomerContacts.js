@@ -35,9 +35,20 @@ import { ActivityIndicator } from 'react-native-paper';
 import { scale } from '../../../../utils/Responsive';
 import NetInfo from '@react-native-community/netinfo';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const CustomerContacts = ({ route, navigation, CustomerContacts}) => {
   const { fontSize, iconSize } = useFontSize();
+  // Reached from Customer Info / Customer Edit when handleCustPrimaryContact is passed;
+  // reached from the Work Order create/details flow otherwise - branch to the matching
+  // permission tree either way.
+  const isCustomerContactsFlow = !!route?.params?.handleCustPrimaryContact;
+  const canCreateContact = isCustomerContactsFlow
+    ? getRolePermission('customers.details.contacts.create')
+    : getRolePermission('workOrders.details.contacts.create');
+  const canEditContact = isCustomerContactsFlow
+    ? getRolePermission('customers.details.contacts.edit')
+    : getRolePermission('workOrders.details.contacts.edit');
 
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
@@ -208,6 +219,7 @@ try {
  
 
   const handleContactImagePress = (item) => {
+    if (!canEditContact) return;
     setEditContactModal(
       !editContactModal,
     );
@@ -219,10 +231,10 @@ try {
         <ContactCard
           item={item}
           size={{ avatar: 30, icon: 22, }}
-          onPressEdit={() => !route.params.custinfoParam && handleContactPress(item)}
+          onPressEdit={() => canEditContact && handleContactPress(item)}
           onContactImagePress={() => handleContactImagePress(item)}
           navigation={navigation}
-          disabled={!!route.params.custinfoParam}
+          disabled={!canEditContact}
         />
     );
   };
@@ -246,13 +258,13 @@ try {
           <Text style={styles.addcustText(fontSize)}>Contact List</Text>
         </View>
 
-        {primaryContactLoading ? 
+        {primaryContactLoading ?
         (
           <View style={styles.preogressIndicator}>
           <ActivityIndicator size="small" color={Colors.blue7} />
           </View>
-        ) 
-        : (
+        )
+        : canCreateContact ? (
           <Pressable
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
             style={styles.iconView}
@@ -261,7 +273,7 @@ try {
             }}>
             <AddIcon width={headericonSizeValue} height={headericonSizeValue} />
           </Pressable>
-        )}
+        ) : null}
       </View>
 
       <View style={styles.blueLine} />
@@ -306,6 +318,7 @@ try {
          handlenewPrimaryContact={createContactModal ? route?.params?.newPrimaryContact : null}
          woNo={route?.params?.woNo}
          setPrimaryContact={createContactModal ? handleContactPress : null}
+         isCustomerFlow={isCustomerContactsFlow}
       />}
       <View style={{ marginTop: 10 }}></View>
     </View>
