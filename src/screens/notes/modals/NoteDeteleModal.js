@@ -20,6 +20,7 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../assets/Images/Delete.svg';
 import { scale } from '../../../utils/Responsive';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { notes_test_ids } from '../../../utils/AutomationTestId';
 
 const NoteDeleteModal = ({when, onClose, ...props}) => {
   const {fontSize,iconSize} = useFontSize();
@@ -80,12 +81,14 @@ const NoteDeleteModal = ({when, onClose, ...props}) => {
                   </ScrollView>
                   <View style={styles.buttons}>
                     <DynamicButton
+                      testID={notes_test_ids.note_delete_confirm_cancel}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={props.props}
                     />
                     <DynamicButton
+                      testID={notes_test_ids.note_delete_confirm_delete}
                       title={deleting ? Strings.DELETING : Strings.DELETE}
                       Icon={DeleteIcon}
                       btnSizeValue={iconSizeValue}

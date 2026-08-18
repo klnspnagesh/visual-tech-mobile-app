@@ -21,6 +21,7 @@ import PersonsIcon from '../../assets/Images/Persons.svg';
 import WorkFlowIcon from '../../assets/Images/WorkFlowWrench.svg';
 import ClipBoardIcon from '../../assets/Images/clipboard.svg';
 import { MathTruncHandler } from '../../components/MathTruncHandler';
+import { memory_board_test_ids } from '../../utils/AutomationTestId';
 
 
 const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
@@ -28,6 +29,7 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
   const iconSizeValue = increaseIconSize(22, iconSize);
   const navigation = useNavigation();
   const orientation = HandleModeChange();
+  const itemId = item?.id ?? item?.reference_id ?? item?.work_order_id;
 
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
 
@@ -154,7 +156,11 @@ const MemoryBoardNoteItem = ({ item, removeItem, onRefresh }) => {
 
   return (
     <View style={styles.mainContainer}>
-      <Pressable onPress={openPreview}>
+      <Pressable
+        testID={memory_board_test_ids.memory_board_note_item(itemId)}
+        accessible={true}
+        accessibilityLabel={memory_board_test_ids.memory_board_note_item(itemId)}
+        onPress={openPreview}>
         <View>{content}</View>
       </Pressable>
 

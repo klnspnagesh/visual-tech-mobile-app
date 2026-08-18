@@ -78,8 +78,17 @@ import { localdbAllCities, localdbAllStates } from '../../../sqlDatabase/LocalDb
 import { UseAppContext } from '../../AppContextLogin/LoginAppContext';
 import CustomTextInputField from '../../../components/CustomTextInputField';
 import { useAuthStore, useLoginDetailsStore } from '../../../store/globalStore';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 const CustomerEditScreen = ({route, navigation}) => {
+  const canViewNameField = getRolePermission('customers.details.fields.name.view');
+  const canEditNameField = getRolePermission('customers.details.fields.name.edit');
+  const canViewTelephoneField = getRolePermission('customers.details.fields.telephone.view');
+  const canEditTelephoneField = getRolePermission('customers.details.fields.telephone.edit');
+  const canViewEmailField = getRolePermission('customers.details.fields.email.view');
+  const canEditEmailField = getRolePermission('customers.details.fields.email.edit');
+  const canViewAddressField = getRolePermission('customers.details.fields.address.view');
+  const canEditAddressField = getRolePermission('customers.details.fields.address.edit');
   const {custNo} = route?.params;
   const {fontSize, iconSize} = useFontSize();
   const customerPreferences = useAuthStore.getState().preferences.customer;
@@ -426,6 +435,9 @@ const renderItemFun = ({ item, index }) => {
 
   const renderDate = () => (
     <Pressable
+      testID={customer_test_ids.customer_edit_additional_date_field(item?.field_id)}
+      accessible={true}
+      accessibilityLabel={customer_test_ids.customer_edit_additional_date_field(item?.field_id)}
       onPress={() => {
         showDatePicker(index, item.field_id, item);
         Keyboard.dismiss();
@@ -781,16 +793,16 @@ const fetchFormattedPhone = async (contactList) => {
       item => item?.master_field === fieldName && (!item?.edit && item?.view)
     );
   }
-  const isCustomerNameFieldVisible = isFieldVisible(
+  const isCustomerNameFieldVisible = canViewNameField && isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME,
   );
-  const isPhoneNumFieldVisible = isFieldVisible(
+  const isPhoneNumFieldVisible = canViewTelephoneField && isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE,
   );
-  const isEmailFieldVisible = isFieldVisible(
+  const isEmailFieldVisible = canViewEmailField && isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL,
   );
-  const isAddressFieldVisible = isFieldVisible(
+  const isAddressFieldVisible = canViewAddressField && isFieldVisible(
     ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS,
   );
   const isContactFieldVisible = isFieldVisible(
@@ -993,6 +1005,9 @@ const fetchFormattedPhone = async (contactList) => {
   const locationIcon = () => {
     return (
       <Pressable
+        testID={customer_test_ids.customer_edit_location_icon}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.customer_edit_location_icon}
         onPress={handleMaps}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
         <Icon
@@ -1084,6 +1099,9 @@ const fetchFormattedPhone = async (contactList) => {
      
         <View style={{flex: 1,paddingHorizontal:8}}>
           <Pressable
+            testID={customer_test_ids.customer_edit_info_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_edit_info_toggle}
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
@@ -1111,7 +1129,7 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.name}
                 preferancesVisibilty={isCustomerNameFieldVisible}
-                isDisabled={customerData?.name === 'COD' || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
+                isDisabled={customerData?.name === 'COD' || !canEditNameField || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME)}
                 maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERNAME, 100)}/>
               )}
 
@@ -1136,7 +1154,7 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.telephone}
                 preferancesVisibilty={isPhoneNumFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}
+                isDisabled={!canEditTelephoneField || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE)}
                 maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERTELEPHONE, 14)}/>
                 )}
               </View>
@@ -1159,16 +1177,19 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.email}
                 preferancesVisibilty={isEmailFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}
+                isDisabled={!canEditEmailField || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL)}
                 maxLength={getFieldCharLength(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMEREMAIL, 100)}/>
                 )}
 
                 {/* Address */}
                 {isAddressFieldVisible && (
                   <Pressable
+                    testID={customer_test_ids.customer_edit_address_field}
+                    accessible={true}
+                    accessibilityLabel={customer_test_ids.customer_edit_address_field}
                     onPress={handleMaps}
-                    disabled={Boolean(activeDropdownId)}
-                  >     
+                    disabled={Boolean(activeDropdownId) || !canEditAddressField}
+                  >
                    <CustomTextInputField
                           placeholder={'Please enter address'}
                           placeholderTextColor={Colors.black}
@@ -1184,7 +1205,7 @@ const fetchFormattedPhone = async (contactList) => {
                 )}
                 errorBorder={validationErrors.address}
                 preferancesVisibilty={isAddressFieldVisible}
-                isDisabled={handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}
+                isDisabled={!canEditAddressField || handleDisabledField(ORIGINALCUSTOMERMASTERFIELDS.CUSTOMERADDRESS)}
                 onPress={handleMaps}
                 />
                 </Pressable>
@@ -1291,6 +1312,9 @@ const fetchFormattedPhone = async (contactList) => {
             <>
                 <View style={styles.contactView}>
                   <Pressable
+                    testID={customer_test_ids.customer_edit_contacts_toggle}
+                    accessible={true}
+                    accessibilityLabel={customer_test_ids.customer_edit_contacts_toggle}
                     disabled={Boolean(activeDropdownId)}
                     onPress={contactSectionToggle}
                   >
@@ -1308,6 +1332,9 @@ const fetchFormattedPhone = async (contactList) => {
                   </Pressable>
                   {createCnctenable && (
                     <Pressable
+                      testID={customer_test_ids.customer_edit_add_contact}
+                      accessible={true}
+                      accessibilityLabel={customer_test_ids.customer_edit_add_contact}
                       onPress={handleCustomerContacts}
                     >
                       <View style={styles.singleIcon}>
@@ -1347,6 +1374,9 @@ const fetchFormattedPhone = async (contactList) => {
           )}
 
           {filteredAdditionalFields?.length > 0 && (<Pressable
+            testID={customer_test_ids.customer_edit_additional_fields_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_edit_additional_fields_toggle}
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>
@@ -1390,6 +1420,7 @@ const fetchFormattedPhone = async (contactList) => {
         setNewContact={setNewContact}
         editContactModal={editContactModal}
         editData={editData}
+        isCustomerFlow={true}
       />}
 
       <DateTimePickerModal

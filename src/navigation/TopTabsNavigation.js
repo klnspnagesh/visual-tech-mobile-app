@@ -32,6 +32,7 @@ import useLabourStore, { useIsLabourHalted } from '../components/TopDetailLabour
 import LunchWoDetails from '../screens/workorderdetails/LunchWoDetails';
 import { isTablet } from '../utils/Responsive';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import { getRolePermission } from '../utils/rolePermissions';
 
 
 // --------------------------------------------------
@@ -66,6 +67,13 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
   const { subscribedPackages } = UseAppContext();
   const layout = useWindowDimensions();
 
+
+  // workOrders.view is a module-wide master switch, sibling to list/details -
+  // both must be true for the WO details screen to be reachable.
+  const canViewWorkOrderDetails = getRolePermission('workOrders.view') && getRolePermission('workOrders.details.view');
+  const canViewWorkflowTab = getRolePermission('workOrders.details.tabs.workflows.view');
+  const canViewMediaCenterTab = getRolePermission('workOrders.details.tabs.mediaCenter.view');
+  const canViewRegistryTab = getRolePermission('workOrders.details.tabs.registry');
 
   const iconSizeValue = increaseIconSize(24, iconSize);
 
@@ -203,16 +211,16 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
     if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
     const base = [
       { key: 'details', title: Strings.DETAILS },
-      { key: 'workflow', title: Strings.WORKFLOW },
-      { key: 'media', title: Strings.MEDIACENTER2 },
+      ...(canViewWorkflowTab ? [{ key: 'workflow', title: Strings.WORKFLOW }] : []),
+      ...(canViewMediaCenterTab ? [{ key: 'media', title: Strings.MEDIACENTER2 }] : []),
     ];
 
-    if (subscribedPackages?.hasVisualTechParts) {
+    if (subscribedPackages?.hasVisualTechParts && canViewRegistryTab) {
       base.push({ key: 'registry', title: Strings.REGISTRY });
     }
 
     return base;
-  }, [subscribedPackages, params]);
+  }, [subscribedPackages, params, canViewWorkflowTab, canViewMediaCenterTab, canViewRegistryTab]);
 
 
   const goToWorkflowTab = useCallback(() => {
@@ -357,6 +365,16 @@ const renderScene = useCallback(
   useEffect(() => {
     setTitle(routes[index]?.title);
   }, [index, routes]);
+
+  useEffect(() => {
+    if (!canViewWorkOrderDetails) {
+      navigation.goBack();
+    }
+  }, [canViewWorkOrderDetails]);
+
+  if (!canViewWorkOrderDetails) {
+    return null;
+  }
 
   return (
     <View style={styles.MainView} {...swipeGuard.panHandlers}>

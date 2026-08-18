@@ -12,6 +12,7 @@ import Colors, {getContrastTextColor} from '../../../../utils/Colors';
 import {EMPTY} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import { scale } from '../../../../utils/Responsive';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const TagItems = ({it, handlerLongClick}) => {
   const {fontSize} = useFontSize();
@@ -24,8 +25,12 @@ const TagItems = ({it, handlerLongClick}) => {
   const bgColor = it?.color || Colors.TXTINPT;
 
   const textColor = getContrastTextColor(bgColor);
+  const tagKey = it?.id ?? it?.tag_id;
   return (
     <Pressable
+      testID={work_order_test_ids.tag_item(tagKey)}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.tag_item(tagKey)}
       onPress={handleTextClick}
       onLongPress={() => handlerLongClick(it)}
       style={styles.touchableOpacity}>

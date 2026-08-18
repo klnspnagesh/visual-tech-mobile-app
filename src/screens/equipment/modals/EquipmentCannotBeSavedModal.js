@@ -22,6 +22,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import BlackIcon from '../../../assets/Images/EditPencil.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import {equipment_test_ids} from '../../../utils/AutomationTestId';
 
 const EquipmentCannotBeSavedModal = ({
   isVisible,
@@ -52,6 +53,9 @@ const EquipmentCannotBeSavedModal = ({
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
+          testID={equipment_test_ids.equipment_cannot_saved_backdrop}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_cannot_saved_backdrop}
           activeOpacity={1}
           style={[
             EquipmentCannotBeSavedModalStyles.mainView,
@@ -98,12 +102,14 @@ const EquipmentCannotBeSavedModal = ({
 
               <View style={styles.buttons}>
                 <DynamicButton
+                  testID={equipment_test_ids.equipment_cannot_saved_continue}
                   title={'Continue Editing'}
                   Icon={BlackIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={onClose}
                 />
                 <DynamicButton
+                  testID={equipment_test_ids.equipment_cannot_saved_discard}
                   title={Strings.DISCARD}
                   Icon={CloseMainIcon}
                   btnSizeValue={iconSizeValue}

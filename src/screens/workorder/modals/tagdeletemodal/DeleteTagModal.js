@@ -26,6 +26,7 @@ import {Varaitions, WINDOWHEIGHT} from '../../../../utils/constants';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DeleteIcon from '../../../../assets/Images/Delete.svg';
 import DynamicButton from '../../../../components/DynamicButton';
+import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const DeleteTagModal = ({
   handleDeleteTagModal,
@@ -90,12 +91,14 @@ const DeleteTagModal = ({
 
                     <View style={WorkFlowModalStyles.buttons}>
                       <DynamicButton
+                        testID={wo_list_modal_test_ids.delete_tag_modal_cancel_button}
                         title={Strings.CANCEL}
                         Icon={CloseMainIcon}
                         btnSizeValue={iconSizeValue}
                         onPress={handleDeleteTagModal}
                       />
                       <DynamicButton
+                        testID={wo_list_modal_test_ids.delete_tag_modal_delete_button}
                         title={Strings.DELETE}
                         Icon={DeleteIcon}
                         btnSizeValue={iconSizeValue}

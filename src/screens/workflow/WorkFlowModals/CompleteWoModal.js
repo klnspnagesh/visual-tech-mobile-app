@@ -12,6 +12,7 @@ import CustomButton from '../../../components/atoms/CustomButton';
 import Strings from '../../../utils/Strings';
 import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -25,6 +26,9 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
         propagateSwipe={true}
         visible={handleWoCloseModal}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_complete_wo_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_complete_wo_backdrop}
           onPress={handleCompleteWoModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -35,7 +39,11 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                     txtStyle={WorkFlowModalStyles.headertext(fontSize)}
                     text={Strings.UPDATEWOSTATUS}
                   />
-                  <Pressable onPress={handleCompleteWoModal}>
+                  <Pressable
+                    testID={workflow_modal_test_ids.workflow_complete_wo_close}
+                    accessible={true}
+                    accessibilityLabel={workflow_modal_test_ids.workflow_complete_wo_close}
+                    onPress={handleCompleteWoModal}>
                     <Image
                       source={require('../../../assets/Images/close.png')}
                       style={WorkFlowModalStyles.closeImg(iconSize)}
@@ -50,6 +58,7 @@ const CompleteWoModal = ({handleCompleteWoModal, handleWoCloseModal}) => {
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_complete_wo_open}
                       btnStyle={WorkFlowModalStyles.customButton2}
                       text={Strings.OPEN}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}

@@ -13,6 +13,7 @@ import Colors, {SERIES_COLORS} from '../../utils/Colors';
 import {FontsFamily, FontsValues, increaseFontSize} from '../../utils/Values';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import ChartTooltip from '../../components/ChartTooltip';
+import { charts_test_ids } from '../../utils/AutomationTestId';
 
 const CHART_HEIGHT = 300;
 const PAD_LEFT = 44;
@@ -299,7 +300,11 @@ export const LineChart = React.memo(
           scrollEnabled={zoomEnabled && zoomScale > 1 && !isPinching}
           showsHorizontalScrollIndicator={zoomEnabled && zoomScale > 1}
           bounces={false}>
-          <Svg width={chartWidth} height={chartHeight} onPress={handleSvgPress}>
+          <Svg
+            testID={charts_test_ids.chart_line_svg}
+            accessible={true}
+            accessibilityLabel={charts_test_ids.chart_line_svg}
+            width={chartWidth} height={chartHeight} onPress={handleSvgPress}>
             {svgBody}
             <AnimatedG animatedProps={seriesAnimProps}>
               {seriesDataJSX}
@@ -464,7 +469,11 @@ export const BarChart = React.memo(
           horizontal
           scrollEnabled={needsHScroll && (!zoomEnabled || !isPinching)}
           showsHorizontalScrollIndicator={false}>
-          <Svg width={svgW} height={chartHeight} onPress={handleSvgPress}>
+          <Svg
+            testID={charts_test_ids.chart_bar_svg}
+            accessible={true}
+            accessibilityLabel={charts_test_ids.chart_bar_svg}
+            width={svgW} height={chartHeight} onPress={handleSvgPress}>
             {svgBody}
             {animatedBarsJSX}
             <ChartTooltip tooltip={tooltip} svgWidth={svgW} padLeft={PAD_LEFT} padRight={PAD_RIGHT} />
@@ -552,7 +561,11 @@ export const PieChart = React.memo(({activeSeries, activeLabels, fontSize, color
   return (
     <View style={styles.pieContainer}>
     <View style={styles.pieRow}>
-      <Svg width={svgW} height={pieH} onPress={handleSvgPress}>
+      <Svg
+        testID={charts_test_ids.chart_pie_svg}
+        accessible={true}
+        accessibilityLabel={charts_test_ids.chart_pie_svg}
+        width={svgW} height={pieH} onPress={handleSvgPress}>
         {slices.length === 1 ? (
           <AnimatedPieSlice
             pieCx={cx} pieCy={cy} pieR={r}

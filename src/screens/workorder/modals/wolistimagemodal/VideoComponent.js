@@ -35,6 +35,7 @@ import Colors from "../../../../utils/Colors";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Loader from "../../../../utils/Loader";
 import VideoLoader from "./VideoLoader";
+import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
  
 const formatTime = (t) => {
   if (isNaN(t) || t < 0) return "0:00";
@@ -574,6 +575,9 @@ useEffect(() => {
                   Playback Failed
                 </Text>
                 <Pressable
+                  testID={wo_list_image_test_ids.video_retry_button}
+                  accessible={true}
+                  accessibilityLabel={wo_list_image_test_ids.video_retry_button}
                   onPress={retryVideo}
                   style={styles.retryButton}
                 >
@@ -620,6 +624,9 @@ useEffect(() => {
             fullscreen && isLandscape && { paddingBottom: 40 },
           ]}>
             <Pressable
+              testID={wo_list_image_test_ids.video_center_play_pause}
+              accessible={true}
+              accessibilityLabel={wo_list_image_test_ids.video_center_play_pause}
               onPress={() => {
                 if (hasEnded) {
                   videoRef.current?.seek(0);
@@ -648,6 +655,9 @@ useEffect(() => {
  
             <View style={styles.bottomControls}>
               <Pressable
+                testID={wo_list_image_test_ids.video_bottom_play_pause}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.video_bottom_play_pause}
                 onPress={() => {
                   if (hasEnded) {
                     videoRef.current?.seek(0);
@@ -682,6 +692,9 @@ useEffect(() => {
               </Text>
  
               <Pressable
+                testID={wo_list_image_test_ids.video_volume_toggle}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.video_volume_toggle}
                 onPress={toggleVolumeBar}
                 hitSlop={20}
                 style={{ marginRight: 12 }}
@@ -730,6 +743,9 @@ useEffect(() => {
               )}
  
               <Pressable
+                testID={wo_list_image_test_ids.video_fullscreen_toggle}
+                accessible={true}
+                accessibilityLabel={wo_list_image_test_ids.video_fullscreen_toggle}
                 onPress={toggleFullscreen}
                 hitSlop={20}
               >
@@ -764,6 +780,9 @@ useEffect(() => {
         <GestureHandlerRootView style={{ flex: 1 }} >
           <SafeAreaView style={styles.fullscreenContainer} edges={["top", "left", "right", "bottom"]}>
             <Pressable
+              testID={wo_list_image_test_ids.video_fullscreen_close}
+              accessible={true}
+              accessibilityLabel={wo_list_image_test_ids.video_fullscreen_close}
               style={[
                 styles.closeButton,
                 isLandscape && { top: 15, right: 30 },

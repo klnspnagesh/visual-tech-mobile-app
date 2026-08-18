@@ -24,6 +24,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import { WINDOWHEIGHT, WINDOWWIDTH} from '../../../utils/constants';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const ErrorMsgModal = ({...props}) => {
   let list = props?.message;
@@ -55,6 +56,9 @@ const ErrorMsgModal = ({...props}) => {
                     </View>
                     <View style={styles.handleModalstyle}>
                       <Pressable
+                        testID={workflow_modal_test_ids.workflow_error_msg_close}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_error_msg_close}
                         style={{}}
                         onPress={props.props}
                         hitSlop={{top: 30, bottom: 30, left: 30, right: 30}}>

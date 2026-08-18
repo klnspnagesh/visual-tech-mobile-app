@@ -1139,10 +1139,15 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
       >
         <View style={styles.selectedWorkflowCard}>
           <View style={styles.mapSelectedworkflows}>
-            <Pressable style={styles.findByIdView} onPress={toggleCollapsed} onLongPress={drag}>
+            <Pressable
+              testID={workflows_test_ids.workflow_toggle_collapsed(itemKey)}
+              accessible={true}
+              accessibilityLabel={workflows_test_ids.workflow_toggle_collapsed(itemKey)}
+              style={styles.findByIdView} onPress={toggleCollapsed} onLongPress={drag}>
               <Pressable
+                testID={workflows_test_ids.workflow_row_delete(itemKey)}
                 accessible={true}
-                accessibilityLabel={'workflowDelete'}
+                accessibilityLabel={workflows_test_ids.workflow_row_delete(itemKey)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 onPress={onDelete}
               >
@@ -1161,34 +1166,34 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
 
                <View style={{width: 22, height: 22}}>
                 {Object?.keys(item?.selected_equipment || {}).length === 0 ? (
-                  <Pressable onPress={equipDropdownPress} 
-                   testID={workflows_test_ids.workflow_add_equipment}
+                  <Pressable onPress={equipDropdownPress}
+                   testID={workflows_test_ids.workflow_add_equipment(itemKey)}
                    accessible={true}
-                   accessibilityLabel={"workflow_add_equipment"}>
+                   accessibilityLabel={workflows_test_ids.workflow_add_equipment(itemKey)}>
                     <EquipmentAddIcon width={22} height={22} />
                   </Pressable>
                 ) : (
-                  <Pressable onPress={equipDropdownPress} 
-                   testID={workflows_test_ids.workflow_edit_equipment}
+                  <Pressable onPress={equipDropdownPress}
+                   testID={workflows_test_ids.workflow_edit_equipment(itemKey)}
                    accessible={true}
-                   accessibilityLabel={"workflow_edit_equipment"}>
+                   accessibilityLabel={workflows_test_ids.workflow_edit_equipment(itemKey)}>
                     <EquipmentEditIcon width={22} height={22} />
                   </Pressable>
                 )}
                </View>
                 <View style={{width: 22,height: 22}}>
               {item?.note ? (
-                  <Pressable onPress={openAddEditNoteModal}    
-                  testID = {workflows_test_ids.workflow_note_edit}
+                  <Pressable onPress={openAddEditNoteModal}
+                  testID = {workflows_test_ids.workflow_note_edit(itemKey)}
                   accessible={true}
-                  accessibilityLabel={"workflow_note_edit"}>
+                  accessibilityLabel={workflows_test_ids.workflow_note_edit(itemKey)}>
                     <EditPencil width={22} height={22} />
                   </Pressable>
               ) : (
-                  <Pressable onPress={openAddEditNoteModal} 
-                   testID = {workflows_test_ids.workflow_note_add}
+                  <Pressable onPress={openAddEditNoteModal}
+                   testID = {workflows_test_ids.workflow_note_add(itemKey)}
                    accessible={true}
-                   accessibilityLabel={"workflow_note_add"}>
+                   accessibilityLabel={workflows_test_ids.workflow_note_add(itemKey)}>
                     <Notepad width={22} height={22} />
                   </Pressable>
               )}
@@ -1204,8 +1209,9 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             </View>
             <View style={styles.workflowNoteDeleteView}>
              <Pressable
+                testID={workflows_test_ids.workflow_note_delete(itemKey)}
                 accessible={true}
-                accessibilityLabel={'addWorkflowNoteDelete'}
+                accessibilityLabel={workflows_test_ids.workflow_note_delete(itemKey)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 onPress={() => onNoteChange('')}
               >
@@ -1250,18 +1256,18 @@ const AddWorkFlowPage = ({ route, navigation, EslintIssues }) => {
             setSelectedEquipInfo(item?.selected_equipment);
             setEqptInfoModalVisible(true);
           }}
-            testID = {workflows_test_ids.workflow_equip_Info}
+            testID = {workflows_test_ids.workflow_equip_Info(itemKey)}
             accessible={true}
-            accessibilityLabel={"workflow_equip_Info"}>
+            accessibilityLabel={workflows_test_ids.workflow_equip_Info(itemKey)}>
             <EquipinfoIcon width={increaseIconSize(IconSizes.SEMILARGE, iconSize)} height={increaseIconSize(IconSizes.SEMILARGE, iconSize)} />
           </Pressable>
 
 
           <Pressable style={styles.equipCardRemove} 
            onPress={handleRemoveEquipment}
-           testID = {workflows_test_ids.workflow_remove_eqpt}
+           testID = {workflows_test_ids.workflow_remove_eqpt(itemKey)}
            accessible={true}
-           accessibilityLabel={"workflow_remove_eqpt"}>
+           accessibilityLabel={workflows_test_ids.workflow_remove_eqpt(itemKey)}>
             <Icon name="trash" size={increaseIconSize(IconSizes.SEMILARGE, iconSize)} color={Colors.black2} />
           </Pressable>
         </View>
@@ -1583,6 +1589,9 @@ const HandleWrkflwErrClose = () => {
         onRequestClose={() => setDiscardModalVisible(false)}
       >
         <Pressable
+          testID={workflows_test_ids.workflow_discard_overlay}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_discard_overlay}
           style={styles.discardOverlay}
           onPress={() => setDiscardModalVisible(false)}
         >

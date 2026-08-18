@@ -23,6 +23,7 @@ import {
 } from '../../../../utils/Values';
 import {ErrorMsgModalStyles} from '../../../workflow/WorkFlowModals/ErrorMsgModalStyles';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 const ForwardImg = '../../../../assets/Images/close.png';
 
 const TagNameModal = ({
@@ -41,6 +42,9 @@ const TagNameModal = ({
         propagateSwipe={true}
         visible={handleTagNameCloseModal}>
         <Pressable
+          testID={wo_list_modal_test_ids.tag_name_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={wo_list_modal_test_ids.tag_name_modal_backdrop}
           onPress={handleTagNameModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -52,7 +56,11 @@ const TagNameModal = ({
                     <Text style={styles.taginfoTxt(fontSize)}>
                       {Strings.TAGINFO}
                     </Text>
-                    <Pressable onPress={handleTagNameModal}>
+                    <Pressable
+                      testID={wo_list_modal_test_ids.tag_name_modal_close}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.tag_name_modal_close}
+                      onPress={handleTagNameModal}>
                       <View style={styles.closeimgView}>
                         <Image
                           source={require(ForwardImg)}

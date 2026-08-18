@@ -13,6 +13,7 @@ import Colors from "./Colors";
 import QuestionIcon from '../assets/Images/Question.svg';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from "./Strings";
+import {utils_shared_test_ids} from "./AutomationTestId";
 
 export default function ShakeReportModal({
   visible,
@@ -27,13 +28,21 @@ const handleReportBugPress = () => {
 };
   return (
     <Modal visible={visible} transparent animationType="slide">
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback
+        testID={utils_shared_test_ids.shake_report_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={utils_shared_test_ids.shake_report_modal_backdrop}
+        onPress={onClose}>
         <View style={styles.modalBackground}>
           <TouchableWithoutFeedback>
             <View style={styles.bottomSheet}>
               <View style={{flexDirection:'row',justifyContent:'space-between'}}>
                 <Text style={styles.title}>Report a Problem</Text>
-                <Pressable onPress={onClose}>
+                <Pressable
+                  testID={utils_shared_test_ids.shake_report_modal_close}
+                  accessible={true}
+                  accessibilityLabel={utils_shared_test_ids.shake_report_modal_close}
+                  onPress={onClose}>
               <View style={{ paddingHorizontal: 5 }}>
                   <CloseIcon
                     width={20}
@@ -49,7 +58,11 @@ const handleReportBugPress = () => {
                 provide feedback to help us improve.
               </Text>
 
-              <Pressable style={styles.button} 
+              <Pressable
+              testID={utils_shared_test_ids.shake_report_modal_report_button}
+              accessible={true}
+              accessibilityLabel={utils_shared_test_ids.shake_report_modal_report_button}
+              style={styles.button}
               onPress={handleReportBugPress}>
                 <Text style={styles.buttonText}>Report a problem</Text>
                 <View style={{ paddingHorizontal: 5 }}>

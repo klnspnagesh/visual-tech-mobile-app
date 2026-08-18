@@ -18,7 +18,7 @@ import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import DynamicButton from '../../../components/DynamicButton';
 import Strings from '../../../utils/Strings';
-import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 
 const WorkflowIsOnWorkOrderModal = ({
@@ -39,6 +39,9 @@ const WorkflowIsOnWorkOrderModal = ({
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_ison_wo_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_ison_wo_backdrop}
           style={WorkflowIsOnWorkOrderModalStyles.mainView}
           onPress={onClose}>
           <View>
@@ -52,7 +55,11 @@ const WorkflowIsOnWorkOrderModal = ({
                       )}
                       text={'Workflow is on Work Order'}
                     />
-                      <Pressable onPress={onClose}>
+                      <Pressable
+                        testID={workflow_modal_test_ids.workflow_ison_wo_close}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_ison_wo_close}
+                        onPress={onClose}>
                         <CloseIcon width={24} height={24} />
                       </Pressable>
                    

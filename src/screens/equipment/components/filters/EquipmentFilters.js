@@ -5,6 +5,7 @@ import {EquipmentFilters_values} from '../../../../utils/constants';
 import {useFontSize} from '../../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../../utils/OrientationChange';
 import SortIcon from '../../../../assets/Images/SortList.svg';
+import { equipment_test_ids } from '../../../../utils/AutomationTestId';
 
 
 const EquipmentFilters = ({
@@ -32,6 +33,9 @@ const EquipmentFilters = ({
   return (
     <View style={EquipmentFilterStyles.container(orientation)}>
        <Pressable
+        testID={equipment_test_ids.equipment_filter_id_sort}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_filter_id_sort}
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleWONfilter(serNobool)}
       >
@@ -44,6 +48,9 @@ const EquipmentFilters = ({
       </Pressable>
  
       <Pressable
+        testID={equipment_test_ids.equipment_filter_type_sort}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_filter_type_sort}
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleModelfilter(eqtypebool)}
       >
@@ -56,6 +63,9 @@ const EquipmentFilters = ({
       </Pressable>
  
       <Pressable
+        testID={equipment_test_ids.equipment_filter_model_sort}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_filter_model_sort}
         style={EquipmentFilterStyles.filterViewWono}
         onPress={() => handleEqTypeFilter(eqmodalbool)}
       >
