@@ -492,7 +492,12 @@ const handleimgChange = async (
               <ArrowIcon width={28} height={28} />
             </Pressable>
           </View>
-          <Pressable style={styles.titleView} onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
+          <Pressable
+            testID={equipment_test_ids.equipment_header_title_toggle}
+            accessible={true}
+            accessibilityLabel={equipment_test_ids.equipment_header_title_toggle}
+            style={styles.titleView}
+            onPress={libraryProp ? toggleLibraryExpand : expandAllEquipmentDetailsHandle}>
             <View
               style={{
                 flexDirection: 'row',
@@ -523,6 +528,9 @@ const handleimgChange = async (
               route?.pageName === 'equipment' ? (
                 <View style={styles.Addbutton}>
                   <Pressable
+                    testID={equipment_test_ids.equipment_header_add_icon}
+                    accessible={true}
+                    accessibilityLabel={equipment_test_ids.equipment_header_add_icon}
                     onPress={() => {
                       if (navigateToDuplicateScreen === true) {
                         SubNavigation({
@@ -589,7 +597,12 @@ const handleimgChange = async (
                         <BlackIcon width={iconSizeValue} height={iconSizeValue} />
                       </Pressable>
                     )}
-                    <Pressable onPress={isConnected && handleShare} disabled={!isConnected}>
+                    <Pressable
+                      testID={equipment_test_ids.equipment_header_share}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_header_share}
+                      onPress={isConnected && handleShare}
+                      disabled={!isConnected}>
                       <ShareIcon width={iconSizeValue} height={iconSizeValue} style={{opacity: isConnected ? 1 : 0.4}} />
                     </Pressable>
                   </View>

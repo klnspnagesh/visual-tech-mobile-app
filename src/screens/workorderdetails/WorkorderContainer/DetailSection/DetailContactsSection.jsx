@@ -23,6 +23,7 @@ import ContactDeleteModal from '../../modals/ContactDeleteModal';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { customerContactDelete, customerContactDeleteInLocalDb } from '../../../../services/CustomerService';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getContactList } from '../../../../services/CreateWoService';
 import { scale } from '../../../../utils/Responsive';
 import { TextInput } from 'react-native-paper';
@@ -232,6 +233,9 @@ const searchFilterFunction = (text) => {
           onToggle={() => toggleCollapse(Strings.WODETAILSCONTACTS)}>
           <CollapseHeader>
             <Pressable
+              testID={work_order_test_ids.work_order_details_contacts_toggle}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_details_contacts_toggle}
               onPress={() => toggleCollapse(Strings.WODETAILSCONTACTS)}
               style={WoDetailsStyles.collapseHeaderView}>
               <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -252,6 +256,9 @@ const searchFilterFunction = (text) => {
 
                 {canCreateWoContacts && (
                 <Pressable
+                  testID={work_order_test_ids.work_order_details_add_contact}
+                  accessible={true}
+                  accessibilityLabel={work_order_test_ids.work_order_details_add_contact}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 5 }}
                   onPress={addContactHandler}
                   style={WoDetailsStyles.touchWrapper}>

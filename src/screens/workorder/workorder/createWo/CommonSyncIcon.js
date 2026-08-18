@@ -1,6 +1,7 @@
 import React from 'react';
 import {StyleSheet, Pressable } from 'react-native';
-import CustomIcon from '../../../../components/atoms/CustomIcon'; 
+import CustomIcon from '../../../../components/atoms/CustomIcon';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 const SyncImg = require('../../../../assets/Images/syncImg.png');
 
 const CommonSyncIcon = ({
@@ -8,6 +9,9 @@ const CommonSyncIcon = ({
 }) => {
   return (
       <Pressable style={styles.containerStyle}
+        testID={work_order_test_ids.common_sync_icon_button}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.common_sync_icon_button}
         onPress={SyncErrorMsgModal}>
         <CustomIcon imageUrl={SyncImg} />
       </Pressable>

@@ -7,6 +7,7 @@ import {
   Pressable,
   Platform,
 } from 'react-native';
+import { reusable_component_test_ids } from '../utils/AutomationTestId';
 
 // Tracks whether a numeric input is currently focused across all screens.
 // Not reset when keyboard hides (e.g. modal opens) — only reset on blur.
@@ -75,7 +76,11 @@ const KeyboardDoneOverlay = () => {
       pointerEvents="box-none"
       style={[styles.container, { bottom: keyboardHeight }]}
     >
-      <Pressable onPress={() => Keyboard.dismiss()}>
+      <Pressable
+        testID={reusable_component_test_ids.keyboard_done_button}
+        accessible={true}
+        accessibilityLabel={reusable_component_test_ids.keyboard_done_button}
+        onPress={() => Keyboard.dismiss()}>
         <Text style={styles.doneText}>Done</Text>
       </Pressable>
     </View>

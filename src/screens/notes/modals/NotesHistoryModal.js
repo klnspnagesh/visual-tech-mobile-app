@@ -24,6 +24,7 @@ import CustomText from '../../../components/atoms/CustomText';
 import {useFontSize} from '../../../components/FontSizeContext';
 import Colors from '../../../utils/Colors';
 import {WINDOWWIDTH} from '../../../utils/constants';
+import {notes_test_ids} from '../../../utils/AutomationTestId';
 const CloseImg = '../../../assets/Images/close.png';
 
 const NotesHistoryModal = ({
@@ -55,6 +56,9 @@ const NotesHistoryModal = ({
                     text={Strings.NOTEHISTORY}
                   />
                   <Pressable
+                    testID={notes_test_ids.notes_history_modal_close}
+                    accessible={true}
+                    accessibilityLabel={notes_test_ids.notes_history_modal_close}
                     onPress={() => {
                       handleNotesHistoryModal(!handleModal);
                     }}>

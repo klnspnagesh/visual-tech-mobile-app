@@ -40,6 +40,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { moderateScale, isTablet, scale } from '../../../../utils/Responsive';
 import Search from '../../search/Search';
 import { notesTagsTypes } from '../../../../utils/constants';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const CreateWorkOrderScreen = ({route, navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -123,6 +124,9 @@ const closeSyncErrorModal = () => {
       <View style={styles.mainView}>
         <View style={styles.backButtonView}>
           <Pressable
+            testID={work_order_test_ids.duplicate_wo_list_back}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.duplicate_wo_list_back}
             hitSlop={{
               top: scale(30),
               bottom: scale(30),
@@ -152,6 +156,9 @@ const closeSyncErrorModal = () => {
       />
 
       <Pressable
+        testID={work_order_test_ids.duplicate_wo_list_create_new}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.duplicate_wo_list_create_new}
         style={{alignItems: 'center', alignSelf: 'flex-start'}}
         onPress={() => {
           SubNavigation({
@@ -216,6 +223,9 @@ const closeSyncErrorModal = () => {
     filteredWorkorders?.map((item, index) => (
       <Pressable
         key={item.id}
+        testID={work_order_test_ids.duplicate_wo_list_item(item.id)}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.duplicate_wo_list_item(item.id)}
         style={styles.centeredView}
         onPress={() => DuplicateWo(item)}>
         <View style={styles.woViewcreate(orientation)}>

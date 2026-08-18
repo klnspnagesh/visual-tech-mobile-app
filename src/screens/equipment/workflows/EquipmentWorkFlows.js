@@ -43,6 +43,7 @@ import {useWorkOrderListStore} from '../../workorder/Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import { fetchDetails } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { getEquipmentDataOnSearch } from '../../../services/GlobalSearchServices';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentWorkFlows = ({
   route,
@@ -349,6 +350,9 @@ const EquipmentWorkFlows = ({
           renderItem={({item}) => (
             <View style={Workorderstyles.listPageMainView}>
               <TouchableHighlight
+                testID={equipment_test_ids.equipment_workflow_card(item?.interface_number)}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_workflow_card(item?.interface_number)}
                 activeOpacity={0.6}
                 underlayColor={Colors.tochableColor}
                 // disabled={true}

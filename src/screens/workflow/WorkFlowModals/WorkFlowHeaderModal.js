@@ -40,7 +40,7 @@ import AllStepsIcon from '../../../assets/Images/AllSteps.svg';
 import MenuIcon from '../../../assets/Images/menu.svg';
 import Colors from '../../../utils/Colors';
 import { useLoginDetailsStore } from '../../../store/globalStore';
-import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import useWorkflowDataStore from '../../../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { createActivityLine } from '../../../services/StatusChangeService';
 import { ModalStrings, ModalActions } from './ModalStrings';
@@ -223,6 +223,9 @@ const WorkFlowHeaderModal = ({
         propagateSwipe={true}
         visible={handleWorkflowHeaderCloseModal}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_header_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_header_backdrop}
           onPress={handleWorkFlowHeaderModal}
           style={ToggleSwitchStyles.wfHeadermodalfirst}>
           <View style={ToggleSwitchStyles.wfHeadercenteredView(orientation)}>

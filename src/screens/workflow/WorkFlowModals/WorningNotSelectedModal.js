@@ -16,7 +16,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import ArrowIcon from '../../../assets/Images/arrowLeft.svg';
 import DynamicButton from '../../../components/DynamicButton';
-import { workflows_test_ids } from '../../../utils/AutomationTestId';
+import { workflows_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { WorkflowIsOnWorkOrderModalStyles } from './WorkflowIsOnWorkOrderModalStyles';
 import Strings from '../../../utils/Strings';
 
@@ -33,6 +33,9 @@ const WorningNotSelectedModal = ({isVisible, onClose, navigation}) => {
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_not_selected_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_not_selected_backdrop}
           style={WorningNotSelectedModalStyles.mainView}
           onPress={onClose}>
           <View>

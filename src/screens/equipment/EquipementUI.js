@@ -2021,6 +2021,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
       <View style={styles.afterKeybordAvaidView}>
           <View style={styles.marginView} pointerEvents={eqptScanLoading ? 'none' : 'auto'}>
             <Pressable
+              testID={equipment_test_ids.equipment_info_section_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
               onPress={() => funExpand('INFOVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2378,6 +2381,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
             )}
 
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_additional_fields_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
               onPress={() => funExpand('ADDFIELDSVIEW')}
               disabled={Boolean(activeDropdownId)}>
               <View style={styles.addViewStyle}>
@@ -2404,6 +2410,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                 .map((item, idx) => renderItemFun(item, idx))}
 
             {galleryAttachments?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_gallery_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_gallery_toggle}
               onPress={() => funExpand(LibraryCategories.GALLERY)}>
               <View style={styles.addViewStyle}>
                 <Image
@@ -2422,6 +2431,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                   {galleryAttachments?.map((data, index) => (
                     <View style={Workorderstyles.mediaimageLeft} key={index}>
                       <Pressable
+                        testID={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
+                        accessible={true}
+                        accessibilityLabel={equipment_test_ids.equipment_gallery_image(data?.attachment_id ?? data?.ID ?? index)}
                         onPress={() => NavigateToImage(data, index)}
                       // onLongPress={() => HandleAttachmentDeleteModal(data)}
                       >
@@ -2452,6 +2464,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
                               style={Workorderstyles.newSubView}
                               key={it.ID}>
                               <Pressable
+                                testID={equipment_test_ids.equipment_gallery_image(it?.ID ?? (startIndex + index))}
+                                accessible={true}
+                                accessibilityLabel={equipment_test_ids.equipment_gallery_image(it?.ID ?? (startIndex + index))}
                                 onPress={() =>
                                   NavigateToImage(it, startIndex + index)
                                 }
@@ -2474,6 +2489,9 @@ const dropdownErrorModalScroll = (fieldRef) => {
 
                   {imageViewExpanded === true && (
                     <Pressable
+                      testID={equipment_test_ids.equipment_gallery_collapse}
+                      accessible={true}
+                      accessibilityLabel={equipment_test_ids.equipment_gallery_collapse}
                       onPress={() => setimageViewExpanded(false)}
                       style={Workorderstyles.newView}
                       hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>

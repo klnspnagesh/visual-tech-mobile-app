@@ -615,7 +615,12 @@ const closeSyncErrorModal = () => {
  
         {/* LEFT SECTION */}
         <View style={styles.leftSection}>
-          <Pressable style={styles.backButtonView} onPress={handleBackPress}>
+          <Pressable
+            testID={customer_test_ids.customer_header_back_button}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_header_back_button}
+            style={styles.backButtonView}
+            onPress={handleBackPress}>
             <ArrowIcon width={26} height={26} />
           </Pressable>
 
@@ -635,6 +640,9 @@ const closeSyncErrorModal = () => {
             return (
               <Pressable
                 key={index}
+                testID={customer_test_ids.customer_header_name_toggle(index)}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_header_name_toggle(index)}
                 disabled={isEquipmentOrSettings}
                 onPress={() => handleItemPress(item)}
                 style={{ width: '100%' }}

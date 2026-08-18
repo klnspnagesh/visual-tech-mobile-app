@@ -62,6 +62,7 @@ import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
 import GlobalSearchHeader from './GlobalSearchHeader';
 import GlobalSearchResultItem from './GlobalSearchResultItem';
 import GlobalSearchContactModal from './GlobalSearchContactModal';
+import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const explodeWorkOrderAssignments = (item, recordIndex) => {
   let assignments = [];
@@ -744,8 +745,11 @@ const GlobalSearch = ({navigation}) => {
   );
 
   const renderRecentChip = useCallback(
-    ({item}) => (
+    ({item, index}) => (
       <Pressable
+        testID={global_search_test_ids.global_search_recent_chip(index)}
+        accessible={true}
+        accessibilityLabel={global_search_test_ids.global_search_recent_chip(index)}
         style={styles.recentChip}
         onPress={() => handleRecentSearchTap(item.str)}>
         <Text style={styles.recentChipText}>{item.str}</Text>

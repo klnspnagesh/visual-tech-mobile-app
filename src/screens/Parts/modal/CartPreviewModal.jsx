@@ -21,6 +21,7 @@ import Search from '../../workorder/search/Search';
 import CartItemCounter from '../../../components/CartItemCounter';
 import SaveIcon from '../../../assets/Images/save.svg';
 import SerialCatalogCard from '../SerialCatalogCard';
+import { parts_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
@@ -224,7 +225,13 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
         behavior="padding"
       >
       <View style={styles.overlay}>
-        <Pressable style={styles.backdrop} onPress={onClose} />
+        <Pressable
+          testID={parts_test_ids.cart_preview_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={parts_test_ids.cart_preview_modal_backdrop}
+          style={styles.backdrop}
+          onPress={onClose}
+        />
         <View style={styles.container}>
 
           {/* Drag handle */}
@@ -235,11 +242,23 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
             <Text style={styles.title}>Current Cart ({totalCount})</Text>
             <View style={styles.headerActions}>
               {canRemoveFromCart && (
-                <Pressable onPress={handleClearAll} hitSlop={8} style={styles.headerIcon}>
+                <Pressable
+                  testID={parts_test_ids.cart_preview_modal_clear_all}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.cart_preview_modal_clear_all}
+                  onPress={handleClearAll}
+                  hitSlop={8}
+                  style={styles.headerIcon}>
                   <Icon name="trash-outline" size={22} color={Colors.black || '#000'} />
                 </Pressable>
               )}
-              <Pressable onPress={onClose} hitSlop={8} style={styles.headerIcon}>
+              <Pressable
+                testID={parts_test_ids.cart_preview_modal_close}
+                accessible={true}
+                accessibilityLabel={parts_test_ids.cart_preview_modal_close}
+                onPress={onClose}
+                hitSlop={8}
+                style={styles.headerIcon}>
                 <Icon name="close" size={24} color={Colors.black || '#000'} />
               </Pressable>
             </View>
@@ -284,7 +303,13 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
 
           {/* Save Cart */}
           {canSaveCart && (
-            <Pressable style={styles.saveButton} onPress={onSave} disabled={saveLoading}>
+            <Pressable
+              testID={parts_test_ids.cart_preview_modal_save}
+              accessible={true}
+              accessibilityLabel={parts_test_ids.cart_preview_modal_save}
+              style={styles.saveButton}
+              onPress={onSave}
+              disabled={saveLoading}>
               {saveLoading ? (
                 <ActivityIndicator size="small" color={Colors.black} />
               ) : (

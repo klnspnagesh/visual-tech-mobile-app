@@ -48,6 +48,7 @@ import { AttachmentListItem, AttachmentGridThumb } from '../../components/molecu
 import { openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import { getActivityLines } from '../../services/StatusChangeService';
+import { media_center_test_ids } from '../../utils/AutomationTestId';
 // Fix #1: wrap toggle in useCallback so the returned reference is stable
 const usePagination = (items, step = 10) => {
   const [limit, setLimit] = useState(step);
@@ -366,32 +367,43 @@ const Mediacenter = ({ navigation }) => {
     if (galleryViewMode === 'list') {
       return (
         <View>
-          {galleryAttachments.map((item, index) => (
-            <AttachmentListItem
-              key={item.id ?? item.attachment_id ?? index}
-              item={item}
-              thumbSize={THUMB_SIZE}
-              onPress={() => NavigateToImage(item, index, galleryAttachments)}
-            />
-          ))}
+          {galleryAttachments.map((item, index) => {
+            const galleryKey = item.id ?? item.attachment_id ?? index;
+            return (
+              <AttachmentListItem
+                key={galleryKey}
+                testID={media_center_test_ids.media_center_gallery_item(galleryKey)}
+                item={item}
+                thumbSize={THUMB_SIZE}
+                onPress={() => NavigateToImage(item, index, galleryAttachments)}
+              />
+            );
+          })}
         </View>
       );
     }
     return (
       <View style={{ paddingHorizontal: scale(8), flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
-        {galleryVisibleItems.map((item, index) => (
-          <View key={item.id ?? item.attachment_id ?? index} style={Workorderstyles.mediaimageLeft}>
-            <AttachmentGridThumb
-              item={item}
-              itemSize={ITEM_SIZE}
-              showFileName
-              onPress={() => NavigateToImage(item, index, galleryAttachments)}
-              delayLongPress={300}
-            />
-          </View>
-        ))}
+        {galleryVisibleItems.map((item, index) => {
+          const galleryKey = item.id ?? item.attachment_id ?? index;
+          return (
+            <View key={galleryKey} style={Workorderstyles.mediaimageLeft}>
+              <AttachmentGridThumb
+                testID={media_center_test_ids.media_center_gallery_item(galleryKey)}
+                item={item}
+                itemSize={ITEM_SIZE}
+                showFileName
+                onPress={() => NavigateToImage(item, index, galleryAttachments)}
+                delayLongPress={300}
+              />
+            </View>
+          );
+        })}
         {galleryShowToggle && (
           <Pressable
+            testID={media_center_test_ids.media_center_gallery_toggle}
+            accessible={true}
+            accessibilityLabel={media_center_test_ids.media_center_gallery_toggle}
             onPress={galleryToggle}
             style={{ justifyContent: 'flex-end', paddingHorizontal: scale(10), height: Workorderstyles.mediaImageStyle(iconSize).height }}
           >
@@ -409,33 +421,44 @@ const Mediacenter = ({ navigation }) => {
     if (docsViewMode === 'list') {
       return (
         <View>
-          {documentView.map((item, index) => (
-            <AttachmentListItem
-              key={item.id ?? item.attachment_id ?? index}
-              item={item}
-              thumbSize={THUMB_SIZE}
-              onPress={() => NavigateToImage(item, index, documentView)}
-            />
-          ))}
+          {documentView.map((item, index) => {
+            const docKey = item.id ?? item.attachment_id ?? index;
+            return (
+              <AttachmentListItem
+                key={docKey}
+                testID={media_center_test_ids.media_center_docs_item(docKey)}
+                item={item}
+                thumbSize={THUMB_SIZE}
+                onPress={() => NavigateToImage(item, index, documentView)}
+              />
+            );
+          })}
         </View>
       );
     }
     return (
       <View style={{ paddingHorizontal: scale(8) }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
-          {docsVisibleItems.map((item, index) => (
-            <View key={item.id ?? item.attachment_id ?? index} style={Workorderstyles.mediaimageLeft}>
-              <AttachmentGridThumb
-                item={item}
-                itemSize={ITEM_SIZE}
-                showFileName
-                onPress={() => NavigateToImage(item, index, documentView)}
-                delayLongPress={300}
-              />
-            </View>
-          ))}
+          {docsVisibleItems.map((item, index) => {
+            const docKey = item.id ?? item.attachment_id ?? index;
+            return (
+              <View key={docKey} style={Workorderstyles.mediaimageLeft}>
+                <AttachmentGridThumb
+                  testID={media_center_test_ids.media_center_docs_item(docKey)}
+                  item={item}
+                  itemSize={ITEM_SIZE}
+                  showFileName
+                  onPress={() => NavigateToImage(item, index, documentView)}
+                  delayLongPress={300}
+                />
+              </View>
+            );
+          })}
           {docsShowToggle && (
             <Pressable
+              testID={media_center_test_ids.media_center_docs_toggle}
+              accessible={true}
+              accessibilityLabel={media_center_test_ids.media_center_docs_toggle}
               onPress={docsToggle}
               style={{ justifyContent: 'center', alignItems: 'center', height: Workorderstyles.mediaImageStyle(iconSize).height, paddingHorizontal: scale(6) }}
             >
@@ -533,6 +556,7 @@ const Mediacenter = ({ navigation }) => {
       // }
       return (
         <AttachmentSectionHeader
+          testID={media_center_test_ids.media_center_section_toggle(item.sectionKey)}
           onPress={() => toggleSection(item.sectionKey)}
           renderIcon={() => <SectionIcon width={iconSizeValue} height={iconSizeValue} />}
           title={item.title}

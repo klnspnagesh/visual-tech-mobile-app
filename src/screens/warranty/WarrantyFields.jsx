@@ -71,7 +71,7 @@ const HOSHIZAKI_INFO_FIELDS = [
   { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
   { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
   { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Input Date', type: 'date' },
-  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
   { key: 'Remedy', label: 'Remedy', required: true },
   { key: 'Problem', label: 'Problem', required: true },
   { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },

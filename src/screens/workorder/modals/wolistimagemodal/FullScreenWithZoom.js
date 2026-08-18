@@ -22,7 +22,8 @@ import Animated, {
   runOnJS,
   useDerivedValue,
 } from "react-native-reanimated";
- 
+import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+
 const FullScreenWithZoom = ({ route, navigation }) => {
   const { uri } = route.params;
   const { width, height } = useWindowDimensions();
@@ -151,6 +152,9 @@ const FullScreenWithZoom = ({ route, navigation }) => {
         </GestureDetector>
  
         <TouchableOpacity
+          testID={wo_list_image_test_ids.fullscreen_zoom_close}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.fullscreen_zoom_close}
           style={styles.closeButton}
           onPress={() => navigation.goBack()}
 >
@@ -158,7 +162,12 @@ const FullScreenWithZoom = ({ route, navigation }) => {
 </TouchableOpacity>
 
         <Animated.View style={[styles.resetButton, resetButtonStyle]} pointerEvents="box-none">
-          <TouchableOpacity onPress={resetView} style={styles.resetTouchable}>
+          <TouchableOpacity
+            testID={wo_list_image_test_ids.fullscreen_zoom_reset}
+            accessible={true}
+            accessibilityLabel={wo_list_image_test_ids.fullscreen_zoom_reset}
+            onPress={resetView}
+            style={styles.resetTouchable}>
             <Icon name="refresh" size={18} color="white" />
             <Text style={styles.resetText}>Reset</Text>
           </TouchableOpacity>

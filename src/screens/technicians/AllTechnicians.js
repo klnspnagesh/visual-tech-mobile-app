@@ -32,6 +32,7 @@ import { useLoginDetailsStore } from '../../store/globalStore';
 import {ActivityIndicator} from 'react-native-paper';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import { technicians_test_ids } from '../../utils/AutomationTestId';
 
 const AllTechnicians = ({route, navigation}) => {
   const {fontSize} = useFontSize();
@@ -195,7 +196,11 @@ return (
     <View>
       <View style={styles.secondView(orientation)}>
         <View style={styles.iconView}>
-          <Pressable onPress={handleGoBack}
+          <Pressable
+            testID={technicians_test_ids.all_technicians_back}
+            accessible={true}
+            accessibilityLabel={technicians_test_ids.all_technicians_back}
+            onPress={handleGoBack}
             hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
              style={({ pressed }) => [
             {
@@ -209,7 +214,11 @@ return (
           <Text style={styles.addcustText(fontSize)}>Add Technician</Text>
         </View>
         <View style={{ width: '5%', alignItems: 'flex-end' }}>
-          <Pressable onPress={handleTechSave} 
+          <Pressable
+             testID={technicians_test_ids.all_technicians_save}
+             accessible={true}
+             accessibilityLabel={technicians_test_ids.all_technicians_save}
+             onPress={handleTechSave}
              hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
               style={({ pressed }) => [
             {

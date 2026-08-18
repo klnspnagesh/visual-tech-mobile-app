@@ -27,6 +27,7 @@ const SaveImg = require('../../assets/Images/save.png');
 import CustomIcon from '../../components/atoms/CustomIcon';
 import {useFontSize} from '../FontSizeContext';
 import {paraphraseFields} from '../../services/AIService';
+import {ai_modal_test_ids} from '../../utils/AutomationTestId';
 
 const AIModal = ({
   isVisible,
@@ -189,7 +190,10 @@ const AIModal = ({
         <View style={styles.modalMain}>
           <View style={styles.modalHeader}>
             <Text style={styles.headerText}>AI Changes: {label[aux]}</Text>
-            <Pressable 
+            <Pressable
+            testID={ai_modal_test_ids.ai_modal_close}
+            accessible={true}
+            accessibilityLabel={ai_modal_test_ids.ai_modal_close}
             onPress={onClose}>
               <CustomIcon
                 imageUrl={CloseImg}
@@ -202,6 +206,9 @@ const AIModal = ({
               options.map((option, index) => (
                 <View>
                   <Pressable
+                    testID={ai_modal_test_ids.ai_modal_option(index)}
+                    accessible={true}
+                    accessibilityLabel={ai_modal_test_ids.ai_modal_option(index)}
                     style={styles.radioButtonContainer}
                     onPress={() => handleCardClick(index)}>
                     <Text style={styles.optionTextHeader}>
@@ -220,11 +227,19 @@ const AIModal = ({
           </ScrollView>
           <View style={styles.buttonContainer}>
             <Pressable
+              testID={ai_modal_test_ids.ai_modal_discard}
+              accessible={true}
+              accessibilityLabel={ai_modal_test_ids.ai_modal_discard}
               style={styles.button}
               onPress={handleDiscardChanges}>
               <Text style={styles.buttonText}>Discard Changes</Text>
             </Pressable>
-            <Pressable style={styles.button} onPress={handleSaveAndExit}>
+            <Pressable
+              testID={ai_modal_test_ids.ai_modal_save_exit}
+              accessible={true}
+              accessibilityLabel={ai_modal_test_ids.ai_modal_save_exit}
+              style={styles.button}
+              onPress={handleSaveAndExit}>
               <View style={styles.iconTextContainer}>
                 <Text style={styles.buttonText}>Save and close</Text>
                 <CustomIcon
@@ -234,6 +249,9 @@ const AIModal = ({
               </View>
             </Pressable>
             <Pressable
+              testID={ai_modal_test_ids.ai_modal_save_continue}
+              accessible={true}
+              accessibilityLabel={ai_modal_test_ids.ai_modal_save_continue}
               style={styles.button}
               onPress={handleSaveAndContinue}>
               <View style={styles.iconTextContainer}>

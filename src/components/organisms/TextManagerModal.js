@@ -42,6 +42,7 @@ import ArrowUpIcon from '../../assets/Images/ArrowUp.svg';
 import ArrowDownIcon from '../../assets/Images/ArrowDown.svg';
 import LogoIcon from '../../assets/Images/9PackLogo.svg';
 import DynamicButton from '../DynamicButton';
+import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 const TextManagerModal = ({handlePswdModal, handleModal}) => {
   const {
@@ -148,7 +149,12 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
         transparent={true}
         propagateSwipe={true}
         visible={handleModal}>
-        <Pressable onPress={handlePswdModal} style={styles.modalfirst}>
+        <Pressable
+          testID={settings_modal_test_ids.text_manager_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.text_manager_modal_backdrop}
+          onPress={handlePswdModal}
+          style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.pswdmodalView}>
               <View style={styles.pswdmodalView}>
@@ -157,7 +163,11 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     txtStyle={styles.headertext}
                     text={textManagerModalValues.HeaderText}
                   />
-                  <Pressable onPress={handleCancel}  
+                  <Pressable
+                   testID={settings_modal_test_ids.text_manager_modal_close}
+                   accessible={true}
+                   accessibilityLabel={settings_modal_test_ids.text_manager_modal_close}
+                   onPress={handleCancel}
                    hitSlop={{ top: 0, bottom: 10, left: 10, right: 10 }}>
                     <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                   </Pressable>
@@ -177,6 +187,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   <View style={styles.fontChangeView}>
                     <View>
                       <Pressable
+                        testID={settings_modal_test_ids.text_manager_increase_font}
+                        accessible={true}
+                        accessibilityLabel={settings_modal_test_ids.text_manager_increase_font}
                         style={styles.customButton}
                         onPress={handleIncreaseFont}>
                         <Text style={styles.buttonText}>
@@ -193,6 +206,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     </View>
                     <View>
                       <Pressable
+                        testID={settings_modal_test_ids.text_manager_decrease_font}
+                        accessible={true}
+                        accessibilityLabel={settings_modal_test_ids.text_manager_decrease_font}
                         style={styles.customButton}
                         onPress={handleDecreaseFont}>
                         <Text style={styles.buttonText}>
@@ -219,6 +235,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   <View style={styles.iconChangeView}>
                     <View>
                       <Pressable
+                        testID={settings_modal_test_ids.text_manager_increase_icon}
+                        accessible={true}
+                        accessibilityLabel={settings_modal_test_ids.text_manager_increase_icon}
                         style={styles.customButton}
                         onPress={handleIncreaseIcon}>
                         <Text style={styles.buttonText}>
@@ -235,6 +254,9 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                     </View>
                     <View>
                       <Pressable
+                        testID={settings_modal_test_ids.text_manager_decrease_icon}
+                        accessible={true}
+                        accessibilityLabel={settings_modal_test_ids.text_manager_decrease_icon}
                         style={styles.customButton}
                         onPress={handleDecreaseIcon}>
                         <Text style={styles.buttonText}>
@@ -249,18 +271,23 @@ const TextManagerModal = ({handlePswdModal, handleModal}) => {
                   </View>
                 </View>
                 <Pressable
+                  testID={settings_modal_test_ids.text_manager_reset}
+                  accessible={true}
+                  accessibilityLabel={settings_modal_test_ids.text_manager_reset}
                   style={styles.resetView}
                   onPress={handleResetFontIcon}>
                   <Text style={styles.resetText}>Reset</Text>
                 </Pressable>
                 <View style={styles.footerView}>
                   <DynamicButton
+                    testID={settings_modal_test_ids.text_manager_cancel_button}
                     title={Strings.CANCEL}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}
                     onPress={handleCancel}
                   />
                   <DynamicButton
+                    testID={settings_modal_test_ids.text_manager_save_button}
                     title={Strings.SAVE}
                     Icon={SaveIcon}
                     btnSizeValue={iconSizeValue}
