@@ -6,6 +6,7 @@ import EditIcon from "../../assets/Images/EditPencil.svg";
 import { getStyles } from "./LaborTimeSheetStyles";
 import { useFontSize } from "../../components/FontSizeContext";
 import { FontsValues, increaseFontSize } from "../../utils/Values";
+import { labor_test_ids } from "../../utils/AutomationTestId";
 
 /* ── pure utility ── */
 export const formatTo12Hour = (isoString) => {
@@ -36,8 +37,9 @@ export const calcDuration = (start, end) => {
     TIME ENTRY ROW — one status line inside an expanded workflow
     (shared by LaborTypeWO and LaborTypeActivity)
 ======================================================= */
-export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
+export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
   const { fontSize, iconSize } = useFontSize();
+  const entryId = rowId ?? item?.workflow_activity_id;
   const styles = getStyles(fontSize, iconSize);
 
   const status = item?.status || "";
@@ -66,7 +68,11 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
       {/* Start */}
       <View style={styles.entryTimeCol}>
         {startTime ? (
-          <Pressable onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
+          <Pressable
+            testID={labor_test_ids.labor_time_entry_start(entryId)}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_entry_start(entryId)}
+            onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
             {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{startTime}</Text>
           </Pressable>
@@ -78,7 +84,11 @@ export const TimeEntryRow = memo(({ item, onEdit, flagged }) => {
       {/* End */}
       <View style={styles.entryTimeCol}>
         {endTime ? (
-          <Pressable onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
+          <Pressable
+            testID={labor_test_ids.labor_time_entry_end(entryId)}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_entry_end(entryId)}
+            onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
             {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{endTime}</Text>
           </Pressable>

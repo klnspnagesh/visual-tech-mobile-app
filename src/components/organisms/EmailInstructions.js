@@ -26,6 +26,7 @@ import {
 } from '../../utils/constants';
 import {useFontSize} from '../FontSizeContext';
 import {HandleModeChange} from '../../utils/OrientationChange';
+import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 const logoutFun = navigation => {
   LogoutNavigation({
@@ -62,6 +63,9 @@ const Emailinstructions = ({
         propagateSwipe={true}
         visible={handleModal}>
         <Pressable
+          testID={settings_modal_test_ids.email_instructions_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.email_instructions_backdrop}
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -82,6 +86,7 @@ const Emailinstructions = ({
 
                 <View>
                   <CustomButton
+                    testID={settings_modal_test_ids.email_instructions_return_home}
                     btnStyle={styles.customButton}
                     text={Strings.RETURNHOME}
                     textStyle={styles.buttonText(fontSize)}

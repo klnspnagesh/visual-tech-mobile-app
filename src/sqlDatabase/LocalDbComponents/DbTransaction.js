@@ -10,6 +10,7 @@ import Strings from '../../utils/Strings';
 import SortModal from './SortModal';
 import { alignProps, FlexProps, FontsFamily, JustifyContentProps } from '../../utils/Values';
 import SortIcon from '../../assets/Images/sortUp.svg';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
  
 const DbTransaction = ({navigation}) => {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -168,6 +169,9 @@ const handleSort = (key) => {
         <View style={{ alignItems: 'flex-end', padding: 10 }}>
           <Pressable
             ref={buttonRef}
+            testID={local_db_test_ids.db_transaction_sort_button}
+            accessible={true}
+            accessibilityLabel={local_db_test_ids.db_transaction_sort_button}
             activeOpacity={0.7}
             onPress={() => setModalVisible(true)}
             style={styles.sortBtn}>
@@ -185,15 +189,27 @@ const handleSort = (key) => {
       <SortModal visible={modalVisible} onClose={() => setModalVisible(false)} buttonRef={buttonRef}>
         <Text style={styles.sortBy}>Sort By</Text>
        <View style={styles.bottomline} />
-        <Pressable onPress={()=>handleSort('transaction_id')}>
+        <Pressable
+          testID={local_db_test_ids.db_transaction_sort_by_id}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.db_transaction_sort_by_id}
+          onPress={()=>handleSort('transaction_id')}>
           <Text style={styles.textStyle}>
             Transaction Id
           </Text>
         </Pressable>
-        <Pressable onPress={() => handleSort('request_type')}>
+        <Pressable
+          testID={local_db_test_ids.db_transaction_sort_by_type}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.db_transaction_sort_by_type}
+          onPress={() => handleSort('request_type')}>
         <Text style={styles.textStyle}>Transaction Type</Text>
         </Pressable>
-       <Pressable onPress={() => handleSort('table_name')}>
+       <Pressable
+          testID={local_db_test_ids.db_transaction_sort_by_table}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.db_transaction_sort_by_table}
+          onPress={() => handleSort('table_name')}>
     <Text style={styles.textStyle}>
       Table Name {tableSortOrder === 'asc' ? '(A-Z)' : '(Z-A)'}
     </Text>

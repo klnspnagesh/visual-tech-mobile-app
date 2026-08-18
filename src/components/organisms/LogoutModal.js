@@ -38,6 +38,7 @@ import {CommonActions, useNavigation} from '@react-navigation/native';
 import DynamicButton from '../DynamicButton';
 import { scale } from '../../utils/Responsive';
 import { clearLicenseCache, removeAllLicenseKeys } from '../../screens/login/pinStore';
+import { settings_modal_test_ids } from '../../utils/AutomationTestId';
 
 
 const LogoutModal = ({
@@ -124,6 +125,9 @@ const LogoutModal = ({
         propagateSwipe={true}
         visible={visible}>
         <Pressable
+          testID={settings_modal_test_ids.logout_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.logout_modal_backdrop}
           onPress={closeModalAndNavigateBack}
           style={styles.modalfirst}>
           <View style={styles.centeredView}>
@@ -145,6 +149,7 @@ const LogoutModal = ({
                 <View style={styles.buttonsView}>
 
                   <DynamicButton
+                    testID={settings_modal_test_ids.logout_modal_cancel_button}
                     title={'Cancel'}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}
@@ -154,6 +159,7 @@ const LogoutModal = ({
                     }}
                   />
                   <DynamicButton
+                    testID={settings_modal_test_ids.logout_modal_confirm_button}
                     title="Confirm"
                     Icon={CheckRingIcon}
                     btnSizeValue={iconSizeValue}

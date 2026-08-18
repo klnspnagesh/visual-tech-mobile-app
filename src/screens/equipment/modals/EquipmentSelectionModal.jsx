@@ -20,6 +20,7 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import Strings from '../../../utils/Strings';
 import Search from '../../workorder/search/Search';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipmentSelectionModal = ({
   visible,
@@ -123,6 +124,9 @@ const EquipmentSelectionModal = ({
               </View>
               <View>
                 <Pressable
+                  testID={equipment_test_ids.equipment_selection_modal_close}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_selection_modal_close}
                   onPress={onClose}>
                   <CloseIcon width={24} height={24} />
                 </Pressable>

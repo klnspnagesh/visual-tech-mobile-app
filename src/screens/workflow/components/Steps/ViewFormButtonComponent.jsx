@@ -765,6 +765,9 @@ const getCachedSplitFields = async () => {
       return (
         <View>
           <Pressable
+            testID={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
             disabled={statusData?.complete_status == 1}
             onPress={() => handleViewFormPress()}>
             <View
@@ -801,9 +804,9 @@ const getCachedSplitFields = async () => {
           <Pressable
             disabled={statusData?.complete_status == 1 || loading || !canUseWorkflowSignature}
             onPress={() => handleSignatureButtonPressWithGate(item)}
-            testID={workflows_test_ids.signature_for_the_step}
+            testID={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             accessible={true}
-            accessibilityLabel={workflows_test_ids.signature_for_the_step}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             >
             <View
               style={styles.signOffWorkflowContainer(loading)}>

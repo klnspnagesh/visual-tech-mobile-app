@@ -228,6 +228,9 @@ const CameraModal = ({
                       style={styles.thumbnail}
                     />
                     <Pressable
+                      testID={workflows_test_ids.workflow_camera_remove_photo(index)}
+                      accessible={true}
+                      accessibilityLabel={workflows_test_ids.workflow_camera_remove_photo(index)}
                       style={styles.removeButton}
                       onPress={() => removePhoto(index)}
                       hitSlop={{top: scale(4), bottom: scale(4), left: scale(4), right: scale(4)}}>
@@ -241,7 +244,11 @@ const CameraModal = ({
             {/* Controls row: [flip] [capture] [done] */}
             <View style={styles.controlsRow}>
               <View style={styles.sideControl}>
-                <Pressable style={styles.flipButton} onPress={switchCameraFun}>
+                <Pressable
+                  testID={workflows_test_ids.workflow_camera_flip}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_camera_flip}
+                  style={styles.flipButton} onPress={switchCameraFun}>
                   <Icon name="camera-reverse" size={scale(28)} color={Colors.white} />
                 </Pressable>
               </View>
@@ -260,7 +267,11 @@ const CameraModal = ({
 
               <View style={styles.sideControl}>
                 {capturedPhotos.length > 0 && (
-                  <Pressable style={styles.doneButton} onPress={handleDone}>
+                  <Pressable
+                    testID={workflows_test_ids.workflow_camera_done}
+                    accessible={true}
+                    accessibilityLabel={workflows_test_ids.workflow_camera_done}
+                    style={styles.doneButton} onPress={handleDone}>
                     <Text style={styles.doneText} numberOfLines={1}>
                       Done ({capturedPhotos.length})
                     </Text>

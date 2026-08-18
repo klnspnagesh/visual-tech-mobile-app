@@ -122,7 +122,11 @@ const closeSyncErrorModal = () => {
                 <View style={{ justifyContent: 'center', alignItems: 'center' }}>
                   <ActivityIndicator size="small" color={Colors.blue7} />
                 </View> :
-                canUploadEquipmentScan && <Pressable onPress={() => {
+                canUploadEquipmentScan && <Pressable
+                  testID={equipment_test_ids.equipment_create_header_camera}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_create_header_camera}
+                  onPress={() => {
                   if (!isConnected) {
                     Alert.alert('Network unavailable');
                   } else {

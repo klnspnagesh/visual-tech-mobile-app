@@ -5,6 +5,7 @@ import DownloadIcon from '../../../assets/Images/download.svg';
 import HighlightText from './HighlightText';
 import {SECTIONS} from './GlobalSearchConstants';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 // Renders one row of the global search results list — either a section
 // header (Work Orders / Contacts / Customers / Equipment) or a result row.
@@ -59,7 +60,13 @@ const GlobalSearchResultItem = React.memo(
     }
 
     return (
-      <Pressable style={styles.resultRow} disabled={isDownloading} onPress={onPress}>
+      <Pressable
+        testID={global_search_test_ids.global_search_result_item(item?._key)}
+        accessible={true}
+        accessibilityLabel={global_search_test_ids.global_search_result_item(item?._key)}
+        style={styles.resultRow}
+        disabled={isDownloading}
+        onPress={onPress}>
         <View style={styles.resultContent}>
           <View style={styles.resultTitleRow}>
             {ItemIcon && <ItemIcon width={20} height={20} />}
@@ -87,7 +94,13 @@ const GlobalSearchResultItem = React.memo(
               <ActivityIndicator size="small" color={Colors.blue7} />
             </View>
           ) : (
-            <Pressable style={styles.downloadBtn} onPress={onDownloadPress} hitSlop={8}>
+            <Pressable
+              testID={global_search_test_ids.global_search_result_download(item?._key)}
+              accessible={true}
+              accessibilityLabel={global_search_test_ids.global_search_result_download(item?._key)}
+              style={styles.downloadBtn}
+              onPress={onDownloadPress}
+              hitSlop={8}>
               <DownloadIcon width={22} height={22} color={Colors.blue7} />
             </Pressable>
           ))}

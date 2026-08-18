@@ -13,6 +13,7 @@ import {
 import Search from '../../../workorder/search/Search';
 import {WoDetailsStyles} from '../../../workorderdetails/WoDetailsStyles';
 import Colors from '../../../../utils/Colors';
+import { work_order_test_ids } from '../../../../utils/AutomationTestId';
 
 const CurrentMembers = ({navigation}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -23,6 +24,9 @@ const CurrentMembers = ({navigation}) => {
     <View style={styles.safeView}>
       <View style={styles.secondView}>
         <Pressable
+          testID={work_order_test_ids.current_members_back}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.current_members_back}
           onPress={() => {
             navigation.goBack();
           }}>

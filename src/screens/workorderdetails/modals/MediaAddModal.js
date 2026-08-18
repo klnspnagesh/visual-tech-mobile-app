@@ -34,6 +34,7 @@ import {
 } from '../../../utils/constants';
 import { pick, types, isCancel } from '@react-native-documents/picker';
 import CameraModal from '../../workflow/CameraModal';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
 const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -107,7 +108,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
       }
     };
     return (
-      <Pressable onPress={handlePress} style={styles.item}>
+      <Pressable
+        testID={work_order_test_ids.work_order_media_add_item(item?.uri)}
+        accessible={true}
+        accessibilityLabel={work_order_test_ids.work_order_media_add_item(item?.uri)}
+        onPress={handlePress} style={styles.item}>
         <Image
           source={{uri: item.uri}}
           style={{width: 100, height: 100, margin: 5, resizeMode: 'contain'}}
@@ -144,7 +149,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                       />
                     </View>
                     <View style={styles.handleModalstyle}>
-                      <Pressable style={{}} onPress={handleCloseModal}>
+                      <Pressable
+                        testID={work_order_test_ids.work_order_media_add_close}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_media_add_close}
+                        style={{}} onPress={handleCloseModal}>
                         <Icon
                           name={IconNames.CLOSE}
                           size={increaseIconSize(
@@ -171,7 +180,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Pressable onPress={handleTakeaPhoto}>
+                      <Pressable
+                        testID={work_order_test_ids.work_order_media_add_camera}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_media_add_camera}
+                        onPress={handleTakeaPhoto}>
                         <Icon
                           name={IconNames.CAMERA}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -189,7 +202,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Pressable onPress={openDocumentPicker}>
+                      <Pressable
+                        testID={work_order_test_ids.work_order_media_add_document}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_media_add_document}
+                        onPress={openDocumentPicker}>
                         <Icon
                           name={IconNames.GALLERYIMAGE}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -207,7 +224,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                         justifyContent: 'center',
                         alignItems: 'center',
                       }}>
-                      <Pressable onPress={openDeviceDocuments}>
+                      <Pressable
+                        testID={work_order_test_ids.work_order_media_add_device_document}
+                        accessible={true}
+                        accessibilityLabel={work_order_test_ids.work_order_media_add_device_document}
+                        onPress={openDeviceDocuments}>
                         <Icon
                           name={IconNames.DOCUMENT}
                           size={increaseIconSize(IconSizes.LARGE, iconSize)}
@@ -227,7 +248,11 @@ const MediaAddModal = ({mediamodalVisible, handleCloseModal, item}) => {
                   </View>
                 </View>
                 <View style={{alignItems: 'center', justifyContent: 'center'}}>
-                  <Pressable onPress={handleSave(selectedItem)}>
+                  <Pressable
+                    testID={work_order_test_ids.work_order_media_add_save}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_media_add_save}
+                    onPress={handleSave(selectedItem)}>
                     <View
                       style={{
                         height: 40,

@@ -435,7 +435,11 @@ const Notes = ({route, navigation}) => {
       <View>
         <View style={NotesStyles.iconMainView}>
           {navigateTwoStop ? (
-            <Pressable onPress={() => navigation.goBack()}
+            <Pressable
+             testID={notes_test_ids.notes_page}
+             accessible={true}
+             accessibilityLabel={notes_test_ids.notes_page}
+             onPress={() => navigation.goBack()}
              hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}>
               <ArrowIcon width={28} height={28} />
             </Pressable>
@@ -474,6 +478,9 @@ const Notes = ({route, navigation}) => {
             {/* {isCustomerNotes === true ? ( */}
               <View>
               <Pressable
+              testID={notes_test_ids.notes_customer_name_link}
+              accessible={true}
+              accessibilityLabel={notes_test_ids.notes_customer_name_link}
               onPress={navigateToCustomerScreen}
               disabled={isCustomerNotes || !canViewCustomerDetails}
               >

@@ -10,6 +10,7 @@ import {
 import Icon from "react-native-vector-icons/Ionicons";
 import Colors from "../../../utils/Colors";
 import { FontsFamily } from "../../../utils/Values";
+import { labor_test_ids } from "../../../utils/AutomationTestId";
 
 export const TYPE_OPTIONS = [
   { key: "time", label: "Time" },
@@ -30,7 +31,11 @@ const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelec
       supportedOrientations={["portrait", "landscape"]}
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
+      <TouchableWithoutFeedback
+        testID={labor_test_ids.labor_types_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={labor_test_ids.labor_types_modal_backdrop}
+        onPress={onClose}>
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <View style={[styles.dropdown, { top, left }]}>
@@ -40,6 +45,9 @@ const LaborTimeSheetTypesModal = ({ visible, selectedType, anchorLayout, onSelec
                 return (
                   <Pressable
                     key={option.key}
+                    testID={labor_test_ids.labor_types_modal_item(option.key)}
+                    accessible={true}
+                    accessibilityLabel={labor_test_ids.labor_types_modal_item(option.key)}
                     onPress={() => {
                       onSelect(option.key);
                       onClose();

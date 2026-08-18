@@ -518,6 +518,9 @@ const EquipmentInfo = ({route, navigation}) => {
         <ScrollView>
           <View>
             <Pressable
+              testID={equipment_test_ids.equipment_info_section_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
               onPress={() => {
                 setCollapseState('info', !collapseStates.info);
               }}>
@@ -704,6 +707,9 @@ const EquipmentInfo = ({route, navigation}) => {
               </View>
             )}
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_additional_fields_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
               onPress={() => {
                 setCollapseState('additionalFields', !collapseStates.additionalFields);
               }}>

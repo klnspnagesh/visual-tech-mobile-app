@@ -35,6 +35,7 @@ import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { customerContactDetail } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const CustomerModal = ({
@@ -106,7 +107,12 @@ const CustomerModal = ({
       transparent
       onRequestClose={closeCustomerModal}
       visible={custModalVisible}>
-      <Pressable style={CustomerModalStyles.mainView} onPress={closeCustomerModal}>
+      <Pressable
+        testID={wo_list_modal_test_ids.customer_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={wo_list_modal_test_ids.customer_modal_backdrop}
+        style={CustomerModalStyles.mainView}
+        onPress={closeCustomerModal}>
         <View style={styles.centerWrapper}>
           <TouchableWithoutFeedback>
             <View style={CustomerModalStyles.customerviewAlign1(orientation)}>
@@ -142,6 +148,9 @@ const CustomerModal = ({
                   {/* Close */}
                   <View style={styles.closeWrapper}>
                     <Pressable
+                      testID={wo_list_modal_test_ids.customer_modal_close}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_close}
                       hitSlop={styles.hitSlop}
                       style={styles.touchWrapper}
                       onPress={handleCustomerCloseModal}>
@@ -162,7 +171,11 @@ const CustomerModal = ({
                 {/* Actions */}
                 <View style={styles.actionsRow}>
                   {subscribedPackages?.hasCommunications && (
-                    <Pressable onPress={() => phoneLink(primaryContact?.telephone)}>
+                    <Pressable
+                      testID={wo_list_modal_test_ids.customer_modal_call}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_call}
+                      onPress={() => phoneLink(primaryContact?.telephone)}>
                       <View style={styles.button}>
                         <Text style={styles.textStyle(fontSize)}>Call</Text>
                         <PhoneIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconSmall}/>
@@ -172,6 +185,9 @@ const CustomerModal = ({
 
                   {subscribedPackages?.hasCommunications && (
                     <Pressable
+                      testID={wo_list_modal_test_ids.customer_modal_message}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_message}
                       onPress={() =>
                         navigation.navigate(BOTTOM_TAB_NAVIGATION, {
                           screen: Strings.COMMUNICATION,
@@ -186,6 +202,9 @@ const CustomerModal = ({
 
                   {canViewCustomerDetails && (
                     <Pressable
+                      testID={wo_list_modal_test_ids.customer_modal_see_customer}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_see_customer}
                       onPress={() => {
                         closeCustomerModal();
                         navigation.navigate('TOP_CUST_TABS_NAVIGATION', {

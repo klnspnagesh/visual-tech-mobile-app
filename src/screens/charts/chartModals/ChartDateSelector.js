@@ -16,6 +16,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CancelIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import Colors from '../../../utils/Colors';
+import {charts_test_ids} from '../../../utils/AutomationTestId';
 
 
 const formatDisplay = date => {
@@ -126,7 +127,11 @@ const ChartDateSelector = ({
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle(fontSize)}>Date Range Selection</Text>
-            <Pressable onPress={handleClose} hitSlop={8}>
+            <Pressable
+              testID={charts_test_ids.chart_date_selector_close}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_date_selector_close}
+              onPress={handleClose} hitSlop={8}>
               <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
@@ -138,6 +143,9 @@ const ChartDateSelector = ({
               <View style={styles.dateCol}>
                 <Text style={styles.fieldLabel(fontSize)}>From</Text>
                 <Pressable
+                  testID={charts_test_ids.chart_date_selector_from}
+                  accessible={true}
+                  accessibilityLabel={charts_test_ids.chart_date_selector_from}
                   style={styles.dateInput}
                   onPress={() => setActivePicker('from')}>
                   <Text style={styles.dateValue(fontSize, !localFrom)}>
@@ -150,6 +158,9 @@ const ChartDateSelector = ({
               <View style={styles.dateCol}>
                 <Text style={styles.fieldLabel(fontSize)}>To</Text>
                 <Pressable
+                  testID={charts_test_ids.chart_date_selector_to}
+                  accessible={true}
+                  accessibilityLabel={charts_test_ids.chart_date_selector_to}
                   style={styles.dateInput}
                   onPress={() => setActivePicker('to')}>
                   <Text style={styles.dateValue(fontSize, !localTo)}>
@@ -181,6 +192,9 @@ const ChartDateSelector = ({
                           {formatDisplay(date)}
                         </Text>
                         <Pressable
+                          testID={charts_test_ids.chart_date_selector_remove_chip(index)}
+                          accessible={true}
+                          accessibilityLabel={charts_test_ids.chart_date_selector_remove_chip(index)}
                           onPress={() => removeSpecificDate(index)}
                           hitSlop={6}>
                           <CloseIcon width={14} height={14} />
@@ -190,6 +204,9 @@ const ChartDateSelector = ({
                   )}
                 </ScrollView>
                 <Pressable
+                  testID={charts_test_ids.chart_date_selector_open_calendar}
+                  accessible={true}
+                  accessibilityLabel={charts_test_ids.chart_date_selector_open_calendar}
                   style={styles.calendarBtn}
                   onPress={() => setActivePicker('specific')}
                   hitSlop={6}>
@@ -201,17 +218,29 @@ const ChartDateSelector = ({
 
           {/* Footer */}
           <View style={styles.footer}>
-            <Pressable style={styles.resetBtn} onPress={handleReset}>
+            <Pressable
+              testID={charts_test_ids.chart_date_selector_reset}
+              accessible={true}
+              accessibilityLabel={charts_test_ids.chart_date_selector_reset}
+              style={styles.resetBtn} onPress={handleReset}>
               <Text style={styles.resetText(fontSize)}>Reset</Text>
               <MaterialIcons name="refresh" size={16} color={Colors.blue7} />
             </Pressable>
 
             <View style={styles.footerRight}>
-              <Pressable style={styles.cancelBtn} onPress={handleClose}>
+              <Pressable
+                testID={charts_test_ids.chart_date_selector_cancel}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_date_selector_cancel}
+                style={styles.cancelBtn} onPress={handleClose}>
                 <Text style={styles.cancelText(fontSize)}>Cancel</Text>
                 <CancelIcon width={20} height={20} />
               </Pressable>
-              <Pressable style={styles.saveBtn} onPress={handleSave}>
+              <Pressable
+                testID={charts_test_ids.chart_date_selector_save}
+                accessible={true}
+                accessibilityLabel={charts_test_ids.chart_date_selector_save}
+                style={styles.saveBtn} onPress={handleSave}>
                 <Text style={styles.saveText(fontSize)}>Save</Text>
                 <SaveIcon width={20} height={20} />
               </Pressable>

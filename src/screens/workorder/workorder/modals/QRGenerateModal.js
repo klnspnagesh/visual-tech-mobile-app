@@ -30,7 +30,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import DownloadIcon from '../../../../assets/Images/download.svg';
-import { modal_test_ids } from '../../../../utils/AutomationTestId';
+import { modal_test_ids, wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 import DynamicButton from '../../../../components/DynamicButton';
 import Strings from '../../../../utils/Strings';
 import { isTablet, moderateScale } from '../../../../utils/Responsive';
@@ -114,7 +114,12 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
       transparent={true}
       visible={isVisible}
       onRequestClose={closeModal}>
-      <Pressable style={styles.maindateView} onPress={closeModal}>
+      <Pressable
+        testID={wo_list_modal_test_ids.qr_generate_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={wo_list_modal_test_ids.qr_generate_modal_backdrop}
+        style={styles.maindateView}
+        onPress={closeModal}>
         <TouchableWithoutFeedback>
           <View style={[styles.mainView, {width: modalWidth}]}>
             <View style={[styles.modalView, {width: modalWidth}]}>
@@ -151,6 +156,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
 
 
                   <DynamicButton
+                      testID={wo_list_modal_test_ids.qr_generate_modal_cancel_button}
                       title={Strings.CANCEL}
                       Icon={CloseMainIcon}
                       onPress={closeModal}
@@ -161,6 +167,7 @@ const QRGenerateModal = ({isVisible, requestClose, close, url, showToast}) => {
                     />
 
                     <DynamicButton
+                      testID={wo_list_modal_test_ids.qr_generate_modal_download_button}
                       title={"Download"}
                       Icon={DownloadIcon}
                       btnSizeValue={iconSizeValue}

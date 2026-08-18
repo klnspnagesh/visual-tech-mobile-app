@@ -435,6 +435,9 @@ const renderItemFun = ({ item, index }) => {
 
   const renderDate = () => (
     <Pressable
+      testID={customer_test_ids.customer_edit_additional_date_field(item?.field_id)}
+      accessible={true}
+      accessibilityLabel={customer_test_ids.customer_edit_additional_date_field(item?.field_id)}
       onPress={() => {
         showDatePicker(index, item.field_id, item);
         Keyboard.dismiss();
@@ -1002,6 +1005,9 @@ const fetchFormattedPhone = async (contactList) => {
   const locationIcon = () => {
     return (
       <Pressable
+        testID={customer_test_ids.customer_edit_location_icon}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.customer_edit_location_icon}
         onPress={handleMaps}
         hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
         <Icon
@@ -1093,6 +1099,9 @@ const fetchFormattedPhone = async (contactList) => {
      
         <View style={{flex: 1,paddingHorizontal:8}}>
           <Pressable
+            testID={customer_test_ids.customer_edit_info_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_edit_info_toggle}
             onPress={() => setInfoViewExpanded(!InfoViewExpanded)}
             disabled={Boolean(activeDropdownId)}>
             <View style={styles.addViewStyle}>
@@ -1175,6 +1184,9 @@ const fetchFormattedPhone = async (contactList) => {
                 {/* Address */}
                 {isAddressFieldVisible && (
                   <Pressable
+                    testID={customer_test_ids.customer_edit_address_field}
+                    accessible={true}
+                    accessibilityLabel={customer_test_ids.customer_edit_address_field}
                     onPress={handleMaps}
                     disabled={Boolean(activeDropdownId) || !canEditAddressField}
                   >
@@ -1300,6 +1312,9 @@ const fetchFormattedPhone = async (contactList) => {
             <>
                 <View style={styles.contactView}>
                   <Pressable
+                    testID={customer_test_ids.customer_edit_contacts_toggle}
+                    accessible={true}
+                    accessibilityLabel={customer_test_ids.customer_edit_contacts_toggle}
                     disabled={Boolean(activeDropdownId)}
                     onPress={contactSectionToggle}
                   >
@@ -1317,6 +1332,9 @@ const fetchFormattedPhone = async (contactList) => {
                   </Pressable>
                   {createCnctenable && (
                     <Pressable
+                      testID={customer_test_ids.customer_edit_add_contact}
+                      accessible={true}
+                      accessibilityLabel={customer_test_ids.customer_edit_add_contact}
                       onPress={handleCustomerContacts}
                     >
                       <View style={styles.singleIcon}>
@@ -1356,6 +1374,9 @@ const fetchFormattedPhone = async (contactList) => {
           )}
 
           {filteredAdditionalFields?.length > 0 && (<Pressable
+            testID={customer_test_ids.customer_edit_additional_fields_toggle}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_edit_additional_fields_toggle}
             disabled={Boolean(activeDropdownId)}
             onPress={() => setAddFieldsViewExpand(!addfieldsViewExpand)}>
             <View style={styles.addViewStyle}>

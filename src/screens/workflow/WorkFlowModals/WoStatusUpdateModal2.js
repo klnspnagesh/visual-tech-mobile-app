@@ -51,7 +51,7 @@ import StatusIcon from '../../../assets/Images/Status.svg';
 import CloseRoundIcon from '../../../assets/Images/CloseRound.svg';
 import Search from '../../workorder/search/Search';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
-import { modal_test_ids } from '../../../utils/AutomationTestId';
+import { modal_test_ids, workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale, scale } from '../../../utils/Responsive';
 import { shallow, useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
@@ -246,6 +246,9 @@ const WoStatusUpdateModal2 = ({
 
   const renderStatusItem = ({ item }) => (
     <Pressable
+      testID={workflow_modal_test_ids.workflow_status_update2_item(item?.status)}
+      accessible={true}
+      accessibilityLabel={workflow_modal_test_ids.workflow_status_update2_item(item?.status)}
       style={[styles.stauschangebtn, {width: itemColumnWidth}]}
       onPress={() => handleStatusChange(item?.status, false)}
       disabled={loading}
@@ -368,7 +371,11 @@ const WoStatusUpdateModal2 = ({
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <Pressable onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
+        <Pressable
+          testID={workflow_modal_test_ids.workflow_status_update2_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_status_update2_backdrop}
+          onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
           <View style={[styles.centeredView(isIosLandscape), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>

@@ -900,6 +900,9 @@ const renderAttachmentItem = useCallback(
     return (
       <View style={{paddingVertical:3}}>
         <Pressable
+          testID={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
@@ -1060,6 +1063,7 @@ const goToEquipLink = async () => {
               iconStyle={Workorderstyles.iconHorizontal}
               onLongPressTag={handlerLongClick}
               leadingComponent={addTagButton}
+              instanceId={equipId}
             />
           )}
             <View style={styles.equipmentImageContainer}>
