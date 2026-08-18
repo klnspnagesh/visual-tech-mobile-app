@@ -19,6 +19,7 @@ import BarcodeScanner from '../screens/Parts/modal/BarcodeScanner';
 import { useLoginDetailsStore } from '../store/globalStore';
 import PartsCancelDiscardModal from '../screens/Parts/modal/PartsCancelDiscardModal';
 import CartPreviewModal from '../screens/Parts/modal/CartPreviewModal';
+import { getRolePermission } from '../utils/rolePermissions';
 
 const { width } = Dimensions.get('window');
 
@@ -30,6 +31,7 @@ const DynamicScreenHeader = ({ navigation, headerTitle, onBarcodeScanned, disabl
   const titleSize = isSmallScreen ? 18 : 20;
 
   const { cartCounter, partSerialChecksApiData, setPartSerialChecksApiData, handleBulkDataCartCounter } = usePartsStore();
+  const canSaveCart = getRolePermission('parts.cart.save');
   const [loading, setLoading] = useState(false);
   const [messageModalVisible, setMessageModalVisible] = useState(false);
   const [barcodeScannerVisible, setBarcodeScannerVisible] = useState(false);
@@ -252,15 +254,17 @@ const handleSerialPartdata = (partNumber, item) => {
               <CartIcon width={iconSizeValue} height={iconSizeValue}/>
               
             </Pressable>
-            <Pressable
-              testID={dynamic_screen_header_test_ids.save_button}
-              accessible={true}
-              accessibilityLabel={dynamic_screen_header_test_ids.save_button}
-              style={styles.padding8}
-              onPress={handleSave}
-            >
-              {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
-            </Pressable>
+            {canSaveCart && (
+              <Pressable
+                testID={dynamic_screen_header_test_ids.save_button}
+                accessible={true}
+                accessibilityLabel={dynamic_screen_header_test_ids.save_button}
+                style={styles.padding8}
+                onPress={handleSave}
+              >
+                {loading ? <ActivityIndicator size="small" color={Colors.blue7} /> : <SaveIcon width={iconSizeValue} height={iconSizeValue}/>}
+              </Pressable>
+            )}
           </View>
 
         </View>

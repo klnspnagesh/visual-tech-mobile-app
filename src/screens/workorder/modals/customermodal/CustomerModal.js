@@ -36,6 +36,7 @@ import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import { moderateScale, scale } from '../../../../utils/Responsive';
 import { customerContactDetail } from '../../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const CustomerModal = ({
   closeCustomerModal,
@@ -46,6 +47,7 @@ const CustomerModal = ({
   const navigation = useNavigation();
   const orientation = HandleModeChange();
   const {subscribedPackages} = UseAppContext();
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
   const custItem = customerItem?.id;
   const wonum = customerItem?.sono;
   const status = customerItem?.status;
@@ -198,31 +200,33 @@ const CustomerModal = ({
                     </Pressable>
                   )}
 
-                  <Pressable
-                    testID={wo_list_modal_test_ids.customer_modal_see_customer}
-                    accessible={true}
-                    accessibilityLabel={wo_list_modal_test_ids.customer_modal_see_customer}
-                    onPress={() => {
-                      closeCustomerModal();
-                      navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
-                        screen: 'INFO_CUSTOMER',
-                        pageName: 'Customer',
-                        from_screen: Strings.WORKORDERLIST,
-                        custItem,
-                        wonum,
-                        status,
-                        custName,
-                        interfaceNumber,
-                        assignmentId,
-                      });
-                    }}>
-                    <View style={styles.button}>
-                      <Text style={styles.textStyle(fontSize)}>
-                        See customer
-                      </Text>
-                      <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/>
-                    </View>
-                  </Pressable>
+                  {canViewCustomerDetails && (
+                    <Pressable
+                      testID={wo_list_modal_test_ids.customer_modal_see_customer}
+                      accessible={true}
+                      accessibilityLabel={wo_list_modal_test_ids.customer_modal_see_customer}
+                      onPress={() => {
+                        closeCustomerModal();
+                        navigation.navigate('TOP_CUST_TABS_NAVIGATION', {
+                          screen: 'INFO_CUSTOMER',
+                          pageName: 'Customer',
+                          from_screen: Strings.WORKORDERLIST,
+                          custItem,
+                          wonum,
+                          status,
+                          custName,
+                          interfaceNumber,
+                          assignmentId,
+                        });
+                      }}>
+                      <View style={styles.button}>
+                        <Text style={styles.textStyle(fontSize)}>
+                          See customer
+                        </Text>
+                        <LogOutIcon width={iconSizeValue} height={iconSizeValue} style={styles.iconLarge}/>
+                      </View>
+                    </Pressable>
+                  )}
                 </View>
 
               </View>

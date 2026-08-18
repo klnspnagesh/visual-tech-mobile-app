@@ -62,6 +62,7 @@ import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { getReadOnlyParams } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import { UseAppContext } from '../AppContextLogin/LoginAppContext';
 import { memory_board_test_ids } from '../../utils/AutomationTestId';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const MemoryBoardModalPreview = ({
   ModalVisible,
@@ -81,6 +82,8 @@ const MemoryBoardModalPreview = ({
   onRefresh,
   assignmentId
 }) => {
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const custName = useWorkOrderListStore((state) => state.customersById[state.assignments[assignmentId]?.customerId]?.name);
   const updateWorkOrderField = useWorkOrderListStore(state => state.updateWorkOrderField);
   const {fontSize, iconSize} = useFontSize();
@@ -927,7 +930,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         </Pressable>
-                      ) : (
+                      ) : canViewEquipmentDetails ? (
                         <Pressable
                           testID={memory_board_test_ids.memory_board_open_link(previewId)}
                           accessible={true}
@@ -972,7 +975,7 @@ useEffect(() => {
                             />
                           </View>
                         </Pressable>
-                      )}
+                      ) : null}
 
                       <Pressable
                         testID={memory_board_test_ids.memory_board_save(previewId)}
@@ -1135,7 +1138,7 @@ useEffect(() => {
                             iconSizeValue={iconSizeValue}
                           />
                         </Pressable>
-                      ) : (
+                      ) : canViewCustomerDetails ? (
                         <Pressable
                           testID={memory_board_test_ids.memory_board_open_link(previewId)}
                           accessible={true}
@@ -1165,7 +1168,7 @@ useEffect(() => {
                             />
                           </View>
                         </Pressable>
-                      )}
+                      ) : null}
 
                       <Pressable
                         testID={memory_board_test_ids.memory_board_save(previewId)}

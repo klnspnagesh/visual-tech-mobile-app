@@ -71,9 +71,31 @@ import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
+import { getRolePermission } from '../../../utils/rolePermissions';
 import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
 
 const EquipmentInfo = ({route, navigation}) => {
+  const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
+  const canViewLocationField = getRolePermission('equipment.details.fields.location.view');
+  const canViewInstallDateField = getRolePermission('equipment.details.fields.install_date.view');
+  const canViewModelNumberField = getRolePermission('equipment.details.fields.model_number.view');
+  const canViewSerialNumberField = getRolePermission('equipment.details.fields.serial_number.view');
+  const canViewWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.view');
+  const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
+  const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
+  const canViewReportsTab = getRolePermission('equipment.details.tabs.reports');
+  // Maps master_field name -> role permission, so the visibleFields memo below can
+  // AND the role check onto each field without repeating getRolePermission per-field.
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALEQPTMASTERFIELDS.EQPTNOTE]: canViewNoteField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION]: canViewLocationField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE]: canViewInstallDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMODAL]: canViewModelNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL]: canViewSerialNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE]: canViewWarrantyDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE]: canViewEquipmentTypeField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]: canViewManufacturerCodeField,
+  };
   let orientation = HandleModeChange();
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useEquipInfoStore(state => state.collapseStates);
@@ -428,6 +450,7 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const check = (field, value) =>
+    (fieldViewPermissionsByMasterField[field] ?? true) &&
     visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
 
   const fieldMap = {
@@ -445,7 +468,7 @@ const EquipmentInfo = ({route, navigation}) => {
   return Object.fromEntries(
     Object.entries(fieldMap).map(([key, [field, value]]) => [key, check(field, value)]),
   );
-}, [showHideFields, equiObject]);
+}, [showHideFields, equiObject, canViewNoteField, canViewLocationField, canViewInstallDateField, canViewModelNumberField, canViewSerialNumberField, canViewWarrantyDateField, canViewEquipmentTypeField, canViewManufacturerCodeField]);
 
 
 
@@ -705,9 +728,23 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
-            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
-            equiObject={equiObject}
-            />
+            {canViewReportsTab && (
+              <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
+              equiObject={equiObject}
+              />
+            )}
+            {/* {workordersData && (
+              <View style={{margin: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 6}}>
+                <Text style={{fontFamily: FontsFamily.SOFIAPRO, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>
+                  Workorders by Equipment
+                </Text>
+                <ScrollView horizontal>
+                  <Text style={{fontFamily: 'monospace', fontSize: 11, color: Colors.black2}}>
+                    {JSON.stringify(workordersData, null, 2)}
+                  </Text>
+                </ScrollView>
+              </View>
+            )} */}
             <EquipmentWarrantyClaims
               claimsList={claimsList}
               claimsNotFound={claimsNotFound}

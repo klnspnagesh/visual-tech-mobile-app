@@ -44,6 +44,7 @@ import ShareIcon from '../../../assets/Images/share.svg';
 import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import { work_order_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
 
 
 const DetailHeaderModal = ({
@@ -85,6 +86,7 @@ const DetailHeaderModal = ({
   const [sharingModal, setSharingModal] = React.useState(false);
   const statusPreference =
         showHideFields?.find(item => item?.master_field == ORIGINALWOMASTERFIELDS.WOSTATUS);
+  const canChangeWorkOrderStatus = getRolePermission('workOrders.details.statusChange');
   const uuid_id = Uuid();
   const isConnected = useIsConnected();
 
@@ -100,6 +102,7 @@ const DetailHeaderModal = ({
   };
 
   const handleUpdateStatus = () => {
+    if (!canChangeWorkOrderStatus) return;
     setWorkFlowStatusModalVisible(true);
     handleWorkFlowHeaderModal();
   };
@@ -483,7 +486,7 @@ return (
             <TouchableWithoutFeedback
               style={DetailModalStyles.wfHeadermodalView}>
               <View style={DetailModalStyles.wfHeadermodalView}>
-                {statusPreference?.view && (
+                {statusPreference?.view && canChangeWorkOrderStatus && (
                   status?.complete_status == 1 ? (
                     <View style={DetailModalStyles.headerModal}>
                       <GreytatusIcon

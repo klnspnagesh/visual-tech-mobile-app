@@ -23,6 +23,7 @@ import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataCo
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { shallow, useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { useAssignmentNotes } from '../AssignSectionData/useAssignSplitData';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusData }) => {
 
@@ -40,6 +41,8 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
 
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const canViewWoNotes = getRolePermission('workOrders.details.notes.view');
+  const canCreateWoNotes = getRolePermission('workOrders.details.notes.create');
   const [isNoteModalVisible, setNoteModalVisible] = useState(false);
   const [selectedNoteId2, setSelectedNoteId2] = useState(null);
   const collapseStates = useWorkOrderDetailsStore(state => state.collapseStates);
@@ -88,6 +91,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
 
 
   const handleNotesModal = () => {
+    if (!canCreateWoNotes) return;
     setNoteModalVisible(!isNoteModalVisible);
   }
   const toggleModal = () => {
@@ -130,6 +134,10 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
   );
 
 
+  if (!canViewWoNotes) {
+    return null;
+  }
+
   return (
     <>
       <Collapse
@@ -168,7 +176,7 @@ const DetailNotesSection = memo(({ route, navigation, id, assignmentId, statusDa
                         </Text>
                       </View>
                     </View>
-                    {statusData?.complete_status == 1 ? (
+                    {statusData?.complete_status == 1 || !canCreateWoNotes ? (
                       ''
                     ) : (
                       <>

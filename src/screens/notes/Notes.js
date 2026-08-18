@@ -1,4 +1,4 @@
-import React, {useState, useCallback} from 'react';
+import React, {useState, useCallback, useEffect} from 'react';
 import {
   View,
   FlatList,
@@ -27,6 +27,7 @@ import {
 import NoteSearchHeaderModal from './modals/NoteSearchHeaderModal';
 import {getStatusColor} from '../../utils/StatusColors';
 import Search from '../workorder/search/Search';
+import {getRolePermission} from '../../utils/rolePermissions';
 import {getWorkFlowsAsync} from '../../services/WorkFlowService';
 import {NOTES, TOP_TABS_NAVIGATION, WINDOWWIDTH} from '../../utils/constants';
 import NetInfo from '@react-native-community/netinfo';
@@ -45,6 +46,7 @@ import { notes_test_ids } from '../../utils/AutomationTestId';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
 
 const Notes = ({route, navigation}) => {
+  const canViewCustomerDetails = getRolePermission('customers.details.view');
   const {
     sono,
     navigateTwoStop,
@@ -59,6 +61,13 @@ const Notes = ({route, navigation}) => {
     handleCustomerSelectedNoteId,
     assignmentId
   } = route.params;
+
+  const canCreateNote = isCustomerNotes
+    ? getRolePermission('customers.details.notes.create')
+    : getRolePermission('workOrders.details.notes.create');
+  const canViewNotes = isCustomerNotes
+    ? getRolePermission('customers.details.notes.view')
+    : getRolePermission('workOrders.details.notes.view');
 
   // const {serviceOrderNotes, setServiceOrderNotes} = useTabData();
   const notesByIdMap = useAssignmentNotes(assignmentId);
@@ -407,7 +416,18 @@ const Notes = ({route, navigation}) => {
   };
 
   const openNewNoteModal = () => {
+    if (!canCreateNote) return;
     setNoteModalVisible(!isNoteModalVisible);
+  }
+
+  useEffect(() => {
+    if (!canViewNotes) {
+      navigation.goBack();
+    }
+  }, [canViewNotes]);
+
+  if (!canViewNotes) {
+    return null;
   }
 
   return (
@@ -439,6 +459,7 @@ const Notes = ({route, navigation}) => {
             </Text>
           </View>
 
+          {canCreateNote && (
           <Pressable
             testID={notes_test_ids.note_add_button}
             accessible={true}
@@ -449,6 +470,7 @@ const Notes = ({route, navigation}) => {
               <AddIcon width={28} height={28} />
             </View>
           </Pressable>
+          )}
         </View>
 
         <View style={NotesStyles.woView}>
@@ -460,7 +482,7 @@ const Notes = ({route, navigation}) => {
               accessible={true}
               accessibilityLabel={notes_test_ids.notes_customer_name_link}
               onPress={navigateToCustomerScreen}
-              disabled={isCustomerNotes}
+              disabled={isCustomerNotes || !canViewCustomerDetails}
               >
                 <View style={{flexDirection: FlexProps.DIRECTIONROW}}>
                   <Text

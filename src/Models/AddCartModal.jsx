@@ -25,6 +25,7 @@ import PartsIcon from '../assets/Images/parts_Outline.svg';
 import MiscIcon from '../assets/Images/miscoutline.svg';
 import { isTablet } from 'react-native-device-info';
 import { parts_test_ids } from '../utils/AutomationTestId';
+import { getRolePermission } from '../utils/rolePermissions';
 
 const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) => {
 
@@ -33,7 +34,7 @@ const AddCartItemModal = ({ addCartModal, setAddCartModal, handleNavigation }) =
 
 
   const cartItems = [
-    { id: '1', label: 'Add part(s)', icon: PartsIcon, route: PARTSSCREEN },
+    ...(getRolePermission('parts.list.view') ? [{ id: '1', label: 'Add part(s)', icon: PartsIcon, route: PARTSSCREEN }] : []),
     // { id: '2', label: 'Add labor(s)', icon: LaborIcon, route: LABORSCREEN },
     // { id: '3', label: 'Add misc(s)', icon: MiscIcon, route: 'misc' },
     // { id: '4', label: 'Add equipment', icon: EquipIcon, route: 'equipment' },

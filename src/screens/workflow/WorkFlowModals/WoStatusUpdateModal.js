@@ -38,6 +38,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import {ALLOWED_STATUSES, tempDepartStatus, Varaitions} from '../../../utils/constants';
 import {SubNavigation} from '../../../navigation/SubNavigation';
 import {WorkOrderUseContext} from '../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext';
+import { getRolePermission } from '../../../utils/rolePermissions';
 import {loadAllDropdownData} from '../../equipment/components/EquipDropDownAPI';
 import {HandleModeChange} from '../../../utils/OrientationChange';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
@@ -142,6 +143,7 @@ const WoStatusUpdateModal = ({
   };
 
   const handleChangeStatusFun = async (newstatus, action) => {
+    if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
       handleNewStatusPush(newstatus, assignmentId)
       return

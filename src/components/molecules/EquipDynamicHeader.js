@@ -53,6 +53,7 @@ import { scale, moderateScale } from '../../utils/Responsive';
 import { VideoUploadProgressModal } from './VideoUploadProgressModal';
 import Orientation from 'react-native-orientation-locker';
 import { shareFun } from '../../services/WorkOrderService';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 
 function sortObjectKeys(obj) {
@@ -73,6 +74,7 @@ const EquipDynamicHeader = ({
   libraryProp,
   navigateToDuplicateScreen,
 }) => {
+  const canEditEquipment = getRolePermission('equipment.details.edit');
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useEquipInfoStore(state => state.collapseStates);
   const setAllCollapsesState = useEquipInfoStore(state => state.setAllCollapsesState);
@@ -585,14 +587,16 @@ const handleimgChange = async (
                 statusData?.complete_status != 1 &&
                 scrName && (
                   <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
-                    <Pressable
-                      testID={equipment_test_ids.equipment_edit}
-                      accessible={true}
-                      accessibilityLabel={equipment_test_ids.equipment_edit}
-                      onPress={handleCreateButton}
-                      style={styles.rightIcon}>
-                      <BlackIcon width={iconSizeValue} height={iconSizeValue} />
-                    </Pressable>
+                    {canEditEquipment && (
+                      <Pressable
+                        testID={equipment_test_ids.equipment_edit}
+                        accessible={true}
+                        accessibilityLabel={equipment_test_ids.equipment_edit}
+                        onPress={handleCreateButton}
+                        style={styles.rightIcon}>
+                        <BlackIcon width={iconSizeValue} height={iconSizeValue} />
+                      </Pressable>
+                    )}
                     <Pressable
                       testID={equipment_test_ids.equipment_header_share}
                       accessible={true}

@@ -38,6 +38,7 @@ import VideoModal from '../../screens/workflow/VideoModal';
 import CameraModal from '../../screens/workflow/CameraModal';
 import useIsConnected from '../atoms/useIsConnected';
 import {getCustomerEquipmentCount} from '../../services/EquipmentServices';
+import {getRolePermission} from '../../utils/rolePermissions';
 import useCustInfoStore from '../../screens/customer/info/CustInfoStore';
 import ArrowIcon from '../../assets/Images/arrow.svg';
 import AddIcon from '../../assets/Images/AddIcon.svg';
@@ -52,6 +53,7 @@ import { scale } from '../../utils/Responsive';
 
 
 const CustDynamicHeader = ({route, navigation, title}) => {
+  const canEditCustomer = getRolePermission('customers.details.edit');
   const collapseStates = useCustInfoStore(state => state.collapseStates);
   const setAllCollapsesState = useCustInfoStore(state => state.setAllCollapsesState);
 
@@ -560,7 +562,7 @@ const renderNameView = useCallback(
  
     switch (title) {
       case Strings.TITLECUSTINFO:
-        return (
+        return canEditCustomer ? (
           <Pressable
             testID={customer_test_ids.customer_info_edit}
             accessible={true}
@@ -568,7 +570,7 @@ const renderNameView = useCallback(
             onPress={handleIconPress}>
             <EditPencilIcon width={24} height={24}  style={{marginRight:scale(4)}}/>
           </Pressable>
-        );
+        ) : null;
  
       case 'Library':
         return (

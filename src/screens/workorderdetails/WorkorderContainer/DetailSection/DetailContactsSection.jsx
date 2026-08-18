@@ -29,10 +29,15 @@ import { scale } from '../../../../utils/Responsive';
 import { TextInput } from 'react-native-paper';
 import Search from '../../../workorder/search/Search';
 import useInputFocusScroll from '../../../../Hooks/useInputFocusScroll';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const DetailContactsSection = memo(({sono, navigation, custNo, assignmentId, onInputFocus}) => {
 const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(onInputFocus);
   const { fontSize, iconSize } = useFontSize();
+  const canViewWoContacts = getRolePermission('workOrders.details.contacts.view');
+  const canCreateWoContacts = getRolePermission('workOrders.details.contacts.create');
+  const canEditWoContacts = getRolePermission('workOrders.details.contacts.edit');
+  const canDeleteWoContacts = getRolePermission('workOrders.details.contacts.delete');
   const [additionalContacts, setAdditionalContacts] = useState([]);
   const iconSizeValue = increaseIconSize(24, iconSize);
   const [contactDeleteItem, setContactDeleteItem] = useState({});
@@ -48,6 +53,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const [search, setSearch] = useState('');
   const [filteredContacts, setFilteredContacts] = useState([]);
   const addContactHandler = () => {
+    if (!canCreateWoContacts) return;
     SubNavigation({
       to: 'CustomerContacts',
       navigation: navigation,
@@ -79,10 +85,12 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   }, [contactsById]);
 
   const editContactHandler = () => {
+    if (!canEditWoContacts) return;
     handleContactEdit(contactsById)
   }
 
   const deleteContactHandler = () => {
+    if (!canDeleteWoContacts) return;
     itemToBeDeleted(contactsById, true)
   }
 
@@ -91,8 +99,14 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   const CONTACT_SIZE = { avatar: 30 };
 
   const RenderContactItem = React.memo(({ item }) => {
-    const handleEdit = () => handleContactEdit(item);
-    const handleDelete = () => itemToBeDeleted(item, false);
+    const handleEdit = () => {
+      if (!canEditWoContacts) return;
+      handleContactEdit(item);
+    };
+    const handleDelete = () => {
+      if (!canDeleteWoContacts) return;
+      itemToBeDeleted(item, false);
+    };
 
     return (
       <>
@@ -103,7 +117,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
           onPressEdit={handleEdit}
           onLongPressDelete={handleDelete}
           navigation={navigation}
-          disabled={false}
+          disabled={!canEditWoContacts}
         />
       </>
     );
@@ -132,6 +146,7 @@ const { containerRef: searchContainerRef, handleFocus } = useInputFocusScroll(on
   }
 
   const handleDeleteCustomerContact = async () => {
+    if (!canDeleteWoContacts) return;
     try {
       setContactDelete(true);
       const deleteResponse = await customerContactDelete(
@@ -206,6 +221,10 @@ const searchFilterFunction = (text) => {
 
 
 
+    if (!canViewWoContacts) {
+      return null;
+    }
+
     return (
       <>
         <Collapse
@@ -235,6 +254,7 @@ const searchFilterFunction = (text) => {
                   </View>
                 </View>
 
+                {canCreateWoContacts && (
                 <Pressable
                   testID={work_order_test_ids.work_order_details_add_contact}
                   accessible={true}
@@ -249,6 +269,7 @@ const searchFilterFunction = (text) => {
                     />
                   </View>
                 </Pressable>
+                )}
                 {/* )} */}
               </View>
             </Pressable>

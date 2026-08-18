@@ -4,6 +4,7 @@ import Colors from "../../utils/Colors";
 import Icon from "react-native-vector-icons/Ionicons";
 import { scale } from "../../utils/Responsive";
 import { parts_test_ids } from "../../utils/AutomationTestId";
+import { getRolePermission } from "../../utils/rolePermissions";
 
 export default function SerialCatalogCard({
   serialNo,
@@ -18,6 +19,7 @@ export default function SerialCatalogCard({
   costErrorMsg
 }) {
   const isChecked = checked || (costMethod === "7" && !!editCost);
+  const canEditCart = getRolePermission('parts.cart.edit');
 
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
@@ -32,6 +34,7 @@ export default function SerialCatalogCard({
             accessible={true}
             accessibilityLabel={parts_test_ids.parts_serial_card_checkbox(serialNo)}
             onPress={onPress}
+            disabled={!canEditCart}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <View style={[styles.checkboxBox, isChecked && styles.checkboxBoxChecked]}>
               {isChecked && <Icon name="checkmark" size={12} color="#fff" />}
@@ -50,6 +53,7 @@ export default function SerialCatalogCard({
             style={styles.textInput}
             placeholderTextColor={"#ccc"}
             keyboardType={"decimal-pad"}
+            editable={canEditCart}
           />
           <Text style={styles.cost}> / {cost}</Text>
         </View>
