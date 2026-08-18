@@ -5,6 +5,7 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
 import FilterIcon from '../../../assets/Images/Filter.svg';
 import {GlobalSearchStyles as styles} from './GlobalSearchStyles';
+import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const GlobalSearchHeader = React.memo(
   ({navigation, onFilterPress, isFilterActive, onLayout}) => {
@@ -12,11 +13,22 @@ const GlobalSearchHeader = React.memo(
     return (
       <View style={styles.headerWrapper} onLayout={onLayout}>
         <View style={styles.headerRow}>
-          <Pressable onPress={() => navigation.goBack()} style={styles.backButton}>
+          <Pressable
+            testID={global_search_test_ids.global_search_back_button}
+            accessible={true}
+            accessibilityLabel={global_search_test_ids.global_search_back_button}
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}>
             <ArrowIcon width={26} height={26} />
           </Pressable>
           <Text style={styles.headerTitle(fontSize)}>Global Search</Text>
-          <Pressable onPress={onFilterPress} style={styles.filterButton} hitSlop={8}>
+          <Pressable
+            testID={global_search_test_ids.global_search_filter_button}
+            accessible={true}
+            accessibilityLabel={global_search_test_ids.global_search_filter_button}
+            onPress={onFilterPress}
+            style={styles.filterButton}
+            hitSlop={8}>
             <FilterIcon
               width={22}
               height={22}

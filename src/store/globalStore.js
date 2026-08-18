@@ -96,6 +96,32 @@ export const useLoginDetailsStore = create(
 );
 
 
+export const useRolePermissionsStore = create(
+  persist(
+    (set) => ({
+      rolePermissions: {},
+
+      setRolePermissions: (permissions) =>
+        set(() => ({
+          rolePermissions: permissions ?? {},
+        })),
+
+      clearRolePermissions: () =>
+        set(() => ({
+          rolePermissions: {},
+        })),
+    }),
+    {
+      name: 'role-permissions-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);
+
+export const setRolePermissions = (permissions) => {
+  useRolePermissionsStore.getState().setRolePermissions(permissions);
+};
+
 export const useNoteTypeList = create(
   persist(
     (set) => ({

@@ -173,7 +173,7 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       ? Promise.all([
           deleteAttachmentsBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step),
           deleteNotesBasedOnStepIds(allWostepsIdsArr, notesTagsTypes.work_order_step, sono),
-          deleteWorkOrderStepsByIds(allWostepsIdsArr),
+          // deleteWorkOrderStepsByIds(allWostepsIdsArr),
         ]).catch(() => {})
       : Promise.resolve();
 
@@ -290,12 +290,22 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
       isAddOrRemoveText: item.automation_work_flow_ids?.length > 0,
     });
 
-    const choiceStepItem = await handleRadioYesNoButtonPress(choiceId, uuidNo, false);
-    const updateReqStatus = await updateReqStatusForYesOrNo(choiceStepItem);
+    try {
+      const choiceStepItem = await handleRadioYesNoButtonPress(choiceId, uuidNo, false);
+      const updateReqStatus = await updateReqStatusForYesOrNo(choiceStepItem);
 
-    if (updateReqStatus?.workflow_response?.length > 0) {
-      useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
-    }
+      // Handle error response from API
+      if (updateReqStatus?.success === false) {
+        useWorkflowUIStore.getState().updateRadioModal({
+          isOpen: false,
+          isLoading: false
+        });
+        return;
+      }
+
+      if (updateReqStatus?.workflow_response?.length > 0) {
+        useWorkflowUIStore.getState().updateRadioModal({ isOpen: true, isLoading: true, workFlowAdding: '', isAddOrRemoveText: false });
+      }
 
 
     let matchedChoice = null;
@@ -405,6 +415,13 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
         }),
       });
     }
+    } catch (error) {
+      console.error('❌ Error in handleOnlineConfirmation:', error);
+      useWorkflowUIStore.getState().updateRadioModal({
+        isOpen: false,
+        isLoading: false
+      });
+    }
   };
 
   // ─── Offline path (or online with no automation) ─────────────────────────────
@@ -500,14 +517,16 @@ const RadioFormComponent = ({ item, sono, completeStepLevel, assignmentId, isMul
     try {
       const uuidNo = await generateUuiduuidv4();
       const hasAutomation = item.automation_work_flow_ids?.length > 0;
-      const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.length > 0;
+      const hasResponseWf = getResponseWorkflowData?.[0]?.response_workflow_id?.some(
+        ref => ref?.reference_ids?.length > 0
+      ) || false;
       const hasWostepsids = item.wostepsids?.length > 0;
 
       if (isConnected && (hasAutomation || hasResponseWf || hasWostepsids)) {
         await handleOnlineConfirmation(obj, item, uuidNo);
       } else {
         await handleOfflineConfirmation(obj, item, getResponseWorkflowData, uuidNo);
-      }
+    }
     } catch {
       useWorkflowUIStore.getState().closeRadioModal();
     }

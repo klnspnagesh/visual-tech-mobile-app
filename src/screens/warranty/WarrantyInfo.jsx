@@ -1,0 +1,414 @@
+import React, { useEffect, useState } from 'react';
+import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import Icon from 'react-native-vector-icons/Ionicons';
+import ArrowIcon from '../../assets/Images/arrow.svg';
+import EditPencil from '../../assets/Images/EditPencil.svg';
+import UserIcon from '../../assets/Images/user.svg';
+import EquipmentIcon from '../../assets/Images/equipment.svg';
+import NoteIcon from '../../assets/Images/Note.svg';
+import RegistryIcon from '../../assets/Images/CartFilled.svg';
+import LockIcon from '../../assets/Images/lock_main.svg';
+import CalendarIcon from '../../assets/Images/calendarFilled.svg';
+import Colors from '../../utils/Colors';
+import { FontsFamily, FontsValues } from '../../utils/Values';
+import { dynamic_screen_header_test_ids } from '../../utils/AutomationTestId';
+import PartsCatalogCard from '../Parts/PartsCatalogCard';
+import { SubNavigation } from '../../navigation/SubNavigation';
+import { PARTSDETAILS } from '../../utils/constants';
+import { openMapWithDestination } from '../../components/molecules/MapUtil';
+import { pollWarrantyClaimJob } from '../../services/WarrantyService';
+import EquipmentCard from '../equipment/components/EquipmentCard';
+import Strings from '../../utils/Strings';
+import { useLoginDetailsStore } from '../../store/globalStore';
+
+const INFO_DISPLAY_FIELDS = [
+  { key: 'serialNumber', label: 'Serial Number' },
+  { key: 'modelNumber', label: 'Model Number' },
+  { key: 'authorizationNumber', label: 'Authorization Number' },
+  { key: 'claimType', label: 'Claim Type' },
+  { key: 'chargeType', label: 'Charge Type' },
+  { key: 'installDate', label: 'Install Date', isDate: true },
+  { key: 'purchaseDate', label: 'Purchase Date', isDate: true },
+  { key: 'failureDate', label: 'Failure Date', isDate: true },
+  { key: 'repairCompleted', label: 'Repair Completed', isDate: true },
+  { key: 'invoiceNumber', label: 'Invoice Number' },
+  { key: 'invoiceDate', label: 'Invoice Date', isDate: true },
+  { key: 'phoneNumber', label: 'Phone' },
+  { key: 'email', label: 'Email' },
+  { key: 'storeNumber', label: 'Store Number' },
+  { key: 'serviceCallCompleted', label: 'Option' },
+  { key: 'serviceIncidentSummary', label: 'Service Incident Summary' },
+  { key: 'referenceInformation', label: 'Reference Information' },
+  { key: 'submitToPortal', label: 'Submit To Portal' },
+];
+
+const SectionTitle = ({ Icon: SectionIcon, title, expanded, onToggle }) => (
+  <Pressable
+    onPress={onToggle}
+    style={({ pressed }) => [styles.sectionTitleRow, pressed && styles.pressed]}
+  >
+    <SectionIcon width={22} height={22} style={{ color: Colors.black2 }} />
+    <Text style={styles.sectionTitleText}>{title}</Text>
+    <Icon
+      name={expanded ? 'chevron-down' : 'chevron-forward'}
+      size={18}
+      color={Colors.black2}
+      style={styles.sectionChevron}
+    />
+  </Pressable>
+);
+
+const InfoRow = ({ label, value, isDate }) => {
+  if (!value) return null;
+  return (
+    <View style={styles.infoRow}>
+      <Text style={styles.infoText}>
+        <Text style={styles.infoLabel}>{label}: </Text>
+        {!isDate && value}
+      </Text>
+      {isDate && (
+        <>
+          <CalendarIcon width={14} height={14} style={styles.infoDateIcon} />
+          <Text style={styles.infoText}>{value}</Text>
+        </>
+      )}
+    </View>
+  );
+};
+
+const WarrantyInfo = ({ route, navigation }) => {
+  const {
+    warrantyName,
+    formValues = {},
+    selectedEquipment = {},
+    registryParts = [],
+    partslogo = null,
+    claimResult: initialClaimResult = null,
+    sono,
+    custNo,
+    customerName,
+    interfacenumber,
+    customerDesc,
+    WoData,
+  } = route?.params ?? {};
+
+  const uId = useLoginDetailsStore.getState()?.[Strings.EMPID];
+
+  const equipmentRoute = {
+    ...route,
+    params: {
+      ...route?.params,
+      pageName: 'Customer',
+      sono,
+      custNo,
+      customerName,
+      interfacenumber,
+    },
+  };
+
+  const equipmentMBoardProps = {
+    sono,
+    custNo,
+    customerName,
+    customerDesc,
+    interfacenumber,
+    WoData,
+  };
+
+  const [claimResult, setClaimResult] = useState(initialClaimResult);
+  const [customerExpanded, setCustomerExpanded] = useState(true);
+  const [equipmentExpanded, setEquipmentExpanded] = useState(true);
+  const [infoExpanded, setInfoExpanded] = useState(true);
+  const [registryExpanded, setRegistryExpanded] = useState(true);
+
+  useEffect(() => {
+    if (!initialClaimResult?.jobId || String(initialClaimResult?.status).toLowerCase() !== 'pending') {
+      return;
+    }
+
+    let cancelled = false;
+    pollWarrantyClaimJob(initialClaimResult.jobId, warrantyName)
+      .then(job => {
+        if (!cancelled) setClaimResult(job);
+      })
+      .catch(pollError => {
+        console.log('WarrantyInfo poll error:', pollError?.message, pollError?.lastJob);
+        if (!cancelled && pollError?.lastJob) setClaimResult(pollError.lastJob);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const hasEquipment = Object.keys(selectedEquipment || {}).length > 0;
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+          testID={dynamic_screen_header_test_ids.back_button}
+          accessible={true}
+          accessibilityLabel={dynamic_screen_header_test_ids.back_button}
+        >
+          <ArrowIcon width={26} height={26} />
+        </Pressable>
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {warrantyName ? `${warrantyName} Warranty` : 'Warranty Info'}
+        </Text>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+        >
+          <EditPencil width={20} height={20} />
+        </Pressable>
+      </View>
+
+      <KeyboardAwareScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Customer Info */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={UserIcon}
+            title="Customer Info"
+            expanded={customerExpanded}
+            onToggle={() => setCustomerExpanded(v => !v)}
+          />
+          {customerExpanded && (
+            <>
+              <View style={styles.sectionDivider} />
+              {formValues.customerName ? (
+                <Text style={styles.customerName}>{formValues.customerName}</Text>
+              ) : null}
+              {formValues.customerPhone ? (
+                <Pressable onPress={() => Linking.openURL(`tel:${formValues.customerPhone}`)}>
+                  <Text style={styles.linkText}>{formValues.customerPhone}</Text>
+                </Pressable>
+              ) : null}
+              {formValues.customerEmail ? (
+                <Pressable onPress={() => Linking.openURL(`mailto:${formValues.customerEmail}`)}>
+                  <Text style={styles.linkText}>{formValues.customerEmail}</Text>
+                </Pressable>
+              ) : null}
+              {formValues.address ? (
+                <Pressable onPress={() => openMapWithDestination(formValues.address)}>
+                  <Text style={styles.linkText}>{formValues.address}</Text>
+                </Pressable>
+              ) : null}
+            </>
+          )}
+        </View>
+
+        {/* Equipment */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={EquipmentIcon}
+            title="Equipment"
+            expanded={equipmentExpanded}
+            onToggle={() => setEquipmentExpanded(v => !v)}
+          />
+          {equipmentExpanded && (
+            hasEquipment ? (
+              <EquipmentCard
+                item={selectedEquipment}
+                navigation={navigation}
+                woId={sono}
+                uId={uId}
+                route={equipmentRoute}
+                mBoardProps={equipmentMBoardProps}
+                pageName={'Customer'}
+                equipmentUpdate={() => {}}
+                taglistupdate={() => {}}
+                deleteProp={''}
+                hideActionIcons
+              />
+            ) : (
+              <View style={styles.equipmentEmptyCard}>
+                <LockIcon width={40} height={40} />
+                <Text style={styles.equipmentEmptyTitle}>No equipment linked</Text>
+              </View>
+            )
+          )}
+        </View>
+
+        {/* Info */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={NoteIcon}
+            title="Info"
+            expanded={infoExpanded}
+            onToggle={() => setInfoExpanded(v => !v)}
+          />
+          {infoExpanded && INFO_DISPLAY_FIELDS.map(field => (
+            <InfoRow
+              key={field.key}
+              label={field.label}
+              value={formValues[field.key]}
+              isDate={field.isDate}
+            />
+          ))}
+        </View>
+
+        {/* Registry */}
+        <View style={styles.section}>
+          <SectionTitle
+            Icon={RegistryIcon}
+            title="Registry"
+            expanded={registryExpanded}
+            onToggle={() => setRegistryExpanded(v => !v)}
+          />
+          {registryExpanded && (registryParts.length === 0 ? (
+            <View style={styles.equipmentEmptyCard}>
+              <LockIcon width={40} height={40} />
+              <Text style={styles.equipmentEmptyTitle}>No parts in registry</Text>
+            </View>
+          ) : (
+            registryParts.map(part => (
+              <PartsCatalogCard
+                key={String(part.line_item_id)}
+                product={part}
+                value={part.line_item_count}
+                partslogo={partslogo}
+                screenName="Registry"
+                handleAddPress={() => {}}
+                handleDecrement={() => {}}
+                handleIncrement={() => {}}
+                handleManualChange={() => {}}
+                onDeletePress={() => {}}
+                navigateToPartsDetails={p => SubNavigation({ to: PARTSDETAILS, params: { ...p, partslogo }, navigation })}
+                handleBarcodeScan={() => {}}
+                onToggleSerialParts={() => {}}
+                disbleToggleSerialParts
+                readOnly
+                editingPartNumber={null}
+                setEditingPartNumber={() => {}}
+                serialData={part.data ?? []}
+                isSerialOpen={false}
+                partSerialChecksApiData={{}}
+                onSerialCheck={() => {}}
+                onEditCost={() => {}}
+                section={part}
+                sectionId={part.line_item_id}
+              />
+            ))
+          ))}
+        </View>
+      </KeyboardAwareScrollView>
+    </View>
+  );
+};
+
+export default WarrantyInfo;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: Colors.white,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 4,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.gray5,
+    backgroundColor: Colors.white,
+  },
+  headerButton: {
+    padding: 10,
+  },
+  pressed: {
+    opacity: 0.5,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: 'center',
+    fontSize: FontsValues.SMALLMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 32,
+  },
+  section: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+  },
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  sectionTitleText: {
+    flex: 1,
+    fontSize: FontsValues.SMALLMEDIUM,
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.black,
+    marginLeft: 8,
+  },
+  sectionChevron: {
+    marginLeft: 8,
+  },
+  sectionDivider: {
+    marginBottom: 10,
+  },
+  customerName: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+    marginBottom: 6,
+  },
+  linkText: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.LINK,
+    textDecorationLine: 'underline',
+    marginBottom: 6,
+  },
+  equipmentEmptyCard: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 20,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    marginTop: 8,
+  },
+  equipmentEmptyTitle: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  infoText: {
+    fontSize: FontsValues.SMALL,
+    fontFamily: FontsFamily.SOFIAPRO,
+    color: Colors.black,
+  },
+  infoLabel: {
+    color: Colors.gray6,
+  },
+  infoDateIcon: {
+    marginRight: 4,
+  },
+});

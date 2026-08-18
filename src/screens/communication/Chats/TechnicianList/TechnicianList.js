@@ -21,6 +21,9 @@ const TechnicianList = ({
     <View style={TechnicianListStyles.container}>
       <View style={TechnicianListStyles.headerStyle}>
         <Text
+          testID={communication_test_ids.chat_contacts_tab}
+          accessible={true}
+          accessibilityLabel={communication_test_ids.chat_contacts_tab}
           style={TechnicianListStyles.cantactTextStyle(cantacts, fontSize)}
           onPress={onClickCantacts}>
           Contacts
@@ -50,7 +53,11 @@ const TechnicianList = ({
                   <Text style={TechnicianListStyles.nameStyle(fontSize)}>
                     {item.name}
                   </Text>
-                  <Pressable onPress={() => addTechnicianFun(item)}>
+                  <Pressable
+                    testID={communication_test_ids.chat_add_technician_item(item?.id ?? item?.technician_code)}
+                    accessible={true}
+                    accessibilityLabel={communication_test_ids.chat_add_technician_item(item?.id ?? item?.technician_code)}
+                    onPress={() => addTechnicianFun(item)}>
                     <Image
                       source={ADD_BUTTON}
                       style={TechnicianListStyles.addButton(iconSize)}

@@ -33,6 +33,7 @@ import { deleteVideoAttachmentById } from '../../../../services/AttachmentServic
 import { notesTagsTypes } from '../../../../utils/constants';
 import { useWorkOrderListStore } from '../../Store/WorkOrderListStore';
 import ShowMessageModal from '../../../workflow/WorkFlowModals/ShowMessageModal';
+import { wo_list_image_test_ids } from '../../../../utils/AutomationTestId';
 
 const AttachmentDeleteModal = ({
   deleteModal,
@@ -169,6 +170,9 @@ else {
         propagateSwipe={true}
         visible={deleteModal}>
         <Pressable
+          testID={wo_list_image_test_ids.wo_image_delete_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_delete_modal_backdrop}
           onPress={AttachmentCloseModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>

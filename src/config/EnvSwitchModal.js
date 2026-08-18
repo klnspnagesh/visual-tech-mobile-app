@@ -15,6 +15,7 @@ import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import Strings from '../utils/Strings';
 import { VERSION } from '@env';
 import { UseAppContext } from '../screens/AppContextLogin/LoginAppContext';
+import { env_switch_modal_test_ids } from '../utils/AutomationTestId';
 
 const MODES = [
   {
@@ -63,7 +64,11 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
             <View style={styles.bottomSheet}>
               <View style={styles.header}>
                 <Text style={styles.title}>Mode Switch</Text>
-                <Pressable onPress={onClose}>
+                <Pressable
+                  testID={env_switch_modal_test_ids.env_switch_modal_close}
+                  accessible={true}
+                  accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_close}
+                  onPress={onClose}>
                   <CloseIcon width={20} height={20} style={{ color: Colors.black }} />
                 </Pressable>
               </View>
@@ -71,6 +76,9 @@ const ModeSwitchModal = ({ visible, onClose, onSelectMode }) => {
                   {availableModes.map(env => (
                     <Pressable
                       key={env.key}
+                      testID={env_switch_modal_test_ids.env_switch_modal_mode_card(env.key)}
+                      accessible={true}
+                      accessibilityLabel={env_switch_modal_test_ids.env_switch_modal_mode_card(env.key)}
                       style={styles.envCard}
                       onPress={() => handleModeChange(env.key)}
                     >

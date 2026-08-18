@@ -4,7 +4,8 @@ import Colors from '../../../../utils/Colors';
 import EyeIcon from '../../../../assets/Images/Eye.svg';
 import SignatureIcon from '../../../../assets/Images/signature.svg';
 import { checkStepRules } from '../../CheckStepRules';
-import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { ContentTypes, notesTagsTypes, EquipmentWorkFlows_Values } from '../../../../utils/constants';
+import { itemValidation } from '../utils/workflowStepUtils';
 import { getAllMasterfields } from '../../../../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { getWoCaliculations } from '../../../../services/WorkOrderService';
 import { generateUuidGlobal, generateUuiduuidv4 } from '../../../../services/Uuid';
@@ -21,7 +22,7 @@ import Strings from '../../../../utils/Strings';
 
 import { collectCompleteFormSteps, getPdfmapping_fields, getSignFormMappings, handlePdfAttachmentUpload } from '../../WorkFlowUtils/viewFormUtils';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
-import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
+import { gateStepAction, autoStartNextWorkflow } from '../utils/CompletionUtils/wfCompleteEvaluation';
 import ShowMessageModal from '../../WorkFlowModals/ShowMessageModal';
 import SignatureScreen from '../../../../components/signature/signature';
 import { storeLocalDeviceAttachments } from '../../../../services/LocalDeviceStorage';
@@ -34,6 +35,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import RNFS from 'react-native-fs';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 
 
@@ -108,7 +110,7 @@ const resolveSignatureDataUrl = async attachment => {
   return null;
 };
 
-const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId}) => {
+const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isCompleteFormComponent,interfacenumber, assignmentId, onValidationError}) => {
   const {setWorkorderAttachments} = useTabData();
   const registerStepCallbacks   = useWorkflowUIStore(s => s.registerStepCallbacks);
   const unregisterStepCallbacks = useWorkflowUIStore(s => s.unregisterStepCallbacks);
@@ -126,6 +128,7 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       const [existingSignatureUri, setExistingSignatureUri] = useState(null);
       const isConnected = useIsConnected();
     const statusData = useLabourStore((state) => state.statusData);
+    const canUseWorkflowSignature = getRolePermission('workOrders.details.tabs.workflows.signature');
 
 
   const handleSignatureSave = async (signatureData) => {
@@ -239,7 +242,8 @@ const ViewFormButtonComponent = ({navigation,item,sono,completeStepLevel, isComp
       })
       if ((!signature_attribute.master_form && signature_attribute.workflow) || matchedWorkflowSteps?.length <= 0) {
         if (signature_attribute.workflow) {
-          await completeworkflowLevel(item?.work_order_workflow_id, 1);
+          await completeworkflowLevel(item?.work_order_workflow_id, 1, sono, assignmentId);
+          await autoStartNextWorkflow(item?.work_order_workflow_id, sono, assignmentId);
         }
         return;
       }
@@ -457,6 +461,7 @@ const closeSignatureModal = () => {
   }, [sono, assignmentId]);
 
   const handleSignatureButtonPress = async (step) => {
+    if (!canUseWorkflowSignature) return;
     const isWorkflowSignature = step?.signature_attribute?.workflow;
     if (isWorkflowSignature) {
       const hasIncompleteSteps = await checkForIncompletedSteps(step);
@@ -466,6 +471,13 @@ const closeSignatureModal = () => {
         return;
       }
     }
+    const validationErrors = itemValidation({ ...step }, true, true)
+      .filter(message => message !== EquipmentWorkFlows_Values.Signature_Required);
+    if (validationErrors.length > 0) {
+      onValidationError?.(validationErrors);
+      return;
+    }
+
     const existingSignature = await resolveSignatureDataUrl(getExistingSignatureAttachment(step));
     setExistingSignatureUri(existingSignature);
     setSelectedSignatureStep(step);
@@ -753,6 +765,9 @@ const getCachedSplitFields = async () => {
       return (
         <View>
           <Pressable
+            testID={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
+            accessible={true}
+            accessibilityLabel={workflows_test_ids.workflow_view_form_button(item?.workorder_step_id)}
             disabled={statusData?.complete_status == 1}
             onPress={() => handleViewFormPress()}>
             <View
@@ -787,11 +802,11 @@ const getCachedSplitFields = async () => {
         }
         <View>
           <Pressable
-            disabled={statusData?.complete_status == 1 || loading}
+            disabled={statusData?.complete_status == 1 || loading || !canUseWorkflowSignature}
             onPress={() => handleSignatureButtonPressWithGate(item)}
-            testID={workflows_test_ids.signature_for_the_step}
+            testID={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             accessible={true}
-            accessibilityLabel={workflows_test_ids.signature_for_the_step}
+            accessibilityLabel={workflows_test_ids.signature_for_the_step(item?.workorder_step_id)}
             >
             <View
               style={styles.signOffWorkflowContainer(loading)}>

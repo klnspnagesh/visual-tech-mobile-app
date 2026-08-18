@@ -62,6 +62,7 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
+        
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -70,10 +71,6 @@ export const uploadTransactions = async (
           if (transaction.table_name === tableName?.attachment) {
             // Server rejected the attachment (e.g. 500 duplicate UUID).
             // Remove it from the queue so it doesn't block other syncs.
-            GconsoleLog(
-              'Attachment upload rejected by server, removing from sync queue:',
-              transaction.transaction_id,
-            );
             await DeleteTransactionTransactionUploader(transaction.client_id);
             continue;
           }
@@ -104,12 +101,6 @@ export const uploadTransactions = async (
       }
 
       } catch (err) {
-        GconsoleLog(
-          'Stopping sync due to failure:',
-          transaction.transaction_id,
-          err,
-        );
-
         break; // stop entire sync on failure
       }
     }

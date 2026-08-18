@@ -42,9 +42,20 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
 
   const isTypeSelected = type => selectedTypes.includes(type);
 
+  const typeFilterTestIdMap = {
+    [ComType.CHATS]: communication_test_ids.communication_type_chats_filter,
+    [ComType.CALLS]: communication_test_ids.communication_type_calls_filter,
+    [ComType.EMAIL]: communication_test_ids.communication_type_email_filter,
+  };
+
   const renderStatusView = type =>
     type === ComType.COM_TYPE ? (
-      <Pressable key={type} onPress={() => closeModal()}>
+      <Pressable
+        key={type}
+        testID={communication_test_ids.communication_type_modal_cancel}
+        accessible={true}
+        accessibilityLabel={communication_test_ids.communication_type_modal_cancel}
+        onPress={() => closeModal()}>
         <View style={CommunicationTypeModalStyle.comstatusView}>
           <Text style={CommunicationTypeModalStyle.comTypeStyle(fontSize)}>
             {type}
@@ -56,7 +67,12 @@ const CommunicationTypeModal = ({Visible, closeModal, handleCommType}) => {
         </View>
       </Pressable>
     ) : (
-      <Pressable key={type} onPress={() => toggleTypeSelection(type)}>
+      <Pressable
+        key={type}
+        testID={typeFilterTestIdMap[type]}
+        accessible={true}
+        accessibilityLabel={typeFilterTestIdMap[type]}
+        onPress={() => toggleTypeSelection(type)}>
         <View style={CommunicationTypeModalStyle.statusView}>
           <Text style={CommunicationTypeModalStyle.statusText(fontSize)}>
             {type}

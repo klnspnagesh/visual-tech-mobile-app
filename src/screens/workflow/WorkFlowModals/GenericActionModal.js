@@ -15,6 +15,7 @@ import { increaseIconSize, FontsFamily, increaseFontSize, FontsValues } from '..
 import Colors from '../../../utils/Colors';
 import DynamicButton from '../../../components/DynamicButton';
 import { ModalActions } from './ModalStrings';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const GenericActionModal = ({
   modalVisible = false,
@@ -74,7 +75,11 @@ const GenericActionModal = ({
             <Text style={[styles.headerTitle, { fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize) }]}>
               {title}
             </Text>
-            <Pressable onPress={handleClose} hitSlop={10}>
+            <Pressable
+              testID={workflow_modal_test_ids.workflow_generic_action_close}
+              accessible={true}
+              accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_close}
+              onPress={handleClose} hitSlop={10}>
               <CloseIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
@@ -97,6 +102,9 @@ const GenericActionModal = ({
             {actions?.map((action) => (
               <DynamicButton
                 key={action.key}
+                testID={workflow_modal_test_ids.workflow_generic_action_button(action.key)}
+                accessible={true}
+                accessibilityLabel={workflow_modal_test_ids.workflow_generic_action_button(action.key)}
                 title={action.label}
                 onPress={() => handleAction(action.key)}
                 style={styles.footerBtn}
@@ -170,6 +178,8 @@ const styles = StyleSheet.create({
     alignItems:'center',
     // borderTopWidth: 1,
     borderColor: '#ddd',
+        alignItems: 'center',
+    justifyContent: 'center',
   },
   footerBtn: {
     // paddingHorizontal: 14,

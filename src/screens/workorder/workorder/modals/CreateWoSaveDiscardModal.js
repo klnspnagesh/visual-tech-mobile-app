@@ -29,6 +29,7 @@ import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../../assets/Images/save.svg';
 import DynamicButton from '../../../../components/DynamicButton';
+import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handleDiscardButton,discardText}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -42,6 +43,9 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
         propagateSwipe={true}
         visible={isVisible}>
         <Pressable
+          testID={wo_list_modal_test_ids.create_wo_discard_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={wo_list_modal_test_ids.create_wo_discard_modal_backdrop}
           style={CreateWoSaveDiscardStyles.mainView}
           onPress={onClose}>
           <View>
@@ -55,7 +59,11 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                       )}
                       text={Strings.DISCARDCHANGES}
                     />
-                    <Pressable onPress={onClose}
+                    <Pressable
+                       testID={wo_list_modal_test_ids.create_wo_discard_modal_close}
+                       accessible={true}
+                       accessibilityLabel={wo_list_modal_test_ids.create_wo_discard_modal_close}
+                       onPress={onClose}
                        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                       <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                     </Pressable>
@@ -73,12 +81,14 @@ const CreateWoSaveDiscardModal = ({isVisible, onClose, _route, navigation, handl
                 <View>
                   <View style={styles.buttons}>
                     <DynamicButton
+                      testID={wo_list_modal_test_ids.create_wo_discard_modal_cancel_button}
                       title={'Cancel'}
                       Icon={CloseMainIcon}
                       btnSizeValue={iconSizeValue}
                       onPress={onClose}
                     />
                     <DynamicButton
+                      testID={wo_list_modal_test_ids.create_wo_discard_modal_discard_button}
                       title={Strings.DISCARD}
                       Icon={SaveIcon}
                       btnSizeValue={iconSizeValue}

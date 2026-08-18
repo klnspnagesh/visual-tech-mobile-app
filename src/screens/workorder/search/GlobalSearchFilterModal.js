@@ -12,6 +12,7 @@ import ClipboardIcon from '../../../assets/Images/ClipBoardOutline.svg';
 import ContactIcon from '../../../assets/Images/user.svg';
 import CustomerIcon from '../../../assets/Images/Persons.svg';
 import EquipmentIcon from '../../../assets/Images/equipment.svg';
+import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 const FILTER_OPTIONS = [
   {label: 'All', value: 'all', Icon: ListIcon},
@@ -28,7 +29,13 @@ const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilte
 
   return (
     <>
-      <Pressable style={[StyleSheet.absoluteFillObject, styles.backdrop]} onPress={onClose} />
+      <Pressable
+        testID={global_search_test_ids.global_search_filter_backdrop}
+        accessible={true}
+        accessibilityLabel={global_search_test_ids.global_search_filter_backdrop}
+        style={[StyleSheet.absoluteFillObject, styles.backdrop]}
+        onPress={onClose}
+      />
       <View style={[styles.card, {top: dropdownTop}]}>
         <Text style={styles.title}>Filters</Text>
         {FILTER_OPTIONS.map(opt => {
@@ -39,6 +46,9 @@ const GlobalSearchFilterModal = ({visible, onClose, activeFilters, onToggleFilte
           return (
             <Pressable
               key={opt.value}
+              testID={global_search_test_ids.global_search_filter_option(opt.value)}
+              accessible={true}
+              accessibilityLabel={global_search_test_ids.global_search_filter_option(opt.value)}
               onPress={() => onToggleFilter(opt.value)}
               style={styles.pill}>
               <opt.Icon

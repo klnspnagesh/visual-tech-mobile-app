@@ -21,6 +21,7 @@ import { useLoginDetailsStore } from '../../../../../../store/globalStore';
 import { moderateScale, scale } from '../../../../../../utils/Responsive';
 import { workflows_test_ids } from '../../../../../../utils/AutomationTestId';
 import { gateStepAction } from '../../../utils/CompletionUtils/wfCompleteEvaluation';
+import { getRolePermission } from '../../../../../../utils/rolePermissions';
 
 
 const EquipMemoryHeaderAction = ({
@@ -41,15 +42,17 @@ const EquipMemoryHeaderAction = ({
     const { subscribedPackages } = UseAppContext();
     const iconSizeValue = increaseIconSize(24, iconSize);
     const assignmentStatus = useLabourStore(state => state.assignmentStatus);
-
-
+    const canUseWorkflowTimer = getRolePermission('workOrders.details.tabs.workflows.timer');
+    const canViewWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.view');
+    const canCreateWorkflowMemoryBoard = getRolePermission('workOrders.details.tabs.workflows.memoryBoard.create');
 
 
     
 
     const handleClick = useCallback(async (woWorkflowId) => {
-     handleTimerClickEvent({workflowId: woWorkflowId, sono, assignmentId});
-    }, [ assignmentStatus]);
+         if (!canUseWorkflowTimer) return;
+         handleTimerClickEvent({workflowId: woWorkflowId, sono, assignmentId});
+    }, [sono, assignmentId, canUseWorkflowTimer]);
 
 
     useEffect(() => {
@@ -136,6 +139,7 @@ const EquipMemoryHeaderAction = ({
 
     /* <-------- EQUIP SECTION END -------------------------->*/
     const showTimer =
+        canUseWorkflowTimer &&
         subscribedPackages?.hasVisualTechLabor &&
         assignmentStatus !== 'SUSPENDED' &&
         section?.workflow_complete !== 1;
@@ -171,9 +175,9 @@ const EquipMemoryHeaderAction = ({
                 <View style={{borderRadius:moderateScale(4),paddingHorizontal: scale(4)}}>
                     {section?.Equipments?.length > 0 ? (
                         <Pressable
-                           testID={workflows_test_ids.workflow_edit_equipment}
+                           testID={workflows_test_ids.workflow_edit_equipment(section?.work_order_workflow_id)}
                             accessible={true}
-                            accessibilityLabel={"workflow_edit_equipment"}
+                            accessibilityLabel={workflows_test_ids.workflow_edit_equipment(section?.work_order_workflow_id)}
                             onPressIn={() => addWorkflowEquipmentWithGate(section)}
                             hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -188,9 +192,9 @@ const EquipMemoryHeaderAction = ({
                         </Pressable>
                     ) : (
                         <Pressable
-                            testID={workflows_test_ids.workflow_add_equipment}
+                            testID={workflows_test_ids.workflow_add_equipment(section?.work_order_workflow_id)}
                             accessible={true}
-                            accessibilityLabel={"workflow_add_equipment"}
+                            accessibilityLabel={workflows_test_ids.workflow_add_equipment(section?.work_order_workflow_id)}
                             onPressIn={() => workflowEquipCreateHandlerWithGate(section)}
                              hitSlop={styles.hitSlopEqptbtnStyle}
                         >
@@ -214,25 +218,28 @@ const EquipMemoryHeaderAction = ({
 
             {/* MEMORY BOARD */}
             {section?.isInMemoryBoard ? (
+                canViewWorkflowMemoryBoard && (
                 <Pressable
-                   testID={workflows_test_ids.workflow_memory_board_preview}
+                   testID={workflows_test_ids.workflow_memory_board_preview(section?.work_order_workflow_id)}
                     accessible={true}
-                    accessibilityLabel={"workflow_memory_board_preview"}
+                    accessibilityLabel={workflows_test_ids.workflow_memory_board_preview(section?.work_order_workflow_id)}
                     onPressIn={() => blueMemoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                    >
-                
+
                     <BlueMemoryBoardIcon
                         width={iconSizeValue}
                         height={iconSizeValue}
                         style={WorkFlowStyles.usericon(iconSize)}
                     />
                 </Pressable>
+                )
             ) : (
+                canCreateWorkflowMemoryBoard && (
                 <Pressable
-                     testID={workflows_test_ids.workflow_memory_board_add}
+                     testID={workflows_test_ids.workflow_memory_board_add(section?.work_order_workflow_id)}
                     accessible={true}
-                    accessibilityLabel={"workflow_memory_board_add"}
+                    accessibilityLabel={workflows_test_ids.workflow_memory_board_add(section?.work_order_workflow_id)}
                     onPressIn={() => memoryBoardHandler(section)}
                     hitSlop={styles.hitSlopEqptbtnStyle}
                 >
@@ -241,6 +248,7 @@ const EquipMemoryHeaderAction = ({
                         height={iconSizeValue}
                     />
                 </Pressable>
+                )
             )}
         </View>
     );

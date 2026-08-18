@@ -8,6 +8,7 @@ import {
   ADD_EQUIPMENT,
   ADD_WORKFLOW_PAGE,
   CREATE_EQUIPMENT_HEADER,
+  CREATE_WARRANTY,
   CreateEquipPage_values,
   PREFERENCES,
   equipRequiredFields,
@@ -41,6 +42,7 @@ import EquipAttachmentModal from './modals/EquipAttachmentModal';
 import { useLoginDetailsStore } from '../../store/globalStore';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipmentAttachmentStore from './library/EquipmentAttachmentStore';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 const CreateEquipment = ({ route, navigation }) => {
   const [equipObj, setEquipObj] = React.useState({});
@@ -345,7 +347,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
             );
           }
 
-          if(route?.params?.pageName === ADD_WORKFLOW_PAGE){
+          if([ADD_WORKFLOW_PAGE, CREATE_WARRANTY].includes(route?.params?.pageName)){
             route?.params?.handleEquipSelectionInAddWorkflow(item);
           }
           enableBackButton(navigation); // Uncomment if you re-enable after save
@@ -425,6 +427,7 @@ const clearAttachments = useEquipmentAttachmentStore(state => state.clearAttachm
   }, []);
 
   const handleScanDataFun = React.useCallback(() => {
+    if (!getRolePermission('equipment.list.upload')) return;
     setEquipAttachModal(!equipAttachModal);
   }, [equipAttachModal]);
 

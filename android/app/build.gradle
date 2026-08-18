@@ -54,7 +54,7 @@ android {
         applicationId "com.vtmapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2025053296
+        versionCode 2025053303
         versionName getFinalVersionName()
         ndk {
       abiFilters "arm64-v8a"
@@ -125,7 +125,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation 'com.google.android.play:app-update:2.1.0'
     implementation 'com.google.android.play:app-update-ktx:2.1.0' // if using Kotlin coroutines
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.0.21"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.1.20"
     implementation "com.google.android.gms:play-services-location:21.0.1"
     implementation "com.google.android.gms:play-services-base:18.5.0"
     implementation 'com.caverock:androidsvg:1.4'

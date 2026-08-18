@@ -28,6 +28,7 @@ import { SubNavigation } from '../../navigation/SubNavigation';
 import { DYNAMICTABLEINFO } from '../../utils/constants';
 import Search from '../../screens/workorder/search/Search';
 import Strings from '../../utils/Strings';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 // SVG Icons
 import AttachContentIcon from '../../assets/Images/AttachContent.svg';
@@ -197,7 +198,11 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
             overflow: 'hidden',
           },
         ]}>
-        <Pressable onPress={tableNavigate(item)}>
+        <Pressable
+          testID={local_db_test_ids.dynamic_accordion_item(item?.id)}
+          accessible={true}
+          accessibilityLabel={local_db_test_ids.dynamic_accordion_item(item?.id)}
+          onPress={tableNavigate(item)}>
           <View style={styles.mainView}>
             <View style={styles.subView}>
               {IconComponent ? (
@@ -243,7 +248,11 @@ const DynamicAccordion = ({ allTablesData, navigation }) => {
               isIconVisible={true}
             />
           </View>
-          <Pressable onPress={handleDownload} disabled={downloading} style={styles.downloadBtn}>
+          <Pressable
+            testID={local_db_test_ids.dynamic_accordion_download}
+            accessible={true}
+            accessibilityLabel={local_db_test_ids.dynamic_accordion_download}
+            onPress={handleDownload} disabled={downloading} style={styles.downloadBtn}>
             {downloading
               ? <ActivityIndicator size="small" color={Colors.blue7} />
               : <Icon name="cloud-download-outline" size={increaseIconSize(IconSizes.LARGE, iconSize)} color={Colors.blue7} />}

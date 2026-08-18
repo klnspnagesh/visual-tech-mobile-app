@@ -17,6 +17,7 @@ import useWorkflowDataStore from '../../WorkflowStore/stores/WorkflowDataStore';
 import StepNameIconsHeader from './StepNameIconsHeader';
 import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler } from '../../../../components/MathTruncHandler';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -102,7 +103,7 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
 {expanded && <>
       <SignatureAttachmentCard
         attachment={signatureAttachment}
-        onEdit={() => getStepCallbacks()?.openSignatureModal?.()}
+        onEdit={() => getRolePermission('workOrders.details.tabs.workflows.attachments.edit') && getStepCallbacks()?.openSignatureModal?.()}
         onDelete={() => getStepCallbacks()?.openSignatureDeleteModal?.()}
       />
 
@@ -119,8 +120,10 @@ const SignatureComponent = ({ item, route, sono, navigation, assignmentId }) => 
         navigation={navigation}
         item={item}
         sono={sono}
+        assignmentId={assignmentId}
         completeStepLevel={completeStepLevel}
         isCompleteFormComponent={false}
+        onValidationError={(message) => setErrorModal({ visible: true, message })}
       />
 </>}
       <RenderNoteComponent

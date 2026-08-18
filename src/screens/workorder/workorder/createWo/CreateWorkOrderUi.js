@@ -42,6 +42,7 @@ import {
 } from '../../../../services/CreateWoService';
 import { getSponsorCountry, getUserFromStorageAsync } from '../../../../services/LocalStorage';
 import Strings from '../../../../utils/Strings';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import EquipmentInfoStyles from '../../../equipment/info/EquipmentInfoStyles';
 
@@ -424,6 +425,7 @@ const roundUpToNextHalfHour = timeString => {
       if (creationType === creationTypes.DUPLICATE && res?.success && IsConnected) {
         const uuidNo = await generateUuidGlobal();
         const newWoId = res?.data?.workOrderResponse?.data?.work_order_id;
+        const newInterfaceNumber = res?.data?.workOrderResponse?.data?.interface_number;
         const data = {
           device_local_db_id: '0',
           device_id: '0',
@@ -437,7 +439,7 @@ const roundUpToNextHalfHour = timeString => {
 
         const responseData = await CreateWoDuplicate(data);
 
-        const duplicateRes = await workorderListAsync(newWoId);
+        const duplicateRes = await workorderListAsync(newInterfaceNumber);
 
         await insertOrReplaceBulkObjects(duplicateRes.data);
 
@@ -2309,22 +2311,62 @@ const getCountryFromSponsor = async() =>{
     }
   }, [route?.params?.type, fetchPreferences]);
 
+  const isEditingExistingWorkOrder = route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE;
+
+  // Role checks only apply when editing an existing WO - Add/Duplicate is ungated
+  // here since equipment.list.create-style permissions gate whether the user can
+  // create a WO at all, not individual fields on that create form.
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALWOMASTERFIELDS.CUSTOMERNAME]: getRolePermission('workOrders.details.fields.customer_name.view'),
+    [ORIGINALWOMASTERFIELDS.WORKORDERNAME]: getRolePermission('workOrders.details.fields.name.view'),
+    [ORIGINALWOMASTERFIELDS.WODATE]: getRolePermission('workOrders.details.fields.work_order_date.view'),
+    [ORIGINALWOMASTERFIELDS.WOTYPE]: getRolePermission('workOrders.details.fields.work_order_type.view'),
+    [ORIGINALWOMASTERFIELDS.WOSTATUS]: getRolePermission('workOrders.details.fields.status.view'),
+    [ORIGINALWOMASTERFIELDS.CALLTYPECODE]: getRolePermission('workOrders.details.fields.call_type_code.view'),
+    [ORIGINALWOMASTERFIELDS.WOREASON]: getRolePermission('workOrders.details.fields.reason.view'),
+    [ORIGINALWOMASTERFIELDS.WODESCRIPTION]: getRolePermission('workOrders.details.fields.description.view'),
+    [ORIGINALWOMASTERFIELDS.WOTECHNICIAN]: getRolePermission('workOrders.details.fields.technician_code.view'),
+    [ORIGINALWOMASTERFIELDS.WOCOMMENT]: getRolePermission('workOrders.details.fields.work_comment.view'),
+    [ORIGINALWOMASTERFIELDS.BILLCOMMENT]: getRolePermission('workOrders.details.fields.bill_comment.view'),
+  };
+  const fieldEditPermissionsByMasterField = {
+    [ORIGINALWOMASTERFIELDS.CUSTOMERNAME]: getRolePermission('workOrders.details.fields.customer_name.edit'),
+    [ORIGINALWOMASTERFIELDS.WORKORDERNAME]: getRolePermission('workOrders.details.fields.name.edit'),
+    [ORIGINALWOMASTERFIELDS.WODATE]: getRolePermission('workOrders.details.fields.work_order_date.edit'),
+    [ORIGINALWOMASTERFIELDS.WOTYPE]: getRolePermission('workOrders.details.fields.work_order_type.edit'),
+    [ORIGINALWOMASTERFIELDS.WOSTATUS]: getRolePermission('workOrders.details.fields.status.edit'),
+    [ORIGINALWOMASTERFIELDS.CALLTYPECODE]: getRolePermission('workOrders.details.fields.call_type_code.edit'),
+    [ORIGINALWOMASTERFIELDS.WOREASON]: getRolePermission('workOrders.details.fields.reason.edit'),
+    [ORIGINALWOMASTERFIELDS.WODESCRIPTION]: getRolePermission('workOrders.details.fields.description.edit'),
+    [ORIGINALWOMASTERFIELDS.WOTECHNICIAN]: getRolePermission('workOrders.details.fields.technician_code.edit'),
+    [ORIGINALWOMASTERFIELDS.WOCOMMENT]: getRolePermission('workOrders.details.fields.work_comment.edit'),
+    [ORIGINALWOMASTERFIELDS.BILLCOMMENT]: getRolePermission('workOrders.details.fields.bill_comment.edit'),
+  };
+
+  // Address has a 3-state permission (true / false / "readOnly") instead of the
+  // {view, edit} shape the other fields use - false hides it entirely, "readOnly"
+  // shows it but blocks editing regardless of the create/edit form preferences.
+  const woAddressFieldPermission = getRolePermission('workOrders.details.fields.address');
+  const isWoAddressFieldRoleVisible = woAddressFieldPermission !== false;
+  const isWoAddressFieldRoleEditable = woAddressFieldPermission === true || woAddressFieldPermission === undefined;
+
   const isFieldEnabled = fieldName =>
     showHideWoFields?.some(
       item =>
         item?.master_field === fieldName &&
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit))),
+          (isEditingExistingWorkOrder && (item?.edit))),
     );
- 
+
 
   const isFieldVisible = fieldName =>
     showHideWoFields?.some(
       item =>
         item?.master_field === fieldName &&
         (((route?.params?.type === 'Add' || creationType === creationTypes.DUPLICATE) && item?.create) ||
-          (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (item?.edit || item?.view))),
-    );
+          (isEditingExistingWorkOrder && (item?.edit || item?.view) &&
+            (fieldViewPermissionsByMasterField[fieldName] ?? true))),
+    ) && (fieldName !== ORIGINALWOMASTERFIELDS.ADDRESS || isWoAddressFieldRoleVisible);
 
   const getFieldCharLength = (fieldName, defaultLength) => {
     const field = showHideWoFields?.find(item => item?.master_field === fieldName);
@@ -2332,11 +2374,17 @@ const getCountryFromSponsor = async() =>{
   };
 
   const handleDisabledField = fieldName => {
-    return showHideWoFields?.some(
+    const disabledByPreferences = showHideWoFields?.some(
       item =>
         item?.master_field === fieldName &&
-        (route?.params?.type === 'Edit' && creationType !== creationTypes.DUPLICATE && (!item?.edit && item?.view))
+        (isEditingExistingWorkOrder && (!item?.edit && item?.view))
     );
+    const disabledByRole = isEditingExistingWorkOrder && (
+      fieldName === ORIGINALWOMASTERFIELDS.ADDRESS
+        ? !isWoAddressFieldRoleEditable
+        : !(fieldEditPermissionsByMasterField[fieldName] ?? true)
+    );
+    return disabledByPreferences || disabledByRole;
   }
   const isCustNameFieldVisible = isFieldVisible(
     ORIGINALWOMASTERFIELDS.CUSTOMERNAME,
@@ -2679,6 +2727,7 @@ const personIcon = () => {
     )
   }
 const handleMaps = async () => {
+  if (isEditingExistingWorkOrder && !isWoAddressFieldRoleEditable) return;
   const location = await openMapsWithPriority({
     workOrderData,
     customerDefaultValue,
@@ -2719,6 +2768,9 @@ const handleMapSave = ({ city, state, zip, address, country }) => {
 const locationIcon = () => {
   return (
     <Pressable
+      testID={work_order_test_ids.create_work_order_address_icon}
+      accessible={true}
+      accessibilityLabel={work_order_test_ids.create_work_order_address_icon}
       onPress={handleMaps}
       hitSlop={{
         top: 12,
@@ -2930,6 +2982,9 @@ const locationIcon = () => {
           />}   
           <View style={CreateWoUiStyles.woNumView}>
             <Pressable
+              testID={work_order_test_ids.work_order_name_on_header}
+              accessible={true}
+              accessibilityLabel={work_order_test_ids.work_order_name_on_header}
               onPress={() => expandAllWoSectionsHandle()}
               disabled={Boolean(activeDropdownId)}
                style={{alignSelf: 'stretch', alignItems: 'center'}}
@@ -2984,6 +3039,9 @@ const locationIcon = () => {
                           accessible={false}>
                       <View style={styles.marginParentView}>
                         <Pressable
+                          testID={work_order_test_ids.create_work_order_info_toggle}
+                          accessible={true}
+                          accessibilityLabel={work_order_test_ids.create_work_order_info_toggle}
                           onPress={WoExpandedFun}
                           disabled={Boolean(activeDropdownId)}>
                           <View style={CreateWoUiStyles.InfoView}>
@@ -3089,7 +3147,12 @@ const locationIcon = () => {
                     />
 
                   {/* address View */}
-                  <Pressable onPress={handleMaps} disabled={Boolean(activeDropdownId) || !isAddressFieldVisible}>
+                  <Pressable
+                    testID={work_order_test_ids.create_work_order_address_input}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.create_work_order_address_input}
+                    onPress={handleMaps}
+                    disabled={Boolean(activeDropdownId) || !isAddressFieldVisible || (isEditingExistingWorkOrder && !isWoAddressFieldRoleEditable)}>
                     
                     <CustomTextInputField
                       onLayout={event => {
@@ -3781,6 +3844,9 @@ const locationIcon = () => {
                           }}>
                           <View style={CreateWoUiStyles.InfoView1}>
                             <Pressable
+                              testID={work_order_test_ids.create_work_order_contacts_toggle}
+                              accessible={true}
+                              accessibilityLabel={work_order_test_ids.create_work_order_contacts_toggle}
                               onPress={() =>
                                 setContactsViewExpanded(!ContactsViewExpanded)
                               }
@@ -3890,6 +3956,9 @@ const locationIcon = () => {
 
                         {filteredAdditionalFields?.length > 0 && (
                           <Pressable
+                            testID={work_order_test_ids.create_work_order_additional_fields_toggle}
+                            accessible={true}
+                            accessibilityLabel={work_order_test_ids.create_work_order_additional_fields_toggle}
                             onPress={() =>
                               setAddFieldsExpanded(!AddFieldsExpanded)
                             }
@@ -4037,6 +4106,7 @@ const locationIcon = () => {
           setNewContact={setcustomerContact}
           editContactModal={editContactModal}
           editData={contactObj}
+          isCustomerFlow={false}
         />
       )}
       {contactDeleteModal && (<ContactDeleteModal

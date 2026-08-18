@@ -18,7 +18,7 @@ import Strings from '../../../../utils/Strings';
 import ContactCard from '../../../workorder/workorder/createWo/CustomCreateUIComponents/ContactCard';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import ContactDeleteModal from '../../modals/ContactDeleteModal';
-import { equipment_test_ids } from '../../../../utils/AutomationTestId';
+import { equipment_test_ids, work_order_test_ids } from '../../../../utils/AutomationTestId';
 import { getCustomerEquipmentCount } from '../../../../services/EquipmentServices';
 import { deleteWorkflowEquipFun } from '../../../equipment/workflows/workflowEquipUtils';
 import EquipmentCard from '../../../equipment/components/EquipmentCard';
@@ -204,6 +204,9 @@ useEffect(() => {
         onToggle={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}>
         <CollapseHeader>
           <Pressable
+            testID={work_order_test_ids.work_order_details_equipment_toggle}
+            accessible={true}
+            accessibilityLabel={work_order_test_ids.work_order_details_equipment_toggle}
             onPress={() => toggleCollapse(Strings.WODETAILSEQUIPMENTS)}
             style={WoDetailsStyles.collapseHeaderView}>
             <View style={WoDetailsStyles.collapseHeaderIconTxtView}>

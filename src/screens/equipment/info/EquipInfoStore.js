@@ -9,6 +9,7 @@ const useEquipInfoStore = create((set) => ({
     workorders: false,
     tags: false,
     notes: false,
+    warranty: false,
   },
 
   setLoading: (loading) => set({ isLoading: loading }),
@@ -36,6 +37,7 @@ const useEquipInfoStore = create((set) => ({
     workorders: isCollapsed,
     tags: isCollapsed,
     notes: isCollapsed,
+    warranty: isCollapsed,
   }}),
 
   setAllCollapsesFalse: () => set({
@@ -46,6 +48,7 @@ const useEquipInfoStore = create((set) => ({
       workorders: false,
       tags: false,
       notes: false,
+      warranty: false,
     }
   }),
 
@@ -60,6 +63,7 @@ const useEquipInfoStore = create((set) => ({
         workorders: collapseValue,
         tags: collapseValue,
         notes: collapseValue,
+        warranty: collapseValue,
       }
     };
   }),

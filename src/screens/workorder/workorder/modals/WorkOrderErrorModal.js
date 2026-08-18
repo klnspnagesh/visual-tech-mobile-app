@@ -20,6 +20,7 @@ const CloseImg = require('../../../../assets/Images/CloseOverlay.png');
 
 import CloseIcon from '../../../../assets/Images/CloseOverlay.svg';
 import {useFontSize} from '../../../../components/FontSizeContext';
+import {wo_list_modal_test_ids} from '../../../../utils/AutomationTestId';
 
 const WorkOrderErrorModal = ({
   errorModal,
@@ -64,15 +65,24 @@ const WorkOrderErrorModal = ({
           <View style={styles.modalMain}>
             <View style={styles.modalHeader}>
               <Text style={styles.header}>Error Details</Text>
-              <Pressable onPress={HandleCloseErrorModal}>
+              <Pressable
+                testID={wo_list_modal_test_ids.work_order_error_modal_close}
+                accessible={true}
+                accessibilityLabel={wo_list_modal_test_ids.work_order_error_modal_close}
+                onPress={HandleCloseErrorModal}>
                 <CloseIcon width={iconSizeValue} height={iconSizeValue} />
               </Pressable>
             </View>
             <ScrollView style={styles.errorList}>
               {modalErrors?.length > 0 &&
                 modalErrors?.map((error, index) => (
-                  <Pressable onPress={() => onErrorPress(error)}>
-                    <View key={index} style={styles.errorItem}>
+                  <Pressable
+                    key={index}
+                    testID={wo_list_modal_test_ids.work_order_error_modal_item(index)}
+                    accessible={true}
+                    accessibilityLabel={wo_list_modal_test_ids.work_order_error_modal_item(index)}
+                    onPress={() => onErrorPress(error)}>
+                    <View style={styles.errorItem}>
                       <Text style={styles.bullet}>{'\u2022'}</Text>
                       <Text style={styles.errorText}>{formatErrorLabel(error)}</Text>
                     </View>

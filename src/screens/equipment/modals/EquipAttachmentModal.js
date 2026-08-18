@@ -10,6 +10,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import Colors from '../../../utils/Colors';
 import { increaseIconSize, IconSizes, IconNames, increaseFontSize, FontsValues } from '../../../utils/Values';
 import { useFontSize } from '../../../components/FontSizeContext';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 
 const EquipAttachmentModal = ({
   visible,
@@ -27,12 +28,18 @@ const EquipAttachmentModal = ({
       animationType="slide"
       onRequestClose={onClose}>
       <Pressable
+        testID={equipment_test_ids.equipment_attachment_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={equipment_test_ids.equipment_attachment_modal_backdrop}
         style={styles.modalOverlay}
         activeOpacity={1}
         onPress={onClose}>
         <View style={styles.modalContent}>
           <View style={styles.optionContainer}>
             <Pressable
+              testID={equipment_test_ids.equipment_attachment_modal_camera}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_attachment_modal_camera}
               onPress={onCameraPress}
               style={styles.option}>
               <View style={styles.iconWrapper}>
@@ -46,6 +53,9 @@ const EquipAttachmentModal = ({
             </Pressable>
 
             <Pressable
+              testID={equipment_test_ids.equipment_attachment_modal_gallery}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_attachment_modal_gallery}
               onPress={onGalleryPress}
               style={styles.option}>
               <View style={styles.iconWrapper}>

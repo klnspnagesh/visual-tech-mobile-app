@@ -32,9 +32,16 @@ import { useLoginDetailsStore } from '../../../store/globalStore';
 import Strings from '../../../utils/Strings';
 import db from '../../../sqlDatabase/SqliteMainDb';
 import MapModal from '../../../components/molecules/MapModal';
+import { customer_test_ids } from '../../../utils/AutomationTestId';
+import {
+  parsePhoneNumberFromString,
+  isValidPhoneNumber,
+} from 'libphonenumber-js';
+import debounce from 'lodash.debounce';
+import { getSponsorCountry } from '../../../services/LocalStorage';
+import { getCountryCodeFromName } from '../../../utils/constants';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
-const PHONE_REGEX = /^[+\d][\d\s\-().]{6,19}$/;
 const EMPTY_ERRORS = { customerName: false, email: false, telephone: false, address: false };
 
 const CustomerCreation = ({ visible, onClose, onSave }) => {
@@ -53,6 +60,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   const [defaultCustomer, setDefaultCustomer] = useState(null);
   const [mapModalVisible, setMapModalVisible] = useState(false);
+  const [phoneRegion, setPhoneRegion] = useState('US');
 
   const window = useWindowDimensions();
   // Measure the modal's own container: on iOS the Modal is presented in its
@@ -94,14 +102,25 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     onClose();
   }, [resetFields, onClose]);
 
+  const isTelephoneValid = useCallback((value) => {
+    const rawNumber = value.replace(/[^\d+]/g, '');
+    if (!rawNumber) return false;
+    try {
+      const parsedNumber = parsePhoneNumberFromString(rawNumber, phoneRegion);
+      return !!(parsedNumber && isValidPhoneNumber(parsedNumber.number));
+    } catch (error) {
+      return false;
+    }
+  }, [phoneRegion]);
+
   const validate = useCallback(() => {
     const nameErr = customerName.trim() === '';
     const emailErr = email.trim() === '' || !EMAIL_REGEX.test(email.trim());
-    const telephoneErr = telephone.trim() === '' || !PHONE_REGEX.test(telephone.trim());
+    const telephoneErr = !isTelephoneValid(telephone);
     const addressErr = addressDisplay.trim() === '' || addressDisplay.trim().length < 5;
     setErrors({ customerName: nameErr, email: emailErr, telephone: telephoneErr, address: addressErr });
     return !nameErr && !emailErr && !telephoneErr && !addressErr;
-  }, [customerName, email, telephone, addressDisplay]);
+  }, [customerName, email, telephone, addressDisplay, isTelephoneValid]);
 
   const handleSave = useCallback(() => {
     Keyboard.dismiss();
@@ -134,10 +153,34 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     setErrors(prev => ({ ...prev, email: false }));
   }, []);
 
+  const formatPhone = useCallback(
+    debounce(async (text) => {
+      const rawNumber = text.replace(/[^\d+]/g, '');
+      try {
+        const sponsorCountry = await getSponsorCountry();
+        const parsedNumber = parsePhoneNumberFromString(
+          rawNumber,
+          getCountryCodeFromName(sponsorCountry?.country) || phoneRegion
+        );
+        if (parsedNumber && isValidPhoneNumber(parsedNumber.number)) {
+          setTelephone(parsedNumber.formatNational());
+          setErrors(prev => ({ ...prev, telephone: false }));
+        } else {
+          setTelephone(rawNumber);
+        }
+      } catch (error) {
+        console.error('Error formatting phone number:', error);
+        setTelephone(rawNumber);
+      }
+    }, 150),
+    [phoneRegion],
+  );
+
   const handleTelephoneChange = useCallback((t) => {
     setTelephone(t);
     setErrors(prev => ({ ...prev, telephone: false }));
-  }, []);
+    formatPhone(t);
+  }, [formatPhone]);
 
   const handleAddressChange = useCallback((t) => {
     setAddress(t);
@@ -155,10 +198,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   }, [email]);
 
   const handleTelephoneBlur = useCallback(() => {
-    if (telephone.trim() !== '' && !PHONE_REGEX.test(telephone.trim())) {
+    if (telephone.trim() !== '' && !isTelephoneValid(telephone)) {
       setErrors(prev => ({ ...prev, telephone: true }));
     }
-  }, [telephone]);
+  }, [telephone, isTelephoneValid]);
 
   const handleAddressBlur = useCallback(() => {
     if (addressDisplay.trim() !== '' && addressDisplay.trim().length < 5) {
@@ -167,7 +210,12 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   }, [addressDisplay]);
 
   const LocationIcon = useCallback(() => (
-    <Pressable onPress={openMapModal} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <Pressable
+      testID={customer_test_ids.customer_creation_map_icon}
+      accessible={true}
+      accessibilityLabel={customer_test_ids.customer_creation_map_icon}
+      onPress={openMapModal}
+      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
       <Icon
         name="location-outline"
         size={locationIconSize}
@@ -205,6 +253,10 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   useEffect(() => {
     if (visible) {
       getDefaultCustomer();
+      getSponsorCountry().then((sponsorCountry) => {
+        const resolvedRegion = getCountryCodeFromName(sponsorCountry?.country);
+        if (resolvedRegion) setPhoneRegion(resolvedRegion);
+      });
     }
   }, [visible, getDefaultCustomer]);
 
@@ -212,7 +264,9 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     if (!defaultCustomer) return;
     setCustomerName(defaultCustomer.name ?? '');
     setEmail(defaultCustomer.email ?? '');
-    setTelephone(defaultCustomer.telephone ?? '');
+    const rawPhone = defaultCustomer.telephone ?? '';
+    setTelephone(rawPhone);
+    if (rawPhone) formatPhone(rawPhone);
     setAddress(defaultCustomer.address || '');
     setCity(defaultCustomer.city || '');
     setAddrState(defaultCustomer.state || '');
@@ -241,7 +295,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
         }}
       >
         <SafeAreaView style={styles.safeArea}>
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <TouchableWithoutFeedback
+            testID={customer_test_ids.customer_creation_backdrop}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_creation_backdrop}
+            onPress={Keyboard.dismiss}>
             <View style={StyleSheet.absoluteFillObject} />
           </TouchableWithoutFeedback>
 
@@ -252,7 +310,11 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                 <Text style={styles.headerText(headerFontSize)}>
                   Create Customer
                 </Text>
-                <Pressable onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Pressable
+                testID={customer_test_ids.customer_creation_close}
+                accessible={true}
+                accessibilityLabel={customer_test_ids.customer_creation_close}
+                onPress={handleClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
                 <CloseMainIcon width={closeIconSize} height={closeIconSize}  />
                 </Pressable>
               </View>
@@ -316,12 +378,14 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
 
               <View style={styles.footer}>
                 <DynamicButton
+                  testID={customer_test_ids.customer_creation_cancel}
                   title="Cancel"
                   Icon={CloseSVGIcon}
                   btnSizeValue={iconSizeValue}
                   onPress={handleClose}
                 />
                 <DynamicButton
+                  testID={customer_test_ids.customer_creation_save}
                   title="Save"
                   Icon={SaveSVGIcon}
                   btnSizeValue={iconSizeValue}

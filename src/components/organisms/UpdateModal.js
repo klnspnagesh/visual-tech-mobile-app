@@ -19,6 +19,7 @@ import {
 import {WINDOWHEIGHT} from '../../utils/constants';
 import {UpdateAppModal} from '../../utils/Values';
 import {useFontSize} from '../FontSizeContext';
+import {settings_modal_test_ids} from '../../utils/AutomationTestId';
 
 const UpdateModal = ({handleUpdateModal, handleModal}) => {
   const {fontSize, iconSize} = useFontSize();
@@ -26,7 +27,12 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
   return (
     <View>
       <Modal animationType="slide" transparent={true} visible={handleModal} supportedOrientations={['portrait', 'landscape']}>
-        <Pressable onPress={handleUpdateModal} style={styles.mainView}>
+        <Pressable
+          testID={settings_modal_test_ids.app_update_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={settings_modal_test_ids.app_update_modal_backdrop}
+          onPress={handleUpdateModal}
+          style={styles.mainView}>
           <View>
             <TouchableWithoutFeedback style={styles.AppUpdatemodalView}>
               <View style={styles.AppUpdatemodalView}>
@@ -41,6 +47,9 @@ const UpdateModal = ({handleUpdateModal, handleModal}) => {
 
                     <View style={styles.iconViewupdate}>
                       <Icon
+                        testID={settings_modal_test_ids.app_update_modal_close}
+                        accessible={true}
+                        accessibilityLabel={settings_modal_test_ids.app_update_modal_close}
                         name="close"
                         size={increaseIconSize(IconSizes.ICONSIZE14, iconSize)}
                         color={'black'}

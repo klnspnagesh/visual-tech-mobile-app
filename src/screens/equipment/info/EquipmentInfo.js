@@ -53,7 +53,8 @@ import { getManufacturerItem } from '../../../sqlDatabase/LocalDbComponents/DbEq
 import { isTablet } from 'react-native-device-info';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import { getEquipInterfaceNumber, getEquipmentAddPreferencesBasedOnEquipType, getEquipmentClaimsBySerialNumber, getWorkordersByEquipment } from '../../../services/EquipmentServices';
+import { getSponsorWarrantyErpNames } from '../../../services/WarrantyService';
 import { getEquipmentManuals } from '../../../services/AIServices';
 import { storeLocalDeviceAttachments } from '../../../services/LocalDeviceStorage';
 import { generateUuidGlobal } from '../../../services/Uuid';
@@ -70,8 +71,31 @@ import EquipmentReportsHistory from '../../charts/EquipmentReportsHistory';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import { EventRegister } from 'react-native-event-listeners';
 import useEquipInfoStore from './EquipInfoStore';
+import { getRolePermission } from '../../../utils/rolePermissions';
+import EquipmentWarrantyClaims from '../components/EquipmentWarrantyClaims';
 
 const EquipmentInfo = ({route, navigation}) => {
+  const canViewNoteField = getRolePermission('equipment.details.fields.note.view');
+  const canViewLocationField = getRolePermission('equipment.details.fields.location.view');
+  const canViewInstallDateField = getRolePermission('equipment.details.fields.install_date.view');
+  const canViewModelNumberField = getRolePermission('equipment.details.fields.model_number.view');
+  const canViewSerialNumberField = getRolePermission('equipment.details.fields.serial_number.view');
+  const canViewWarrantyDateField = getRolePermission('equipment.details.fields.warranty_date.view');
+  const canViewEquipmentTypeField = getRolePermission('equipment.details.fields.equipment_type.view');
+  const canViewManufacturerCodeField = getRolePermission('equipment.details.fields.manufacturer_code.view');
+  const canViewReportsTab = getRolePermission('equipment.details.tabs.reports');
+  // Maps master_field name -> role permission, so the visibleFields memo below can
+  // AND the role check onto each field without repeating getRolePermission per-field.
+  const fieldViewPermissionsByMasterField = {
+    [ORIGINALEQPTMASTERFIELDS.EQPTNOTE]: canViewNoteField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTLOCATION]: canViewLocationField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTINSTALLDATE]: canViewInstallDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMODAL]: canViewModelNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTSERIAL]: canViewSerialNumberField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTWARRENTYDATE]: canViewWarrantyDateField,
+    [ORIGINALEQPTMASTERFIELDS.EQUIPMENTTYPE]: canViewEquipmentTypeField,
+    [ORIGINALEQPTMASTERFIELDS.EQPTMANUFACTURER]: canViewManufacturerCodeField,
+  };
   let orientation = HandleModeChange();
   const statusData = useLabourStore(state => state.statusData);
   const collapseStates = useEquipInfoStore(state => state.collapseStates);
@@ -98,6 +122,9 @@ const EquipmentInfo = ({route, navigation}) => {
   const [equipTags, setEquipTags] = useState([]);
   const [manufactName, setmMnufactName] = useState('');
   const [workordersData, setWorkordersData] = useState(null);
+  const [claimsData, setClaimsData] = useState(null);
+  const [claimsNotFound, setClaimsNotFound] = useState(false);
+  const [claimsLoading, setClaimsLoading] = useState(false);
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
@@ -263,6 +290,34 @@ const EquipmentInfo = ({route, navigation}) => {
     }
   };
 
+  useEffect(() => {
+    const serialNumber = equiObject?.serial_number;
+    if (!isConnected || !serialNumber) return;
+    const fetchEquipmentClaims = async () => {
+      setClaimsLoading(true);
+      try {
+        const namesRes = await getSponsorWarrantyErpNames();
+        console.log('getSponsorWarrantyErpNames res:', namesRes);
+
+        const warrantyErpName = Array.isArray(namesRes) ? namesRes[0] : namesRes;
+        if (!warrantyErpName) return;
+
+        const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber, warrantyErpName);
+        console.log('getEquipmentClaims res:', claimsRes);
+        const claimsArray = Array.isArray(claimsRes) ? claimsRes : claimsRes ? [claimsRes] : [];
+        setClaimsData(claimsArray);
+        setClaimsNotFound(claimsArray.length === 0);
+      } catch (err) {
+        console.error('getEquipmentClaims error', err);
+        setClaimsData([]);
+        setClaimsNotFound(true);
+      } finally {
+        setClaimsLoading(false);
+      }
+    };
+    fetchEquipmentClaims();
+  }, [equiObject?.serial_number, isConnected]);
+
   const removeItem = (woId, recentViewId) => {
     setmemoryBoardNote(prevNotes => {
       return prevNotes.filter(
@@ -399,6 +454,7 @@ const EquipmentInfo = ({route, navigation}) => {
   );
 
   const check = (field, value) =>
+    (fieldViewPermissionsByMasterField[field] ?? true) &&
     visibleSet.has(field) && (value === undefined || value === null || value === true || !!value);
 
   const fieldMap = {
@@ -416,7 +472,7 @@ const EquipmentInfo = ({route, navigation}) => {
   return Object.fromEntries(
     Object.entries(fieldMap).map(([key, [field, value]]) => [key, check(field, value)]),
   );
-}, [showHideFields, equiObject]);
+}, [showHideFields, equiObject, canViewNoteField, canViewLocationField, canViewInstallDateField, canViewModelNumberField, canViewSerialNumberField, canViewWarrantyDateField, canViewEquipmentTypeField, canViewManufacturerCodeField]);
 
 
 
@@ -430,6 +486,11 @@ const EquipmentInfo = ({route, navigation}) => {
   const sortedFilteredFields = useMemo(() => {
   return [...filteredAdditionalFields].sort((a, b) => a.field_id - b.field_id);
 }, [filteredAdditionalFields]);
+
+  const claimsList = useMemo(() => {
+    if (!claimsData) return [];
+    return Array.isArray(claimsData) ? claimsData : [claimsData];
+  }, [claimsData]);
 
   const addTagButton = (
     <Pressable
@@ -461,6 +522,9 @@ const EquipmentInfo = ({route, navigation}) => {
         <ScrollView>
           <View>
             <Pressable
+              testID={equipment_test_ids.equipment_info_section_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_info_section_toggle}
               onPress={() => {
                 setCollapseState('info', !collapseStates.info);
               }}>
@@ -647,6 +711,9 @@ const EquipmentInfo = ({route, navigation}) => {
               </View>
             )}
             {filteredAdditionalFields?.length > 0 && (<Pressable
+              testID={equipment_test_ids.equipment_additional_fields_toggle}
+              accessible={true}
+              accessibilityLabel={equipment_test_ids.equipment_additional_fields_toggle}
               onPress={() => {
                 setCollapseState('additionalFields', !collapseStates.additionalFields);
               }}>
@@ -665,9 +732,11 @@ const EquipmentInfo = ({route, navigation}) => {
               renderItem={renderItemFun}
               contentContainerStyle={{marginTop:5}}
             />
-            <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
-            equiObject={equiObject}
-            />
+            {canViewReportsTab && (
+              <EquipmentReportsHistory equipmentId={route?.params?.equipmentId} route={route?.params?.route} navigation={navigation}
+              equiObject={equiObject}
+              />
+            )}
             {/* {workordersData && (
               <View style={{margin: 8, padding: 8, backgroundColor: '#f5f5f5', borderRadius: 6}}>
                 <Text style={{fontFamily: FontsFamily.SOFIAPRO, fontWeight: 'bold', marginBottom: 4, color: Colors.black3}}>
@@ -680,6 +749,15 @@ const EquipmentInfo = ({route, navigation}) => {
                 </ScrollView>
               </View>
             )} */}
+            <EquipmentWarrantyClaims
+              claimsList={claimsList}
+              claimsNotFound={claimsNotFound}
+              isLoading={claimsLoading}
+              collapseStates={collapseStates}
+              setCollapseState={setCollapseState}
+              iconSizeValue={iconSizeValue}
+              fontSize={fontSize}
+            />
             <View style={EquipmentInfoStyles.buttonSubView} />
           </View>
         </ScrollView>

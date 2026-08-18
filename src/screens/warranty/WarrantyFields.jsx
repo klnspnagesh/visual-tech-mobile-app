@@ -1,0 +1,111 @@
+import LocationIcon from '../../assets/Images/location.svg';
+
+// Names must match the CPS claim-schema `chargeType` enum exactly — the
+// backend rejects the claim (ajv validation) if these drift from it.
+export const CHARGE_TYPE_OPTIONS = [
+  { id: '1', name: 'Labor Only' },
+  { id: '2', name: 'Part Only' },
+  { id: '3', name: 'Labor & Part' },
+];
+
+export const CLAIM_TYPE_OPTIONS = [
+  'Campaign/Re-work',
+  'Extended Warranty',
+  'Field Test',
+  'Installation',
+  'Preventive Maintenance',
+  'Replacement Part',
+  'Special Services',
+  'Standard Warranty',
+  'Start Up',
+  'Goodwill',
+  'Other',
+].map((name, index) => ({ id: String(index + 1), name }));
+
+export const YES_NO_OPTIONS = [
+  { id: '1', name: 'Yes' },
+  { id: '2', name: 'No' },
+];
+
+export const CUSTOMER_FIELDS = [
+  { key: 'customerName', label: 'Customer Name', required: true, editable: false },
+  { key: 'customerPhone', label: 'Customer Phone', required: true, keyboardType: 'phone-pad', editable: false },
+  { key: 'customerEmail', label: 'Customer Email', keyboardType: 'email-address', editable: false },
+  {
+    key: 'address', label: 'Address', required: true, editable: false,
+    rightIconRequire: true, LogoComponent: () => <LocationIcon width={20} height={20} />,
+  },
+];
+
+export const WARRANTY_TYPES = {
+  WELBILT: 'welbilt',
+  HOSHIZAKI: 'hoshizaki',
+  GLOBAL: 'global',
+};
+
+const WELBILT_INFO_FIELDS = [
+  { key: 'serialNumber', label: 'Serial Number', required: true },
+  { key: 'modelNumber', label: 'Model Number', required: true },
+  { key: 'claimType', label: 'Claim Type', required: true, type: 'dropdown', data: CLAIM_TYPE_OPTIONS },
+  { key: 'chargeType', label: 'Charge Type', required: true, type: 'dropdown', data: CHARGE_TYPE_OPTIONS },
+  { key: 'installDate', label: 'Install Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'purchaseDate', label: 'Purchase Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'authorizationNumber', label: 'Authorization Number', required: true },
+  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'repairCompleted', label: 'Repair Completed', required: true },
+  { key: 'invoiceDate', label: 'Invoice Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'phoneNumber', label: 'Phone Number', required: true },
+  { key: 'email', label: 'Email', required: true },
+  { key: 'invoiceNumber', label: 'Invoice Number', required: true },
+  { key: 'storeNumber', label: 'Store Number', required: true },
+  { key: 'serviceCallCompleted', label: 'Option', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'serviceIncidentSummary', label: 'Service Incident Summary', required: true },
+  { key: 'referenceInformation', label: 'Reference Information', required: true },
+  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+];
+
+// TODO: fill in Hoshizaki-specific fields
+const HOSHIZAKI_INFO_FIELDS = [
+  { key: 'serialNumber', label: 'Serial Number', required: true },
+  { key: 'modelNumber', label: 'Model Number', required: true },
+  { key: 'Distributor/Vendor', label: 'Distributor/Vendor', required: true },
+  { key: 'failureDate', label: 'Failure Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'RequiredDate', label: 'Required Date', required: true, placeholder: 'Input Date', type: 'date' },
+  { key: 'SignatureObtained', label: 'Signature Obtained', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+  { key: 'Remedy', label: 'Remedy', required: true },
+  { key: 'Problem', label: 'Problem', required: true },
+  { key: 'submitToPortal', label: 'Submit To Portal', required: true, type: 'dropdown', data: YES_NO_OPTIONS },
+];
+
+// TODO: fill in Global Warranty-specific fields
+const GLOBAL_INFO_FIELDS = [
+  { key: 'manufactureCode', label: 'Manufacture Code', required: true },
+  { key: 'serialNumber', label: 'Serial Number', required: true },
+  { key: 'modelNumber', label: 'Model Number', required: true },
+  { key: 'LaborRateCode', label: 'Labor Rate Code', required: true },
+
+  { key: 'ServiceAgentName', label: 'Service Agent Name', required: true },
+  { key: 'AccountNumber', label: 'Account Number', required: true },
+  { key: 'InvoiceNumber', label: 'Invoice Number', required: true },
+  { key: 'RequestedBy', label: 'Requested By', required: true },
+  { key: 'Complaint', label: 'Complaint', required: true },
+  { key: 'Correction', label: 'Complaint', required: true },
+];
+
+export const getInfoFields = warrantyName => {
+  switch (String(warrantyName || '').trim().toLowerCase()) {
+    case WARRANTY_TYPES.HOSHIZAKI:
+      return HOSHIZAKI_INFO_FIELDS;
+    case WARRANTY_TYPES.GLOBAL:
+      return GLOBAL_INFO_FIELDS;
+    case WARRANTY_TYPES.WELBILT:
+    default:
+      return WELBILT_INFO_FIELDS;
+  }
+};
+
+export const CONTACT_FIELDS = [
+  { key: 'contactName', label: 'Contact Name', editable: false },
+  { key: 'contactPhone', label: 'Contact Phone', keyboardType: 'phone-pad', editable: false },
+  { key: 'contactEmail', label: 'Contact Email', keyboardType: 'email-address', editable: false },
+];

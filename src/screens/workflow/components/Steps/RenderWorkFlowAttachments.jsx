@@ -21,6 +21,7 @@ import { EventRegister } from 'react-native-event-listeners';
 import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListStore';
 import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewFormUtils';
 import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
@@ -581,6 +582,7 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
 
   const deleteAttachment = useCallback(
     async (attachName, attachmentItem) => {
+      if (!getRolePermission('workOrders.details.tabs.workflows.attachments.delete')) return;
       if (!attachName) return;
       const step = useWorkflowDataStore.getState().stepsById[item.workorder_step_id];
       if (!step) return;
@@ -601,7 +603,8 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
       const yesNoReqStatus =
         (stepUpdate?.type === ContentTypes.YESNO ||
           stepUpdate?.type === ContentTypes.MULTIPLECHOICE)
-          ?  stepUpdate?.image_required ? stepUpdate?.image_required : matchedChoice?.image_required ?? stepUpdate?.image_required
+          ? Boolean(stepUpdate?.image_required ? stepUpdate?.image_required : matchedChoice?.image_required ?? stepUpdate?.image_required)
+            && stepUpdate.attachment_list?.length === 0
           : false;
 
       const viewFormdeleteAttach =

@@ -10,8 +10,13 @@ const AttachmentSectionHeader = ({
   rightContent,
   containerStyle,
   titleStyle,
+  testID,
 }) => (
-  <Pressable onPress={onPress} style={[styles.container, containerStyle]}>
+  <Pressable
+    testID={testID}
+    accessibilityLabel={testID}
+    onPress={onPress}
+    style={[styles.container, containerStyle]}>
       <View style={styles.left}>
         {renderIcon?.()}
         <Text style={[styles.title, titleStyle]}>

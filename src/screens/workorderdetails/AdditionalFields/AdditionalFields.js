@@ -1,4 +1,4 @@
-import React, { use, useMemo } from 'react';
+import React, { memo, use, useMemo } from 'react';
 import {View,Text, StyleSheet, Pressable} from 'react-native';
 import Strings from '../../../utils/Strings';
 import {
@@ -21,8 +21,9 @@ import {useFontSize} from '../../../components/FontSizeContext';
 import AddFieldsIcon from '../../../assets/Images/addFields.svg';
 import useWorkOrderDetailsStore from '../WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
 import useCustInfoStore from '../../customer/info/CustInfoStore';
+import { work_order_test_ids } from '../../../utils/AutomationTestId';
 
-const AdditionalFields = ({
+const AdditionalFields = memo(({
   additionalFields,
   setAdditionalFields,
   additionalFieldsRes,
@@ -50,6 +51,9 @@ const AdditionalFields = ({
       onToggle={handleToggle}>
       <CollapseHeader>
         {filteredAdditionalFields?.length > 0 && (<Pressable
+          testID={work_order_test_ids.work_order_details_additional_fields_toggle}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_details_additional_fields_toggle}
           onPress={() => {
             if (custDetails) {
               custSetCollapseState('additionalFields', !collapseStates.additionalFields);
@@ -85,7 +89,7 @@ const AdditionalFields = ({
       </CollapseBody>
     </Collapse>
   );
-};
+});
 
 const styles = StyleSheet.create({
   addFieldsText: fontSize => ({

@@ -99,7 +99,11 @@ const TagSearch = ({navigation, route}) => {
             {Strings.TAGSEARCH}
           </Text>
           <View style={TagSearchStyles.imgView2}>
-            <Pressable onPress={showDatePicker}>
+            <Pressable
+              testID={reusable_component_test_ids.tag_search_date_filter_icon}
+              accessible={true}
+              accessibilityLabel={reusable_component_test_ids.tag_search_date_filter_icon}
+              onPress={showDatePicker}>
               <Image
                 source={require(FilterMain)}
                 style={TagSearchStyles.img2(iconSize)}

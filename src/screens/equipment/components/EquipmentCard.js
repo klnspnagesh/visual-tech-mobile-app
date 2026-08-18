@@ -84,11 +84,12 @@ import { WoDetailsStyles } from '../../workorderdetails/WoDetailsStyles';
 import useEquipmentAttachmentStore from '../library/EquipmentAttachmentStore';
 import useEquipmentCardStore from './EquipmentCardStore';
 import { equipment_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
 import { gateStepAction } from '../../workflow/components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const EMPTY_TAGS = [];
 
-const EquipmentCard = ({ 
+const EquipmentCard = ({
   item,
   woId,
   uId,
@@ -99,7 +100,17 @@ const EquipmentCard = ({
   work_order_workflow_id,
   taglistupdate,
   deleteProp,
+  // Only the Equipment list screen (screens/equipment/Equipment.js) passes these -
+  // other callers of this shared card (Work Order equipment tab, workflow equipment
+  // steps) default to unrestricted since equipment.list.* doesn't apply to them.
+  canCreateTag = true,
+  canDeleteTag = true,
+  canDeleteEquipment = true,
+  hideActionIcons,
 }) => {
+  // Applies to every caller of this shared card (unlike the list-scoped props above) -
+  // navigating into equipment details is gated the same way regardless of entry point.
+  const canViewEquipmentDetails = getRolePermission('equipment.details.view');
   const workorderworkflowid =
     work_order_workflow_id || mBoardProps?.work_order_workflow_id;
   const { fontSize, iconSize } = useFontSize();
@@ -210,6 +221,7 @@ const EquipmentCard = ({
 
   
   const handlerLongClick = tag => {
+    if (!canDeleteTag) return;
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
@@ -437,6 +449,7 @@ const EquipmentCard = ({
     });
   };
   const HandleEqpDelModal = delitem => {
+    if (!canDeleteEquipment) return;
     setEqpDeleteModalVisible(true);
     setEqpDeleteItem(delitem);
   };
@@ -495,6 +508,7 @@ const EquipmentCard = ({
   };
 
   const HandleEquipdelete = async () => {
+    if (!canDeleteEquipment) return;
     try {
       setEquipDeleteProgress(true);
      if(deleteProp !== equipmentDeleteProp?.workflow){
@@ -721,6 +735,7 @@ const removeAttachment = (attachName, { updateIndex = true } = {}) => {
 
 
 const handleEquipNav = () => {
+    if (!canViewEquipmentDetails) return;
     setEqptinfoModalVisible(false);
     clearAttachments();
            SubNavigation({to:Strings.TOP_EQUIP_TABS_NAVIGATION,             
@@ -843,8 +858,8 @@ const handleEquipNav = () => {
 };
 
 
-  const addTagButton = (
-    <Pressable 
+  const addTagButton = canCreateTag && !hideActionIcons ? (
+    <Pressable
     testID={equipment_test_ids.equipment_add_tag}
       accessible={true}
       accessibilityLabel={equipment_test_ids.equipment_add_tag}
@@ -863,7 +878,7 @@ const handleEquipNav = () => {
         />
       </View>
     </Pressable>
-  );
+  ) : null;
 
 const renderAttachmentItem = useCallback(
   ({ item, index }) => {
@@ -885,6 +900,9 @@ const renderAttachmentItem = useCallback(
     return (
       <View style={{paddingVertical:3}}>
         <Pressable
+          testID={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_card_attachment_item(item?.attachment_id ?? index)}
           onPress={handlePress}
           onLongPress={handleLongPress}
           delayLongPress={300}
@@ -971,12 +989,12 @@ const goToEquipLink = async () => {
                 </Pressable> */}
       
                 <View style={EquipmentStyles.memoView}>
-                  {currentMode !== 'production' &&
-                 <Pressable 
+                  {currentMode !== 'production' && !hideActionIcons &&
+                 <Pressable
                       testID={equipment_test_ids.equipment_info_icon}
                       accessible={true}
                       accessibilityLabel={equipment_test_ids.equipment_info_icon}
-                 onPress={handleEquipInfoPress} 
+                 onPress={handleEquipInfoPress}
                  style ={styles.touchWrapper}>
                     <EquipinfoIcon
                       width={iconSizeValue}
@@ -986,7 +1004,7 @@ const goToEquipLink = async () => {
                   </Pressable>
 }
              </View>
-                     {isInMemoryBoard ? (
+                     {!hideActionIcons && (isInMemoryBoard ? (
                 <View style={EquipmentStyles.memoView}>
                   <Pressable
                     testID={equipment_test_ids.equipment_add_to_memory_board_blue}
@@ -1005,10 +1023,10 @@ const goToEquipLink = async () => {
                   </Pressable>
                 </View>
               ) : (
-                <Pressable  
+                <Pressable
                  testID={equipment_test_ids.equipment_add_to_memory_board}
                  accessible={true}
-                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board} 
+                 accessibilityLabel={equipment_test_ids.equipment_add_to_memory_board}
                   onPress={() => {
                     setAddMemoryBoardModalVisible(true);
                   }}
@@ -1020,7 +1038,7 @@ const goToEquipLink = async () => {
                     />
                   </View>
                 </Pressable>
-              )}
+              ))}
             </View>
           </View>
             <View style={styles.mainContainter}>
@@ -1045,6 +1063,7 @@ const goToEquipLink = async () => {
               iconStyle={Workorderstyles.iconHorizontal}
               onLongPressTag={handlerLongClick}
               leadingComponent={addTagButton}
+              instanceId={equipId}
             />
           )}
             <View style={styles.equipmentImageContainer}>

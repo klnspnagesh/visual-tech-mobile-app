@@ -78,6 +78,8 @@ export default function LaborTimeSheet({ route, navigation }) {
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
   const [clockText, setClockText] = useState('');
+  const [isClockingIn, setIsClockingIn] = useState(false);
+  const clockInLockRef = useRef(false);
   const hasAutoExpanded = useRef(false);
 
   useEffect(() => {
@@ -126,11 +128,17 @@ export default function LaborTimeSheet({ route, navigation }) {
   };
 
   const handleClockIn = async () => {
+    if (clockInLockRef.current) return;
+    clockInLockRef.current = true;
+    setIsClockingIn(true);
     try {
       await clockInOut(clockText);
-      fetchData();
+      await fetchData();
     } catch (err) {
       console.error('Clock in error:', err);
+    } finally {
+      clockInLockRef.current = false;
+      setIsClockingIn(false);
     }
   };
 
@@ -636,12 +644,22 @@ export default function LaborTimeSheet({ route, navigation }) {
 
         <View style={styles.headerSpacer} />
 
-        <Pressable style={styles.editButtonView} onPress={handleShare}>
+        <Pressable
+          testID={labor_test_ids.labor_time_sheet_share}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_time_sheet_share}
+          style={styles.editButtonView}
+          onPress={handleShare}>
           <ShareIcon width={20} height={20} />
         </Pressable>
 
         {selectedFilterType === "time" && (
-          <Pressable style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]} onPress={() => setIsLocked(prev => !prev)}>
+          <Pressable
+            testID={labor_test_ids.labor_time_sheet_lock_toggle}
+            accessible={true}
+            accessibilityLabel={labor_test_ids.labor_time_sheet_lock_toggle}
+            style={[styles.editButtonView, { pointerEvents: hasChanges ? 'none' : 'auto' }]}
+            onPress={() => setIsLocked(prev => !prev)}>
             {isLocked ? <LockIcon width={24} height={24} /> : <UnlockIcon width={24} height={24} />}
           </Pressable>
         )}
@@ -653,6 +671,9 @@ export default function LaborTimeSheet({ route, navigation }) {
             </View>
           ) : (
             <Pressable
+              testID={labor_test_ids.labor_time_sheet_save}
+              accessible={true}
+              accessibilityLabel={labor_test_ids.labor_time_sheet_save}
               style={styles.editButtonView}
               onPress={handleSaveRecords}
             >
@@ -679,6 +700,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           hasChanges={hasChanges}
           onClockIn={handleClockIn}
           clockText={clockText}
+          isClockingIn={isClockingIn}
         />
       )}
 
@@ -738,7 +760,11 @@ export default function LaborTimeSheet({ route, navigation }) {
           <Animated.View entering={SlideInRight.duration(800)} style={styles.floatingBottom}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               {!isLocked &&
-              (<Pressable onPress={() => setIsTotalTimeEditable(prev => !prev)}>
+              (<Pressable
+                testID={labor_test_ids.labor_time_sheet_total_lock_toggle}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_time_sheet_total_lock_toggle}
+                onPress={() => setIsTotalTimeEditable(prev => !prev)}>
                 {isTotalTimeEditable ? <LockIcon width={18} height={18} color="#fff" /> : <UnlockIcon width={18} height={18} color="#fff" />}
               </Pressable>
               )}

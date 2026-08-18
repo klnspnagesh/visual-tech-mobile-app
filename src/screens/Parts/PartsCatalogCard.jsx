@@ -18,6 +18,7 @@ import SerialCatalogCard from './SerialCatalogCard';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import CloseRoundIcon from '../../assets/Images/CloseRound.svg';
 import CheckRing from '../../assets/Images/CheckRing.svg';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 
  
@@ -45,9 +46,12 @@ const PartsCatalogCard = ({
   onEditCost,
   section,
   sectionId,
+  readOnly,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
+  const canEditCart = getRolePermission('parts.cart.edit');
+  const canViewPartsDetails = getRolePermission('parts.details.view');
 
   const itemType = product?.part_number;
   const category = product?.manufacturer_description;
@@ -126,10 +130,12 @@ const PartsCatalogCard = ({
         {/*  CAMERA ICON TOP RIGHT */}
         <View style={styles.cameraIconWrapper}>
         <View style={{ flexDirection: 'row',gap:10,marginTop:3,paddingHorizontal:4 }}>
-          <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
-            <Icon name="information-circle-outline" size={29} color={"#222"} />
-          </Pressable>
-          {product?.cost_method === "4" &&
+          {canViewPartsDetails &&
+            <Pressable testID={parts_test_ids.parts_info_button} accessible={true} accessibilityLabel={parts_test_ids.parts_info_button} onPress={() => navigateToPartsDetails({ ...product, partslogo })} style={{ marginRight: scale(2)}}>
+              <Icon name="information-circle-outline" size={29} color={"#222"} />
+            </Pressable>
+          }
+          {product?.cost_method === "4" && canEditCart &&
             <Pressable testID={parts_test_ids.parts_barcode_button} accessible={true} accessibilityLabel={parts_test_ids.parts_barcode_button} onPress={() => handleBarcodeScan(product)}>
               <BarCodeIcon
                 width={24}
@@ -205,20 +211,26 @@ const PartsCatalogCard = ({
                 {stock} in Stock
               </Text>
             </View>
-            <View style={styles.floatingContainer}>
-              <CartItemCounter
-                handleAddPress={handleAddPressGuarded}
-                handleDecrement={handleDecrement}
-                onDeletePress={onDeletePress}
-                handleIncrement={handleIncrementGuarded}
-                handleManualChange={handleManualChangeGuarded}
-                item={product}
-                value={value}
-                disable={isCostMethod}
-                editingPartNumber={editingPartNumber}
-                setEditingPartNumber={setEditingPartNumber}
-              />
-            </View>
+            {readOnly ? (
+              <View style={[styles.floatingContainer, styles.qtyBadge]}>
+                <Text style={styles.qtyText}>{value}</Text>
+              </View>
+            ) : (
+              <View style={styles.floatingContainer}>
+                <CartItemCounter
+                  handleAddPress={handleAddPressGuarded}
+                  handleDecrement={handleDecrement}
+                  onDeletePress={onDeletePress}
+                  handleIncrement={handleIncrementGuarded}
+                  handleManualChange={handleManualChangeGuarded}
+                  item={product}
+                  value={value}
+                  disable={isCostMethod}
+                  editingPartNumber={editingPartNumber}
+                  setEditingPartNumber={setEditingPartNumber}
+                />
+              </View>
+            )}
           </View>
         {isCostMethod && product?.data?.length === 0 ? (
       <Text>No serial parts to add</Text>
@@ -356,4 +368,17 @@ const styles = StyleSheet.create({
     fontSize:isTablet() ? responsiveFont(10) : responsiveFont(16),
   },
   NetPriceView: { flexDirection: 'row', alignItems: 'center'},
+  qtyBadge: {
+    borderWidth: 1,
+    borderColor: Colors.blue7,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    backgroundColor: Colors.white,
+  },
+  qtyText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    color: Colors.blue7,
+    fontSize: isTablet() ? responsiveFont(10) : responsiveFont(16),
+  },
 });

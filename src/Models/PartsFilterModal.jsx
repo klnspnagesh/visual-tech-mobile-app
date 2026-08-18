@@ -5,22 +5,24 @@ import {
   Text,
   StyleSheet,
   Pressable,
-  TextInput,
   ScrollView,
   KeyboardAvoidingView,
   ActivityIndicator,
 } from 'react-native';
 import Colors from '../utils/Colors';
-import { scale } from '../utils/Responsive';
+import { FontsFamily, FontsValues } from '../utils/Values';
+import { scale, responsiveFont } from '../utils/Responsive';
 import CloseIcon from '../assets/Images/CloseOverlay.svg';
 import CloseRoundIcon from '../assets/Images/CloseRound.svg';
 import SaveIcon from '../assets/Images/save.svg';
 import DynamicButton from '../components/DynamicButton';
 import MultiSelectDropDown from '../components/MultiSelectDropDown';
+import CustomTextInputField from '../components/CustomTextInputField';
 import ShowMessageModal from '../screens/workflow/WorkFlowModals/ShowMessageModal';
 import { getWarehouseListByTech } from '../services/PartsService';
 import { useLoginDetailsStore } from '../store/globalStore';
 import Strings from '../utils/Strings';
+import { parts_test_ids } from '../utils/AutomationTestId';
 
 
 
@@ -104,7 +106,12 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Filters</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              testID={parts_test_ids.parts_filter_modal_close}
+              accessible={true}
+              accessibilityLabel={parts_test_ids.parts_filter_modal_close}
+              onPress={onClose}
+              hitSlop={8}>
               <CloseIcon width={scale(24)} height={scale(24)} />
             </Pressable>
           </View>
@@ -117,7 +124,12 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
             <View style={styles.sectionHeaderRow}>
               <Text style={styles.label}>Warehouse:</Text>
               {selectedWarehouses.length > 0 && (
-                <Pressable onPress={() => setSelectedWarehouses([])} hitSlop={8}>
+                <Pressable
+                  testID={parts_test_ids.parts_filter_modal_reset}
+                  accessible={true}
+                  accessibilityLabel={parts_test_ids.parts_filter_modal_reset}
+                  onPress={() => setSelectedWarehouses([])}
+                  hitSlop={8}>
                   <Text style={styles.resetText}>Reset</Text>
                 </Pressable>
               )}
@@ -147,13 +159,14 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               />
             )}
 
-            <Text style={[styles.label, { marginTop: scale(16) }]}>Part Number:</Text>
-            <TextInput
-              style={styles.textInput}
+            <View style={{ height: scale(10) }} />
+
+            <CustomTextInputField
+              label="Part Number"
               placeholder="Enter Part Number #"
               value={partNumber}
               onChangeText={setPartNumber}
-              placeholderTextColor={Colors.black}
+              multiline={false}
             />
 
             <View style={{ height: scale(20) }} />
@@ -162,6 +175,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
           {/* Footer */}
           <View style={styles.footer}>
             <DynamicButton
+              testID={parts_test_ids.parts_filter_modal_cancel}
               onPress={onClose}
               title={'Cancel'}
               Icon={CloseRoundIcon}
@@ -173,6 +187,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               }}
             />
             <DynamicButton
+              testID={parts_test_ids.parts_filter_modal_apply}
               title={'Save'}
               Icon={SaveIcon}
               btnSizeValue={20}
@@ -220,33 +235,26 @@ const styles = StyleSheet.create({
     marginBottom: scale(12),
   },
   title: {
-    fontSize: scale(18),
+      fontSize: responsiveFont(13),
     fontWeight: '600',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(4),
+    // marginBottom: scale(4),
   },
   label: {
-    fontSize: scale(13),
-    color: '#444',
+    fontFamily: FontsFamily.SOFIAPRO,
+    letterSpacing: 0.5,
+    color: Colors.black,
+    fontSize: FontsValues.SEMIMEDIUM,
+    marginVertical: 4,
   },
   resetText: {
-    fontSize: scale(13),
+    fontSize: responsiveFont(12),
     color: '#4c7bd9',
     fontWeight: '500',
-  },
-  textInput: {
-    height: scale(42),
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: scale(8),
-    paddingHorizontal: scale(12),
-    color: '#333',
-    fontSize: scale(13),
-    marginTop: scale(4),
   },
   footer: {
     flexDirection: 'row',

@@ -15,7 +15,7 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
+import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
 import {
   removeUserFromStorageAsync,
@@ -70,13 +70,14 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
 import { insertWorkFlowFolders } from '../../sqlDatabase/LocalDbComponents/DbWorkFlowFolders';
 import { getNotesTypes } from '../../services/NotesService';
 import VtLogo from '../../assets/Images/vtLogo.png';
+import { getLoggedInStatusForClockIn } from '../../services/StatusChangeService';
 
 const Login = ({ navigation }) => {
 
@@ -115,7 +116,7 @@ const Login = ({ navigation }) => {
     clockOutTimerRef.current = setTimeout(() => {
       setShowClockOutToast(false);
       setPendingClockOutFlag(false);
-    }, 5000);
+    }, 30000);
 
     return () => clearTimeout(clockOutTimerRef.current);
   }, [pendingClockOut, setPendingClockOutFlag]);
@@ -286,6 +287,8 @@ const Login = ({ navigation }) => {
     const responseData = res?.data;
     const userId = responseData?.user_id;
     const sponsorId = responseData?.sponsor;
+    const rolePerms = await fetchRolePermissionsAsync(userId);
+    setRolePermissions(rolePerms);
   // 🔹 update context
   handleSetInitialLogin(true);
     const storageData = {
@@ -322,7 +325,9 @@ const Login = ({ navigation }) => {
 
     // Run DB and inserts safely — only clock in when work orders exist
     const hasWorkOrders = await createTable(userId, sponsorId);
-    if (hasWorkOrders) {
+    const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
+    const isLoggedIn = loginStatus?.data?.is_logged_in
+    if (hasWorkOrders && isLoggedIn === false) {
       setPendingClockIn(true);
     }
 

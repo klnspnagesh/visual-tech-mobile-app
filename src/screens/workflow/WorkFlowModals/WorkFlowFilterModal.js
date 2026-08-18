@@ -27,6 +27,7 @@ import Colors from '../../../utils/Colors';
 import CustomText from '../../../components/atoms/CustomText';
 import Strings from '../../../utils/Strings';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 const FilterMain = '../../../assets/Images/FilterAltFill.png';
 
 const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
@@ -34,7 +35,11 @@ const CheckboxItem = ({label, checked, onPress, fontSize, iconSize}) => (
     <View style={styles.text4Top}>
       <Text style={styles.text4(fontSize)}>{label}:</Text>
       <View style={styles.titleSubView}>
-        <Pressable onPress={onPress} activeOpacity={0.8} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
+        <Pressable
+          testID={workflow_modal_test_ids.workflow_filter_checkbox(label)}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_filter_checkbox(label)}
+          onPress={onPress} activeOpacity={0.8} hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
           <View style={styles.checkmarkView}>
             {checked ? (
               <Icon
@@ -83,7 +88,11 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
         transparent={true}
         propagateSwipe={true}
         visible={modalVisible}>
-        <Pressable onPress={handleModal} style={styles.modalfirst}>
+        <Pressable
+          testID={workflow_modal_test_ids.workflow_filter_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_filter_backdrop}
+          onPress={handleModal} style={styles.modalfirst}>
           <View style={styles.centeredView}>
             <TouchableWithoutFeedback style={styles.settingsmodalView}>
               <View style={styles.settingsmodalView}>
@@ -112,7 +121,11 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
-                      <Pressable  onPress={handleModal} 
+                      <Pressable
+                      testID={workflow_modal_test_ids.workflow_filter_close}
+                      accessible={true}
+                      accessibilityLabel={workflow_modal_test_ids.workflow_filter_close}
+                      onPress={handleModal}
                       hitSlop={{ top: 30, bottom: 30, left: 30, right: 30 }}>
                         <Icon
                           name={IconNames.CLOSE}
@@ -167,7 +180,11 @@ const WorkFlowFilterModal = ({modalVisible, handleModal, navigation}) => {
                         />
                       </View>
                     </Pressable>
-                    <Pressable onPress={handleModal}>
+                    <Pressable
+                      testID={workflow_modal_test_ids.workflow_filter_cancel}
+                      accessible={true}
+                      accessibilityLabel={workflow_modal_test_ids.workflow_filter_cancel}
+                      onPress={handleModal}>
                       <View style={styles.img2}>
                         <Text style={styles.text3(fontSize)}>Cancel</Text>
                         <Icon

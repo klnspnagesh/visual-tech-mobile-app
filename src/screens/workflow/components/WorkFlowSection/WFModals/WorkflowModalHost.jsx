@@ -20,6 +20,7 @@ import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/Cr
 import { EventRegister } from "react-native-event-listeners";
 import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
+import { areAllRequiredWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchIsManualFromLabourDb, fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
@@ -293,13 +294,17 @@ export default function WorkflowModalHost({
         is_manual:  isManual ?? null,
       };
       const changeFun = await statusChangeApi(apiObj);
+      if(changeFun) {
       await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
+      setLabourStatus({ currentLabourStatus: 'Departure' });
       await updateStatusForWorkOrderAndAssignment(
         sono,
         changeFun?.workorderstatus,
         changeFun?.assignment_status,
         assignmentId
       );
+      }
+
       let res;
       if (isConnected) {
         res = await wostatusasync(sono, newstatus);
@@ -330,20 +335,13 @@ const handleLunchStatusPush = async (status) => {
   const rounded = getRoundedHHMM();
 
      if (!isSuspend) {
-       const workflowsById = useWorkflowDataStore.getState().workflows;
-       const wfEntriesDone = Object.values(workflowsById);
-       const requiredWfEntries = wfEntriesDone.filter(
-         wf => wf.workflow_required,
-       );
-       const areAllWfComplete =
-         requiredWfEntries.length === 0 ||
-         requiredWfEntries.every(wf => wf.workflow_complete);
+       const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
        if (!areAllWfComplete) {
          setLunchUpdate(false);
         setCompleteWoFun();
          return;
        }
-     }  
+     }
   try {
     // First API call
 
@@ -428,6 +426,7 @@ const handleLunchStatusPush = async (status) => {
         uuid: await generateUUID(),
         DepartStatus: '',
         assignmentid: lunchChangeFun?.assignment?.assignment_id || '',
+        taskid: lunchChangeFun?.assignment?.interface_number || '',
       };
 
       const changeStartFun = await statusChangeApi(startReqBody);

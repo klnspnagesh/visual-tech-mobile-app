@@ -21,6 +21,7 @@ import Colors from '../../utils/Colors';
 import InternetConnectionCheck from '../../components/molecules/InternetConnectionCheck';
 import {getCustomersAync} from '../../services/CustomerService';
 import {useFontSize} from '../../components/FontSizeContext';
+import {customer_test_ids} from '../../utils/AutomationTestId';
 
 const EMAIL_ICON = require('../../assets/Images/BackArrow.png');
 const CHAT_USER = require('../../assets/Images/ChatUser.png');
@@ -58,6 +59,9 @@ const CustomerContact = ({route, navigation}) => {
       <View>
         <View style={styles.secondView}>
           <Pressable
+            testID={customer_test_ids.customer_contact_screen_back}
+            accessible={true}
+            accessibilityLabel={customer_test_ids.customer_contact_screen_back}
             onPress={() => {
               navigation.goBack();
             }}>
@@ -94,6 +98,9 @@ const CustomerContact = ({route, navigation}) => {
                 item?.name && (
                   <View style={styles.main}>
                     <Pressable
+                      testID={customer_test_ids.customer_contact_item(item?.telephone)}
+                      accessible={true}
+                      accessibilityLabel={customer_test_ids.customer_contact_item(item?.telephone)}
                       onPress={() => handleCustomerPress(item?.telephone)}>
                       <View style={styles.second}>
                         <View style={styles.imageText}>

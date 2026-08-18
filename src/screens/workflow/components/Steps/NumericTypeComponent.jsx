@@ -33,6 +33,7 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import CheckRing from '../../../../assets/Images/CheckRing.svg';
 import { useWorkflowContext } from '../../WorkflowContext';
 import CustomTextInputField from '../../../../components/CustomTextInputField';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 
 
 const NumericTypeComponent = ({item, route, sono , navigation, assignmentId
@@ -992,6 +993,9 @@ const isGeneralTextInput =
                             style={styles.genericFeildContainer}>
                             <Pressable
                               disabled= {statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
                               onPress={openStartDateModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -1027,6 +1031,9 @@ const isGeneralTextInput =
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
                               onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -1051,6 +1058,9 @@ const isGeneralTextInput =
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
                               onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -1075,7 +1085,10 @@ const isGeneralTextInput =
                           style={styles.monthYearContainer}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={openCustomCalendarModal}>
+                            testID={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              onPress={openCustomCalendarModal}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
@@ -1094,7 +1107,10 @@ const isGeneralTextInput =
                           style={styles.monthYearContainer}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
-                            onPress={openCustomCalendarModal}>
+                            testID={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              onPress={openCustomCalendarModal}>
                             <View
                               style={WorkFlowStyles.calendarStyles(orientation)}>
                               <Text
@@ -1119,6 +1135,9 @@ const isGeneralTextInput =
   
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_calendar(item?.workorder_step_id)}
                               onPress={openCustomCalendarModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -1140,6 +1159,9 @@ const isGeneralTextInput =
                             style={styles.monthYearContainer}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
                               onPress={openStartTimeModal}>
                               <View
                                 style={styles.dateLongShort}>
@@ -1185,7 +1207,10 @@ const isGeneralTextInput =
                               style={styles.contentCenterWithRowML}>
                               <Pressable
                                 disabled={statusData?.complete_status == 1}
-                                onPress={openStartDateModal}>
+                                testID={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              onPress={openStartDateModal}>
                                 <View
                                   style={styles.startDateContainer}>
                                   {localDateAndTime?.selectedStartDate ? (
@@ -1211,6 +1236,9 @@ const isGeneralTextInput =
                             style={styles.multipleDatesContainer}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
                               onPress={openStartTimeModal}>
                               <View
                                 style={WorkFlowStyles.calendarStyles(orientation)}>
@@ -1257,6 +1285,9 @@ const isGeneralTextInput =
                             style={styles.contentCenterWithRowMT}>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
+                              testID={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
                               onPress={openStartDateModal}>
                               <View
                                 style={styles.selectStartDate}>
@@ -1282,7 +1313,10 @@ const isGeneralTextInput =
                             </View>
                             <Pressable
                               disabled={statusData?.complete_status == 1}
-                              onPress={openEndDateModal}>
+                              testID={workflows_test_ids.workflow_numeric_open_end_date(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_end_date(item?.workorder_step_id)}
+                            onPress={openEndDateModal}>
                               <View
                                 style={[styles.selectStartDate, styles.ml10]}>
                                 {localDateAndTime?.selectedEndDate ? (
@@ -1306,6 +1340,9 @@ const isGeneralTextInput =
                       <View style={styles.dateRangeFieldsColumn}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
+                            testID={workflows_test_ids.workflow_numeric_open_start_datetime(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_datetime(item?.workorder_step_id)}
                             onPress={openStartDateTimeModal}>
                             <View style={styles.dateTimeSingleBox}>
                               {localDateAndTime?.selectedStartDate || localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1328,6 +1365,9 @@ const isGeneralTextInput =
                           </View>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
+                            testID={workflows_test_ids.workflow_numeric_open_end_datetime(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_end_datetime(item?.workorder_step_id)}
                             onPress={openEndDateTimeModal}>
                             <View style={[styles.dateTimeSingleBox, styles.mb4]}>
                               {localDateAndTime?.selectedEndDate || localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1353,7 +1393,10 @@ const isGeneralTextInput =
                       <View
                         style={styles.newDataRangeContainer}>
                         <Pressable
-                          onPress={openStartDateModal}>
+                          testID={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_date(item?.workorder_step_id)}
+                              onPress={openStartDateModal}>
                           <View
                             style={styles.selectStartDate}>
                             {localDateAndTime?.selectedStartDate ? (
@@ -1373,6 +1416,9 @@ const isGeneralTextInput =
                         <View
                           style={styles.contentCenterWithRow}>
                           <Pressable
+                            testID={workflows_test_ids.workflow_numeric_open_end_date(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_end_date(item?.workorder_step_id)}
                             onPress={openEndDateModal}>
                             <View
                               style={[styles.selectStartDate, styles.ml10]}>
@@ -1396,6 +1442,9 @@ const isGeneralTextInput =
                       <View style={styles.dateRangeFieldsColumn}>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
+                            testID={workflows_test_ids.workflow_numeric_open_start_datetime(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_datetime(item?.workorder_step_id)}
                             onPress={openStartDateTimeModal}>
                             <View style={styles.dateTimeSingleBox}>
                               {localDateAndTime?.selectedStartDate || localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1418,6 +1467,9 @@ const isGeneralTextInput =
                           </View>
                           <Pressable
                             disabled={statusData?.complete_status == 1}
+                            testID={workflows_test_ids.workflow_numeric_open_end_datetime(item?.workorder_step_id)}
+                            accessible={true}
+                            accessibilityLabel={workflows_test_ids.workflow_numeric_open_end_datetime(item?.workorder_step_id)}
                             onPress={openEndDateTimeModal}>
                             <View style={[styles.dateTimeSingleBox, styles.mb4]}>
                               {localDateAndTime?.selectedEndDate || localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1450,9 +1502,9 @@ const isGeneralTextInput =
                                 <View style={styles.ViewFlex}>
                                   <View style={WorkFlowStyles.timeInputFieldView}>
                                     <TextInput
-                                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                                       accessible={true}
-                                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                                       ref={timeInputRef}
                                       style={WorkFlowStyles.txtInptStyle4(true)}
                                       value={inputBuffer.current[item.workorder_step_id] ?? (item?.content_note || "")}
@@ -1506,7 +1558,10 @@ const isGeneralTextInput =
                           ) : item?.numeric_unit === 'Timeframe' ? (
                               <View style={WorkFlowStyles.timeFrameView}>
                                 <View style={styles.timeFrameInnerView}>
-                                  <Pressable disabled={statusData?.complete_status == 1} onPress={openStartTimeModal}>
+                                  <Pressable disabled={statusData?.complete_status == 1} testID={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              onPress={openStartTimeModal}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedStartTime?.length === 2 ? (
@@ -1532,7 +1587,10 @@ const isGeneralTextInput =
                                   <Text style={styles.betweenTextStyle}>To</Text>
                                 </View>
                                 <View style={styles.flexRowAlignCenter}>
-                                  <Pressable disabled={statusData?.complete_status == 1} onPress={openEndTimeModal}>
+                                  <Pressable disabled={statusData?.complete_status == 1} testID={workflows_test_ids.workflow_numeric_open_end_time(item?.workorder_step_id)}
+                                  accessible={true}
+                                  accessibilityLabel={workflows_test_ids.workflow_numeric_open_end_time(item?.workorder_step_id)}
+                                  onPress={openEndTimeModal}>
                                     <View
                                       style={WorkFlowStyles.timeFrameStartEndTime}>
                                       {localDateAndTime?.selectedEndTime?.length === 2 ? (
@@ -1556,11 +1614,15 @@ const isGeneralTextInput =
                                 </View>
                               </View>
                           ) : (
-                            <Pressable onPress={KeyboradCloseForTimeOrDate} activeOpacity={0.8}>
+                            <Pressable
+                              testID={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              accessible={true}
+                              accessibilityLabel={workflows_test_ids.workflow_numeric_open_start_time(item?.workorder_step_id)}
+                              onPress={KeyboradCloseForTimeOrDate} activeOpacity={0.8}>
                               <TextInput
-                                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                                 accessible={true}
-                                accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                                accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                                 style={WorkFlowStyles.txtInptStyle4(true)}
                                 editable={false}
                                 pointerEvents="none"
@@ -1577,9 +1639,9 @@ const isGeneralTextInput =
                           <View style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Min:</Text>
                             <TextInput
-                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                               accessible={true}
-                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                               ref={minInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1618,9 +1680,9 @@ const isGeneralTextInput =
                           <View style={styles.flexRowAlignCenter}>
                             <Text style={styles.mr2}>Max:</Text>
                             <TextInput
-                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                               accessible={true}
-                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                               ref={maxInputRef}
                               editable={statusData?.complete_status != 1}
                               style={WorkFlowStyles.maxtxtInptStyle(true)}
@@ -1660,7 +1722,7 @@ const isGeneralTextInput =
                       ) : (
                         <View>
                           {/* <TextInput
-                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                             style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
                             onFocus={onFocusInput}
                             editable={statusData?.complete_status != 1}
@@ -1689,7 +1751,7 @@ const isGeneralTextInput =
                             onSubmitEditing={onKeyboardClose}
                           /> */}
                           {/* <TextInput
-  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
   style={[
     WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
     isGeneralTextOrEmail && styles.redInput   // 🔥 APPLY RED
@@ -1724,7 +1786,7 @@ const isGeneralTextInput =
 
 
 {/* <TextInput
-  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+  testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
   style={[
     WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field'),
     isGeneralTextInput && styles.redInput   // 🔥 ONLY Text Input
@@ -1760,9 +1822,9 @@ const isGeneralTextInput =
 {isGeneralTextInput ? (
   <>
     <CustomTextInputField
-      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
       accessible={true}
-      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
       value={textInputValue}                  // ← state, not getDisplayValue
       onChangeText={onChangeInputText}
       onFocus={onFocusTextInput}
@@ -1780,9 +1842,9 @@ const isGeneralTextInput =
 
   //  KEEP OLD INPUT FOR EVERYTHING ELSE
   <TextInput
-    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+    testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
     accessible={true}
-    accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+    accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
     style={WorkFlowStyles.txtInptStyle3(item?.numeric_type === 'Text Field')}
     onFocus={onFocusInput}
     editable={statusData?.complete_status != 1}
@@ -1879,9 +1941,9 @@ const isGeneralTextInput =
               </View>
 
               {startDateModalIsVisible && (<DateTimePickerModal
-              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+              testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
               accessible={true}
-              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+              accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                         isVisible={startDateModalIsVisible}
                         mode={'date'}
                          modalPropsIOS={styles.modalPropsIOS}
@@ -1912,9 +1974,9 @@ const isGeneralTextInput =
                         }}
                       />)}
                       {endDateModalIsVisible && (<DateTimePickerModal
-                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                      testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                       accessible={true}
-                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                      accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                                 isVisible={endDateModalIsVisible}
                                 mode={'date'}
                                  modalPropsIOS={styles.modalPropsIOS}
@@ -2078,9 +2140,9 @@ const isGeneralTextInput =
                           primaryButtonIcon={CheckRing}
                         />)}
                             {seperateTimeModalIsVisible && (<DateTimePickerModal
-                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            testID={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
                             accessible={true}
-                            accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}`}
+                            accessibilityLabel={`${item?.type}/${item?.numeric_type}/${item?.numeric_unit}/${item?.workorder_step_id}`}
           isVisible={seperateTimeModalIsVisible}
           modalPropsIOS={styles.modalPropsIOS}
                           backdropStyleIOS={styles.backdropStyleIOS}

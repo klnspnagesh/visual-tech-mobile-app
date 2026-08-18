@@ -45,6 +45,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
+import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
 
 
 const DuplicateWoCreationModal = ({
@@ -113,6 +114,30 @@ const DuplicateWoCreationModal = ({
 
     fetchData();
   }, [cID]);
+
+  const toggleWork = item => {
+    const value = !selectedWork.includes(item);
+    const updatedSelection = value
+      ? [...selectedWork, item]
+      : selectedWork.filter(selected => selected !== item);
+    setSelectedWork(updatedSelection);
+  };
+
+  const toggleTech = item => {
+    const value = !selectedTech.includes(item);
+    const updatedSelection = value
+      ? [...selectedTech, item]
+      : selectedTech.filter(selected => selected !== item);
+    setSelectedTech(updatedSelection);
+  };
+
+  const toggleEquip = item => {
+    const value = !selectedEquip.includes(item);
+    const updatedSelection = value
+      ? [...selectedEquip, item]
+      : selectedEquip.filter(selected => selected !== item);
+    setSelectedEquip(updatedSelection);
+  };
 
   const getcustName = async () => {
     const customerNameFromDb = await getCustomerDataFromDb(customerId);
@@ -210,6 +235,9 @@ const DuplicateWoCreationModal = ({
 
                 <View>
                   <Pressable disabled={loading}
+                    testID={work_order_test_ids.duplicate_wo_modal_close}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.duplicate_wo_modal_close}
                     onPress={() => {
                       handleDuplicateModal();
                     }}
@@ -242,6 +270,7 @@ const DuplicateWoCreationModal = ({
                     <View style={styles.checkBoxView1}>
                       <View>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_workflows')}
                           value={selectedWork.length === work.length}
                           onValueChange={value =>
                             setSelectedWork(value ? [...work] : [])
@@ -249,7 +278,14 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Workflows</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedWork(
+                            selectedWork.length === work.length ? [] : [...work],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Workflows</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
@@ -260,6 +296,7 @@ const DuplicateWoCreationModal = ({
                       <View key={index} style={styles.checkBoxView2}>
                         <View style={{flexDirection: 'row'}}>
                           <CustomCheckbox
+                            testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_workflow_${item?.workflow_id ?? index}`)}
                             value={selectedWork.includes(item)}
                             onValueChange={value => {
                               const updatedSelection = value
@@ -270,11 +307,13 @@ const DuplicateWoCreationModal = ({
                               setSelectedWork(updatedSelection);
                             }}
                           />
-                          <View style={{flex: 1}}>
+                          <Pressable
+                            style={{flex: 1}}
+                            onPress={() => toggleWork(item)}>
                             <Text style={{marginLeft: 8, flexWrap: 'wrap'}}>
                               {item.workflow_name}
                             </Text>
-                          </View>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -284,6 +323,7 @@ const DuplicateWoCreationModal = ({
                   <View style={styles.checkBoxView1}>
                     <View>
                       <CustomCheckbox
+                        testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_technicians')}
                         value={selectedTech.length === techn.length}
                         onValueChange={value =>
                           setSelectedTech(value ? [...techn] : [])
@@ -291,7 +331,14 @@ const DuplicateWoCreationModal = ({
                       />
                     </View>
 
-                    <Text style={{marginLeft: 8}}>Technicians</Text>
+                    <Pressable
+                      onPress={() =>
+                        setSelectedTech(
+                          selectedTech.length === techn.length ? [] : [...techn],
+                        )
+                      }>
+                      <Text style={{marginLeft: 8}}>Technicians</Text>
+                    </Pressable>
                   </View>
 
                   {techn.map((item, index) => {
@@ -302,6 +349,7 @@ const DuplicateWoCreationModal = ({
                             flexDirection: 'row',
                           }}>
                           <CustomCheckbox
+                            testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_technician_${item?.technician_code ?? index}`)}
                             value={selectedTech.includes(item)}
                             onValueChange={value => {
                               const updatedSelection = value
@@ -313,10 +361,12 @@ const DuplicateWoCreationModal = ({
                             }}
                           />
 
-                          <Text
-                            style={{
-                              marginLeft: 8,
-                            }}>{`${item.name}`}</Text>
+                          <Pressable onPress={() => toggleTech(item)}>
+                            <Text
+                              style={{
+                                marginLeft: 8,
+                              }}>{`${item.name}`}</Text>
+                          </Pressable>
                         </View>
                       </View>
                     );
@@ -328,6 +378,7 @@ const DuplicateWoCreationModal = ({
                     <View style={styles.checkBoxView1}>
                       <View>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_equipment')}
                           disabled={false}
                           value={selectedEquip.length === equipments.length}
                           onValueChange={value =>
@@ -336,7 +387,16 @@ const DuplicateWoCreationModal = ({
                         />
                       </View>
 
-                      <Text style={{marginLeft: 8}}>Equipment</Text>
+                      <Pressable
+                        onPress={() =>
+                          setSelectedEquip(
+                            selectedEquip.length === equipments.length
+                              ? []
+                              : [...equipments],
+                          )
+                        }>
+                        <Text style={{marginLeft: 8}}>Equipment</Text>
+                      </Pressable>
                     </View>
                   ) : (
                     ''
@@ -346,6 +406,7 @@ const DuplicateWoCreationModal = ({
                     return (
                       <View key={index} style={styles.equipCard}>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_equipment_${item?.equipment_id ?? index}`)}
                           value={selectedEquip.includes(item)}
                           onValueChange={value => {
                             const updatedSelection = value
@@ -357,7 +418,9 @@ const DuplicateWoCreationModal = ({
                           }}
                           disabled={false}
                         />
-                        <View style={styles.equipCardContent}>
+                        <Pressable
+                          style={styles.equipCardContent}
+                          onPress={() => toggleEquip(item)}>
                           <Text style={styles.equipType}>{item.equipment_type}</Text>
                           {item.model_number ? (
                             <Text style={styles.equipSubText}>Model : {item.model_number}</Text>
@@ -365,7 +428,7 @@ const DuplicateWoCreationModal = ({
                           {item.serial_number ? (
                             <Text style={styles.equipSubText}>Serial : {item.serial_number}</Text>
                           ) : null}
-                        </View>
+                        </Pressable>
                       </View>
                     );
                   })}
@@ -419,6 +482,7 @@ const DuplicateWoCreationModal = ({
 
 
                   <DynamicButton
+                    testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
                     title={Strings.CANCEL}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}
@@ -427,6 +491,7 @@ const DuplicateWoCreationModal = ({
                   />
 
                     <DynamicButton
+                      testID={work_order_test_ids.duplicate_wo_modal_confirm_button}
                       title={Strings.CONFIRM}
                       Icon={CheckMarkFilledIcon}
                       btnSizeValue={iconSizeValue}

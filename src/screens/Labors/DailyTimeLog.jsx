@@ -9,16 +9,26 @@ import LaborTypeTime from './LaborTypeTime';
 import LaborTypeWO from './LaborTypeWO';
 import LaborTypeActivity from './LaborTypeActivity';
 import { LABORTIMESHEET } from '../../utils/constants';
+import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const NOOP_EDIT = () => {};
 const NOOP = () => {};
 const EMPTY_FLAGGED_IDS = new Set();
 
 const CardHeader = memo(({ isExpanded, label, onToggle, onNavigate }) => (
-  <Pressable style={timeLogCardStyles.timeLogCardHeader} onPress={onToggle}>
+  <Pressable
+    testID={labor_test_ids.labor_daily_card_toggle(label)}
+    accessible={true}
+    accessibilityLabel={labor_test_ids.labor_daily_card_toggle(label)}
+    style={timeLogCardStyles.timeLogCardHeader}
+    onPress={onToggle}>
     <Icon name={isExpanded ? 'chevron-down' : 'chevron-forward'} size={16} color={Colors.gray1} />
     <Text style={[timeLogCardStyles.timeLogCardTitle, { flex: 1, marginLeft: 6 }]}>{label}</Text>
-    <Pressable onPress={onNavigate}>
+    <Pressable
+      testID={labor_test_ids.labor_daily_card_navigate(label)}
+      accessible={true}
+      accessibilityLabel={labor_test_ids.labor_daily_card_navigate(label)}
+      onPress={onNavigate}>
       <Icon name="arrow-forward" size={16} color={Colors.gray1} />
     </Pressable>
   </Pressable>
