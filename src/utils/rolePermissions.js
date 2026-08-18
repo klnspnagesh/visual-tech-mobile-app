@@ -23,3 +23,11 @@ export const getRolePermission = (key) => {
   // console.log(`[rolePermissions] key="${key}" →`, result);
   return result;
 };
+
+export const getIsManualWorkflow = () => {
+  const canUseManualWorkflow = getRolePermission('workOrders.details.tabs.workflows.Manual');
+  const canUseAutomationWorkflow = getRolePermission('workOrders.details.tabs.workflows.Automation');
+
+  if (canUseManualWorkflow === canUseAutomationWorkflow) return true;
+  return !!canUseManualWorkflow;
+};

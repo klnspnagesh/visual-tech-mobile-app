@@ -25,7 +25,6 @@ import { handleTimerClickEvent } from '../../../WorkFlowUtils/WorkFlowTimerUtils
 import { ModalActions } from '../../../WorkFlowModals/ModalStrings';
 import { getFeatureFlags } from '../../../../login/pinStore';
 import { MathTruncHandler } from '../../../../../components/MathTruncHandler';
-import { fetchIsManualFromLabourDb } from '../../../../../services/StatusChangeService';
 import { getRolePermission } from '../../../../../utils/rolePermissions';
 
 const SectionHeaderMainRow = ({
@@ -246,12 +245,10 @@ const SectionHeaderMainRow = ({
 
         } else if (isIncomplete && is_started_workflow !== 1) {
             if (canStartWorkflowAction) {
-            const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
             handleTimerClickEvent({
                 workflowId: work_order_workflow_id,
                 sono,
                 assignmentId,
-                is_manual: isManual ?? true
             });
             }
             }
