@@ -176,6 +176,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         onOpenAttachPicker={handleOpenAttachPicker}
         onAddWarranty={handleAddWarranty}
         hasWarrantyClaim={hasWarrantyClaim}
+        isWarrantyClaimLoading={claimsLoading}
       />
 {expanded && <>
       <SignatureAttachmentCard

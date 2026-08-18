@@ -1,5 +1,5 @@
 import React, { use } from 'react';
-import { StyleSheet, Pressable, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Pressable, View } from 'react-native';
 import RenderStepNameView from './RenderStepNameView';
 import RenderAttachmentIconButton from './RenderAttachmentIconButton';
 import RenderNoteIconButton from './RenderNoteIconButton';
@@ -9,6 +9,7 @@ import AddWarrantyIcon from '../../../../assets/Images/Shieldadd.svg';
 import WarrantyClaimedIcon from '../../../../assets/Images/ShieldCheckBlack.svg';
 import { ContentTypes } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
+import Colors from '../../../../utils/Colors';
 
 const StepNameIconsHeader = ({
   item,
@@ -20,6 +21,7 @@ const StepNameIconsHeader = ({
   onOpenAttachPicker,
   onAddWarranty,
   hasWarrantyClaim,
+  isWarrantyClaimLoading,
 }) => {
   const statusData = useLabourStore((state) => state.statusData);
   return (
@@ -35,7 +37,9 @@ const StepNameIconsHeader = ({
         <RenderStepNameView item={item} />
       </View>
       {item?.type === ContentTypes.ADDWARRENTY && (
-        hasWarrantyClaim ? (
+        isWarrantyClaimLoading ? (
+          <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
+        ) : hasWarrantyClaim ? (
           <WarrantyClaimedIcon width={24} height={24} style={{ marginTop: 4 }} />
         ) : (
           <Pressable
