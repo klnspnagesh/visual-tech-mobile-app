@@ -21,6 +21,7 @@ import {generateUuidGlobal} from '../../../services/Uuid';
 import { HandleModeChange } from '../../../utils/OrientationChange';
 import { notesTagsTypes, Varaitions } from '../../../utils/constants';
 import { updateWoColumnsBasedOnNoteDelete } from '../../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
+import { notes_test_ids } from '../../../utils/AutomationTestId';
 
 const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
   const {fontSize } = useFontSize();
@@ -58,7 +59,11 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
       transparent={true}
       propagateSwipe={true}
       visible={props.props3}>
-      <Pressable onPress={props.props} style={WorkFlowModalStyles.modalfirst}>
+      <Pressable
+        testID={notes_test_ids.note_edit_delete_backdrop}
+        accessible={true}
+        accessibilityLabel={notes_test_ids.note_edit_delete_backdrop}
+        onPress={props.props} style={WorkFlowModalStyles.modalfirst}>
         <View style={WorkFlowModalStyles.centeredView}>
           <TouchableWithoutFeedback style={WorkFlowModalStyles.pswdmodalView(orientation)}>
             <View style={WorkFlowModalStyles.DelTAGmodalView}>
@@ -82,6 +87,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
               <View>
                 <View style={WorkFlowModalStyles.buttons}>
                   <CustomButton
+                    testID={notes_test_ids.note_delete_confirm_cancel}
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={Strings.CANCEL}
                     onClick={props.props}
@@ -96,6 +102,7 @@ const WorkflowNoteDeleteModal = ({onClose, ...props}) => {
                     }}
                   />
                   <CustomButton
+                    testID={notes_test_ids.note_delete_confirm_delete}
                     btnStyle={WorkFlowModalStyles.customButton}
                     text={deleting ? Strings.DELETING : Strings.DELETE}
                     onClick={() =>

@@ -46,7 +46,7 @@ import ArrowIcon from '../../../assets/Images/arrow.svg';
 
 import CreateWoUiStyles from '../../workorder/workorder/createWo/CreateWoUiStyles';
 import { HandleModeChange } from '../../../utils/OrientationChange';
-import { work_order_test_ids } from '../../../utils/AutomationTestId';
+import { work_order_test_ids, customer_test_ids } from '../../../utils/AutomationTestId';
 import useIsConnected from '../../../components/atoms/useIsConnected';
 import Icon from 'react-native-vector-icons/Ionicons';
 import SearchOptionsModal from './SearchOptionsModal';
@@ -375,6 +375,9 @@ const loadMoreCustomers = async () => {
   const renderCustomer = ({ item }) => (
     <View style={styles.main}>
       <Pressable
+        testID={customer_test_ids.customer_list_item(item?.customer_id)}
+        accessible={true}
+        accessibilityLabel={customer_test_ids.customer_list_item(item?.customer_id)}
         activeOpacity={0.6}
         onPress={() => handleCustomerPress(item)}
         delayPressIn={0}
@@ -487,6 +490,9 @@ const loadMoreCustomers = async () => {
     <View style={styles.safeView} pointerEvents={(custSearchLoad || onCustomerPress) ? 'none' : 'auto'}>
       <View style={styles.secondView}>
         <Pressable
+          testID={customer_test_ids.all_customers_back}
+          accessible={true}
+          accessibilityLabel={customer_test_ids.all_customers_back}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           onPress={goBackFun}
           style={({ pressed }) => [
@@ -504,6 +510,9 @@ const loadMoreCustomers = async () => {
         </View>
         {/* <View style={styles.preogressIndicator} /> */}
         <Pressable
+          testID={customer_test_ids.all_customers_add}
+          accessible={true}
+          accessibilityLabel={customer_test_ids.all_customers_add}
           onPress={() => setCreateCustomerVisible(true)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.plusIconWrapper}

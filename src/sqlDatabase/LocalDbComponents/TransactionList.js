@@ -20,6 +20,7 @@ import RNFS from 'react-native-fs';
 import RNShare from 'react-native-share';
 import FileViewer from 'react-native-file-viewer';
 import Orientation from 'react-native-orientation-locker';
+import { local_db_test_ids } from '../../utils/AutomationTestId';
 
 export default function TransactionList({item}) {
   const {fontSize} = useFontSize();
@@ -28,6 +29,7 @@ export default function TransactionList({item}) {
   const isLandscape = width > height;
 
   const handleToggleExpand = () => setExpanded(prev => !prev);
+  const itemId = item?.server_id ?? item?.client_id;
 
   const transactionData =
     item?.table_name === 'attachment'
@@ -238,7 +240,11 @@ const requestStoragePermission = async () => {
 
   return (
     <View style={containerStyle}>
-      <Pressable onPress={handleToggleExpand}>
+      <Pressable
+        testID={local_db_test_ids.transaction_list_toggle(itemId)}
+        accessible={true}
+        accessibilityLabel={local_db_test_ids.transaction_list_toggle(itemId)}
+        onPress={handleToggleExpand}>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.titleText}>
             {item?.server_id} /{' '}
@@ -255,6 +261,9 @@ const requestStoragePermission = async () => {
 
           <View style={{flexDirection: 'row'}}>
             <Pressable
+              testID={local_db_test_ids.transaction_list_share(itemId)}
+              accessible={true}
+              accessibilityLabel={local_db_test_ids.transaction_list_share(itemId)}
               onPress={handleShare}
               style={{marginRight: 10, marginTop: 4}}>
               <ShareIcon width={22} height={22} />

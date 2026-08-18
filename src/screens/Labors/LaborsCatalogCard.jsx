@@ -14,7 +14,7 @@ import { labor_test_ids } from '../../utils/AutomationTestId';
 
 const { width } = Dimensions.get('window');
 
-const LaborsCatalogCard = ({ product, navigation }) => {
+const LaborsCatalogCard = ({ product, navigation, cardId = 0 }) => {
 
   const isSmallScreen = width < 375;
   const fontSize = isSmallScreen ? 14 : 15;
@@ -38,9 +38,9 @@ const LaborsCatalogCard = ({ product, navigation }) => {
   }
   return (
     <Pressable
-      testID={labor_test_ids.labor_catalog_card}
+      testID={labor_test_ids.labor_catalog_card(cardId)}
       accessible={true}
-      accessibilityLabel={labor_test_ids.labor_catalog_card}
+      accessibilityLabel={labor_test_ids.labor_catalog_card(cardId)}
       onPress={handleLaborDetails}>
       <View style={styles.card}>
 

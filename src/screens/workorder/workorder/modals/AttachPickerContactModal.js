@@ -21,6 +21,7 @@ import { useLoginDetailsStore } from '../../../../store/globalStore';
 import { scale } from '../../../../utils/Responsive';
 import { compressImagefun } from '../../../../components/organisms/CompressFunction';
 import RNFS from 'react-native-fs';
+import { wo_list_modal_test_ids } from '../../../../utils/AutomationTestId';
 
 const AttachPickerContactModal = ({
   handleAttachPickerModal,
@@ -138,6 +139,9 @@ const openDocumentPicker = async type => {
         transparent={true}
         animationType={ModalPositions.FADE}>
         <Pressable
+          testID={wo_list_modal_test_ids.attach_picker_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={wo_list_modal_test_ids.attach_picker_modal_backdrop}
           style={styles.modalContainer}
           activeOpacity={1}
           onPress={handleAttachPickerModal}>
@@ -150,6 +154,9 @@ const openDocumentPicker = async type => {
               ) : (
                 <View style={styles.mainView}>
                   <Pressable
+                    testID={wo_list_modal_test_ids.attach_picker_modal_camera}
+                    accessible={true}
+                    accessibilityLabel={wo_list_modal_test_ids.attach_picker_modal_camera}
                     onPress={() => {
                       openDocumentPicker(PickerTypes.PICKERIMAGE);
                     }}>
@@ -168,6 +175,9 @@ const openDocumentPicker = async type => {
                   </Pressable>
 
                   <Pressable
+                    testID={wo_list_modal_test_ids.attach_picker_modal_gallery}
+                    accessible={true}
+                    accessibilityLabel={wo_list_modal_test_ids.attach_picker_modal_gallery}
                     onPress={() => openDocumentPicker(PickerTypes.DOCUMENT)}>
                     <View style={styles.IconView}>
                       <View style={styles.viewStyles}>

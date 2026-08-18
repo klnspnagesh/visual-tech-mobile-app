@@ -14,6 +14,7 @@ import {FontsFamily, FontsValues} from '../../../utils/Values';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import {global_search_test_ids} from '../../../utils/AutomationTestId';
 
 
 const Row = ({label, value}) => {
@@ -57,7 +58,12 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Contact Details</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
+            <Pressable
+              testID={global_search_test_ids.global_search_contact_modal_close}
+              accessible={true}
+              accessibilityLabel={global_search_test_ids.global_search_contact_modal_close}
+              onPress={onClose}
+              hitSlop={8}>
               <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
@@ -123,6 +129,7 @@ const GlobalSearchContactModal = ({visible, onClose, loading, contactData}) => {
           ) : null}
 
           <DynamicButton
+            testID={global_search_test_ids.global_search_contact_modal_close_button}
             title="Close"
             Icon={CloseMainIcon}
             onPress={onClose}

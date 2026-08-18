@@ -4,15 +4,19 @@ import Colors from '../../utils/Colors';
 import ListIcon from '../../assets/Images/RowView.svg';
 import GridIcon from '../../assets/Images/TableView.svg';
 
-const ViewToggle = ({ viewMode, onChangeMode }) => (
+const ViewToggle = ({ viewMode, onChangeMode, listTestID, gridTestID }) => (
   <View style={styles.viewToggle}>
     <Pressable
+      testID={listTestID}
+      accessibilityLabel={listTestID}
       onPress={() => onChangeMode('list')}
       style={[styles.toggleBtn, viewMode === 'list' && styles.toggleBtnActive]}
     >
       <ListIcon width={18} height={18} fill={viewMode === 'list' ? '#1A1A1A' : '#757575'} />
     </Pressable>
     <Pressable
+      testID={gridTestID}
+      accessibilityLabel={gridTestID}
       onPress={() => onChangeMode('grid')}
       style={[styles.toggleBtn, viewMode === 'grid' && styles.toggleBtnActive]}
     >

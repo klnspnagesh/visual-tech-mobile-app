@@ -18,6 +18,7 @@ import {SubNavigation} from '../../../navigation/SubNavigation';
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import AddIcon from '../../../assets/Images/plus.svg';
 import EqipmentIcon from '../../../assets/Images/equipment.svg';
+import {equipment_test_ids} from '../../../utils/AutomationTestId';
 
 const AddEquipmentModal = ({
   HandleModalClose,
@@ -41,6 +42,9 @@ const AddEquipmentModal = ({
       visible={addEquipmentModal}>
       <View style={WorkFlowModalStyles.modalfirst}>
         <Pressable
+          testID={equipment_test_ids.equipment_add_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_add_modal_backdrop}
           style={StyleSheet.absoluteFill}
           onPress={HandleModalClose}
           activeOpacity={1}
@@ -62,7 +66,11 @@ const AddEquipmentModal = ({
                   {Strings.ADD_EQUIPMENT_TITLE}
                 </Text>
 
-                <Pressable onPress={HandleModalClose}
+                <Pressable
+                  testID={equipment_test_ids.equipment_add_modal_close}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_add_modal_close}
+                  onPress={HandleModalClose}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
                 </Pressable>
@@ -70,10 +78,13 @@ const AddEquipmentModal = ({
 
               <View style={WorkFlowModalStyles.buttons}>
                 <Pressable
+                  testID={equipment_test_ids.equipment_add_modal_current}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_add_modal_current}
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
                   onPress={() => {
-                    HandleModalClose() 
+                    HandleModalClose()
                     SubNavigation({
                       to: ADDEQUIPMENT,
                       navigation: navigation,
@@ -102,6 +113,9 @@ const AddEquipmentModal = ({
                 </Pressable>
 
                 <Pressable
+                  testID={equipment_test_ids.equipment_add_modal_create_new}
+                  accessible={true}
+                  accessibilityLabel={equipment_test_ids.equipment_add_modal_create_new}
                   style={WorkFlowModalStyles.customButtonEqpt(orientation)}
                   activeOpacity={0.7}
                   onPress={() => {

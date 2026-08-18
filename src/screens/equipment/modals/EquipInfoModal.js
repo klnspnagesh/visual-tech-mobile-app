@@ -19,6 +19,7 @@ import EqptIcon from '../../../assets/Images/equipment.svg';
 import { scale,moderateScale,isTablet,responsiveFont } from '../../../utils/Responsive';
 import Strings from '../../../utils/Strings';
 import { useLoginDetailsStore } from '../../../store/globalStore';
+import { equipment_test_ids } from '../../../utils/AutomationTestId';
 const InfoRow = React.memo(({ label, value }) => {
   return (
     <View style={styles.row}>
@@ -138,6 +139,9 @@ const modalHeight = useMemo(() => {
     >
       <View style={styles.modalfirst}>
         <Pressable
+          testID={equipment_test_ids.equipment_info_modal_backdrop}
+          accessible={true}
+          accessibilityLabel={equipment_test_ids.equipment_info_modal_backdrop}
           style={StyleSheet.absoluteFill}
           onPress={handlecloseModal}
         />
@@ -157,7 +161,12 @@ const modalHeight = useMemo(() => {
                 {equipmentData?.equipment_type} / {equipmentData?.manufacturer_code}
               </Text>
 
-              <Pressable onPress={handlecloseModal} hitSlop={20}>
+              <Pressable
+                testID={equipment_test_ids.equipment_info_modal_close_icon}
+                accessible={true}
+                accessibilityLabel={equipment_test_ids.equipment_info_modal_close_icon}
+                onPress={handlecloseModal}
+                hitSlop={20}>
                 <CloseIcon width={26} height={26} />
               </Pressable>
             </View>
@@ -190,6 +199,7 @@ const modalHeight = useMemo(() => {
             {/* FOOTER */}
             <View style={styles.footer}>
               <DynamicButton
+                testID={equipment_test_ids.equipment_info_modal_close}
                 title={'Close'}
                 Icon={CloseMainIcon}
                 btnSizeValue={btnSizeValue}
@@ -199,6 +209,7 @@ const modalHeight = useMemo(() => {
 
               {!hideOpenButton && (
                 <DynamicButton
+                  testID={equipment_test_ids.equipment_info_modal_open}
                   title="Open"
                   Icon={EqptIcon}
                   btnSizeValue={btnSizeValue}

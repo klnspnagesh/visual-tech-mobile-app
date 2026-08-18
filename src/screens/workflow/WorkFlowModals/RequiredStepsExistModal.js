@@ -27,12 +27,15 @@ import { HandleModeChange } from '../../../utils/OrientationChange';
  
 import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import StepTableComponent from '../../../utils/StepTableComponent';
- 
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { getRolePermission } from '../../../utils/rolePermissions';
+
 const RequiredStepsExistModal = ({ ...props }) => {
 
   const { fontSize, iconSize } = useFontSize();
   const orientation = HandleModeChange();
   const iconSizeValue = increaseIconSize(24, iconSize);
+  const canConfirmRequiredSteps = getRolePermission('workOrders.details.tabs.workflows.requiredSteps.confirm');
  
  
   return (
@@ -55,7 +58,10 @@ const RequiredStepsExistModal = ({ ...props }) => {
                       </Text>
                     </View>
                     <View>
-                      <Pressable 
+                      <Pressable
+                        testID={workflow_modal_test_ids.workflow_required_steps_close}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_close}
                         hitSlop={{ top: 5, bottom: 5, left: 5, right: 5 }}
                       onPress={props.onClose}>
                         <CloseIcon
@@ -70,6 +76,9 @@ const RequiredStepsExistModal = ({ ...props }) => {
                     style={styles.stepTable}>
                     <View style={styles.remainSteps}>
                         <Pressable
+                          testID={workflow_modal_test_ids.workflow_required_steps_view}
+                          accessible={true}
+                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_view}
                           disabled={props?.requiredCountWorkflow === null}
                           onPress={() => {
                             const isRequiredZero = props?.requiredCountWorkflow === 0;
@@ -98,8 +107,11 @@ const RequiredStepsExistModal = ({ ...props }) => {
                   </View>
  
   {/* Show Confirm only if requiredCountWorkflow === 0 */}
-                      {props?.requiredCountWorkflow === 0 && (
+                      {props?.requiredCountWorkflow === 0 && canConfirmRequiredSteps && (
                         <Pressable
+                          testID={workflow_modal_test_ids.workflow_required_steps_confirm}
+                          accessible={true}
+                          accessibilityLabel={workflow_modal_test_ids.workflow_required_steps_confirm}
                           onPress={async () => {
                             await props?.forciblyCompletes(props?.getIsReqWWID);
                             props?.onClose();

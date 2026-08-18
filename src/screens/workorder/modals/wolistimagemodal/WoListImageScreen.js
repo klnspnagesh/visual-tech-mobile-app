@@ -53,6 +53,7 @@ import { SubNavigation } from "../../../../navigation/SubNavigation";
 import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtils";
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
+import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -68,13 +69,14 @@ const getValidUri = (path) => {
 };
 
 // Defined outside so its type is stable across re-renders of WoListImageScreen
-const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
+const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, openFiles, isActive, isCurrentPage }) => {
   const uri = getValidUri(item?.original_file_path || item?.original_path_url);
   const isImg = isImage(item?.file_type);
   const ispdf = isPdf(item?.file_type);
   const fileType = getFileCategory(item?.file_type);
   const [imageLoadError, setImageLoadError] = React.useState(null);
   const [isOnline, setIsOnline] = React.useState(true);
+  const pageKey = item?.id ?? index;
 
   React.useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -151,6 +153,9 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
         // cheap placeholder and load their image once you swipe near them.
         isActive ? (
           <Pressable
+            testID={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
+            accessible={true}
+            accessibilityLabel={wo_list_image_test_ids.wo_image_page_image_press(pageKey)}
             onPress={() => { if (!isRotating) navigation.navigate("FullScreenWithZoom", { uri }); }}
             style={styles.zoomableContainer}
           >
@@ -160,7 +165,12 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
           <View style={{ flex: 1, backgroundColor: "#000" }} />
         )
       ) : !isAudio(fileType) && !isVideo(fileType) && !ispdf ? (
-        <Pressable onPress={() => openFiles(item)} style={styles.zoomableContainer}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_page_file_press(pageKey)}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_page_file_press(pageKey)}
+          onPress={() => openFiles(item)}
+          style={styles.zoomableContainer}>
           <Image
             source={fileTypeMapping[fileType] || fileTypeMapping.default}
             style={{ height: '40%', width: '40%' }}
@@ -171,7 +181,12 @@ const AttachmentPage = memo(({ item, isRotating, navigation, openPdf, openFiles,
           </View>
         </Pressable>
       ) : isPdf(item?.file_type) ? (
-        <Pressable onPress={() => openPdf(item)} style={styles.zoomableContainer}>
+        <Pressable
+          testID={wo_list_image_test_ids.wo_image_page_pdf_press(pageKey)}
+          accessible={true}
+          accessibilityLabel={wo_list_image_test_ids.wo_image_page_pdf_press(pageKey)}
+          onPress={() => openPdf(item)}
+          style={styles.zoomableContainer}>
           <Image source={require('../../../../assets/Images/pdfimg.jpg')} resizeMode="contain" />
           <View style={styles.centerText}>
             <Text style={styles.tapText}>Tap to open file</Text>
@@ -209,6 +224,7 @@ const AttachmentPager = memo(({
       <AttachmentPage
         key={item?.id || index}
         item={item}
+        index={index}
         isRotating={isRotating}
         navigation={navigation}
         openPdf={openPdf}

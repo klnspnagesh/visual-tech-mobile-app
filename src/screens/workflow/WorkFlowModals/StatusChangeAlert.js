@@ -28,6 +28,7 @@ import {
   saveUserInLocalStorageAsync,
 } from '../../../services/LocalStorage';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const StatusChangeAlert = ({...props}) => {
   const navigation = useNavigation();
@@ -42,6 +43,9 @@ const StatusChangeAlert = ({...props}) => {
         propagateSwipe={true}
         visible={props.props3}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_status_change_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_status_change_backdrop}
           style={StatusChangeAlertStyles.mainView}
           onPress={props.props}>
           <View>
@@ -59,7 +63,11 @@ const StatusChangeAlert = ({...props}) => {
                     </View>
 
                     <View>
-                      <Pressable onPress={props?.props}>
+                      <Pressable
+                        testID={workflow_modal_test_ids.workflow_status_change_close}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_status_change_close}
+                        onPress={props?.props}>
                         <Image
                           source={require(Close)}
                           resizeMode={AttachmentDimensions.RESIZEMODE}
@@ -74,6 +82,9 @@ const StatusChangeAlert = ({...props}) => {
                   <View>
                     <View style={styles.remainSteps}>
                       <Pressable
+                        testID={workflow_modal_test_ids.workflow_status_change_return_home}
+                        accessible={true}
+                        accessibilityLabel={workflow_modal_test_ids.workflow_status_change_return_home}
                         onPress={async () => {
                           SubNavigation({
                             to: BOTTOM_TAB_NAVIGATION,

@@ -9,6 +9,7 @@ import { addTransactionInUUID } from '../../services/uuidOperations';
 const FEATURE_FLAGS_SERVICE = 'ninepack_feature_flags_v1';
 
 export const LoginValidation = async (username, password, companyId,uuidNo, traningCheck) => {
+  console.log(username, password, companyId, uuidNo, traningCheck, 'LoginValidation');
   if (
     companyId.length === 0 ||
     username.length === 0 ||
@@ -34,7 +35,7 @@ export const LoginValidation = async (username, password, companyId,uuidNo, tran
       );
 
       const res = await loginAsync(username, password, companyId,uuidNo, inpObj, traningCheck);
-
+console.log(res,'ajgksdjgksdjgsdj')
       if(!res?.success) {
           return false
       }

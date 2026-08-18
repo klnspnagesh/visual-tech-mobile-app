@@ -14,6 +14,7 @@ import MaterialIcon from "react-native-vector-icons/MaterialIcons";
 
 import Colors from "../../utils/Colors";
 import { FontsFamily } from "../../utils/Values";
+import { labor_test_ids } from "../../utils/AutomationTestId";
 
 export default function EditLabourTimeScreen({ route, navigation }) {
   const { item } = route?.params ?? {};
@@ -68,7 +69,12 @@ export default function EditLabourTimeScreen({ route, navigation }) {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={navigation.goBack} style={styles.headerSide}>
+        <Pressable
+          testID={labor_test_ids.labor_edit_time_back}
+          accessible={true}
+          accessibilityLabel={labor_test_ids.labor_edit_time_back}
+          onPress={navigation.goBack}
+          style={styles.headerSide}>
           <Icon name="close" size={24} color={Colors.black} />
         </Pressable>
 
@@ -108,11 +114,19 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <View style={styles.timeBlock}>
             <Text style={styles.timeLabel}>Start Time</Text>
             <Pressable
+              testID={labor_test_ids.labor_edit_time_start_box}
+              accessible={true}
+              accessibilityLabel={labor_test_ids.labor_edit_time_start_box}
               style={styles.timeBox}
               onPress={() => openPicker("start")}
             >
               <Text style={styles.timeValue}>{formatTime(startTime)}</Text>
-              <Pressable onPress={() => resetTime("start")} hitSlop={8}>
+              <Pressable
+                testID={labor_test_ids.labor_edit_time_reset_start}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_edit_time_reset_start}
+                onPress={() => resetTime("start")}
+                hitSlop={8}>
                 <Icon name="reload" size={18} color="#555" />
               </Pressable>
             </Pressable>
@@ -122,11 +136,19 @@ export default function EditLabourTimeScreen({ route, navigation }) {
           <View style={[styles.timeBlock, { marginLeft: 12 }]}>
             <Text style={styles.timeLabel}>End Time</Text>
             <Pressable
+              testID={labor_test_ids.labor_edit_time_end_box}
+              accessible={true}
+              accessibilityLabel={labor_test_ids.labor_edit_time_end_box}
               style={styles.timeBox}
               onPress={() => openPicker("end")}
             >
               <Text style={styles.timeValue}>{formatTime(endTime)}</Text>
-              <Pressable onPress={() => resetTime("end")} hitSlop={8}>
+              <Pressable
+                testID={labor_test_ids.labor_edit_time_reset_end}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_edit_time_reset_end}
+                onPress={() => resetTime("end")}
+                hitSlop={8}>
                 <Icon name="reload" size={18} color="#555" />
               </Pressable>
             </Pressable>

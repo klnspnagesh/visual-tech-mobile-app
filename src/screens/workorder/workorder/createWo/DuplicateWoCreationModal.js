@@ -45,6 +45,7 @@ import { MathTruncHandler } from '../../../../components/MathTruncHandler';
 import { useLoginDetailsStore } from '../../../../store/globalStore';
 import DynamicButton from '../../../../components/DynamicButton';
 import { moderateScale, scale } from '../../../../utils/Responsive';
+import { work_order_test_ids, utils_shared_test_ids } from '../../../../utils/AutomationTestId';
 
 
 const DuplicateWoCreationModal = ({
@@ -234,6 +235,9 @@ const DuplicateWoCreationModal = ({
 
                 <View>
                   <Pressable disabled={loading}
+                    testID={work_order_test_ids.duplicate_wo_modal_close}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.duplicate_wo_modal_close}
                     onPress={() => {
                       handleDuplicateModal();
                     }}
@@ -266,6 +270,7 @@ const DuplicateWoCreationModal = ({
                     <View style={styles.checkBoxView1}>
                       <View>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_workflows')}
                           value={selectedWork.length === work.length}
                           onValueChange={value =>
                             setSelectedWork(value ? [...work] : [])
@@ -291,6 +296,7 @@ const DuplicateWoCreationModal = ({
                       <View key={index} style={styles.checkBoxView2}>
                         <View style={{flexDirection: 'row'}}>
                           <CustomCheckbox
+                            testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_workflow_${item?.workflow_id ?? index}`)}
                             value={selectedWork.includes(item)}
                             onValueChange={value => {
                               const updatedSelection = value
@@ -317,6 +323,7 @@ const DuplicateWoCreationModal = ({
                   <View style={styles.checkBoxView1}>
                     <View>
                       <CustomCheckbox
+                        testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_technicians')}
                         value={selectedTech.length === techn.length}
                         onValueChange={value =>
                           setSelectedTech(value ? [...techn] : [])
@@ -342,6 +349,7 @@ const DuplicateWoCreationModal = ({
                             flexDirection: 'row',
                           }}>
                           <CustomCheckbox
+                            testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_technician_${item?.technician_code ?? index}`)}
                             value={selectedTech.includes(item)}
                             onValueChange={value => {
                               const updatedSelection = value
@@ -370,6 +378,7 @@ const DuplicateWoCreationModal = ({
                     <View style={styles.checkBoxView1}>
                       <View>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox('duplicate_wo_select_all_equipment')}
                           disabled={false}
                           value={selectedEquip.length === equipments.length}
                           onValueChange={value =>
@@ -397,6 +406,7 @@ const DuplicateWoCreationModal = ({
                     return (
                       <View key={index} style={styles.equipCard}>
                         <CustomCheckbox
+                          testID={utils_shared_test_ids.custom_checkbox(`duplicate_wo_equipment_${item?.equipment_id ?? index}`)}
                           value={selectedEquip.includes(item)}
                           onValueChange={value => {
                             const updatedSelection = value
@@ -472,6 +482,7 @@ const DuplicateWoCreationModal = ({
 
 
                   <DynamicButton
+                    testID={work_order_test_ids.duplicate_wo_modal_cancel_button}
                     title={Strings.CANCEL}
                     Icon={CloseMainIcon}
                     btnSizeValue={iconSizeValue}
@@ -480,6 +491,7 @@ const DuplicateWoCreationModal = ({
                   />
 
                     <DynamicButton
+                      testID={work_order_test_ids.duplicate_wo_modal_confirm_button}
                       title={Strings.CONFIRM}
                       Icon={CheckMarkFilledIcon}
                       btnSizeValue={iconSizeValue}

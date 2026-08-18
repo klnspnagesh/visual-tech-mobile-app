@@ -12,6 +12,7 @@ import {WorkFlowModalStyles} from './WorkFlowModalStyles';
 import Colors from '../../../utils/Colors';
 import {ModalPositions} from '../../../utils/Values';
 import {useFontSize} from '../../../components/FontSizeContext';
+import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
 
 const DeleteWorkFlowModal = ({
   handleDeleteWorkFlowModal,
@@ -29,6 +30,9 @@ const DeleteWorkFlowModal = ({
         propagateSwipe={true}
         visible={handleDeleteWorkflowCloseModal}>
         <Pressable
+          testID={workflow_modal_test_ids.workflow_delete_wf_backdrop}
+          accessible={true}
+          accessibilityLabel={workflow_modal_test_ids.workflow_delete_wf_backdrop}
           onPress={handleDeleteWorkFlowModal}
           style={WorkFlowModalStyles.modalfirst}>
           <View style={WorkFlowModalStyles.centeredView}>
@@ -46,12 +50,14 @@ const DeleteWorkFlowModal = ({
                 <View>
                   <View style={WorkFlowModalStyles.buttons}>
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_delete_wf_confirm}
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.DELETION}
                       textStyle={WorkFlowModalStyles.buttonText2(fontSize)}
                       onClick={DeleteWorkFlowsFun}
                     />
                     <CustomButton
+                      testID={workflow_modal_test_ids.workflow_delete_wf_cancel}
                       btnStyle={WorkFlowModalStyles.customButton}
                       text={Strings.CANCEL}
                       textStyle={WorkFlowModalStyles.buttonText(fontSize)}

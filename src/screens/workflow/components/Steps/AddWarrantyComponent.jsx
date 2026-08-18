@@ -1,5 +1,5 @@
 import { View, Text, StyleSheet } from 'react-native'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ContentTypes, CREATEWARRANTY, notesTagsTypes } from '../../../../utils/constants';
 import { SubNavigation } from '../../../../navigation/SubNavigation';
 import { WorkflowLatestStyles } from '../../WorkflowLatestStyles';
@@ -9,6 +9,7 @@ import RenderNoteComponent from './RenderNoteComponent';
 import RenderWorkFlowAttachments from './RenderWorkFlowAttachments';
 import ViewFormButtonComponent from './ViewFormButtonComponent';
 import SignatureAttachmentCard from './SignatureAttachmentCard';
+import EquipmentWarrantyClaims from '../../../equipment/components/EquipmentWarrantyClaims';
 import { useFontSize } from '../../../../components/FontSizeContext';
 import ErrorMsgModal from '../../WorkFlowModals/ErrorMsgModal';
 import { itemValidation } from '../utils/workflowStepUtils';
@@ -20,6 +21,9 @@ import useWorkflowUIStore from '../../WorkflowStore/stores/WorkflowUIStore';
 import { MathTruncHandler, MathTruncStringHandler } from '../../../../components/MathTruncHandler';
 import { FontsFamily, FontsValues } from '../../../../utils/Values';
 import Colors from '../../../../utils/Colors';
+import useIsConnected from '../../../../components/atoms/useIsConnected';
+import { getEquipmentClaimsBySerialNumber } from '../../../../services/EquipmentServices';
+import { getSponsorWarrantyErpNames } from '../../../../services/WarrantyService';
 
 const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) => {
   const { fontSize } = useFontSize();
@@ -38,6 +42,51 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
     message: [],
   });
   const updateStep = useWorkflowDataStore(state => state.updateStep);
+  const isConnected = useIsConnected();
+
+  // ── Warranty claims for the linked equipment ──────────────────────────────
+  const [claimsData, setClaimsData] = useState(null);
+  const [claimsNotFound, setClaimsNotFound] = useState(false);
+  const [claimsLoading, setClaimsLoading] = useState(false);
+
+  useEffect(() => {
+    const serialNumber = linkedEquipment?.serial_number;
+    if (!isConnected || !serialNumber) return;
+    let cancelled = false;
+
+    const fetchEquipmentClaims = async () => {
+      setClaimsLoading(true);
+      try {
+        const namesRes = await getSponsorWarrantyErpNames();
+        const warrantyErpName = Array.isArray(namesRes) ? namesRes[0] : namesRes;
+        if (!warrantyErpName) return;
+
+        const claimsRes = await getEquipmentClaimsBySerialNumber(serialNumber, warrantyErpName);
+        if (cancelled) return;
+        const claimsArray = Array.isArray(claimsRes) ? claimsRes : claimsRes ? [claimsRes] : [];
+        setClaimsData(claimsArray);
+        setClaimsNotFound(claimsArray.length === 0);
+      } catch (err) {
+        if (cancelled) return;
+        console.error('AddWarrantyComponent getEquipmentClaims error', err);
+        setClaimsData([]);
+        setClaimsNotFound(true);
+      } finally {
+        if (!cancelled) setClaimsLoading(false);
+      }
+    };
+    fetchEquipmentClaims();
+
+    return () => { cancelled = true; };
+  }, [linkedEquipment?.serial_number, isConnected]);
+
+  const claimsList = useMemo(() => {
+    if (!claimsData) return [];
+    return Array.isArray(claimsData) ? claimsData : [claimsData];
+  }, [claimsData]);
+
+  const hasWarrantyClaim = claimsList.length > 0;
+  // ─────────────────────────────────────────────────────────────────────────
 
   // ── New store selectors for attach picker ─────────────────────────────────
   const openAttachNoteModal  = useWorkflowUIStore(s => s.openAttachNoteModal);
@@ -126,6 +175,8 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         handleCheckbox={handleCheckbox}
         onOpenAttachPicker={handleOpenAttachPicker}
         onAddWarranty={handleAddWarranty}
+        hasWarrantyClaim={hasWarrantyClaim}
+        isWarrantyClaimLoading={claimsLoading}
       />
 {expanded && <>
       <SignatureAttachmentCard
@@ -135,6 +186,14 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
       />
 
       <StepInstruction item={item} />
+
+      <EquipmentWarrantyClaims
+        claimsList={claimsList}
+        claimsNotFound={claimsNotFound}
+        isLoading={claimsLoading}
+        fontSize={fontSize}
+        hideHeader
+      />
 
       {/* <View>
         <Text style={WorkflowLatestStyles.instructionStyle(fontSize)}>

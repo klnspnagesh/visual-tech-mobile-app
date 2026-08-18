@@ -42,6 +42,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getWoAttachmentsWithLinks, originalWoDownLoadAttachments } from '../../services/AuthService';
 import { insertAttachmentLinks } from '../../services/AttachmentServices';
 import { MathTruncStringHandler } from '../../components/MathTruncHandler';
+import { getRolePermission } from '../../utils/rolePermissions';
  
 
 const Library = ({ route, navigation }) => {
@@ -60,6 +61,7 @@ const Library = ({ route, navigation }) => {
   const [docsViewMode, setDocsViewMode] = useState('list');
   const hasLoadedRef = useRef(false);
   const iconSizeValue = increaseIconSize(22, iconSize);
+  const canDeleteMediaCenterAttachment = getRolePermission('workOrders.details.tabs.mediaCenter.delete');
  
  
   const { width: screenWidth } = useWindowDimensions();
@@ -227,10 +229,11 @@ const Library = ({ route, navigation }) => {
   ]);
  
   const HandleAttachmentDeleteModal = useCallback((item, value) => {
+    if (!canDeleteMediaCenterAttachment) return;
     setisItLongPress(value);
     setDeleteModal(true);
     setAttachmentItem(item);
-  }, []);
+  }, [canDeleteMediaCenterAttachment]);
  
   const AttachmentCloseModal = () => setDeleteModal(false);
  

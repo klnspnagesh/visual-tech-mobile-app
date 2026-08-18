@@ -39,6 +39,7 @@ import { scale } from '../../../../utils/Responsive';
 import { UseAppContext } from '../../../AppContextLogin/LoginAppContext';
 import { getReadOnlyParams } from '../workOrderUtils/WorkOrderUtils';
 import useWorkOrderDetailsStore from '../../../workorderdetails/WorkorderContainer/WoDetailStore/useWorkOrderDetailsStore';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 
 
@@ -47,8 +48,9 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
     (state) => state.workOrdersById[assignmentId],
     shallow
   );
- const { subscribedPackages } = UseAppContext();  
+ const { subscribedPackages } = UseAppContext();
  const setAllCollapsesFalse = useWorkOrderDetailsStore.getState().setAllCollapsesFalse;
+ const canDeleteWoListTag = getRolePermission('workOrders.list.tags.delete');
 
   const orientation = HandleModeChange();
 
@@ -77,11 +79,13 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
   const tagsById = useAssignmentTags(assignmentId);
 
   const tagUpdated = value => {
+    if (!canDeleteWoListTag) return;
     const deleteTagById = useWorkOrderListStore.getState().deleteTagById;
     deleteTagById(value?.id, item?.id);
   };
 
   const handlerLongClick = tag => {
+    if (!canDeleteWoListTag) return;
     setDeleteTagModalVisible(true);
     SetDeleteTag(tag);
   };
@@ -218,6 +222,7 @@ const WoCard = ({assignmentId, params, navigation, openModal}) => {
                   scrollWidth={scrollWidth}
                   iconStyle={Workorderstyles.iconHorizontal}
                   onLongPressTag={handlerLongClick}
+                  instanceId={assignmentId}
                 />
                 <WoCardStatsRow woId={item?.id} assignId={assignmentId} navigation={navigation} navigateTo={navigateTo} description={item?.description}/>
               </View>

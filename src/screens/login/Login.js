@@ -15,7 +15,7 @@ import CustomTextInput from '../../components/molecules/CustomTextInput';
 import CustomButton from '../../components/atoms/CustomButton';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import LoginHeader from '../../components/organisms/LoginHeader';
-import {loginUserDataAsync, workorderListAsync} from '../../services/AuthService';
+import {loginUserDataAsync, workorderListAsync, fetchRolePermissionsAsync} from '../../services/AuthService';
 import { syncAllAttachmentsAfterLogin } from '../../services/AttachmentServices';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { setPendingClockIn, useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
@@ -72,7 +72,7 @@ import { login_test_ids } from '../../utils/AutomationTestId';
 import {localdbAllCities, localdbAllCountries, localdbAllStates } from '../../sqlDatabase/LocalDbComponents/DbAllCountriesStatesCities';
 import { storeLocalDeviceAttachments } from '../../services/LocalDeviceStorage';
 import { removePassCodePin } from './pinStore';
-import { useLoginDetailsStore, useNoteTypeList } from '../../store/globalStore';
+import { useLoginDetailsStore, useNoteTypeList, setRolePermissions } from '../../store/globalStore';
 import UserIcon from '../../assets/Images/user.svg';
 import PasswordIcon from '../../assets/Images/Password.svg'; 
 import { initComPDF } from '../../utils/ComPDFService';
@@ -302,6 +302,8 @@ const Login = ({ navigation }) => {
     const responseData = res?.data;
     const userId = responseData?.user_id;
     const sponsorId = responseData?.sponsor;
+    const rolePerms = await fetchRolePermissionsAsync(userId);
+    setRolePermissions(rolePerms);
   // 🔹 update context
   handleSetInitialLogin(true);
     const storageData = {

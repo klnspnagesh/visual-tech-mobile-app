@@ -34,6 +34,7 @@ import {FontsFamily} from '../../../../utils/Values';
 import { useTabData } from '../../../../navigation/CreateTopTabContext/TabDataContext';
 import { moderateScale } from '../../../../utils/Responsive';
 import { gateStepAction } from '../../components/utils/CompletionUtils/wfCompleteEvaluation';
+import { workflows_test_ids } from '../../../../utils/AutomationTestId';
  
  
 export default function ViewFormIconButton({
@@ -254,6 +255,8 @@ const getCachedSplitFields = async () => {
 
   if (!formItem.length) return null;
 
+  const viewFormId = formItem[0]?.id ?? formItem[0]?.step?.workorder_step_id;
+
 
 
   return (
@@ -261,6 +264,9 @@ const getCachedSplitFields = async () => {
  
       <Pressable
         ref={iconRef}
+        testID={workflows_test_ids.workflow_view_form_icon(viewFormId)}
+        accessible={true}
+        accessibilityLabel={workflows_test_ids.workflow_view_form_icon(viewFormId)}
         onPressIn={handleViewForm}
         disabled={loading}
         hitSlop={styles.hitSlopViewFormbtnStyle}
@@ -285,7 +291,11 @@ const getCachedSplitFields = async () => {
         {/* FULL SCREEN ABSOLUTE ROOT (fixes center shifting) */}
        
       <Modal visible={visible} transparent animationType="fade" onRequestClose={closeMenu} supportedOrientations={["landscape", "portrait"]}>
-        <Pressable style={styles.modalOverlay} onPress={closeMenu}>
+        <Pressable
+          testID={workflows_test_ids.workflow_view_form_backdrop(viewFormId)}
+          accessible={true}
+          accessibilityLabel={workflows_test_ids.workflow_view_form_backdrop(viewFormId)}
+          style={styles.modalOverlay} onPress={closeMenu}>
           <View
             style={{
               position: 'absolute',
@@ -301,7 +311,12 @@ const getCachedSplitFields = async () => {
           >
             <ScrollView style={{ maxHeight: SCROLL_MAX_HEIGHT }} nestedScrollEnabled>
               {formItem.map((item) => (
-                <Pressable key={item.id} style={styles.menuItem} onPress={() => handleItemPress(item)}>
+                <Pressable
+                  key={item.id}
+                  testID={workflows_test_ids.workflow_view_form_menu_item(item.id)}
+                  accessible={true}
+                  accessibilityLabel={workflows_test_ids.workflow_view_form_menu_item(item.id)}
+                  style={styles.menuItem} onPress={() => handleItemPress(item)}>
                   <Text style={styles.menuTitle}>{item.label}</Text>
                 </Pressable>
               ))}

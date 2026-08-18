@@ -13,6 +13,7 @@ import CloseIcon from '../../../assets/Images/CloseOverlay.svg';
 import CloseMainIcon from '../../../assets/Images/CloseMain.svg';
 import SaveIcon from '../../../assets/Images/save.svg';
 import DynamicButton from '../../../components/DynamicButton';
+import { labor_test_ids } from '../../../utils/AutomationTestId';
 
 const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
   const { fontSize, iconSize } = useFontSize();
@@ -24,7 +25,12 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
       transparent
       supportedOrientations={['portrait', 'landscape']}
       visible={isVisible}>
-      <Pressable style={CreateWoSaveDiscardStyles.mainView} onPress={onClose}>
+      <Pressable
+        testID={labor_test_ids.labor_discard_modal_backdrop}
+        accessible={true}
+        accessibilityLabel={labor_test_ids.labor_discard_modal_backdrop}
+        style={CreateWoSaveDiscardStyles.mainView}
+        onPress={onClose}>
         <>
           <View style={CreateWoSaveDiscardStyles.modalView}>
             {/* Header */}
@@ -34,6 +40,9 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
                   Discard Changes?
                 </Text>
                 <Pressable
+                  testID={labor_test_ids.labor_discard_modal_close}
+                  accessible={true}
+                  accessibilityLabel={labor_test_ids.labor_discard_modal_close}
                   onPress={onClose}
                   hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}>
                   <CloseIcon width={iconSizeValue} height={iconSizeValue} />
@@ -49,12 +58,18 @@ const TimeSheetDiscardModal = ({ isVisible, onClose, onSave }) => {
             {/* Buttons */}
             <View style={styles.buttons}>
               <DynamicButton
+                testID={labor_test_ids.labor_discard_modal_cancel}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_discard_modal_cancel}
                 title="Cancel"
                 Icon={CloseMainIcon}
                 btnSizeValue={iconSizeValue}
                 onPress={onClose}
               />
               <DynamicButton
+                testID={labor_test_ids.labor_discard_modal_discard}
+                accessible={true}
+                accessibilityLabel={labor_test_ids.labor_discard_modal_discard}
                 title="Discard"
                 Icon={SaveIcon}
                 btnSizeValue={iconSizeValue}

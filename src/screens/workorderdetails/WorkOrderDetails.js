@@ -68,6 +68,7 @@ import { moderateScale, scale } from '../../utils/Responsive';
 import useLabourStore from '../../components/TopDetailLabour/LabourStore';
 import { work_order_test_ids } from '../../utils/AutomationTestId';
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
+import { getRolePermission } from '../../utils/rolePermissions';
 
 
 const WorkOrderDetails = ({ route, navigation, isReadOnly, onReadOnlyPress }) => {
@@ -90,6 +91,10 @@ const { scrollRef, keyboardPadding, onInputFocus, onScrollUpdate } = useKeyboard
   const showHideFields = useWorkOrderDetailsStore(state => state.showHideFields);
   const setAllCollapsesFalse = useWorkOrderDetailsStore(state => state.setAllCollapsesFalse);
   const statusData = useLabourStore(state => state.statusData);
+
+  const canViewInfoTab = getRolePermission('workOrders.details.tabs.info');
+  const canViewEquipmentTab = getRolePermission('workOrders.details.tabs.equipment');
+  const canViewCommunicationTab = getRolePermission('workOrders.details.tabs.communication');
 
   const [initialLoading, setInitialLoading] = useState(false);
 
@@ -212,6 +217,7 @@ const isFieldVisible = fieldName =>
   }
 
   const handleCommuncationTypeModal = () => {
+    if (!canViewCommunicationTab) return;
     setSelComTypeModal(!selComTypeModal);
   };
 
@@ -240,7 +246,7 @@ style={{flex:1}}
           pointerEvents={
             (statusData?.complete_status == 1 || isReadOnly) ? Status.NONE : Status.AUTO
           }>
-          <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />
+          {canViewInfoTab && <DetailInfoSection sono={sono} assignmentId={assignmentId} customerName ={customerName} navigation={navigation} subscribedPackages={subscribedPackages} />}
 
           {isContactVisible && <DetailContactsSection sono={sono} navigation={navigation} custNo={custNo} assignmentId={assignmentId} onInputFocus={onInputFocus}/>}
           <AdditionalFields
@@ -248,15 +254,18 @@ style={{flex:1}}
             assignmentId={assignmentId}
           />
 
-          <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} onInputFocus={onInputFocus} />
+          {canViewEquipmentTab && <DetailEquipmentSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} onInputFocus={onInputFocus} />}
 
           <DetailNotesSection route={route} navigation={navigation} id={id} assignmentId={assignmentId} statusData={statusData}/>
-            {subscribedPackages?.hasCommunications !== false && (
+            {canViewCommunicationTab && subscribedPackages?.hasCommunications !== false && (
               <Collapse
                 isExpanded={!CommunicationsExpanded}
                 onToggle={toggleCommunicationExpand}>
                 <CollapseHeader>
                   <Pressable
+                    testID={work_order_test_ids.work_order_details_communication_toggle}
+                    accessible={true}
+                    accessibilityLabel={work_order_test_ids.work_order_details_communication_toggle}
                     onPress={communicationExpandHandler}
                     style={WoDetailsStyles.collapseHeaderView}>
                     <View style={WoDetailsStyles.collapseHeaderIconTxtView}>
@@ -321,7 +330,13 @@ style={{flex:1}}
         </View>
       )}
       {isReadOnly && (
-        <Pressable style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
+        <Pressable
+          testID={work_order_test_ids.work_order_details_readonly_overlay}
+          accessible={true}
+          accessibilityLabel={work_order_test_ids.work_order_details_readonly_overlay}
+          style={StyleSheet.absoluteFillObject}
+          onPress={onReadOnlyPress}
+        />
       )}
     </ScrollView>
     </KeyboardAvoidingView>
