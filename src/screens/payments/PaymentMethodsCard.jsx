@@ -187,12 +187,14 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
           Icon={CloseIcon}
           onPress={() => setShowCardForm(false)}
           style={styles.actionBtn}
+          testID={payments_test_ids.payment_methods_card_form_cancel_button}
         />
         <DynamicButton
           title="Save"
           Icon={SaveIcon}
           onPress={() => setShowCardForm(false)}
           style={styles.actionBtn}
+          testID={payments_test_ids.payment_methods_card_form_save_button}
         />
       </View>
     </View>

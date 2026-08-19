@@ -144,7 +144,7 @@ const PaymentProcessModal = ({
                 loading={saving}
                 testID={payments_test_ids.collect_payment_button}
                 accessible={true}
-                  accessibilityLabel={payments_test_ids.collect_payment_button}
+                accessibilityLabel={payments_test_ids.collect_payment_button}
               />
             </View>
           </View>

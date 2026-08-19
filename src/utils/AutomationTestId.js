@@ -562,6 +562,13 @@ export const dynamic_screen_header_test_ids = {
   barcode_button: 'dynamic_screen_header_barcode_button',
   cart_button: 'dynamic_screen_header_cart_button',
   save_button: 'dynamic_screen_header_save_button',
+  edit_button: 'dynamic_screen_header_edit_button',
+};
+
+export const create_warranty_screen_test_ids = {
+  post_claims_button: 'create_warranty_screen_post_claims_button',
+  section_header: title => `create_warranty_screen_section_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+  section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
 };
 
 export const workflow_modal_test_ids = {
@@ -830,6 +837,8 @@ export const payments_test_ids = {
   payment_methods_add_method_button: 'payment_methods_add_method_button',
   payment_methods_picker_overlay: 'payment_methods_picker_overlay',
   payment_methods_picker_option: (option) => `payment_methods_picker_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_methods_card_form_cancel_button: 'payment_methods_card_form_cancel_button',
+  payment_methods_card_form_save_button: 'payment_methods_card_form_save_button',
 };
 
 export const cart_counter_test_ids = {

@@ -165,6 +165,9 @@ const WarrantyInfo = ({ route, navigation }) => {
           onPress={() => navigation.goBack()}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+          testID={dynamic_screen_header_test_ids.edit_button}
+          accessible={true}
+          accessibilityLabel={dynamic_screen_header_test_ids.edit_button}
         >
           <EditPencil width={20} height={20} />
         </Pressable>
