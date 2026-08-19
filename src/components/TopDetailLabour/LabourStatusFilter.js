@@ -42,6 +42,7 @@ import { useLoginDetailsStore } from "../../store/globalStore";
 import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageModal';
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
+import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
 
 
 
@@ -120,6 +121,7 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
     const { subscribedPackages } = UseAppContext();
     const [startedInfoModalVisible, setStartedInfoModalVisible] = useState(false);
     const [startedInfoMessage, setStartedInfoMessage] = useState('');
+    const [assignmentScheduleModalVisible, setAssignmentScheduleModalVisible] = useState(false);
 
   const isLunchTask = useMemo(() => {
     return Boolean(
@@ -178,10 +180,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       const normalized = uiStatus === 'Undo Travel'
         ? 'Open'
         : uiStatus;
-
       if (isLunchTask) {
         setLunchLabourStatus(normalized);
-      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND') {
+      } else if (normalized?.toUpperCase() !== 'LUNCH' && uiStatus !== 'Departure' && normalized?.toUpperCase() !== 'STARTED' && normalized?.toUpperCase() !== 'SUSPEND' && uiStatus?.toUpperCase() !== 'UNDO TRAVEL') {
         setLabourStatus({ currentLabourStatus: normalized });
       }
 
@@ -422,18 +423,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         return;
       }
 
-      // Undo Travel → special laborstatus
+      // Undo Travel → open the Create Assignment Record Schedule overlay
       if (uiStatus === 'Undo Travel') {
-        return doStatusChange({
-          workorder_id: Number(sono),
-          laborstatus: 'UndoTravel',
-          starttime: rounded,
-          stoptime: null,
-          reference_id: Number(sono),
-          reference_type: notesTagsTypes.work_order,
-          uuid: await generateUUID(),
-          assignmentid,
-        }, { setAssign: true });
+        setAssignmentScheduleModalVisible(true);
+        return;
       }
 
       const isManual = getIsManualWorkflow();
@@ -460,6 +453,51 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
   const [containerWidth, setContainerWidth] = useState(0);
   const [contentWidth, setContentWidth] = useState(0);
   const scrollEnabled = contentWidth > containerWidth;
+
+  const handleAssignmentScheduleSave = async (response) => {
+    try {
+      const customer_id = useWorkOrderListStore.getState().assignments[assignmentid]?.customerId;
+
+      const navWoData = await insertAssignments(response?.data ? [{ ...response?.data, customer_id, work_order_id: initialParams?.sono }] : []);
+
+      if (navWoData) {
+        // Wait for navigation to actually fire before resolving — the Save
+        // button's loading state (in CreateAssignmentScheduleModal) awaits this
+        // whole function, so it must stay disabled until we're done navigating,
+        // otherwise the button re-enables while this is still pending and can be tapped again.
+        await new Promise((resolve) => {
+          InteractionManager.runAfterInteractions(() => {
+            replaceNavigation({
+              to: TOP_TABS_NAVIGATION,
+              params: {
+                sono: navWoData?.id,
+                interfacenumber: navWoData?.interfacenumber,
+                custNo: navWoData?.Customer?.id,
+                customerName: navWoData?.Customer?.name,
+                customerDesc: navWoData?.Customer?.description
+                  ? navWoData?.Customer?.description
+                  : '',
+                cookies: '',
+                attachment: navWoData?.attachments,
+                woObject: navWoData,
+                woName: navWoData?.name || '',
+                screen: Strings.DETAILS,
+                assignmentId: navWoData?.assignmentId,
+              },
+              navigation: navigation,
+            });
+            resolve();
+          });
+        });
+      }
+
+      setAssignmentScheduleModalVisible(false);
+      useLabourStore.getState().setToastMessage('Assignment schedule created');
+    } catch (error) {
+      console.error('Error inserting new assignment schedule:', error);
+      setAssignmentScheduleModalVisible(false);
+    }
+  };
 
   if (listToShow.length === 0) return null;
 
@@ -494,6 +532,19 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
                     multipleActions={false}
                     primaryResponseButton={Strings.BTNPOSITIVE}
                     primaryButtonIcon={CheckRing}
+                />
+            )}
+            {assignmentScheduleModalVisible && (
+                <CreateAssignmentScheduleModal
+                    visible={assignmentScheduleModalVisible}
+                    onClose={() => setAssignmentScheduleModalVisible(false)}
+                    onSave={handleAssignmentScheduleSave}
+                    status={labourStatus?.currentLabourStatus || 'Open'}
+                    technician={useLoginDetailsStore.getState()?.[Strings.TECH_NAME] || ''}
+                    technicianCode={useLoginDetailsStore.getState()?.[Strings.TECH_ID] || ''}
+                    scheduleType="WO - Service Order"
+                    scheduleTypeCode="WO"
+                    workOrder={initialParams?.sono}
                 />
             )}
         </View>

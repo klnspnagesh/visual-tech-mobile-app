@@ -468,11 +468,13 @@ const renderScene = useCallback(
         />
       ) */}
 
-      <PartsCancelDiscardModal
-        visible={discardModalVisible}
-        onDiscard={handleDiscardConfirm}
-        onCancel={handleDiscardCancel}
-      />
+      {discardModalVisible && (
+        <PartsCancelDiscardModal
+          visible={discardModalVisible}
+          onDiscard={handleDiscardConfirm}
+          onCancel={handleDiscardCancel}
+        />
+      )}
       <Toast visible={toastVisible} message={toastMessage} duration={30000} />
     </View>
   );

@@ -11,7 +11,6 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
-    console.log(inpObj, 'inpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObj');
     const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
     const payload = { ...inpObj, technician_code };
     const response = await fetch(
@@ -76,6 +75,30 @@ export const getTimeSheetService = async (item) => {
       return resJson;
 
   } catch (error) {
+    throw error;
+  }
+};
+
+export const createAssignmentSchedule = async payload => {
+  try {
+    const response = await fetch(
+      Environment.ninePackUrl + '/workorder/add/assignment',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to create assignment schedule');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error creating assignment schedule:', error);
     throw error;
   }
 };
