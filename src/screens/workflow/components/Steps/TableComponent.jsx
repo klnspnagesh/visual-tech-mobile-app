@@ -90,6 +90,7 @@ const expanded  = useWorkflowUIStore(state => state.expandedSteps[item.workorder
                 navigation={navigation}
                 route={route}
                 sono={sono}
+                assignmentId={assignmentId}
                 completeStepLevel={completeStepLevel}
                 item={item}
             />
