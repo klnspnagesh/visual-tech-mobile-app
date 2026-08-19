@@ -14,6 +14,7 @@ import AddWarrantyComponent from './components/Steps/AddWarrantyComponent';
 import NoRelatedSteps from './components/Steps/NoRelatedSteps';
 import NumericTypeComponent from './components/Steps/NumericTypeComponent';
 import useWorkflowDataStore from './WorkflowStore/stores/WorkflowDataStore';
+import CollectPaymentComponent from './components/Steps/CollectPaymentComponent';
 
 const WorkFlowSteps = React.memo(
   ({
@@ -45,6 +46,7 @@ const WorkFlowSteps = React.memo(
       CHECKBOX,
       CREATESERIES,
       SIGNATURE,
+      COLLECTPAYMENT,
       ADDWARRENTY
     } = ContentTypes;
 
@@ -169,7 +171,19 @@ const WorkFlowSteps = React.memo(
             }}
           />
         );
-         case ADDWARRENTY:
+      case COLLECTPAYMENT:
+        return (
+          <CollectPaymentComponent
+            item={step}
+            {...{
+              navigation,
+              route,
+              sono,
+              assignmentId
+            }}
+          />
+        );
+      case ADDWARRENTY:
         return (
           <AddWarrantyComponent
             item={step}

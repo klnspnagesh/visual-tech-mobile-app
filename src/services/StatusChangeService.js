@@ -671,3 +671,31 @@ export const getUsersActiveWo = async () => {
     throw error;
   }
 };
+
+
+export const getTimeSheetServiceBySponser = async (item) => {
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  try {
+
+      const response = await fetch(
+        Environment.middleWareUrl + `/PartsAndLabour/WorkOrder/GetTimeSheet?workorder_id=${item}&sponsor_id=${sponsor_id}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+      const resJson = await response.json();
+      return resJson;
+
+  } catch (error) {
+    throw error;
+  }
+};
+

@@ -1,0 +1,316 @@
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  Clipboard,
+  KeyboardAvoidingView,
+  Platform,
+} from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+import CloseOverlay from '../../../assets/Images/CloseOverlay.svg';
+import ShareIcon from '../../../assets/Images/share.svg';
+import QrCodeIcon from '../../../assets/Images/QrCode.svg';
+import DynamicButton from '../../../components/DynamicButton';
+import Colors from '../../../utils/Colors';
+import { FontsFamily, FontsValues } from '../../../utils/Values';
+import { WINDOWWIDTH } from '../../../utils/constants';
+import IncurredExpensesQRModal from './IncurredExpensesQRModal';
+
+const SendPaymentRequestModal = ({
+  visible,
+  onClose,
+  invoiceId,
+  customerName,
+  balanceDue,
+  paymentLink,
+  workOrderName,
+  availableCredit,
+  customerId,
+}) => {
+  const displayInvoiceId = invoiceId ?? '12345678';
+  const displayCustomer = customerName ?? 'Authorized Commercial Equipment';
+  const displayBalance = balanceDue ?? '$1,685.75';
+  const displayLink = paymentLink ?? 'https://www.9packsoftware/paymentsecurelink.com';
+
+  const defaultMessage = `Your service invoice #${displayInvoiceId} for ${displayBalance} is ready. Please complete payment using the secure link below.`;
+  const [message, setMessage] = useState(defaultMessage);
+  const [editingMessage, setEditingMessage] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [showQRSheet, setShowQRSheet] = useState(false);
+
+  const handleCopyLink = () => {
+    Clipboard.setString(displayLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      onShow={() => console.log('[SendPaymentRequestModal] onShow fired — native modal is visible')}
+      onDismiss={() => console.log('[SendPaymentRequestModal] onDismiss fired — native modal dismissed')}
+    >
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.container}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>Send payment request</Text>
+            <Pressable onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <CloseOverlay width={22} height={22} />
+            </Pressable>
+          </View>
+
+          {/* Invoice card */}
+          <View style={styles.invoiceCard}>
+            <View style={styles.invoiceTopRow}>
+              <Text style={styles.invoiceIdText}>Invoice ID #{displayInvoiceId}</Text>
+              <View style={styles.pendingBadge}>
+                <Text style={styles.pendingBadgeText}>Pending Payment</Text>
+              </View>
+            </View>
+            <Text style={styles.customerText}>{displayCustomer}</Text>
+            <Text style={styles.balanceText}>Balance due {displayBalance}</Text>
+          </View>
+
+          {/* Request Message */}
+          <Text style={styles.sectionLabel}>Request Message</Text>
+          <View style={styles.messageBox}>
+            {editingMessage ? (
+              <TextInput
+                style={styles.messageInput}
+                value={message}
+                onChangeText={setMessage}
+                multiline
+                autoFocus
+                onBlur={() => setEditingMessage(false)}
+              />
+            ) : (
+              <Text style={styles.messageText}>{message}</Text>
+            )}
+            <Pressable onPress={() => setEditingMessage(true)} style={styles.editIcon}>
+              <Icon name="pencil-outline" size={18} color={Colors.gray6} />
+            </Pressable>
+          </View>
+
+          {/* Payment Link */}
+          <Text style={styles.sectionLabel}>Payment Link</Text>
+          <View style={styles.linkRow}>
+            <Text style={styles.linkText} numberOfLines={2}>{displayLink}</Text>
+            <Pressable onPress={handleCopyLink} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+              <Icon
+                name={copied ? 'checkmark-outline' : 'copy-outline'}
+                size={20}
+                color={copied ? Colors.green : Colors.gray6}
+              />
+            </Pressable>
+          </View>
+    <Text style={styles.sectionLabel}>Send secure Payment Link via</Text>
+          {/* QR Buttons */}
+          <View style={styles.qrRow}>
+            <DynamicButton
+              title="Share QR Code"
+              Icon={ShareIcon}
+              onPress={() => {}}
+            />
+            <DynamicButton
+              title="Scan QR Code"
+              Icon={QrCodeIcon}
+              onPress={() => setShowQRSheet(true)}
+            />
+          </View>
+
+          <IncurredExpensesQRModal
+            visible={showQRSheet}
+            onClose={() => setShowQRSheet(false)}
+            workOrderName={workOrderName}
+            availableCredit={availableCredit}
+            balanceDue={displayBalance}
+            customerId={customerId}
+            paymentLink={displayLink}
+          />
+
+          {/* Send via */}
+          {/* <Text style={styles.sectionLabel}>Send secure payment link via</Text>
+          <View style={styles.sendRow}>
+            <Pressable style={styles.sendButton} onPress={() => {}}>
+              <Text style={styles.sendButtonText}>Chat</Text>
+              <Icon name="chatbubble-outline" size={18} color={Colors.black3} />
+            </Pressable>
+            <Pressable style={styles.sendButton} onPress={() => {}}>
+              <Text style={styles.sendButtonText}>Email</Text>
+              <Icon name="mail-outline" size={18} color={Colors.black3} />
+            </Pressable>
+          </View> */}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+};
+
+export default SendPaymentRequestModal;
+
+const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    backgroundColor: Colors.modalbgColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  container: {
+    width: WINDOWWIDTH * 0.9,
+    backgroundColor: Colors.white,
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  // Header
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  headerTitle: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SEMIMEDIUM,
+    color: Colors.black,
+  },
+  // Invoice card
+  invoiceCard: {
+    margin: 12,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 8,
+    padding: 12,
+  },
+  invoiceTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
+  },
+  invoiceIdText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALLSEMI,
+    color: Colors.black3,
+  },
+  pendingBadge: {
+    borderWidth: 1,
+    borderColor: '#F6A609',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  pendingBadgeText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SEMISMALL,
+    color: '#F6A609',
+  },
+  customerText: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginBottom: 4,
+  },
+  balanceText: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  // Sections
+  sectionLabel: {
+    fontFamily: FontsFamily.SOFIAPROBOLD,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+    marginHorizontal: 12,
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  // Message box
+  messageBox: {
+    marginHorizontal: 12,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    borderRadius: 6,
+    padding: 10,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  messageText: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.black3,
+    lineHeight: 20,
+  },
+  messageInput: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.black3,
+    lineHeight: 20,
+    padding: 0,
+  },
+  editIcon: {
+    marginLeft: 8,
+    marginTop: 2,
+  },
+  // Link row
+  linkRow: {
+    marginHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    gap: 8,
+  },
+  linkText: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.blue7,
+    textDecorationLine: 'underline',
+  },
+  // QR row
+  qrRow: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    gap: 10,
+    marginBottom: 14,
+    justifyContent: 'center',
+  },
+  // Send row
+  sendRow: {
+    flexDirection: 'row',
+    marginHorizontal: 12,
+    marginBottom: 16,
+    gap: 10,
+  },
+  sendButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    borderBottomWidth: 3,
+  },
+  sendButtonText: {
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    fontSize: FontsValues.SEMISMALL,
+    color: Colors.black3,
+  },
+});

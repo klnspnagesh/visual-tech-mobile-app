@@ -65,10 +65,17 @@ const EquipmentWarrantyClaims = ({
       )}
       {!isCollapsed && (
         isLoading ? (
-          <ActivityIndicator
-            size="small"
-            color={Colors.blue7}
-          />
+            <View style={styles.loadingContainer}>
+            <ActivityIndicator
+              size="small"
+              color={Colors.blue7}
+            />
+ 
+            <Text style={styles.emptyText(fontSize)}>
+              Fetching warranty claims, this may take a moment...
+            </Text>
+ 
+          </View>
         ) : claimsList.length ? (
           claimsList.map((claim, index) => {
             const status = claim?.claim?.status;
@@ -168,4 +175,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     paddingVertical: 3,
   }),
+  loadingContainer: {
+    alignItems: alignProps.ITEMSCENTER,
+  },
 });
