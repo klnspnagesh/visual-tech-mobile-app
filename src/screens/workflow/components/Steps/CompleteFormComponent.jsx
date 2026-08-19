@@ -162,6 +162,7 @@ const CompleteFormComponent = ({ item, route, sono,
                 navigation={navigation}
                 route={route}
                 sono={sono}
+                assignmentId={assignmentId}
                 completeStepLevel={completeStepLevel}
                 item={item}
             />
