@@ -179,8 +179,6 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
         />
         <DynamicButton
           testID={payments_test_ids.go_to_payment_button}
-           accessible={true}
-          accessibilityLabel={payments_test_ids.go_to_payment_button}
           title="Go To Payment"
           Icon={CreditCardIcon}
           onPress={handleCollectPayment}
