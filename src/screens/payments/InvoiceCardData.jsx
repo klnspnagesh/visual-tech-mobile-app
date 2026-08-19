@@ -178,13 +178,13 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
                 />
               </Pressable>
             </View>
-            {item.key === 'parts' && expandedLines.parts && parts.length > 0 && (
+            {item.key === 'parts' && expandedLines.parts && parts?.length > 0 && (
               <View style={styles.partsExpandedList}>
-                {parts.map(p => (
+                {parts?.map(p => (
                   <PartsCatalogCard
-                    key={p.line_item_id}
+                    key={p?.line_item_id}
                     product={p}
-                    value={p.line_item_count || 0}
+                    value={p?.line_item_count || 0}
                     partslogo={partslogo}
                     screenName="Invoice"
                     readOnly
