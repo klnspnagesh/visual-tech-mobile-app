@@ -35,9 +35,6 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export const createWarrantyClaim = async (payload, warrantyName, { onSubmitted } = {}) => {
   const url = getClaimsUrl(warrantyName);
 
-
-  console.log(payload,'payloadpayloadpayload')
-
   const response = await fetch(url, {
     method: APIMETHODS.POST,
     headers: {

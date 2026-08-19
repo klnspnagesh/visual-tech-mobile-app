@@ -153,6 +153,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             customerPhone: customer.telephone || '',
             customerEmail: customer.email || '',
             address: addrParts.join(', '),
+            phoneNumber: prev.phoneNumber || customer.telephone || '',
+            email: prev.email || customer.email || '',
           }));
           setCustomerRaw({
             name: customer.name || '',
@@ -536,7 +538,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 <CustomTextInputField
                   label={field.label}
                   required={field.required}
-                  placeholder={field.placeholder ?? 'Input Date'}
+                  placeholder={field.placeholder ?? 'Select Date'}
                   value={formValues[field.key] ?? ''}
                   onChangeText={() => {}}
                   multiline={false}
