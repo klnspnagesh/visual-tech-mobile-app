@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-nati
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import useInputFocusScroll from '../../Hooks/useInputFocusScroll';
+import { payments_test_ids } from '../../utils/AutomationTestId';
 
 const BalanceChargeTable = ({
   previousAmount = '0.00',
@@ -46,6 +47,9 @@ const BalanceChargeTable = ({
                 <Text style={[styles.amountInput, styles.readOnlyAmount]}>{currentAmount}</Text>
               ) : (
                 <TextInput
+                  testID={payments_test_ids.balance_current_amount_input}
+                   accessible={true}
+                  accessibilityLabel={payments_test_ids.balance_current_amount_input}
                   style={styles.amountInput}
                   value={currentAmount}
                   onChangeText={onCurrentAmountChange}

@@ -14,6 +14,7 @@ import { FontsFamily, FontsValues } from '../../utils/Values';
 import DynamicButton from '../../components/DynamicButton';
 import SaveIcon from '../../assets/Images/save.svg';
 import CloseIcon from '../../assets/Images/CloseMain.svg';
+import { payments_test_ids } from '../../utils/AutomationTestId';
 
 const PAYMENT_OPTIONS = ['Credit Card', 'Cash', 'Check', 'On Account'];
 const DEFAULT_CARD = 'Card ****2345';
@@ -82,7 +83,13 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
       {/* Card Details header */}
       <View style={styles.cardFormHeader}>
         <Text style={styles.cardFormTitle}>Card Details</Text>
-        <Pressable style={styles.setDefaultRow} onPress={() => setSetAsDefault(p => !p)}>
+        <Pressable
+          style={styles.setDefaultRow}
+          onPress={() => setSetAsDefault(p => !p)}
+          testID={payments_test_ids.payment_methods_set_default_toggle}
+          accessible={true}
+          accessibilityLabel={payments_test_ids.payment_methods_set_default_toggle}
+        >
           <Icon
             name={setAsDefault ? 'checkbox' : 'square-outline'}
             size={18}
@@ -102,6 +109,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             placeholderTextColor={Colors.gray6}
             value={nameOnCard}
             onChangeText={setNameOnCard}
+            testID={payments_test_ids.payment_methods_name_on_card_input}
+            accessible={true}
+            accessibilityLabel={payments_test_ids.payment_methods_name_on_card_input}
           />
         </View>
         <View style={styles.formField}>
@@ -114,6 +124,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             value={cardNumber}
             onChangeText={setCardNumber}
             maxLength={16}
+            testID={payments_test_ids.payment_methods_card_number_input}
+            accessible={true}
+            accessibilityLabel={payments_test_ids.payment_methods_card_number_input}
           />
         </View>
       </View>
@@ -130,6 +143,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             value={cvc}
             onChangeText={setCvc}
             maxLength={4}
+            testID={payments_test_ids.payment_methods_cvc_input}
+            accessible={true}
+            accessibilityLabel={payments_test_ids.payment_methods_cvc_input}
           />
         </View>
         <View style={styles.formField}>
@@ -143,6 +159,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
               value={expiration}
               onChangeText={setExpiration}
               maxLength={7}
+              testID={payments_test_ids.payment_methods_expiration_input}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.payment_methods_expiration_input}
             />
           </View>
         </View>
@@ -156,6 +175,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         placeholderTextColor={Colors.gray6}
         value={billingAddress}
         onChangeText={setBillingAddress}
+        testID={payments_test_ids.payment_methods_billing_address_input}
+        accessible={true}
+        accessibilityLabel={payments_test_ids.payment_methods_billing_address_input}
       />
 
       {/* Cancel + Save */}
@@ -182,7 +204,13 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
       <Text style={styles.savedCardText}>
         {selectedMethod === 'Credit Card' ? `Credit ${savedCard}` : selectedMethod}
       </Text>
-      <Pressable style={styles.changeBtn} onPress={() => setShowChange(true)}>
+      <Pressable
+        style={styles.changeBtn}
+        onPress={() => setShowChange(true)}
+        testID={payments_test_ids.payment_methods_change_button}
+        accessible={true}
+        accessibilityLabel={payments_test_ids.payment_methods_change_button}
+      >
         <Text style={styles.changeBtnText}>Change</Text>
       </Pressable>
     </View>
@@ -202,6 +230,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
               setSelectedMethod(option);
               setShowCardForm(false);
             }}
+            testID={payments_test_ids.payment_methods_radio_option(option)}
+            accessible={true}
+            accessibilityLabel={payments_test_ids.payment_methods_radio_option(option)}
           >
             <Icon
               name={selectedMethod === option ? 'radio-button-on' : 'radio-button-off'}
@@ -218,10 +249,23 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                   <Icon name="card-outline" size={18} color={Colors.black3} style={{ marginLeft: 10 }} />
                   <Text style={styles.cardRowText}>{savedCard}</Text>
                 </View>
-                <Pressable hitSlop={8} onPress={() => setShowCardForm(true)}>
+                <Pressable
+                  hitSlop={8}
+                  onPress={() => setShowCardForm(true)}
+                  testID={payments_test_ids.payment_methods_card_edit_icon}
+                  accessible={true}
+                  accessibilityLabel={payments_test_ids.payment_methods_card_edit_icon}
+                >
                   <Icon name="pencil" size={16} color={Colors.gray6} />
                 </Pressable>
-                <Pressable style={styles.addCardBtn} hitSlop={8} onPress={() => {}}>
+                <Pressable
+                  style={styles.addCardBtn}
+                  hitSlop={8}
+                  onPress={() => {}}
+                  testID={payments_test_ids.payment_methods_card_add_icon}
+                  accessible={true}
+                  accessibilityLabel={payments_test_ids.payment_methods_card_add_icon}
+                >
                   <Icon name="add" size={20} color={Colors.black3} />
                 </Pressable>
               </View>
@@ -257,7 +301,13 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
 
   return (
     <View style={styles.paymentSection}>
-      <Pressable style={styles.header} onPress={() => setExpanded(p => !p)}>
+      <Pressable
+        style={styles.header}
+        onPress={() => setExpanded(p => !p)}
+        testID={payments_test_ids.payment_methods_header_toggle}
+        accessible={true}
+        accessibilityLabel={payments_test_ids.payment_methods_header_toggle}
+      >
         <Text style={styles.headerTitle}>Payment Details</Text>
         <Icon
           name={expanded ? 'chevron-up' : 'chevron-down'}
@@ -273,12 +323,18 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             <Pressable
               style={styles.applyMultipleRow}
               onPress={() => setApplyMultiple(p => !p)}
+              testID={payments_test_ids.payment_methods_apply_multiple_toggle}
+              accessible={true}
+              accessibilityLabel={payments_test_ids.payment_methods_apply_multiple_toggle}
             >
               <Text style={styles.applyMultipleLabel}>Apply Multiple</Text>
               <Icon
                 name={applyMultiple ? 'checkbox' : 'square-outline'}
                 size={20}
                 color={Colors.blue7}
+                testID={payments_test_ids.payment_methods_apply_multiple_icon}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.payment_methods_apply_multiple_icon}
               />
             </Pressable>
           </View>
@@ -289,7 +345,13 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
             <>
               {paymentMethods.map((item, index) => (
                 <View key={index} style={styles.pmRow}>
-                  <Pressable style={styles.pmDropdown} onPress={() => setPickerIndex(index)}>
+                  <Pressable
+                    style={styles.pmDropdown}
+                    onPress={() => setPickerIndex(index)}
+                    testID={payments_test_ids.payment_methods_pm_dropdown(index)}
+                    accessible={true}
+                    accessibilityLabel={payments_test_ids.payment_methods_pm_dropdown(index)}
+                  >
                     <Text style={styles.pmDropdownText} numberOfLines={1}>
                       {item.method || 'Select method'}
                     </Text>
@@ -303,17 +365,32 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                     keyboardType="decimal-pad"
                     value={item.amount}
                     onChangeText={val => updatePaymentMethod(index, 'amount', val)}
+                    testID={payments_test_ids.payment_methods_pm_amount_input(index)}
+                    accessible={true}
+                    accessibilityLabel={payments_test_ids.payment_methods_pm_amount_input(index)}
                   />
 
                   {paymentMethods.length > 1 && (
-                    <Pressable onPress={() => removePaymentMethod(index)} hitSlop={8}>
+                    <Pressable
+                      onPress={() => removePaymentMethod(index)}
+                      hitSlop={8}
+                      testID={payments_test_ids.payment_methods_pm_remove(index)}
+                      accessible={true}
+                      accessibilityLabel={payments_test_ids.payment_methods_pm_remove(index)}
+                    >
                       <Icon name="close" size={18} color={Colors.gray6} />
                     </Pressable>
                   )}
                 </View>
               ))}
 
-              <Pressable style={styles.addMethodRow} onPress={addPaymentMethod}>
+              <Pressable
+                style={styles.addMethodRow}
+                onPress={addPaymentMethod}
+                testID={payments_test_ids.payment_methods_add_method_button}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.payment_methods_add_method_button}
+              >
                 <Icon name="add" size={18} color={Colors.blue7} />
                 <Text style={styles.addMethodText}>Add Method</Text>
               </Pressable>
@@ -328,7 +405,13 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
         animationType="fade"
         onRequestClose={() => setPickerIndex(null)}
       >
-        <Pressable style={styles.pickerOverlay} onPress={() => setPickerIndex(null)}>
+        <Pressable
+          style={styles.pickerOverlay}
+          onPress={() => setPickerIndex(null)}
+          testID={payments_test_ids.payment_methods_picker_overlay}
+          accessible={true}
+          accessibilityLabel={payments_test_ids.payment_methods_picker_overlay}
+        >
           <View style={styles.pickerSheet}>
             <Text style={styles.pickerTitle}>Select Payment Method</Text>
             {PAYMENT_OPTIONS.map(option => (
@@ -339,6 +422,9 @@ const PaymentMethodsCard = ({ onPaymentDetailsChange }) => {
                   updatePaymentMethod(pickerIndex, 'method', option);
                   setPickerIndex(null);
                 }}
+                testID={payments_test_ids.payment_methods_picker_option(option)}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.payment_methods_picker_option(option)}
               >
                 <Text style={styles.pickerOptionText}>{option}</Text>
               </Pressable>

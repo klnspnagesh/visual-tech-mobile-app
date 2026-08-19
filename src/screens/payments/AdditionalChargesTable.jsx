@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TextInput, ActivityIndicator } from 'react-nati
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
 import { getAdditionalChargeFields } from '../../services/PaymentService';
+import { payments_test_ids } from '../../utils/AutomationTestId';
 
 const buildChargesList = data =>
   Array.from({ length: 10 }, (_, i) => {
@@ -64,6 +65,9 @@ const AdditionalChargesTable = ({ interfacenumber, readOnly = false, onChargesCh
                 <Text style={[styles.amountInput, styles.readOnlyAmount]}>{item.amount}</Text>
               ) : (
                 <TextInput
+                  testID={payments_test_ids.additional_charge_amount_input(item?.id)}
+                    accessible={true}
+                    accessibilityLabel={payments_test_ids.additional_charge_amount_input(item?.id)}
                   style={styles.amountInput}
                   value={item.amount}
                   onChangeText={val => updateAmount(item.id, val)}

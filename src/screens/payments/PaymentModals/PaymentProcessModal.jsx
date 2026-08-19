@@ -16,6 +16,7 @@ import DynamicButton from '../../../components/DynamicButton';
 import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
 import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
+import { payments_test_ids } from '../../../utils/AutomationTestId';
 import PaymentMethodsCard from '../PaymentMethodsCard';
 
 const PaymentProcessModal = ({
@@ -119,7 +120,13 @@ const PaymentProcessModal = ({
 
             <View style={styles.header}>
               <Text style={styles.title}>{PAYMENT_PROCESS_SCREEN}</Text>
-              <Pressable onPress={onClose} hitSlop={8}>
+              <Pressable
+                onPress={onClose}
+                hitSlop={8}
+                testID={payments_test_ids.payment_process_modal_close}
+                accessible={true}
+                accessibilityLabel={payments_test_ids.payment_process_modal_close}
+              >
                 <Icon name="close" size={24} color={Colors.black3} />
               </Pressable>
             </View>
@@ -135,6 +142,9 @@ const PaymentProcessModal = ({
                 onPress={handleCollectPayment}
                 style={styles.collectBtn}
                 loading={saving}
+                testID={payments_test_ids.collect_payment_button}
+                accessible={true}
+                  accessibilityLabel={payments_test_ids.collect_payment_button}
               />
             </View>
           </View>

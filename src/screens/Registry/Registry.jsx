@@ -372,7 +372,11 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable> */}
-            <Pressable onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+            <Pressable
+              testID={registry_test_ids.registry_collect_payment}
+              accessible={true}
+              accessibilityLabel={registry_test_ids.registry_collect_payment}
+              onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
               woObject: route?.params?.woObject,
               customerName: route?.params?.customerName,
               custNo: route?.params?.custNo,

@@ -18,6 +18,7 @@ import useKeyboardAwareScroll from '../../Hooks/useKeyboardAwareScroll';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import Strings from '../../utils/Strings';
 import PaymentProcessModal from './PaymentModals/PaymentProcessModal';
+import { payments_test_ids } from '../../utils/AutomationTestId';
 
 const ApplyAndCollectPayments = ({ navigation, route }) => {
   const woObject = route?.params?.woObject;
@@ -177,6 +178,9 @@ const ApplyAndCollectPayments = ({ navigation, route }) => {
           currentAmount={currentAmount}
         />
         <DynamicButton
+          testID={payments_test_ids.go_to_payment_button}
+           accessible={true}
+          accessibilityLabel={payments_test_ids.go_to_payment_button}
           title="Go To Payment"
           Icon={CreditCardIcon}
           onPress={handleCollectPayment}
