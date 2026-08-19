@@ -113,11 +113,15 @@ export const fetchRolePermissionsAsync = async (userId) => {
         },
       },
     );
-    if (!res.ok) return {};
-    const json = await res.json();
+    // null vs {} is meaningful to the caller: null means the API never
+    // answered (offline, HTTP error) so the cached permissions stand, while {}
+    // means it answered and this role is granted nothing - every check false.
+    if (!res.ok) return null;
+    const json = await res.json();  
+    console.log('fetchRolePermissionsAsync json:', json);
     return json?.data ?? {};
   } catch {
-    return {};
+    return null;
   }
 };
 

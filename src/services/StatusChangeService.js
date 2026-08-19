@@ -1,3 +1,4 @@
+import moment from "moment";
 import { MathTruncHandler } from "../components/MathTruncHandler";
 import InternetConnectionCheck from "../components/molecules/InternetConnectionCheck";
 import Environment from "../config/Environment";
@@ -102,6 +103,22 @@ export const getLoggedInStatusForClockIn = async (techId) => {
   } catch (error) {
     throw error;
   }
+};
+
+export const isCurrentTimeWithinSchedule = (schedule) => {
+  if (!schedule?.autoClockInEnabled) return false;
+
+  const dayName = moment().format('dddd').toLowerCase();
+  const dayShifts = schedule?.[dayName];
+  if (!Array.isArray(dayShifts) || dayShifts.length === 0) return false;
+
+  const now = moment();
+  return dayShifts.some(shift => {
+    if (!shift?.startTime || !shift?.stopTime) return false;
+    const start = moment(shift.startTime, 'HH:mm');
+    const stop = moment(shift.stopTime, 'HH:mm');
+    return now.isBetween(start, stop, undefined, '[]');
+  });
 };
 
 export const createActivityLine = async (workOrderId, status, workOrderWorkflowId) => {
@@ -407,32 +424,6 @@ export const fetchAssignmentStatusFromdb = async(sono, assignmentId) => {
             );
         });
     });
-};
-
-export const fetchIsManualFromLabourDb = async (sono, assignmentId) => {
-  return new Promise((resolve, reject) => {
-    db.transaction((tx) => {
-      tx.executeSql(
-          `SELECT is_manual
-            FROM activity_line
-            WHERE work_order_id = ? and assignment_id = ?
-            ORDER BY workflow_activity_id DESC
-            LIMIT 1`,
-        [sono, assignmentId],
-        (_, results) => {
-          if (results.rows.length > 0) {
-            const isManual = results.rows.item(0)?.is_manual;
-            resolve(isManual == null ? null : isManual == 1 ? true : false); // return value
-          } else {
-            resolve(null); // Default to false if not found
-          }
-        },
-        (_, error) => {
-          reject(error);
-        }
-      );
-    });
-  });
 };
 
 export const getActivityLineStatus = async (workOrderId, assignmentId) => {
