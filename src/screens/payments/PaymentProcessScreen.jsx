@@ -9,7 +9,7 @@ import Colors from '../../utils/Colors';
 import DynamicHeader from '../../components/molecules/DynamicHeader';
 import DynamicButton from '../../components/DynamicButton';
 import CreditCardIcon from '../../assets/Images/Creditcard.svg';
-import { PAYMENT_PROCESS_SCREEN, getRoundedHHMM } from '../../utils/constants';
+import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../utils/constants';
 import { postAdditionalChargeFields } from '../../services/PaymentService';
 import PaymentMethodsCard from './PaymentMethodsCard';
 
@@ -61,7 +61,7 @@ const PaymentProcessScreen = ({ navigation, route }) => {
       CCAddress: usingNewCard ? paymentDetails?.billingAddress ?? '' : '',
       CVV: usingNewCard ? paymentDetails?.cvc ?? '' : '',
       CCZip: '',
-      CheckDate: getRoundedHHMM(),
+      CheckDate: getRoundedDate(),
       GrossAmt: 0,
       AddCharges: 0,
       AuthNo: '',

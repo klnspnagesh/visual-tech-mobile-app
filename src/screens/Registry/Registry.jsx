@@ -366,12 +366,12 @@ useEffect(() => {
           </Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center'}}>
-            <Pressable onPress={() => setQrModalVisible(true)} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+            {/* <Pressable onPress={() => setQrModalVisible(true)} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
               <QrIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
               />
-            </Pressable>
+            </Pressable> */}
             <Pressable onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
               woObject: route?.params?.woObject,
               customerName: route?.params?.customerName,
@@ -382,12 +382,12 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable>
-            <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+            {/* <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
               <CollectPaymentIcon
                 width={iconSizeValue}
                 height={iconSizeValue}
               />
-            </View>
+            </View> */}
           </View>
       
       </View>

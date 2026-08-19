@@ -10,15 +10,12 @@ import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { getTimeSheetServiceBySponser } from '../../services/StatusChangeService';
 import PartsCatalogCard from '../Parts/PartsCatalogCard';
 
-const STATIC_LINE_ITEMS = [
-  { key: 'labor', label: 'Labor', count: 0, subtotal: '$ 0.00', icon: 'people-outline' },
-];
-
 const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, customerName, custNo, assignmentId, charges = [] }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [checkedLines, setCheckedLines] = useState({ parts: true, labor: true, misc: true });
   const [expandedLines, setExpandedLines] = useState({});
   const [parts, setParts] = useState([]);
+  const [timesheets, setTimesheets] = useState([]);
   const [partslogo, setPartslogo] = useState(require('../../assets/Images/nlogo.png'));
 
   useEffect(() => {
@@ -33,9 +30,12 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
     getUserFromStorageAsync('companyLogo').then(logo => {
       if (logo) setPartslogo({ uri: `file://${logo}` });
     });
-    getTimeSheetServiceBySponser(interfacenumber ?? sono)
+    getTimeSheetServiceBySponser(sono)
       .then(data => {
         console.log('[InvoiceCardData] timesheet response:', JSON.stringify(data));
+        const list = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+        setTimesheets(list);
+        if (list.length > 0) setExpandedLines(prev => ({ ...prev, labor: true }));
       })
       .catch(err => console.warn('[InvoiceCardData] timesheet error:', err));
   }, [interfacenumber, sono]);
@@ -56,9 +56,11 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
     if (miscItems.length > 0) setExpandedLines(prev => ({ ...prev, misc: true }));
   }, [charges]);
 
+  const laborSubtotal = timesheets.reduce((sum, t) => sum + (Number(t.charge_amount) || 0), 0);
+
   const LINE_ITEMS = [
     { key: 'parts', label: 'Parts', count: partsCount, subtotal: `$${partsSubtotal.toFixed(2)}`, icon: 'construct-outline' },
-    ...STATIC_LINE_ITEMS,
+    { key: 'labor', label: 'Labor', count: timesheets.length, subtotal: `$${laborSubtotal.toFixed(2)}`, icon: 'people-outline' },
     { key: 'misc', label: 'Miscellaneous', count: miscItems.length, subtotal: `$${miscSubtotal.toFixed(2)}`, icon: 'ellipsis-horizontal-circle-outline' },
   ];
 
@@ -187,6 +189,24 @@ const InvoiceCardData = ({ interfacenumber, sono, type, location, navigation, cu
                     screenName="Invoice"
                     readOnly
                   />
+                ))}
+              </View>
+            )}
+            {item.key === 'labor' && expandedLines.labor && timesheets.length > 0 && (
+              <View style={styles.partsExpandedList}>
+                {timesheets.map(t => (
+                  <View key={t.work_order_timesheet_id} style={styles.laborCard}>
+                    <View style={styles.lineIconCircle}>
+                      <Icon name="time-outline" size={14} color={Colors.black3} />
+                    </View>
+                    <Text style={styles.laborInterfaceNumber} numberOfLines={1}>
+                      {t.interface_number}
+                    </Text>
+                    <View style={styles.laborValuesCol}>
+                      <Text style={styles.miscItemAmount}>$ {Number(t.charge_amount || 0).toFixed(2)}</Text>
+                      <Text style={styles.laborHours}>{Number(t.work_hours || 0).toFixed(2)} hrs</Text>
+                    </View>
+                  </View>
                 ))}
               </View>
             )}
@@ -342,5 +362,32 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     fontSize: FontsValues.SMALL,
     color: Colors.black3,
+  },
+  laborCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
+    borderRadius: 8,
+    backgroundColor: Colors.white,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    marginBottom: 6,
+  },
+  laborInterfaceNumber: {
+    flex: 1,
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: FontsValues.SMALL,
+    color: Colors.black3,
+  },
+  laborValuesCol: {
+    alignItems: 'flex-end',
+  },
+  laborHours: {
+    fontFamily: FontsFamily.SOFIAPRO,
+    fontSize: 11,
+    color: Colors.gray6,
+    marginTop: 2,
   },
 });

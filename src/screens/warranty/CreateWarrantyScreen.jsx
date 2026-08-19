@@ -262,7 +262,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       problem: formValues.Problem || '',
       remedy: formValues.Remedy || '',
     },
-    parts: [],
+    parts: buildClaimLines(),
   });
 
   const buildWelbiltClaimPayload = () => {

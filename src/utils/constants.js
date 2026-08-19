@@ -1359,7 +1359,8 @@ export const getRoundedDDHHMM = () => {
 
 };
 
- export const getRoundedHHMM = () => moment().format("MM/DD/YYYY");
+ export const getRoundedDate = () => moment().format("MM/DD/YYYY");
+ export const getRoundedHHMM = () => moment().format("YYYY-MM-DD HH:mm:ss") + "+0000";
  
  
 

@@ -14,7 +14,7 @@ import Colors from '../../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../../utils/Values';
 import DynamicButton from '../../../components/DynamicButton';
 import CreditCardIcon from '../../../assets/Images/Creditcard.svg';
-import { PAYMENT_PROCESS_SCREEN, getRoundedHHMM } from '../../../utils/constants';
+import { PAYMENT_PROCESS_SCREEN, getRoundedDate } from '../../../utils/constants';
 import { postAdditionalChargeFields } from '../../../services/PaymentService';
 import PaymentMethodsCard from '../PaymentMethodsCard';
 
@@ -59,7 +59,7 @@ const PaymentProcessModal = ({
       CCAddress: usingNewCard ? paymentDetails?.billingAddress ?? '' : '',
       CVV: usingNewCard ? paymentDetails?.cvc ?? '' : '',
       CCZip: '',
-      CheckDate: getRoundedHHMM(),
+      CheckDate: getRoundedDate(),
       GrossAmt: 0,
       AddCharges: 0,
       AuthNo: '',

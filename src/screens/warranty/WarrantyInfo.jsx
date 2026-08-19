@@ -209,7 +209,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </View>
 
         {/* Equipment */}
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <SectionTitle
             Icon={EquipmentIcon}
             title="Equipment"
@@ -238,7 +238,7 @@ const WarrantyInfo = ({ route, navigation }) => {
               </View>
             )
           )}
-        </View>
+        </View> */}
 
         {/* Info */}
         <View style={styles.section}>
@@ -319,9 +319,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 4,
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
+    // paddingVertical: 6,
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.blue7,
     backgroundColor: Colors.white,
   },
   headerButton: {
