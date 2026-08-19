@@ -222,6 +222,7 @@ const WorkFlowCreateEquipmentComponent = ({ item, navigation, route, sono, assig
         navigation={navigation}
         route={route}
         sono={sono}
+        assignmentId={assignmentId}
         completeStepLevel={completeStepLevel}
         item={item}
       />

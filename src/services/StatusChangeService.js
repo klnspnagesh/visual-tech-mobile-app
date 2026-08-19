@@ -11,6 +11,7 @@ import { generateUUID } from "./uuidOperations";
 
 export const statusChangeApi = async inpObj => {
   try {
+    console.log(inpObj, 'inpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObjinpObj');
     const technician_code = String(useLoginDetailsStore.getState()?.[Strings.TECH_ID]);
     const payload = { ...inpObj, technician_code };
     const response = await fetch(
@@ -30,6 +31,7 @@ export const statusChangeApi = async inpObj => {
       throw new Error('Failed to update status');
     }
     const resJson = await response.json();
+    console.log(resJson, 'resJsonresJsonresJsonresJsonresJsonresJsonresJsonresJsonresJsonresJson');
     return resJson;
   } catch (error) {
     console.error('Error in status change API:', error);
@@ -106,6 +108,7 @@ export const getLoggedInStatusForClockIn = async (techId) => {
 };
 
 export const isCurrentTimeWithinSchedule = (schedule) => {
+  console.log(schedule, 'frihgbhrfg>>>>>>');
   if (!schedule?.autoClockInEnabled) return false;
 
   const dayName = moment().format('dddd').toLowerCase();

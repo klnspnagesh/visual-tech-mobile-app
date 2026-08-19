@@ -92,7 +92,7 @@ const EnterPassCode = ({ navigation }) => {
     clockOutTimerRef.current = setTimeout(() => {
       setShowClockOutToast(false);
       setPendingClockOutFlag(false);
-    }, 30000);
+    }, 10000);
 
     return () => clearTimeout(clockOutTimerRef.current);
   }, [pendingClockOut, setPendingClockOutFlag]);

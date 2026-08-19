@@ -116,7 +116,7 @@ const Login = ({ navigation }) => {
     clockOutTimerRef.current = setTimeout(() => {
       setShowClockOutToast(false);
       setPendingClockOutFlag(false);
-    }, 30000);
+    }, 10000);
 
     return () => clearTimeout(clockOutTimerRef.current);
   }, [pendingClockOut, setPendingClockOutFlag]);
@@ -328,8 +328,8 @@ const Login = ({ navigation }) => {
     const loginStatus = await getLoggedInStatusForClockIn(responseData?.techid);
     const isLoggedIn = loginStatus?.data?.is_logged_in
     const schedule = responseData?.user_setting?.setting_data?.schedule;
-    if (hasWorkOrders && isLoggedIn === false && isCurrentTimeWithinSchedule(schedule)) {
-      setPendingClockIn(true);
+    if (isLoggedIn === false && isCurrentTimeWithinSchedule(schedule)){
+            setPendingClockIn(true);
     }
 
     // Navigation

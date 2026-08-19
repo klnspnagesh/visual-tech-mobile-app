@@ -23,6 +23,7 @@ import FileViewer from 'react-native-file-viewer';
 import { resolveImageSource } from '../../components/molecules/AttachmentUtils';
 import { workflows_test_ids } from '../../utils/AutomationTestId';
 import { getRolePermission } from '../../utils/rolePermissions';
+import { gateStepAction } from './components/utils/CompletionUtils/wfCompleteEvaluation';
 
 const WorkFlowAttachments = ({
   media,
@@ -35,6 +36,8 @@ const WorkFlowAttachments = ({
   setShowWoListModal,
   navigation,
   sono,
+  specificStep,
+  assignmentId,
 }) => {
   const { iconSize } = useFontSize();
   const CustNo = route.params.custNo;
@@ -161,6 +164,9 @@ const WorkFlowAttachments = ({
           removeAttachment(name, { updateIndex: false }),
         screenName: "WorkOrderList",
         specificStepItem: attachmentItem.reference_id,
+        specificStep,
+        assignmentId,
+        sono,
         customerNum: { CustNo },
         handleImage: { isWfModalOpen },
         ImageModal: { closeModal },
@@ -190,10 +196,17 @@ const WorkFlowAttachments = ({
     }
   };
 
-  const HandleAttachmentDeleteModal = item => {
+  const HandleAttachmentDeleteModal = async item => {
     if (!canDeleteWorkflowAttachments) return;
-    setDeleteModal(true);
-    setAttachmentItem(item);
+    await gateStepAction({
+      specificStep,
+      sono,
+      assignmentId,
+      onProceed: () => {
+        setDeleteModal(true);
+        setAttachmentItem(item);
+      },
+    });
   };
 
   const AttachmentCloseModal = () => setDeleteModal(false);

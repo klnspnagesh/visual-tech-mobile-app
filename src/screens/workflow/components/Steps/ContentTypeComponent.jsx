@@ -104,6 +104,7 @@ const ContentTypeComponent = ({ item, sono, route, navigation, assignmentId }) =
                 navigation={navigation}
                 route={route}
                 sono={sono}
+                assignmentId={assignmentId}
                 completeStepLevel={completeStepLevel}
                 item={item}
             />
