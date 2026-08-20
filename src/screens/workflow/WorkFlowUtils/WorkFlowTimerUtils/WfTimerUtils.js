@@ -9,7 +9,13 @@ import useWorkflowDataStore from "../../WorkflowStore/stores/WorkflowDataStore";
 export const handleTimerClickEvent = async ({workflowId, sono, assignmentId}) => {
 
   const {workflowsById, updateWorkflow} = useWorkflowDataStore.getState();
-  const isWfStarted = workflowsById[workflowId]?.is_started_workflow;
+  const targetWorkflow = workflowsById[workflowId];
+
+  if (targetWorkflow?.is_child_workflow) {
+    return; // Nested/automation child workflows don't run their own timer or status-change call
+  }
+
+  const isWfStarted = targetWorkflow?.is_started_workflow;
 
   if (isWfStarted) {
     return; // Timer already started for this workflow, do nothing on click

@@ -142,7 +142,8 @@ const EquipMemoryHeaderAction = ({
         canUseWorkflowTimer &&
         subscribedPackages?.hasVisualTechLabor &&
         assignmentStatus !== 'SUSPENDED' &&
-        section?.workflow_complete !== 1;
+        section?.workflow_complete !== 1 &&
+        !section?.is_child_workflow;
 
     return (
         <View
