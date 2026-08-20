@@ -47,6 +47,7 @@ const PartsCatalogCard = ({
   section,
   sectionId,
   readOnly,
+  isWoCompleted,
 }) => {
  
   const [stockModal, setStockModal] = useState({ visible: false, message: '', onProceed: null });
@@ -225,6 +226,7 @@ const PartsCatalogCard = ({
                   item={product}
                   value={value}
                   disable={isCostMethod}
+                  isWoCompleted={isWoCompleted}
                   editingPartNumber={editingPartNumber}
                   setEditingPartNumber={setEditingPartNumber}
                 />
@@ -264,6 +266,7 @@ const PartsCatalogCard = ({
                 onChangeText={(cost) => onEditCost(cost, item, section)}
                 costMethod={section?.cost_method}
                 costErrorMsg={partSerialChecksApiData?.[serialKey]?.[item?.serialNo]?.errorMsg}
+                isWoCompleted={isWoCompleted}
               />
             );
           })}

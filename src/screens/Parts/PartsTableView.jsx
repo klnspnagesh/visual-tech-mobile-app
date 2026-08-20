@@ -27,8 +27,8 @@ const CART_COL_WIDTH = isTablet() ? 170 : scale(130);
 const HEADER_HEIGHT = 40;
 const ROW_HEIGHT = isTablet() ? 50 : 60;
 
-const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey }) => {
-  const canEditCart = getRolePermission('parts.cart.edit');
+const SerialCheckboxRow = memo(({ serialItem, itemH, isChecked, isLast, onSerialCheck, item, serialDataKey, isWoCompleted }) => {
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
   return (
     <View
       style={[
@@ -77,8 +77,9 @@ const PartsTableView = ({
   onEditCost,
   loadMore,
   loadingMore,
+  isWoCompleted,
 }) => {
-  const canEditCart = getRolePermission('parts.cart.edit');
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
   const canViewPartsDetails = getRolePermission('parts.details.view');
   const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
@@ -386,6 +387,7 @@ const PartsTableView = ({
                         floatingStyle={styles.counterFloating}
                         vertical
                         disable
+                        isWoCompleted={isWoCompleted}
                       />
                     </View>
                     {isExpanded && item.data.map((serialItem, si) => {
@@ -405,6 +407,7 @@ const PartsTableView = ({
                           onSerialCheck={onSerialCheck}
                           item={item}
                           serialDataKey={serialDataKey}
+                          isWoCompleted={isWoCompleted}
                         />
                       );
                     })}
@@ -440,6 +443,7 @@ const PartsTableView = ({
                     costMethod={item.cost_method}
                     description={item.description}
                     disable={partsCostMethod.includes(item?.cost_method)}
+                    isWoCompleted={isWoCompleted}
                   />
                 </View>
               );

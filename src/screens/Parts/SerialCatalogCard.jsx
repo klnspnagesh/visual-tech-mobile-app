@@ -16,10 +16,11 @@ export default function SerialCatalogCard({
   onChangeText,
   defaultEditCost,
   costMethod,
-  costErrorMsg
+  costErrorMsg,
+  isWoCompleted,
 }) {
   const isChecked = checked || (costMethod === "7" && !!editCost);
-  const canEditCart = getRolePermission('parts.cart.edit');
+  const canEditCart = getRolePermission('parts.cart.edit') && !isWoCompleted;
 
   return (
     <View style={[!isLastItem && styles.bottomBorder]}>
