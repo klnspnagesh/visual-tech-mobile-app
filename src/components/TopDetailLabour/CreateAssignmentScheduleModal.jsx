@@ -29,12 +29,14 @@ const CreateAssignmentScheduleModal = ({
   visible,
   onClose,
   onSave,
+  onBeforeSave,
   status,
   technician,
   technicianCode,
   scheduleType,
   scheduleTypeCode = 'WO',
   workOrder,
+  interface_number,
 }) => {
   const { fontSize, iconSize } = useFontSize();
   const iconSizeValue = increaseIconSize(22, iconSize);
@@ -83,7 +85,7 @@ const CreateAssignmentScheduleModal = ({
       assignment_id: 0,
       technician_code: String(technicianCode ?? ''),
       reference_type: notesTagsTypes.work_order,
-      reference_id: String(workOrderNo ?? ''),
+      reference_id: String(interface_number ?? ''),
       scheduled: moment(date).format('YYYY-MM-DD'),
       schedule_type_code: scheduleTypeCode,
       ettc: Number(ettc) || 0,
@@ -91,6 +93,14 @@ const CreateAssignmentScheduleModal = ({
       status: String(status ?? '').toUpperCase(),
     };
     try {
+      if (onBeforeSave) {
+        const closedPrevious = await onBeforeSave();
+        if (!closedPrevious) {
+          setSaveError('Failed to close current assignment. Please try again.');
+          setSaving(false);
+          return;
+        }
+      }
       const response = await createAssignmentSchedule(payload);
       await onSave?.(response, payload);
     } catch (error) {
