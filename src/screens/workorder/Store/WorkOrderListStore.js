@@ -490,8 +490,16 @@ export const useWorkOrderListStore = create(
      */
     upsertAttachment: (attachment) => {
       if (attachment?.id == null) return;
+      console.log('[Store] upsertAttachment called with:', {
+        id: attachment.id,
+        work_order_id: attachment.work_order_id,
+        reference_id: attachment.reference_id,
+        reference_type: attachment.reference_type,
+        filename: attachment.filename || attachment.file_name,
+      });
       set((state) => {
         state.attachmentsById[attachment.id] = attachment;
+        console.log('[Store] After upsert, total attachments in store:', Object.keys(state.attachmentsById).length);
       });
     },
 
@@ -509,12 +517,18 @@ export const useWorkOrderListStore = create(
      * Get attachments for a specific work order
      */
     getAttachmentsForWorkOrder: (workOrderId) => {
-      return Object.values(useWorkOrderListStore.getState().attachmentsById).filter(att =>
+      const allAttachments = Object.values(useWorkOrderListStore.getState().attachmentsById);
+      const filtered = allAttachments.filter(att =>
         att && (
           (att.reference_type === 100 && Number(att.reference_id) === Number(workOrderId)) ||
           (att.work_order_id && Number(att.work_order_id) === Number(workOrderId))
         )
       );
+      console.log('[Store] getAttachmentsForWorkOrder:', workOrderId, '— total in store:', allAttachments.length, '— matching:', filtered.length);
+      if (filtered.length > 0) {
+        console.log('[Store] Matching IDs:', filtered.map(a => a.id).join(', '));
+      }
+      return filtered;
     },
 
     /**

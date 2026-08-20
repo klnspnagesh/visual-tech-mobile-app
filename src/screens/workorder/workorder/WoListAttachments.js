@@ -72,56 +72,15 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       return;
     }
 
-    // Get attachments from both sources and merge
-    const localAttachments = await getAttachementsFromLocalDB(workOrderId);
-    const localAttachmentsById = localAttachments?.reduce((map, att) => {
-      map[att.id] = att;
-      return map;
-    }, {}) || {};
-
-    // PRIORITY 1: Online + Store has attachments → use store as base
-    const storeAttachments = isConnected ? useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) : [];
-
-    if (isConnected && storeAttachments.length > 0) {
-      // Merge: Use store data as base, overlay DB data (local paths + SAS URLs)
-      const mapped = storeAttachments.map(att => {
-        const dbVersion = localAttachmentsById[att.id];
-        return {
-          attachment_name: att.filename || att.file_name,
-          attachment_type: att.file_type,
-          company_id: att.sponsor_id,
-          customer_id: att.customer_id,
-          equipment_id: att.equipment_id,
-          file_type: att.file_type,
-          id: att.id,
-          reference_type: att.reference_type,
-          reference_id: att.reference_id,
-          technician_id: att.technician_id,
-          file_path: att.thumbnail_url || att.path_url,
-          path_url: att.path_url, // Full image URL (SAS token fetched in showPdfFun)
-          thumbnail_url: att.thumbnail_url,
-          workorder_id: att.work_order_id,
-          workorder_step_id: att.workorder_step_id,
-          workorder_workflow_id: att.workorder_workflow_id,
-          created_date: att.created_date,
-          // Overlay DB data (has local paths and SAS URLs from sync)
-          original_file_path: dbVersion?.original_file_path,
-          original_path_url: dbVersion?.original_path_url,
-        };
-      });
-      setwolistImages({ success: true, data: mapped, reason: '' });
-      HandleAttachCount(mapped.length);
+    // PRIORITY 1: Use STORE first (SocketChanges updates it immediately with all attachments — work order + step)
+    const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) || [];
+    if (storeAttachments.length > 0) {
+      setwolistImages({ success: true, data: storeAttachments, reason: '' });
+      HandleAttachCount(storeAttachments.length);
       return;
     }
 
-    // Fallback: Use DB if no store attachments
-    if (localAttachments && localAttachments.length > 0) {
-      setwolistImages({ success: true, data: localAttachments, reason: '' });
-      HandleAttachCount(localAttachments.length);
-      return;
-    }
-
-    // PRIORITY 3: Check if we have attachments from props
+    // PRIORITY 2: Check if we have attachments from props
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
@@ -129,7 +88,15 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       return;
     }
 
-    // PRIORITY 4: Online mode — fetch from API
+    // PRIORITY 3: Fallback to DB (first load or offline — still gets both work order + step via attachment_link query)
+    let localAttachments = await getAttachementsFromLocalDB(workOrderId);
+    if (localAttachments && localAttachments.length > 0) {
+      setwolistImages({ success: true, data: localAttachments, reason: '' });
+      HandleAttachCount(localAttachments.length);
+      return;
+    }
+
+    // PRIORITY 4: Online mode — fetch from API (for first-time load or missing from DB)
     if (isConnected && !hadAttachmentsFromParams.current) {
       InteractionManager.runAfterInteractions(() => {
         fetchImagesapi(workOrderId);
@@ -204,7 +171,7 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
     db.transaction(tx => {
       tx.executeSql(
         getAttachmentByWoId,
-        [work_order_id, notesTagsTypes?.work_order],
+        [work_order_id, notesTagsTypes?.work_order, work_order_id, notesTagsTypes?.work_order],
         async (_, results) => {
           try {
             const rows = [];

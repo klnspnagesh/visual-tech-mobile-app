@@ -78,8 +78,8 @@ export const getAttachmentByWoId = `
     a.thumbnail_url,
     a.file_name,
     a.file_type,
-    MAX(al.reference_type) AS reference_type,
-    MAX(al.reference_id) AS reference_id,
+    COALESCE(MAX(al.reference_type), a.reference_type) AS reference_type,
+    COALESCE(MAX(al.reference_id), a.reference_id) AS reference_id,
     a.created_date,
     a.work_order_id,
     MAX(al.is_primary) AS is_primary
@@ -90,10 +90,12 @@ export const getAttachmentByWoId = `
       CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
       OR a.id = al.attachment_id
     )
-  WHERE al.reference_id = ?
-   AND al.reference_type = ?
+  WHERE (
+    (al.reference_id = ? AND al.reference_type = ?)
+    OR (a.reference_id = ? AND a.reference_type = ?)
+  )
   GROUP BY a.id
-  ORDER BY al.attachment_link_id ASC
+  ORDER BY a.created_date ASC, a.id ASC
 `;
 
 const countstar = 'count(*)';
@@ -631,7 +633,7 @@ export const getAttachmentsByReferenceIdAndType = async (referenceId, referenceT
 
         tx.executeSql(
           getAttachmentByWoId,
-          [MathTruncStringHandler(referenceId), referenceType],
+          [MathTruncStringHandler(referenceId), referenceType, MathTruncStringHandler(referenceId), referenceType],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -686,9 +688,18 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
       db.transaction(tx => {
         let attachmentArray = [];
 
+        // Query attachments through attachment_link (the source of truth for references)
+        // This will get both work order attachments AND step attachments linked to this work order
+        const query = `
+          SELECT DISTINCT a.* FROM attachment a
+          JOIN attachment_link al ON a.id = al.attachment_id
+          WHERE al.reference_id = ? AND al.reference_type = ?
+          ORDER BY a.created_date ASC, a.id ASC
+        `;
+
         tx.executeSql(
-          getAttachmentByWoId,
-          [MathTruncStringHandler(work_order_id),notesTagsTypes.work_order],
+          query,
+          [MathTruncStringHandler(work_order_id), notesTagsTypes.work_order],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -711,6 +722,74 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
                     original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
                     // Expose the raw DB value so VideoComponent can prefer a local
                     // cached copy (file:// or /path) over the remote SAS URL.
+                    original_path_url: attachment.original_path_url,
+                    thumbnail_url: attachment.thumbnail_url,
+                    attachment_name: attachment.file_name,
+                    file_type: file_type,
+                    attachment_id: id,
+                    reference_type: attachment.reference_type,
+                    reference_id: attachment.reference_id,
+                    created_date: attachment.created_date,
+                    thumbnail: attachment.thumbnail_url || attachment.original_path_url || path_url,
+                    work_order_id: attachment.work_order_id,
+                    ...(isLocalPath && { local_file_path: `${path_url}?v=${Date.now()}` }),
+                  });
+                }
+              }
+            }
+
+            resolve(attachmentArray);
+          },
+          error => {
+            reject(error);
+          },
+        );
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
+// Get all step attachments for a work order (queries DB directly)
+export const getStepAttachmentsForWorkOrder = async (work_order_id) => {
+  const isConnected = await NetInfo.fetch().then(state => state.isConnected);
+  return new Promise((resolve, reject) => {
+    try {
+      db.transaction(tx => {
+        let attachmentArray = [];
+
+        // Query step attachments (reference_type = 102) linked to this work order
+        const query = `
+          SELECT DISTINCT a.* FROM attachment a
+          JOIN attachment_link al ON a.id = al.attachment_id
+          WHERE al.reference_type = ? AND a.work_order_id = ?
+          ORDER BY a.created_date ASC, a.id ASC
+        `;
+
+        tx.executeSql(
+          query,
+          [notesTagsTypes.work_order_step, MathTruncStringHandler(work_order_id)],
+          async (txsel, results) => {
+            if (results.rows.length > 0) {
+              for (let i = 0; i < results.rows.length; i++) {
+                const attachment = results.rows.item(i);
+                const { file_type, path_url, id } = attachment;
+                const isVideoFile = isVideo(attachment.file_type);
+                const isLocalPath = path_url && !path_url.startsWith('http');
+
+                let sasUrl = null;
+                if (isVideoFile) {
+                  sasUrl = (!isConnected || hasSasToken(attachment.original_path_url))
+                    ? attachment.original_path_url
+                    : await getAttachmentSasUrlByPathUrl(path_url, id);
+                  if(!sasUrl) continue;
+                }
+
+                if (path_url !== null) {
+                  attachmentArray.push({
+                    file_path: path_url,
+                    original_file_path: isVideoFile ? sasUrl : attachment.original_path_url,
                     original_path_url: attachment.original_path_url,
                     thumbnail_url: attachment.thumbnail_url,
                     attachment_name: attachment.file_name,
@@ -770,72 +849,88 @@ export const insertAttachment = async (
     }
   }
 
-  try {
-    const selectQuery =
-      'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
-    const selectValues = [
-      attachmentData.work_order_id,
-      attachmentData.filename || attachmentData.file_name,
-      attachmentData.reference_id,
-    ];
+  return new Promise((resolve, reject) => {
+    try {
+      const selectQuery =
+        'SELECT COUNT(*) AS count FROM attachment WHERE work_order_id = ? AND file_name = ? AND reference_id = ? ;';
+      const selectValues = [
+        attachmentData.work_order_id,
+        attachmentData.filename || attachmentData.file_name,
+        attachmentData.reference_id,
+      ];
 
-    db.transaction(
-      tx => {
-        tx.executeSql(
-          selectQuery,
-          selectValues,
-          (tx, results) => {
-            if (results.rows.length > 0) {
-              const count = results.rows.item(0).count;
+      db.transaction(
+        tx => {
+          tx.executeSql(
+            selectQuery,
+            selectValues,
+            (tx, results) => {
+              if (results.rows.length > 0) {
+                const count = results.rows.item(0).count;
 
-              if (count > 0) {
-                return;
+                if (count > 0) {
+                  resolve(true);
+                  return;
+                }
               }
-            }
 
-            const insertQuery = `
-              INSERT INTO attachment (
-                id,
+              const insertQuery = `
+                INSERT INTO attachment (
+                  id,
+                  path_url,
+                  original_path_url,
+                  thumbnail_url,
+                  file_name,
+                  file_type,
+                  work_order_id,
+                  reference_id,
+                  reference_type,
+                  created_date
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+              `;
+
+              const values = [
+                attachmentData?.id || attachmentData?.attachment_id,
                 path_url,
                 original_path_url,
                 thumbnail_url,
-                type,
-                file_name,
-                file_type,
-                work_order_id,
-                reference_id,
-                reference_type,
-                created_date
-              ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            `;
+                attachmentData?.filename || attachmentData?.file_name,
+                attachmentData?.file_type,
+                attachmentData?.work_order_id,
+                attachmentData?.reference_id,
+                attachmentData?.reference_type,
+                attachmentData?.created_date,
+              ];
 
-            const values = [
-              attachmentData?.id || attachmentData?.attachment_id,
-              path_url,
-              original_path_url,
-              thumbnail_url,
-              attachmentData?.file_type,
-              attachmentData?.filename || attachmentData?.file_name,
-              attachmentData?.file_type,
-              attachmentData?.work_order_id,
-              attachmentData?.reference_id,
-              attachmentData?.reference_type,
-              attachmentData?.created_date,
-            ];
-
-            tx.executeSql(
-              insertQuery,
-              values,
-              () => {},
-              error => {},
-            );
-          },
-          error => {},
-        );
-      },
-      txError => {},
-    );
-  } catch (error) {}
+              tx.executeSql(
+                insertQuery,
+                values,
+                () => {
+                  console.log('[DB] insertAttachment: Successfully inserted attachment', attachmentData?.id || attachmentData?.attachment_id);
+                  resolve(true);
+                },
+                error => {
+                  console.error('[DB] insertAttachment error:', error);
+                  reject(error);
+                },
+              );
+            },
+            error => {
+              console.error('[DB] insertAttachment select error:', error);
+              reject(error);
+            },
+          );
+        },
+        txError => {
+          console.error('[DB] insertAttachment transaction error:', txError);
+          reject(txError);
+        },
+      );
+    } catch (error) {
+      console.error('[DB] insertAttachment try-catch error:', error);
+      reject(error);
+    }
+  });
 };
 
 export const updateAttachmentPaths = async (fileName, attachmentId, pathUrl, originalPathUrl) => {
@@ -1042,14 +1137,18 @@ export const getAttachmentId = (
     db.transaction(tx => {
       tx.executeSql(
         `SELECT * FROM attachment
-          WHERE reference_type = ? 
+          WHERE reference_type = ?
           AND reference_id = ?
           AND file_name = ?`,
         [reference_type, reference_id, attachment_name],
         async (innertx, results) => {
-          resolve(results.rows.item(0));
+          console.log('[getAttachmentId] Query result:', { reference_type, reference_id, attachment_name, found: results?.rows?.length });
+          resolve(results?.rows?.item(0));
         },
-        error => ({}),
+        error => {
+          console.error('[getAttachmentId] Query error:', { reference_type, reference_id, attachment_name, error });
+          resolve(null); // Resolve with null instead of hanging
+        },
       );
     });
   });
@@ -1230,7 +1329,32 @@ export const getAttachmentReferenceTypeById = async (attachmentId, referenceType
            'SELECT is_primary FROM attachment_link WHERE attachment_id = ? AND reference_type = ? AND reference_id = ?',
            [MathTruncStringHandler(attachmentId), referenceType, referenceId],
            (_, {rows}) => {
-            resolve(rows?.item(0)?.is_primary);
+            const isPrimary = rows?.item(0)?.is_primary;
+            // If attachment_link doesn't exist yet (newly synced), check if the attachment itself matches the reference
+            if (isPrimary === undefined && referenceType !== undefined && referenceId !== undefined) {
+              tx.executeSql(
+                'SELECT id, reference_type, reference_id FROM attachment WHERE id = ?',
+                [MathTruncStringHandler(attachmentId)],
+                (_, detailRows) => {
+                  const dbAttach = detailRows?.item(0);
+                  console.log('[getAttachmentReferenceTypeById] Checking attachment:', {
+                    passedRefType: referenceType,
+                    passedRefId: referenceId,
+                    dbRefType: dbAttach?.reference_type,
+                    dbRefId: dbAttach?.reference_id,
+                    matches: dbAttach?.reference_type === referenceType && dbAttach?.reference_id === referenceId,
+                  });
+                  const matches = dbAttach?.reference_type === referenceType && dbAttach?.reference_id === referenceId;
+                  resolve(matches ? true : false); // If attachment matches reference, allow delete
+                },
+                (_, error) => {
+                  console.error('[getAttachmentReferenceTypeById] fallback query error:', error);
+                  resolve(false);
+                },
+              );
+            } else {
+              resolve(isPrimary);
+            }
            },
            (_, error) => {
              reject(error);

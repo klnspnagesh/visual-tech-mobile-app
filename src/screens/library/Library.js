@@ -113,10 +113,18 @@ const Library = ({ route, navigation }) => {
     setLoading(true);
     const woId = route?.params?.sono;
     try {
-      console.log('[Library] Fetching attachments from local DB for WO:', woId);
-      const attachmentList = await getWorkOrderAttachments(woId);
-      console.log('[Library] Found', attachmentList.length, 'attachments from DB');
-      setWorkorderAttachments(attachmentList);
+      // PRIORITY 1: Check store first (has real-time sync updates — both work order + step attachments)
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+      if (storeAttachments.length > 0) {
+        setWorkorderAttachments(storeAttachments);
+        hasLoadedRef.current = true;
+        setLoading(false);
+        return;
+      }
+
+      // PRIORITY 2: Fallback to DB (first load or offline)
+      const workOrderAttachments = await getWorkOrderAttachments(woId);
+      setWorkorderAttachments(workOrderAttachments);
       hasLoadedRef.current = true;
     } catch (err) {
       console.error('[Library] Error fetching attachments:', err);
@@ -129,23 +137,19 @@ const Library = ({ route, navigation }) => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
 
-  // Re-sync from DB whenever a websocket attachment event updates the shared
-  // Zustand store (SocketChanges.js keeps it live) — avoids depending on the
-  // separate TopSocketSyncHandler/handleWorkOrderOperation event chain, which
-  // only pushes into this screen's own list via a fragile filename-based DB lookup.
+  // Re-sync when WebSocket attachment event updates the shared Zustand store
+  // Use store as primary source (real-time), fallback to DB if needed
   const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   useEffect(() => {
     if (!hasLoadedRef.current) return; // skip the pre-initial-load snapshot
-    (async () => {
-      const woId = route?.params?.sono;
-      if (!woId) return;
-      try {
-        const attachmentList = await getWorkOrderAttachments(woId);
-        setWorkorderAttachments(attachmentList);
-      } catch (err) {
-        console.error('[Library] Error re-syncing attachments:', err);
-      }
-    })();
+    const woId = route?.params?.sono;
+    if (!woId) return;
+
+    // Store has real-time updates — use it directly
+    const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+    if (storeAttachments.length > 0) {
+      setWorkorderAttachments(storeAttachments);
+    }
   }, [attachmentsById, route?.params?.sono]);
 
   useEffect(() => {

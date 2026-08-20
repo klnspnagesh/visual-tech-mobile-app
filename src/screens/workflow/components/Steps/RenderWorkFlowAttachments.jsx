@@ -4,6 +4,7 @@ import { WorkFlowStyles } from '../../WorkFlowStyles';
 import WorkFlowAttachments from '../../WorkFlowAttachments';
 import { checkStepRules } from '../../CheckStepRules';
 import { ContentTypes, notesTagsTypes } from '../../../../utils/constants';
+import { getAttachmentsByReferenceIdAndType } from '../../../../sqlDatabase/LocalDbComponents/DbAttachments';
 import { emailValidation, mobileNumberValidation } from '../../../../utils/MobileEmailValidations';
 import { updateStepComplete } from '../../../../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import {
@@ -80,11 +81,48 @@ const RenderWorkFlowAttachments = ({route,
   // ─────────────────────────────────────────────────────────────────────────
  const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
-    const { stepsById, updateStep } = useWorkflowDataStore.getState();
-    if (!stepsById[item.workorder_step_id]?.attachment_list) {
-      const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
-      updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
-    }
+    const initializeAttachments = async () => {
+      const { stepsById, updateStep } = useWorkflowDataStore.getState();
+      const storeAttachments = stepsById[item.workorder_step_id]?.attachment_list;
+
+      // Fetch fresh attachments from DB (includes synced attachments)
+      try {
+        const dbAttachments = await getAttachmentsByReferenceIdAndType(
+          item.workorder_step_id,
+          notesTagsTypes.work_order_step
+        );
+        console.log('[RenderWorkFlowAttachments] DB query returned:', dbAttachments?.length || 0, 'attachments');
+
+        if (dbAttachments && dbAttachments.length > 0) {
+          const filteredDb = filterOutSignatures(dbAttachments);
+
+          // If store has attachments too, merge them (store might have newer ones)
+          if (storeAttachments && storeAttachments.length > 0) {
+            const dbIds = new Set(filteredDb.map(a => a.id));
+            const toAdd = storeAttachments.filter(a => !dbIds.has(a.id));
+            const merged = [...filteredDb, ...toAdd];
+            updateStep(item.workorder_step_id, { attachment_list: merged });
+            console.log('[RenderWorkFlowAttachments] Merged DB + store. Final count:', merged.length);
+          } else {
+            // Only DB attachments
+            updateStep(item.workorder_step_id, { attachment_list: filteredDb });
+            console.log('[RenderWorkFlowAttachments] Using DB attachments. Count:', filteredDb.length);
+          }
+          return;
+        }
+      } catch (err) {
+        console.error('[RenderWorkFlowAttachments] DB query failed:', err);
+      }
+
+      // Fallback: if DB is empty or failed, use store or props
+      if (!storeAttachments) {
+        const filteredAttachments = filterOutSignatures(item?.attachment_list ?? []);
+        updateStep(item.workorder_step_id, { attachment_list: filteredAttachments });
+        console.log('[RenderWorkFlowAttachments] Using props. Count:', filteredAttachments.length);
+      }
+    };
+
+    initializeAttachments();
   }, []);
 
   // ── Stable handlers using refs — never recreated ──────────────────────────

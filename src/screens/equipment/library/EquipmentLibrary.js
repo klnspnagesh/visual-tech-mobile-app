@@ -178,7 +178,10 @@ const EquipmentLibrary = ({ route, navigation }) => {
 
   const getWoEquipmentAttachments = React.useCallback(async () => {
     setLoading(true);
+    const equipmentId = MathTruncHandler(route.params.equipmentId);
+
     db.transaction(tx => {
+      // Query by attachment's own reference_type (since attachment_link might not exist for equipment)
       tx.executeSql(
         `
   SELECT
@@ -189,26 +192,22 @@ const EquipmentLibrary = ({ route, navigation }) => {
     a.file_name,
     a.file_type,
     a.created_date,
-    MAX(al.reference_id) AS reference_id,
-    MAX(al.reference_type) AS reference_type,
-    MAX(al.is_primary) AS is_primary
-  FROM attachment_link al
-  INNER JOIN attachment a
-    ON (
-      CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR
-      CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT)
-      OR a.id = al.attachment_id
-    )
-  WHERE
-    al.reference_id = ?
+    a.reference_id,
+    a.reference_type,
+    COALESCE(MAX(al.is_primary), '0') AS is_primary
+  FROM attachment a
+  LEFT JOIN attachment_link al
+    ON (CAST(a.id AS INTEGER) = CAST(al.attachment_id AS INTEGER) OR CAST(a.id AS TEXT) = CAST(al.attachment_id AS TEXT) OR a.id = al.attachment_id)
+    AND al.reference_id = ?
     AND al.reference_type = ?
+  WHERE
+    a.reference_id = ?
+    AND a.reference_type = ?
     AND a.file_type NOT LIKE 'signature%'
   GROUP BY a.id
+  ORDER BY a.created_date ASC
   `,
-        [
-          MathTruncHandler(route.params.equipmentId),
-          notesTagsTypes.equipment,
-        ],
+        [equipmentId, notesTagsTypes.equipment, equipmentId, notesTagsTypes.equipment],
         async (_, results) => {
           try {
             if (results.rows.length > 0) {

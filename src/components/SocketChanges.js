@@ -1,6 +1,6 @@
 ﻿import {getUserFromStorageAsync} from '../services/LocalStorage';
 import insertOrReplaceBulkObjects from '../sqlDatabase/DownloadWoData';
-import {insertAttachment, updateSignatureAttachment} from '../sqlDatabase/LocalDbComponents/DbAttachments';
+import {insertAttachment, updateSignatureAttachment, insertAttachmentLink} from '../sqlDatabase/LocalDbComponents/DbAttachments';
 import socketInsertBulkObjects from '../sqlDatabase/SocketDBComponents/SocketDownloadDb';
 import db from '../sqlDatabase/SqliteMainDb';
 import NetInfo from '@react-native-community/netinfo';
@@ -9,6 +9,7 @@ import Strings from '../utils/Strings';
 import { getAttachCountBasedOnReferenceId } from '../sqlDatabase/LocalDbComponents/DbWorkFlows';
 import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
+import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { queueAttachmentsForDownload } from '../services/AttachmentServices';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 
@@ -21,15 +22,41 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   if (Array.isArray(data) && data[0].tableName !== 'attachment') {
     if(data[0].tableName === 'attachment_link'){
       const linkObjects = data?.[0]?.objects ?? [];
-      console.log(
-        '[SocketChanges] attachment_link array — count:',
-        linkObjects.length,
-        'entries:',
-        linkObjects.map(o => ({ reference_type: o?.reference_type, reference_id: o?.reference_id, attachment_id: o?.attachment_id })),
-      );
-      const device_id = useLoginDetailsStore.getState()?.[Strings.DEVICE_ID];
-      if(Number(device_id) === data?.[0]?.objects?.[0]?.created_by) {
-        return;
+      if(linkObjects.length > 0) {
+        // Manually insert attachment_link records (socketInsertBulkObjects doesn't handle UPDATE properly)
+        for (const link of linkObjects) {
+          try {
+            await new Promise((resolve, reject) => {
+              db.transaction(tx => {
+                tx.executeSql(
+                  `INSERT OR REPLACE INTO attachment_link
+                   (attachment_link_id, attachment_id, reference_id, reference_type, is_primary, created_date, created_by, sponsor_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                  [
+                    link.attachment_link_id,
+                    link.attachment_id,
+                    link.reference_id,
+                    link.reference_type,
+                    link.primary || link.is_primary || '0',
+                    link.created_date,
+                    link.created_by,
+                    link.sponsor_id,
+                  ],
+                  () => {
+                      resolve(true);
+                  },
+                  (_, error) => {
+                    reject(error);
+                  }
+                );
+              });
+            });
+          } catch (err) {
+            // Error inserting attachment_link
+          }
+        }
+        await saveFlagForSocketRender({ flag: true, data });
+        return true;
       }
     }
     const socketData = await socketInsertBulkObjects(
@@ -39,12 +66,8 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
     return socketData;
   } else {
     let attachments = data[0]?.objects ? data[0]?.objects : [];
+
     for (let rawAttachment of attachments) {
-      // Backend now sends every attachment (image, doc, video, signature) as a signed-URL
-      // object — thumbnail_url and attachmentsas — same shape as the login sync response.
-      // No more inline base64 (thumbnail_content/content).
-      // NOTE: this payload uses attachment_id/filename, not id/file_name like the login
-      // sync response — normalize once so every downstream consumer sees a consistent shape.
       const attachment = {
         ...rawAttachment,
         id: rawAttachment.id ?? rawAttachment.attachment_id,
@@ -68,19 +91,27 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
       }else{
         // Show instantly with the signed remote URLs, then cache locally in the background
         // (queueAttachmentsForDownload skips the original download for videos — same as login sync).
-        await insertAttachment(
-          attachment,
-          attachment?.path_url,
-          originalUrl,
-          thumbnailUrl,
-        );
-        // Keep the Zustand attachments store (read by screens like WoListAttachments)
-        // in sync with the DB — it isn't auto-updated by SQLite writes.
-        useWorkOrderListStore.getState().upsertAttachment({
+        try {
+          await insertAttachment(
+            attachment,
+            attachment?.path_url,
+            originalUrl,
+            thumbnailUrl,
+          );
+        } catch (err) {
+          // DB insert failed
+        }
+
+        const storeUpdateData = {
           ...attachment,
           original_path_url: originalUrl,
           thumbnail_url: thumbnailUrl,
-        });
+        };
+        // Only add work-order-related attachments to the work order store
+        // Equipment/customer attachments should NOT be in the work order store
+        if (attachment?.reference_type === notesTagsTypes.work_order || attachment?.reference_type === notesTagsTypes.work_order_step) {
+          useWorkOrderListStore.getState().upsertAttachment(storeUpdateData);
+        }
         queueAttachmentsForDownload([
           { ...attachment, original_path_url: originalUrl, thumbnail_url: thumbnailUrl },
         ]).catch(() => {});
@@ -88,6 +119,37 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         if (attachment?.reference_type === notesTagsTypes.work_order_step || attachment?.reference_type === notesTagsTypes.work_order) {
           const getWoStatsBasedOnId = useWorkOrderListStore.getState().getWoStatsBasedOnId;
           getWoStatsBasedOnId(attachment?.work_order_id, { attachment: true });
+
+          // For step attachments, update the workflow store
+          if (attachment?.reference_type === notesTagsTypes.work_order_step && attachment?.reference_id) {
+            const { stepsById, updateStep } = useWorkflowDataStore.getState();
+            const step = stepsById[attachment.reference_id];
+
+            // If step is loaded, add attachment to its store list (for instant display)
+            if (step) {
+              const currentAttachments = step.attachment_list || [];
+              const attachmentExists = currentAttachments.some(att => att.id === attachment.id);
+              if (!attachmentExists) {
+                const attachmentForStep = {
+                  id: attachment.id,
+                  attachment_id: attachment.id,
+                  file_name: attachment.file_name,
+                  filename: attachment.file_name,
+                  attachment_name: attachment.file_name,
+                  file_type: attachment.file_type,
+                  reference_type: attachment.reference_type,
+                  reference_id: attachment.reference_id,
+                  path_url: attachment.path_url,
+                  thumbnail_url: attachment.thumbnail_url,
+                  original_path_url: originalUrl,
+                  created_date: attachment.created_date,
+                };
+                updateStep(attachment.reference_id, { attachment_list: [...currentAttachments, attachmentForStep] });
+              }
+            } else {
+              // Step not loaded — RenderWorkFlowAttachments will fetch from DB when step renders
+            }
+          }
         }
     }
     }
@@ -140,8 +202,11 @@ export const SocketDataDeleteFunction = async (
         async (_, result) => {
           if (result.rowsAffected > 0) {
             if (tableName === 'attachment' && obj?.id != null) {
-              // Zustand attachmentsById isn't touched by the raw SQLite delete — remove it explicitly
-              useWorkOrderListStore.getState().removeAttachmentById(obj.id);
+              // Only remove from work order store if it's a work-order-related attachment
+              // Equipment/customer attachments aren't in the work order store anyway
+              if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
+                useWorkOrderListStore.getState().removeAttachmentById(obj.id);
+              }
             }
             await saveFlagForSocketRender({flag: true, data});
           }

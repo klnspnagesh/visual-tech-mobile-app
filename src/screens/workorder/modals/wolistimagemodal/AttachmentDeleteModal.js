@@ -74,15 +74,34 @@ const AttachmentDeleteModal = ({
       const referenceId = reference_id;
       const attachName = attachment_name ?? file_name ?? filename;
 
-      const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
+      console.log('[AttachmentDelete] Starting delete:', {
+        attachId,
+        referenceType,
+        referenceId,
+        attachName,
+        FromLibrary,
+        work_order_id,
+      });
+
+      // For Library (work order attachments), skip isPrimary check — Library is the original location
+      if(FromLibrary && referenceType === notesTagsTypes.work_order){
+        console.log('[AttachmentDelete] Work order attachment from Library - allowing delete');
+      } else {
+        const isPrimary = await getAttachmentReferenceTypeById(attachId, referenceType, referenceId);
+        console.log('[AttachmentDelete] isPrimary result:', isPrimary);
+
+        if(FromLibrary){
+          if (!isPrimary) {
+              console.log('[AttachmentDelete] isPrimary is false, showing message modal');
+              showingMessage = true;
+              setMessageModalVisible(true);
+              // Alert.alert("This file can only be deleted from its original location.");
+              return;
+            }
+        }
+      }
 
 if(FromLibrary){
-    if (!isPrimary) {
-        showingMessage = true;
-        setMessageModalVisible(true);
-        // Alert.alert("This file can only be deleted from its original location.");
-        return;
-      }
       // -------- VIDEO ATTACHMENT --------
       if (isVideo(file_type)) {
         const vidResp = await deleteVideoAttachmentById(attachId);
@@ -103,12 +122,32 @@ if(FromLibrary){
       }
       // -------- NORMAL ATTACHMENT --------
       else {
-        const response = await getAttachmentId(
-          referenceType,
-          referenceId,
-          attachName
-        );
-        const attachmentDbId = MathTruncStringHandler(response?.id);
+        // For work order attachments, use the attachId directly since we already have it
+        let attachmentDbId = attachId;
+        if (!attachId) {
+          console.log('[AttachmentDelete] No attachId provided, falling back to query');
+          let response = await getAttachmentId(
+            referenceType,
+            referenceId,
+            attachName
+          );
+
+          // Fallback for work order attachments: if not found with current referenceId, try with work_order_id
+          if (!response && referenceType === notesTagsTypes.work_order && work_order_id) {
+            console.log('[AttachmentDelete] getAttachmentId failed with referenceId, trying with work_order_id:', work_order_id);
+            response = await getAttachmentId(
+              referenceType,
+              work_order_id,
+              attachName
+            );
+          }
+
+          attachmentDbId = MathTruncStringHandler(response?.id);
+          console.log('[AttachmentDelete] getAttachmentId result:', { attachmentDbId, response });
+        } else {
+          attachmentDbId = MathTruncStringHandler(attachId);
+          console.log('[AttachmentDelete] Using provided attachId:', attachmentDbId);
+        }
 
         const uuidNo = await generateUuidGlobal();
 

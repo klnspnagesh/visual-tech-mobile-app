@@ -310,11 +310,12 @@ const EquipmentCard = ({
   const getWoEquipmentAttachments = async (item) => {
     try {
       db.transaction(tx => {
+        // Query by attachment's own reference_type (since attachment_link doesn't exist for equipment)
         tx.executeSql(
-    getAttachmentByWoId,
+          `SELECT * FROM attachment WHERE reference_id = ? AND reference_type = ?
+           AND file_type NOT LIKE 'signature%' ORDER BY created_date ASC`,
           [MathTruncHandler(item?.equipment_id), notesTagsTypes.equipment],
           async (_, results) => {
-
             try {
               if (results.rows.length > 0) {
                 const woEqptAttachments = await Promise.all(
@@ -324,21 +325,21 @@ const EquipmentCard = ({
                       const isLocalPath = row.path_url && !row.path_url.startsWith('http');
 
                       return {
-  local_file_path: isLocalPath ? row.path_url : null,
-  original_file_path: row.original_path_url,
-  attachment_name: row.file_name,
-  file_type: row.file_type,
-  thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
-  attachment_id: row.id,
-  reference_type: row.reference_type,
-  reference_id: row.reference_id,
-};
+                        local_file_path: isLocalPath ? row.path_url : null,
+                        original_file_path: row.original_path_url,
+                        attachment_name: row.file_name,
+                        file_type: row.file_type,
+                        thumbnail_url: row.thumbnail_url || row.original_path_url || row.path_url,
+                        attachment_id: row.id,
+                        reference_type: row.reference_type,
+                        reference_id: row.reference_id,
+                      };
                     },
                   ),
                 );
                 setGalleryAttachments(woEqptAttachments);
               } else {
-                    setGalleryAttachments([]);
+                setGalleryAttachments([]);
               }
             } catch (error) { }
           },
