@@ -22,10 +22,11 @@ import { useWorkOrderListStore } from '../../../workorder/Store/WorkOrderListSto
 import { removeSignatureFromThegeneratedPdf } from '../../WorkFlowUtils/viewFormUtils';
 import AttachmentDeleteModal from '../../../workorder/modals/wolistimagemodal/AttachmentDeleteModal';
 import { getRolePermission } from '../../../../utils/rolePermissions';
+import { gateStepAction } from '../utils/CompletionUtils/wfCompleteEvaluation';
 
 const RenderWorkFlowAttachments = ({route,
    navigation, sono, item,
-  completeStepLevel,  }) => {
+  completeStepLevel, assignmentId,  }) => {
     const isConnected = useIsConnected()
     const {setWorkorderAttachments} = useTabData();
 
@@ -66,6 +67,7 @@ const RenderWorkFlowAttachments = ({route,
   const routeRef            = useRef(route);
   const isConnectedRef      = useRef(isConnected);
   const attachmentsRef      = useRef(workflowAttachments);
+  const assignmentIdRef     = useRef(assignmentId);
 
   // Keep refs up to date on every render
   useEffect(() => { itemRef.current         = item;              });
@@ -74,6 +76,7 @@ const RenderWorkFlowAttachments = ({route,
   useEffect(() => { routeRef.current        = route;             });
   useEffect(() => { isConnectedRef.current  = isConnected;       });
   useEffect(() => { attachmentsRef.current  = workflowAttachments; });
+  useEffect(() => { assignmentIdRef.current = assignmentId;      });
   // ─────────────────────────────────────────────────────────────────────────
  const expanded   = useWorkflowUIStore(state => state.expandedSteps[item.workorder_step_id]);
   useEffect(() => {
@@ -297,7 +300,12 @@ const RenderWorkFlowAttachments = ({route,
       // Lets SignatureAttachmentCard (rendered higher up by SignatureComponent,
       // for layout reasons) trigger the same confirm-delete flow used for every
       // other attachment, since `deleteAttachment` and its DB-cleanup modal live here.
-      openSignatureDeleteModal: () => setSignatureDeleteModal(true),
+      openSignatureDeleteModal: () => gateStepAction({
+        specificStep: itemRef.current,
+        sono: sonoRef.current,
+        assignmentId: assignmentIdRef.current,
+        onProceed: () => setSignatureDeleteModal(true),
+      }),
     });
     return () => unregisterStepCallbacks(item.workorder_step_id, [
       'handleimgChange', 'handleTakeaPhoto', 'handleTakeaVideo', 'openSignatureDeleteModal',
@@ -678,6 +686,8 @@ const handleMediaCaptured = async (video, type, batchContext = null) => {
             activeAttachment={activeAttachment}
             navigation={navigation}
             sono={sono}
+            specificStep={item}
+            assignmentId={assignmentId}
             setShowWoListModal={setShowWoListModal}
           />
         </View>

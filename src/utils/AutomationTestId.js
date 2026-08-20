@@ -548,6 +548,7 @@ export const registry_test_ids = {
   registry_cart_header: 'registry_cart_header',
   registry_save: 'registry_save',
   registry_add_parts: 'registry_add_parts',
+  registry_collect_payment: 'registry_collect_payment',
 };
 
 export const parts_cancel_discard_modal_test_ids = {
@@ -561,6 +562,13 @@ export const dynamic_screen_header_test_ids = {
   barcode_button: 'dynamic_screen_header_barcode_button',
   cart_button: 'dynamic_screen_header_cart_button',
   save_button: 'dynamic_screen_header_save_button',
+  edit_button: 'dynamic_screen_header_edit_button',
+};
+
+export const create_warranty_screen_test_ids = {
+  post_claims_button: 'create_warranty_screen_post_claims_button',
+  section_header: title => `create_warranty_screen_section_header_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
+  section_header_add_button: title => `create_warranty_screen_section_header_add_button_${String(title).replace(/\s+/g, '_').toLowerCase()}`,
 };
 
 export const workflow_modal_test_ids = {
@@ -802,6 +810,35 @@ export const molecules_common_test_ids = {
   so_status_modal_backdrop: 'so_status_modal_backdrop',
   so_status_modal_no: 'so_status_modal_no_button',
   so_status_modal_yes: 'so_status_modal_yes_button',
+};
+
+export const payments_test_ids = {
+  go_to_payment_button: 'go_to_payment_button',
+  additional_charge_amount_input: (id) => `additional_charge_amount_input_${id}`,
+  balance_current_amount_input: 'balance_current_amount_input',
+  collect_payment_button: 'collect_payment_button',
+  payment_process_modal_close: 'payment_process_modal_close_icon',
+  payment_methods_apply_multiple_toggle: 'payment_methods_apply_multiple_toggle',
+  payment_methods_apply_multiple_icon: 'payment_methods_apply_multiple_icon',
+  payment_methods_header_toggle: 'payment_methods_header_toggle',
+  payment_methods_change_button: 'payment_methods_change_button',
+  payment_methods_radio_option: (option) => `payment_methods_radio_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_methods_set_default_toggle: 'payment_methods_set_default_toggle',
+  payment_methods_card_edit_icon: 'payment_methods_card_edit_icon',
+  payment_methods_card_add_icon: 'payment_methods_card_add_icon',
+  payment_methods_name_on_card_input: 'payment_methods_name_on_card_input',
+  payment_methods_card_number_input: 'payment_methods_card_number_input',
+  payment_methods_cvc_input: 'payment_methods_cvc_input',
+  payment_methods_expiration_input: 'payment_methods_expiration_input',
+  payment_methods_billing_address_input: 'payment_methods_billing_address_input',
+  payment_methods_pm_dropdown: (index) => `payment_methods_pm_dropdown_${index}`,
+  payment_methods_pm_amount_input: (index) => `payment_methods_pm_amount_input_${index}`,
+  payment_methods_pm_remove: (index) => `payment_methods_pm_remove_${index}`,
+  payment_methods_add_method_button: 'payment_methods_add_method_button',
+  payment_methods_picker_overlay: 'payment_methods_picker_overlay',
+  payment_methods_picker_option: (option) => `payment_methods_picker_option_${String(option).replace(/\s+/g, '_').toLowerCase()}`,
+  payment_methods_card_form_cancel_button: 'payment_methods_card_form_cancel_button',
+  payment_methods_card_form_save_button: 'payment_methods_card_form_save_button',
 };
 
 export const cart_counter_test_ids = {

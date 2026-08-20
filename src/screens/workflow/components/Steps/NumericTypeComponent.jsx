@@ -1926,6 +1926,7 @@ const isGeneralTextInput =
             navigation={navigation}
             route={route}
             sono={sono}
+            assignmentId={assignmentId}
             completeStepLevel={completeStepLevel}
             item={item}
         />

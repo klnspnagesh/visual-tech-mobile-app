@@ -270,6 +270,7 @@ const AddWarrantyComponent = ({ item, route, sono, navigation, assignmentId }) =
         navigation={navigation}
         route={route}
         sono={sono}
+        assignmentId={assignmentId}
         completeStepLevel={completeStepLevel}
         item={item}
       />

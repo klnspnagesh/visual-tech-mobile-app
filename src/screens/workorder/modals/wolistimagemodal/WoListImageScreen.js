@@ -54,6 +54,7 @@ import { fileTypeMapping } from "../../../../components/molecules/AttachmentUtil
 import { useLoginDetailsStore } from "../../../../store/globalStore";
 import { MathTruncStringHandler } from "../../../../components/MathTruncHandler";
 import { wo_list_image_test_ids } from "../../../../utils/AutomationTestId";
+import { gateStepAction } from "../../../../screens/workflow/components/utils/CompletionUtils/wfCompleteEvaluation";
 
 const ROTATION_DEBOUNCE_MS = 400;
 
@@ -248,6 +249,9 @@ export const WoListImageScreen = memo((props) => {
     deleteAttachment,
     screenName,
     FromLibrary,
+    specificStep,
+    assignmentId,
+    sono,
   } = props.route.params;
   const ImageModal = useCallback(() => navigation.goBack(), [navigation]);
 
@@ -276,10 +280,22 @@ export const WoListImageScreen = memo((props) => {
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState(null);
 
-  const HandleAttachmentDeleteModal = useCallback((item) => {
-    setAttachmentItem(item);
-    setDeleteModal(true);
-  }, []);
+  const HandleAttachmentDeleteModal = useCallback(async (item) => {
+    if (!specificStep) {
+      setAttachmentItem(item);
+      setDeleteModal(true);
+      return;
+    }
+    await gateStepAction({
+      specificStep,
+      sono,
+      assignmentId,
+      onProceed: () => {
+        setAttachmentItem(item);
+        setDeleteModal(true);
+      },
+    });
+  }, [specificStep, sono, assignmentId]);
 
   const AttachmentCloseModal = useCallback(() => {
     setDeleteModal(false);

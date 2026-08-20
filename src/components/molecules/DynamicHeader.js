@@ -35,6 +35,9 @@ import {
   CONTENT_TYPE,
   ACCEPT,
   TERMINAL_ASSIGNMENT_STATUSES,
+  APPLY_COLLECT_PAYMENTS,
+  PAYMENT_PROCESS_SCREEN,
+  EDIT_PAYMENT,
 } from '../../utils/constants';
 import {SubNavigation} from '../../navigation/SubNavigation';
 import Colors from '../../utils/Colors';
@@ -96,6 +99,8 @@ const DynamicHeader = ({
   isReadOnly,
   onReadOnlyPress,
   onGoToWorkflow,
+  hideRightIcons,
+  onClose,
 }) => {
   const {fontSize, iconSize} = useFontSize();
   const woStatus = useWorkOrderListStore(
@@ -545,8 +550,44 @@ const getTitleConfig = () => {
     case Strings.REGISTRY:
       onPressHandler = ()=>{};
       break;
+    case APPLY_COLLECT_PAYMENTS:
+      onPressHandler = () => {};
+      break;
+    case EDIT_PAYMENT:
+      onPressHandler = () => {};
+      break;
+    case PAYMENT_PROCESS_SCREEN:
+      onPressHandler = () => {};
+      break;
     default:
       return null;
+  }
+
+  if (title === APPLY_COLLECT_PAYMENTS) {
+    return {
+      onPress: onPressHandler,
+      labelPrefix: APPLY_COLLECT_PAYMENTS,
+      labelSuffix: '',
+      fullWidth: true,
+    };
+  }
+
+  if (title === EDIT_PAYMENT) {
+    return {
+      onPress: onPressHandler,
+      labelPrefix: EDIT_PAYMENT,
+      labelSuffix: '',
+      fullWidth: true,
+    };
+  }
+
+  if (title === PAYMENT_PROCESS_SCREEN) {
+    return {
+      onPress: onPressHandler,
+      labelPrefix: 'Payment',
+      labelSuffix: '',
+      fullWidth: true,
+    };
   }
 
   // Build prefix: use woName if available, else fallback
@@ -734,16 +775,17 @@ const closeSyncErrorModal = () => {
               accessible={true}
               accessibilityLabel={work_order_test_ids.work_order_details}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              onPress={backNavigationHandler}
+              onPress={onClose ?? backNavigationHandler}
               style={({ pressed }) => [
                 {
-                  opacity: pressed ? 0.5 : 1,   // 🔥 opacity effect
+                  opacity: pressed ? 0.5 : 1,
                 }
               ]}
             >
-              {/* {title !== Strings.REGISTRY && ( */}
-                <ArrowIcon width={28} height={28} />
-              {/* )} */}
+              {onClose
+                ? <Icon name="close" size={24} color={Colors.black3} />
+                : <ArrowIcon width={28} height={28} />
+              }
             </Pressable>
             {!isConnected && <CommonSyncIcon
               SyncErrorMsgModal={handleSyncPress}
@@ -758,7 +800,7 @@ const closeSyncErrorModal = () => {
     accessible={true}
     accessibilityLabel={work_order_test_ids.work_order_name_on_header}
     onPress={config.onPress}
-    style={[styles.mainNameView, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
+    style={[styles.mainNameView, config.fullWidth && { maxWidth: '80%' }, orientation === Strings.LANDSCAPE && { width: '85%', maxWidth: '85%' }]}
   >
     <View
       style={[styles.prefixView, orientation === Strings.LANDSCAPE && { width: '100%', justifyContent: 'center' }]}
@@ -768,9 +810,11 @@ const closeSyncErrorModal = () => {
         ellipsizeMode="tail"
         style={[
           styles.titleColor(fontSize, orientation),
-          orientation === Strings.LANDSCAPE
+          config.fullWidth
             ? { flexShrink: 1 }
-            : { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
+            : orientation === Strings.LANDSCAPE
+              ? { flexShrink: 1 }
+              : { flexShrink: 1, maxWidth: !isConnected ? '55%' : '68%' },
         ]}
       >
         {isLunchTask ? Strings.LUNCH : config.labelPrefix}
@@ -793,7 +837,7 @@ const closeSyncErrorModal = () => {
 
         </View>
         
-        {!isLunchTask && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
+        {!isLunchTask && !hideRightIcons && <View style={styles.filterMainTop} pointerEvents={laburStatusHalt ? Status.NONE : Status.AUTO}>
         {RenderTitleAction()}
           <Pressable
            hitSlop={{ top: 10, bottom: 10, left: 0, right: 10 }}

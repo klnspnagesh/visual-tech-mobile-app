@@ -27,7 +27,8 @@ const Row = memo(
           ? "Started"
           : "")
       : "";
-    const displayStatus = item?.status || workflowStatus;
+    const displayStatus = item?.status || "-"
+    // || workflowStatus;
 
     return (
     <View style={styles.row}>

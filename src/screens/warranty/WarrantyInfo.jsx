@@ -165,6 +165,9 @@ const WarrantyInfo = ({ route, navigation }) => {
           onPress={() => navigation.goBack()}
           hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
           style={({ pressed }) => [styles.headerButton, pressed && styles.pressed]}
+          testID={dynamic_screen_header_test_ids.edit_button}
+          accessible={true}
+          accessibilityLabel={dynamic_screen_header_test_ids.edit_button}
         >
           <EditPencil width={20} height={20} />
         </Pressable>
@@ -209,7 +212,7 @@ const WarrantyInfo = ({ route, navigation }) => {
         </View>
 
         {/* Equipment */}
-        <View style={styles.section}>
+        {/* <View style={styles.section}>
           <SectionTitle
             Icon={EquipmentIcon}
             title="Equipment"
@@ -238,7 +241,7 @@ const WarrantyInfo = ({ route, navigation }) => {
               </View>
             )
           )}
-        </View>
+        </View> */}
 
         {/* Info */}
         <View style={styles.section}>
@@ -319,9 +322,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 4,
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.gray5,
+    // paddingVertical: 6,
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.blue7,
     backgroundColor: Colors.white,
   },
   headerButton: {
