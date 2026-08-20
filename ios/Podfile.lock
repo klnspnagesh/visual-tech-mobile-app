@@ -3358,7 +3358,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RNShare (12.2.5):
+  - RNShare (12.3.1):
     - boost
     - DoubleConversion
     - fast_float (= 8.0.0)
@@ -3975,7 +3975,7 @@ SPEC CHECKSUMS:
   RNQrGenerator: af2f0888eb81b8ff99517a3929d6399444dcc56d
   RNReanimated: fffa4472378a816428098a5689c23046f6b3d1b1
   RNScreens: 0b9605f5215ccf545354fb56f2dd4bcd971591b1
-  RNShare: d9a6b62b44e595d052acf82f68c2b9b8d2a63774
+  RNShare: 78a3a4956d8bd810999b2fb381858b06f3687a65
   RNSVG: 728b05683b6991db8f9f53a879f746339ee5eb30
   RNVectorIcons: 15787fddaf47db145a8cc9a2ef4ff980819b94f7
   SDWebImage: e9fc87c1aab89a8ab1bbd74eba378c6f53be8abf
