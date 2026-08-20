@@ -13,8 +13,8 @@ import { scale } from '../utils/Responsive';
 import { cart_counter_test_ids } from '../utils/AutomationTestId';
 import { getRolePermission } from '../utils/rolePermissions';
 
-const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description }) => {
-  const canEdit = getRolePermission('parts.cart.edit');
+const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, handleManualChange, onDeletePress, value, item, disable, setEditingPartNumber, editingPartNumber, containerStyle, floatingStyle, vertical, isSerialPart, serialData = [], onSerialCheck, partNumber, costMethod, description, isWoCompleted }) => {
+  const canEdit = getRolePermission('parts.cart.edit') && !isWoCompleted;
   const canRemove = canEdit && getRolePermission('parts.cart.remove');
 
   if (isSerialPart) {
@@ -52,7 +52,7 @@ const CartItemCounter = ({ handleAddPress, handleDecrement, handleIncrement, han
               testID={cart_counter_test_ids.add(item.part_number)}
               accessible={true}
               accessibilityLabel={cart_counter_test_ids.add(item.part_number)}
-              disabled={disable}
+              disabled={disable || isWoCompleted}
               onPress={() => handleAddPress(item)}
               style={styles.animatedWrapper}>
               <Icon name="add" size={24} color={Colors.white} />

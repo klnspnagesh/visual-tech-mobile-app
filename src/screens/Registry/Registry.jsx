@@ -24,7 +24,7 @@ import {addPartToCartApi, getRegistryDataAync } from '../../services/PartsServic
 import useRegistryStore from '../../store/RegistryStore';
 import usePartsStore from '../../store/PartsStore';
 import {useIsFocused } from '@react-navigation/native';
-import { notesTagsTypes, partsCostMethod, PARTSSCREEN, APPLY_COLLECT_PAYMENTS } from '../../utils/constants';
+import { notesTagsTypes, partsCostMethod, PARTSSCREEN, APPLY_COLLECT_PAYMENTS, completedStatus } from '../../utils/constants';
 import ShowMessageModal from '../workflow/WorkFlowModals/ShowMessageModal';
 import PartsIcon from '../../assets//Images/parts_add.svg';
 import PartsCancelDiscardModal from '../Parts/modal/PartsCancelDiscardModal';
@@ -39,6 +39,7 @@ const Registry = ({ navigation, route }) => {
   const { handleBulkDataCartCounter, partsViewMode, setPartsViewMode } = usePartsStore();
   const canAddToCart = getRolePermission('parts.cart.add');
   const canSaveCart = getRolePermission('parts.cart.save');
+  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const { iconSize } = useFontSize();
   const isFocused = useIsFocused()
   const iconSizeValue = increaseIconSize(24, iconSize);
@@ -372,20 +373,22 @@ useEffect(() => {
                 height={iconSizeValue}
               />
             </Pressable> */}
-            <Pressable
-              testID={registry_test_ids.registry_collect_payment}
-              accessible={true}
-              accessibilityLabel={registry_test_ids.registry_collect_payment}
-              onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
-              woObject: route?.params?.woObject,
-              customerName: route?.params?.customerName,
-              custNo: route?.params?.custNo,
-            })} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
-              <CollectPaymentIcon
-                width={iconSizeValue}
-                height={iconSizeValue}
-              />
-            </Pressable>
+            {!isWoCompleted && (
+              <Pressable
+                testID={registry_test_ids.registry_collect_payment}
+                accessible={true}
+                accessibilityLabel={registry_test_ids.registry_collect_payment}
+                onPress={() => navigation.navigate(APPLY_COLLECT_PAYMENTS, {
+                woObject: route?.params?.woObject,
+                customerName: route?.params?.customerName,
+                custNo: route?.params?.custNo,
+              })} style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
+                <CollectPaymentIcon
+                  width={iconSizeValue}
+                  height={iconSizeValue}
+                />
+              </Pressable>
+            )}
             {/* <View style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 4, padding: 4 }}>
               <CollectPaymentIcon
                 width={iconSizeValue}

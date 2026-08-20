@@ -5,7 +5,7 @@ import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -21,6 +21,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
   loadingMore,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
+    const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
     const [partDelLoader, setPartDelLoader] = useState(false);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
@@ -302,7 +303,7 @@ const PartsList = ({ data, setFilteredData, isRefresh, onRefresh, screenName,set
     const navigateToPartsDetails = (partObj) => {
         SubNavigation({
               to: PARTSDETAILS,
-              params: partObj,
+              params: { ...partObj, partslogo },
               navigation
             });
     }
@@ -416,6 +417,7 @@ if (viewMode === 'grid') {
                 getCounterKey={(item) => (item?.part_number || '') + (item?.WhsCode || '')}
                 loadMore={loadMore}
                 loadingMore={loadingMore}
+                isWoCompleted={isWoCompleted}
             />
             {partsDeleteModal && (
                 <ContactDeleteModal
@@ -468,6 +470,7 @@ if (viewMode === 'grid') {
       onSerialCheck={handleSerialCheck}
       onEditCost={handleEditCost}
       section={section}
+      isWoCompleted={isWoCompleted}
     />
   )}
 
