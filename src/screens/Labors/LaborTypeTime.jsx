@@ -40,7 +40,7 @@ const Row = memo(
               ? `#${item?.work_order_interface_number || item?.work_order_id}`
               : null,
             item?.work_order_name,
-            isWorkflowEntry && item?.workflow_name ? item.workflow_name : null,
+            item.workflow_name ?? null,
           ].filter(Boolean).join(" - ")}
         </Text>
       )}
