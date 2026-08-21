@@ -263,9 +263,10 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       if (uiStatus === 'Done') {
         const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
         const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
-        !isLunchTask && onGoToWorkflow?.();
+        
         const isManual = getIsManualWorkflow();
-        if (!areAllWfComplete) {
+         if (!areAllWfComplete) {
+          onGoToWorkflow?.();
           useWorkflowUIStore.getState().setPendingStatusTrigger(apiStatus);
           return;
         }
