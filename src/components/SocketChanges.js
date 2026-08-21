@@ -12,6 +12,7 @@ import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListS
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { queueAttachmentsForDownload } from '../services/AttachmentServices';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
+import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
 export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
   const netState = await NetInfo.fetch();
@@ -150,6 +151,9 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
               // Step not loaded — RenderWorkFlowAttachments will fetch from DB when step renders
             }
           }
+        } else if (attachment?.reference_type === notesTagsTypes.equipment) {
+          // Trigger real-time refresh in EquipmentLibrary
+          useEquipmentAttachmentStore.getState().triggerSync();
         }
     }
     }
@@ -206,6 +210,9 @@ export const SocketDataDeleteFunction = async (
               // Equipment/customer attachments aren't in the work order store anyway
               if (obj?.reference_type === notesTagsTypes.work_order || obj?.reference_type === notesTagsTypes.work_order_step) {
                 useWorkOrderListStore.getState().removeAttachmentById(obj.id);
+              } else if (obj?.reference_type === notesTagsTypes.equipment) {
+                // Trigger real-time refresh in EquipmentLibrary when equipment attachment deleted
+                useEquipmentAttachmentStore.getState().triggerSync();
               }
             }
             await saveFlagForSocketRender({flag: true, data});

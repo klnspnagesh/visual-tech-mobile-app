@@ -906,28 +906,23 @@ export const insertAttachment = async (
                 insertQuery,
                 values,
                 () => {
-                  console.log('[DB] insertAttachment: Successfully inserted attachment', attachmentData?.id || attachmentData?.attachment_id);
                   resolve(true);
                 },
                 error => {
-                  console.error('[DB] insertAttachment error:', error);
                   reject(error);
                 },
               );
             },
             error => {
-              console.error('[DB] insertAttachment select error:', error);
               reject(error);
             },
           );
         },
         txError => {
-          console.error('[DB] insertAttachment transaction error:', txError);
           reject(txError);
         },
       );
     } catch (error) {
-      console.error('[DB] insertAttachment try-catch error:', error);
       reject(error);
     }
   });

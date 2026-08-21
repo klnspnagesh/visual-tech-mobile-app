@@ -66,6 +66,7 @@ const EquipmentLibrary = ({ route, navigation }) => {
   const [imageindex, setImageindex] = useState(0);
   const galleryAttachments = useEquipmentAttachmentStore(state => state.galleryAttachments);
   const setGalleryAttachments = useEquipmentAttachmentStore(state => state.setGalleryAttachments);
+  const syncTrigger = useEquipmentAttachmentStore(state => state.syncTrigger);
   const [deleteModal, setDeleteModal] = useState(false);
   const [attachmentItem, setAttachmentItem] = useState({});
   const [manualsLoading, setManualsLoading] = useState(false);
@@ -279,6 +280,11 @@ const EquipmentLibrary = ({ route, navigation }) => {
     getWoEquipmentAttachments();
     getManuals();
   }, [route?.params?.equipmentId]);
+
+  // Refetch when equipment attachments sync from WebSocket
+  React.useEffect(() => {
+    getWoEquipmentAttachments();
+  }, [syncTrigger]);
 
   const mediaAttachments = useMemo(() => {
     return filterAttachmentsByType(galleryAttachments, "media");
