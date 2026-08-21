@@ -171,6 +171,24 @@ export const insertOrUpdateTimeSheetFromStatusChange = async (item, tableName = 
 
 
 
+export const stopAllRunningWorkflowTimers = (assignmentId) => {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `UPDATE activity_line
+         SET is_started_workflow = 0
+         WHERE assignment_id = ? AND is_started_workflow = 1`,
+        [Number(assignmentId)],
+        (_, result) => resolve(result.rowsAffected),
+        (error) => {
+          reject(error);
+          return false;
+        }
+      );
+    }, (error) => reject(error));
+  });
+};
+
 export const upsertTimeSheet = async (responseData) => {
   // Handle nested structures from API response or direct data
   let data = responseData;

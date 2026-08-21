@@ -39,6 +39,7 @@ export const uploadTransactions = async (
     setIsOfflineSyncing(true);
     while (true) {
       let transaction = await getTransactions();
+      console.log(transaction,'process 1')
       transaction = transaction[0] ? transaction[0] : null;
       if (!transaction) {
         break;
@@ -63,7 +64,9 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
-        
+        console.log(transType,
+          clientUuid,
+          fetchOptions,'process 2')
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -80,7 +83,6 @@ export const uploadTransactions = async (
           );
         }
         const result = await response.json();
-        console.log(result,'ygrfbuygfbuegbfu')
         try{
 
         const baseData = result?.data ?? result ?? null;
@@ -90,6 +92,7 @@ export const uploadTransactions = async (
             : transaction?.table_name === tableName.equipment
             ? result
             : baseData;
+            
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -100,6 +103,7 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
+        console.log('process 3')
       }catch(err){
         console.log(err,'transactionUploader_console')
       }
@@ -115,7 +119,7 @@ export const uploadTransactions = async (
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
-
+    console.log(result,'process finally')
     
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();

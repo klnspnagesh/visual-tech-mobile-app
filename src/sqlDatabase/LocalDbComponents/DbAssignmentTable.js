@@ -329,7 +329,11 @@ export const insertAssignments = async asigData => {
               )
                 .then(workorder => {
                   if (workorder) {
-                    addAssignmentWithDetails(workorder);
+                    const assignmentKey = MathTruncStringHandler(workorder?.assignmentId ?? assignment?.assignment_id);
+                    const alreadyInStore = !!useWorkOrderListStore.getState().assignments[assignmentKey];
+                    if (!alreadyInStore) {
+                      addAssignmentWithDetails(workorder);
+                    }
                     return workorder;
                   }
                   return null;

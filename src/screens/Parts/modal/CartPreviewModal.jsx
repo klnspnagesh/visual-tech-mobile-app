@@ -11,9 +11,10 @@ import {
   KeyboardAvoidingView,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { useRoute } from '@react-navigation/native';
 import { FontsFamily, SearchDimensions } from '../../../utils/Values';
 import Colors from '../../../utils/Colors';
-import { partsCostMethod } from '../../../utils/constants';
+import { completedStatus, partsCostMethod } from '../../../utils/constants';
 import usePartsStore from '../../../store/PartsStore';
 import { scale } from '../../../utils/Responsive';
 import { getUserFromStorageAsync } from '../../../services/LocalStorage';
@@ -25,6 +26,8 @@ import { parts_test_ids } from '../../../utils/AutomationTestId';
 import { getRolePermission } from '../../../utils/rolePermissions';
 
 const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
+  const route = useRoute();
+  const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
   const { cartCounter, setCartCounter, handleBulkDataCartCounter, partSerialChecksApiData, setPartSerialChecksApiData, queueSerialUncheck } = usePartsStore();
   const canEditCart = getRolePermission('parts.cart.edit');
   const canRemoveFromCart = canEditCart && getRolePermission('parts.cart.remove');
@@ -183,6 +186,7 @@ const CartPreviewModal = ({ visible, onClose, onSave, saveLoading }) => {
                     item={item}
                     value={item.count}
                     disable={false}
+                    isWoCompleted={isWoCompleted}
                     editingPartNumber={editingPartNumber}
                     setEditingPartNumber={setEditingPartNumber}
                   />

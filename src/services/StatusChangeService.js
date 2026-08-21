@@ -78,6 +78,30 @@ export const getTimeSheetService = async (item) => {
   }
 };
 
+export const createAssignmentSchedule = async payload => {
+  try {
+    const response = await fetch(
+      Environment.ninePackUrl + '/workorder/add/assignment',
+      {
+        method: APIMETHODS.POST,
+        headers: {
+          'Content-Type': CONTENT_TYPE,
+          Accept: ACCEPT,
+          Authorization: `${BEARER_VALUE} ${getToken()}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    );
+    if (!response.ok) {
+      throw new Error('Failed to create assignment schedule');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error creating assignment schedule:', error);
+    throw error;
+  }
+};
+
 export const getLoggedInStatusForClockIn = async (techId) => {
   try {
     const request_body = {
@@ -106,6 +130,7 @@ export const getLoggedInStatusForClockIn = async (techId) => {
 };
 
 export const isCurrentTimeWithinSchedule = (schedule) => {
+  console.log(schedule, 'frihgbhrfg>>>>>>');
   if (!schedule?.autoClockInEnabled) return false;
 
   const dayName = moment().format('dddd').toLowerCase();
@@ -645,3 +670,31 @@ export const getUsersActiveWo = async () => {
     throw error;
   }
 };
+
+
+export const getTimeSheetServiceBySponser = async (item) => {
+    const sponsor_id = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+  try {
+
+      const response = await fetch(
+        Environment.middleWareUrl + `/PartsAndLabour/WorkOrder/GetTimeSheet?workorder_id=${item}&sponsor_id=${sponsor_id}`,
+        {
+          method: APIMETHODS.GET,
+          headers: {
+            'Content-Type': CONTENT_TYPE,
+            Accept: ACCEPT,
+            Authorization: `${BEARER_VALUE} ${getToken()}`,
+          },
+        },
+      );
+      if (!response.ok) {
+        throw new Error('Failed to fetch contacts');
+      }
+      const resJson = await response.json();
+      return resJson;
+
+  } catch (error) {
+    throw error;
+  }
+};
+
