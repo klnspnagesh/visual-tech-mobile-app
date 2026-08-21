@@ -201,13 +201,13 @@ const customerNameField = workorderPreferences?.find(item => item.master_field =
 
 
   // ---------- routes ----------
-  const routes = useMemo(() => {
-    const isLunchTask = Boolean(
-      params?.woObject?.isTaskLunch ??
-      params?.woObject?.Technician?.reference_type ===
-      notesTagsTypes.unapplied_time
-    );
+  const isLunchTask = Boolean(
+    params?.woObject?.isTaskLunch ??
+    params?.woObject?.Technician?.reference_type ===
+    notesTagsTypes.unapplied_time
+  );
 
+  const routes = useMemo(() => {
     if (params && isLunchTask) return [{ key: 'details', title: Strings.DETAILS }];
     const base = [
       { key: 'details', title: Strings.DETAILS },
@@ -411,6 +411,7 @@ const renderScene = useCallback(
           };
           return (
           <View>
+           {!isLunchTask && (
             <View style={styles.tabBarShadowParent}>
               <CustomTabBar
                 {...props}
@@ -419,6 +420,7 @@ const renderScene = useCallback(
                 isLargeScreen={IS_LARGE_SCREEN}
               />
             </View>
+            )}
 
              {/* STATUS WITHOUT SHADOW */}
             {subscribedPackages?.hasVisualTechLabor && props.navigationState.index === 0 && (
