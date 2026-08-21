@@ -357,9 +357,7 @@ handleIsFromPinManager(true)
           )}
           {/* TIME LOG & CLOCK IN */}
           <View style={styles.timeLogRow}>
-            {activeWoLoading ? (
-                <ActivityIndicator size="small" />
-              ) : activeWo?.interface_number ? (
+            {activeWo?.interface_number && (
                 <Pressable
                   style={styles.activeWorkOrderRow}
                 >
@@ -377,7 +375,7 @@ handleIsFromPinManager(true)
                     />
                   </View>
                 </Pressable>
-              ) : null}
+              )}
 
                 
                 {clockText && (
