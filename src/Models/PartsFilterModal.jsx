@@ -159,7 +159,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               />
             )}
 
-            <View style={{ height: scale(10) }} />
+            <View style={{ height: scale(5) }} />
 
             <CustomTextInputField
               label="Part Number"
@@ -169,7 +169,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               multiline={false}
             />
 
-            <View style={{ height: scale(20) }} />
+            <View style={{ height: scale(10) }} />
           </ScrollView>
 
           {/* Footer */}
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     borderTopLeftRadius: scale(16),
     borderTopRightRadius: scale(16),
-    padding: scale(16),
+    padding: scale(10),
     maxHeight: '85%',
   },
   header: {
