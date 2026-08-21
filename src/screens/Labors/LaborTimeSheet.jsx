@@ -81,6 +81,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [isClockingIn, setIsClockingIn] = useState(false);
   const clockInLockRef = useRef(false);
   const hasAutoExpanded = useRef(false);
+  const isShareOpenRef = useRef(false);
 
   useEffect(() => {
     fetchData();
@@ -604,16 +605,58 @@ export default function LaborTimeSheet({ route, navigation }) {
 
   }
 
+  // const handleShare = useCallback(async () => {
+  //   try {
+  //     let pdfData;
+  //     if (selectedFilterType === 'work_order') pdfData = timeLogSections;
+  //     else if (selectedFilterType === 'activities') pdfData = activitySections;
+  //     else pdfData = sortedData;
+  //     const filePath = await generateTimeLogPdf(pdfData, filterDate, selectedFilterType);
+  //     await RNShare.open({ url: `file://${filePath}`, type: 'application/pdf', failOnCancel: false });
+  //   } catch (err) {}
+  // }, [selectedFilterType, timeLogSections, activitySections, sortedData, filterDate]);
+
   const handleShare = useCallback(async () => {
+    if (isShareOpenRef.current) {
+      return;
+    }
+
     try {
       let pdfData;
-      if (selectedFilterType === 'work_order') pdfData = timeLogSections;
-      else if (selectedFilterType === 'activities') pdfData = activitySections;
-      else pdfData = sortedData;
-      const filePath = await generateTimeLogPdf(pdfData, filterDate, selectedFilterType);
-      await RNShare.open({ url: `file://${filePath}`, type: 'application/pdf', failOnCancel: false });
-    } catch (err) {}
-  }, [selectedFilterType, timeLogSections, activitySections, sortedData, filterDate]);
+
+      if (selectedFilterType === 'work_order') {
+        pdfData = timeLogSections;
+      } else if (selectedFilterType === 'activities') {
+        pdfData = activitySections;
+      } else {
+        pdfData = sortedData;
+      }
+
+      const filePath = await generateTimeLogPdf(
+        pdfData,
+        filterDate,
+        selectedFilterType,
+      );
+
+      isShareOpenRef.current = true;
+
+      await RNShare.open({
+        url: `file://${filePath}`,
+        type: 'application/pdf',
+        failOnCancel: false,
+      });
+    } catch (err) {
+      console.log('Share error:', err);
+    } finally {
+      isShareOpenRef.current = false;
+    }
+  }, [
+    selectedFilterType,
+    timeLogSections,
+    activitySections,
+    sortedData,
+    filterDate,
+  ]);
 
   const handleBackPress = () => {
     if (hasChanges) {

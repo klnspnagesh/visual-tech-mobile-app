@@ -112,7 +112,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               accessibilityLabel={parts_test_ids.parts_filter_modal_close}
               onPress={onClose}
               hitSlop={8}>
-              <CloseIcon width={scale(24)} height={scale(24)} />
+              <CloseIcon width={24} height={24} />
             </Pressable>
           </View>
 
@@ -139,7 +139,7 @@ const PartsFilterModal = ({ visible, onClose, onApply }) => {
               <ActivityIndicator
                 size="small"
                 color="#4c7bd9"
-                style={{ marginVertical: scale(8) }}
+                // style={{ marginVertical: scale(8) }}
               />
             ) : (
               <MultiSelectDropDown
@@ -232,10 +232,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scale(12),
+    // marginBottom: scale(12),
   },
   title: {
-      fontSize: responsiveFont(13),
+      fontSize: FontsValues.MEDIUM,
     fontWeight: '600',
   },
   sectionHeaderRow: {

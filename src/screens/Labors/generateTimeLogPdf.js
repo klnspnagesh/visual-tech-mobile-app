@@ -242,10 +242,31 @@ export async function generateTimeLogPdf(data, filterDate, filterType = 'time') 
   let logoImage = null;
   try {
     const src = Image.resolveAssetSource(require('../../assets/Images/vtLogo.png'));
-    const res = await fetch(src.uri);
-    const buf = await res.arrayBuffer();
-    logoImage = await pdfDoc.embedPng(new Uint8Array(buf));
-  } catch (_) {}
+    let logoPath = src.uri;
+
+    // In iOS release builds, construct the correct bundle path
+    if (Platform.OS === 'ios') {
+      try {
+        const bundlePath = RNFS.MainBundlePath;
+        const relPath = 'src/assets/Images/vtLogo.png';
+        const fullPath = `${bundlePath}/${relPath}`;
+        const exists = await RNFS.exists(fullPath);
+        if (exists) {
+          logoPath = fullPath;
+        }
+      } catch (err) {
+        // Fallback to resolveAssetSource path
+      }
+    }
+
+    const res = await fetch(`file://${logoPath}`);
+    if (res.ok) {
+      const buf = await res.arrayBuffer();
+      logoImage = await pdfDoc.embedPng(new Uint8Array(buf));
+    }
+  } catch (err) {
+    // Logo loading failed but PDF will still generate
+  }
 
   const tableTopY1   = PH - M - TITLE_H;
   const rowsPerPage1 = Math.floor((tableTopY1 - HDR_H - M) / ROW_H);

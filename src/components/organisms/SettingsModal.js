@@ -357,9 +357,7 @@ handleIsFromPinManager(true)
           )}
           {/* TIME LOG & CLOCK IN */}
           <View style={styles.timeLogRow}>
-            {activeWoLoading ? (
-                <ActivityIndicator size="small" />
-              ) : activeWo?.interface_number ? (
+            {activeWo?.interface_number && (
                 <Pressable
                   style={styles.activeWorkOrderRow}
                 >
@@ -377,7 +375,7 @@ handleIsFromPinManager(true)
                     />
                   </View>
                 </Pressable>
-              ) : null}
+              )}
 
                 
                 {clockText && (
@@ -796,8 +794,8 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    // borderWidth: 1,
-    // borderColor: Colors.gray4,
+    borderWidth: 1,
+    borderColor: Colors.gray4,
     borderRadius: moderateScale(6),
     paddingHorizontal: moderateScale(8),
     paddingVertical: moderateScale(6),

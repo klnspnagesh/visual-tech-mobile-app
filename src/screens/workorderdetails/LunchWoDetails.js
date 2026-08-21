@@ -192,7 +192,7 @@ const isFieldVisible = fieldName =>
               <View style={WoDetailsStyles.detailsMainView}>
                 <View style={styles.woBillHeadingView}>
                   <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
-                    Task No :
+                    Task Number :
                   </Text>
                   <View style={{ flexShrink: 1 }}>
                     <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
@@ -224,12 +224,12 @@ const isFieldVisible = fieldName =>
 
                 <View style={styles.woBillHeadingView}>
                   <Text style={styles.woBillHeadingText(fontSize, FontsFamily)}>
-                    Code
+                    Code :
                   </Text>
 
                   <View style={{ flexShrink: 1 }}>
                     <Text style={styles.woBillVaule(fontSize, FontsFamily)}>
-                      {' '} Lunch
+                     Lunch
                     </Text>
                   </View>
                 </View>
