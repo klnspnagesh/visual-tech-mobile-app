@@ -21,7 +21,7 @@ import AddIcon from '../../assets/Images/AddIcon.svg';
 import RegistryIcon from '../../assets/Images/CartFilled.svg';
 import Colors from '../../utils/Colors';
 import { FontsFamily, FontsValues } from '../../utils/Values';
-import { dynamic_screen_header_test_ids } from '../../utils/AutomationTestId';
+import { dynamic_screen_header_test_ids, create_warranty_screen_test_ids } from '../../utils/AutomationTestId';
 import CustomTextInputField from '../../components/CustomTextInputField';
 import CustomSearchDropdown from '../../components/CustomSearchDropdown';
 import { getCustomerIdByWOId, getCustDeatils } from '../../sqlDatabase/LocalDbComponents/DbCustomer';
@@ -44,6 +44,9 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
   <Pressable
     onPress={onToggle}
     style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
+    testID={create_warranty_screen_test_ids.section_header(title)}
+    accessible={true}
+    accessibilityLabel={create_warranty_screen_test_ids.section_header(title)}
   >
     <View style={styles.sectionHeaderLeft}>
       <Icon width={24} height={24} />
@@ -55,11 +58,14 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
           onPress={e => { e.stopPropagation?.(); onAddPress(); }}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           style={({ pressed }) => pressed && styles.pressed}
+          testID={create_warranty_screen_test_ids.section_header_add_button(title)}
+          accessible={true}
+          accessibilityLabel={create_warranty_screen_test_ids.section_header_add_button(title)}
         >
           <AddIcon width={22} height={22} />
         </Pressable>
       )}
-    
+
     </View>
   </Pressable>
 );
@@ -153,6 +159,8 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             customerPhone: customer.telephone || '',
             customerEmail: customer.email || '',
             address: addrParts.join(', '),
+            phoneNumber: prev.phoneNumber || customer.telephone || '',
+            email: prev.email || customer.email || '',
           }));
           setCustomerRaw({
             name: customer.name || '',
@@ -244,7 +252,28 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
     requestedRate: Number(part.net_price ?? part.unit_price ?? 0),
   }));
 
-  const buildWarrantyClaimPayload = () => {
+  const buildHoshizakiClaimPayload = () => ({
+    submit: formValues.submitToPortal === 'Yes',
+    details: {
+      serialMaster: formValues.serialNumber || '',
+      modelNumber: formValues.modelNumber || '',
+      distributorVendorNumber: formValues['Distributor/Vendor'] || '',
+      failDate: formValues.failureDate || '',
+      dateRepaired: formValues.RequiredDate || '',
+      customerPhone: customerRaw.phone || formValues.customerPhone || '',
+      signatureObtained: formValues.SignatureObtained || '',
+      customerName: customerRaw.name || formValues.customerName || '',
+      address1: customerRaw.address1 || '',
+      city: customerRaw.city || '',
+      state: customerRaw.state || '',
+      zip: customerRaw.zip || '',
+      problem: formValues.Problem || '',
+      remedy: formValues.Remedy || '',
+    },
+    parts: buildClaimLines(),
+  });
+
+  const buildWelbiltClaimPayload = () => {
     const ownerName = customerRaw.name || formValues.customerName || '';
     const [ownerFirstName, ...ownerLastNameParts] = ownerName.trim().split(/\s+/).filter(Boolean);
 
@@ -287,6 +316,12 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
       lines: buildClaimLines(),
     };
   };
+
+  const buildWarrantyClaimPayload = () => (
+    String(warrantyName || '').trim().toLowerCase() === WARRANTY_TYPES.HOSHIZAKI
+      ? buildHoshizakiClaimPayload()
+      : buildWelbiltClaimPayload()
+  );
 
   const navigateToWarrantyInfo = result => {
     navigation.navigate(WARRANTYINFO, {
@@ -509,7 +544,7 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
                 <CustomTextInputField
                   label={field.label}
                   required={field.required}
-                  placeholder={field.placeholder ?? 'Input Date'}
+                  placeholder={field.placeholder ?? 'Select Date'}
                   value={formValues[field.key] ?? ''}
                   onChangeText={() => {}}
                   multiline={false}
@@ -591,6 +626,9 @@ const CreateWarrantyScreen = ({ route, navigation }) => {
             styles.postClaimsButton,
             (pressed || submittingClaim) && styles.postClaimsButtonPressed,
           ]}
+          testID={create_warranty_screen_test_ids.post_claims_button}
+          accessible={true}
+          accessibilityLabel={create_warranty_screen_test_ids.post_claims_button}
         >
           <Text style={styles.postClaimsButtonText}>POST/claims</Text>
         </Pressable>

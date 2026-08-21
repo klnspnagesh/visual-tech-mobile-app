@@ -101,19 +101,41 @@ export const useRolePermissionsStore = create(
     (set) => ({
       rolePermissions: {},
 
+      // Separates "not loaded yet" from "loaded, and this role has nothing".
+      // Both look like {} otherwise, and screens that build their layout from
+      // permissions must not render the pre-load state as a set of denials.
+      rolePermissionsLoaded: false,
+
       setRolePermissions: (permissions) =>
-        set(() => ({
-          rolePermissions: permissions ?? {},
+        set((state) => ({
+          // An object is the API's answer and is applied as-is - including {},
+          // which is a role granted nothing and must read as false everywhere.
+          // null/undefined means the fetch never landed (offline, HTTP error),
+          // so the persisted copy stands rather than locking the user out.
+          rolePermissions:
+            permissions && typeof permissions === 'object'
+              ? permissions
+              : state.rolePermissions,
+          rolePermissionsLoaded: true,
         })),
 
       clearRolePermissions: () =>
         set(() => ({
           rolePermissions: {},
+          rolePermissionsLoaded: false,
         })),
     }),
     {
       name: 'role-permissions-storage',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ rolePermissions: state.rolePermissions }),
+      onRehydrateStorage: () => (state) => {
+        // Rehydration is async, so the flag is raised here rather than in the
+        // initial state - and only when something was actually stored.
+        if (Object.keys(state?.rolePermissions ?? {}).length > 0) {
+          useRolePermissionsStore.setState({ rolePermissionsLoaded: true });
+        }
+      },
     }
   )
 );

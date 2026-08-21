@@ -11,7 +11,7 @@ import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStor
 import { handleTimerClickEvent } from "../../../WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import { areAllStepsCompleted } from "../workflowStepUtils";
 import NetInfo from '@react-native-community/netinfo';
-import { fetchIsManualFromLabourDb } from "../../../../../services/StatusChangeService";
+import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
 
 const updateWorkflow = useWorkflowDataStore.getState().updateWorkflow;
 const updateStep = useWorkflowDataStore.getState().updateStep;
@@ -425,20 +425,18 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
       const parentWorkflow = workflowsById[parentWorkflowId];
 
       if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete)) {
-        const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
         // Start the parent workflow so user stays in the same workflow
         await handleTimerClickEvent({
           workflowId: parentWorkflowId,
           sono,
           assignmentId,
-          is_manual: isManual,
         });
       }
       return;
     }
 
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
-    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    const isManual = getIsManualWorkflow();
     if (isManual === false) {
       // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
       const workflows = Object.values(workflowsById);
@@ -457,7 +455,6 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
           workflowId: nextWorkflow.work_order_workflow_id,
           sono,
           assignmentId,
-          is_manual: isManual,
         });
     }
   }

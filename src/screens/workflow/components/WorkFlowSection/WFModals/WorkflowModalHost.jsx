@@ -22,7 +22,8 @@ import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsType
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
 import { areAllRequiredWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
-import { fetchIsManualFromLabourDb, fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
+import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
+import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
 import useWorkflowUIStore from "../../../WorkflowStore/stores/WorkflowUIStore";
 import WoStatusUpdateModal from "../../../WorkFlowModals/WoStatusUpdateModal";
 import { generateUUID } from "../../../../../services/uuidOperations";
@@ -279,19 +280,19 @@ export default function WorkflowModalHost({
     const updateWorkOrderFields = useWorkOrderListStore.getState().updateWorkOrderField;
     const isConnected = await NetInfo.fetch().then(state => state.isConnected);
     try {
-      const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+      const isManual = getIsManualWorkflow();
       const apiObj = {
         workorder_id: Number(sono),
         laborstatus: workFlowStatus,
         starttime: getRoundedHHMM(),
-        stoptime: null,
+        stoptime: getRoundedHHMM(),
         reference_id: Number(sono),
         reference_type: notesTagsTypes.work_order,
         uuid: await generateUUID(),
         assignmentid: assignmentId || '',
         DepartStatus: newstatus || '',
         LunchStatus: "",
-        is_manual:  isManual ?? null,
+        is_manual:  isManual,
       };
       const changeFun = await statusChangeApi(apiObj);
       if(changeFun) {
@@ -345,11 +346,11 @@ const handleLunchStatusPush = async (status) => {
   try {
     // First API call
 
-    const isManual = await fetchIsManualFromLabourDb(sono, assignmentId);
+    const isManual = getIsManualWorkflow();
     const reqBody = {
       workorder_id: Number(sono),
       laborstatus: isSuspend ? 'Suspend' : status,
-      is_manual:  isManual ?? null,
+      is_manual:  isManual,
       starttime: isSuspend ? rounded : null,
       stoptime: isSuspend ? null : rounded,
       reference_id: Number(sono),
@@ -380,7 +381,7 @@ const handleLunchStatusPush = async (status) => {
       workorder_id: Number(sono),
       laborstatus: 'Lunch',
       LunchStatus: "LUN",
-      is_manual:  isManual ?? null,
+      is_manual:  isManual,
       starttime: rounded,
       stoptime: null,
       reference_id: Number(sono),
@@ -418,7 +419,7 @@ const handleLunchStatusPush = async (status) => {
         workorder_id: lunchChangeFun?.assignment?.interface_number,
         laborstatus: "STARTED",
         LunchStatus: "Lunch",
-        is_manual:  isManual ?? null,
+        is_manual:  isManual,
         starttime: rounded,
         stoptime: '',
         reference_id: lunchChangeFun?.assignment?.interface_number,

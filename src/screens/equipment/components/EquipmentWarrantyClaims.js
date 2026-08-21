@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import Colors from '../../../utils/Colors';
 import {
   FlexProps,
@@ -9,65 +9,99 @@ import {
   alignProps,
   increaseFontSize,
 } from '../../../utils/Values';
-import WarrantyIcon from '../../../assets/Images/AddWarranty.svg';
+import WarrantyIcon from '../../../assets/Images/ShieldCheckBlack.svg';
 
-const formatClaimLabel = key =>
-  String(key)
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/^./, c => c.toUpperCase());
+const CLAIM_DETAIL_FIELDS = [
+  {label: 'Serial Number', getValue: claim => claim?.claim?.serialNumber},
+  {label: 'Vendor', getValue: claim => claim?.vendor},
+  {label: 'Submitter Account', getValue: claim => claim?.claim?.submitterAccount},
+  {label: 'Claim Type', getValue: claim => claim?.claim?.claimType},
+  {label: 'Invoice Number', getValue: claim => claim?.claim?.invoiceNumber},
+];
 
-const flattenClaimEntries = source => {
-  const entries = [];
-  const visit = obj => {
-    Object.entries(obj || {}).forEach(([key, value]) => {
-      if (value === null || value === undefined) return;
-      if (Array.isArray(value)) return;
-      if (typeof value === 'object') {
-        visit(value);
-      } else {
-        entries.push([key, value]);
-      }
-    });
-  };
-  visit(source);
-  return entries;
+const getStatusPillColors = status => {
+  const value = String(status || '').toUpperCase();
+  if (value.includes('APPROVED') || value.includes('PAID') || value.includes('COMPLETE')) {
+    return {borderWidth:1,borderColor:Colors.blue7,borderRadius:12, text: Colors.cmptdStatustxt};
+  }
+  if (value.includes('DENIED') || value.includes('REJECTED')) {
+    return {borderWidth:1,borderColor:Colors.blue7,borderRadius:12, text: Colors.red2};
+  }
+  if (value.includes('AWAITING') || value.includes('PENDING') || value.includes('PROCESSING')) {
+    return { borderWidth:1,borderColor:Colors.blue7,borderRadius:12,text: Colors.black};
+  }
+  return { borderWidth:1,borderColor:Colors.blue7,borderRadius:12,text: Colors.gray6};
 };
 
 const EquipmentWarrantyClaims = ({
   claimsList,
   claimsNotFound,
+  isLoading = false,
   collapseStates,
   setCollapseState,
   iconSizeValue,
   fontSize,
+  hideHeader = false,
 }) => {
-  if (!claimsList?.length && !claimsNotFound) return null;
+  if (!isLoading && !claimsList?.length && !claimsNotFound) return null;
+
+  const isCollapsed = !hideHeader && collapseStates?.warranty;
 
   return (
     <View style={{paddingHorizontal: 5, marginTop: 8}}>
-      <Pressable
-        onPress={() => {
-          setCollapseState('warranty', !collapseStates.warranty);
-        }}>
-        <View style={styles.addViewStyle}>
-          <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
-          <Text style={styles.addTextStyles(fontSize)}>
-            {`Warranty (${claimsList.length})`}
-          </Text>
-        </View>
-      </Pressable>
-      {!collapseStates.warranty && (
-        claimsList.length ? (
-          claimsList.map((claim, index) => (
-            <View key={index} style={styles.claimResultCard}>
-              {flattenClaimEntries(claim).map(([key, value]) => (
-                <View key={key} style={styles.claimResultRow}>
-                  <Text style={styles.claimResultLabel(fontSize)}>{formatClaimLabel(key)}</Text>
-                  <Text style={styles.claimResultValue(fontSize)}>{String(value)}</Text>
+      {!hideHeader && (
+        <Pressable
+          onPress={() => {
+            setCollapseState('warranty', !collapseStates.warranty);
+          }}>
+          <View style={styles.addViewStyle}>
+            <WarrantyIcon width={iconSizeValue} height={iconSizeValue} />
+            <Text style={styles.addTextStyles(fontSize)}>
+              {/* {`Warranty (${claimsList.length})`} */}
+              {`Warranty`}
+            </Text>
+          </View>
+        </Pressable>
+      )}
+      {!isCollapsed && (
+        isLoading ? (
+            <View style={styles.loadingContainer}>
+            <ActivityIndicator
+              size="small"
+              color={Colors.blue7}
+            />
+ 
+            <Text style={styles.emptyText(fontSize)}>
+              Fetching warranty claims, this may take a moment...
+            </Text>
+ 
+          </View>
+        ) : claimsList.length ? (
+          claimsList.map((claim, index) => {
+            const status = claim?.claim?.status;
+            const statusColors = getStatusPillColors(status);
+            return (
+              <View key={index} style={styles.claimResultCard}>
+                <View style={styles.claimHeaderRow}>
+           
+                  {!!status && (
+                    <View style={[styles.statusPill, {borderWidth: statusColors.borderWidth, borderColor: statusColors.borderColor, borderRadius: statusColors.borderRadius}]}>
+                      <Text style={styles.statusPillText(fontSize, statusColors.text)}>{status}</Text>
+                    </View>
+                  )}
                 </View>
-              ))}
-            </View>
-          ))
+
+                       <Text style={styles.claimTitle(fontSize)} numberOfLines={1}>
+                    {claim?.claim?.claimNumber}
+                  </Text>
+                {CLAIM_DETAIL_FIELDS.map(({label, getValue}) => (
+                  <Text key={label} style={styles.claimDetailLine(fontSize)}>
+                    {label}: {String(getValue(claim) ?? '')}
+                  </Text>
+                ))}
+              </View>
+            );
+          })
         ) : (
           <Text style={styles.emptyText(fontSize)}>Claims not found</Text>
         )
@@ -79,6 +113,9 @@ const EquipmentWarrantyClaims = ({
 export default EquipmentWarrantyClaims;
 
 const styles = StyleSheet.create({
+  loadingIndicator: {
+    marginTop: 8,
+  },
   emptyText: fontSize => ({
     fontFamily: FontsFamily.SOFIAPRO,
     fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
@@ -109,25 +146,36 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     marginBottom: 10,
   },
-  claimResultRow: {
+  claimHeaderRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginBottom: 6,
+  },
+  claimTitle: fontSize => ({
+    flex: 1,
+    marginRight: 8,
+    fontSize: increaseFontSize(FontsValues.MEDIUM, fontSize),
+    fontFamily: FontsFamily.SOFIAPROSEMIBOLD,
+    color: Colors.black,
+  }),
+  statusPill: {
+    borderRadius: 12,
+    paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  claimResultLabel: fontSize => ({
+  statusPillText: (fontSize, color) => ({
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color,
+  }),
+  claimDetailLine: fontSize => ({
     fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
     fontFamily: FontsFamily.SOFIAPRO,
-    color: Colors.gray6,
-    marginRight: 12,
-    flexShrink: 0,
-  }),
-  claimResultValue: fontSize => ({
-    flex: 1,
-    fontSize: increaseFontSize(FontsValues.SMALLSEMI, fontSize),
-    fontFamily: FontsFamily.SOFIAPROMEDIUM,
     color: Colors.black,
-    textAlign: 'right',
-    flexWrap: 'wrap',
+    paddingVertical: 3,
   }),
+  loadingContainer: {
+    alignItems: alignProps.ITEMSCENTER,
+  },
 });

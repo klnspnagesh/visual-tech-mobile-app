@@ -1,5 +1,7 @@
 ﻿import React, {useEffect, useRef, useState} from 'react';
 import {
+  ActivityIndicator,
+  Platform,
   StatusBar,
   StyleSheet,
   Pressable,
@@ -39,7 +41,10 @@ import {HandleModeChange} from '../utils/OrientationChange';
 import {UseAppContext} from '../screens/AppContextLogin/LoginAppContext';
 import {useFontSize} from '../components/FontSizeContext';
 import {useWebSocket} from '../screens/WebSocket/WebSocketContext';
-import {getRolePermission} from '../utils/rolePermissions';
+import {
+  useRolePermission,
+  useRolePermissionsReady,
+} from '../utils/rolePermissions';
 import {
   memoryBoardDeleteFunction,
   SocketChangesFunction,
@@ -64,6 +69,23 @@ import { getRoundedHHMM, notesTagsTypes } from '../utils/constants';
 import VtLogo from '../assets/Images/vtLogo.png';
 
 const Tab = createBottomTabNavigator();
+
+// A bottom tab navigator with zero children throws ("Couldn't find any screens
+// for the navigator"), so this placeholder keeps one screen mounted whenever
+// the role grants none of the real tabs.
+const NO_TABS_ROUTE = 'NoTabAccess';
+
+const NoTabAccess = ({permissionsReady}) => (
+  <View style={styles.noAccessContainer}>
+    {permissionsReady ? (
+      <Text style={styles.noAccessText}>
+        Your role does not have access to any of these sections.
+      </Text>
+    ) : (
+      <ActivityIndicator size="large" color={Colors.blue7} />
+    )}
+  </View>
+);
 const handleBIcon = (focused, tabName, iconSize) => {
   const iconSizeValue = increaseIconSize(25, iconSize);
   const orientation = HandleModeChange();
@@ -103,11 +125,22 @@ const BottomtabsNavigation = ({navigation, _route}) => {
   const {iconSize} = useFontSize();
 
   const {handleIconStatusHide,isCommunicationTabEnable, handlePinVerification} = UseAppContext();
-  const canViewFileRoom = getRolePermission('fileRoom.view');
-  const canViewCommunication = getRolePermission('communication.view');
+  // Read reactively: permissions rehydrate from AsyncStorage and are refetched
+  // after login/pin unlock, both of which resolve after this mounts.
+  const permissionsReady = useRolePermissionsReady();
+  const canViewFileRoom = useRolePermission('fileRoom.view');
+  const canViewCommunication = useRolePermission('communication.view');
   // workOrders.view is a module-wide master switch, sibling to list/details -
-  // both must be true for any WO surface to be reachable.
-  const canViewWorkOrdersList = getRolePermission('workOrders.view') && getRolePermission('workOrders.list.view');
+  // both must be true for any WO surface to be reachable. Kept as separate
+  // hook calls so neither read is short-circuited away between renders.
+  const canViewWorkOrders = useRolePermission('workOrders.view');
+  const canViewWorkOrderList = useRolePermission('workOrders.list.view');
+  const canViewWorkOrdersList = canViewWorkOrders && canViewWorkOrderList;
+
+  const hasAnyTab =
+    canViewWorkOrdersList ||
+    (isCommunicationTabEnable && canViewCommunication) ||
+    canViewFileRoom;
 
   const {saveFlagForSocketRender} = useWebSocket();
 
@@ -184,7 +217,7 @@ useEffect(() => {
         assignmentid: 0,
       });
     } catch (_) {}
-  }, 30000);
+  }, 10000);
 
 
 
@@ -422,6 +455,17 @@ if (!beforeLockTime) {
             }}
           />
         )}
+        {!hasAnyTab && (
+          <Tab.Screen
+            name={NO_TABS_ROUTE}
+            options={{
+              headerShown: false,
+              tabBarStyle: {display: 'none'},
+              tabBarButton: () => null,
+            }}>
+            {() => <NoTabAccess permissionsReady={permissionsReady} />}
+          </Tab.Screen>
+        )}
 
       </Tab.Navigator>
       {showClockInToast && (
@@ -448,6 +492,18 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.white,
     paddingTop: Platform.OS === 'ios' ? 0 : StatusBar.currentHeight - 10,
+  },
+  noAccessContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+    backgroundColor: Colors.white,
+  },
+  noAccessText: {
+    textAlign: 'center',
+    color: Colors.grey12,
+    fontSize: 14,
   },
   clockInToast: {
     position: 'absolute',

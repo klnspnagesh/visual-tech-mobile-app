@@ -5,7 +5,7 @@ import PartsCatalogCard from './PartsCatalogCard';
 import { getUserFromStorageAsync } from '../../services/LocalStorage';
 import { deletePartApi } from '../../services/PartsService';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
+import { completedStatus, notesTagsTypes, PARTSDETAILS } from '../../utils/constants';
 import BarcodeScanner from './modal/BarcodeScanner';
 import ContactDeleteModal from '../workorderdetails/modals/ContactDeleteModal';
 import Strings from '../../utils/Strings';
@@ -19,6 +19,7 @@ import { getRolePermission } from '../../utils/rolePermissions';
 const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, setDisableSave,viewMode }) => {
     const navigation = useNavigation();
     const route = useRoute()
+    const isWoCompleted = completedStatus.includes(route?.params?.woObject?.status);
     const [partDelLoader, setPartDelLoader] = useState(false);
     const [barcodeScannerVisible, setBarcodeScannerVisible] = React.useState(false);
     const [partslogo, setPartslogo] = useState('');
@@ -280,7 +281,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
     const navigateToPartsDetails = (partObj) => {
         SubNavigation({
               to: PARTSDETAILS,
-              params: partObj,
+              params: { ...partObj, partslogo },
               navigation
             });
     }
@@ -394,6 +395,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                         onEditCost={handleEditCost}
                         section={section}
                         sectionId={section?.line_item_id}
+                        isWoCompleted={isWoCompleted}
                     />
                 )}
                 renderItem={() => null}
@@ -432,6 +434,7 @@ const CartList = ({ data, setFilteredData, isRefresh, onRefresh, screenName, set
                             partSerialChecksApiData={RegistrypartSerialChecksApiData}
                             onEditCost={handleEditCost}
                             screenName={screenName}
+                            isWoCompleted={isWoCompleted}
                         />
   )
           )}

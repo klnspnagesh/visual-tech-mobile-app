@@ -124,6 +124,7 @@ const EquipmentInfo = ({route, navigation}) => {
   const [workordersData, setWorkordersData] = useState(null);
   const [claimsData, setClaimsData] = useState(null);
   const [claimsNotFound, setClaimsNotFound] = useState(false);
+  const [claimsLoading, setClaimsLoading] = useState(false);
   const {fontSize, iconSize} = useFontSize();
   const uuid = Uuid();
   const isFocused = useIsFocused();
@@ -293,6 +294,7 @@ const EquipmentInfo = ({route, navigation}) => {
     const serialNumber = equiObject?.serial_number;
     if (!isConnected || !serialNumber) return;
     const fetchEquipmentClaims = async () => {
+      setClaimsLoading(true);
       try {
         const namesRes = await getSponsorWarrantyErpNames();
         console.log('getSponsorWarrantyErpNames res:', namesRes);
@@ -309,6 +311,8 @@ const EquipmentInfo = ({route, navigation}) => {
         console.error('getEquipmentClaims error', err);
         setClaimsData([]);
         setClaimsNotFound(true);
+      } finally {
+        setClaimsLoading(false);
       }
     };
     fetchEquipmentClaims();
@@ -748,6 +752,7 @@ const EquipmentInfo = ({route, navigation}) => {
             <EquipmentWarrantyClaims
               claimsList={claimsList}
               claimsNotFound={claimsNotFound}
+              isLoading={claimsLoading}
               collapseStates={collapseStates}
               setCollapseState={setCollapseState}
               iconSizeValue={iconSizeValue}

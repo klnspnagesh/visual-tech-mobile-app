@@ -2,13 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   BackHandler,
   StatusBar,
   ScrollView,
   Platform,
   Dimensions,
-  Pressable
+  Pressable,
 } from 'react-native';
 import { CodeField } from 'react-native-confirmation-code-field';
 import { LogoutNavigation, SubNavigation } from '../../navigation/SubNavigation';
@@ -46,8 +47,9 @@ import { safeParse } from '../workorder/workorder/workOrderUtils/WorkOrderUtils'
 import { useWorkOrderListStore } from '../workorder/Store/WorkOrderListStore';
 import { generateUuiduuidv4 } from '../../services/Uuid';
 import { initComPDF, isComPDFInitialized } from '../../utils/ComPDFService';
-import { clockInOut } from '../../services/StatusChangeService';
-import { setPendingClockOut } from '../../store/TimesheetClockInStore';
+import { useTimesheetClockInStore } from '../../store/TimesheetClockInStore';
+import VtLogo from '../../assets/Images/vtLogo.png';
+import useIsConnected from '../../components/atoms/useIsConnected';
 
 const EnterPassCode = ({ navigation }) => {
   const {
@@ -63,6 +65,7 @@ const EnterPassCode = ({ navigation }) => {
     state => state.setLoginDetails
   );
   const orientation = HandleModeChange();
+  const isConnected = useIsConnected()
   const { fontSize } = useFontSize();
   const storedPackages = useFeatureFlags();
   const resetAllWorkOrdersFromStore = useWorkOrderListStore((state) => state.resetAllWorkOrdersFromStore);
@@ -76,6 +79,29 @@ const EnterPassCode = ({ navigation }) => {
 
   const codeLength = 4;
   const runningRef = useRef(false);
+
+  // ── Clock-out toast (shown here since Settings logout can navigate back to EnterPassCode) ──
+  const pendingClockOut = useTimesheetClockInStore(state => state.pendingClockOut);
+  const setPendingClockOutFlag = useTimesheetClockInStore(state => state.setPendingClockOut);
+  const [showClockOutToast, setShowClockOutToast] = useState(false);
+  const clockOutTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!pendingClockOut) return;
+    setShowClockOutToast(true);
+    clockOutTimerRef.current = setTimeout(() => {
+      setShowClockOutToast(false);
+      setPendingClockOutFlag(false);
+    }, 10000);
+
+    return () => clearTimeout(clockOutTimerRef.current);
+  }, [pendingClockOut, setPendingClockOutFlag]);
+
+  const closeClockOutToast = () => {
+    clearTimeout(clockOutTimerRef.current);
+    setShowClockOutToast(false);
+    setPendingClockOutFlag(false);
+  };
 
   useEffect(() => {
 
@@ -117,8 +143,6 @@ const EnterPassCode = ({ navigation }) => {
   };
 
   const handleLogout = async () => {
-    try { await clockInOut('Clock Out'); } catch (err) {}
-    setPendingClockOut(true);
     await clearAllTableData();
     await clearAsyncStorageExceptMode();
     handleResetAppContext();
@@ -179,6 +203,10 @@ const EnterPassCode = ({ navigation }) => {
       setRolePermissions(rolePerms);
     } catch (error) {
       console.error(error);
+      // Still record that the attempt finished - permission-gated navigators
+      // show a loader until it is, and a null payload keeps whatever was
+      // persisted from the previous session.
+      setRolePermissions(null);
     }
   };
   // ---- Event-driven submission when 4 digits entered ----
@@ -401,6 +429,16 @@ const EnterPassCode = ({ navigation }) => {
           </View>
         )}
       </ScrollView>
+
+      {showClockOutToast && (
+        <View style={styles.clockOutToast} pointerEvents="box-none">
+          <Image source={VtLogo} style={styles.clockOutToastLogo} resizeMode="contain" />
+          <Text style={styles.clockOutToastText}>Clock out time has been recorded.</Text>
+          <Pressable onPress={closeClockOutToast} style={styles.clockOutToastClose}>
+            <Text style={styles.clockOutToastCloseText}>✕</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 };
@@ -459,5 +497,41 @@ const styles = StyleSheet.create({
       flexGrow: 1,
       position: 'relative',
     },
+  clockOutToast: {
+    position: 'absolute',
+    bottom: 32,
+    left: 12,
+    right: 12,
+    backgroundColor: '#333',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowOffset: {width: 0, height: 2},
+    shadowRadius: 4,
+  },
+  clockOutToastLogo: {
+    width: 22,
+    height: 22,
+    marginRight: 8,
+  },
+  clockOutToastText: {
+    flex: 1,
+    color: Colors.white,
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  clockOutToastClose: {
+    paddingLeft: 6,
+  },
+  clockOutToastCloseText: {
+    color: Colors.white,
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
  

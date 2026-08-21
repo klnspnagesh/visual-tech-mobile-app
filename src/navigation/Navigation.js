@@ -51,6 +51,8 @@ import {
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
+  APPLY_COLLECT_PAYMENTS,
+  EDIT_PAYMENT,
 } from '../utils/constants';
 import EditLabourTimeScreen from '../screens/Labors/EditLabourTimeScreen';
 import TopTabsNavigation from '../navigation/TopTabsNavigation';
@@ -105,6 +107,8 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
+import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
 import LaborTimeSheet from '../screens/Labors/LaborTimeSheet';
 import FullScreenWithZoom from '../screens/workorder/modals/wolistimagemodal/FullScreenWithZoom';
@@ -395,7 +399,21 @@ const HomepageStack = () => (
         headerShown: false
       }}
     />
-    
+    <Stack.Screen
+      name={APPLY_COLLECT_PAYMENTS}
+      component={ApplyAndCollectPayments}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={EDIT_PAYMENT}
+      component={EditPaymentScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+
     <Stack.Screen
       name={Strings.EQUIPMENT_INFO}
       component={EquipmentInfo}

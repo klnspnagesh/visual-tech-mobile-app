@@ -110,6 +110,7 @@ const useWorkflowAsyncStore = create(() => ({
             } else {
               // child workflows: not a top-level section but need to be in workflowsById
               // so SectionHeaderItems can find the workflow name/data
+              workflows[0].is_child_workflow = true;
               mergedChildWF.push(workflows[0]);
             }
           }

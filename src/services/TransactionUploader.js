@@ -63,7 +63,9 @@ export const uploadTransactions = async (
           fetchOptions,
         } = await buildPayload(transaction, getToken());
 
-        
+        console.log(transType,
+          clientUuid,
+          fetchOptions,'process 2')
         const response = await fetch(
           transaction.request_uri,
           fetchOptions,
@@ -95,7 +97,7 @@ export const uploadTransactions = async (
                 ...(result?.steps?.length && { steps: result.steps }),
               }
             : baseData;
-            console.log(dataToPass, 'dataToPass>>>>>>');
+            
         await updateMobileClientOnSuccessfulServerRequest(
           transaction.transaction_id,
           clientUuid,
@@ -106,6 +108,7 @@ export const uploadTransactions = async (
           transaction?.transaction_data,
           transaction?.request_uri,
         );
+        console.log('process 3')
       }catch(err){
         console.log(err,'transactionUploader_console')
       }
@@ -131,7 +134,7 @@ export const uploadTransactions = async (
 
     // resetAllWorkOrdersFromStore();
     // await fetchOpenWoList()
-
+    console.log(result,'process finally')
     
     setIsOfflineSyncing(false);
     // transactionProcessFunctionComplete?.();
