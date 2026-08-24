@@ -155,8 +155,8 @@ export const checkWorkflowStatusBeforeStepAction = async ({
         assignmentId,
         onConfirmProceed, // Pass callback to modal
       });
-      return false; 
-    } else {
+      return false;
+    } else if (!parentWorkflow?.is_child_workflow) {
       handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
     }
   }
@@ -424,7 +424,7 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
       const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
       const parentWorkflow = workflowsById[parentWorkflowId];
 
-      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete)) {
+      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
         // Start the parent workflow so user stays in the same workflow
         await handleTimerClickEvent({
           workflowId: parentWorkflowId,
@@ -438,8 +438,7 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = getIsManualWorkflow();
     if (isManual === false) {
-      // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
-      const workflows = Object.values(workflowsById);
+      const workflows = Object.values(workflowsById).filter(wf => !wf?.is_child_workflow);
       const sortedWorkflows = workflows.sort((a, b) => {
         const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
         const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;
