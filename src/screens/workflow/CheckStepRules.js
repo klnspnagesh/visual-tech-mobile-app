@@ -94,7 +94,7 @@ export const checkStepRules = ({
 
 
   const choiceId = item?.choice_result;
-  const matchedChoice = item?.step_choice.find(choice => choice.choice_id === choiceId);
+  const matchedChoice = item?.step_choice?.find(choice => choice.choice_id === choiceId);
 
   // Normalize values to booleans
   const stepRequired = item.step_required === true || item.step_required === 1;

@@ -144,8 +144,13 @@ const WoStatusUpdateModal = ({
   const handleChangeStatusFun = async (newstatus, action) => {
     if (!getRolePermission('workOrders.details.statusChange')) return;
     if(status == 'Departed'){
-      handleNewStatusPush(newstatus, assignmentId)
-      return
+      setLoading(true);
+      try {
+        await handleNewStatusPush(newstatus, assignmentId);
+      } finally {
+        setLoading(false);
+      }
+      return;
     }
     const matchedStatus = allStatus?.find(i => i?.status === newstatus)?.complete_status
     if (action) {
@@ -454,7 +459,7 @@ useEffect(() => {
           testID={workflow_modal_test_ids.workflow_status_update_backdrop}
           accessible={true}
           accessibilityLabel={workflow_modal_test_ids.workflow_status_update_backdrop}
-          onPress={handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
+          onPress={loading ? undefined : handleCloseModal} style={[styles.modalfirst,{paddingTop: insets.top}]}>
           <View style={[styles.centeredView(isLandscapeKeyboardVisible), {marginBottom: modalBottomOffset}]}>
             <TouchableWithoutFeedback>
               <View style={[styles.statusupdatemodalView(orientation), {height: modalHeight}]}>
@@ -462,7 +467,7 @@ useEffect(() => {
                   <WoStatusModalHeader
                     fontSize={fontSize}
                     iconSizeValue={iconSizeValue}
-                    onClose={handleCloseModal}
+                    onClose={loading ? undefined : handleCloseModal}
                   />
                 </View>
                 <View style={{flex: 1, minHeight: 0}}>

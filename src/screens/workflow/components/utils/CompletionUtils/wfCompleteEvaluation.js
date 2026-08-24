@@ -20,19 +20,20 @@ const updateStep = useWorkflowDataStore.getState().updateStep;
 const isComplete = (v) => v === 1 || v === '1' || v === true;
 const isIncomplete = (v) => !isComplete(v);
 
+
+const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+
 // Scan stepsById for the step that owns stepId in its wostepsids
 const findParentStepOf = (stepId, stepsById) => {
-  const num = MathTruncStringHandler(stepId);
   return Object.values(stepsById).find(s =>
-    (s.wostepsids || []).some(id => MathTruncStringHandler(id) === num)
+    (s.wostepsids || []).some(id => sameId(id, stepId))
   );
 };
 
 // Scan stepsById for the step that owns wfId in its automation_work_flow_ids
 const findParentStepOfWorkflow = (wfId, stepsById) => {
-  const num = MathTruncStringHandler(wfId);
   return Object.values(stepsById).find(s =>
-    (s.automation_work_flow_ids || []).some(id => MathTruncStringHandler(id) === num)
+    (s.automation_work_flow_ids || []).some(id => sameId(id, wfId))
   );
 };
 
@@ -41,9 +42,9 @@ const findParentStepOfWorkflow = (wfId, stepsById) => {
 const findSeriesParentInStore = (seriesNumber, workflowId) => {
   const { stepsById } = useWorkflowDataStore.getState();
   const parent = Object.values(stepsById).find(s =>
-    MathTruncStringHandler(s.series_number) === MathTruncStringHandler(seriesNumber) &&
+    sameId(s.series_number, seriesNumber) &&
     (s.type || '').trim() === 'Create Series' &&
-    MathTruncStringHandler(s.work_order_workflow_id) === MathTruncStringHandler(workflowId)
+    sameId(s.work_order_workflow_id, workflowId)
   );
   if (!parent) { return null; }
 
@@ -148,17 +149,18 @@ export const checkWorkflowStatusBeforeStepAction = async ({
     const parentWorkflow = workflowsById[effectiveWorkflowId];
 
     // If parent workflow is completed, block action and show modal
-    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete)) {
+    if (parentWorkflow && isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
       EventRegister.emit('STEP_ACTION_IN_COMPLETED_WF', {
         workflow: parentWorkflow,
         sono,
         assignmentId,
         onConfirmProceed, // Pass callback to modal
       });
-      return false; 
-    } else {
-      handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
-    }
+      return false;
+    } 
+    // else if (!parentWorkflow?.is_child_workflow) {
+    //   handleTimerClickEvent({ workflowId: effectiveWorkflowId, sono, assignmentId });
+    // }
   }
   return true; // ALLOW: Action can proceed
 };
@@ -268,10 +270,10 @@ export const processWorkflowCompletion = async ({
   // ----------------------------
 if (isIncomplete(specificStep.step_complete)) {
   // For a child step in a series, mark parent series step incomplete.
-  if (!isDirectParent && clickedSeries && MathTruncStringHandler(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && String(clickedSeries) !== '0') {
     const parentSeries = WFStepData.find(
       step =>
-        MathTruncStringHandler(step.series_number) === MathTruncStringHandler(clickedSeries) &&
+        sameId(step.series_number, clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
 
@@ -356,17 +358,17 @@ if (isIncomplete(specificStep.step_complete)) {
     // IMPORTANT: Do NOT downgrade parent here; downgrades happen in the early block when a child becomes 0.
   };
 
-  if (!isDirectParent && clickedSeries && MathTruncStringHandler(clickedSeries) !== 0) {
+  if (!isDirectParent && clickedSeries && String(clickedSeries) !== '0') {
     const parentSeries = WFStepData.find(
       step =>
-        MathTruncStringHandler(step.series_number) === MathTruncStringHandler(clickedSeries) &&
+        sameId(step.series_number, clickedSeries) &&
         (step.step_type || '').trim() === 'Create Series'
     ) || findSeriesParentInStore(clickedSeries, workflowId);
     await tryUpgradeParentSeries(parentSeries);
   } else if (isDirectParent) {
     // specificStep itself is the parent; find it in WFStepData to access up-to-date children structure
     const parentSeries = WFStepData.find(
-      step => MathTruncStringHandler(step.workorder_step_id) === MathTruncStringHandler(stepId) && (step.step_type || '').trim() === 'Create Series'
+      step => sameId(step.workorder_step_id, stepId) && (step.step_type || '').trim() === 'Create Series'
     ) || specificStep; // fallback to specificStep if not found
     await tryUpgradeParentSeries(parentSeries);
     parentChanged = true;
@@ -424,7 +426,7 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
       const parentWorkflowId = MathTruncStringHandler(autoParentStepForWf.work_order_workflow_id);
       const parentWorkflow = workflowsById[parentWorkflowId];
 
-      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete)) {
+      if (parentWorkflow && !isComplete(parentWorkflow.workflow_complete) && !parentWorkflow?.is_child_workflow) {
         // Start the parent workflow so user stays in the same workflow
         await handleTimerClickEvent({
           workflowId: parentWorkflowId,
@@ -438,8 +440,7 @@ const autoStartNextWorkflow = async (workflowId, sono, assignmentId) => {
     // If not a manual workflow and this is a top-level workflow, automatically start the first incomplete workflow
     const isManual = getIsManualWorkflow();
     if (isManual === false) {
-      // Get all workflows and sort by line_number (or index if line_number is null/undefined/0)
-      const workflows = Object.values(workflowsById);
+      const workflows = Object.values(workflowsById).filter(wf => !wf?.is_child_workflow);
       const sortedWorkflows = workflows.sort((a, b) => {
         const aLine = (a.line_number !== null && a.line_number !== undefined && a.line_number !== 0) ? Number(a.line_number) : Infinity;
         const bLine = (b.line_number !== null && b.line_number !== undefined && b.line_number !== 0) ? Number(b.line_number) : Infinity;
