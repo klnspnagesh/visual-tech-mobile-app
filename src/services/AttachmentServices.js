@@ -765,6 +765,10 @@ export const postMediaAttachForBlob = async (attachmentData, idempotencyKey) => 
       },
       body: JSON.stringify(attachmentData),
     });
+    if (!response.ok) {
+      const text = await response.text().catch(() => '');
+      throw new Error(`AddAttachmentMobile failed [${response.status}]: ${text}`);
+    }
     return await response.json();
   } catch (fetchError) {
     throw fetchError;

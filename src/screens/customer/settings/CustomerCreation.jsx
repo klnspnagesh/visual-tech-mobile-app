@@ -177,9 +177,18 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
   );
 
   const handleTelephoneChange = useCallback((t) => {
-    setTelephone(t);
+    let digitCount = 0;
+    let truncated = '';
+    for (const ch of t) {
+      if (/\d/.test(ch)) {
+        if (digitCount >= 10) continue;
+        digitCount++;
+      }
+      truncated += ch;
+    }
+    setTelephone(truncated);
     setErrors(prev => ({ ...prev, telephone: false }));
-    formatPhone(t);
+    formatPhone(truncated);
   }, [formatPhone]);
 
   const handleAddressChange = useCallback((t) => {
@@ -264,7 +273,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
     if (!defaultCustomer) return;
     setCustomerName(defaultCustomer.name ?? '');
     setEmail(defaultCustomer.email ?? '');
-    const rawPhone = defaultCustomer.telephone ?? '';
+    const rawPhone = (defaultCustomer.telephone ?? '').replace(/\D/g, '').slice(0, 10);
     setTelephone(rawPhone);
     if (rawPhone) formatPhone(rawPhone);
     setAddress(defaultCustomer.address || '');
@@ -358,6 +367,7 @@ const CustomerCreation = ({ visible, onClose, onSave }) => {
                   placeholder="Please enter telephone number"
                   keyboardType="phone-pad"
                   multiline={false}
+                  maxLength={14}
                 />
                 {errors.telephone && <Text style={styles.errorMsg}>{telephone.trim() === '' ? 'Telephone is required' : 'Enter a valid phone number'}</Text>}
 

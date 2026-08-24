@@ -101,7 +101,16 @@ async function addWorkflow(data, token, uuid, sono) {
       }
       const workflowId = workflow?.workflow_id;
 
-      const steps = await getWorkflowSteps(workflow?.workflow_id);
+      const allSteps = await getWorkflowSteps(workflow?.workflow_id);
+      const nestedStepIds = await getNestedStepTemplateIds(workflow?.workflow_id);
+      // A brand-new WF instance should only get its top-level steps. Steps that a
+      // Yes/No choice's response_workflow_id designates as nested (referencetype 51)
+      // must stay out of work_order_workflow_step until that choice is actually
+      // answered — RadioFormComponent's handleOfflineConfirmation inserts them then
+      // (with work_order_workflow_id = 0), re-fetching the same template rows itself.
+      const steps = allSteps.filter(
+        step => !nestedStepIds.has(Number(step.workflow_step_id)),
+      );
 
       const stepEntries = await Promise.all(
         steps.map(async step => {
@@ -240,6 +249,40 @@ function getWorkflowSteps(workflow_id) {
     });
   });
 }
+
+// Collects template workflow_step_ids that are only meant to appear once a Yes/No
+// choice reveals them (response_workflow_id entries with referencetype 51), so a
+// freshly-created WF instance can exclude them from its initial top-level steps.
+function getNestedStepTemplateIds(workflow_id) {
+  return new Promise((resolve, reject) => {
+    db.transaction(tx => {
+      tx.executeSql(
+        `SELECT response_workflow_id FROM workflow_step_choice WHERE workflow_id = ?`,
+        [workflow_id],
+        (_, {rows}) => {
+          const nestedIds = new Set();
+          for (let i = 0; i < rows.length; i++) {
+            const raw = rows.item(i)?.response_workflow_id;
+            if (!raw) continue;
+            try {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                for (const ref of parsed) {
+                  if (ref?.referencetype === 51 && Array.isArray(ref?.reference_ids)) {
+                    ref.reference_ids.forEach(id => nestedIds.add(Number(id)));
+                  }
+                }
+              }
+            } catch (e) {}
+          }
+          resolve(nestedIds);
+        },
+        (error) => reject(error),
+      );
+    });
+  });
+}
+
 function insertSteps(stepEntries) {
   return new Promise((resolve, reject) => {
     if (!stepEntries || stepEntries.length === 0) {

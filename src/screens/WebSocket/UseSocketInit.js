@@ -43,17 +43,6 @@ export const useSocketInit = onUpdateEvent => {
       let batchTimer = null; // Timer to delay saving batched records
 
       socketRef.current.on('updateEvent', async data => {
-        console.log(data,'akjklasjgaksjgkasjg')
-        const firstRecord = Array.isArray(data) ? data[0] : data;
-        if (firstRecord?.tableName === 'attachment' || firstRecord?.tableName === 'attachment_link') {
-          console.log(
-            '[Attachment Sync]',
-            firstRecord.tableName,
-            firstRecord.operation,
-            '— work_order_id:', firstRecord.work_order_id,
-            '— objects:', firstRecord.objects,
-          );
-        }
         if (
           [
             'workflow',

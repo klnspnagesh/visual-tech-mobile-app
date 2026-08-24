@@ -168,6 +168,7 @@ const memoizedNavigation = useMemo(() => navigation, [navigation]);
         navigation={navigation}
         assignmentId={assignmentId}
         customerId={route?.params?.custNo}
+        interfacenumber={route?.params?.interfacenumber ?? route?.params?.woObject?.interface_number ?? ''}
       />
     </KeyboardAvoidingView>
     <KeyboardDoneOverlay/>

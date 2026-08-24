@@ -233,7 +233,8 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
         //   ? Strings.TO_START_WKFL
         //   : Strings.TO_START_WKFL_NONE;
         const firstIncompleteWorkflow = wfEntries?.find(wf => !wf.workflow_complete);
-        if (!firstIncompleteWorkflow) {
+        const isManual = getIsManualWorkflow();
+        if (!firstIncompleteWorkflow || isManual) {
           const timeData = await doStatusChange({
               workorder_id: sono,
               laborstatus: apiStatus,
