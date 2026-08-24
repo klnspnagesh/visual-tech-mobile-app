@@ -34,7 +34,7 @@ import {
 } from '../workorder/workorder/workOrderUtils/WorkOrderUtils';
 import FileViewer from 'react-native-file-viewer';
 import useWorkflowDataStore from '../workflow/WorkflowStore/stores/WorkflowDataStore';
-import { filterAttachmentsByType, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
+import { filterAttachmentsByType, mergeAttachmentsById, openPdfAttachment } from '../../components/molecules/AttachmentUtils';
 import { FlashList } from '@shopify/flash-list';
 import AttachmentRenderItem from '../../components/molecules/AttachmentRenderItem';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -113,18 +113,13 @@ const Library = ({ route, navigation }) => {
     setLoading(true);
     const woId = route?.params?.sono;
     try {
-      // PRIORITY 1: Check store first (has real-time sync updates — both work order + step attachments)
-      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
-      if (storeAttachments.length > 0) {
-        setWorkorderAttachments(storeAttachments);
-        hasLoadedRef.current = true;
-        setLoading(false);
-        return;
-      }
-
-      // PRIORITY 2: Fallback to DB (first load or offline)
+      // DB is the complete history for this work order; the store is only a partial,
+      // incrementally-built cache (whatever arrived via this session's login-sync or
+      // live socket pushes) — merge it on top instead of trusting it alone, otherwise
+      // a store that only has 1 recent attachment would hide the other 3 from DB.
       const workOrderAttachments = await getWorkOrderAttachments(woId);
-      setWorkorderAttachments(workOrderAttachments);
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+      setWorkorderAttachments(mergeAttachmentsById(workOrderAttachments, storeAttachments));
       hasLoadedRef.current = true;
     } catch (err) {
       console.error('[Library] Error fetching attachments:', err);
@@ -137,19 +132,32 @@ const Library = ({ route, navigation }) => {
     getPreviousWorkorders();
   }, [getPreviousWorkorders]);
 
-  // Re-sync when WebSocket attachment event updates the shared Zustand store
-  // Use store as primary source (real-time), fallback to DB if needed
+  // Re-sync when WebSocket attachment event updates the shared Zustand store.
+  // Recompute fresh from DB + store every time (same pattern as WoListAttachments.js)
+  // instead of merging onto `prev` — merging onto our own previously-derived state
+  // is a union-only accumulation that can never drop a stale/incomplete entry once
+  // it's in there, which showed up as a lingering duplicate after sync. A fresh
+  // DB+store recompute is a pure function of current ground truth every time.
+  //
+  // NOTE (2026-08-24): a 400ms debounce was tried here to fix a live-render-only
+  // glitch (blank gaps / missing timestamp on the newest row while staying on
+  // screen during an active sync — self-corrects on refresh, so the underlying
+  // DB/store data was never wrong). Confirmed via device testing that debouncing
+  // did NOT fix it, so it was reverted back to firing immediately. See
+  // [[project_attachment_sync_display_bugs]] memory for full history — the glitch
+  // is still unresolved; don't re-try debouncing without a new theory.
   const attachmentsById = useWorkOrderListStore(state => state.attachmentsById);
   useEffect(() => {
     if (!hasLoadedRef.current) return; // skip the pre-initial-load snapshot
     const woId = route?.params?.sono;
     if (!woId) return;
 
-    // Store has real-time updates — use it directly
-    const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
-    if (storeAttachments.length > 0) {
-      setWorkorderAttachments(storeAttachments);
-    }
+    (async () => {
+      const dbAttachments = await getWorkOrderAttachments(woId);
+      const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(woId) || [];
+      const merged = mergeAttachmentsById(dbAttachments, storeAttachments);
+      setWorkorderAttachments(merged);
+    })();
   }, [attachmentsById, route?.params?.sono]);
 
   useEffect(() => {
@@ -318,7 +326,13 @@ const Library = ({ route, navigation }) => {
             sectionType: type,
             items: items.slice(i, i + GRID_COLUMNS).map((item, j) => ({
               type,
-              key: item?.attachment_id ?? type + "_" + (i + j),
+              // Stringify — attachment_id is a string when the item came from DB
+              // (VARCHAR column) but a number when it came from the socket/store,
+              // and the same photo flips between those shapes across syncs. An
+              // unstable key type confuses FlashList's cell recycling (one item
+              // renders twice, another drops) even though the underlying data is
+              // correctly deduped.
+              key: String(item?.attachment_id ?? type + "_" + (i + j)),
               item: item || {},
               index: i + j,
             })),
@@ -330,7 +344,7 @@ const Library = ({ route, navigation }) => {
         header,
         ...items.map((item, index) => ({
           type,
-          key: item?.attachment_id ?? type + "_" + index,
+          key: String(item?.attachment_id ?? type + "_" + index),
           item: item || {},
           index,
         })),
@@ -458,7 +472,7 @@ const overrideItemLayout = useCallback(
         <FlashList
           data={listData}
           renderItem={renderItem}
-          keyExtractor={(item) => item.key}
+          keyExtractor={(item) => item.key.toString()}
           estimatedItemSize={ITEM_SIZE}
           numColumns={1}
           overrideItemLayout={overrideItemLayout}

@@ -101,15 +101,22 @@ const AttachmentPage = memo(({ item, index, isRotating, navigation, openPdf, ope
 
   const getErrorMessage = (error) => {
     const errorStr = error?.toString() || '';
+    // Any HTTP client/server error status the native image loader surfaces
+    // (400–599) — show the real code instead of always guessing "404".
+    const statusMatch = errorStr.match(/\b([4-5]\d{2})\b/);
+    const statusCode = statusMatch ? statusMatch[1] : null;
 
-    if (errorStr.includes('404')) {
-      return "File no longer available.\nIt may have been deleted.";
+    if (statusCode === '404') {
+      return `File no longer available (Error 404).\nIt may have been deleted.`;
     }
-    if (errorStr.includes('403')) {
-      return "Access denied.\nYou don't have permission to view this file.";
+    if (statusCode === '403') {
+      return `Access denied (Error 403).\nYou don't have permission to view this file.`;
     }
-    if (errorStr.includes('401')) {
-      return "Authentication expired.\nPlease log in again.";
+    if (statusCode === '401') {
+      return `Authentication expired (Error 401).\nPlease log in again.`;
+    }
+    if (statusCode) {
+      return `Failed to load image (Error ${statusCode}).\nPlease try again.`;
     }
     if (errorStr.includes('Network')) {
       return "Network error.\nPlease check your connection.";

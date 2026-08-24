@@ -11,6 +11,7 @@ import { useLoginDetailsStore } from '../store/globalStore';
 import { useWorkOrderListStore } from '../screens/workorder/Store/WorkOrderListStore';
 import useWorkflowDataStore from '../screens/workflow/WorkflowStore/stores/WorkflowDataStore';
 import { queueAttachmentsForDownload } from '../services/AttachmentServices';
+import { unwrapDoubleEncodedSasUrl } from './molecules/AttachmentUtils';
 import { deleteNotesBasedOnStepIds } from '../sqlDatabase/LocalDbComponents/WorkflowsRepository';
 import useEquipmentAttachmentStore from '../screens/equipment/library/EquipmentAttachmentStore';
 
@@ -75,7 +76,7 @@ export const SocketChangesFunction = async (data, saveFlagForSocketRender) => {
         file_name: rawAttachment.file_name ?? rawAttachment.filename,
       };
       const thumbnailUrl = attachment?.thumbnail_url ?? null;
-      const originalUrl = attachment?.attachmentsas ?? attachment?.original_path_url ?? null;
+      const originalUrl = unwrapDoubleEncodedSasUrl(attachment?.attachmentsas ?? attachment?.original_path_url ?? null);
 
       if(attachment?.file_type === 'Signature' && data[0]?.operation === 'UPDATE'){
         const items = await getAttachCountBasedOnReferenceId(attachment?.reference_id);

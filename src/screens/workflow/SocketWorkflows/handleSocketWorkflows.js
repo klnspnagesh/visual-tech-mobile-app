@@ -455,7 +455,22 @@ async function handleWorkOrderOperation(
 
     if (attachSocket?.[0]) {
       if(record1?.work_order_id == sono) {
-        setWorkorderAttachments([...workorderAttachments, attachSocket[0]])
+        // Read the CURRENT workorderAttachments at dispatch time (not the stale
+        // closure captured when this async handler started), and only ADD if
+        // this id isn't already present. Library.js reacts to the same socket
+        // event independently (via the Zustand store) with its own DB+store
+        // merge that has the complete row (incl. created_date) — this
+        // getAttachmentDetailsByFilename fetch is missing created_date, so if
+        // it ran second and unconditionally overwrote, the row would render
+        // with no timestamp, or duplicate if it ran with a stale snapshot.
+        setWorkorderAttachments(prev => {
+          const list = prev || [];
+          const newId = attachSocket[0]?.id ?? attachSocket[0]?.attachment_id;
+          const alreadyPresent = list.some(
+            item => String(item?.id ?? item?.attachment_id) === String(newId)
+          );
+          return alreadyPresent ? list : [...list, attachSocket[0]];
+        });
       }
 
       updateStep(refId, step => {
@@ -588,8 +603,8 @@ async function handleSingleWorkOrderObject(record, sono, workorderAttachments, s
       );
     });
     if (typeof setWorkorderAttachments === 'function') {
-      setWorkorderAttachments(
-        (workorderAttachments || []).filter(
+      setWorkorderAttachments(prev =>
+        (prev || []).filter(
           att =>
             !(
               String(att?.attachment_name) === normalizedId ||

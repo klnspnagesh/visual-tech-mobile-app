@@ -581,8 +581,11 @@ export const getAttachmentDetailsByFilenameForCustomer = async (
         let attachmentArray = [];
 
         tx.executeSql(
+          // getAttachmentByWoId has 4 placeholders (al.reference_id/type OR
+          // a.reference_id/type fallback) — must bind the pair twice or the
+          // query silently/erroneously fails to match anything.
           getAttachmentByWoId,
-          [reference_id, reference_type],
+          [reference_id, reference_type, reference_id, reference_type],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {
@@ -688,18 +691,27 @@ export const getWorkOrderAttachments = async (work_order_id,reference_type) => {
       db.transaction(tx => {
         let attachmentArray = [];
 
-        // Query attachments through attachment_link (the source of truth for references)
-        // This will get both work order attachments AND step attachments linked to this work order
+        // Query attachments through attachment_link (the source of truth for references),
+        // but LEFT JOIN with a fallback onto the attachment row's own reference_id/
+        // reference_type — right after login, attachment_link rows are batch-inserted
+        // in a separate background step from the attachment rows themselves
+        // (_syncToDbAndQueueDownloadsInBackground), so a strict INNER JOIN can miss the
+        // most-recently-synced attachment if this query runs before its link row lands.
+        // Matches the same fallback pattern already used by getAttachmentByWoId.
         const query = `
           SELECT DISTINCT a.* FROM attachment a
-          JOIN attachment_link al ON a.id = al.attachment_id
-          WHERE al.reference_id = ? AND al.reference_type = ?
+          LEFT JOIN attachment_link al ON a.id = al.attachment_id
+          WHERE (al.reference_id = ? AND al.reference_type = ?)
+             OR (a.reference_id = ? AND a.reference_type = ?)
           ORDER BY a.created_date ASC, a.id ASC
         `;
 
         tx.executeSql(
           query,
-          [MathTruncStringHandler(work_order_id), notesTagsTypes.work_order],
+          [
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+            MathTruncStringHandler(work_order_id), notesTagsTypes.work_order,
+          ],
           async (txsel, results) => {
             if (results.rows.length > 0) {
               for (let i = 0; i < results.rows.length; i++) {

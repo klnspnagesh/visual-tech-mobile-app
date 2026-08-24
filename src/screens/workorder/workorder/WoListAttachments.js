@@ -32,7 +32,7 @@ import { getFileCategory, isImage, isPdf, isVideo } from './workOrderUtils/WorkO
 import { isTablet } from 'react-native-device-info';
 import insertOrReplaceBulkObjects from '../../../sqlDatabase/DownloadWoData';
 import { getAttachmentByWoId, getAttachmentsByReferenceIdAndType } from '../../../sqlDatabase/LocalDbComponents/DbAttachments';
-import { fileTypeMapping, getThumbnailSource, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
+import { fileTypeMapping, getThumbnailSource, mergeAttachmentsById, resolveImageSource } from '../../../components/molecules/AttachmentUtils';
 import { useAssignmentTechnicians } from '../../workorderdetails/WorkorderContainer/AssignSectionData/useAssignSplitData';
 import { useWorkOrderListStore } from '../Store/WorkOrderListStore';
 import { useLoginDetailsStore } from '../../../store/globalStore';
@@ -72,27 +72,36 @@ const WoListAttachments = ({assignId, woId, attachmentList, HandleAttachCount, n
       return;
     }
 
-    // PRIORITY 1: Use STORE first (SocketChanges updates it immediately with all attachments — work order + step)
+    // SocketChanges updates the store immediately with real-time attachments (work
+    // order + step), but attachmentsById is only a partial cache — it reflects
+    // whatever arrived via this session's login-sync or live socket pushes, never
+    // the full DB history. Trusting it alone (PRIORITY 1 used to return early here)
+    // drops every attachment the store hasn't seen yet. Merge it onto the DB/props
+    // base instead.
     const storeAttachments = useWorkOrderListStore.getState().getAttachmentsForWorkOrder(workOrderId) || [];
+
+    // PRIORITY 1: Fallback to DB (first load or offline — still gets both work order + step via attachment_link query)
+    let localAttachments = await getAttachementsFromLocalDB(workOrderId);
+    if (localAttachments && localAttachments.length > 0) {
+      const merged = mergeAttachmentsById(localAttachments, storeAttachments);
+      setwolistImages({ success: true, data: merged, reason: '' });
+      HandleAttachCount(merged.length);
+      return;
+    }
+
+    // PRIORITY 2: No DB rows yet (e.g. very first attachment, before the DB insert
+    // lands) — use whatever the store has directly.
     if (storeAttachments.length > 0) {
       setwolistImages({ success: true, data: storeAttachments, reason: '' });
       HandleAttachCount(storeAttachments.length);
       return;
     }
 
-    // PRIORITY 2: Check if we have attachments from props
+    // PRIORITY 3: Check if we have attachments from props
     if (attachmentList.length > 0) {
       hadAttachmentsFromParams.current = true;
       setwolistImages({ success: true, data: attachmentList, reason: '' });
       HandleAttachCount(attachmentList.length);
-      return;
-    }
-
-    // PRIORITY 3: Fallback to DB (first load or offline — still gets both work order + step via attachment_link query)
-    let localAttachments = await getAttachementsFromLocalDB(workOrderId);
-    if (localAttachments && localAttachments.length > 0) {
-      setwolistImages({ success: true, data: localAttachments, reason: '' });
-      HandleAttachCount(localAttachments.length);
       return;
     }
 

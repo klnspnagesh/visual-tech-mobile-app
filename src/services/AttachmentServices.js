@@ -24,6 +24,7 @@ import { downloadAttachmentToCache, downloadThumbnailAttachmentToCache } from '.
 import Strings from '../utils/Strings';
 import { equipmentDataDuplicateDetails } from '../sqlDatabase/LocalDbComponents/DbWorkOrderoffline';
 import { isVideo } from '../screens/workorder/workorder/workOrderUtils/WorkOrderUtils';
+import { unwrapDoubleEncodedSasUrl } from '../components/molecules/AttachmentUtils';
 let RNBackgroundDownloader = null;
 try {
   const module = require('@kesha-antonov/react-native-background-downloader');
@@ -175,7 +176,7 @@ export const syncAllAttachmentsAfterLogin = async (sponsorId) => {
         work_order_id: primaryLink?.work_order_id ?? attachment.work_order_id,
         // API already returns SAS-signed URLs — thumbnail_url for the thumbnail,
         // attachmentsas for the original — no separate SAS lookup needed
-        original_path_url: attachment.attachmentsas ?? attachment.original_path_url,
+        original_path_url: unwrapDoubleEncodedSasUrl(attachment.attachmentsas ?? attachment.original_path_url),
       };
 
       // Track enrichment success
@@ -664,7 +665,7 @@ export const getAttachmentSasUrlByPathUrl = async (blobUrl, attachment_id) => {
       return '';
     }
 
-    const sasUrl = await response.text();
+    const sasUrl = unwrapDoubleEncodedSasUrl(await response.text());
     return sasUrl;
   } catch (error) {
     return '';
@@ -975,7 +976,7 @@ const _uploadToBlobDirect = async (localUri, meta, onProgress, pendingUuid = nul
 
     // ── 6. SAS read URL ────────────────────────────────────────────────────
     // API already returns the SAS-signed original URL as attachmentsas — no extra fetch needed
-    let sasUrl = attachmentRecord?.attachmentsas ?? null;
+    let sasUrl = unwrapDoubleEncodedSasUrl(attachmentRecord?.attachmentsas ?? null);
     if (!sasUrl) {
       try {
         sasUrl = await getAttachmentSasUrlByPathUrl(
@@ -1202,7 +1203,7 @@ try {
     const attachmentlinkRecords = res?.data?.attachment_link;
     const thumbnailUrl = attachmentRecord?.thumbnail_url ?? null;
     // API already returns the SAS-signed original URL as attachmentsas — no extra fetch needed
-    let sasUrl = attachmentRecord?.attachmentsas ?? null;
+    let sasUrl = unwrapDoubleEncodedSasUrl(attachmentRecord?.attachmentsas ?? null);
     if (!sasUrl) {
       try {
         sasUrl = await getAttachmentSasUrlByPathUrl(

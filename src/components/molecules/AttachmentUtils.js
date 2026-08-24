@@ -7,6 +7,42 @@ import { SubNavigation } from "../../navigation/SubNavigation";
 import Colors from '../../utils/Colors';
 import { alignProps } from '../../utils/Values';
 
+// Backend occasionally double-wraps the SAS URL for attachments uploaded from the
+// web app: containerBaseUrl + "/" + <percent-encoded full blob URL> + "?sv=...".
+// Azure 404s on that composite path since no such blob exists. Strip the bogus
+// outer prefix and recover the real signed URL (only the scheme's ":" is
+// percent-encoded inline — https%3A// — so only that needs undoing).
+export const unwrapDoubleEncodedSasUrl = (url) => {
+  if (!url || typeof url !== 'string') return url;
+  const match = url.match(/https?%3[Aa]\/\//);
+  if (!match) return url;
+  return url.slice(match.index).replace(/^(https?)%3[Aa]/i, '$1:');
+};
+
+// useWorkOrderListStore's attachmentsById is a partial, incrementally-built cache —
+// it only reflects whatever arrived via this session's login-sync or live socket
+// pushes, never a full mirror of the DB. Treating "store non-empty" as "store
+// complete" and replacing a DB-loaded list with it drops every attachment the
+// store hasn't seen yet. Merge by id instead so the store only ever adds/refreshes
+// entries on top of the existing (DB-sourced) base.
+export const mergeAttachmentsById = (base, updates) => {
+  if (!Array.isArray(updates) || updates.length === 0) return base ?? [];
+  const map = new Map();
+  (base ?? []).forEach(item => {
+    const id = item?.id ?? item?.attachment_id;
+    // DB rows come back with id as a string (attachment.id is VARCHAR); socket/store
+    // payloads carry it as a JSON number. Map keys are type-sensitive, so without
+    // normalizing, "45695" and 45695 would be treated as different attachments —
+    // stringify so both sides always collide on the same key.
+    if (id != null) map.set(String(id), item);
+  });
+  updates.forEach(item => {
+    const id = item?.id ?? item?.attachment_id;
+    if (id != null) map.set(String(id), item);
+  });
+  return Array.from(map.values());
+};
+
 export const attachmentScreenBase = {
   mainView: { flex: 1, backgroundColor: Colors.INWHITE },
   bottomLine: { height: 10 },

@@ -231,11 +231,46 @@ const CustLibrary = ({ route, navigation }) => {
             newNotes?.reference_type,
             newNotes?.reference_id,
           );
-          setGalleryAttachments(prev => [...prev, attachSocket[0]]);
+          // Dedup by id — getCustomerAttachments (triggered separately by
+          // ContextData.attachmentTableUpdate) can reload the same attachment from
+          // DB around the same time; without this check both survive side by side,
+          // one with full DB fields (created_date, thumbnail_url) and one without
+          // (this query doesn't select them), producing a visible duplicate.
+          setGalleryAttachments(prev => {
+            const incoming = attachSocket[0];
+            if (!incoming) return prev;
+            const existsIndex = prev.findIndex(item => item?.id === incoming?.id);
+            if (existsIndex !== -1) {
+              const updated = [...prev];
+              updated[existsIndex] = incoming;
+              return updated;
+            }
+            return [...prev, incoming];
+          });
+        } else if (
+          firstEntry?.operation === 'INSERT' &&
+          firstEntry?.tableName === 'attachment_link'
+        ) {
+          // An attachment added on a work order (another device) reaches THIS
+          // customer via a SEPARATE attachment_link insert event (server-side
+          // 3-way fan-out) — the original attachment-insert event above carries
+          // the work_order/step reference_type, never customer, so it can never
+          // match this page. Without reacting here, the new photo only ever
+          // appears after a manual refresh/remount, once getCustomerAttachments
+          // re-queries the DB and finds the link that landed in the meantime.
+          const links = firstEntry?.objects ?? [];
+          const targetsThisCustomer = links.some(
+            link =>
+              String(link?.reference_id) === String(route?.params?.custItem) &&
+              Number(link?.reference_type) === Number(notesTagsTypes.customer)
+          );
+          if (targetsThisCustomer) {
+            getCustomerAttachments();
+          }
         }
       }
     },
-    [galleryAttachments],
+    [galleryAttachments, route?.params?.custItem, getCustomerAttachments],
   );
 
   useEffect(() => {
