@@ -170,7 +170,7 @@ const handleQuickShare = async () => {
           </View>
         </TouchableWithoutFeedback>
       </Pressable>
-      <Toast visible={toastVisible} message={toastMessage} />
+      <Toast visible={toastVisible} message={toastMessage} showLogo={false}/>
 
       {typeof url === 'string' && url.length > 0 && (
         <QRGenerateModal
