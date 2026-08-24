@@ -1,7 +1,7 @@
 import React, {useRef} from 'react';
 import {Text, Animated, StyleSheet, Dimensions, Image, View, Platform} from 'react-native';
 
-const Toast = ({visible, message, duration = 2000}) => {
+const Toast = ({visible, message, duration = 2000, showLogo = true}) => {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(80)).current;
   const prevVisible = useRef(false);
@@ -30,8 +30,8 @@ const Toast = ({visible, message, duration = 2000}) => {
 
   return (
     <Animated.View style={[styles.toastContainer, {opacity: fadeAnim, transform: [{translateY: slideAnim}]}]}>
-      <View style={styles.toastRow}>
-        <Image source={require('../assets/Images/vtLogo.png')} style={styles.vtLogo} resizeMode="contain" />
+      <View style={[styles.toastRow, showLogo ? styles.toastRowFull : styles.toastRowTight]}>
+        {showLogo && <Image source={require('../assets/Images/vtLogo.png')} style={styles.vtLogo} resizeMode="contain" />}
         <Text style={[styles.toastText, {fontSize}]}>{message}</Text>
       </View>
     </Animated.View>
@@ -42,11 +42,12 @@ const styles = StyleSheet.create({
   toastContainer: {
     position: 'absolute',
     bottom: 50,
-    left: Platform.OS === 'ios' ? '5%' : '15%',
-    right: Platform.OS === 'ios' ? '5%' : '15%',
+    alignSelf:'center',
+    // left: Platform.OS === 'ios' ? '5%' : '15%',
+    // right: Platform.OS === 'ios' ? '5%' : '15%',
     backgroundColor: '#444',
     paddingVertical: 10,
-    paddingHorizontal: 14,
+    // paddingHorizontal: 14,
     borderRadius: 24,
     alignItems: 'center',
   },
@@ -54,7 +55,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  toastRowFull: {
     width: '100%',
+  },
+  toastRowTight: {
+    paddingHorizontal: 12,
   },
   vtLogo: {
     width: 24,
