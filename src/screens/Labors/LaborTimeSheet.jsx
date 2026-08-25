@@ -888,7 +888,7 @@ export default function LaborTimeSheet({ route, navigation }) {
           showMessage={messageModal.message}
           primaryResponseButton="OK"
           handleMessageModal={() => {
-            const onOk = messageModal.onOk;
+            const onOk = messageModal?.onOk;
             setMessageModal({ visible: false, message: "", onOk: null });
             if (onOk) onOk();
           }}
