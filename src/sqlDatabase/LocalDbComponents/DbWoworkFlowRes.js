@@ -120,6 +120,11 @@ export const areAllRequiredWorkflowsComplete = async sono => {
   return requiredEntries.length === 0 || requiredEntries.every(wf => wf.workflow_complete);
 };
 
+export const areAllWorkflowsComplete = async sono => {
+  const wfEntries = (await getWoWorkFlow(sono)) || [];
+  return wfEntries.every(wf => wf.workflow_complete);
+};
+
 export const getWoWorkFlowbasedonId = async (sono, WoWorkflowId) => {
   try {
     const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
