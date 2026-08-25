@@ -123,6 +123,7 @@ export default {
   // settings......
   SETTINGS: 'Settings',
   CHANGEPSWD: 'Change Password',
+  PROFILE:'Profile',
   TEXT_ICON_SETTING: 'Text and Icon Manager',
   LOGOUT: 'Log Out',
   UPDATEAPP: 'Update App',

@@ -48,6 +48,7 @@ import {
   LABORDETAILS,
   PARTSSCREEN,
   LABORSCREEN,
+  USERSCREEN,
   LABORTIMESHEET,
   EDITLABORTIMESHEET,
   GLOBALSEARCH,
@@ -107,6 +108,7 @@ import PartsDetails from '../screens/Parts/PartsDetails';
 import LaborDetails from '../screens/Labors/LaborDetails';
 import PartsScreen from '../screens/Parts/PartsScreen';
 import LaborScreen from '../screens/Labors/LaborScreen';
+import UserScreen from '../screens/ProfileUser/Users/UserScreen';
 import ApplyAndCollectPayments from '../screens/payments/ApplyAndCollectPayments';
 import EditPaymentScreen from '../screens/payments/EditPaymentScreen';
 import { getPassCodePin } from '../screens/login/pinStore';
@@ -395,6 +397,13 @@ const HomepageStack = () => (
     <Stack.Screen
       name={LABORSCREEN}
       component={LaborScreen}
+      options={{
+        headerShown: false
+      }}
+    />
+    <Stack.Screen
+      name={USERSCREEN}
+      component={UserScreen}
       options={{
         headerShown: false
       }}
