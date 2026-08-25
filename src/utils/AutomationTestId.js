@@ -784,6 +784,7 @@ export const settings_modal_test_ids = {
   text_manager_save_button: 'text_manager_save_button',
   settings_modal_close: 'settings_modal_close_icon',
   settings_modal_clock_in_out: 'settings_modal_clock_in_out',
+  settings_modal_active_work_order: 'settings_modal_active_work_order',
   settings_modal_lunch_icon: 'settings_modal_lunch_icon',
   settings_modal_change_password: 'settings_modal_change_password',
   settings_modal_time_log: 'settings_modal_time_log',
