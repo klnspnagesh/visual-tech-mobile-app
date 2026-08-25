@@ -615,26 +615,57 @@ export const getTechDataApi = async (workOrderNum, Tech_Id, techDate) => {
 };
 
 
-export const checkRecordExists = async (assignmentId, interfaceNumber) => {
+export const getHighestAssignment = assignments =>
+  Array.isArray(assignments) && assignments.length
+    ? assignments.reduce((highest, current) =>
+        Number(current?.assignment_id) > Number(highest?.assignment_id) ? current : highest,
+      )
+    : null;
+
+// Given a search-result work order id and its raw assignments array, looks up the
+// matching local work_order/assignment rows so callers can navigate with real local ids.
+export const fetchLocalWorkOrderAndAssignment = async (workOrderId, assignments) => {
+  const assignment = getHighestAssignment(assignments);
+  const woRow = await new Promise(resolve => {
+    db.transaction(tx => {
+      tx.executeSql(
+        'SELECT * FROM work_order WHERE interface_number = ? LIMIT 1',
+        [workOrderId],
+        (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+        () => resolve(null),
+      );
+    });
+  });
+
+  const assignmentRow = assignment?.assignment_id
+    ? await new Promise(resolve => {
+        db.transaction(tx => {
+          tx.executeSql(
+            'SELECT * FROM assignment WHERE work_order_id = ? AND interface_number = ? LIMIT 1',
+            [Number(woRow?.work_order_id), Number(woRow?.interface_number)],
+            (_tx, res) => resolve(res.rows.length ? res.rows.item(0) : null),
+            () => resolve(null),
+          );
+        });
+      })
+    : null;
+
+  return {assignment, woRow, assignmentRow};
+};
+
+export const checkRecordExists = async (interfaceNumber) => {
 
   return new Promise((resolve, reject) => {
     db.transaction(tx => {
       tx.executeSql(
-        `SELECT 
+        `SELECT
             EXISTS (
-              SELECT 1 FROM assignment 
-              WHERE assignment_id = ? AND interface_number = ?
-            ) AS assignment_exists,
-            EXISTS (
-              SELECT 1 FROM work_order w
-              JOIN assignment a ON a.work_order_id = w.work_order_id
-              WHERE a.assignment_id = ? AND w.interface_number = ?
+              SELECT 1 FROM work_order WHERE interface_number = ?
             ) AS work_order_exists`,
-        [assignmentId, interfaceNumber, assignmentId, interfaceNumber],
+        [interfaceNumber],
         (_, results) => {
           const row = results.rows.item(0);
           resolve({
-            assignmentExists: !!row.assignment_exists,
             workOrderExists: !!row.work_order_exists,
           });
         },
@@ -647,10 +678,3 @@ export const checkRecordExists = async (assignmentId, interfaceNumber) => {
   });
 };
 
-// Usage example:
-// checkRecordExists(item?.assignment_id, item?.work_order_id)
-//   .then(({ assignmentExists, workOrderExists }) => {
-//     console.log('Assignment exists:', assignmentExists);
-//     console.log('Work order exists:', workOrderExists);
-//   })
-//   .catch(err => console.error('DB error:', err));
