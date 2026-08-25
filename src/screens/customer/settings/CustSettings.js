@@ -317,7 +317,7 @@ const CustSettings = ({route, navigation}) => {
             interfacenumber: workOrderObjects[0]?.interface_number,
             custNo: route?.params?.custItem,
             customerName: route?.params?.custName,
-            customerDesc: item?.description || 'dfs',
+            customerDesc: item?.description || '',
             screen: Strings.WODETAIL,
             from_screen: route?.params?.from_screen,
             route: route?.params,

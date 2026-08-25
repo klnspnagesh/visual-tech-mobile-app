@@ -309,7 +309,6 @@ handleIsFromPinManager(true)
   const iconSizeValue = increaseIconSize(24, iconSize);
 
   const navigateToWo = async () => {
-    console.log(activeWo,'judgbfcbgdjurdgv')
     if (!activeWo?.interface_number || activeWoNavLoading) return;
     setActiveWoNavLoading(true);
     try {
