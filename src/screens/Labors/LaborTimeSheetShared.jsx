@@ -51,7 +51,10 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
         ? "Started"
         : "")
     : "";
-    const displayStatus = item?.status || workflowStatus;
+    const rawDisplayStatus = item?.status || workflowStatus;
+    const displayStatus = /^(clock (in|out)|done)$/i.test(rawDisplayStatus)
+      ? rawDisplayStatus.toUpperCase()
+      : rawDisplayStatus;
   const startTime = item.start_time ? formatTo12Hour(item.start_time) : null;
   const endTime = item.end_time ? formatTo12Hour(item.end_time) : null;
 
@@ -82,7 +85,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
       </View>
 
       {/* End */}
-      <View style={styles.entryTimeCol}>
+      <View style={[styles.entryTimeCol, { marginLeft: 6 }]}>
         {endTime ? (
           <Pressable
             testID={labor_test_ids.labor_time_entry_end(entryId)}

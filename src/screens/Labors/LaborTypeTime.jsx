@@ -27,7 +27,7 @@ const Row = memo(
           ? "Started"
           : "")
       : "";
-    const displayStatus = item?.status || "-"
+    const displayStatus = (item?.status || "-").toUpperCase()
     // || workflowStatus;
 
     return (
@@ -50,7 +50,7 @@ const Row = memo(
         {!hideActivity && (
           <View style={styles.colActivity(orientation)}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Text style={styles.activityText}>{displayStatus}</Text>
+              <Text style={styles.activityText} numberOfLines={1} ellipsizeMode="tail">{displayStatus}</Text>
             </View>
           </View>
         )}
@@ -76,7 +76,7 @@ const Row = memo(
           accessibilityLabel={labor_test_ids.labor_time_sheet_end_time(rowId)}
           onPress={() => onEdit(item, "END")}
           disabled={!item?.end_time}
-          style={[styles.timeCol, { marginLeft: 10 }, flagged && styles.timeColFlagged]}
+          style={[styles.timeCol, { marginLeft: 6 }, flagged && styles.timeColFlagged]}
         >
           {item?.end_time ? (
             <Text style={styles.timeText} numberOfLines={1}>{formatTo12Hour(item.end_time)}</Text>
@@ -153,10 +153,10 @@ function LaborTypeTime({
             <Text style={styles.headerText}>Wo # / Name / Status  </Text>
           </View>
           {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
-          <View style={{ width: 82, alignItems: "center" }}>
+          <View style={{ width: 74, alignItems: "center" }}>
             <Text style={styles.headerText}>Start</Text>
           </View>
-          <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
+          <View style={{  alignItems: "center" }}>
             <Text style={styles.headerText}>End</Text>
           </View>
           <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>
