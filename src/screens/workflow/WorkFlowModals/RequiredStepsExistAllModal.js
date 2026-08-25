@@ -22,7 +22,7 @@ import {
   increaseFontSize,
   increaseIconSize,
 } from '../../../utils/Values';
-import {BOTTOM_TAB_NAVIGATION, getRoundedHHMM, notesTagsTypes, WINDOWWIDTH} from '../../../utils/constants';
+import {BOTTOM_TAB_NAVIGATION, WINDOWWIDTH} from '../../../utils/constants';
 import Colors from '../../../utils/Colors';
 import {useFontSize} from '../../../components/FontSizeContext';
 import {HandleModeChange} from '../../../utils/OrientationChange';
@@ -31,19 +31,16 @@ import CheckIcon from '../../../assets/Images/tick_fill.svg';
 import StepIcon from '../../../assets/Images/AllSteps.svg';
 import { EventRegister } from 'react-native-event-listeners';
 import { useTabData } from '../../../navigation/CreateTopTabContext/TabDataContext';
-import { generateUUID } from '../../../services/uuidOperations';
-import { statusChangeApi, updateStatusForWorkOrderAndAssignment } from '../../../services/StatusChangeService';
-import { insertOrUpdateTimeSheetFromStatusChange } from '../../../sqlDatabase/LocalDbComponents/localdbTimeSheet';
+import { completeWoDoneStatus } from '../../../services/WorkOrderDoneStatusService';
 import useLabourStore from '../../../components/TopDetailLabour/LabourStore';
 import { useWorkOrderListStore } from '../../workorder/Store/WorkOrderListStore';
 import { workflow_modal_test_ids } from '../../../utils/AutomationTestId';
+import { getIsManualWorkflow } from '../../../utils/rolePermissions';
 
-const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, incompleteWorkflowNames }) => {
+const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, requiredCount, forciblyCompletesAll, wflows, work_order_id, status, assignmentId, navigation, incompleteWorkflowNames }) => {
   const {fontSize, iconSize} = useFontSize();
   const iconSizeValue = increaseIconSize(24, iconSize);
   const orientation = HandleModeChange();
-  const setLabourStatus = useLabourStore(state => state.setLabourStatus);
-
 
   const forciblyCompletesLocalAll = async () => {
     const setLoadingStatus = useLabourStore.getState().setLoadingStatus;
@@ -51,25 +48,14 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
     setLoadingStatus(status)
     try{
     if (status == 'DONE') {
-      const apiObj = {
-        workorder_id: Number(work_order_id),
-        laborstatus: status,
-        starttime: null,
-        stoptime: getRoundedHHMM(),
-        reference_id: Number(work_order_id),
-        reference_type: notesTagsTypes.work_order,
-        uuid: await generateUUID(),
+      const isManual = getIsManualWorkflow();
+      await completeWoDoneStatus({
+        sono: Number(work_order_id),
         assignmentid: assignmentId || '',
-      };
-      const changeFun = await statusChangeApi(apiObj);
-      await updateStatusForWorkOrderAndAssignment(
-        work_order_id,
-        changeFun?.workorderstatus,
-        changeFun?.assignment_status,
-        assignmentId
-      );
-      await insertOrUpdateTimeSheetFromStatusChange(changeFun?.activity_line);
-      setLabourStatus({currentLabourStatus: status});
+        apiStatus: status,
+        isManual,
+        navigation,
+      });
       onClose(assignmentId);
     } else if (status == 'Departed' || status == 'LUNCH') {
       await onClose(assignmentId);
@@ -79,18 +65,18 @@ const RequiredStepsExistAllModal = ({ onClose, isOpen, viewRemaingOpenStepsFun, 
       status,
     );
     updateWorkOrderFields(assignmentId, 'status', status);
-    }
-  } catch (error) {
-        console.error("Error in forciblyCompletesLocalAll:", error);
-    } finally{
-        setLoadingStatus('');
-    }
     await forciblyCompletesAll(
       wflows,
       work_order_id,
       status,
     );
 
+    }
+  } catch (error) {
+        console.error("Error in forciblyCompletesLocalAll:", error);
+    } finally{
+        setLoadingStatus('');
+    }
   };
 
   

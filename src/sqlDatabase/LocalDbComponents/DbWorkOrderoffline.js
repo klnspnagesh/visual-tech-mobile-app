@@ -722,6 +722,57 @@ ORDER BY scheduled, scheduled_time;
   }
 }
 
+export async function hasAnyAssignmentsForTech() {
+  try {
+    const viewLimit = useLoginDetailsStore.getState()?.[Strings.VIEWLIMIT];
+    const Tech_Id = useLoginDetailsStore.getState()?.[Strings.TECH_ID];
+    const loggedInSponsor = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+
+    const technicianDate = getDateRelativeToToday(viewLimit);
+    const presentDateRange = getDateRange(technicianDate);
+    const windowStartDate = shiftDateString(presentDateRange.startDate, -1);
+
+    const sql = `
+      SELECT COUNT(*) AS cnt FROM (
+        SELECT assignment_id FROM assignment
+        WHERE technician_code = ?
+          AND sponsor_id = ?
+          AND scheduled BETWEEN ? AND ?
+
+        UNION ALL
+
+        SELECT assignment_id FROM assignment
+        WHERE reference_type = 120
+          AND CAST(work_order_id AS INTEGER) = 0
+          AND technician_code = ?
+          AND sponsor_id = ?
+          AND date(scheduled) BETWEEN date(?) AND date(?)
+      )
+    `;
+
+    const params = [
+      Tech_Id, loggedInSponsor, windowStartDate, presentDateRange.endDate,
+      Tech_Id, loggedInSponsor, windowStartDate, presentDateRange.endDate,
+    ];
+
+    const count = await new Promise((resolve, reject) => {
+      db.transaction(tx => {
+        tx.executeSql(
+          sql,
+          params,
+          (_, results) => resolve(results.rows.item(0)?.cnt || 0),
+          error => reject(error),
+        );
+      });
+    });
+
+    return count || 0;
+  } catch (error) {
+    console.error('Error in hasAnyAssignmentsForTech:', error);
+    return 0;
+  }
+}
+
 
 const formatDate = date => {
   const pad = n => n.toString().padStart(2, '0');

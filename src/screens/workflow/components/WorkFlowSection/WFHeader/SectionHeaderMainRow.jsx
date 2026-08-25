@@ -555,7 +555,8 @@ const safePressIn = useCallback((action) => {
                     </View>
 
                     {/* RIGHT ACTIONS: VIEW FORM | EQUIPMENT BUTTON | MEMORY BOARD */}
-                    <View style={{ position: 'relative' }}>
+
+                    <View>
                         <EquipMemoryHeaderAction
                             section={section}
                             iconSize={iconSize}
@@ -568,14 +569,9 @@ const safePressIn = useCallback((action) => {
                             blueMemoryBoardHandler={blueMemoryBoardHandler}
                             memoryBoardHandler={memoryBoardHandler}
                             assignmentId={assignmentId}
+                            isReadOnly={isReadOnly}
+                            onReadOnlyPress={onReadOnlyPress}
                         />
-                        {isReadOnly && (
-                            <Pressable
-                                testID={workflows_test_ids.workflow_form_readonly_overlay}
-                                accessible={true}
-                                accessibilityLabel={workflows_test_ids.workflow_form_readonly_overlay}
-                                style={StyleSheet.absoluteFillObject} onPress={onReadOnlyPress} />
-                        )}
                     </View>
 
                 </View>
