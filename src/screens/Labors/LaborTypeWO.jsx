@@ -36,21 +36,15 @@ function LaborTypeWO({
           woIdx < timeLogSections.length - 1 && styles.timeLogRowBorder,
         ]}
       >
-        {/* Left: WO # and name */}
-        <View style={styles.timeLogWOCol}>
-          {/clock/i.test(wo.status || '') ? (
-            <Text style={styles.woLinkText}>Clock In/Out</Text>
-          ) : (
-            <>
-              <Text style={styles.woLinkText}>
-                #{wo.work_order_interface_number || wo.work_order_id}
-              </Text>
-              {wo.work_order_name ? (
-                <Text style={styles.woNameText}>{wo.work_order_name}</Text>
-              ) : null}
-            </>
-          )}
-        </View>
+        {/* Top: WO # and name, full width */}
+        {!/clock/i.test(wo.status || '') && (
+          <Text style={styles.woHeaderText} numberOfLines={1} ellipsizeMode="tail">
+            {[
+              `#${wo.work_order_interface_number || wo.work_order_id}`,
+              wo.work_order_name,
+            ].filter(Boolean).join(" - ")}
+          </Text>
+        )}
 
         {/* Right: Workflows */}
         <View style={styles.timeLogActCol}>
@@ -75,7 +69,7 @@ function LaborTypeWO({
                   />
                   <Text style={styles.wfName}>
                     {/clock/i.test(wf?.status || '')
-                      ? "Clock In/Out"
+                      ? ""
                       : wf?.workflow_name ||
                         `#${wo.work_order_interface_number || wo.work_order_id}`}
                   </Text>

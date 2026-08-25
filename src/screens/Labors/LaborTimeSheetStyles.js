@@ -57,7 +57,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   timeCol: {
-    width: 82,
+    width: 90,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
@@ -76,8 +76,8 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   timeText: { fontSize: increaseFontSize(FontsValues.SMALL, fontSize), color: "#333", textAlign: "center" },
 
   totalCol: {
-    width: 90,
-    marginLeft: 10,
+    width: 60,
+    marginLeft: "auto",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -251,7 +251,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   timeLogWOCol: {
-    width: 80,
+    // width: 80,
     paddingRight: 6,
   },
 
@@ -260,10 +260,9 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   timeLogRow: {
-    flexDirection: "row",
+    flexDirection: "column",
     paddingVertical: 10,
     paddingHorizontal: 6,
-    alignItems: "flex-start",
   },
 
   timeLogRowBorder: {
@@ -277,6 +276,14 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
     fontWeight: "700",
     color: Colors.blue7,
     textDecorationLine: "underline",
+  },
+
+  woHeaderText: {
+    fontSize: increaseFontSize(FontsValues.SMALL, fontSize),
+    fontWeight: "700",
+    color: Colors.blue7,
+    textDecorationLine: "underline",
+    marginBottom: 6,
   },
 
   woNameText: {
@@ -353,17 +360,18 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   entryTimeCol: {
-    flex: 1,
+    alignItems: "center",
   },
 
   entryTimeBtn: {
+    width: 90,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "#eee",
     paddingVertical: 2,
-    paddingHorizontal: 9,
+    paddingHorizontal: 8,
     borderRadius: 6,
     backgroundColor: "#fafafa",
   },
@@ -373,6 +381,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   entryTimeDash: {
+    width: 90,
     fontSize: increaseFontSize(FontsValues.FONTSIZE13, fontSize),
     color: "#aaa",
     textAlign: "center",

@@ -60,7 +60,7 @@ function LaborTypeActivity({
         <View style={styles.timeLogWOCol}>
           <Text style={styles.woLinkText}>
             {/clock/i.test(section.activity || '')
-              ? "Clock In/Out"
+              ? "Unknown"
               : /unknown/i.test(section.activity || '')
               ? " "
               : section.activity_code || section.activity || ''}
@@ -91,7 +91,7 @@ function LaborTypeActivity({
                     />
                     <Text style={styles.wfName}>
                       {/clock/i.test(wo?.status || '')
-                        ? "Clock In/Out"
+                        ? "#"
                         : [
                             `#${wo.work_order_interface_number || wo.work_order_id}`,
                             wo.work_order_name,

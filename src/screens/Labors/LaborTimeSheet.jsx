@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { View, Text, Pressable, Alert } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import Animated, { SlideInRight } from "react-native-reanimated";
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import moment from "moment";
@@ -74,6 +74,7 @@ export default function LaborTimeSheet({ route, navigation }) {
   const [flaggedIds, setFlaggedIds] = useState(new Set());
   const [warningModalVisible, setWarningModalVisible] = useState(false);
   const [totalMismatchModalVisible, setTotalMismatchModalVisible] = useState(false);
+  const [messageModal, setMessageModal] = useState({ visible: false, message: "", onOk: null });
   const [baselineTotalSeconds, setBaselineTotalSeconds] = useState(null);
   const timeBtnRef = useRef(null);
   const [expandedWorkflows, setExpandedWorkflows] = useState(new Set());
@@ -562,9 +563,17 @@ export default function LaborTimeSheet({ route, navigation }) {
     }
   }, [selectedItem, selectedType, data, isLocked, filteredData, baselineTotalSeconds]);
 
+  const showAppMessage = (title, message, onOk) => {
+    setMessageModal({
+      visible: true,
+      message: title && message ? `${title}\n\n${message}` : message || title,
+      onOk: onOk || null,
+    });
+  };
+
   const handleSaveRecords = async () => {
     if (!isLocked && flaggedIds.size > 0) {
-      Alert.alert(
+      showAppMessage(
         "Overlapping times",
         "Some records' start/end time overlaps with another record. Edit the highlighted (red) records to resolve the overlap before saving."
       );
@@ -575,7 +584,7 @@ export default function LaborTimeSheet({ route, navigation }) {
     const displayedSeconds = dispH * 3600 + dispM * 60 + dispS;
     const liveSeconds = sumDurationSeconds(filteredData);
     if (displayedSeconds !== liveSeconds) {
-      Alert.alert(
+      showAppMessage(
         "Unresolved changes",
         "The total time no longer matches the original total. Edit the affected records to reconcile the total time before saving."
       );
@@ -586,19 +595,15 @@ export default function LaborTimeSheet({ route, navigation }) {
     try {
       if (alteredRecords?.length > 0) {
         const response = await ActivityLineUpdate(alteredRecords);
-        const message = response?.message || response?.Message || 'Changes saved successfully';
-        Alert.alert(
-          'Save Result',
-          message,
-          [{ text: 'OK', onPress: () => fetchData() }]
-        );
+        const message = response?.message || response?.Message || 'Your time entries have been saved successfully.';
+        showAppMessage('Changes Saved', message, () => fetchData());
         setHasChanges(false);
         setAlteredRecords([]);
       } else {
-        Alert.alert('No changes found');
+        showAppMessage('No Changes to Save', "You haven't made any changes to these time entries.");
       }
     } catch (err) {
-      Alert.alert('Error', 'Failed to save changes');
+      showAppMessage('Save Failed', "We couldn't save your time entries. Please check your connection and try again.");
     } finally {
       setIsSaving(false);
     }
@@ -873,6 +878,20 @@ export default function LaborTimeSheet({ route, navigation }) {
           showMessage="The total time no longer matches Total Hours. Edit another record to bring it back in balance."
           primaryResponseButton="OK"
           handleMessageModal={() => setTotalMismatchModalVisible(false)}
+        />
+      )}
+
+      {/* Generic Message Modal */}
+      {messageModal.visible && (
+        <ShowMessageModal
+          messageModalVisible={messageModal.visible}
+          showMessage={messageModal.message}
+          primaryResponseButton="OK"
+          handleMessageModal={() => {
+            const onOk = messageModal.onOk;
+            setMessageModal({ visible: false, message: "", onOk: null });
+            if (onOk) onOk();
+          }}
         />
       )}
 
