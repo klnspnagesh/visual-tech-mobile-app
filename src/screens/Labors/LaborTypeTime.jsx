@@ -153,10 +153,10 @@ function LaborTypeTime({
             <Text style={styles.headerText}>Wo # / Name / Status  </Text>
           </View>
           {/* <Text style={[styles.headerText, { flex: 2 }]}>Status</Text> */}
-          <View style={{ width: 82, alignItems: "center" }}>
+          <View style={{ width: 74, alignItems: "center" }}>
             <Text style={styles.headerText}>Start</Text>
           </View>
-          <View style={{ width: 82, marginLeft: 10, alignItems: "center" }}>
+          <View style={{  alignItems: "center" }}>
             <Text style={styles.headerText}>End</Text>
           </View>
           <View style={{ width: 90, marginLeft: 10, alignItems: "center" }}>

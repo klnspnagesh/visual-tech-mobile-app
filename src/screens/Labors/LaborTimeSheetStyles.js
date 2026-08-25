@@ -47,7 +47,7 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
 
   colActivity: (orientation) => ({
     flex: orientation === "landscape" ? 3.2 : 2,
-    paddingLeft: 14,
+     paddingLeft: 4,
   }),
 
   timeHeaderCol: {
@@ -57,7 +57,6 @@ export const getStyles = (fontSize = 0, iconSize = 0) => StyleSheet.create({
   },
 
   timeCol: {
-    width: 90,
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
