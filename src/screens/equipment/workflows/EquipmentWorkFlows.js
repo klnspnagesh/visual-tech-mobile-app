@@ -103,7 +103,7 @@ const EquipmentWorkFlows = ({
     setLoading(true);
     const equipId = route?.params?.equipmentId;
     if (isConnected) {
-      const eqptResponse = await getEquipmentDataOnSearch(equipId);
+      const eqptResponse = await getEquipmentDataOnSearch(MathTruncHandler(equipId));
       const specificEquipment = eqptResponse?.data
       setSpecificEquipment(specificEquipment)
       const res = await getWorkordersByEquipment(
