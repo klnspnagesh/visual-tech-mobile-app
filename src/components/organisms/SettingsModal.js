@@ -441,7 +441,7 @@ handleIsFromPinManager(true)
                     <View style={styles.clockInPillTopRow}>
                       <Text style={styles.clockInPillText(fontSize)}>{clockText}</Text>
                       {clockActionLoading ? (
-                        <ActivityIndicator size="small" color={Colors.black3} />
+                        <ActivityIndicator size="small" color={Colors.blue7} />
                       ) : (
                         <Icon name="time-outline" size={moderateScale(14)} color={Colors.black3} />
                       )}
@@ -720,6 +720,7 @@ handleIsFromPinManager(true)
       handlePswdModal={() => setLogoutModal(false)}
       handleSettingsModal={handleModal}
       visible={logoutModal}
+      isclockedIn={clockText === 'Clock Out'}
     />
   )}
 </Modal>
