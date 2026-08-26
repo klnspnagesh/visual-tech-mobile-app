@@ -12,6 +12,7 @@ import WarrantyClaimedIcon from '../../../../assets/Images/ShieldCheckBlack.svg'
 import { ContentTypes } from '../../../../utils/constants';
 import { workflows_test_ids } from '../../../../utils/AutomationTestId';
 import Colors from '../../../../utils/Colors';
+import { getRolePermission } from '../../../../utils/rolePermissions';
 
 const StepNameIconsHeader = ({
   item,
@@ -30,6 +31,7 @@ const StepNameIconsHeader = ({
   const statusData = useLabourStore((state) => state.statusData);
   const isCollectPayment = item?.type === ContentTypes.COLLECTPAYMENT;
   const isAddWarranty = item?.type === ContentTypes.ADDWARRENTY;
+  const canViewWarrantyDetails = getRolePermission('warranty.details.view');
   return (
     <View style={{ flexDirection: 'row',paddingVertical:3}}>
 
@@ -50,7 +52,7 @@ const StepNameIconsHeader = ({
             </Pressable>
           </>
         )}
-        {isAddWarranty && (
+        {isAddWarranty && canViewWarrantyDetails && (
           isWarrantyClaimLoading ? (
             <ActivityIndicator size="small" color={Colors.blue7} style={{ marginTop: 4 }} />
           ) : hasWarrantyClaim ? (
