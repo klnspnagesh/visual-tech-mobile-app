@@ -24,13 +24,13 @@ import {
 import { getIsManualWorkflow } from "../../utils/rolePermissions";
 import { getRoundedHHMM, ICONS, notesTagsTypes, STATUS_FLOW, STATUS_MAP, TOP_TABS_NAVIGATION } from "../../utils/constants";
 import { generateUUID } from "../../services/uuidOperations";
-import { insertOrUpdateTimeSheetFromStatusChange, stopAllRunningWorkflowTimers, upsertTimeSheet } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
+import { insertOrUpdateTimeSheetFromStatusChange } from "../../sqlDatabase/LocalDbComponents/localdbTimeSheet";
 import useWorkflowDataStore from "../../screens/workflow/WorkflowStore/stores/WorkflowDataStore";
 import useWorkflowUIStore from "../../screens/workflow/WorkflowStore/stores/WorkflowUIStore";
 import useLabourStore from "./LabourStore";
 import { insertAssignments } from "../../sqlDatabase/LocalDbComponents/DbAssignmentTable";
-import { fetchDetails, getClosestOpenAssignmentByTechnician, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
-import { areAllRequiredWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
+import { fetchDetails, getOpenAssignDataViaWoid } from "../../sqlDatabase/LocalDbComponents/DbWorkOrderoffline";
+import { areAllRequiredWorkflowsComplete, areAllWorkflowsComplete, getWoWorkFlow } from '../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes';
 import { replaceNavigation, SubNavigation } from "../../navigation/SubNavigation";
 import Strings from "../../utils/Strings";
 import { useWorkOrderListStore } from "../../screens/workorder/Store/WorkOrderListStore";
@@ -43,6 +43,7 @@ import ShowMessageModal from '../../screens/workflow/WorkFlowModals/ShowMessageM
 import CheckRing from '../../assets/Images/CheckRing.svg';
 import { handleTimerClickEvent } from "../../screens/workflow/WorkFlowUtils/WorkFlowTimerUtils/WfTimerUtils";
 import CreateAssignmentScheduleModal from "./CreateAssignmentScheduleModal";
+import { completeWoDoneStatus } from "../../services/WorkOrderDoneStatusService";
 
 
 
@@ -262,9 +263,9 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
       }
       // Done → navigate + emit (no API call as per current logic)
       if (uiStatus === 'Done') {
-        const Tech_Id =  useLoginDetailsStore.getState()?.[Strings.TECH_ID];
-        const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
-        
+
+        const areAllWfComplete = await areAllWorkflowsComplete(sono);
+
         const isManual = getIsManualWorkflow();
          if (!areAllWfComplete) {
           onGoToWorkflow?.();
@@ -272,81 +273,15 @@ function LabourStatusFilter({navigation,initialParams, onGoToWorkflow }) {
           return;
         }
 
-
-          const timeData = await doStatusChange({
-            workorder_id: isLunchTask ? interface_number : sono,
-            laborstatus: apiStatus,
-            LunchStatus: isLunchTask ? "Lunch" : null,
-            is_manual:  isManual,
-            starttime: isLunchTask ? null : rounded,
-            stoptime: isLunchTask ? rounded : null,
-            reference_id: isLunchTask ? interface_number : sono,
-            reference_type: isLunchTask ? notesTagsTypes.unapplied_time : notesTagsTypes.work_order,
-            uuid: await generateUUID(),
-            assignmentid,
-          }, { setAssign: true });
-
-          if (timeData) {
-            const { workflowsById, updateWorkflow } = useWorkflowDataStore.getState();
-            Object.keys(workflowsById).forEach(id => {
-              if (workflowsById[id]?.is_started_workflow) {
-                updateWorkflow(id, { is_started_workflow: 0 });
-              }
-            });
-            await stopAllRunningWorkflowTimers(assignmentid);
-          }
-
-          const closestOpenAssignment = await getClosestOpenAssignmentByTechnician(timeData?.activity_line?.technician_code ?? Tech_Id);
-          if (closestOpenAssignment && closestOpenAssignment?.assignment_id && isLunchTask) {
-            const navWoData = await fetchDetails(
-              closestOpenAssignment?.work_order_id,
-              closestOpenAssignment?.customer_id,
-              interface_number,
-              closestOpenAssignment?.status || '',
-              closestOpenAssignment?.assignment_id,
-              closestOpenAssignment?.reference_type,
-            );
-            const assignmentInStore = useWorkOrderListStore.getState().assignments?.[navWoData?.assignmentId];
-            if (!assignmentInStore) return timeData;
-           InteractionManager.runAfterInteractions( async() => {
-            clearZustData();
-            // const readOnlyParams = await getReadOnlyParams(
-            //   subscribedPackages,
-            //   navWoData?.assignmentId,
-            //   navWoData?.id,
-            // );
-
-            replaceNavigation({
-              to: TOP_TABS_NAVIGATION,
-              params: {
-                sono: navWoData?.id,
-                interfacenumber: navWoData?.interfacenumber,
-                custNo: navWoData?.Customer?.id,
-                customerName: navWoData?.Customer?.name,
-                customerDesc: navWoData?.Customer?.description
-                  ? navWoData?.Customer?.description
-                  : '',
-                cookies: '',
-                attachment: navWoData?.attachments,
-                woObject: navWoData,
-                woName: navWoData?.name || '',
-                screen: Strings.DETAILS,
-                assignmentId: navWoData?.assignmentId,
-                // ...readOnlyParams,
-              },
-              navigation: navigation,
-            });
-          });
-          } else {
-            const {removeAssignmentById} = useWorkOrderListStore.getState();
-            // navigation.goBack();
-            if (isLunchTask) {
-              removeAssignmentById(assignmentid);
-            }
-          }
-
-          return timeData;
-
+        return completeWoDoneStatus({
+          sono,
+          assignmentid,
+          apiStatus,
+          isManual,
+          isLunchTask,
+          interface_number,
+          navigation,
+        });
       }
 
       if (uiStatus === 'Departure') {

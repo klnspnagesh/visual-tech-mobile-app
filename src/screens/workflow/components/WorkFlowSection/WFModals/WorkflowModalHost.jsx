@@ -18,9 +18,9 @@ import useWorkflowAsyncStore from "../../../WorkflowStore/stores/WorkflowAsyncSt
 // Contexts
 import { WorkOrderUseContext } from "../../../../workorder/workorder/createWo/CreateWorkOrderContext/WorkOrderContext";
 import { EventRegister } from "react-native-event-listeners";
-import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
+import { BACKEND_TO_UI, EquipmentWorkFlows_Values, getRoundedHHMM, LUNCH_DONE_GATE_STATUS, notesTagsTypes, TOP_TABS_NAVIGATION } from "../../../../../utils/constants";
 import useWorkflowDataStore from "../../../WorkflowStore/stores/WorkflowDataStore";
-import { areAllRequiredWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
+import { areAllWorkflowsComplete } from "../../../../../sqlDatabase/LocalDbComponents/DbWoworkFlowRes";
 import { fetchSingleNormalizedWorkflow } from "../../../WorkflowStore/Services/workflowDbService";
 import { fetchLabourTimeSheetFromdb, statusChangeApi, updateStatusForWorkOrderAndAssignment } from "../../../../../services/StatusChangeService";
 import { getIsManualWorkflow } from "../../../../../utils/rolePermissions";
@@ -228,14 +228,13 @@ export default function WorkflowModalHost({
     //   setWorkFlowStatus(status);
     //   InteractionManager.runAfterInteractions(() => setStatusUpdateVisible(true));
     //   return;
-    // } 
+    // }
     if (status === 'LUNCH') {
       setRequiredStepExistAllModalVisible(false);
       setWorkFlowStatus(status);
       // InteractionManager.runAfterInteractions(() => setLunchUpdate(true));
       return;
     }
-
 
     try {
       if (isConnected) {
@@ -378,9 +377,10 @@ const handleLunchStatusPush = async (status) => {
   const rounded = getRoundedHHMM();
 
      if (!isSuspend) {
-       const areAllWfComplete = await areAllRequiredWorkflowsComplete(sono);
+       const areAllWfComplete = await areAllWorkflowsComplete(sono);
        if (!areAllWfComplete) {
          setLunchUpdate(false);
+         setWorkFlowStatus(LUNCH_DONE_GATE_STATUS);
         setCompleteWoFun();
          return;
        }
