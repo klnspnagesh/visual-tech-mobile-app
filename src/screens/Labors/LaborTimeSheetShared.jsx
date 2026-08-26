@@ -37,7 +37,7 @@ export const calcDuration = (start, end) => {
     TIME ENTRY ROW — one status line inside an expanded workflow
     (shared by LaborTypeWO and LaborTypeActivity)
 ======================================================= */
-export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
+export const TimeEntryRow = memo(({ item, rowId, onEdit, flaggedStart, flaggedEnd }) => {
   const { fontSize, iconSize } = useFontSize();
   const entryId = rowId ?? item?.workflow_activity_id;
   const styles = getStyles(fontSize, iconSize);
@@ -75,7 +75,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
             testID={labor_test_ids.labor_time_entry_start(entryId)}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_entry_start(entryId)}
-            onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
+            onPress={() => onEdit(item, "START")} style={[styles.entryTimeBtn, flaggedStart && styles.entryTimeBtnFlagged]} disabled={!canEditStart}>
             {canEditStart && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{startTime}</Text>
           </Pressable>
@@ -91,7 +91,7 @@ export const TimeEntryRow = memo(({ item, rowId, onEdit, flagged }) => {
             testID={labor_test_ids.labor_time_entry_end(entryId)}
             accessible={true}
             accessibilityLabel={labor_test_ids.labor_time_entry_end(entryId)}
-            onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flagged && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
+            onPress={() => onEdit(item, "END")} style={[styles.entryTimeBtn, flaggedEnd && styles.entryTimeBtnFlagged]} disabled={!canEditEnd}>
             {canEditEnd && <EditIcon width={10} height={10} style={{ marginRight: 3 }} />}
             <Text style={styles.entryTime}>{endTime}</Text>
           </Pressable>
