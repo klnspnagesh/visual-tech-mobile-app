@@ -1,39 +1,38 @@
-import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, FlatList, Dimensions } from 'react-native';
+import React, { useRef, useState, useEffect } from 'react';
+import { View, Text, Image, StyleSheet, Pressable, Animated, FlatList, Dimensions, Switch } from 'react-native';
 import ArrowIcon from '../../../assets/Images/arrow.svg';
+import PenIcon from '../../../assets/Images/signature.svg';
+import SaveIcon from '../../../assets/Images/save.svg';
 import PersonsIcon from '../../../assets/Images/Persons.svg';
 import CalendarIcon from '../../../assets/Images/calendarFilled.svg';
-import PenIcon from '../../../assets/Images/signature.svg';
 import Colors from '../../../utils/Colors';
 import { FontsFamily } from '../../../utils/Values';
 import { dynamic_screen_header_test_ids } from '../../../utils/AutomationTestId';
-import CustomTextInputField from '../../../components/CustomTextInputField';
-import SignatureScreen from '../../../components/signature/signature';
+import UserDetailsSection from './UserDetailsSection';
+import UserScheduleSection from './UserScheduleSection';
 import { SectionHeader } from '../../warranty/CreateWarrantyScreen';
+import { getUserSettingAsync } from '../../../services/UserService';
+import { loginUserDataAsync } from '../../../services/AuthService';
+import { useLoginDetailsStore } from '../../../store/globalStore';
+import Strings from '../../../utils/Strings';
 
 const { width } = Dimensions.get('window');
-const AVATAR_HEADER_HEIGHT = 200;
+const AVATAR_HEADER_HEIGHT = 180;
 const AVATAR_HEADER_FINAL_HEIGHT = 70;
-const AVATAR_SIZE = (AVATAR_HEADER_HEIGHT / 3) * 2;
+const AVATAR_SIZE = 100;
+const AVATAR_TOP_PADDING = 30;
+const NAME_DOWN_OFFSET = 16;
+const NAME_LEFT_GAP = 16;
 const AVATAR_SCROLL_OFFSET = AVATAR_HEADER_HEIGHT - AVATAR_HEADER_FINAL_HEIGHT;
 
-const DETAILS_FIELDS = [
-  { key: 'firstName', label: 'First Name', required: true },
-  { key: 'lastName', label: 'Last Name', required: true },
-  { key: 'email', label: 'Email', keyboardType: 'email-address' },
-  { key: 'phoneNumber', label: 'Phone Number', keyboardType: 'phone-pad' },
-  { key: 'address', label: 'Address' },
-];
-
-const SCHEDULE_FIELDS = [
-  { key: 'shiftStart', label: 'Shift Start' },
-  { key: 'shiftEnd', label: 'Shift End' },
-  { key: 'workingDays', label: 'Working Days' },
-  { key: 'timeZone', label: 'Time Zone' },
-  { key: 'shiftStart', label: 'Shift Start' },
-  { key: 'shiftEnd', label: 'Shift End' },
-  { key: 'workingDays', label: 'Working Days' },
-  { key: 'timeZone', label: 'Time Zone' },
+const DAY_KEY_MAP = [
+  ['monday', 'Monday'],
+  ['tuesday', 'Tuesday'],
+  ['wednesday', 'Wednesday'],
+  ['thursday', 'Thursday'],
+  ['friday', 'Friday'],
+  ['saturday', 'Saturday'],
+  ['sunday', 'Sunday'],
 ];
 
 const getInitials = name => {
@@ -43,21 +42,88 @@ const getInitials = name => {
 
 const UserScreen = ({ navigation }) => {
   const [formValues, setFormValues] = useState({});
+  const [nameTextWidth, setNameTextWidth] = useState(0);
   const [detailsExpanded, setDetailsExpanded] = useState(true);
   const [scheduleExpanded, setScheduleExpanded] = useState(true);
-  const [signatureModalVisible, setSignatureModalVisible] = useState(false);
-  const [nameTextWidth, setNameTextWidth] = useState(0);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
+  const [detailsLoading, setDetailsLoading] = useState(true);
 
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  const translateHeader = scrollY.interpolate({
+  useEffect(() => {
+    const fetchUserSetting = async () => {
+      try {
+        const resp = await getUserSettingAsync();
+        console.log(resp, 'UserScreen - usersetting fetch raw response');
+        const data = resp?.data ?? resp;
+        const apiSchedule = data?.setting_data?.schedule;
+        if (apiSchedule) {
+          const schedule = {};
+          DAY_KEY_MAP.forEach(([apiKey, dayKey]) => {
+            const shifts = apiSchedule[apiKey];
+            if (Array.isArray(shifts) && shifts.length) {
+              schedule[dayKey] = {
+                enabled: true,
+                shifts: shifts.map(shift => ({
+                  startTime: shift.startTime ?? '',
+                  endTime: shift.stopTime ?? '',
+                  breakMinutes: shift.breakTime ?? '',
+                  note: shift.note ?? '',
+                })),
+              };
+            }
+          });
+          setFormValues(prev => ({
+            ...prev,
+            schedule,
+            autoClockInEnabled: apiSchedule.autoClockInEnabled ?? prev.autoClockInEnabled,
+          }));
+        }
+      } catch (error) {
+        console.log(error, 'UserScreen - usersetting fetch error');
+      } finally {
+        setScheduleLoading(false);
+      }
+    };
+    fetchUserSetting();
+
+    const fetchUserData = async () => {
+      try {
+        const sponsorId = useLoginDetailsStore.getState()?.[Strings.SPONSOR];
+        const userId = useLoginDetailsStore.getState()?.[Strings.USER_ID];
+        const resp = await loginUserDataAsync(userId, sponsorId);
+        const data = resp?.data;
+        console.log({ ...data, user_image: data?.user_image ? '[image omitted]' : data?.user_image }, 'UserScreen - getUserData fetch');
+        if (data) {
+          setFormValues(prev => ({
+            ...prev,
+            firstName: data.first_name ?? prev.firstName,
+            lastName: data.last_name ?? prev.lastName,
+            email: data.email ?? prev.email,
+            phoneNumber: data.telephone ?? prev.phoneNumber,
+            userImage: data.user_image ?? prev.userImage,
+          }));
+        }
+      } catch (error) {
+        console.log(error, 'UserScreen - getUserData fetch error');
+      } finally {
+        setDetailsLoading(false);
+      }
+    };
+    fetchUserData();
+  }, []);
+
+  const avatarHeaderHeight = scrollY.interpolate({
     inputRange: [0, AVATAR_SCROLL_OFFSET],
-    outputRange: [0, -AVATAR_SCROLL_OFFSET],
+    outputRange: [AVATAR_HEADER_HEIGHT, AVATAR_HEADER_FINAL_HEIGHT],
     extrapolate: 'clamp',
   });
   const translateAvatarY = scrollY.interpolate({
     inputRange: [0, AVATAR_SCROLL_OFFSET],
-    outputRange: [0, -(AVATAR_HEADER_FINAL_HEIGHT - AVATAR_HEADER_HEIGHT) / 2],
+    outputRange: [
+      0,
+      AVATAR_HEADER_FINAL_HEIGHT / 2 - AVATAR_TOP_PADDING - AVATAR_SIZE / 2,
+    ],
     extrapolate: 'clamp',
   });
   const translateAvatarX = scrollY.interpolate({
@@ -72,7 +138,12 @@ const UserScreen = ({ navigation }) => {
   });
   const translateName = scrollY.interpolate({
     inputRange: [0, AVATAR_SCROLL_OFFSET / 2, AVATAR_SCROLL_OFFSET],
-    outputRange: [0, 10, -width / 2 + nameTextWidth / 2 + AVATAR_HEADER_FINAL_HEIGHT],
+    outputRange: [0, 10, -width / 2 + nameTextWidth / 2 + AVATAR_HEADER_FINAL_HEIGHT + NAME_LEFT_GAP],
+    extrapolate: 'clamp',
+  });
+  const translateNameY = scrollY.interpolate({
+    inputRange: [0, AVATAR_SCROLL_OFFSET],
+    outputRange: [NAME_DOWN_OFFSET, 0],
     extrapolate: 'clamp',
   });
   const scaleName = scrollY.interpolate({
@@ -83,130 +154,154 @@ const UserScreen = ({ navigation }) => {
 
   const handleChange = (key, value) => setFormValues(prev => ({ ...prev, [key]: value }));
 
-  const handleSignatureSave = async signature => {
-    handleChange('signature', signature);
-    setSignatureModalVisible(false);
+  const handleSave = () => {
+    console.log(formValues, 'UserScreen - save pressed');
   };
+
+  const handleScheduleChange = (day, field, value) =>
+    setFormValues(prev => ({
+      ...prev,
+      schedule: {
+        ...prev.schedule,
+        [day]: {
+          ...prev.schedule?.[day],
+          [field]: value,
+        },
+      },
+    }));
 
   const displayName = `${formValues.firstName ?? ''} ${formValues.lastName ?? ''}`.trim() || 'Your Name';
   const initials = getInitials(displayName === 'Your Name' ? 'Y N' : displayName);
 
   const renderAvatarHeader = () => (
-    <Animated.View style={[styles.avatarHeader, { transform: [{ translateY: translateHeader }] }]}>
+    <Animated.View style={[styles.avatarHeader, { height: avatarHeaderHeight }]}>
       <Animated.View
         style={[
           styles.avatarCircle,
           { transform: [{ translateY: translateAvatarY }, { translateX: translateAvatarX }, { scale: scaleAvatar }] },
         ]}
       >
-        <Text style={styles.avatarInitials}>{initials}</Text>
+        {formValues.userImage ? (
+          <Image source={{ uri: formValues.userImage }} style={styles.avatarImage} />
+        ) : (
+          <Text style={styles.avatarInitials}>{initials}</Text>
+        )}
+        <View style={styles.avatarEditBadge}>
+          <PenIcon width={14} height={14} />
+        </View>
       </Animated.View>
       <Animated.Text
         onTextLayout={e => setNameTextWidth(e.nativeEvent.lines[0]?.width ?? 0)}
-        style={[styles.avatarName, { transform: [{ translateX: translateName }, { scale: scaleName }] }]}
+        style={[
+          styles.avatarName,
+          { transform: [{ translateY: translateNameY }, { translateX: translateName }, { scale: scaleName }] },
+        ]}
       >
         {displayName}
       </Animated.Text>
     </Animated.View>
   );
 
-  const renderDetailsSection = () => (
-    <View style={styles.section}>
-      <SectionHeader
-        Icon={PersonsIcon}
-        title="Details"
-        showAdd={false}
-        expanded={detailsExpanded}
-        onToggle={() => setDetailsExpanded(v => !v)}
-      />
-      {detailsExpanded && (
-        <>
-          {DETAILS_FIELDS.map(field => (
-            <CustomTextInputField
-              key={field.key}
-              label={field.label}
-              required={field.required}
-              placeholder={field.placeholder ?? 'Input Value'}
-              value={formValues[field.key] ?? ''}
-              onChangeText={val => handleChange(field.key, val)}
-              keyboardType={field.keyboardType}
-              multiline={false}
-            />
-          ))}
-          <Pressable onPress={() => setSignatureModalVisible(true)}>
-            <CustomTextInputField
-              label="Signature"
-              placeholder="Tap to sign"
-              value={formValues.signature ? 'Signed' : ''}
-              onChangeText={() => {}}
-              multiline={false}
-              editable={false}
-              rightIconRequire
-              LogoComponent={() => <PenIcon width={20} height={20} />}
-            />
-          </Pressable>
-        </>
-      )}
-    </View>
-  );
-
-  const renderScheduleSection = () => (
-    <View style={styles.section}>
-      <SectionHeader
-        Icon={CalendarIcon}
-        title="Schedule"
-        showAdd={false}
-        expanded={scheduleExpanded}
-        onToggle={() => setScheduleExpanded(v => !v)}
-      />
-      {scheduleExpanded && SCHEDULE_FIELDS.map(field => (
-        <CustomTextInputField
-          key={field.key}
-          label={field.label}
-          placeholder={field.placeholder ?? 'Input Value'}
-          value={formValues[field.key] ?? ''}
-          onChangeText={val => handleChange(field.key, val)}
-          multiline={false}
-        />
-      ))}
+  const renderProfileHeader = () => (
+    <View style={styles.header}>
+      <Pressable
+        onPress={() => navigation.goBack()}
+        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        testID={dynamic_screen_header_test_ids.back_button}
+        accessible={true}
+        accessibilityLabel={dynamic_screen_header_test_ids.back_button}
+      >
+        <ArrowIcon width={28} height={28} />
+      </Pressable>
+      <Text style={styles.headerTitle}>Profile</Text>
+      <Pressable
+        onPress={handleSave}
+        hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+        style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+        testID={dynamic_screen_header_test_ids.save_button}
+        accessible={true}
+        accessibilityLabel={dynamic_screen_header_test_ids.save_button}
+      >
+        <SaveIcon width={24} height={24} />
+      </Pressable>
     </View>
   );
 
   const DATA = [
-    { id: 'avatarHeader' },
-    { id: 'details' },
-    { id: 'schedule' },
+    { id: 'detailsHeader' },
+    { id: 'detailsBody' },
+    { id: 'scheduleHeader' },
+    { id: 'scheduleBody' },
   ];
+  const STICKY_HEADER_INDICES = [0, 2];
 
   const renderItem = ({ item }) => {
-    if (item.id === 'avatarHeader') return renderAvatarHeader();
-    if (item.id === 'details') return renderDetailsSection();
-    if (item.id === 'schedule') return renderScheduleSection();
+    if (item.id === 'detailsHeader')
+      return (
+        <View style={styles.sectionHeaderWrapper}>
+          <SectionHeader
+            Icon={PersonsIcon}
+            title="Details"
+            showAdd={false}
+            expanded={detailsExpanded}
+            onToggle={() => setDetailsExpanded(v => !v)}
+          />
+        </View>
+      );
+    if (item.id === 'detailsBody')
+      return (
+        <UserDetailsSection
+          formValues={formValues}
+          onChange={handleChange}
+          expanded={detailsExpanded}
+          loading={detailsLoading}
+        />
+      );
+    if (item.id === 'scheduleHeader')
+      return (
+        <View style={styles.sectionHeaderWrapper}>
+          <SectionHeader
+            Icon={CalendarIcon}
+            title="Schedule"
+            showAdd={false}
+            expanded={scheduleExpanded}
+            onToggle={() => setScheduleExpanded(v => !v)}
+            rightAccessory={
+              <View style={styles.autoClockInRow}>
+                <Text style={styles.autoClockInLabel}>Auto Clock In</Text>
+                <Switch
+                  value={!!formValues.autoClockInEnabled}
+                  onValueChange={val => handleChange('autoClockInEnabled', val)}
+                  trackColor={{ true: Colors.blue7 }}
+                />
+              </View>
+            }
+          />
+        </View>
+      );
+    if (item.id === 'scheduleBody')
+      return (
+        <UserScheduleSection
+          schedule={formValues.schedule ?? {}}
+          onChange={handleScheduleChange}
+          expanded={scheduleExpanded}
+          loading={scheduleLoading}
+        />
+      );
     return null;
   };
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
-          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-          testID={dynamic_screen_header_test_ids.back_button}
-          accessible={true}
-          accessibilityLabel={dynamic_screen_header_test_ids.back_button}
-        >
-          <ArrowIcon width={28} height={28} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Profile</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      {renderProfileHeader()}
+      {renderAvatarHeader()}
 
       <FlatList
         data={DATA}
         renderItem={renderItem}
         keyExtractor={item => item.id}
-        stickyHeaderIndices={[0]}
+        stickyHeaderIndices={STICKY_HEADER_INDICES}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: false,
         })}
@@ -214,17 +309,6 @@ const UserScreen = ({ navigation }) => {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}
       />
-
-      {signatureModalVisible && (
-        <SignatureScreen
-          isVisible={signatureModalVisible}
-          onClose={() => setSignatureModalVisible(false)}
-          onSave={handleSignatureSave}
-          signatureData={{ name: 'Profile', step_instructions: '' }}
-          signatureType={{ master_form: true }}
-          existingSignatureUri={formValues.signature ?? ''}
-        />
-      )}
     </View>
   );
 };
@@ -235,6 +319,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.white,
+  },
+  sectionHeaderWrapper: {
+    backgroundColor: Colors.white,
+    paddingHorizontal: 12,
+  },
+  autoClockInRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  autoClockInLabel: {
+    marginRight: 8,
+    fontSize: 14,
+    fontFamily: FontsFamily.SOFIAPROMEDIUM,
+    color: Colors.black,
   },
   header: {
     flexDirection: 'row',
@@ -248,8 +346,9 @@ const styles = StyleSheet.create({
     padding: 5,
     marginLeft: 5,
   },
-  headerSpacer: {
-    width: 38,
+  saveButton: {
+    padding: 5,
+    marginRight: 5,
   },
   pressed: {
     opacity: 0.5,
@@ -269,7 +368,8 @@ const styles = StyleSheet.create({
     height: AVATAR_HEADER_HEIGHT,
     backgroundColor: Colors.white,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+    paddingTop: AVATAR_TOP_PADDING,
     borderBottomWidth: 1,
     borderBottomColor: Colors.gray5,
   },
@@ -286,6 +386,24 @@ const styles = StyleSheet.create({
     fontFamily: FontsFamily.SOFIAPROBOLD,
     fontSize: 28,
   },
+  avatarImage: {
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: AVATAR_SIZE / 2,
+  },
+  avatarEditBadge: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.gray5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   avatarName: {
     position: 'absolute',
     bottom: 0,
@@ -295,10 +413,5 @@ const styles = StyleSheet.create({
     color: Colors.black3,
     fontFamily: FontsFamily.SOFIAPROMEDIUM,
     letterSpacing: 1,
-  },
-  section: {
-    paddingHorizontal: 12,
-    paddingTop: 4,
-    paddingBottom: 8,
   },
 });

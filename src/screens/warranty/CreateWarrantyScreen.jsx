@@ -40,7 +40,7 @@ import {
   CONTACT_FIELDS,
 } from './WarrantyFields';
 
-export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle }) => (
+export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onToggle, rightAccessory }) => (
   <Pressable
     onPress={onToggle}
     style={({ pressed }) => [styles.sectionHeader, pressed && styles.pressed]}
@@ -65,7 +65,7 @@ export const SectionHeader = ({ Icon, title, showAdd, onAddPress, expanded, onTo
           <AddIcon width={22} height={22} />
         </Pressable>
       )}
-
+      {rightAccessory}
     </View>
   </Pressable>
 );
